@@ -325,12 +325,94 @@ def test_output_never_shows_the_terms(repo: Repo) -> None:
         assert term.lower() not in shown
 
 
-def test_term_in_file_name_is_reported_as_the_path(repo: Repo) -> None:
+def shown(completed: subprocess.CompletedProcess[str]) -> str:
+    """Return everything the script printed, on both streams, in lower case."""
+    return (completed.stdout + completed.stderr).lower()
+
+
+def test_term_in_file_name_is_reported_as_the_path_with_the_term_redacted(repo: Repo) -> None:
     repo.write("notes/zebra crossing.txt", "fine\n")
     commit(repo, "docs: add a file")
     completed = forbidden(repo, TERM)
     assert completed.returncode == 1
-    assert completed.stdout.splitlines() == ["notes/zebra crossing.txt"]
+    assert completed.stdout.splitlines() == ["notes/[redacted].txt"]
+    assert TERM.lower() not in shown(completed)
+
+
+@pytest.mark.parametrize(
+    ("path", "content", "reported"),
+    [
+        ("notes/ZeBrA cRoSsInG.txt", "fine\n", ["notes/[redacted].txt"]),
+        ("ZEBRA CROSSING/b.txt", "fine\n", ["[redacted]/b.txt"]),
+        ("a/zebra Crossing/Quokka.9/c.txt", "fine\n", ["a/[redacted]/[redacted]/c.txt"]),
+        (
+            "Zebra crossing/the zebra CROSSING.txt",
+            "fine\n",
+            ["[redacted]/the [redacted].txt"],
+        ),
+        (
+            "ZEBRA crossing/d.txt",
+            "fine\nquokka.9\n",
+            ["[redacted]/d.txt:2", "[redacted]/d.txt"],
+        ),
+    ],
+)
+def test_term_in_a_path_is_never_shown_in_any_capitalisation(
+    repo: Repo, path: str, content: str, reported: list[str]
+) -> None:
+    repo.write(path, content)
+    commit(repo, "docs: add a file")
+    completed = forbidden(repo, f"{TERM}\n{OTHER}\n")
+    assert completed.returncode == 1
+    assert completed.stdout.splitlines() == reported
+    for term in (TERM, OTHER):
+        assert term.lower() not in shown(completed)
+
+
+def test_term_in_a_revision_argument_is_never_shown(repo: Repo) -> None:
+    repo.write("a.txt", "fine\n")
+    commit(repo, "docs: add a file")
+    completed = forbidden(repo, OTHER, f"no-such-{OTHER.upper()}-revision")
+    assert completed.returncode == 2
+    assert completed.stderr != ""
+    assert OTHER.lower() not in shown(completed)
+
+
+def test_term_in_the_path_of_the_repository_is_never_shown(tmp_path: Path) -> None:
+    root = tmp_path / "Zebra CROSSING"
+    root.mkdir()
+    repo = Repo(root)
+    repo.write("a.txt", "fine\n")
+    commit(repo, f"docs: {TERM}")
+    completed = forbidden(repo, TERM)
+    assert completed.returncode == 1
+    assert TERM.lower() not in shown(completed)
+
+
+def test_command_tracing_does_not_show_the_terms(repo: Repo) -> None:
+    repo.write("notes/zebra crossing.txt", f"{OTHER}\n")
+    commit(repo, f"docs: {TERM}")
+    completed = run(
+        repo.root,
+        "bash",
+        "-x",
+        str(FORBIDDEN_TERMS),
+        environment=script_environment(FORBIDDEN_TERMS=f"{TERM}\n{OTHER}"),
+    )
+    assert completed.returncode == 1
+    for term in (TERM, OTHER):
+        assert term.lower() not in shown(completed)
+
+
+@pytest.mark.parametrize("term", ["redacted", "[", "found", "forbidden-terms", ".txt", "a"])
+def test_term_that_occurs_in_the_text_of_the_script_itself_is_not_shown(
+    repo: Repo, term: str
+) -> None:
+    repo.write("notes/a [redacted] file.txt", f"nothing found: {term}\n")
+    commit(repo, "docs: add a file")
+    completed = forbidden(repo, term)
+    assert completed.returncode == 1
+    assert term not in shown(completed)
 
 
 def test_term_in_commit_message_is_reported_as_the_commit_hash(repo: Repo) -> None:
