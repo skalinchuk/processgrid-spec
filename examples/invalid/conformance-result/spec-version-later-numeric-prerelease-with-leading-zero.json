@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "engine": {
+    "name": "example-engine",
+    "version": "0.3.1"
+  },
+  "specVersion": "1.2.3-alpha.01",
+  "cases": [
+    {
+      "id": "validation-example-first",
+      "outcome": "pass"
+    }
+  ],
+  "totals": {
+    "cases": 1,
+    "pass": 1,
+    "fail": 0,
+    "skip": 0,
+    "error": 0
+  }
+}

@@ -299,8 +299,8 @@ A runner runs every case of the suite of one release of the specification and wr
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `formatVersion` | yes | The version of the result format, the integer `1`. |
-| `engine.name`, `engine.version` | yes | The engine that was tested and its version. |
-| `specVersion` | yes | The [version of the specification](../docs/conventions.md#versioning) whose suite was run. |
+| `engine.name`, `engine.version` | yes | The engine that was tested and its version. The version is written in the engine's own versioning scheme, which the result format does not constrain. |
+| `specVersion` | yes | The [version of the specification](../docs/conventions.md#versioning) whose suite was run. It MUST be a version in the grammar of [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html): `1.2.3-01` is not one, because a numeric pre-release identifier has no leading zero, while `1.2.3-0`, `1.2.3-01a` and `1.2.3+01` are. |
 | `unsupportedFeatures` | no | The optional features that the engine declares it does not implement. |
 | `cases` | yes | One entry for every case of the suite, with the `id` of the case and its `outcome`. |
 | `totals` | yes | The number of entries, and the number with each outcome. |

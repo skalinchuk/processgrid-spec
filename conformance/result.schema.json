@@ -31,9 +31,9 @@
       "additionalProperties": false
     },
     "specVersion": {
-      "description": "The version of the specification whose suite was run, as a Semantic Versioning 2.0.0 version.",
+      "description": "The version of the specification whose suite was run, as a Semantic Versioning 2.0.0 version. The pattern is the regular expression that the Semantic Versioning specification suggests, with `[0-9]` written for the digit class: in particular, a numeric identifier, in the version core or in the pre-release part, has no leading zero.",
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
     },
     "unsupportedFeatures": {
       "description": "The optional features of the specification that the engine declares it does not implement. Left out, the engine declares none.",
