@@ -1,0 +1,45 @@
+id: largest-and-smallest
+behaviour: 32
+description: The largest and the smallest value of a numeric field over a list.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        readings:
+          type: array
+          items:
+            type: object
+            properties:
+              sensor:
+                type: string
+              value:
+                type: number
+            required:
+              - sensor
+              - value
+            additionalProperties: false
+      required:
+        - readings
+      additionalProperties: false
+    value:
+      readings:
+        - sensor: t1
+          value: 21.5
+        - sensor: t2
+          value: 31.5
+        - sensor: t3
+          value: 18.0
+expect:
+  outcome: value
+  value:
+    max: 31.5
+    min: 18.0
+  celType: 'object(max: double, min: double)'
+cel:
+  expression: "{'max': input.readings.map(r, r.value).filter(v, input.readings.all(r, r.value <= v))[0], 'min': input.readings.map(r, r.value).filter(v, input.readings.all(r, r.value >= v))[0]}"
+  note: Expressible but quadratic, and an evaluation error on an empty list; math.greatest and math.least are candidate additions.
+jsonata:
+  expression: "{'max': $max(input.readings.value), 'min': $min(input.readings.value)}"
+jmespath:
+  expression: '{max: max(input.readings[*].value), min: min(input.readings[*].value)}'

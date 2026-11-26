@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks of the expression spike: lint, types, tests, and the probe of the TypeScript-ecosystem
-# libraries.
+# Checks of the expression spike: lint, types, tests, the report of its numbers, and the probe of
+# the TypeScript-ecosystem libraries.
 #
 # Usage: spikes/expressions/verify.sh
 #
@@ -49,15 +49,18 @@ step ruff-format uv run --locked ruff format --check .
 step pyright uv run --locked pyright
 step mypy uv run --locked mypy
 step pytest uv run --locked pytest
+step report uv run --locked python -m expressions.common.report
 step npm-ci npm --prefix typescript-probe ci --ignore-scripts --no-audit --no-fund
 step typescript-probe node typescript-probe/probe.mjs
 
 if [[ -f "$LOGS/pytest.log" ]]; then
   printf '      tests: %s\n' "$(grep -E '[0-9]+ passed' "$LOGS/pytest.log" | tail -n 1)"
 fi
-if [[ -f "$LOGS/typescript-probe.log" ]]; then
-  sed 's/^/      /' "$LOGS/typescript-probe.log"
-fi
+for log in report typescript-probe; do
+  if [[ -f "$LOGS/$log.log" ]]; then
+    sed 's/^/      /' "$LOGS/$log.log"
+  fi
+done
 
 if ((failed > 0)); then
   echo "==> FAIL  expression spike: $failed step(s) failed"

@@ -1,0 +1,26 @@
+id: compare-number-with-integer-threshold
+behaviour: 7
+description: Compare a number (a double) with an integer literal threshold.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        temperature:
+          type: number
+      required:
+        - temperature
+      additionalProperties: false
+    value:
+      temperature: 30.5
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.temperature > 30
+  note: Accepted by the profile although the CEL checker would require 30.0.
+jsonata:
+  expression: input.temperature > 30
+jmespath:
+  expression: input.temperature > `30`

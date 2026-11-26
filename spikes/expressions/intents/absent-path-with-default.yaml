@@ -1,0 +1,44 @@
+id: absent-path-with-default
+behaviour: 35
+description: Navigate a path that may be absent without failing, yielding a default.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        order:
+          type: object
+          properties:
+            id:
+              type: string
+            shipping:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                trackingId:
+                  type: string
+              required:
+                - carrier
+              additionalProperties: false
+          required:
+            - id
+          additionalProperties: false
+      required:
+        - order
+      additionalProperties: false
+    value:
+      order:
+        id: O-8
+        shipping:
+          carrier: DPD
+expect:
+  outcome: value
+  value: untracked
+  celType: string
+cel:
+  expression: "has(input.order.shipping) && has(input.order.shipping.trackingId) ? input.order.shipping.trackingId : 'untracked'"
+jsonata:
+  expression: "$exists(input.order.shipping.trackingId) ? input.order.shipping.trackingId : 'untracked'"
+jmespath:
+  expression: "input.order.shipping.trackingId || 'untracked'"

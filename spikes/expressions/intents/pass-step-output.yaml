@@ -1,0 +1,45 @@
+id: pass-step-output
+behaviour: 3
+description: Pass the output of an earlier step on.
+variables:
+  steps:
+    type:
+      type: object
+      properties:
+        renew:
+          type: object
+          properties:
+            output:
+              type: object
+              properties:
+                notice:
+                  type: string
+                extended:
+                  type: boolean
+              required:
+                - notice
+                - extended
+              additionalProperties: false
+          required:
+            - output
+          additionalProperties: false
+      required:
+        - renew
+      additionalProperties: false
+    value:
+      renew:
+        output:
+          notice: Due back in three weeks.
+          extended: true
+expect:
+  outcome: value
+  value:
+    notice: Due back in three weeks.
+    extended: true
+  celType: 'object(notice: string, extended: bool)'
+cel:
+  expression: steps.renew.output
+jsonata:
+  expression: steps.renew.output
+jmespath:
+  expression: steps.renew.output

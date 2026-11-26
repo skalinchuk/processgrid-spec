@@ -1,0 +1,32 @@
+id: field-is-null
+behaviour: 12
+description: Test whether a field is null.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        ticketId:
+          type: string
+        closedAt:
+          type:
+            - string
+            - 'null'
+      required:
+        - ticketId
+        - closedAt
+      additionalProperties: false
+    value:
+      ticketId: T-9
+      closedAt: null
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.closedAt == null
+jsonata:
+  expression: input.closedAt = null
+jmespath:
+  expression: input.closedAt == `null`
+  note: The literal is written `null`; a bare null is a field name.

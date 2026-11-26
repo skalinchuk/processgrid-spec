@@ -1,0 +1,63 @@
+id: filter-list
+behaviour: 19
+description: Select the items of a list that satisfy a condition.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+              priceCents:
+                type: integer
+              backordered:
+                type: boolean
+            required:
+              - sku
+              - quantity
+              - priceCents
+              - backordered
+            additionalProperties: false
+      required:
+        - items
+      additionalProperties: false
+    value:
+      items:
+        - sku: A-1
+          quantity: 2
+          priceCents: 1250
+          backordered: false
+        - sku: B-2
+          quantity: 1
+          priceCents: 400
+          backordered: true
+        - sku: C-3
+          quantity: 5
+          priceCents: 90
+          backordered: false
+expect:
+  outcome: value
+  value:
+    - sku: A-1
+      quantity: 2
+      priceCents: 1250
+      backordered: false
+    - sku: C-3
+      quantity: 5
+      priceCents: 90
+      backordered: false
+  celType: 'list(object(sku: string, quantity: int, priceCents: int, backordered: bool))'
+cel:
+  expression: input.items.filter(i, i.quantity > 1)
+jsonata:
+  expression: '[input.items[quantity > 1]]'
+  note: Without the outer [ ], a single match is returned as an object and none as nothing.
+jmespath:
+  expression: input.items[?quantity > `1`]

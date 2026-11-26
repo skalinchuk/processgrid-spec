@@ -1,0 +1,26 @@
+id: regex-match
+behaviour: 38
+description: Test whether a string matches a regular expression.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        sku:
+          type: string
+      required:
+        - sku
+      additionalProperties: false
+    value:
+      sku: ABC-1234
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: "input.sku.matches('^[A-Z]{3}-[0-9]+$')"
+jsonata:
+  expression: $contains(input.sku, /^[A-Z]{3}-[0-9]+$/)
+jmespath:
+  expressible: false
+  note: JMESPath has no regular expressions.

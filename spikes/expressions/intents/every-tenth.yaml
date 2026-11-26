@@ -1,0 +1,26 @@
+id: every-tenth
+behaviour: 15
+description: Test whether a sequence number is a multiple of ten.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        sequence:
+          type: integer
+      required:
+        - sequence
+      additionalProperties: false
+    value:
+      sequence: 120
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.sequence % 10 == 0
+jsonata:
+  expression: input.sequence % 10 = 0
+jmespath:
+  expressible: false
+  note: JMESPath has no remainder operator. The author computes the value in a step.

@@ -1,0 +1,29 @@
+id: interpolate-field-into-text
+behaviour: 5
+description: Build a string from literal text and a field value.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        title:
+          type: string
+        memberId:
+          type: string
+      required:
+        - title
+        - memberId
+      additionalProperties: false
+    value:
+      title: The Dispossessed
+      memberId: M-1042
+expect:
+  outcome: value
+  value: Loan renewed for M-1042
+  celType: string
+cel:
+  template: Loan renewed for ${ input.memberId }
+jsonata:
+  expression: "'Loan renewed for ' & input.memberId"
+jmespath:
+  expression: "join('', ['Loan renewed for ', input.memberId])"

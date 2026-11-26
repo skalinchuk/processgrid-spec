@@ -1,0 +1,50 @@
+id: deep-field
+behaviour: 26
+description: Read a field several levels deep.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        order:
+          type: object
+          properties:
+            customer:
+              type: object
+              properties:
+                address:
+                  type: object
+                  properties:
+                    city:
+                      type: string
+                    postcode:
+                      type: string
+                  required:
+                    - city
+                    - postcode
+                  additionalProperties: false
+              required:
+                - address
+              additionalProperties: false
+          required:
+            - customer
+          additionalProperties: false
+      required:
+        - order
+      additionalProperties: false
+    value:
+      order:
+        customer:
+          address:
+            city: Leeds
+            postcode: LS1 4AP
+expect:
+  outcome: value
+  value: Leeds
+  celType: string
+cel:
+  expression: input.order.customer.address.city
+jsonata:
+  expression: input.order.customer.address.city
+jmespath:
+  expression: input.order.customer.address.city

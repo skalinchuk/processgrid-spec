@@ -1,0 +1,25 @@
+id: string-length-above
+behaviour: 13
+description: Compare the length of a string with a number.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        comment:
+          type: string
+      required:
+        - comment
+      additionalProperties: false
+    value:
+      comment: The courier left it in the rain.
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.comment.size() > 20
+jsonata:
+  expression: $length(input.comment) > 20
+jmespath:
+  expression: length(input.comment) > `20`

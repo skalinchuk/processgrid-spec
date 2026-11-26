@@ -1,0 +1,25 @@
+id: string-to-number
+behaviour: 18
+description: Convert a numeric string to a number.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        quantityText:
+          type: string
+      required:
+        - quantityText
+      additionalProperties: false
+    value:
+      quantityText: '3'
+expect:
+  outcome: value
+  value: 3
+  celType: int
+cel:
+  expression: int(input.quantityText)
+jsonata:
+  expression: $number(input.quantityText)
+jmespath:
+  expression: to_number(input.quantityText)

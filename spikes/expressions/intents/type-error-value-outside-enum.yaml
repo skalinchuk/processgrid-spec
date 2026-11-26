@@ -1,0 +1,32 @@
+id: type-error-value-outside-enum
+behaviour: 45
+description: 'Detect before running: a comparison with a value the enumeration does not allow.'
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - open
+            - pending
+            - closed
+      required:
+        - status
+      additionalProperties: false
+    value:
+      status: open
+expect:
+  outcome: type-error
+  code: PGX207
+cel:
+  expression: "input.status == 'clsoed'"
+jsonata:
+  expression: "input.status = 'clsoed'"
+  staticCheck: not-detected
+  note: Names-only checking does not look at literals.
+jmespath:
+  expression: "input.status == 'clsoed'"
+  staticCheck: not-detected
+  note: Names-only checking does not look at literals.

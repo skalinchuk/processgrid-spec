@@ -1,0 +1,42 @@
+id: list-is-empty
+behaviour: 13
+description: Test whether a list is empty.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+              priceCents:
+                type: integer
+              backordered:
+                type: boolean
+            required:
+              - sku
+              - quantity
+              - priceCents
+              - backordered
+            additionalProperties: false
+      required:
+        - items
+      additionalProperties: false
+    value:
+      items: []
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: size(input.items) == 0
+jsonata:
+  expression: $count(input.items) = 0
+jmespath:
+  expression: length(input.items) == `0`

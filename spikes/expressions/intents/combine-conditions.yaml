@@ -1,0 +1,34 @@
+id: combine-conditions
+behaviour: 8
+description: Combine conditions with and, or and not.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        vip:
+          type: boolean
+        firstOrder:
+          type: boolean
+        totalCents:
+          type: integer
+      required:
+        - vip
+        - firstOrder
+        - totalCents
+      additionalProperties: false
+    value:
+      vip: true
+      firstOrder: false
+      totalCents: 5000
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.vip && (input.totalCents > 10000 || !input.firstOrder)
+jsonata:
+  expression: input.vip and (input.totalCents > 10000 or $not(input.firstOrder))
+jmespath:
+  expression: input.vip && (input.totalCents > `10000` || !(input.firstOrder))
+  note: 'The parentheses are needed: !input.firstOrder parses as (!input).firstOrder.'

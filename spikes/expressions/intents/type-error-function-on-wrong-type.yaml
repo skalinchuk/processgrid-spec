@@ -1,0 +1,28 @@
+id: type-error-function-on-wrong-type
+behaviour: 45
+description: 'Detect before running: a string function called on a number.'
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        totalCents:
+          type: integer
+      required:
+        - totalCents
+      additionalProperties: false
+    value:
+      totalCents: 100
+expect:
+  outcome: type-error
+  code: PGX204
+cel:
+  expression: "input.totalCents.startsWith('1')"
+jsonata:
+  expression: "$substring(input.totalCents, 0, 1) = '1'"
+  staticCheck: not-detected
+  note: Reported only when it runs, as an argument type error.
+jmespath:
+  expression: "starts_with(input.totalCents, '1')"
+  staticCheck: not-detected
+  note: Reported only when it runs, as an invalid-type error.

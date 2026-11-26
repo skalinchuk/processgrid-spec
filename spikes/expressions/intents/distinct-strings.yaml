@@ -1,0 +1,33 @@
+id: distinct-strings
+behaviour: 30
+description: Remove duplicates from a list of strings.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - tags
+      additionalProperties: false
+    value:
+      tags:
+        - billing
+        - urgent
+        - billing
+expect:
+  outcome: value
+  value:
+    - billing
+    - urgent
+cel:
+  expressible: false
+  note: The profile has no distinct; it is in the lists extension of CEL, which is not included.
+jsonata:
+  expression: $distinct(input.tags)
+jmespath:
+  expressible: false
+  note: JMESPath has no function that removes duplicates.

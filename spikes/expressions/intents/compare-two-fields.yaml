@@ -1,0 +1,29 @@
+id: compare-two-fields
+behaviour: 43
+description: Compare two fields of the input with each other.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        paidCents:
+          type: integer
+        dueCents:
+          type: integer
+      required:
+        - paidCents
+        - dueCents
+      additionalProperties: false
+    value:
+      paidCents: 5000
+      dueCents: 4999
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.paidCents >= input.dueCents
+jsonata:
+  expression: input.paidCents >= input.dueCents
+jmespath:
+  expression: input.paidCents >= input.dueCents

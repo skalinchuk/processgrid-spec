@@ -1,0 +1,40 @@
+id: optional-field-present
+behaviour: 11
+description: Test whether an optional field is present.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        orderId:
+          type: string
+        coupon:
+          type: object
+          properties:
+            code:
+              type: string
+            percent:
+              type: integer
+          required:
+            - code
+            - percent
+          additionalProperties: false
+      required:
+        - orderId
+      additionalProperties: false
+    value:
+      orderId: O-1
+      coupon:
+        code: SPRING
+        percent: 10
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: has(input.coupon)
+jsonata:
+  expression: $exists(input.coupon)
+jmespath:
+  expression: input.coupon != `null`
+  note: JMESPath cannot tell an absent field from a field that is null; both read as null. A bare null would be read as a field named null.

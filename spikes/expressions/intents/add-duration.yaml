@@ -1,0 +1,26 @@
+id: add-duration
+behaviour: 37
+description: Add a duration to a timestamp.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        createdAt:
+          type: string
+      required:
+        - createdAt
+      additionalProperties: false
+    value:
+      createdAt: '2026-03-01T09:30:00Z'
+expect:
+  outcome: value
+  value: '2026-03-03T09:30:00Z'
+  celType: string
+cel:
+  expression: "string(timestamp(input.createdAt) + duration('48h'))"
+jsonata:
+  expression: "$fromMillis($toMillis(input.createdAt) + 48 * 3600000, '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01]Z')"
+jmespath:
+  expressible: false
+  note: JMESPath has no timestamps or arithmetic.

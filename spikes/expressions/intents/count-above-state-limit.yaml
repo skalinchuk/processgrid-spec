@@ -1,0 +1,54 @@
+id: count-above-state-limit
+behaviour: 23
+description: Count the readings above a limit held in the state.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        readings:
+          type: array
+          items:
+            type: object
+            properties:
+              sensor:
+                type: string
+              value:
+                type: number
+            required:
+              - sensor
+              - value
+            additionalProperties: false
+      required:
+        - readings
+      additionalProperties: false
+    value:
+      readings:
+        - sensor: t1
+          value: 21.5
+        - sensor: t2
+          value: 31.5
+        - sensor: t3
+          value: 18.0
+  state:
+    type:
+      type: object
+      properties:
+        limit:
+          type: number
+      required:
+        - limit
+      additionalProperties: false
+    value:
+      limit: 20.0
+expect:
+  outcome: value
+  value: 2
+  celType: int
+cel:
+  expression: input.readings.filter(r, r.value > state.limit).size()
+jsonata:
+  expression: $count(input.readings[value > $$.state.limit])
+jmespath:
+  expressible: false
+  note: Inside a JMESPath filter only the current element is visible; the limit cannot be reached.

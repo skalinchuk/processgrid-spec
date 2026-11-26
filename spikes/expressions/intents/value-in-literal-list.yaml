@@ -1,0 +1,29 @@
+id: value-in-literal-list
+behaviour: 9
+description: Test whether a value is one of a literal list of values.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - open
+            - pending
+            - closed
+      required:
+        - status
+      additionalProperties: false
+    value:
+      status: pending
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: "input.status in ['open', 'pending']"
+jsonata:
+  expression: "input.status in ['open', 'pending']"
+jmespath:
+  expression: "contains(['open', 'pending'], input.status)"

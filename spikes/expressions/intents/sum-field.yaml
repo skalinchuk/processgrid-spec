@@ -1,0 +1,54 @@
+id: sum-field
+behaviour: 31
+description: Sum a numeric field over the items of a list.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+              priceCents:
+                type: integer
+              backordered:
+                type: boolean
+            required:
+              - sku
+              - quantity
+              - priceCents
+              - backordered
+            additionalProperties: false
+      required:
+        - items
+      additionalProperties: false
+    value:
+      items:
+        - sku: A-1
+          quantity: 2
+          priceCents: 1250
+          backordered: false
+        - sku: B-2
+          quantity: 1
+          priceCents: 400
+          backordered: true
+        - sku: C-3
+          quantity: 5
+          priceCents: 90
+          backordered: false
+expect:
+  outcome: value
+  value: 1740
+cel:
+  expressible: false
+  note: The profile has no fold or sum; a sum is computed in a step, or the candidate sum function is added.
+jsonata:
+  expression: $sum(input.items.priceCents)
+jmespath:
+  expression: sum(input.items[*].priceCents)

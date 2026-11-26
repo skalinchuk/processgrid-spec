@@ -1,0 +1,61 @@
+id: filter-by-another-field
+behaviour: 19
+description: Select the items whose price reaches a threshold held in another field.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        minPriceCents:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+              priceCents:
+                type: integer
+              backordered:
+                type: boolean
+            required:
+              - sku
+              - quantity
+              - priceCents
+              - backordered
+            additionalProperties: false
+      required:
+        - minPriceCents
+        - items
+      additionalProperties: false
+    value:
+      minPriceCents: 400
+      items:
+        - sku: A-1
+          quantity: 2
+          priceCents: 1250
+          backordered: false
+        - sku: B-2
+          quantity: 1
+          priceCents: 400
+          backordered: true
+        - sku: C-3
+          quantity: 5
+          priceCents: 90
+          backordered: false
+expect:
+  outcome: value
+  value:
+    - A-1
+    - B-2
+  celType: list(string)
+cel:
+  expression: input.items.filter(i, i.priceCents >= input.minPriceCents).map(i, i.sku)
+jsonata:
+  expression: '[input.items[priceCents >= $$.input.minPriceCents].sku]'
+jmespath:
+  expressible: false
+  note: Inside a JMESPath filter only the current element is visible; jmespath 1.1.0 has no root reference or let binding.

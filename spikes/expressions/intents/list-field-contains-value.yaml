@@ -1,0 +1,29 @@
+id: list-field-contains-value
+behaviour: 10
+description: Test whether a list field contains a given value.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - tags
+      additionalProperties: false
+    value:
+      tags:
+        - billing
+        - urgent
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: "'urgent' in input.tags"
+jsonata:
+  expression: "'urgent' in input.tags"
+jmespath:
+  expression: "contains(input.tags, 'urgent')"

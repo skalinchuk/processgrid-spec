@@ -1,0 +1,57 @@
+id: project-field
+behaviour: 20
+description: Take one field from every item of a list.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+              priceCents:
+                type: integer
+              backordered:
+                type: boolean
+            required:
+              - sku
+              - quantity
+              - priceCents
+              - backordered
+            additionalProperties: false
+      required:
+        - items
+      additionalProperties: false
+    value:
+      items:
+        - sku: A-1
+          quantity: 2
+          priceCents: 1250
+          backordered: false
+        - sku: B-2
+          quantity: 1
+          priceCents: 400
+          backordered: true
+        - sku: C-3
+          quantity: 5
+          priceCents: 90
+          backordered: false
+expect:
+  outcome: value
+  value:
+    - A-1
+    - B-2
+    - C-3
+  celType: list(string)
+cel:
+  expression: input.items.map(i, i.sku)
+jsonata:
+  expression: '[input.items.sku]'
+jmespath:
+  expression: input.items[*].sku

@@ -1,0 +1,28 @@
+id: type-error-number-against-string
+behaviour: 45
+description: 'Detect before running: a number compared with a string.'
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        totalCents:
+          type: integer
+      required:
+        - totalCents
+      additionalProperties: false
+    value:
+      totalCents: 100
+expect:
+  outcome: type-error
+  code: PGX203
+cel:
+  expression: "input.totalCents == '100'"
+jsonata:
+  expression: "input.totalCents = '100'"
+  staticCheck: not-detected
+  note: Names-only checking sees no unknown name; JSONata evaluates the comparison to false.
+jmespath:
+  expression: "input.totalCents == '100'"
+  staticCheck: not-detected
+  note: Names-only checking sees no unknown name; JMESPath evaluates the comparison to false.

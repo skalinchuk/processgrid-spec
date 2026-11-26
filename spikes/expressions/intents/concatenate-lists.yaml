@@ -1,0 +1,39 @@
+id: concatenate-lists
+behaviour: 41
+description: Concatenate two lists.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+        extraTags:
+          type: array
+          items:
+            type: string
+      required:
+        - tags
+        - extraTags
+      additionalProperties: false
+    value:
+      tags:
+        - billing
+      extraTags:
+        - urgent
+        - vip
+expect:
+  outcome: value
+  value:
+    - billing
+    - urgent
+    - vip
+  celType: list(string)
+cel:
+  expression: input.tags + input.extraTags
+jsonata:
+  expression: $append(input.tags, input.extraTags)
+jmespath:
+  expression: '[input.tags, input.extraTags][]'

@@ -1,0 +1,29 @@
+id: starts-ends-contains
+behaviour: 39
+description: Test whether a string starts with, ends with or contains a substring.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        email:
+          type: string
+        subject:
+          type: string
+      required:
+        - email
+        - subject
+      additionalProperties: false
+    value:
+      email: ann@example.org
+      subject: 'RE: renewal of loan L-5'
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: "input.email.endsWith('@example.org') && input.subject.startsWith('RE:') && input.subject.contains('renewal')"
+jsonata:
+  expression: "$substring(input.email, -12) = '@example.org' and $substring(input.subject, 0, 3) = 'RE:' and $contains(input.subject, 'renewal')"
+jmespath:
+  expression: "ends_with(input.email, '@example.org') && starts_with(input.subject, 'RE:') && contains(input.subject, 'renewal')"

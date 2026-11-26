@@ -1,0 +1,28 @@
+id: default-for-absent-field
+behaviour: 17
+description: Use a default when an optional field is absent.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        ticketId:
+          type: string
+        note:
+          type: string
+      required:
+        - ticketId
+      additionalProperties: false
+    value:
+      ticketId: T-3
+expect:
+  outcome: value
+  value: none
+  celType: string
+cel:
+  expression: "has(input.note) ? input.note : 'none'"
+jsonata:
+  expression: "$exists(input.note) ? input.note : 'none'"
+jmespath:
+  expression: "input.note || 'none'"
+  note: "'||' also replaces an empty string, an empty list and false."

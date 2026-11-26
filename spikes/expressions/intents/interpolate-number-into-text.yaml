@@ -1,0 +1,29 @@
+id: interpolate-number-into-text
+behaviour: 5
+description: Build a string from text, a string field and an integer field.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        orderId:
+          type: string
+        totalCents:
+          type: integer
+      required:
+        - orderId
+        - totalCents
+      additionalProperties: false
+    value:
+      orderId: O-77
+      totalCents: 4250
+expect:
+  outcome: value
+  value: Order O-77 totals 4250 cents
+  celType: string
+cel:
+  template: Order ${ input.orderId } totals ${ input.totalCents } cents
+jsonata:
+  expression: "'Order ' & input.orderId & ' totals ' & input.totalCents & ' cents'"
+jmespath:
+  expression: "join('', ['Order ', input.orderId, ' totals ', to_string(input.totalCents), ' cents'])"

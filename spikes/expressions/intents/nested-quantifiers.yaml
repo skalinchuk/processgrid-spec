@@ -1,0 +1,73 @@
+id: nested-quantifiers
+behaviour: 22
+description: Test that every order has at least one backordered item.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    sku:
+                      type: string
+                    quantity:
+                      type: integer
+                    priceCents:
+                      type: integer
+                    backordered:
+                      type: boolean
+                  required:
+                    - sku
+                    - quantity
+                    - priceCents
+                    - backordered
+                  additionalProperties: false
+            required:
+              - id
+              - items
+            additionalProperties: false
+      required:
+        - orders
+      additionalProperties: false
+    value:
+      orders:
+        - id: O-1
+          items:
+            - sku: A-1
+              quantity: 2
+              priceCents: 1250
+              backordered: false
+            - sku: B-2
+              quantity: 1
+              priceCents: 400
+              backordered: true
+            - sku: C-3
+              quantity: 5
+              priceCents: 90
+              backordered: false
+        - id: O-2
+          items:
+            - sku: B-2
+              quantity: 1
+              priceCents: 400
+              backordered: true
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.orders.all(o, o.items.exists(i, i.backordered))
+jsonata:
+  expression: $count(input.orders[$count(items[backordered]) = 0]) = 0
+jmespath:
+  expression: length(input.orders[?length(items[?backordered]) == `0`]) == `0`

@@ -1,0 +1,49 @@
+id: discriminated-union-field
+behaviour: 42
+description: Branch on the tag of a discriminated union and read a field that exists only for that tag.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        payment:
+          oneOf:
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: card
+                last4:
+                  type: string
+              required:
+                - method
+                - last4
+              additionalProperties: false
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: bank
+                iban:
+                  type: string
+              required:
+                - method
+                - iban
+              additionalProperties: false
+      required:
+        - payment
+      additionalProperties: false
+    value:
+      payment:
+        method: card
+        last4: '4242'
+expect:
+  outcome: value
+  value: card ending 4242
+  celType: string
+cel:
+  expression: "input.payment.method == 'card' ? 'card ending ' + input.payment.last4 : 'bank ' + input.payment.iban"
+jsonata:
+  expression: "input.payment.method = 'card' ? 'card ending ' & input.payment.last4 : 'bank ' & input.payment.iban"
+jmespath:
+  expression: "input.payment.method == 'card' && join('', ['card ending ', input.payment.last4]) || join('', ['bank ', input.payment.iban])"

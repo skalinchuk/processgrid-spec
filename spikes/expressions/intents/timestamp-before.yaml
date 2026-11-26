@@ -1,0 +1,40 @@
+id: timestamp-before
+behaviour: 36
+description: Compare a timestamp with another, given with different offsets.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        dueAt:
+          type: string
+      required:
+        - dueAt
+      additionalProperties: false
+    value:
+      dueAt: '2026-03-01T10:00:00+02:00'
+  trigger:
+    type:
+      type: object
+      properties:
+        firedAt:
+          type: string
+      required:
+        - firedAt
+      additionalProperties: false
+    value:
+      firedAt: '2026-03-01T09:00:00Z'
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: timestamp(input.dueAt) < timestamp(trigger.firedAt)
+jsonata:
+  expression: $toMillis(input.dueAt) < $toMillis(trigger.firedAt)
+jmespath:
+  expressible: false
+  note: JMESPath has no timestamps; comparing the strings gives the wrong answer when the offsets differ.
+  naive:
+    expression: input.dueAt < trigger.firedAt
+    value: false

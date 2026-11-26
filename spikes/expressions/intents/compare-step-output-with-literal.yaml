@@ -1,0 +1,47 @@
+id: compare-step-output-with-literal
+behaviour: 4
+description: "Compare a string field of an earlier step's output with a string literal."
+variables:
+  steps:
+    type:
+      type: object
+      properties:
+        checkout:
+          type: object
+          properties:
+            output:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - overdue
+                    - returned
+                lateFee:
+                  type: number
+              required:
+                - status
+                - lateFee
+              additionalProperties: false
+          required:
+            - output
+          additionalProperties: false
+      required:
+        - checkout
+      additionalProperties: false
+    value:
+      checkout:
+        output:
+          status: active
+          lateFee: 0.92
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: "steps.checkout.output.status == 'active'"
+jsonata:
+  expression: "steps.checkout.output.status = 'active'"
+jmespath:
+  expression: "steps.checkout.output.status == 'active'"

@@ -1,0 +1,29 @@
+id: money-in-minor-units
+behaviour: 16
+description: Add monetary amounts held as integer cents and compare exactly.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        subtotalCents:
+          type: integer
+        taxCents:
+          type: integer
+      required:
+        - subtotalCents
+        - taxCents
+      additionalProperties: false
+    value:
+      subtotalCents: 1000
+      taxCents: 30
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.subtotalCents + input.taxCents == 1030
+jsonata:
+  expression: input.subtotalCents + input.taxCents = 1030
+jmespath:
+  expression: sum([input.subtotalCents, input.taxCents]) == `1030`

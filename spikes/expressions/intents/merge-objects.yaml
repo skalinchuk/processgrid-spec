@@ -1,0 +1,38 @@
+id: merge-objects
+behaviour: 34
+description: Merge two objects, the second overriding the first.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        defaults:
+          type: object
+          additionalProperties:
+            type: string
+        overrides:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - defaults
+        - overrides
+      additionalProperties: false
+    value:
+      defaults:
+        channel: email
+        language: en
+      overrides:
+        channel: sms
+expect:
+  outcome: value
+  value:
+    channel: sms
+    language: en
+cel:
+  expressible: false
+  note: CEL has no merge of maps. The author writes the object out field by field with has() and defaults, or merges in a step.
+jsonata:
+  expression: $merge([input.defaults, input.overrides])
+jmespath:
+  expression: merge(input.defaults, input.overrides)

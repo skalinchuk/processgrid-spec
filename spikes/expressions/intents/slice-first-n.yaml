@@ -1,0 +1,56 @@
+id: slice-first-n
+behaviour: 25
+description: Take the first two items of a list.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+              priceCents:
+                type: integer
+              backordered:
+                type: boolean
+            required:
+              - sku
+              - quantity
+              - priceCents
+              - backordered
+            additionalProperties: false
+      required:
+        - items
+      additionalProperties: false
+    value:
+      items:
+        - sku: A-1
+          quantity: 2
+          priceCents: 1250
+          backordered: false
+        - sku: B-2
+          quantity: 1
+          priceCents: 400
+          backordered: true
+        - sku: C-3
+          quantity: 5
+          priceCents: 90
+          backordered: false
+expect:
+  outcome: value
+  value:
+    - A-1
+    - B-2
+cel:
+  expressible: false
+  note: The profile has no slice; the lists extension of CEL is not included. The author writes [l[0], l[1]] for a fixed small n, guarded by size(l), or takes the slice in a step.
+jsonata:
+  expression: '[input.items[[0..1]].sku]'
+jmespath:
+  expression: input.items[:2].sku

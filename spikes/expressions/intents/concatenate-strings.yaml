@@ -1,0 +1,29 @@
+id: concatenate-strings
+behaviour: 28
+description: Concatenate strings.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+        - firstName
+        - lastName
+      additionalProperties: false
+    value:
+      firstName: Ann
+      lastName: Lee
+expect:
+  outcome: value
+  value: Ann Lee
+  celType: string
+cel:
+  expression: "input.firstName + ' ' + input.lastName"
+jsonata:
+  expression: "input.firstName & ' ' & input.lastName"
+jmespath:
+  expression: "join(' ', [input.firstName, input.lastName])"

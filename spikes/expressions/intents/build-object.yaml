@@ -1,0 +1,65 @@
+id: build-object
+behaviour: 33
+description: Build a new object from fields of several sources.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        id:
+          type: string
+        memberId:
+          type: string
+      required:
+        - id
+        - memberId
+      additionalProperties: false
+    value:
+      id: L-5
+      memberId: M-9
+  steps:
+    type:
+      type: object
+      properties:
+        checkout:
+          type: object
+          properties:
+            output:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - overdue
+                    - returned
+                lateFee:
+                  type: number
+              required:
+                - status
+                - lateFee
+              additionalProperties: false
+          required:
+            - output
+          additionalProperties: false
+      required:
+        - checkout
+      additionalProperties: false
+    value:
+      checkout:
+        output:
+          status: active
+          lateFee: 0.92
+expect:
+  outcome: value
+  value:
+    loanId: L-5
+    member: M-9
+    status: active
+  celType: 'object(loanId: string, member: string, status: string)'
+cel:
+  expression: "{'loanId': input.id, 'member': input.memberId, 'status': steps.checkout.output.status}"
+jsonata:
+  expression: "{'loanId': input.id, 'member': input.memberId, 'status': steps.checkout.output.status}"
+jmespath:
+  expression: '{loanId: input.id, member: input.memberId, status: steps.checkout.output.status}'

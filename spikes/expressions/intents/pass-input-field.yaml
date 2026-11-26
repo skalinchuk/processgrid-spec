@@ -1,0 +1,29 @@
+id: pass-input-field
+behaviour: 1
+description: Pass a field of the input on unchanged.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        title:
+          type: string
+        memberId:
+          type: string
+      required:
+        - title
+        - memberId
+      additionalProperties: false
+    value:
+      title: The Dispossessed
+      memberId: M-1042
+expect:
+  outcome: value
+  value: The Dispossessed
+  celType: string
+cel:
+  expression: input.title
+jsonata:
+  expression: input.title
+jmespath:
+  expression: input.title

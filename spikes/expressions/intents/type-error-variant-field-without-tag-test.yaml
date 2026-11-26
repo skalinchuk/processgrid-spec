@@ -1,0 +1,52 @@
+id: type-error-variant-field-without-tag-test
+behaviour: 45
+description: 'Detect before running: a field read from a union without testing the tag.'
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        payment:
+          oneOf:
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: card
+                last4:
+                  type: string
+              required:
+                - method
+                - last4
+              additionalProperties: false
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: bank
+                iban:
+                  type: string
+              required:
+                - method
+                - iban
+              additionalProperties: false
+      required:
+        - payment
+      additionalProperties: false
+    value:
+      payment:
+        method: bank
+        iban: GB33BUKB20201555555555
+expect:
+  outcome: type-error
+  code: PGX209
+cel:
+  expression: "'card ending ' + input.payment.last4"
+jsonata:
+  expression: "'card ending ' & input.payment.last4"
+  staticCheck: not-detected
+  note: The field exists in one variant, so a names-only check accepts it.
+jmespath:
+  expression: "join('', ['card ending ', input.payment.last4])"
+  staticCheck: not-detected
+  note: The field exists in one variant, so a names-only check accepts it.

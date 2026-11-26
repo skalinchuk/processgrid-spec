@@ -1,0 +1,30 @@
+id: type-error-optional-read-without-test
+behaviour: 45
+description: 'Detect before running: an optional field read without a presence test.'
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        ticketId:
+          type: string
+        note:
+          type: string
+      required:
+        - ticketId
+      additionalProperties: false
+    value:
+      ticketId: T-4
+expect:
+  outcome: type-error
+  code: PGX205
+cel:
+  expression: input.note.size() > 0
+jsonata:
+  expression: $length(input.note) > 0
+  staticCheck: not-detected
+  note: The name exists; whether it may be absent is not checked.
+jmespath:
+  expression: length(input.note) > `0`
+  staticCheck: not-detected
+  note: The name exists; whether it may be absent is not checked.

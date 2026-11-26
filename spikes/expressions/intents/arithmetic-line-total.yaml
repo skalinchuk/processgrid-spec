@@ -1,0 +1,34 @@
+id: arithmetic-line-total
+behaviour: 14
+description: Multiply quantity by unit price and subtract a discount.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        quantity:
+          type: integer
+        unitPriceCents:
+          type: integer
+        discountCents:
+          type: integer
+      required:
+        - quantity
+        - unitPriceCents
+        - discountCents
+      additionalProperties: false
+    value:
+      quantity: 3
+      unitPriceCents: 1250
+      discountCents: 500
+expect:
+  outcome: value
+  value: 3250
+  celType: int
+cel:
+  expression: input.quantity * input.unitPriceCents - input.discountCents
+jsonata:
+  expression: input.quantity * input.unitPriceCents - input.discountCents
+jmespath:
+  expressible: false
+  note: JMESPath has no arithmetic operators. The author computes the value in a step.

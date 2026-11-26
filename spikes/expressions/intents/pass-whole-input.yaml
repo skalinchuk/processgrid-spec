@@ -1,0 +1,31 @@
+id: pass-whole-input
+behaviour: 2
+description: Pass the whole input object on.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        title:
+          type: string
+        memberId:
+          type: string
+      required:
+        - title
+        - memberId
+      additionalProperties: false
+    value:
+      title: The Dispossessed
+      memberId: M-1042
+expect:
+  outcome: value
+  value:
+    title: The Dispossessed
+    memberId: M-1042
+  celType: 'object(title: string, memberId: string)'
+cel:
+  expression: input
+jsonata:
+  expression: input
+jmespath:
+  expression: input

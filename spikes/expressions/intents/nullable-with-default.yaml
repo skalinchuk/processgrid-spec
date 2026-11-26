@@ -1,0 +1,31 @@
+id: nullable-with-default
+behaviour: 17
+description: Use a default when a nullable field is null.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        ticketId:
+          type: string
+        closedAt:
+          type:
+            - string
+            - 'null'
+      required:
+        - ticketId
+        - closedAt
+      additionalProperties: false
+    value:
+      ticketId: T-9
+      closedAt: null
+expect:
+  outcome: value
+  value: open
+  celType: string
+cel:
+  expression: "input.closedAt != null ? input.closedAt : 'open'"
+jsonata:
+  expression: "input.closedAt != null ? input.closedAt : 'open'"
+jmespath:
+  expression: "input.closedAt || 'open'"

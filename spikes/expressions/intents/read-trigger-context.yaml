@@ -1,0 +1,31 @@
+id: read-trigger-context
+behaviour: 6
+description: "Read a field of the trigger's context: the previous fire time."
+variables:
+  trigger:
+    type:
+      type: object
+      properties:
+        previousFireTime:
+          type:
+            - string
+            - 'null'
+        firedAt:
+          type: string
+      required:
+        - previousFireTime
+        - firedAt
+      additionalProperties: false
+    value:
+      previousFireTime: '2026-11-25T06:00:00Z'
+      firedAt: '2026-11-26T06:00:00Z'
+expect:
+  outcome: value
+  value: '2026-11-25T06:00:00Z'
+  celType: string?
+cel:
+  expression: trigger.previousFireTime
+jsonata:
+  expression: trigger.previousFireTime
+jmespath:
+  expression: trigger.previousFireTime

@@ -1,0 +1,26 @@
+id: conditional-value
+behaviour: 29
+description: Choose between two values by a condition.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        totalCents:
+          type: integer
+      required:
+        - totalCents
+      additionalProperties: false
+    value:
+      totalCents: 250000
+expect:
+  outcome: value
+  value: manual
+  celType: string
+cel:
+  expression: "input.totalCents > 100000 ? 'manual' : 'auto'"
+jsonata:
+  expression: "input.totalCents > 100000 ? 'manual' : 'auto'"
+jmespath:
+  expression: "input.totalCents > `100000` && 'manual' || 'auto'"
+  note: The && || idiom fails when the first value is false-like, such as an empty string.

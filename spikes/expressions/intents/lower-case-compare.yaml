@@ -1,0 +1,27 @@
+id: lower-case-compare
+behaviour: 40
+description: Convert a string to lower case before comparing.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+        - email
+      additionalProperties: false
+    value:
+      email: Ann@Example.ORG
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expressible: false
+  note: The profile has no case conversion; lowerAscii is in the strings extension of CEL and is a candidate addition.
+jsonata:
+  expression: "$lowercase(input.email) = 'ann@example.org'"
+jmespath:
+  expressible: false
+  note: JMESPath has no case conversion.

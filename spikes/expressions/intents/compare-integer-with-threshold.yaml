@@ -1,0 +1,25 @@
+id: compare-integer-with-threshold
+behaviour: 7
+description: Compare an integer with a threshold.
+variables:
+  input:
+    type:
+      type: object
+      properties:
+        totalCents:
+          type: integer
+      required:
+        - totalCents
+      additionalProperties: false
+    value:
+      totalCents: 12000
+expect:
+  outcome: value
+  value: true
+  celType: bool
+cel:
+  expression: input.totalCents >= 10000
+jsonata:
+  expression: input.totalCents >= 10000
+jmespath:
+  expression: input.totalCents >= `10000`
