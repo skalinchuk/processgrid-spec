@@ -5,6 +5,7 @@ A profile is a restricted, precisely defined subset of a larger language. Proces
 | Profile | Files | Status |
 | --- | --- | --- |
 | The type profile | [`json-schema-profile.md`](json-schema-profile.md), with the meta-schema [`json-schema-profile.schema.json`](json-schema-profile.schema.json) | Draft |
+| The expression language, a restricted subset of CEL | [`expression-cel.md`](expression-cel.md) | Draft, under evaluation; not yet binding on engines |
 
 The meta-schema has valid and invalid examples in [`examples/valid/json-schema-profile/`](../examples/valid/json-schema-profile) and [`examples/invalid/json-schema-profile/`](../examples/invalid/json-schema-profile). It is not itself a profile schema: it describes schemas, which have no single property that tells their kinds apart, so it uses a union that is not discriminated, and the checker reports a violation of it as `PGS019` at the outermost schema object that is of no kind.
 

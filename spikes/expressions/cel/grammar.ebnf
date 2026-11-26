@@ -1,0 +1,77 @@
+(* Grammar of the restricted CEL profile, draft.
+
+   Notation, as in the CEL language definition: "|" separates alternatives,
+   "[ ]" encloses an optional part, "{ }" a part repeated zero or more times,
+   "( )" groups. Terminals are quoted. The normative text is
+   profiles/expression-cel.md; this file is a copy of its grammar sections so
+   that the prototype parser can be read side by side with it.
+
+   Differences from the CEL grammar (cel-spec v0.26.0, doc/langdef.md):
+   - a Relation has at most one relational operator: relations do not chain;
+   - no leading "." on names, no message construction "Name{...}";
+   - no uint, bytes, hexadecimal, triple-quoted literals and no comments;
+   - only the escapes listed under ESCAPE. *)
+
+(* ---- Syntax ---- *)
+
+Expr           = ConditionalOr [ "?" ConditionalOr ":" Expr ] ;
+ConditionalOr  = ConditionalAnd { "||" ConditionalAnd } ;
+ConditionalAnd = Relation { "&&" Relation } ;
+Relation       = Addition [ Relop Addition ] ;
+Relop          = "<" | "<=" | ">=" | ">" | "==" | "!=" | "in" ;
+Addition       = Multiplication { ( "+" | "-" ) Multiplication } ;
+Multiplication = Unary { ( "*" | "/" | "%" ) Unary } ;
+Unary          = Member
+               | "!" { "!" } Member
+               | "-" { "-" } Member
+               ;
+Member         = Primary { Selection } ;
+Selection      = "." SELECTOR [ "(" [ ExprList ] ")" ]
+               | "[" Expr "]"
+               ;
+Primary        = IDENT [ "(" [ ExprList ] ")" ]
+               | "(" Expr ")"
+               | "[" [ ExprList [ "," ] ] "]"
+               | "{" [ MapInits [ "," ] ] "}"
+               | LITERAL
+               ;
+ExprList       = Expr { "," Expr } ;
+MapInits       = Expr ":" Expr { "," Expr ":" Expr } ;
+
+(* ---- Lexis ----
+   In the lexical rules "[a-z]" is a character range, "*" zero or more,
+   "+" one or more, "?" zero or one, "~" any character but the one named. *)
+
+IDENT          ::= SELECTOR - RESERVED ;
+SELECTOR       ::= [_a-zA-Z][_a-zA-Z0-9]* - KEYWORD ;
+LITERAL        ::= INT_LIT | FLOAT_LIT | STRING_LIT | BOOL_LIT | NULL_LIT ;
+INT_LIT        ::= DIGIT+ ;
+FLOAT_LIT      ::= DIGIT* "." DIGIT+ EXPONENT? | DIGIT+ EXPONENT ;
+DIGIT          ::= [0-9] ;
+EXPONENT       ::= [eE] [+-]? DIGIT+ ;
+STRING_LIT     ::= [rR]? ( '"' ~( '"' | CR | LF )* '"'
+                         | "'" ~( "'" | CR | LF )* "'" ) ;
+ESCAPE         ::= "\" ( "\" | "'" | '"' | "n" | "r" | "t" )
+                 | "\u" HEXDIGIT HEXDIGIT HEXDIGIT HEXDIGIT ;
+HEXDIGIT       ::= [0-9a-fA-F] ;
+BOOL_LIT       ::= "true" | "false" ;
+NULL_LIT       ::= "null" ;
+KEYWORD        ::= BOOL_LIT | NULL_LIT | "in" ;
+RESERVED       ::= "as" | "break" | "const" | "continue" | "else"
+                 | "for" | "function" | "if" | "import" | "let"
+                 | "loop" | "package" | "namespace" | "return"
+                 | "var" | "void" | "while" ;
+WHITESPACE     ::= [\t\n\r ]+ ;
+
+(* ---- Embedding in a manifest string ----
+   Not part of the expression language: how a manifest string holds
+   expressions. TEXT is any character sequence that does not contain "${"
+   except as part of the escape "$${". The expression of an Embedded ends at
+   the first "}" that lies outside a string literal and outside a "{...}"
+   opened inside the expression. *)
+
+ManifestString = WholeValue | Template ;
+WholeValue     = "${" Expr "}" ;
+Template       = { TEXT | "$${" | Embedded } ;
+Embedded       = "${" Expr "}" ;
+PlainPath      = IDENT { "." SELECTOR | "[" ( INT_LIT | STRING_LIT ) "]" } ;
