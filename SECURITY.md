@@ -15,7 +15,7 @@ A vulnerability in one particular engine is reported to that engine's project, u
 
 Do not open a public issue, pull request or discussion for a security problem.
 
-Report it privately to: [TODO(maintainer): security-contact — private channel for security reports]
+Report it privately to: [security@processgrid.ai](mailto:security@processgrid.ai)
 
 Please include:
 

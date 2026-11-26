@@ -6,7 +6,7 @@ This document describes how decisions are made in the ProcessGrid specification 
 
 The project has one maintainer, who has the final say on every decision: what is merged, which RFCs are accepted, when a version is released and how this document changes.
 
-The maintainer is: [TODO(maintainer): maintainer-identity — name and public contact of the maintainer]
+The maintainer is: [Sergii Kalinchuk](https://github.com/skalinchuk)
 
 The maintainer is expected to decide in the open, to give reasons for a decision, and to apply the same rules to their own changes as to anyone else's — including the RFC process.
 
@@ -30,15 +30,3 @@ How to prepare a contribution is described in [CONTRIBUTING.md](CONTRIBUTING.md)
 ## Conduct and security
 
 Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md); the maintainer enforces it. Security problems are reported as described in [SECURITY.md](SECURITY.md).
-
-## Before publication
-
-The following placeholders must be filled by the maintainer before this repository is published. Each is marked in its file with the text `TODO(maintainer)` followed by the identifier given here, so that a search for `TODO(maintainer)` across the repository finds exactly these places and this list.
-
-| Identifier | File | Line | What to fill in |
-| --- | --- | --- | --- |
-| `maintainer-identity` | `GOVERNANCE.md` | 9 | The name and a public contact of the maintainer. |
-| `conduct-contact` | `CODE_OF_CONDUCT.md` | 39 | The contact method for reporting a breach of the Code of Conduct. It replaces the bracketed placeholder in the "Enforcement" section; nothing else in that file changes. |
-| `security-contact` | `SECURITY.md` | 18 | The private channel for reporting a security problem. |
-
-Line numbers are those at the time of writing; the identifier is authoritative. When all three are filled, remove this section.
