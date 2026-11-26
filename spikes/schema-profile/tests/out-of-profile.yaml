@@ -1,0 +1,363 @@
+# Hand-written schemas outside the profile. Each is wrong in one way, named by `rule`
+# (an identifier of META_RULES or CODE_RULES in profile_lint.py). `example: true` marks
+# the ones the meta-schema rejects on its own; they are also invalid examples under
+# examples/invalid/json-schema-profile/.
+- name: not
+  rule: keyword
+  example: true
+  reason: Negation is not in the profile.
+  schema:
+    not:
+      type: string
+- name: if-then-else
+  rule: keyword
+  example: true
+  reason: A general conditional is not in the profile.
+  schema:
+    type: string
+    if:
+      type: string
+      maxLength: 3
+    then:
+      type: string
+      pattern: "^a"
+- name: all-of
+  rule: keyword
+  example: true
+  reason: Intersections are not in the profile; the normaliser merges open objects.
+  schema:
+    allOf:
+      - type: string
+      - type: string
+        minLength: 1
+- name: pattern-properties
+  rule: keyword
+  example: true
+  reason: patternProperties is not in the profile.
+  schema:
+    type: object
+    patternProperties:
+      "^x-":
+        type: string
+    additionalProperties: false
+- name: draft-7-tuple
+  rule: keyword
+  example: true
+  reason: items as a list and additionalItems are the draft 7 tuple form.
+  schema:
+    type: array
+    items:
+      - type: string
+    additionalItems: false
+- name: contains
+  rule: keyword
+  example: true
+  reason: contains is not in the profile.
+  schema:
+    type: array
+    items:
+      type: string
+    contains:
+      const: x
+- name: dependent-required
+  rule: keyword
+  example: true
+  reason: Conditional presence is not in the profile.
+  schema:
+    type: object
+    properties:
+      a:
+        type: string
+      b:
+        type: string
+    additionalProperties: false
+    dependentRequired:
+      a:
+        - b
+- name: unevaluated-properties
+  rule: keyword
+  example: true
+  reason: unevaluatedProperties is not in the profile.
+  schema:
+    type: object
+    properties:
+      a:
+        type: string
+    additionalProperties: true
+    unevaluatedProperties: false
+- name: unknown-keyword
+  rule: keyword
+  example: true
+  reason: A keyword that the profile does not define is rejected, not ignored.
+  schema:
+    type: string
+    x-nullable: true
+- name: anchor
+  rule: keyword
+  example: true
+  reason: Anchors are not in the profile.
+  schema:
+    $defs:
+      name:
+        $anchor: name
+        type: string
+    $ref: "#/$defs/name"
+- name: root-reference
+  rule: ref-form
+  example: true
+  reason: Recursion goes through a named definition, not through the root.
+  schema:
+    type: object
+    properties:
+      next:
+        $ref: "#"
+    additionalProperties: false
+- name: remote-reference
+  rule: ref-form
+  example: true
+  reason: A reference names a schema of the repository by relative path, never a URL.
+  schema:
+    $ref: https://example.com/schemas/thing.json
+- name: ref-with-assertion
+  rule: ref-sibling
+  example: true
+  reason: Only annotations stand beside $ref.
+  schema:
+    $defs:
+      name:
+        type: string
+    $ref: "#/$defs/name"
+    minLength: 1
+- name: defs-not-at-root
+  rule: root-keyword
+  example: true
+  reason: $defs appear only at the root.
+  schema:
+    type: object
+    properties:
+      a:
+        type: string
+        $defs:
+          b:
+            type: string
+    additionalProperties: false
+- name: type-list
+  rule: type
+  example: true
+  reason: type is one JSON type or one JSON type with null; a union of types is written as anyOf.
+  schema:
+    type:
+      - string
+      - integer
+- name: keyword-of-another-type
+  rule: keyword-type
+  example: true
+  reason: minimum does not apply to strings.
+  schema:
+    type: string
+    minimum: 1
+- name: untyped-assertion
+  rule: untyped-assertion
+  example: true
+  reason: maxLength without type accepts every value that is not a string.
+  schema:
+    maxLength: 3
+- name: unknown-format
+  rule: format
+  example: true
+  reason: The profile recognises a fixed list of formats.
+  schema:
+    type: string
+    format: binary
+- name: open-object-implicit
+  rule: object-closure
+  example: true
+  reason: An object states whether it is closed or open.
+  schema:
+    type: object
+    properties:
+      a:
+        type: string
+- name: map-with-members
+  rule: map-form
+  example: true
+  reason: A map has no named members.
+  schema:
+    type: object
+    properties:
+      a:
+        type: string
+    additionalProperties:
+      type: integer
+- name: object-literal
+  rule: literal
+  example: true
+  reason: const and enum values are scalars.
+  schema:
+    const:
+      a: 1
+- name: single-branch-union
+  rule: union-form
+  example: true
+  reason: A union lists two or more schemas.
+  schema:
+    anyOf:
+      - type: string
+- name: boolean-schema
+  rule: value
+  example: true
+  reason: The schemas true and false are not used; {} accepts everything.
+  schema:
+    type: object
+    properties:
+      a: true
+    additionalProperties: false
+- name: lookahead
+  rule: pattern-tokens
+  example: true
+  reason: Lookaround is not in the portable regular-expression subset.
+  schema:
+    type: string
+    pattern: "^(?=.*[0-9]).+$"
+- name: unicode-property-escape
+  rule: pattern-tokens
+  example: true
+  reason: Unicode property escapes are not understood by Python's re.
+  schema:
+    type: string
+    pattern: "^\\p{Lu}"
+- name: backreference
+  rule: pattern-tokens
+  example: true
+  reason: Backreferences are not in the portable subset, and make the language non-regular.
+  schema:
+    type: string
+    pattern: "^(a)\\1$"
+- name: inline-flag
+  rule: pattern-tokens
+  example: true
+  reason: Flags are not in the portable subset.
+  schema:
+    type: string
+    pattern: "(?i)^abc$"
+- name: unbalanced-group
+  rule: pattern
+  reason: The tokens are portable, but the expression does not parse.
+  schema:
+    type: string
+    pattern: "^(ab$"
+- name: quantified-anchor
+  rule: pattern
+  reason: An anchor cannot be repeated.
+  schema:
+    type: string
+    pattern: "^*abc"
+- name: python-only-braces
+  rule: pattern-tokens
+  example: true
+  reason: "x{,3} means up to three in Python and the literal text in ECMA-262."
+  schema:
+    type: string
+    pattern: "^x{,3}$"
+- name: unicode-range
+  rule: pattern
+  reason: Ranges in a character class are between ASCII characters.
+  schema:
+    type: string
+    pattern: "^[а-я]+$"
+- name: untagged-object-union
+  rule: union
+  reason: Two object branches without a discriminator cannot be told apart.
+  schema:
+    anyOf:
+      - type: object
+        properties:
+          email:
+            type: string
+        required:
+          - email
+        additionalProperties: false
+      - type: object
+        properties:
+          phone:
+            type: string
+        required:
+          - phone
+        additionalProperties: false
+- name: overlapping-primitive-union
+  rule: union
+  reason: integer is a subset of number, so the branches overlap.
+  schema:
+    anyOf:
+      - type: number
+      - type: integer
+- name: repeated-discriminator-value
+  rule: union
+  reason: The discriminator values of the branches must differ.
+  schema:
+    oneOf:
+      - type: object
+        properties:
+          kind:
+            const: a
+          x:
+            type: string
+        required:
+          - kind
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: a
+          y:
+            type: string
+        required:
+          - kind
+        additionalProperties: false
+- name: unguarded-recursion
+  rule: recursion
+  reason: A definition that is a union containing itself defines nothing.
+  schema:
+    $defs:
+      loop:
+        anyOf:
+          - $ref: "#/$defs/loop"
+          - type: "null"
+    $ref: "#/$defs/loop"
+- name: dangling-reference
+  rule: ref-resolves
+  reason: A reference resolves to a definition.
+  schema:
+    $ref: "#/$defs/missing"
+- name: undeclared-required
+  rule: required-declared
+  reason: A required property is declared in properties.
+  schema:
+    type: object
+    properties:
+      a:
+        type: string
+    required:
+      - b
+    additionalProperties: true
+- name: enum-value-of-other-type
+  rule: literal-type
+  reason: An integer enum holds integers.
+  schema:
+    type: integer
+    enum:
+      - 1
+      - 2.5
+- name: items-false-without-prefix
+  rule: items-false
+  reason: items false without prefixItems allows only the empty array; write maxItems 0.
+  schema:
+    type: array
+    items: false
+- name: contradictory-bounds
+  rule: bounds
+  reason: No string is at least 5 and at most 3 characters long.
+  schema:
+    type: string
+    minLength: 5
+    maxLength: 3

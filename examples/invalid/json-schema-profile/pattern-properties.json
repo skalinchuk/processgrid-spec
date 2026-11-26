@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "patternProperties": {
+    "^x-": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

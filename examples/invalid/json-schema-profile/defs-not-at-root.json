@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "a": {
+      "type": "string",
+      "$defs": {
+        "b": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

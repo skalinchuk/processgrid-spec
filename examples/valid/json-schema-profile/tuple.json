@@ -1,0 +1,16 @@
+{
+  "type": "array",
+  "prefixItems": [
+    {
+      "type": "string"
+    },
+    {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  ],
+  "items": false,
+  "minItems": 2
+}

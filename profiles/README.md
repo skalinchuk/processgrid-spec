@@ -2,7 +2,11 @@
 
 A profile is a restricted, precisely defined subset of a larger language. ProcessGrid uses two, and both are normative.
 
-There are no profiles yet.
+| Profile | Files | Status |
+| --- | --- | --- |
+| The type profile | [`json-schema-profile.md`](json-schema-profile.md), with the meta-schema [`json-schema-profile.schema.json`](json-schema-profile.schema.json) | Draft |
+
+The meta-schema has valid and invalid examples in [`examples/valid/json-schema-profile/`](../examples/valid/json-schema-profile) and [`examples/invalid/json-schema-profile/`](../examples/invalid/json-schema-profile). It is not itself a profile schema: it describes schemas, which have no single property that tells their kinds apart, so it uses a union that is not discriminated, and the checker reports a violation of it as `PGS019` at the outermost schema object that is of no kind.
 
 ## What belongs here
 

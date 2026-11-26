@@ -77,6 +77,12 @@ emit_typebox() {
   node_deps && (cd ts && node src/emit.ts typebox "$1")
 }
 
+# report: regenerate the corpus report into a fresh file and compare it with the committed one.
+report() {
+  py python corpus_report.py "$WORK/corpus-report.md" &&
+    diff "$WORK/corpus-report.md" corpus-report.md && echo "corpus-report.md is up to date"
+}
+
 check ruff-check py ruff check .
 check ruff-format py ruff format --check .
 check pyright py pyright
@@ -87,6 +93,7 @@ check ts-no-any ts_no_any
 check corpus-pydantic reproduce pydantic emit_pydantic
 check corpus-zod reproduce zod emit_zod
 check corpus-typebox reproduce typebox emit_typebox
+check corpus-report report
 
 verdict="PASS"
 ((failed > 0)) && verdict="FAIL"

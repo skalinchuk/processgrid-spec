@@ -36,10 +36,16 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "C4", "SIM", "PTH", "RUF", "ANN", 
 ignore = [
     # Magic values are clearer inline in a prototype.
     "PLR2004",
+    # The checkers dispatch on many keywords; one function per keyword family reads better
+    # than splitting the dispatch further.
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S603", "S607", "PLR0913"]
+# Tests use assert, start Node.js, and spell out awkward Unicode on purpose.
+"tests/**" = ["S101", "S603", "S607", "PLR0913", "RUF001"]
 
 [tool.pyright]
 include = ["."]

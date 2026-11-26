@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "card": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "const": "card"
+        },
+        "last4": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        }
+      },
+      "required": [
+        "method",
+        "last4"
+      ],
+      "additionalProperties": false
+    },
+    "transfer": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "const": "transfer"
+        },
+        "iban": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"
+        }
+      },
+      "required": [
+        "method",
+        "iban"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/card"
+    },
+    {
+      "$ref": "#/$defs/transfer"
+    },
+    {
+      "type": "null"
+    }
+  ]
+}

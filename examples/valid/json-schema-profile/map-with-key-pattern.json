@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "additionalProperties": {
+    "type": "number",
+    "minimum": 0,
+    "exclusiveMaximum": 1,
+    "multipleOf": 0.01
+  }
+}

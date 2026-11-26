@@ -1,0 +1,9 @@
+{
+  "$defs": {
+    "name": {
+      "type": "string"
+    }
+  },
+  "$ref": "#/$defs/name",
+  "minLength": 1
+}

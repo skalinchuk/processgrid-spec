@@ -1,0 +1,15 @@
+{
+  "anyOf": [
+    {
+      "type": "string",
+      "format": "date"
+    },
+    {
+      "type": "integer",
+      "minimum": 0
+    },
+    {
+      "type": "boolean"
+    }
+  ]
+}

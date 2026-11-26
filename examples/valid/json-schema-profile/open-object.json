@@ -1,0 +1,10 @@
+{
+  "description": "Labels chosen by the author; open by intent.",
+  "type": "object",
+  "properties": {
+    "owner": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

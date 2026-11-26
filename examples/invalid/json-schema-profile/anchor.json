@@ -1,0 +1,9 @@
+{
+  "$defs": {
+    "name": {
+      "$anchor": "name",
+      "type": "string"
+    }
+  },
+  "$ref": "#/$defs/name"
+}

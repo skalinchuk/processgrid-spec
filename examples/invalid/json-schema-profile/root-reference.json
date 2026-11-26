@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "next": {
+      "$ref": "#"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "if": {
+    "type": "string",
+    "maxLength": 3
+  },
+  "then": {
+    "type": "string",
+    "pattern": "^a"
+  }
+}

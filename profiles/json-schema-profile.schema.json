@@ -1,0 +1,799 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/profiles/json-schema-profile.schema.json",
+  "title": "ProcessGrid JSON Schema profile",
+  "description": "Accepts the JSON Schemas that are within the ProcessGrid profile of JSON Schema 2020-12, as far as a JSON Schema can express it. The rules it cannot express are listed in json-schema-profile.md and are checked by code; a schema is in the profile when it passes this meta-schema and those rules. This meta-schema is not itself a profile schema: it describes schemas, which have no single discriminating property, so its union of kinds is not discriminated.",
+  "$ref": "#/$defs/kind",
+  "properties": {
+    "$schema": {
+      "description": "The dialect: JSON Schema 2020-12.",
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "$id": {
+      "description": "The identifier of the schema.",
+      "type": "string",
+      "minLength": 1
+    },
+    "$defs": {
+      "description": "Named definitions, the only targets of a reference and the only way to recursion.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/schema"
+      }
+    }
+  },
+  "$defs": {
+    "schema": {
+      "description": "A subschema: a schema of any kind that does not use the keywords reserved for the root.",
+      "$ref": "#/$defs/kind",
+      "properties": {
+        "$schema": false,
+        "$id": false,
+        "$defs": false
+      }
+    },
+    "kind": {
+      "description": "A schema of one of the kinds the profile allows. Every kind is closed: it accepts its own keywords and the annotations, and nothing else.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "A short name.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the value means.",
+          "type": "string"
+        },
+        "default": {
+          "description": "An annotation: the value assumed when the member is left out. It has no effect on validation."
+        },
+        "examples": {
+          "description": "Example values.",
+          "type": "array"
+        },
+        "deprecated": {
+          "description": "Whether the value should no longer be used.",
+          "type": "boolean"
+        },
+        "readOnly": {
+          "description": "Whether the value is managed by its owner and not written by others.",
+          "type": "boolean"
+        },
+        "writeOnly": {
+          "description": "Whether the value is written and never read back.",
+          "type": "boolean"
+        },
+        "$comment": {
+          "description": "A comment for the authors of the schema.",
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "$ref": "#/$defs/anything"
+        },
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "$ref": "#/$defs/literal"
+        },
+        {
+          "$ref": "#/$defs/anyOfUnion"
+        },
+        {
+          "$ref": "#/$defs/oneOfUnion"
+        },
+        {
+          "$ref": "#/$defs/nullType"
+        },
+        {
+          "$ref": "#/$defs/booleanType"
+        },
+        {
+          "$ref": "#/$defs/stringType"
+        },
+        {
+          "$ref": "#/$defs/numberType"
+        },
+        {
+          "$ref": "#/$defs/arrayType"
+        },
+        {
+          "$ref": "#/$defs/recordType"
+        },
+        {
+          "$ref": "#/$defs/mapType"
+        }
+      ]
+    },
+    "anything": {
+      "description": "The schema {}: any JSON value.",
+      "properties": {},
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs"
+        ]
+      }
+    },
+    "reference": {
+      "description": "A reference to a named definition, of this file or of another schema file of the repository. Only annotations may stand beside it.",
+      "required": [
+        "$ref"
+      ],
+      "properties": {
+        "$ref": {
+          "description": "A local reference #/$defs/<name>, or a relative path to a .schema.json file optionally followed by #/$defs/<name>.",
+          "type": "string",
+          "pattern": "^(?:#/\\$defs/[A-Za-z][A-Za-z0-9_.-]*|(?:\\.\\./|\\./)*[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*\\.schema\\.json(?:#/\\$defs/[A-Za-z][A-Za-z0-9_.-]*)?)$"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "$ref"
+        ]
+      }
+    },
+    "literal": {
+      "description": "A schema that fixes the value by const or enum, without type. Values are scalars: strings, numbers, booleans and null.",
+      "anyOf": [
+        {
+          "description": "A single allowed value.",
+          "required": [
+            "const"
+          ],
+          "properties": {
+            "const": {
+              "$ref": "#/$defs/scalar"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "title",
+              "description",
+              "default",
+              "examples",
+              "deprecated",
+              "readOnly",
+              "writeOnly",
+              "$comment",
+              "$schema",
+              "$id",
+              "$defs",
+              "const"
+            ]
+          }
+        },
+        {
+          "description": "A list of allowed values.",
+          "required": [
+            "enum"
+          ],
+          "properties": {
+            "enum": {
+              "$ref": "#/$defs/scalarList"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "title",
+              "description",
+              "default",
+              "examples",
+              "deprecated",
+              "readOnly",
+              "writeOnly",
+              "$comment",
+              "$schema",
+              "$id",
+              "$defs",
+              "enum"
+            ]
+          }
+        }
+      ]
+    },
+    "anyOfUnion": {
+      "description": "A union written with anyOf. Its branches are discriminated or of disjoint types; that rule is checked by code.",
+      "required": [
+        "anyOf"
+      ],
+      "properties": {
+        "anyOf": {
+          "$ref": "#/$defs/branches"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "anyOf"
+        ]
+      }
+    },
+    "oneOfUnion": {
+      "description": "A union written with oneOf, under the same rule as anyOf.",
+      "required": [
+        "oneOf"
+      ],
+      "properties": {
+        "oneOf": {
+          "$ref": "#/$defs/branches"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "oneOf"
+        ]
+      }
+    },
+    "nullType": {
+      "description": "The null value.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "null"
+        },
+        "const": {
+          "type": "null"
+        },
+        "enum": {
+          "type": "array",
+          "items": {
+            "type": "null"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "const",
+          "enum"
+        ]
+      }
+    },
+    "booleanType": {
+      "description": "A boolean, optionally fixed by const or enum.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The JSON type boolean, alone or together with null.",
+          "enum": [
+            "boolean",
+            [
+              "boolean",
+              "null"
+            ],
+            [
+              "null",
+              "boolean"
+            ]
+          ]
+        },
+        "const": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enum": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "const",
+          "enum"
+        ]
+      }
+    },
+    "stringType": {
+      "description": "A string and its constraints.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The JSON type string, alone or together with null.",
+          "enum": [
+            "string",
+            [
+              "string",
+              "null"
+            ],
+            [
+              "null",
+              "string"
+            ]
+          ]
+        },
+        "minLength": {
+          "$ref": "#/$defs/count"
+        },
+        "maxLength": {
+          "$ref": "#/$defs/count"
+        },
+        "pattern": {
+          "$ref": "#/$defs/portablePattern"
+        },
+        "format": {
+          "description": "A format the profile recognises; an engine asserts it.",
+          "enum": [
+            "date",
+            "time",
+            "date-time",
+            "duration",
+            "email",
+            "uri",
+            "uuid",
+            "ipv4",
+            "ipv6",
+            "hostname"
+          ]
+        },
+        "contentEncoding": {
+          "description": "An annotation: how binary content is encoded in the string.",
+          "type": "string"
+        },
+        "contentMediaType": {
+          "description": "An annotation: the media type of the content.",
+          "type": "string"
+        },
+        "const": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enum": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "minLength",
+          "maxLength",
+          "pattern",
+          "format",
+          "contentEncoding",
+          "contentMediaType",
+          "const",
+          "enum"
+        ]
+      }
+    },
+    "numberType": {
+      "description": "A number or an integer and its constraints.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "number or integer, alone or together with null.",
+          "enum": [
+            "number",
+            "integer",
+            [
+              "number",
+              "null"
+            ],
+            [
+              "null",
+              "number"
+            ],
+            [
+              "integer",
+              "null"
+            ],
+            [
+              "null",
+              "integer"
+            ]
+          ]
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "exclusiveMinimum": {
+          "type": "number"
+        },
+        "exclusiveMaximum": {
+          "type": "number"
+        },
+        "multipleOf": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "const": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "enum": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "minimum",
+          "maximum",
+          "exclusiveMinimum",
+          "exclusiveMaximum",
+          "multipleOf",
+          "const",
+          "enum"
+        ]
+      }
+    },
+    "arrayType": {
+      "description": "A list or a tuple. A tuple lists its leading items in prefixItems; items then gives the rest, or false for none.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The JSON type array, alone or together with null.",
+          "enum": [
+            "array",
+            [
+              "array",
+              "null"
+            ],
+            [
+              "null",
+              "array"
+            ]
+          ]
+        },
+        "items": {
+          "description": "The schema of every item, or of every item after prefixItems; false only after prefixItems.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/schema"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        "prefixItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/schema"
+          },
+          "minItems": 1
+        },
+        "minItems": {
+          "$ref": "#/$defs/count"
+        },
+        "maxItems": {
+          "$ref": "#/$defs/count"
+        },
+        "uniqueItems": {
+          "type": "boolean"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "items",
+          "prefixItems",
+          "minItems",
+          "maxItems",
+          "uniqueItems"
+        ]
+      }
+    },
+    "recordType": {
+      "description": "An object with named members. additionalProperties is required and is false for a closed object or true for an open one.",
+      "required": [
+        "type",
+        "additionalProperties"
+      ],
+      "properties": {
+        "type": {
+          "description": "The JSON type object, alone or together with null.",
+          "enum": [
+            "object",
+            [
+              "object",
+              "null"
+            ],
+            [
+              "null",
+              "object"
+            ]
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/schema"
+          }
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "additionalProperties": {
+          "type": "boolean"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "properties",
+          "required",
+          "additionalProperties"
+        ]
+      }
+    },
+    "mapType": {
+      "description": "A map from keys chosen by the author to values of one schema. It has no named members.",
+      "required": [
+        "type",
+        "additionalProperties"
+      ],
+      "properties": {
+        "type": {
+          "description": "The JSON type object, alone or together with null.",
+          "enum": [
+            "object",
+            [
+              "object",
+              "null"
+            ],
+            [
+              "null",
+              "object"
+            ]
+          ]
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/schema",
+          "type": "object"
+        },
+        "propertyNames": {
+          "$ref": "#/$defs/keySchema"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "$schema",
+          "$id",
+          "$defs",
+          "type",
+          "additionalProperties",
+          "propertyNames"
+        ]
+      }
+    },
+    "keySchema": {
+      "description": "The constraints on the keys of a map: a string schema without format, const or enum.",
+      "properties": {
+        "type": {
+          "const": "string"
+        },
+        "minLength": {
+          "$ref": "#/$defs/count"
+        },
+        "maxLength": {
+          "$ref": "#/$defs/count"
+        },
+        "pattern": {
+          "$ref": "#/$defs/portablePattern"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "title",
+          "description",
+          "default",
+          "examples",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "$comment",
+          "type",
+          "minLength",
+          "maxLength",
+          "pattern"
+        ]
+      }
+    },
+    "branches": {
+      "description": "The branches of a union: two or more schemas.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/schema"
+      },
+      "minItems": 2
+    },
+    "scalar": {
+      "description": "A string, a number, a boolean or null.",
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "scalarList": {
+      "description": "A non-empty list of distinct scalars.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scalar"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "count": {
+      "description": "A count: a non-negative integer.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "portablePattern": {
+      "description": "A regular expression made only of the tokens of the portable subset. Lookaround, named groups, inline flags, backreferences, Unicode property escapes and other escapes outside the subset fail this pattern; how the tokens nest, where quantifiers stand and the order of range bounds are checked by code.",
+      "type": "string",
+      "pattern": "^(?:(?:\\((?:\\?:)?)+(?:[^\\\\^$.*+?()\\[\\]{}|]|[\\^$.|)]|\\\\(?:[dDwWsStnrfv/\\\\^$.*+?()\\[\\]{}|]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|\\[\\^?(?:[^\\\\\\[\\]]|\\\\(?:[dwstnrfv/\\\\^$.*+?()\\[\\]{}|-]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}))+\\])|[^\\\\^$.*+?()\\[\\]{}|]|[\\^$.|)]|\\\\(?:[dDwWsStnrfv/\\\\^$.*+?()\\[\\]{}|]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|\\[\\^?(?:[^\\\\\\[\\]]|\\\\(?:[dwstnrfv/\\\\^$.*+?()\\[\\]{}|-]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}))+\\]|(?:[*+?]|\\{[0-9]+(?:,[0-9]*)?\\})\\??)*$"
+    }
+  }
+}

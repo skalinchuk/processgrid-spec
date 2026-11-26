@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from decimal import Decimal
 from pathlib import Path
 
 
@@ -17,6 +16,7 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(dumps(value), encoding="utf-8")
 
 
-def load_exact(path: Path) -> object:
-    """Load JSON keeping every number exact: integers as int, the rest as Decimal."""
-    return json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+def load_json(path: Path) -> object:
+    """Load a JSON file. Numbers become int or float; emitters write floats in their shortest
+    round-trip form, so `Decimal(repr(x))` recovers the number as written."""
+    return json.loads(path.read_text(encoding="utf-8"))
