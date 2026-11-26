@@ -1,0 +1,7 @@
+{
+  "code": "PGS001",
+  "severity": "error",
+  "pointer": "/metadata",
+  "message": "The required property `name` is missing.",
+  "hint": "Add a name."
+}

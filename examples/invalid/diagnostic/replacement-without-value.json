@@ -1,0 +1,12 @@
+{
+  "code": "PGS002",
+  "severity": "error",
+  "pointer": "/spec/limits/attempts",
+  "message": "The value is a string, but an integer is required.",
+  "fix": {
+    "description": "Write the number without quotation marks.",
+    "replacement": {
+      "pointer": "/spec/limits/attempts"
+    }
+  }
+}

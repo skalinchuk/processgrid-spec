@@ -1,0 +1,11 @@
+{
+  "code": "PGS002",
+  "severity": "error",
+  "pointer": "",
+  "message": "The document is an array, but an object is required.",
+  "expected": "object",
+  "actual": "array",
+  "fix": {
+    "description": "Write the document as a mapping with the keys `apiVersion`, `kind`, `metadata` and `spec`."
+  }
+}

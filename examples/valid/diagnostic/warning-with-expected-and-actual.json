@@ -1,0 +1,12 @@
+{
+  "code": "PGS003",
+  "severity": "warning",
+  "pointer": "/spec/mode",
+  "source": "manifests/example.yaml",
+  "message": "The value `quick` is not one of the allowed values.",
+  "expected": [
+    "fast",
+    "thorough"
+  ],
+  "actual": "quick"
+}

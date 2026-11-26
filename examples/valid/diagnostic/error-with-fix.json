@@ -1,0 +1,16 @@
+{
+  "code": "PGS002",
+  "severity": "error",
+  "pointer": "/spec/limits/attempts",
+  "source": "manifests/example.yaml",
+  "message": "The value is a string, but an integer is required.",
+  "expected": "integer",
+  "actual": "string",
+  "fix": {
+    "description": "Write the number without quotation marks.",
+    "replacement": {
+      "pointer": "/spec/limits/attempts",
+      "value": 3
+    }
+  }
+}

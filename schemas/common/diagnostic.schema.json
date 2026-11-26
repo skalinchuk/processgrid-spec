@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.dev/spec/schemas/common/diagnostic.schema.json",
+  "title": "Diagnostic",
+  "description": "One machine-readable finding about a document: which rule was broken, where, what was expected, what was found and, when one can be offered, how to fix it. The fields are explained in docs/conventions.md.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "$ref": "#/$defs/code"
+    },
+    "severity": {
+      "$ref": "#/$defs/severity"
+    },
+    "pointer": {
+      "$ref": "#/$defs/pointer"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "message": {
+      "description": "One sentence for a human reader that says what is wrong. The wording is not stable and consumers do not parse it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "expected": {
+      "description": "What the rule requires at the location, as JSON data: for example the name of a type, the list of allowed values or a pattern. Its shape is fixed per code."
+    },
+    "actual": {
+      "description": "What was found at the location, as JSON data, in a form that can be compared with `expected`. Its shape is fixed per code."
+    },
+    "fix": {
+      "$ref": "#/$defs/fix"
+    }
+  },
+  "required": [
+    "code",
+    "severity",
+    "pointer",
+    "message"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "code": {
+      "description": "The stable identifier of the rule that was broken: `PG`, one upper-case letter that names the area, and three digits.",
+      "type": "string",
+      "pattern": "^PG[A-Z][0-9]{3}$"
+    },
+    "severity": {
+      "description": "How serious the finding is. `error`: the document is not valid. `warning`: the document is valid but probably not what its author meant. `info`: advice that needs no action.",
+      "type": "string",
+      "enum": [
+        "error",
+        "warning",
+        "info"
+      ]
+    },
+    "pointer": {
+      "description": "The JSON pointer (RFC 6901) of the location in the document named by `source`. The empty string is the root of the document.",
+      "type": "string",
+      "pattern": "^(/([^/~]|~[01])*)*$"
+    },
+    "source": {
+      "description": "The name of the document that `pointer` points into, such as a file path or the name a manifest was submitted under. It may be left out when only one document was checked.",
+      "type": "string",
+      "minLength": 1
+    },
+    "fix": {
+      "description": "A suggested correction. It is a suggestion: applying it does not guarantee a valid document.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "One sentence for a human reader that says what to change.",
+          "type": "string",
+          "minLength": 1
+        },
+        "replacement": {
+          "$ref": "#/$defs/replacement"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "replacement": {
+      "description": "The suggested correction in a form a program can apply: one value to put at one location of the document named by `source`.",
+      "type": "object",
+      "properties": {
+        "pointer": {
+          "description": "The JSON pointer (RFC 6901) of the value to replace, or of a member to add to an object that exists.",
+          "$ref": "#/$defs/pointer"
+        },
+        "value": {
+          "description": "The JSON value to put at `pointer`. Any value is allowed, `null` included."
+        }
+      },
+      "required": [
+        "pointer",
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

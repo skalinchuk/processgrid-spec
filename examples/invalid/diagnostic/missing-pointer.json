@@ -1,0 +1,5 @@
+{
+  "code": "PGS001",
+  "severity": "error",
+  "message": "The required property `name` is missing."
+}
