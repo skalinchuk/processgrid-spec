@@ -1,0 +1,56 @@
+- name: tuple-into-same
+  source: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  target: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  expected: true
+- name: tuple-into-wider-items
+  source: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  target: {type: array, prefixItems: [{type: string}, {type: number}], items: false, minItems: 2}
+  expected: true
+- name: tuple-into-wrong-items
+  source: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  target: {type: array, prefixItems: [{type: integer}, {type: integer}], items: false, minItems: 2}
+  expected: false
+- name: tuple-into-array
+  source: {type: array, prefixItems: [{type: integer}, {type: integer}], items: false, minItems: 2}
+  target: {type: array, items: {type: integer}}
+  expected: true
+- name: tuple-into-array-of-other
+  source: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  target: {type: array, items: {type: integer}}
+  expected: false
+- name: array-into-tuple
+  source: {type: array, items: {type: integer}}
+  target: {type: array, prefixItems: [{type: integer}, {type: integer}], items: false, minItems: 2}
+  expected: false
+- name: bounded-array-into-tuple
+  source: {type: array, items: {type: integer}, minItems: 2, maxItems: 2}
+  target: {type: array, prefixItems: [{type: integer}, {type: number}], items: false, minItems: 2}
+  expected: true
+- name: closed-tuple-into-open-tuple
+  source: {type: array, prefixItems: [{type: string}], items: false, minItems: 1}
+  target: {type: array, prefixItems: [{type: string}], minItems: 1}
+  expected: true
+- name: open-tuple-into-closed-tuple
+  source: {type: array, prefixItems: [{type: string}], minItems: 1}
+  target: {type: array, prefixItems: [{type: string}], items: false, minItems: 1}
+  expected: false
+- name: tuple-with-rest-into-rest
+  source: {type: array, prefixItems: [{type: string}], items: {type: integer}, minItems: 1}
+  target: {type: array, prefixItems: [{type: string}], items: {type: number}, minItems: 1}
+  expected: true
+- name: tuple-with-rest-into-longer-prefix
+  source: {type: array, prefixItems: [{type: string}], items: {type: integer}, minItems: 1}
+  target: {type: array, prefixItems: [{type: string}, {type: integer}], items: {type: integer}, minItems: 1}
+  expected: true
+- name: tuple-with-rest-into-string-rest
+  source: {type: array, prefixItems: [{type: string}], items: {type: integer}, minItems: 1}
+  target: {type: array, prefixItems: [{type: string}, {type: string}], items: {type: integer}}
+  expected: false
+- name: optional-second-item
+  source: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 1}
+  target: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  expected: false
+- name: emitter-tuple-without-items-false
+  source: {type: array, prefixItems: [{type: string}, {type: integer}], minItems: 2, maxItems: 2}
+  target: {type: array, prefixItems: [{type: string}, {type: integer}], items: false, minItems: 2}
+  expected: true

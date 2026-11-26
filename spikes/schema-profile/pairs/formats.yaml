@@ -1,0 +1,70 @@
+- name: date-into-date
+  source: {type: string, format: date}
+  target: {type: string, format: date}
+  expected: true
+- name: date-into-string
+  source: {type: string, format: date}
+  target: {type: string}
+  expected: true
+- name: string-into-date
+  source: {type: string}
+  target: {type: string, format: date}
+  expected: false
+- name: date-into-date-time
+  source: {type: string, format: date}
+  target: {type: string, format: date-time}
+  expected: false
+- name: email-into-uri
+  source: {type: string, format: email}
+  target: {type: string, format: uri}
+  expected: false
+- name: uuid-into-length
+  source: {type: string, format: uuid}
+  target: {type: string, minLength: 36, maxLength: 36}
+  expected: false
+  conservative: true
+  note: Every UUID has 36 characters, but the length of a format is not known to the algorithm, so a format on the source is not used to prove a length or a pattern.
+- name: date-with-pattern-into-date
+  source: {type: string, format: date, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  target: {type: string, format: date}
+  expected: true
+- name: date-into-date-with-pattern
+  source: {type: string, format: date}
+  target: {type: string, format: date, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  expected: false
+  conservative: true
+  note: Every RFC 3339 full-date matches the pattern, but the algorithm does not know the language of a format.
+- name: zulu-date-time-into-date-time
+  source: {type: string, format: date-time, pattern: "Z$"}
+  target: {type: string, format: date-time}
+  expected: true
+- name: date-time-into-zulu-date-time
+  source: {type: string, format: date-time}
+  target: {type: string, format: date-time, pattern: "Z$"}
+  expected: false
+- name: date-enum-into-date
+  source: {type: string, enum: ["2024-01-01", "2024-02-29"]}
+  target: {type: string, format: date}
+  expected: true
+- name: invalid-date-enum-into-date
+  source: {type: string, enum: ["2024-01-01", "2023-02-29"]}
+  target: {type: string, format: date}
+  expected: false
+- name: ipv4-into-ipv6
+  source: {type: string, format: ipv4}
+  target: {type: string, format: ipv6}
+  expected: false
+- name: hostname-into-hostname
+  source: {type: string, format: hostname, maxLength: 63}
+  target: {type: string, format: hostname}
+  expected: true
+- name: time-into-time
+  source: {type: string, format: time}
+  target: {type: string, format: time}
+  expected: true
+- name: duration-into-string-with-p
+  source: {type: string, format: duration}
+  target: {type: string, pattern: "^P"}
+  expected: false
+  conservative: true
+  note: Every duration starts with P, but a format on the source is not used to prove a pattern.

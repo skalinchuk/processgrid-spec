@@ -4,7 +4,7 @@
       "title": "Name",
       "type": "string"
     },
-    "middle_name": {
+    "middleName": {
       "anyOf": [
         {
           "type": "string"
@@ -13,12 +13,12 @@
           "type": "null"
         }
       ],
-      "title": "Middle Name"
+      "title": "Middlename"
     }
   },
   "required": [
     "name",
-    "middle_name"
+    "middleName"
   ],
   "title": "NullableField",
   "type": "object"

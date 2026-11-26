@@ -1,0 +1,76 @@
+- name: closed-into-same
+  source: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  expected: true
+- name: width-subtyping-into-open
+  source: {type: object, properties: {a: {type: string}, b: {type: integer}}, required: [a, b], additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: true}
+  expected: true
+- name: width-subtyping-into-closed
+  source: {type: object, properties: {a: {type: string}, b: {type: integer}}, required: [a, b], additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  expected: false
+- name: depth-subtyping
+  source: {type: object, properties: {a: {type: integer}}, required: [a], additionalProperties: false}
+  target: {type: object, properties: {a: {type: number}}, required: [a], additionalProperties: false}
+  expected: true
+- name: depth-subtyping-fails
+  source: {type: object, properties: {a: {type: number}}, required: [a], additionalProperties: false}
+  target: {type: object, properties: {a: {type: integer}}, required: [a], additionalProperties: false}
+  expected: false
+- name: required-into-optional
+  source: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}}, additionalProperties: false}
+  expected: true
+- name: optional-into-required
+  source: {type: object, properties: {a: {type: string}}, additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  expected: false
+- name: missing-into-required
+  source: {type: object, properties: {b: {type: string}}, required: [b], additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}, b: {type: string}}, required: [a, b], additionalProperties: false}
+  expected: false
+- name: closed-into-target-with-extra-optional
+  source: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  target: {type: object, properties: {a: {type: string}, b: {type: integer}}, required: [a], additionalProperties: false}
+  expected: true
+- name: open-into-closed
+  source: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: true}
+  target: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}
+  expected: false
+- name: open-into-open
+  source: {type: object, properties: {a: {type: string}}, required: [a], additionalProperties: true}
+  target: {type: object, properties: {a: {type: string}}, additionalProperties: true}
+  expected: true
+- name: open-into-open-with-typed-optional
+  source: {type: object, properties: {a: {type: string}}, additionalProperties: true}
+  target: {type: object, properties: {a: {type: string}, b: {type: integer}}, additionalProperties: true}
+  expected: false
+- name: empty-closed-into-empty-open
+  source: {type: object, additionalProperties: false}
+  target: {type: object, additionalProperties: true}
+  expected: true
+- name: any-object-into-closed
+  source: {type: object, additionalProperties: true}
+  target: {type: object, additionalProperties: false}
+  expected: false
+- name: nested-object-depth
+  source: {type: object, properties: {address: {type: object, properties: {city: {type: string, minLength: 1}}, required: [city], additionalProperties: false}}, required: [address], additionalProperties: false}
+  target: {type: object, properties: {address: {type: object, properties: {city: {type: string}}, required: [city], additionalProperties: true}}, required: [address], additionalProperties: false}
+  expected: true
+- name: nested-object-depth-fails
+  source: {type: object, properties: {address: {type: object, properties: {city: {type: string}}, required: [city], additionalProperties: false}}, required: [address], additionalProperties: false}
+  target: {type: object, properties: {address: {type: object, properties: {city: {type: string, minLength: 1}}, required: [city], additionalProperties: false}}, required: [address], additionalProperties: false}
+  expected: false
+- name: unknown-member-into-typed
+  source: {type: object, properties: {payload: {}}, required: [payload], additionalProperties: false}
+  target: {type: object, properties: {payload: {type: object, additionalProperties: true}}, required: [payload], additionalProperties: false}
+  expected: false
+- name: typed-member-into-unknown
+  source: {type: object, properties: {payload: {type: object, additionalProperties: true}}, required: [payload], additionalProperties: false}
+  target: {type: object, properties: {payload: {}}, required: [payload], additionalProperties: false}
+  expected: true
+- name: defaulted-optional-into-required
+  source: {type: object, properties: {retries: {type: integer, default: 3}}, additionalProperties: false}
+  target: {type: object, properties: {retries: {type: integer}}, required: [retries], additionalProperties: false}
+  expected: false

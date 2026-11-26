@@ -31,7 +31,7 @@
           "title": "Total",
           "type": "integer"
         },
-        "next_cursor": {
+        "nextCursor": {
           "anyOf": [
             {
               "type": "string"
@@ -40,13 +40,13 @@
               "type": "null"
             }
           ],
-          "title": "Next Cursor"
+          "title": "Nextcursor"
         }
       },
       "required": [
         "items",
         "total",
-        "next_cursor"
+        "nextCursor"
       ],
       "title": "Page[Order]",
       "type": "object"
@@ -64,7 +64,7 @@
           "title": "Total",
           "type": "integer"
         },
-        "next_cursor": {
+        "nextCursor": {
           "anyOf": [
             {
               "type": "string"
@@ -73,13 +73,13 @@
               "type": "null"
             }
           ],
-          "title": "Next Cursor"
+          "title": "Nextcursor"
         }
       },
       "required": [
         "items",
         "total",
-        "next_cursor"
+        "nextCursor"
       ],
       "title": "Page[User]",
       "type": "object"

@@ -1,0 +1,58 @@
+- name: array-items-covariant
+  source: {type: array, items: {type: integer}}
+  target: {type: array, items: {type: number}}
+  expected: true
+- name: array-items-contravariant-fails
+  source: {type: array, items: {type: number}}
+  target: {type: array, items: {type: integer}}
+  expected: false
+- name: array-into-any-array
+  source: {type: array, items: {type: string}}
+  target: {type: array}
+  expected: true
+- name: any-array-into-typed-array
+  source: {type: array}
+  target: {type: array, items: {type: string}}
+  expected: false
+- name: array-length-into-wider
+  source: {type: array, items: {type: string}, minItems: 1, maxItems: 10}
+  target: {type: array, items: {type: string}, maxItems: 20}
+  expected: true
+- name: array-length-into-narrower
+  source: {type: array, items: {type: string}, maxItems: 20}
+  target: {type: array, items: {type: string}, maxItems: 10}
+  expected: false
+- name: array-min-items-fails
+  source: {type: array, items: {type: string}}
+  target: {type: array, items: {type: string}, minItems: 1}
+  expected: false
+- name: unique-into-plain
+  source: {type: array, items: {type: string}, uniqueItems: true}
+  target: {type: array, items: {type: string}}
+  expected: true
+- name: plain-into-unique
+  source: {type: array, items: {type: string}}
+  target: {type: array, items: {type: string}, uniqueItems: true}
+  expected: false
+- name: single-item-into-unique
+  source: {type: array, items: {type: string}, maxItems: 1}
+  target: {type: array, items: {type: string}, uniqueItems: true}
+  expected: true
+- name: distinct-tuple-into-unique
+  source: {type: array, prefixItems: [{const: a}, {const: b}], items: false, minItems: 2}
+  target: {type: array, uniqueItems: true}
+  expected: false
+  conservative: true
+  note: The two items are different constants, so the arrays are always unique, but uniqueness is only taken from uniqueItems on the source.
+- name: empty-array-into-anything-array
+  source: {type: array, maxItems: 0}
+  target: {type: array, items: {type: string}, uniqueItems: true}
+  expected: true
+- name: nested-array
+  source: {type: array, items: {type: array, items: {type: integer, minimum: 0}}}
+  target: {type: array, items: {type: array, items: {type: integer}}}
+  expected: true
+- name: nested-array-fails
+  source: {type: array, items: {type: array, items: {type: integer}}}
+  target: {type: array, items: {type: array, items: {type: integer, minimum: 0}}}
+  expected: false

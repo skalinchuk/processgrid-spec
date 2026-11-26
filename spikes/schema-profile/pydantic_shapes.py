@@ -23,6 +23,7 @@ from pydantic import (
     EmailStr,
     Field,
 )
+from pydantic.alias_generators import to_camel
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,12 @@ class Inexpressible:
 
 
 # --- objects and fields -------------------------------------------------------------
+
+
+class Camel(BaseModel):
+    """Python names in snake_case, JSON names in camelCase, as the other libraries write them."""
+
+    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
 
 
 class Person(BaseModel):
@@ -47,12 +54,12 @@ class OptionalFieldNoNull(BaseModel):
     nickname: str = Field(default="")
 
 
-class NullableField(BaseModel):
+class NullableField(Camel):
     name: str
     middle_name: str | None
 
 
-class OptionalNullableField(BaseModel):
+class OptionalNullableField(Camel):
     name: str
     middle_name: str | None = None
 
@@ -197,7 +204,7 @@ class Documented(BaseModel):
     price: float = Field(title="Price", description="The price in the shop's currency.")
 
 
-class WithDeprecated(BaseModel):
+class WithDeprecated(Camel):
     name: str
     legacy_code: str | None = Field(default=None, deprecated=True)
 
@@ -211,7 +218,7 @@ class WithReadOnly(BaseModel):
 # --- generics and composition ---------------------------------------------------------
 
 
-class Page[T](BaseModel):
+class Page[T](Camel):
     items: list[T]
     total: int
     next_cursor: str | None

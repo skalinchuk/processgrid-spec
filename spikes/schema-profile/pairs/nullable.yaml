@@ -1,0 +1,48 @@
+- name: string-into-nullable-string
+  source: {type: string}
+  target: {type: [string, "null"]}
+  expected: true
+- name: nullable-string-into-string
+  source: {type: [string, "null"]}
+  target: {type: string}
+  expected: false
+- name: null-into-nullable
+  source: {type: "null"}
+  target: {type: ["null", integer]}
+  expected: true
+- name: nullable-into-nullable-wider
+  source: {type: [integer, "null"], minimum: 0}
+  target: {type: ["null", number]}
+  expected: true
+- name: nullable-into-nullable-narrower
+  source: {type: [number, "null"]}
+  target: {type: [integer, "null"]}
+  expected: false
+- name: nullable-enum
+  source: {type: [string, "null"], enum: [a, null]}
+  target: {type: [string, "null"], enum: [a, b, null]}
+  expected: true
+- name: nullable-enum-into-non-nullable
+  source: {type: [string, "null"], enum: [a, null]}
+  target: {type: string, enum: [a, b]}
+  expected: false
+- name: nullable-type-array-into-union
+  source: {type: [string, "null"], maxLength: 3}
+  target: {anyOf: [{type: string}, {type: "null"}]}
+  expected: true
+- name: union-into-nullable-type-array
+  source: {anyOf: [{type: string, maxLength: 3}, {type: "null"}]}
+  target: {type: [string, "null"], maxLength: 2}
+  expected: false
+- name: nullable-object-into-optional-member
+  source: {type: object, properties: {address: {type: [object, "null"], properties: {city: {type: string}}, additionalProperties: false}}, required: [address], additionalProperties: false}
+  target: {type: object, properties: {address: {type: object, properties: {city: {type: string}}, additionalProperties: false}}, additionalProperties: false}
+  expected: false
+- name: required-member-into-nullable-member
+  source: {type: object, properties: {middleName: {type: string}}, required: [middleName], additionalProperties: false}
+  target: {type: object, properties: {middleName: {type: [string, "null"]}}, required: [middleName], additionalProperties: false}
+  expected: true
+- name: nullable-array
+  source: {type: [array, "null"], items: {type: integer}}
+  target: {type: ["null", array], items: {type: number}}
+  expected: true

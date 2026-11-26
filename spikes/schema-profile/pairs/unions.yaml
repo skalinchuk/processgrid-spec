@@ -1,0 +1,100 @@
+- name: branch-into-union
+  source: {type: string}
+  target: {anyOf: [{type: string}, {type: integer}]}
+  expected: true
+- name: union-into-branch
+  source: {anyOf: [{type: string}, {type: integer}]}
+  target: {type: string}
+  expected: false
+- name: union-into-wider-union
+  source: {anyOf: [{type: string}, {type: integer}]}
+  target: {anyOf: [{type: string}, {type: number}, {type: boolean}]}
+  expected: true
+- name: union-into-narrower-union
+  source: {anyOf: [{type: string}, {type: boolean}]}
+  target: {anyOf: [{type: string}, {type: number}]}
+  expected: false
+- name: union-branch-constraints
+  source: {anyOf: [{type: string, maxLength: 5}, {type: integer, minimum: 0}]}
+  target: {anyOf: [{type: integer}, {type: string, maxLength: 10}]}
+  expected: true
+- name: union-branch-constraints-fail
+  source: {anyOf: [{type: string, maxLength: 50}, {type: integer, minimum: 0}]}
+  target: {anyOf: [{type: integer}, {type: string, maxLength: 10}]}
+  expected: false
+- name: oneof-into-anyof
+  source: {oneOf: [{type: string}, {type: integer}]}
+  target: {anyOf: [{type: integer}, {type: string}]}
+  expected: true
+- name: anyof-into-oneof
+  source: {anyOf: [{type: string}, {type: integer}]}
+  target: {oneOf: [{type: integer}, {type: string}]}
+  expected: true
+- name: branch-into-discriminated-union
+  source: {type: object, properties: {kind: {const: cat}, lives: {type: integer}}, required: [kind, lives], additionalProperties: false}
+  target: {$defs: {cat: {type: object, properties: {kind: {const: cat}, lives: {type: integer}}, required: [kind, lives], additionalProperties: false}, dog: {type: object, properties: {kind: {const: dog}, good: {type: boolean}}, required: [kind, good], additionalProperties: false}}, anyOf: [{$ref: "#/$defs/cat"}, {$ref: "#/$defs/dog"}]}
+  expected: true
+- name: branch-into-discriminated-union-wrong-member
+  source: {type: object, properties: {kind: {const: cat}, lives: {type: string}}, required: [kind, lives], additionalProperties: false}
+  target: {$defs: {cat: {type: object, properties: {kind: {const: cat}, lives: {type: integer}}, required: [kind, lives], additionalProperties: false}, dog: {type: object, properties: {kind: {const: dog}, good: {type: boolean}}, required: [kind, good], additionalProperties: false}}, anyOf: [{$ref: "#/$defs/cat"}, {$ref: "#/$defs/dog"}]}
+  expected: false
+- name: unknown-tag-into-discriminated-union
+  source: {type: object, properties: {kind: {const: bird}}, required: [kind], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  expected: false
+- name: discriminated-union-into-same
+  source: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  target: {oneOf: [{type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}]}
+  expected: true
+- name: discriminated-union-into-subset
+  source: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  target: {type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}
+  expected: false
+- name: discriminated-union-into-open-object
+  source: {anyOf: [{type: object, properties: {kind: {const: cat}, lives: {type: integer}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  target: {type: object, properties: {kind: {type: string}}, required: [kind], additionalProperties: true}
+  expected: true
+- name: tag-enum-split-into-branches
+  source: {type: object, properties: {kind: {enum: [cat, dog]}}, required: [kind], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  expected: true
+- name: tag-enum-split-misses-branch
+  source: {type: object, properties: {kind: {enum: [cat, cow]}}, required: [kind], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  expected: false
+- name: unfixed-tag-into-discriminated-union
+  source: {type: object, properties: {kind: {type: string}}, required: [kind], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  expected: false
+- name: optional-tag-into-discriminated-union
+  source: {type: object, properties: {kind: {const: cat}}, additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: cat}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: dog}}, required: [kind], additionalProperties: false}]}
+  expected: false
+- name: object-and-null-union-into-same
+  source: {anyOf: [{type: object, properties: {a: {type: string}}, required: [a], additionalProperties: false}, {type: "null"}]}
+  target: {anyOf: [{type: "null"}, {type: object, properties: {a: {type: string}}, additionalProperties: true}]}
+  expected: true
+- name: nullable-discriminated-union
+  source: {type: "null"}
+  target: {anyOf: [{type: object, properties: {kind: {const: a}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: b}}, required: [kind], additionalProperties: false}, {type: "null"}]}
+  expected: true
+- name: string-into-discriminated-union
+  source: {type: string}
+  target: {anyOf: [{type: object, properties: {kind: {const: a}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: b}}, required: [kind], additionalProperties: false}]}
+  expected: false
+- name: integer-tag
+  source: {type: object, properties: {version: {const: 2}, data: {type: string}}, required: [version, data], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {version: {const: 1}}, required: [version], additionalProperties: true}, {type: object, properties: {version: {const: 2.0}, data: {type: string}}, required: [version], additionalProperties: false}]}
+  expected: true
+- name: undiscriminated-object-target
+  source: {type: object, properties: {email: {type: string}}, required: [email], additionalProperties: false}
+  target: {type: object, properties: {email: {type: string}, phone: {type: string}}, additionalProperties: false}
+  expected: true
+- name: oneof-into-branch
+  source: {oneOf: [{type: string}, {type: "null"}]}
+  target: {type: string}
+  expected: false
+- name: oneof-discriminated-into-wider-branches
+  source: {oneOf: [{type: object, properties: {kind: {const: a}, n: {type: integer}}, required: [kind, n], additionalProperties: false}, {type: object, properties: {kind: {const: b}}, required: [kind], additionalProperties: false}]}
+  target: {oneOf: [{type: object, properties: {kind: {const: a}, n: {type: number}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: b}}, required: [kind], additionalProperties: true}]}
+  expected: true

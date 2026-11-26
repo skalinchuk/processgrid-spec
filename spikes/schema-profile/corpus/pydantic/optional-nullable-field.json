@@ -4,7 +4,7 @@
       "title": "Name",
       "type": "string"
     },
-    "middle_name": {
+    "middleName": {
       "anyOf": [
         {
           "type": "string"
@@ -14,7 +14,7 @@
         }
       ],
       "default": null,
-      "title": "Middle Name"
+      "title": "Middlename"
     }
   },
   "required": [

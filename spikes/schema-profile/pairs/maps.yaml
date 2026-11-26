@@ -1,0 +1,66 @@
+- name: map-into-map
+  source: {type: object, additionalProperties: {type: integer}}
+  target: {type: object, additionalProperties: {type: number}}
+  expected: true
+- name: map-into-map-fails
+  source: {type: object, additionalProperties: {type: number}}
+  target: {type: object, additionalProperties: {type: integer}}
+  expected: false
+- name: map-key-pattern-into-plain-map
+  source: {type: object, propertyNames: {type: string, pattern: "^[a-z]+$"}, additionalProperties: {type: integer}}
+  target: {type: object, additionalProperties: {type: integer}}
+  expected: true
+- name: plain-map-into-key-pattern
+  source: {type: object, additionalProperties: {type: integer}}
+  target: {type: object, propertyNames: {type: string, pattern: "^[a-z]+$"}, additionalProperties: {type: integer}}
+  expected: false
+- name: key-pattern-into-wider-key-pattern
+  source: {type: object, propertyNames: {pattern: "^[a-z]+$"}, additionalProperties: {type: string}}
+  target: {type: object, propertyNames: {pattern: "^[a-z0-9_]+$", maxLength: 100}, additionalProperties: {type: string}}
+  expected: false
+- name: key-pattern-with-length-into-key-pattern
+  source: {type: object, propertyNames: {pattern: "^[a-z]+$", maxLength: 20}, additionalProperties: {type: string}}
+  target: {type: object, propertyNames: {pattern: "^[a-z0-9_]+$", maxLength: 100}, additionalProperties: {type: string}}
+  expected: true
+- name: record-into-map
+  source: {type: object, properties: {a: {type: integer}, b: {type: integer}}, required: [a], additionalProperties: false}
+  target: {type: object, additionalProperties: {type: integer}}
+  expected: true
+- name: record-into-map-wrong-value
+  source: {type: object, properties: {a: {type: integer}, b: {type: string}}, additionalProperties: false}
+  target: {type: object, additionalProperties: {type: integer}}
+  expected: false
+- name: record-into-map-wrong-key
+  source: {type: object, properties: {A: {type: integer}}, additionalProperties: false}
+  target: {type: object, propertyNames: {pattern: "^[a-z]+$"}, additionalProperties: {type: integer}}
+  expected: false
+- name: open-record-into-map
+  source: {type: object, properties: {a: {type: integer}}, additionalProperties: true}
+  target: {type: object, additionalProperties: {type: integer}}
+  expected: false
+- name: map-into-open-record
+  source: {type: object, additionalProperties: {type: integer}}
+  target: {type: object, properties: {count: {type: number}}, additionalProperties: true}
+  expected: true
+- name: map-into-open-record-fails
+  source: {type: object, additionalProperties: {type: integer}}
+  target: {type: object, properties: {a: {type: string}}, additionalProperties: true}
+  expected: false
+- name: map-into-required-record
+  source: {type: object, additionalProperties: {type: integer}}
+  target: {type: object, properties: {a: {type: integer}}, required: [a], additionalProperties: true}
+  expected: false
+- name: map-with-excluded-key-into-open-record
+  source: {type: object, propertyNames: {pattern: "^x-"}, additionalProperties: {type: integer}}
+  target: {type: object, properties: {name: {type: string}}, additionalProperties: true}
+  expected: true
+- name: finite-key-map-into-closed-record
+  source: {type: object, propertyNames: {pattern: "^(a|b)$"}, additionalProperties: {type: integer}}
+  target: {type: object, properties: {a: {type: integer}, b: {type: integer}}, additionalProperties: false}
+  expected: false
+  conservative: true
+  note: The keys can only be a or b, but a map is never compared with a closed record key by key.
+- name: map-of-objects-into-map-of-open-objects
+  source: {type: object, additionalProperties: {type: object, properties: {sku: {type: string}}, required: [sku], additionalProperties: false}}
+  target: {type: object, additionalProperties: {type: object, additionalProperties: true}}
+  expected: true

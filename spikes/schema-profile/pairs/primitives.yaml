@@ -1,0 +1,54 @@
+- name: string-into-string
+  source: {type: string}
+  target: {type: string}
+  expected: true
+- name: string-into-integer
+  source: {type: string}
+  target: {type: integer}
+  expected: false
+- name: integer-into-number
+  source: {type: integer}
+  target: {type: number}
+  expected: true
+- name: number-into-integer
+  source: {type: number}
+  target: {type: integer}
+  expected: false
+- name: boolean-into-boolean
+  source: {type: boolean}
+  target: {type: boolean}
+  expected: true
+- name: boolean-into-string
+  source: {type: boolean}
+  target: {type: string}
+  expected: false
+- name: null-into-null
+  source: {type: "null"}
+  target: {type: "null"}
+  expected: true
+- name: null-into-string
+  source: {type: "null"}
+  target: {type: string}
+  expected: false
+- name: anything-into-anything
+  source: {}
+  target: {}
+  expected: true
+- name: string-into-anything
+  source: {type: string}
+  target: {description: Any value.}
+  expected: true
+- name: anything-into-string
+  source: {}
+  target: {type: string}
+  expected: false
+- name: annotations-are-ignored
+  source: {type: string, title: Name, description: A name., deprecated: true, readOnly: true, default: x}
+  target: {type: string, writeOnly: true, examples: [a]}
+  expected: true
+- name: anything-into-union-of-every-type
+  source: {}
+  target: {anyOf: [{type: "null"}, {type: boolean}, {type: string}, {type: number}, {type: array}, {type: object, additionalProperties: true}]}
+  expected: false
+  conservative: true
+  note: The target covers every JSON type, but the source {} is compared as a whole and not split by type.

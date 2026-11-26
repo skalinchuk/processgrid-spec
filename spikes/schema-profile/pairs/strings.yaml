@@ -1,0 +1,74 @@
+- name: length-into-wider
+  source: {type: string, minLength: 2, maxLength: 5}
+  target: {type: string, minLength: 1, maxLength: 10}
+  expected: true
+- name: length-into-narrower
+  source: {type: string, minLength: 1, maxLength: 64}
+  target: {type: string, maxLength: 32}
+  expected: false
+- name: unbounded-into-min-length
+  source: {type: string}
+  target: {type: string, minLength: 1}
+  expected: false
+- name: min-length-into-plain
+  source: {type: string, minLength: 1}
+  target: {type: string}
+  expected: true
+- name: zero-length-into-enum
+  source: {type: string, maxLength: 0}
+  target: {type: string, enum: ["", a]}
+  expected: true
+- name: string-enum-subset
+  source: {type: string, enum: [red, green]}
+  target: {type: string, enum: [red, green, blue]}
+  expected: true
+- name: string-enum-superset
+  source: {type: string, enum: [red, green, blue]}
+  target: {type: string, enum: [red, green]}
+  expected: false
+- name: const-into-enum
+  source: {const: v1}
+  target: {enum: [v1, v2]}
+  expected: true
+- name: const-into-other-const
+  source: {type: string, const: v1}
+  target: {type: string, const: v2}
+  expected: false
+- name: enum-into-string-with-pattern
+  source: {type: string, enum: [abc, abd]}
+  target: {type: string, pattern: "^ab"}
+  expected: true
+- name: enum-into-string-with-pattern-fails
+  source: {type: string, enum: [abc, xbd]}
+  target: {type: string, pattern: "^ab"}
+  expected: false
+- name: enum-into-length
+  source: {enum: [ab, abc]}
+  target: {type: string, maxLength: 3}
+  expected: true
+- name: enum-into-length-fails
+  source: {enum: [ab, abcd]}
+  target: {type: string, maxLength: 3}
+  expected: false
+- name: string-into-enum
+  source: {type: string}
+  target: {type: string, enum: [a, b]}
+  expected: false
+- name: mixed-literals-into-union
+  source: {enum: [auto, 0]}
+  target: {anyOf: [{type: string}, {type: integer, minimum: 0}]}
+  expected: true
+- name: mixed-literals-into-union-fails
+  source: {enum: [auto, -1]}
+  target: {anyOf: [{type: string}, {type: integer, minimum: 0}]}
+  expected: false
+- name: length-counts-code-points
+  source: {const: "😀😀"}
+  target: {type: string, maxLength: 2}
+  expected: true
+- name: finite-pattern-into-enum
+  source: {type: string, pattern: "^(a|b)$"}
+  target: {type: string, enum: [a, b]}
+  expected: false
+  conservative: true
+  note: The pattern denotes the finite language {a, b}, but a target that lists values is compared only with a source that lists values.

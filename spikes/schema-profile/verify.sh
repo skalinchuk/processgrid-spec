@@ -83,6 +83,11 @@ report() {
     diff "$WORK/corpus-report.md" corpus-report.md && echo "corpus-report.md is up to date"
 }
 
+# generated SCRIPT FILE: regenerate a report into a fresh file and compare it with FILE.
+generated() {
+  py python "$1" "$WORK/$2" && diff "$WORK/$2" "$2" && echo "$2 is up to date"
+}
+
 check ruff-check py ruff check .
 check ruff-format py ruff format --check .
 check pyright py pyright
@@ -94,6 +99,8 @@ check corpus-pydantic reproduce pydantic emit_pydantic
 check corpus-zod reproduce zod emit_zod
 check corpus-typebox reproduce typebox emit_typebox
 check corpus-report report
+check cross-emitter generated cross_emitter.py cross-emitter.md
+check pairs-report generated evidence.py pairs-report.md
 
 verdict="PASS"
 ((failed > 0)) && verdict="FAIL"

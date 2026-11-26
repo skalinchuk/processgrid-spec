@@ -1,0 +1,132 @@
+- name: integer-range-into-wider
+  source: {type: integer, minimum: 0, maximum: 10}
+  target: {type: integer, minimum: -5, maximum: 100}
+  expected: true
+- name: integer-range-into-narrower
+  source: {type: integer, minimum: 0, maximum: 100}
+  target: {type: integer, minimum: 0, maximum: 10}
+  expected: false
+- name: unbounded-into-bounded
+  source: {type: number}
+  target: {type: number, minimum: 0}
+  expected: false
+- name: bounded-into-unbounded
+  source: {type: number, minimum: 0, maximum: 1}
+  target: {type: number}
+  expected: true
+- name: inclusive-into-exclusive-same-bound
+  source: {type: number, minimum: 0}
+  target: {type: number, exclusiveMinimum: 0}
+  expected: false
+- name: exclusive-into-inclusive-same-bound
+  source: {type: number, exclusiveMinimum: 0}
+  target: {type: number, minimum: 0}
+  expected: true
+- name: exclusive-max-into-inclusive-max
+  source: {type: number, exclusiveMaximum: 1}
+  target: {type: number, maximum: 1}
+  expected: true
+- name: inclusive-max-into-exclusive-max
+  source: {type: number, maximum: 1}
+  target: {type: number, exclusiveMaximum: 1}
+  expected: false
+- name: integer-exclusive-into-inclusive-shifted
+  source: {type: integer, exclusiveMinimum: 0}
+  target: {type: integer, minimum: 1}
+  expected: true
+- name: integer-inclusive-into-exclusive-shifted
+  source: {type: integer, minimum: 1, exclusiveMaximum: 10}
+  target: {type: integer, exclusiveMinimum: 0, maximum: 9}
+  expected: true
+- name: integer-just-outside
+  source: {type: integer, minimum: 0, maximum: 10}
+  target: {type: integer, minimum: 0, exclusiveMaximum: 10}
+  expected: false
+- name: multiple-of-into-divisor
+  source: {type: integer, multipleOf: 10}
+  target: {type: integer, multipleOf: 5}
+  expected: true
+- name: multiple-of-into-non-divisor
+  source: {type: integer, multipleOf: 5}
+  target: {type: integer, multipleOf: 10}
+  expected: false
+- name: decimal-multiple-of
+  source: {type: number, multipleOf: 0.1}
+  target: {type: number, multipleOf: 0.05}
+  expected: true
+- name: decimal-multiple-of-reverse
+  source: {type: number, multipleOf: 0.05}
+  target: {type: number, multipleOf: 0.1}
+  expected: false
+- name: number-into-multiple-of
+  source: {type: number, minimum: 0, maximum: 1}
+  target: {type: number, multipleOf: 0.01}
+  expected: false
+- name: integer-into-multiple-of-fraction
+  source: {type: integer}
+  target: {type: number, multipleOf: 0.5}
+  expected: true
+- name: integral-number-into-integer
+  source: {type: number, multipleOf: 2}
+  target: {type: integer}
+  expected: true
+- name: half-steps-into-integer
+  source: {type: number, multipleOf: 0.5}
+  target: {type: integer}
+  expected: false
+- name: small-lattice-enumerated
+  source: {type: number, multipleOf: 0.25, minimum: 0, maximum: 1}
+  target: {type: number, enum: [0, 0.25, 0.5, 0.75, 1]}
+  expected: true
+- name: small-lattice-misses-one
+  source: {type: number, multipleOf: 0.25, minimum: 0, maximum: 1}
+  target: {type: number, enum: [0, 0.25, 0.75, 1]}
+  expected: false
+- name: single-point-into-multiple-of
+  source: {type: number, minimum: 0.3, maximum: 0.3}
+  target: {type: number, multipleOf: 0.1}
+  expected: true
+- name: empty-range-is-assignable-to-anything-numeric
+  source: {type: integer, minimum: 1, exclusiveMaximum: 2, multipleOf: 3}
+  target: {type: integer, maximum: -100}
+  expected: true
+- name: bounded-integer-into-enum
+  source: {type: integer, minimum: 1, maximum: 3}
+  target: {type: integer, enum: [1, 2, 3]}
+  expected: true
+- name: bounded-integer-into-smaller-enum
+  source: {type: integer, minimum: 1, maximum: 3}
+  target: {type: integer, enum: [1, 2]}
+  expected: false
+- name: safe-integer-into-unbounded
+  source: {type: integer, minimum: -9007199254740991, maximum: 9007199254740991}
+  target: {type: integer}
+  expected: true
+- name: unbounded-into-safe-integer
+  source: {type: integer}
+  target: {type: integer, minimum: -9007199254740991, maximum: 9007199254740991}
+  expected: false
+- name: int32-into-int64
+  source: {type: integer, minimum: -2147483648, maximum: 2147483647}
+  target: {type: integer, minimum: -9223372036854775808, maximum: 9223372036854775807}
+  expected: true
+- name: exact-decimal-bounds
+  source: {type: number, minimum: 0.1, maximum: 0.3}
+  target: {type: number, minimum: 0.1, maximum: 0.30000000000000004}
+  expected: true
+- name: exact-decimal-bounds-reverse
+  source: {type: number, minimum: 0.1, maximum: 0.30000000000000004}
+  target: {type: number, minimum: 0.1, maximum: 0.3}
+  expected: false
+- name: number-with-integral-step-into-integer-range
+  source: {type: number, multipleOf: 3, minimum: 0, maximum: 30}
+  target: {type: integer, minimum: 0, maximum: 30}
+  expected: true
+- name: number-split-across-integer-and-fraction-branches
+  source: {type: number, minimum: 0, maximum: 1}
+  target: {anyOf: [{type: integer}, {const: 0.5}]}
+  expected: false
+- name: integers-into-integer-branch
+  source: {type: integer, minimum: 0}
+  target: {anyOf: [{type: integer}, {const: 0.5}]}
+  expected: true

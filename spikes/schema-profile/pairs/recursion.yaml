@@ -1,0 +1,52 @@
+- name: tree-into-same
+  source: {$defs: {node: {type: object, properties: {value: {type: integer}, children: {type: array, items: {$ref: "#/$defs/node"}}}, required: [value, children], additionalProperties: false}}, $ref: "#/$defs/node"}
+  target: {$defs: {tree: {type: object, properties: {value: {type: integer}, children: {type: array, items: {$ref: "#/$defs/tree"}}}, required: [value, children], additionalProperties: false}}, $ref: "#/$defs/tree"}
+  expected: true
+- name: tree-into-wider-tree
+  source: {$defs: {node: {type: object, properties: {value: {type: integer}, children: {type: array, items: {$ref: "#/$defs/node"}}}, required: [value, children], additionalProperties: false}}, $ref: "#/$defs/node"}
+  target: {$defs: {tree: {type: object, properties: {value: {type: number}, children: {type: array, items: {$ref: "#/$defs/tree"}}}, required: [value], additionalProperties: true}}, $ref: "#/$defs/tree"}
+  expected: true
+- name: tree-into-narrower-tree
+  source: {$defs: {node: {type: object, properties: {value: {type: number}, children: {type: array, items: {$ref: "#/$defs/node"}}}, required: [value, children], additionalProperties: false}}, $ref: "#/$defs/node"}
+  target: {$defs: {tree: {type: object, properties: {value: {type: integer}, children: {type: array, items: {$ref: "#/$defs/tree"}}}, required: [value, children], additionalProperties: false}}, $ref: "#/$defs/tree"}
+  expected: false
+- name: tree-deep-mismatch
+  source: {$defs: {node: {type: object, properties: {value: {type: integer}, children: {type: array, items: {$ref: "#/$defs/node"}}}, required: [value], additionalProperties: false}}, $ref: "#/$defs/node"}
+  target: {$defs: {tree: {type: object, properties: {value: {type: integer}, children: {type: array, items: {$ref: "#/$defs/tree"}}}, required: [value, children], additionalProperties: false}}, $ref: "#/$defs/tree"}
+  expected: false
+- name: list-into-same
+  source: {$defs: {list: {type: object, properties: {value: {type: integer}, next: {anyOf: [{$ref: "#/$defs/list"}, {type: "null"}]}}, required: [value, next], additionalProperties: false}}, $ref: "#/$defs/list"}
+  target: {$defs: {chain: {type: object, properties: {value: {type: integer}, next: {anyOf: [{type: "null"}, {$ref: "#/$defs/chain"}]}}, required: [value, next], additionalProperties: false}}, $ref: "#/$defs/chain"}
+  expected: true
+- name: list-into-optional-next
+  source: {$defs: {list: {type: object, properties: {value: {type: integer}, next: {anyOf: [{$ref: "#/$defs/list"}, {type: "null"}]}}, required: [value, next], additionalProperties: false}}, $ref: "#/$defs/list"}
+  target: {$defs: {chain: {type: object, properties: {value: {type: number}, next: {anyOf: [{type: "null"}, {$ref: "#/$defs/chain"}]}}, required: [value], additionalProperties: false}}, $ref: "#/$defs/chain"}
+  expected: true
+- name: list-into-non-nullable-next
+  source: {$defs: {list: {type: object, properties: {value: {type: integer}, next: {anyOf: [{$ref: "#/$defs/list"}, {type: "null"}]}}, required: [value, next], additionalProperties: false}}, $ref: "#/$defs/list"}
+  target: {$defs: {chain: {type: object, properties: {value: {type: integer}, next: {$ref: "#/$defs/chain"}}, required: [value], additionalProperties: false}}, $ref: "#/$defs/chain"}
+  expected: false
+- name: finite-unrolling-into-recursive
+  source: {type: object, properties: {value: {type: integer}, next: {type: object, properties: {value: {type: integer}, next: {type: "null"}}, required: [value, next], additionalProperties: false}}, required: [value, next], additionalProperties: false}
+  target: {$defs: {list: {type: object, properties: {value: {type: integer}, next: {anyOf: [{$ref: "#/$defs/list"}, {type: "null"}]}}, required: [value, next], additionalProperties: false}}, $ref: "#/$defs/list"}
+  expected: true
+- name: recursive-into-finite-unrolling
+  source: {$defs: {list: {type: object, properties: {value: {type: integer}, next: {anyOf: [{$ref: "#/$defs/list"}, {type: "null"}]}}, required: [value, next], additionalProperties: false}}, $ref: "#/$defs/list"}
+  target: {type: object, properties: {value: {type: integer}, next: {anyOf: [{type: object, properties: {value: {type: integer}, next: {type: "null"}}, required: [value, next], additionalProperties: false}, {type: "null"}]}}, required: [value, next], additionalProperties: false}
+  expected: false
+- name: mutual-recursion
+  source: {$defs: {a: {type: object, properties: {b: {type: array, items: {$ref: "#/$defs/b"}}}, required: [b], additionalProperties: false}, b: {type: object, properties: {a: {anyOf: [{$ref: "#/$defs/a"}, {type: "null"}]}}, required: [a], additionalProperties: false}}, $ref: "#/$defs/a"}
+  target: {$defs: {x: {type: object, properties: {b: {type: array, items: {type: object, properties: {a: {anyOf: [{$ref: "#/$defs/x"}, {type: "null"}]}}, additionalProperties: true}}}, required: [b], additionalProperties: false}}, $ref: "#/$defs/x"}
+  expected: true
+- name: ref-into-inline
+  source: {$defs: {name: {type: string, minLength: 1}}, type: object, properties: {name: {$ref: "#/$defs/name"}}, required: [name], additionalProperties: false}
+  target: {type: object, properties: {name: {type: string}}, required: [name], additionalProperties: false}
+  expected: true
+- name: inline-into-ref
+  source: {type: object, properties: {name: {type: string}}, required: [name], additionalProperties: false}
+  target: {$defs: {name: {type: string, minLength: 1}}, type: object, properties: {name: {$ref: "#/$defs/name"}}, required: [name], additionalProperties: false}
+  expected: false
+- name: ref-chain
+  source: {$defs: {a: {$ref: "#/$defs/b"}, b: {type: integer, minimum: 0}}, $ref: "#/$defs/a"}
+  target: {$defs: {c: {type: number}}, $ref: "#/$defs/c"}
+  expected: true
