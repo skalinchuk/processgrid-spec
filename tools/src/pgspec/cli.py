@@ -1,0 +1,72 @@
+"""Command line: ``pgspec check`` and ``pgspec fmt``."""
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from pgspec import __version__
+from pgspec.check import Report, run_check, run_format, write_results
+from pgspec.repo import RepositoryError, find_root
+
+EXIT_OK = 0
+EXIT_FINDINGS = 1
+EXIT_USAGE = 2
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pgspec", description="Validate the specification repository."
+    )
+    parser.add_argument("--version", action="version", version=f"pgspec {__version__}")
+    # The option is accepted before and after the command; SUPPRESS keeps the value given
+    # before the command from being overwritten by the default of the one after it.
+    parser.add_argument("--root", type=Path, help="repository root (default: found from here)")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--root", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    check = commands.add_parser(
+        "check",
+        parents=[common],
+        help="check schemas, examples, conformance cases and formatting",
+    )
+    check.add_argument(
+        "--results", type=Path, metavar="FILE", help="write one JSON record per example and case"
+    )
+    fmt = commands.add_parser(
+        "fmt", parents=[common], help="rewrite JSON and YAML files into canonical form"
+    )
+    fmt.add_argument("--check", action="store_true", help="report only, change nothing")
+    return parser
+
+
+def _emit(report: Report, label: str, summary: str) -> int:
+    findings = report.sorted_findings()
+    for finding in findings:
+        print(finding.render())  # noqa: T201 - findings are the output of this program
+    print(f"{label}: {summary}")  # noqa: T201 - the summary is the output of this program
+    return EXIT_FINDINGS if findings else EXIT_OK
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command line and return the exit status."""
+    arguments = _parser().parse_args(argv)
+    root: Path | None = arguments.root
+    if root is None:
+        try:
+            root = find_root(Path(__file__).parent, Path.cwd())
+        except RepositoryError as error:
+            print(f"pgspec: no repository root: {error}", file=sys.stderr)  # noqa: T201 - usage error
+            return EXIT_USAGE
+    if arguments.command == "check":
+        report = run_check(root)
+        results: Path | None = arguments.results
+        if results is not None:
+            write_results(report, results)
+        return _emit(report, "pgspec check", report.summary())
+    check_only: bool = arguments.check
+    report = run_format(root, rewrite=not check_only)
+    for path in report.rewritten:
+        print(f"formatted {path}")  # noqa: T201 - progress is the output of this program
+    summary = f"{len(report.sorted_findings())} findings; {report.formatted_files} formatted files"
+    return _emit(report, "pgspec fmt", summary)

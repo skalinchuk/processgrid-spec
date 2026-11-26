@@ -1,0 +1,25 @@
+"""Repository conventions the checker relies on, kept in one place."""
+
+# Base of every schema identifier. Provisional: change it here and nowhere else.
+SPEC_BASE_URI = "https://processgrid.dev/spec/"
+
+JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
+
+SCHEMA_ROOTS = ("schemas", "profiles", "conformance")
+SCHEMA_SUFFIX = ".schema.json"
+
+INDEX_PATH = "schemas/index.json"
+DIAGNOSTICS_PATH = "schemas/common/schema-diagnostics.json"
+
+EXAMPLES_VALID = "examples/valid"
+EXAMPLES_INVALID = "examples/invalid"
+SIDECAR_SUFFIX = ".expected.json"
+
+CASES_ROOT = "conformance"
+CASE_SCHEMA_PATH = "conformance/case.schema.json"
+CASE_RESULTS_DIR = "results"
+
+DATA_SUFFIXES = (".json", ".yaml", ".yml")
+YAML_SUFFIXES = (".yaml", ".yml")
+
+DIAGNOSTIC_CODE_PATTERN = r"^PG[A-Z][0-9]{3}$"

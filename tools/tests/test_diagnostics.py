@@ -1,0 +1,298 @@
+"""The diagnostics table and the reduction of validation outcomes."""
+
+import json
+import re
+from typing import Any
+
+import pytest
+
+from pgspec.config import DIAGNOSTICS_PATH
+from pgspec.diagnostics import DiagnosticTable, TableError, load_table, parse_table
+from pgspec.documents import JsonValue
+from pgspec.schemas import SchemaSet
+
+from .conftest import REPOSITORY_ROOT, Repo
+
+
+@pytest.fixture(scope="module")
+def table() -> DiagnosticTable:
+    return load_table(REPOSITORY_ROOT)
+
+
+def diagnose(
+    schema: dict[str, Any], instance: JsonValue, table: DiagnosticTable
+) -> list[tuple[str, str]]:
+    schemas = SchemaSet.of({"s.schema.json": schema})
+    return [(d.code, d.pointer) for d in schemas.diagnose("s.schema.json", instance, table)]
+
+
+def test_table_covers_the_keywords_of_a_typed_subset(table: DiagnosticTable) -> None:
+    expected = {
+        "type", "required", "enum", "const", "additionalProperties", "unevaluatedProperties",
+        "propertyNames", "minProperties", "maxProperties", "dependentRequired", "items",
+        "unevaluatedItems", "contains", "minContains", "maxContains", "minItems", "maxItems",
+        "uniqueItems", "minLength", "maxLength", "pattern", "format", "minimum", "maximum",
+        "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "oneOf", "anyOf", "not", "$ref",
+    }  # fmt: skip
+    assert expected <= set(table.keywords)
+    assert table.keywords["required"] == "PGS001"
+    assert table.fallback not in table.keywords.values()
+    assert table.code_for("no-such-keyword") == table.fallback
+    assert table.code_for(None) == table.fallback
+
+
+def test_table_codes_are_schema_level_and_titled(table: DiagnosticTable) -> None:
+    for code, title in table.titles.items():
+        assert re.fullmatch(r"PGS[0-9]{3}", code)
+        assert title.strip()
+    assert set(table.keywords.values()) | {table.fallback} == set(table.titles)
+
+
+def good_table() -> dict[str, JsonValue]:
+    return {
+        "fallback": "PGS099",
+        "keywords": {"required": "PGS001"},
+        "codes": {"PGS001": {"title": "Missing"}, "PGS099": {"title": "Other"}},
+    }
+
+
+def test_parse_table_accepts_a_well_formed_table() -> None:
+    parsed = parse_table(good_table())
+    assert parsed.code_for("required") == "PGS001"
+    assert parsed.code_for("type") == "PGS099"
+
+
+@pytest.mark.parametrize(
+    ("change", "pointer"),
+    [
+        ({"fallback": "PGS555"}, "/fallback"),
+        ({"fallback": None}, "/fallback"),
+        ({"keywords": {}}, "/keywords"),
+        ({"keywords": {"required": "PGS777"}}, "/keywords/required"),
+        ({"keywords": {"required": 1}}, "/keywords/required"),
+        ({"codes": []}, "/codes"),
+        (
+            {"codes": {"S1": {"title": "x"}, "PGS001": {"title": "x"}, "PGS099": {"title": "x"}}},
+            "/codes/S1",
+        ),
+        ({"codes": {"PGS001": {"title": ""}, "PGS099": {"title": "x"}}}, "/codes/PGS001"),
+        ({"codes": {"PGS001": "x", "PGS099": {"title": "x"}}}, "/codes/PGS001"),
+    ],
+)
+def test_parse_table_reports_where_it_is_malformed(
+    change: dict[str, JsonValue], pointer: str
+) -> None:
+    with pytest.raises(TableError) as caught:
+        parse_table({**good_table(), **change})
+    assert pointer in [finding.pointer for finding in caught.value.findings]
+    assert {finding.code.value for finding in caught.value.findings} == {"PGT002"}
+    assert {finding.path for finding in caught.value.findings} == {DIAGNOSTICS_PATH}
+
+
+def test_parse_table_rejects_a_non_object() -> None:
+    with pytest.raises(TableError):
+        parse_table([])
+
+
+def test_load_table_reports_a_missing_or_unparsable_file(repo: Repo) -> None:
+    with pytest.raises(TableError) as missing:
+        load_table(repo.root)
+    assert missing.value.findings[0].code.value == "PGT002"
+    repo.write(DIAGNOSTICS_PATH, "{")
+    with pytest.raises(TableError) as broken:
+        load_table(repo.root)
+    assert broken.value.findings[0].code.value == "PGD002"
+
+
+SCHEMA_PER_KEYWORD: list[tuple[str, dict[str, JsonValue], JsonValue]] = [
+    ("type", {"type": "string"}, 1),
+    ("required", {"required": ["a"]}, {}),
+    ("enum", {"enum": [1]}, 2),
+    ("const", {"const": 1}, 2),
+    ("additionalProperties", {"additionalProperties": False}, {"a": 1}),
+    ("unevaluatedProperties", {"unevaluatedProperties": False}, {"a": 1}),
+    ("propertyNames", {"propertyNames": {"pattern": "^a"}}, {"b": 1}),
+    ("minProperties", {"minProperties": 1}, {}),
+    ("maxProperties", {"maxProperties": 0}, {"a": 1}),
+    ("dependentRequired", {"dependentRequired": {"a": ["b"]}}, {"a": 1}),
+    ("unevaluatedItems", {"unevaluatedItems": False}, [1]),
+    ("contains", {"contains": {"const": 1}}, [2]),
+    ("minContains", {"contains": {"const": 1}, "minContains": 2}, [1]),
+    ("maxContains", {"contains": {"const": 1}, "maxContains": 1}, [1, 1]),
+    ("minItems", {"minItems": 1}, []),
+    ("maxItems", {"maxItems": 0}, [1]),
+    ("uniqueItems", {"uniqueItems": True}, [1, 1]),
+    ("minLength", {"minLength": 2}, "a"),
+    ("maxLength", {"maxLength": 0}, "a"),
+    ("pattern", {"pattern": "^a$"}, "b"),
+    ("format", {"format": "uuid"}, "not-a-uuid"),
+    ("minimum", {"minimum": 1}, 0),
+    ("maximum", {"maximum": 1}, 2),
+    ("exclusiveMinimum", {"exclusiveMinimum": 1}, 1),
+    ("exclusiveMaximum", {"exclusiveMaximum": 1}, 1),
+    ("multipleOf", {"multipleOf": 2}, 3),
+    ("not", {"not": {"type": "string"}}, "a"),
+    ("items", {"prefixItems": [{}], "items": False}, [1, 2]),
+]
+
+
+@pytest.mark.parametrize(
+    ("keyword", "schema", "instance"), SCHEMA_PER_KEYWORD, ids=lambda v: str(v)[:24]
+)
+def test_each_keyword_maps_to_its_code_at_the_instance(
+    keyword: str, schema: dict[str, Any], instance: JsonValue, table: DiagnosticTable
+) -> None:
+    assert diagnose(schema, instance, table) == [(table.keywords[keyword], "")]
+    assert table.keywords[keyword] != table.fallback
+
+
+def test_false_schema_uses_the_fallback_code_at_the_forbidden_value(table: DiagnosticTable) -> None:
+    assert diagnose({"properties": {"a": False}}, {"a": 1}, table) == [(table.fallback, "/a")]
+    nested = {"properties": {"a": {"prefixItems": [True, False]}}}
+    assert diagnose(nested, {"a": [1, 2]}, table) == [(table.fallback, "/a/1")]
+    assert diagnose(nested, {"a": [1]}, table) == []
+
+
+def test_false_branch_is_one_more_branch_that_fails(table: DiagnosticTable) -> None:
+    schema = {"oneOf": [False, {"type": "string", "minLength": 2}]}
+    assert diagnose(schema, "a", table) == [("PGS018", "")]
+    assert diagnose(schema, "ab", table) == []
+
+
+def test_closing_keywords_set_to_false_point_at_the_container(table: DiagnosticTable) -> None:
+    schema = {"properties": {"o": {"additionalProperties": False}, "l": {"items": False}}}
+    assert diagnose(schema, {"o": {"x": 1}, "l": [1]}, table) == [
+        ("PGS009", "/l"),
+        ("PGS005", "/o"),
+    ]
+
+
+def test_unresolvable_reference_met_during_validation_is_a_diagnostic(
+    table: DiagnosticTable,
+) -> None:
+    assert diagnose({"$ref": "https://example.com/absent.json"}, 1, table) == [("PGS021", "")]
+
+
+def test_required_points_at_the_object_missing_the_property(table: DiagnosticTable) -> None:
+    schema = {"properties": {"spec": {"required": ["a", "b"]}}}
+    assert diagnose(schema, {"spec": {}}, table) == [("PGS001", "/spec")]
+
+
+def test_pointer_is_the_instance_location_of_the_violation(table: DiagnosticTable) -> None:
+    schema = {
+        "properties": {
+            "steps": {
+                "items": {"properties": {"a/b": {"type": "integer"}}, "additionalProperties": False}
+            }
+        }
+    }
+    instance: JsonValue = {"steps": [{"a/b": 1}, {"a/b": "x", "extra": 1}]}
+    assert diagnose(schema, instance, table) == [
+        ("PGS005", "/steps/1"),
+        ("PGS002", "/steps/1/a~1b"),
+    ]
+
+
+def test_property_names_points_at_the_object(table: DiagnosticTable) -> None:
+    schema = {"properties": {"m": {"propertyNames": {"maxLength": 1}}}}
+    assert diagnose(schema, {"m": {"long": 1}}, table) == [("PGS006", "/m")]
+
+
+def test_property_called_like_the_keyword_is_not_mistaken_for_it(table: DiagnosticTable) -> None:
+    schema = {"properties": {"propertyNames": {"type": "string"}}}
+    assert diagnose(schema, {"propertyNames": 1}, table) == [("PGS002", "/propertyNames")]
+
+
+def test_diagnostics_are_sorted_and_distinct(table: DiagnosticTable) -> None:
+    schema = {
+        "required": ["a", "b"],
+        "properties": {"z": {"type": "string"}, "c": {"type": "string", "minLength": 1}},
+        "allOf": [{"properties": {"z": {"type": "string"}}}],
+    }
+    assert diagnose(schema, {"z": 1, "c": ""}, table) == [
+        ("PGS001", ""),
+        ("PGS013", "/c"),
+        ("PGS002", "/z"),
+    ]
+
+
+VARIANTS: dict[str, Any] = {
+    "oneOf": [
+        {
+            "type": "object",
+            "required": ["kind", "radius"],
+            "properties": {"kind": {"const": "circle"}, "radius": {"type": "number"}},
+        },
+        {
+            "type": "object",
+            "required": ["kind", "side"],
+            "properties": {"kind": {"const": "square"}, "side": {"type": "number"}},
+        },
+    ]
+}
+
+
+def test_one_of_reports_the_branch_the_discriminator_selects(table: DiagnosticTable) -> None:
+    assert diagnose(VARIANTS, {"kind": "square", "side": "x"}, table) == [("PGS002", "/side")]
+    assert diagnose(VARIANTS, {"kind": "circle"}, table) == [("PGS001", "")]
+
+
+def test_one_of_with_no_candidate_branch_reports_the_keyword(table: DiagnosticTable) -> None:
+    assert diagnose(VARIANTS, {"kind": "triangle"}, table) == [("PGS018", "")]
+    assert diagnose(VARIANTS, "text", table) == [("PGS018", "")]
+
+
+def test_one_of_with_several_candidate_branches_reports_the_keyword(table: DiagnosticTable) -> None:
+    # Without the discriminator both branches fail only on `required`: neither is ruled out.
+    assert diagnose(VARIANTS, {}, table) == [("PGS018", "")]
+
+
+def test_one_of_matching_more_than_one_branch_reports_the_keyword(table: DiagnosticTable) -> None:
+    schema = {"properties": {"n": {"oneOf": [{"type": "integer"}, {"minimum": 0}]}}}
+    assert diagnose(schema, {"n": 1}, table) == [("PGS018", "/n")]
+
+
+def test_any_of_reduces_like_one_of(table: DiagnosticTable) -> None:
+    schema = {"anyOf": [{"type": "string", "minLength": 2}, {"type": "null"}]}
+    assert diagnose(schema, "a", table) == [("PGS013", "")]
+    assert diagnose(schema, 5, table) == [("PGS019", "")]
+
+
+def test_nested_branching_is_reduced_recursively(table: DiagnosticTable) -> None:
+    schema = {
+        "properties": {
+            "shape": {
+                "oneOf": [
+                    {"type": "string"},
+                    {
+                        "type": "object",
+                        "properties": {
+                            "size": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]}
+                        },
+                    },
+                ]
+            }
+        }
+    }
+    assert diagnose(schema, {"shape": {"size": 0}}, table) == [("PGS016", "/shape/size")]
+    assert diagnose(schema, {"shape": {"size": "x"}}, table) == [("PGS019", "/shape/size")]
+
+
+def test_branch_reached_through_a_reference_is_reduced_the_same_way(table: DiagnosticTable) -> None:
+    schema = {
+        "$defs": {"a": {"properties": {"kind": {"enum": ["a"]}, "v": {"type": "integer"}}}},
+        "oneOf": [{"$ref": "#/$defs/a"}, {"properties": {"kind": {"const": "b"}}}],
+    }
+    assert diagnose(schema, {"kind": "a", "v": "x"}, table) == [("PGS002", "/v")]
+
+
+def test_reduction_does_not_depend_on_the_order_of_branches(table: DiagnosticTable) -> None:
+    swapped = {"oneOf": list(reversed(VARIANTS["oneOf"]))}
+    instances: list[JsonValue] = [{"kind": "square", "side": "x"}, {"kind": "triangle"}, {}]
+    for instance in instances:
+        assert diagnose(swapped, instance, table) == diagnose(VARIANTS, instance, table)
+
+
+def test_committed_table_is_canonical_json() -> None:
+    text = (REPOSITORY_ROOT / DIAGNOSTICS_PATH).read_text(encoding="utf-8")
+    assert text == json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n"

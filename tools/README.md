@@ -1,0 +1,252 @@
+# pgspec — validation tooling
+
+`pgspec` checks the content of this repository: schemas, examples, conformance cases
+and the formatting of JSON and YAML files. It needs Python 3.12+ and
+[uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync --project tools --locked        # once
+uv run --project tools pgspec check     # everything
+uv run --project tools pgspec fmt       # rewrite files into canonical form
+uv run --project tools pgspec fmt --check
+uv run --project tools python -m pgspec check --results results.json
+```
+
+`--root DIR` selects the repository to check. By default it is the checkout this package
+lives in, or, for an installed copy, the top level of the git work tree of the current
+directory.
+
+The files looked at are the tracked files plus untracked files that git does not ignore,
+so a new file is checked before it is added.
+
+## Output
+
+One line per finding, then one summary line:
+
+```text
+path[:line|#/json/pointer]: CODE message
+pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files
+```
+
+A location is a path relative to the repository root, refined by a 1-based line
+(`path:line`) or by a JSON pointer into the parsed document (`path#/pointer`; `path#` is
+the document root). Exit status: `0` no findings, `1` findings, `2` usage error.
+
+`pgspec check --results FILE` also writes a JSON array with one record per example and
+case:
+
+```json
+{
+  "kind": "invalid-example",
+  "path": "examples/invalid/process/missing-name.yaml",
+  "schema": "schemas/process.schema.json",
+  "expected": [{"code": "PGS001", "pointer": "/metadata"}],
+  "actual": [{"code": "PGS001", "pointer": "/metadata", "message": "'name' is a required property"}],
+  "findings": [],
+  "verdict": "pass"
+}
+```
+
+`kind` is `valid-example`, `invalid-example` or `case`; `findings` lists the codes of the
+findings about that file; `verdict` is `pass` when there are none, otherwise `fail`.
+
+## What is checked
+
+### Schemas
+
+Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
+
+- be valid under the JSON Schema 2020-12 meta-schema;
+- declare `$schema` as `https://json-schema.org/draft/2020-12/schema`;
+- declare `$id` as the base URI followed by the file's path in the repository, for
+  example `https://processgrid.dev/spec/schemas/common/metadata.schema.json`. The base is
+  provisional and is the single constant `SPEC_BASE_URI` in `src/pgspec/config.py`;
+- have a non-empty `title` and `description`;
+- use `$ref` only to schemas of this repository (or to locations inside itself);
+- use `format` only with values the checker asserts: `date`, `email`, `idn-email`,
+  `ipv4`, `ipv6`, `regex`, `uuid`. Other values would be ignored silently by the
+  validator, so they are reported instead.
+
+Nothing is fetched. The 2020-12 meta-schemas come from the locked dependency
+`jsonschema-specifications`, which bundles them as package data, and references between
+repository schemas are resolved from a registry of the schema files keyed by `$id`.
+A reference to anything else is a finding, never a download.
+
+### Examples
+
+`schemas/index.json` maps an example directory name to a schema:
+
+```json
+{
+  "process": "schemas/process.schema.json"
+}
+```
+
+A missing index is an empty index. Then
+
+- every `.yaml`, `.yml` and `.json` file under `examples/valid/<name>/` must validate
+  against the schema of `<name>`;
+- every such file under `examples/invalid/<name>/` must fail, and must fail *as
+  declared* in the sidecar next to it, `<file>.expected.json`:
+
+  ```json
+  [
+    {
+      "code": "PGS001",
+      "pointer": "/metadata"
+    }
+  ]
+  ```
+
+  The sidecar lists at least one diagnostic. The diagnostics the example actually
+  produces are compared with the list as a set of (code, pointer) pairs: a listed pair
+  that is not produced and a produced pair that is not listed are both findings.
+
+Other files in the example directories (a `README.md`, say) are ignored.
+
+### Conformance cases
+
+If `conformance/case.schema.json` exists, every `.yaml`, `.yml` and `.json` file under
+`conformance/` must validate against it, except `*.schema.json` files and anything inside
+a `results/` directory. Without the case schema there are no cases to check.
+
+### Formatting
+
+Every JSON and YAML file must be in canonical form; see below.
+
+## Diagnostics of a schema violation
+
+A diagnostic is a pair of a code and a JSON pointer.
+
+**Code.** `schemas/common/schema-diagnostics.json` maps the JSON Schema keyword that was
+violated to a code (`keywords`), names the code for anything else (`fallback`) and gives
+each code a title (`codes`). Codes have the form `PG` + area letter + three digits;
+schema-level codes use the area `S`.
+
+**Pointer.** The pointer is the *instance location* of the violation: the JSON pointer
+(RFC 6901) of the value in the example that the failing keyword was applied to. The root
+is the empty string. In particular:
+
+| Violation | Pointer |
+| --- | --- |
+| `required` | the object that lacks the property |
+| `additionalProperties`, `unevaluatedProperties` | the object that has the extra property |
+| `propertyNames` (any failure of its subschema) | the object that has the property |
+| `dependentRequired`, `minProperties`, `maxProperties` | the object |
+| `items: false`, `unevaluatedItems`, `contains`, `minItems`, `maxItems`, `uniqueItems` | the array |
+| a schema that is `false` (for example `properties: {x: false}`) | the value it forbids; the code is the fallback |
+| every other keyword (`type`, `enum`, `const`, `pattern`, `minimum`, …) | the offending value |
+
+**Reduction.** Validation produces a tree of failures; it is reduced to a set of
+diagnostics by these rules, which do not depend on the order of anything in the schema:
+
+1. Failures of subschemas reached through `allOf`, `$ref`, `if`/`then`/`else`,
+   `dependentSchemas`, `properties`, `items` and the like are reported directly, each as
+   (code of its keyword, its instance location).
+2. A failing `oneOf` or `anyOf` is looked at branch by branch. A branch is *ruled out*
+   if its own failures include a `type` failure of the value itself, or a `const` or
+   `enum` failure of the value itself or of one of its direct members (a discriminator
+   such as `kind`). If exactly one branch is not ruled out, the diagnostics are those of
+   that branch, reduced by these same rules. Otherwise (no branch or several branches
+   remain) the diagnostic is the code of `oneOf`/`anyOf` at the location of the value.
+3. A `oneOf` that fails because more than one branch matches is the code of `oneOf` at
+   the location of the value.
+4. Equal (code, pointer) pairs are reported once. Two missing required properties of one
+   object are therefore one diagnostic.
+
+## Canonical form
+
+**JSON**
+
+- UTF-8, no byte order mark, line feed line endings;
+- 2-space indent, one member or item per line, `": "` after a key, no space before a
+  comma, empty objects and arrays as `{}` and `[]`;
+- no trailing whitespace; exactly one newline at the end of the file;
+- member order is kept as written;
+- numbers are kept as written; strings are written with the shortest escapes, non-ASCII
+  characters literally;
+- duplicate keys, `NaN` and `Infinity` are errors.
+
+`pgspec fmt` rewrites a JSON file into this form.
+
+**YAML**
+
+- UTF-8, no byte order mark, line feed line endings;
+- 2-space indent: a block mapping or block sequence nested in another starts exactly two
+  columns to the right of it. A sequence that is the value of a key is indented too:
+
+  ```yaml
+  steps:
+    - name: first
+      uses: something
+  ```
+
+  Flow collections (`[a, b]`, `{a: b}`) and multi-line scalars are not measured;
+- no tab characters; no trailing whitespace; exactly one newline at the end of the file
+  (an empty file is fine);
+- the file must parse, and every mapping key must be unique.
+
+`pgspec fmt` fixes YAML line ends only — trailing whitespace, carriage returns, a byte
+order mark, the final newline — and leaves everything else, comments included, exactly as
+written. It does not re-indent: indentation and tab findings need a manual edit. A fix
+that would change the data (trailing spaces inside a block scalar) is not applied and the
+finding stays.
+
+YAML is read by the YAML 1.2 core schema: only `true` and `false` are booleans, `yes`,
+`on` and `2024-01-01` are strings, `010` is the integer ten. Content that JSON cannot hold
+is an error: keys that are not strings, `.inf`, `.nan`, custom tags and, for examples,
+cases and schemas, more than one document in a file.
+
+**Exempt files.** Lockfiles (`*-lock.json`, `*.lock.json`, `*-lock.yaml`, …) and files
+under `.github/` are neither checked for canonical form nor rewritten, but they must
+still parse.
+
+## Finding codes
+
+| Code | Meaning |
+| --- | --- |
+| `PGT001` | the files of the repository cannot be listed (not a git work tree, or no git) |
+| `PGT002` | the diagnostics table is missing or malformed |
+| `PGD001` | file cannot be read or is not UTF-8 |
+| `PGD002` | invalid JSON |
+| `PGD003` | invalid YAML |
+| `PGD004` | duplicate key |
+| `PGD005` | YAML content that is not JSON data |
+| `PGF001` | JSON file not in canonical form |
+| `PGF002` | trailing whitespace |
+| `PGF003` | tab character |
+| `PGF004` | missing or repeated newline at the end of the file |
+| `PGF005` | indentation is not two spaces |
+| `PGF006` | carriage return or byte order mark |
+| `PGM001` | schema is not valid under the meta-schema |
+| `PGM002` | `$schema` is missing or not the 2020-12 dialect |
+| `PGM003` | `$id` is not the base URI plus the file path |
+| `PGM004` | `title` is missing or empty |
+| `PGM005` | `description` is missing or empty |
+| `PGM006` | `$ref` does not resolve inside the repository |
+| `PGM007` | `format` value the checker does not assert |
+| `PGE001` | example is not in a directory listed in the index |
+| `PGE002` | the index is malformed or names a missing or invalid schema |
+| `PGE003` | valid example violates its schema |
+| `PGE004` | invalid example is valid |
+| `PGE005` | invalid example has no sidecar |
+| `PGE006` | sidecar is malformed |
+| `PGE007` | expected diagnostic was not produced |
+| `PGE008` | produced diagnostic is not in the sidecar |
+| `PGE009` | sidecar without an example |
+| `PGC001` | conformance case violates the case schema |
+
+`PGS…` codes are the diagnostics of schema violations and are defined by the table, not
+by the tool.
+
+## Development
+
+```sh
+cd tools
+uv sync --locked
+uv run ruff check . && uv run ruff format --check .
+uv run pyright && uv run mypy
+uv run pytest
+```
+
+The tests build small temporary repositories and run with network access blocked.

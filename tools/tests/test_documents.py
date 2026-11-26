@@ -1,0 +1,147 @@
+"""Loading JSON and YAML into the JSON data model."""
+
+from pathlib import Path
+
+import pytest
+
+from pgspec.documents import DocumentError, load_document, load_json, load_yaml, pointer_of
+from pgspec.findings import Code
+
+
+def test_json_loads_plain_data() -> None:
+    assert load_json('{"a": [1, 2.5, "x", true, null], "b": {}}') == {
+        "a": [1, 2.5, "x", True, None],
+        "b": {},
+    }
+
+
+def test_json_duplicate_key_reports_the_object_pointer() -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_json('{"a": {"b/c": [{"k": 1, "k": 2}]}}')
+    assert caught.value.code is Code.DUPLICATE_KEY
+    assert caught.value.pointer == "/a/b~1c/0"
+
+
+def test_json_syntax_error_reports_the_line() -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_json('{\n  "a": 1,\n  oops\n}')
+    assert caught.value.code is Code.JSON_SYNTAX
+    assert caught.value.line == 3
+
+
+@pytest.mark.parametrize("text", ["NaN", "[Infinity]", "-Infinity"])
+def test_json_rejects_non_finite_constants(text: str) -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_json(text)
+    assert caught.value.code is Code.JSON_SYNTAX
+
+
+def test_yaml_follows_the_1_2_core_schema() -> None:
+    text = (
+        "a: yes\nb: on\nc: true\nd: FALSE\ne: 010\nf: 0o17\ng: 0x1F\nh: 1.5e3\n"
+        "i: ~\nj:\nk: 2024-01-01\nl: '1'\nm: -3\nn: .5\no: null\n"
+    )
+    assert load_yaml(text) == {
+        "a": "yes",
+        "b": "on",
+        "c": True,
+        "d": False,
+        "e": 10,
+        "f": 15,
+        "g": 31,
+        "h": 1500.0,
+        "i": None,
+        "j": None,
+        "k": "2024-01-01",
+        "l": "1",
+        "m": -3,
+        "n": 0.5,
+        "o": None,
+    }
+
+
+def test_yaml_explicit_tags_of_the_core_schema_are_honoured() -> None:
+    assert load_yaml("a: !!float 3\nb: !!str 4\nc: !!float 0x10\n") == {
+        "a": 3.0,
+        "b": "4",
+        "c": 16.0,
+    }
+
+
+def test_yaml_empty_stream_is_null() -> None:
+    assert load_yaml("") is None
+    assert load_yaml("# only a comment\n") is None
+
+
+def test_yaml_duplicate_key_reports_the_line() -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_yaml("a: 1\nb:\n  c: 1\n  c: 2\n")
+    assert caught.value.code is Code.DUPLICATE_KEY
+    assert caught.value.line == 4
+
+
+def test_yaml_syntax_error_reports_the_line() -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_yaml("a: 1\nb: [1, 2\n")
+    assert caught.value.code is Code.YAML_SYNTAX
+    assert caught.value.line is not None
+
+
+@pytest.mark.parametrize(
+    ("text", "line"),
+    [
+        ("1: a\n", 1),
+        ("a: 1\n? [x, y]\n: 2\n", 2),
+        ("a: .inf\n", 1),
+        ("a: .nan\n", 1),
+        ("a: !custom 1\n", 1),
+        ("a: !!set {x}\n", 1),
+        ("a: !!int nope\n", 1),
+        ("a: 1\n---\nb: 2\n", 3),
+        ("a: &loop\n  - *loop\n", 1),
+    ],
+)
+def test_yaml_rejects_what_json_cannot_hold(text: str, line: int) -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_yaml(text)
+    assert caught.value.code is Code.NOT_JSON_DATA
+    assert caught.value.line == line
+
+
+def test_yaml_alias_used_twice_is_expanded() -> None:
+    assert load_yaml("a: &x {k: 1}\nb: *x\nc: [*x]\n") == {
+        "a": {"k": 1},
+        "b": {"k": 1},
+        "c": [{"k": 1}],
+    }
+
+
+def test_yaml_merge_key_is_an_ordinary_key() -> None:
+    assert load_yaml("a: &x {k: 1}\nb:\n  <<: *x\n") == {"a": {"k": 1}, "b": {"<<": {"k": 1}}}
+
+
+def test_pointer_escapes_tilde_and_slash() -> None:
+    assert pointer_of([]) == ""
+    assert pointer_of(["a/b", 0, "c~d"]) == "/a~1b/0/c~0d"
+
+
+def test_load_document_picks_the_parser_by_suffix(tmp_path: Path) -> None:
+    (tmp_path / "a.yaml").write_text("k: yes\n", encoding="utf-8")
+    (tmp_path / "a.yml").write_text("- 1\n", encoding="utf-8")
+    (tmp_path / "a.json").write_text('{"k": 1}\n', encoding="utf-8")
+    assert load_document(tmp_path / "a.yaml") == {"k": "yes"}
+    assert load_document(tmp_path / "a.yml") == [1]
+    assert load_document(tmp_path / "a.json") == {"k": 1}
+
+
+def test_load_document_rejects_bytes_that_are_not_utf8(tmp_path: Path) -> None:
+    (tmp_path / "a.json").write_bytes(b'{"k": "\xff"}')
+    with pytest.raises(DocumentError) as caught:
+        load_document(tmp_path / "a.json")
+    assert caught.value.code is Code.UNREADABLE
+
+
+def test_load_document_reports_a_missing_file(tmp_path: Path) -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_document(tmp_path / "absent.json")
+    assert caught.value.code is Code.UNREADABLE

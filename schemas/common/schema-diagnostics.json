@@ -1,0 +1,105 @@
+{
+  "fallback": "PGS099",
+  "keywords": {
+    "required": "PGS001",
+    "type": "PGS002",
+    "enum": "PGS003",
+    "const": "PGS004",
+    "additionalProperties": "PGS005",
+    "unevaluatedProperties": "PGS005",
+    "propertyNames": "PGS006",
+    "minProperties": "PGS007",
+    "maxProperties": "PGS007",
+    "dependentRequired": "PGS008",
+    "items": "PGS009",
+    "unevaluatedItems": "PGS009",
+    "minItems": "PGS010",
+    "maxItems": "PGS010",
+    "uniqueItems": "PGS011",
+    "contains": "PGS012",
+    "minContains": "PGS012",
+    "maxContains": "PGS012",
+    "minLength": "PGS013",
+    "maxLength": "PGS013",
+    "pattern": "PGS014",
+    "format": "PGS015",
+    "minimum": "PGS016",
+    "maximum": "PGS016",
+    "exclusiveMinimum": "PGS016",
+    "exclusiveMaximum": "PGS016",
+    "multipleOf": "PGS017",
+    "oneOf": "PGS018",
+    "anyOf": "PGS019",
+    "not": "PGS020",
+    "$ref": "PGS021",
+    "$dynamicRef": "PGS021"
+  },
+  "codes": {
+    "PGS001": {
+      "title": "Required property is missing"
+    },
+    "PGS002": {
+      "title": "Value has the wrong type"
+    },
+    "PGS003": {
+      "title": "Value is not one of the allowed values"
+    },
+    "PGS004": {
+      "title": "Value is not the required constant"
+    },
+    "PGS005": {
+      "title": "Object has a property that is not allowed"
+    },
+    "PGS006": {
+      "title": "Property name is not allowed"
+    },
+    "PGS007": {
+      "title": "Object has too few or too many properties"
+    },
+    "PGS008": {
+      "title": "Property requires other properties that are missing"
+    },
+    "PGS009": {
+      "title": "Array has an item that is not allowed"
+    },
+    "PGS010": {
+      "title": "Array has too few or too many items"
+    },
+    "PGS011": {
+      "title": "Array items are not unique"
+    },
+    "PGS012": {
+      "title": "Array does not contain the required items"
+    },
+    "PGS013": {
+      "title": "String is too short or too long"
+    },
+    "PGS014": {
+      "title": "String does not match the required pattern"
+    },
+    "PGS015": {
+      "title": "String does not have the required format"
+    },
+    "PGS016": {
+      "title": "Number is out of range"
+    },
+    "PGS017": {
+      "title": "Number is not a multiple of the required step"
+    },
+    "PGS018": {
+      "title": "Value does not match exactly one of the alternatives"
+    },
+    "PGS019": {
+      "title": "Value does not match any of the alternatives"
+    },
+    "PGS020": {
+      "title": "Value matches a schema it must not match"
+    },
+    "PGS021": {
+      "title": "Schema reference could not be resolved"
+    },
+    "PGS099": {
+      "title": "Value violates the schema"
+    }
+  }
+}

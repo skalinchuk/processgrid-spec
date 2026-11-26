@@ -1,0 +1,74 @@
+"""Findings: what a check reports, with a stable code and a location."""
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class Code(StrEnum):
+    """Stable codes of the findings this tool reports."""
+
+    # Tool environment.
+    FILES_UNLISTABLE = "PGT001"
+    DIAGNOSTICS_TABLE_INVALID = "PGT002"
+
+    # Documents: reading and parsing.
+    UNREADABLE = "PGD001"
+    JSON_SYNTAX = "PGD002"
+    YAML_SYNTAX = "PGD003"
+    DUPLICATE_KEY = "PGD004"
+    NOT_JSON_DATA = "PGD005"
+
+    # Formatting: canonical form.
+    JSON_NOT_CANONICAL = "PGF001"
+    TRAILING_WHITESPACE = "PGF002"
+    TAB_CHARACTER = "PGF003"
+    FINAL_NEWLINE = "PGF004"
+    INDENTATION = "PGF005"
+    LINE_ENDING = "PGF006"
+
+    # Schema files ("meta" level).
+    SCHEMA_INVALID = "PGM001"
+    SCHEMA_DIALECT = "PGM002"
+    SCHEMA_ID = "PGM003"
+    SCHEMA_TITLE = "PGM004"
+    SCHEMA_DESCRIPTION = "PGM005"
+    SCHEMA_REF_UNRESOLVED = "PGM006"
+    SCHEMA_FORMAT_UNSUPPORTED = "PGM007"
+
+    # Examples.
+    EXAMPLE_UNINDEXED = "PGE001"
+    INDEX_INVALID = "PGE002"
+    VALID_EXAMPLE_REJECTED = "PGE003"
+    INVALID_EXAMPLE_ACCEPTED = "PGE004"
+    SIDECAR_MISSING = "PGE005"
+    SIDECAR_INVALID = "PGE006"
+    DIAGNOSTIC_MISSING = "PGE007"
+    DIAGNOSTIC_UNEXPECTED = "PGE008"
+    SIDECAR_ORPHAN = "PGE009"
+
+    # Conformance cases.
+    CASE_INVALID = "PGC001"
+
+
+@dataclass(frozen=True, order=True)
+class Finding:
+    """One problem at one place.
+
+    ``path`` is relative to the repository root. At most one of ``line`` (1-based) and
+    ``pointer`` (a JSON pointer into the parsed document) refines the location.
+    """
+
+    path: str
+    code: Code
+    message: str
+    line: int | None = None
+    pointer: str | None = None
+
+    def render(self) -> str:
+        """Return ``path[:line|#/json/pointer]: CODE message``."""
+        location = self.path
+        if self.line is not None:
+            location += f":{self.line}"
+        elif self.pointer is not None:
+            location += f"#{self.pointer}"
+        return f"{location}: {self.code.value} {self.message}"
