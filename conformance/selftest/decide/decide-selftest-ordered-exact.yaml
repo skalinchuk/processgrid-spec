@@ -1,0 +1,25 @@
+formatVersion: 1
+id: decide-selftest-ordered-exact
+type: decide
+title: "Self-test: a decide case with ordered commands that are matched exactly"
+description: >-
+  Exercises the case format only. The document is not a manifest, and the types of the
+  events and commands are fictional: none of them is part of the specification.
+tags:
+  - selftest
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  history:
+    - type: selftest.fictional-started
+    - type: selftest.fictional-recorded
+      position: 1
+      detail:
+        fictional: true
+expect:
+  commands:
+    - type: selftest.fictional-do
+      position: 2
+    - type: selftest.fictional-finish
+  order: ordered

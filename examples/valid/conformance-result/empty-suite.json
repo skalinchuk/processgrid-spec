@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "engine": {
+    "name": "example-engine",
+    "version": "2024.1"
+  },
+  "specVersion": "0.1.0",
+  "cases": [],
+  "totals": {
+    "cases": 0,
+    "pass": 0,
+    "fail": 0,
+    "skip": 0,
+    "error": 0
+  }
+}

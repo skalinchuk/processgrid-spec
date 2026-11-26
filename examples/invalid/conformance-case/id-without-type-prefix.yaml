@@ -1,0 +1,12 @@
+formatVersion: 1
+id: example-validation-wrong-prefix
+type: validation
+title: "Example: an identifier that does not begin with the type"
+description: >-
+  An example of a document the case format rejects. The identifier of a validation case begins with validation and a hyphen.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+expect:
+  outcome: valid

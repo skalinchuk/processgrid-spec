@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-example-value-with-code
+type: expression
+title: "Example: a value and an error code are expected at once"
+description: >-
+  An example of a document the case format rejects. An expectation is either a value or an error.
+given:
+  language: example-language
+  expression: "<<not an expression: synthetic text>>"
+expect:
+  outcome: value
+  value: 1
+  type:
+    type: integer
+  code: PGZ012

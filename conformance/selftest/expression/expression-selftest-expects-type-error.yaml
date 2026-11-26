@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-selftest-expects-type-error
+type: expression
+title: "Self-test: an expression case that expects a type error"
+description: >-
+  Exercises the case format only: an expected error that is identified by its code. The
+  language does not exist, and the code is a synthetic code of the area Z.
+tags:
+  - selftest
+given:
+  language: selftest-language
+  expression: "<<not an expression: synthetic text>>"
+expect:
+  outcome: type-error
+  code: PGZ003

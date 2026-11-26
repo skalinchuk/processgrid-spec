@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.dev/spec/conformance/result.schema.json",
+  "title": "Conformance result",
+  "description": "The file the runner of an engine writes after it has run the conformance suite: which engine ran against which version of the specification, the outcome of every case, and the totals. What the file means for a claim of conformance is explained in conformance/README.md.",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "description": "The version of the result format the file is written in.",
+      "const": 1
+    },
+    "engine": {
+      "description": "The engine that was tested.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the engine, as it is published.",
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "description": "The version of the engine that was tested, in the engine's own versioning scheme.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "specVersion": {
+      "description": "The version of the specification whose suite was run, as a Semantic Versioning 2.0.0 version.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "unsupportedFeatures": {
+      "description": "The optional features of the specification that the engine declares it does not implement. Left out, the engine declares none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      },
+      "uniqueItems": true
+    },
+    "cases": {
+      "description": "The outcome of every case of the suite, one entry for each case.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/caseResult"
+      }
+    },
+    "totals": {
+      "description": "The number of cases with each outcome. The numbers repeat what `cases` holds, and a file in which they disagree with it is not a valid result.",
+      "type": "object",
+      "properties": {
+        "cases": {
+          "description": "The number of entries in `cases`.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass": {
+          "description": "The number of cases with the outcome `pass`.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "description": "The number of cases with the outcome `fail`.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "skip": {
+          "description": "The number of cases with the outcome `skip`.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "description": "The number of cases with the outcome `error`.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "cases",
+        "pass",
+        "fail",
+        "skip",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "engine",
+    "specVersion",
+    "cases",
+    "totals"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "caseId": {
+      "description": "The `id` of the case the entry is about.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "feature": {
+      "description": "The name of an optional feature of the specification, in kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "caseResult": {
+      "description": "The outcome of one case. The shape depends on `outcome`.",
+      "oneOf": [
+        {
+          "description": "The engine produced what the case expects.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/caseId"
+            },
+            "outcome": {
+              "description": "`pass`: the output matched the expectation under the comparison rules of the case type.",
+              "const": "pass"
+            }
+          },
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The engine produced something other than what the case expects.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/caseId"
+            },
+            "outcome": {
+              "description": "`fail`: the engine ran the case and its output did not match the expectation.",
+              "const": "fail"
+            },
+            "actual": {
+              "description": "What the engine produced, as JSON data in the shape of the `expect` of the case, so that the two can be compared by a reader. Its shape depends on the type of the case and is not constrained here."
+            },
+            "message": {
+              "description": "A sentence for a human reader that says where the output differs.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "outcome",
+            "actual"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The runner did not run the case.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/caseId"
+            },
+            "outcome": {
+              "description": "`skip`: the case was not run.",
+              "const": "skip"
+            },
+            "reason": {
+              "description": "Why the case was not run, for a human reader.",
+              "type": "string",
+              "minLength": 1
+            },
+            "feature": {
+              "description": "The optional feature the case needs and the engine declares unsupported. A skip without it is not covered by a declared optional feature.",
+              "$ref": "#/$defs/feature"
+            }
+          },
+          "required": [
+            "id",
+            "outcome",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The case could not be brought to a result.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/caseId"
+            },
+            "outcome": {
+              "description": "`error`: the runner or the engine broke down before there was an output to compare, for example with a crash, a timeout or a case it could not read.",
+              "const": "error"
+            },
+            "message": {
+              "description": "What went wrong, for a human reader.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "outcome",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

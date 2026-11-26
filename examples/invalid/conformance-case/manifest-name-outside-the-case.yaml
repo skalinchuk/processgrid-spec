@@ -1,0 +1,12 @@
+formatVersion: 1
+id: validation-example-manifest-by-path
+type: validation
+title: "Example: a manifest that is named by a path outside the case"
+description: >-
+  An example of a document the case format rejects. Manifests are embedded, and a name cannot climb out of the case.
+given:
+  manifests:
+    ../shared/manifest.yaml:
+      exampleDocument: true
+expect:
+  outcome: valid

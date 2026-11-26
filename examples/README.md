@@ -7,6 +7,10 @@ Example documents for each schema: manifests, and documents of the other formats
 | Name | Schema | Examples |
 | --- | --- | --- |
 | `diagnostic` | [`schemas/common/diagnostic.schema.json`](../schemas/common/diagnostic.schema.json) | [valid](valid/diagnostic), [invalid](invalid/diagnostic) |
+| `conformance-case` | [`conformance/case.schema.json`](../conformance/case.schema.json) | [valid](valid/conformance-case), [invalid](invalid/conformance-case) |
+| `conformance-result` | [`conformance/result.schema.json`](../conformance/result.schema.json) | [valid](valid/conformance-result), [invalid](invalid/conformance-result) |
+
+The examples of conformance cases are examples of the case format, with synthetic content. They are not cases of the conformance suite, and no engine runs them.
 
 There are no examples of manifests yet.
 

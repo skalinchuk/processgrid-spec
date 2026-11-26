@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.dev/spec/conformance/case.schema.json",
+  "title": "Conformance case",
+  "description": "One conformance case: an envelope that identifies the case, the input an engine is given and the output that is expected of it. A case is data only. The format, the comparison rules and the reserved case types are explained in conformance/README.md.",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "description": "The version of the case format the case is written in. A runner rejects a case whose format version it does not know.",
+      "const": 1
+    },
+    "id": {
+      "description": "The identifier of the case: unique in the repository, never changed and never reused. It is written in kebab-case and begins with the type of the case and a hyphen.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "type": {
+      "description": "The type of the case, which decides the shape of `given` and `expect`. Only active types are accepted. The names `eval` and `http` are reserved for types that are not yet active, and a case of a reserved type is rejected.",
+      "enum": [
+        "validation",
+        "expression",
+        "decide"
+      ]
+    },
+    "title": {
+      "description": "A short name of the behaviour the case exercises, for lists and reports.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "description": "What the case exercises and why the expected result is the right one.",
+      "type": "string",
+      "minLength": 1
+    },
+    "tags": {
+      "description": "Labels for selecting and grouping cases. They carry no meaning for the result of a case.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/label"
+      },
+      "uniqueItems": true
+    },
+    "rules": {
+      "description": "The identifiers of the rules of the specification that the case exercises. They are free-form until the specification assigns identifiers to its rules.",
+      "type": "array",
+      "items": {
+        "description": "The identifier of one rule.",
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "features": {
+      "description": "The optional features of the specification that the case needs. An engine that declares one of them unsupported may skip the case. A case without this property belongs to the required part of the suite.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/label"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "given": {
+      "description": "The input of the case. Its shape depends on `type`.",
+      "type": "object"
+    },
+    "expect": {
+      "description": "The output that is expected for the input. Its shape depends on `type`.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "type",
+    "title",
+    "description",
+    "given",
+    "expect"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "$ref": "#/$defs/validationCase"
+    },
+    {
+      "$ref": "#/$defs/expressionCase"
+    },
+    {
+      "$ref": "#/$defs/decideCase"
+    }
+  ],
+  "$defs": {
+    "label": {
+      "description": "A short name in kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "manifestName": {
+      "description": "The name a manifest is given to the engine under. It has the form of a relative file path with forward slashes, and diagnostics refer to the manifest by it in `source`.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+      "maxLength": 200
+    },
+    "manifests": {
+      "description": "The manifests of the case, embedded: a map from the name of each manifest to its content. The map is open because its keys are names. The content of a manifest is not constrained here: the schemas of the manifest kinds apply to it only when the case says so, and a validation case embeds manifests that are wrong on purpose.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/manifestName"
+      },
+      "additionalProperties": {
+        "description": "The content of one manifest, as the data its YAML text stands for. Any JSON value is accepted, so that a manifest that is not even an object can be given."
+      },
+      "minProperties": 1
+    },
+    "validationCase": {
+      "description": "A case that gives manifests to validate and expects the diagnostics of the validation.",
+      "properties": {
+        "type": {
+          "const": "validation"
+        },
+        "id": {
+          "pattern": "^validation-"
+        },
+        "given": {
+          "$ref": "#/$defs/validationGiven"
+        },
+        "expect": {
+          "$ref": "#/$defs/validationExpect"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "validationGiven": {
+      "description": "The input of a validation case.",
+      "type": "object",
+      "properties": {
+        "manifests": {
+          "$ref": "#/$defs/manifests"
+        }
+      },
+      "required": [
+        "manifests"
+      ],
+      "additionalProperties": false
+    },
+    "validationExpect": {
+      "description": "The expected result of validating the manifests together: whether they are valid, and the diagnostics that are reported.",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "description": "`valid`: no diagnostic of severity `error` is reported. `invalid`: at least one is.",
+          "enum": [
+            "valid",
+            "invalid"
+          ]
+        },
+        "diagnostics": {
+          "description": "The diagnostics that must be reported, in any order. Left out, the list is empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedDiagnostic"
+          },
+          "uniqueItems": true
+        },
+        "additionalDiagnostics": {
+          "description": "Whether the engine may report diagnostics of severity `error` or `warning` that are not listed. `forbidden`, the default, makes the list complete. `allowed` makes it a lower bound, for a mistake whose further consequences the specification leaves open.",
+          "enum": [
+            "forbidden",
+            "allowed"
+          ],
+          "default": "forbidden"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "description": "Validity is expected. Diagnostics may still be listed: they are warnings that must be reported.",
+          "properties": {
+            "outcome": {
+              "const": "valid"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        {
+          "description": "Invalidity is expected, and at least one diagnostic says why.",
+          "properties": {
+            "outcome": {
+              "const": "invalid"
+            },
+            "diagnostics": {
+              "minItems": 1
+            }
+          },
+          "required": [
+            "outcome",
+            "diagnostics"
+          ]
+        }
+      ]
+    },
+    "expectedDiagnostic": {
+      "description": "One diagnostic that must be reported. It is matched by `code`, `pointer` and `source`, and by `severity` when that is given; the other fields of a diagnostic are never compared.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "../schemas/common/diagnostic.schema.json#/$defs/code"
+        },
+        "pointer": {
+          "$ref": "../schemas/common/diagnostic.schema.json#/$defs/pointer"
+        },
+        "source": {
+          "description": "The name of the manifest the diagnostic is about, as it is written in `given.manifests`. It may be left out only when the case gives exactly one manifest.",
+          "$ref": "#/$defs/manifestName"
+        },
+        "severity": {
+          "description": "The severity the diagnostic must have. Left out, the severity is not compared.",
+          "$ref": "../schemas/common/diagnostic.schema.json#/$defs/severity"
+        }
+      },
+      "required": [
+        "code",
+        "pointer"
+      ],
+      "additionalProperties": false
+    },
+    "expressionCase": {
+      "description": "A case that gives one expression with typed inputs and expects its value or its error.",
+      "properties": {
+        "type": {
+          "const": "expression"
+        },
+        "id": {
+          "pattern": "^expression-"
+        },
+        "given": {
+          "$ref": "#/$defs/expressionGiven"
+        },
+        "expect": {
+          "$ref": "#/$defs/expressionExpect"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "expressionGiven": {
+      "description": "The input of an expression case.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "description": "The identifier of the expression language the expression is written in. The case format does not define any language; an engine runs the case only if it knows the language.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "expression": {
+          "description": "The text of the expression, without the `${` and `}` that delimit an expression in a manifest. The case format treats it as an opaque string.",
+          "type": "string",
+          "minLength": 1
+        },
+        "variables": {
+          "description": "The variables the expression can refer to: a map from the name of each variable to its type and value. The map is open because its keys are names. Left out, there are no variables.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/variable"
+          }
+        }
+      },
+      "required": [
+        "language",
+        "expression"
+      ],
+      "additionalProperties": false
+    },
+    "variable": {
+      "description": "One typed input of an expression.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/dataType"
+        },
+        "value": {
+          "description": "The value of the variable, as JSON data. It is used when the expression is evaluated, not when it is type-checked."
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "dataType": {
+      "description": "A type of data, written as a JSON Schema within the type profile. The object is open because it is a schema: its keywords are those of the profile, which the case format does not repeat.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "expressionExpect": {
+      "description": "The expected result of an expression case: a value, or an error identified by its diagnostic code.",
+      "oneOf": [
+        {
+          "description": "The expression is well-typed and evaluates to a value.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "description": "`value`: type checking succeeds and evaluation yields a value.",
+              "const": "value"
+            },
+            "value": {
+              "description": "The value the expression evaluates to, as JSON data. `null` is a value like any other."
+            },
+            "type": {
+              "description": "The type that type checking assigns to the expression.",
+              "$ref": "#/$defs/dataType"
+            }
+          },
+          "required": [
+            "outcome",
+            "value",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The expression is rejected by type checking, or its evaluation fails.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "description": "`type-error`: the expression is rejected from the declared types alone, before any value is looked at. `evaluation-error`: the expression is well-typed, and evaluating it with the given values fails.",
+              "enum": [
+                "type-error",
+                "evaluation-error"
+              ]
+            },
+            "code": {
+              "description": "The code of the diagnostic that reports the error.",
+              "$ref": "../schemas/common/diagnostic.schema.json#/$defs/code"
+            }
+          },
+          "required": [
+            "outcome",
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "decideCase": {
+      "description": "A case that gives manifests and the event history of a run and expects the commands the interpreter decides on next.",
+      "properties": {
+        "type": {
+          "const": "decide"
+        },
+        "id": {
+          "pattern": "^decide-"
+        },
+        "given": {
+          "$ref": "#/$defs/decideGiven"
+        },
+        "expect": {
+          "$ref": "#/$defs/decideExpect"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "decideGiven": {
+      "description": "The input of a decide case.",
+      "type": "object",
+      "properties": {
+        "manifests": {
+          "$ref": "#/$defs/manifests"
+        },
+        "history": {
+          "description": "The events of the run so far, oldest first. The order is significant. An empty history is allowed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      },
+      "required": [
+        "manifests",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "description": "One event of the history. The object is open: apart from `type`, its members are the content of the event, whose schema is not yet published.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "command": {
+      "description": "One expected command. The object is open: apart from `type`, its members are the content of the command, whose schema is not yet published.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command. It is always compared exactly.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "decideExpect": {
+      "description": "The expected result of a decide case: the complete list of commands, and how it is compared.",
+      "type": "object",
+      "properties": {
+        "commands": {
+          "description": "Every command the interpreter must emit for the history, and no other. An empty list expects that nothing is emitted.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/command"
+          }
+        },
+        "order": {
+          "description": "`ordered`: the commands must be emitted in the order listed. `unordered`: the order is not compared. Every case states which.",
+          "enum": [
+            "ordered",
+            "unordered"
+          ]
+        },
+        "match": {
+          "description": "How the content of an emitted command is compared with an expected one. `exact`, the default: the two are equal. `subset`: every member the expected command lists must be in the emitted command with a matching value, and the emitted command may have further members.",
+          "enum": [
+            "exact",
+            "subset"
+          ],
+          "default": "exact"
+        }
+      },
+      "required": [
+        "commands",
+        "order"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

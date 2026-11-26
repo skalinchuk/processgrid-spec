@@ -1,0 +1,12 @@
+formatVersion: 1
+id: benchmark-example-unknown-type
+type: benchmark
+title: "Example: a case of a type that does not exist"
+description: >-
+  An example of a document the case format rejects. The type is not a case type.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+expect:
+  outcome: valid

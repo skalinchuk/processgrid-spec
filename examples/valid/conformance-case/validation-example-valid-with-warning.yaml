@@ -1,0 +1,20 @@
+formatVersion: 1
+id: validation-example-valid-with-warning
+type: validation
+title: "Example: a valid document that must still produce a warning"
+description: >-
+  An example of the case format, not a case of the suite. The embedded document is not a
+  manifest of any kind and the code is a synthetic code of the area Z.
+tags:
+  - example
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+      exampleSetting: deprecated-spelling
+expect:
+  outcome: valid
+  diagnostics:
+    - code: PGZ010
+      pointer: /exampleSetting
+      severity: warning

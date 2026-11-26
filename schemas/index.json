@@ -1,3 +1,5 @@
 {
-  "diagnostic": "schemas/common/diagnostic.schema.json"
+  "diagnostic": "schemas/common/diagnostic.schema.json",
+  "conformance-case": "conformance/case.schema.json",
+  "conformance-result": "conformance/result.schema.json"
 }

@@ -1,0 +1,14 @@
+formatVersion: 1
+id: decide-example-order-not-stated
+type: decide
+title: "Example: the order of the commands is not stated"
+description: >-
+  An example of a document the case format rejects. Every decide case says whether the order of its commands is compared.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+  history: []
+expect:
+  commands:
+    - type: example.fictional-do

@@ -1,0 +1,10 @@
+formatVersion: 1
+id: http-example-reserved-type
+type: http
+title: "Example: a case of the reserved type http"
+description: >-
+  An example of a document the case format rejects. The type http is reserved and not yet active.
+given:
+  fictional: true
+expect:
+  fictional: true

@@ -1,0 +1,10 @@
+formatVersion: 1
+id: validation-example-missing-expectation
+type: validation
+title: "Example: a case without an expectation"
+description: >-
+  An example of a document the case format rejects. It says what is given and not what is expected.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true

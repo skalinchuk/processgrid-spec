@@ -1,0 +1,20 @@
+formatVersion: 1
+id: decide-example-no-commands
+type: decide
+title: "Example: a history for which no command is expected"
+description: >-
+  An example of the case format, not a case of the suite: an empty list of commands, and a
+  case that needs an optional feature. The feature and the type of the event are fictional.
+tags:
+  - example
+features:
+  - example-feature
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+  history:
+    - type: example.fictional-waiting
+expect:
+  commands: []
+  order: ordered

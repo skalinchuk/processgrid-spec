@@ -1,0 +1,15 @@
+formatVersion: 1
+id: decide-example-event-without-type
+type: decide
+title: "Example: an event without a type"
+description: >-
+  An example of a document the case format rejects. Every event of the history has a type.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+  history:
+    - position: 1
+expect:
+  commands: []
+  order: ordered

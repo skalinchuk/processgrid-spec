@@ -1,0 +1,22 @@
+formatVersion: 1
+id: decide-selftest-unordered-subset
+type: decide
+title: "Self-test: a decide case with unordered commands that are matched as subsets"
+description: >-
+  Exercises the case format only: an empty history, an unordered expectation and subset
+  matching of the content of commands. The types of the commands are fictional.
+tags:
+  - selftest
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  history: []
+expect:
+  commands:
+    - type: selftest.fictional-do
+      target: left
+    - type: selftest.fictional-do
+      target: right
+  order: unordered
+  match: subset

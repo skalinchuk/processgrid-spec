@@ -1,0 +1,22 @@
+formatVersion: 1
+id: expression-example-evaluation-error
+type: expression
+title: "Example: an expression that is well-typed and fails when it is evaluated"
+description: >-
+  An example of the case format, not a case of the suite. The language does not exist, the
+  expression is synthetic text and the code is a synthetic code of the area Z.
+tags:
+  - example
+rules:
+  - example/no-such-rule
+given:
+  language: example-language
+  expression: "<<not an expression: synthetic text>>"
+  variables:
+    fictionalDivisor:
+      type:
+        type: integer
+      value: 0
+expect:
+  outcome: evaluation-error
+  code: PGZ011

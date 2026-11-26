@@ -1,0 +1,12 @@
+formatVersion: 1
+id: validation-example-invalid-without-diagnostics
+type: validation
+title: "Example: invalidity is expected and no diagnostic is listed"
+description: >-
+  An example of a document the case format rejects. An expectation of invalidity has to name at least one diagnostic.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+expect:
+  outcome: invalid

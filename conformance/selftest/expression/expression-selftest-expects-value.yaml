@@ -1,0 +1,31 @@
+formatVersion: 1
+id: expression-selftest-expects-value
+type: expression
+title: "Self-test: an expression case that expects a value"
+description: >-
+  Exercises the case format only. The language does not exist and the expression is not an
+  expression of any language, so no engine is expected to run this case.
+tags:
+  - selftest
+given:
+  language: selftest-language
+  expression: "<<not an expression: synthetic text>>"
+  variables:
+    fictionalCount:
+      type:
+        type: integer
+      value: 3
+    fictionalNames:
+      type:
+        type: array
+        items:
+          type: string
+      value:
+        - first
+        - second
+expect:
+  outcome: value
+  value:
+    selftest: true
+  type:
+    type: object

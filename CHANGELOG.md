@@ -8,3 +8,6 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 - The conventions of the specification: normative language, versioning and the definition of a breaking change, the rules for writing schemas, the naming rules for manifests, and how a change travels through the repository ([docs/conventions.md](docs/conventions.md)).
 - The diagnostic format and its schema ([schemas/common/diagnostic.schema.json](schemas/common/diagnostic.schema.json)), with the areas of diagnostic codes and the rules for their stability.
+- The format of conformance cases ([conformance/case.schema.json](conformance/case.schema.json)) with the case types `validation`, `expression` and `decide`, the comparison rules for each, and the reserved, not yet active types `eval` and `http` ([conformance/README.md](conformance/README.md)).
+- The format of the result file of a conformance run ([conformance/result.schema.json](conformance/result.schema.json)), and the conditions for claiming conformance and for reporting partial conformance.
+- Self-tests of the case format in `conformance/selftest/`.

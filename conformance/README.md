@@ -1,23 +1,335 @@
 # Conformance
 
-The conformance suite: the test cases that every engine must pass, and the definition of the format they are written in. An engine conforms to a version of the specification when it passes every case of that version. This directory is normative.
+The conformance suite: the test cases that every engine must pass, the format the cases are written in, and the format of the result an engine reports. This directory is normative and uses the BCP 14 key words as described in [the conventions](../docs/conventions.md#normative-language).
 
-There are no conformance cases yet.
+The case format and the result format are defined. The suite itself has no cases yet.
 
-## What belongs here
+## Contents
 
-- The definition of the case format.
-- The cases. A case is data only: the manifests and inputs it starts from, and the result that is expected — a verification diagnostic, a sequence of events or an outcome.
+| Path | Contents |
+| --- | --- |
+| [`case.schema.json`](case.schema.json) | The schema of a conformance case. |
+| [`result.schema.json`](result.schema.json) | The schema of the result file that the runner of an engine writes. |
+| `cases/<type>/<id>.yaml` | The suite: the cases an engine runs. There are none yet. |
+| [`selftest/`](selftest) | Cases that test the case format itself. They are [not part of the suite](#self-tests). |
+
+Examples of cases and results that the schemas accept and reject are in [`examples/`](../examples/README.md), under `conformance-case` and `conformance-result`.
+
+## A case is data only
+
+A case states an input and the output that is expected for it, and nothing else. Nothing in the format requires executing code from this repository: there is no harness, no script and no fixture written in a programming language, and a case never names a file, a command or a network address that a runner would have to open. An engine brings its own **runner**, a program that reads the cases, hands each input to the engine, and compares what the engine produces with what the case expects, by the rules written here.
+
+This works because the core of an engine is pure. Validating manifests, evaluating an expression and deciding on the next commands of a run are functions of their input; none of them needs a clock, a network or a model.
 
 ## What does not belong here
 
-- Executable code of any kind: no scripts, no test harness, no fixtures written in a programming language. Each engine provides its own runner that reads the cases.
+- Executable code of any kind.
 - Anything specific to one engine or one programming language.
 - Cases for behaviour that the specification does not define. If a case needs a rule that is not written in [`schemas/`](../schemas/README.md), [`profiles/`](../profiles/README.md) or [`semantics/`](../semantics/README.md), the rule is added there first.
 - Measurements of quality or speed. Benchmarks belong in [`benchmarks/`](../benchmarks/README.md).
 
 ## Rules for cases
 
-- A case tests one behaviour and says which requirement it exercises.
+- A case tests one behaviour and says in its `description` which requirement it exercises.
 - A case is deterministic: the same case gives the same result on every conforming engine.
 - A case is never weakened or removed to make an engine pass. A case that is wrong is corrected through a change to the specification.
+- A case is self-contained: everything a runner needs is in the one file.
+
+## The case format
+
+A case is one YAML file that holds one document. It is read by the YAML 1.2 core schema and holds only what JSON can hold. The file MUST validate against [`case.schema.json`](case.schema.json); the checker reports a file that does not as `PGC001`. The checker treats every `.yaml`, `.yml` and `.json` file under `conformance/` as a case, except `*.schema.json` files and files inside a `results/` directory, so no other data file can be kept in this directory.
+
+A case of the suite lies at `cases/<type>/<id>.yaml`: the directory is named after its type and the file after its `id`.
+
+### Envelope
+
+Every case, of every type, has the same envelope:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `formatVersion` | yes | The version of the case format, the integer `1`. |
+| `id` | yes | The identifier of the case. |
+| `type` | yes | The type of the case: `validation`, `expression` or `decide`. |
+| `title` | yes | A short name of the behaviour, at most 100 characters. |
+| `description` | yes | What the case exercises and why the expected result is the right one. |
+| `tags` | no | Labels in kebab-case for selecting and grouping cases. They never affect the result. |
+| `rules` | no | The identifiers of the rules of the specification that the case exercises. They are free-form strings until the specification assigns identifiers to its rules. |
+| `features` | no | The optional features of the specification that the case needs. See [Claiming conformance](#claiming-conformance). |
+| `given` | yes | The input. Its shape depends on `type`. |
+| `expect` | yes | The expected output. Its shape depends on `type`. |
+
+The envelope is closed: a case has no other fields.
+
+**`formatVersion`.** The number increases when the format changes so that an existing runner would read a case wrongly. A runner MUST report a case whose `formatVersion` it does not know with the outcome `error` and MUST NOT guess at its meaning.
+
+**`id`.** The identifier is written in kebab-case, matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, is at most 100 characters long and begins with the type of the case and a hyphen: `validation-`, `expression-` or `decide-`. The rest says what is tested, most general part first, for example `decide-map-empty-collection`. The schema enforces the form and the prefix. An `id` MUST be unique among all cases of the repository, MUST NOT change once a release contains the case, and MUST NOT be reused after a case is removed: results refer to a case by its `id` alone. Uniqueness and stability are not checked mechanically; naming the file after the `id` keeps two cases of one type from sharing one.
+
+### Manifests are embedded
+
+A case that needs manifests carries them itself, under `given.manifests`: a map from the **name** of each manifest to its content.
+
+```yaml
+given:
+  manifests:
+    processes/main.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: main
+      spec: {}
+```
+
+- The name has the form of a relative file path with forward slashes, in lower case: it matches `^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$`. It is a name, not a location: nothing is read from it. Diagnostics refer to a manifest by this name in `source`. A runner whose engine reads manifests from files MAY write each manifest to a file of that name in an empty directory.
+- The content is the data that the YAML text of the manifest stands for. Any JSON value is accepted, because a validation case has to be able to give a manifest that is wrong in any way, including one that is not an object.
+- The manifests of a case are the whole world of the case: a reference from one manifest to another resolves among them or not at all.
+- The order of the manifests has no meaning.
+
+A case cannot refer to a manifest in another file. Embedding was chosen over references to files, and not combined with them, for three reasons. A case that is one file can be read, reviewed, copied and sent to an engine as it is, with no rule for resolving paths and no way for a path to lead outside the repository. A case cannot change its meaning because someone edits a file that it shares with other cases. And the format stays free of anything a runner would have to fetch. The price is that cases repeat manifests; cases are small, and repetition in tests is cheaper than coupling.
+
+### Comparing JSON values
+
+Where this document says that two values are **equal**, it means equality of JSON data: `null`, booleans and strings are equal when they are identical; numbers are equal when they are mathematically equal, so `1` and `1.0` are equal; arrays are equal when they have the same length and equal items at each position; objects are equal when they have the same member names and equal values for each name, whatever the order of the members.
+
+### `validation`
+
+A validation case gives manifests and expects the diagnostics that validating them produces. The format of a diagnostic is defined in [the conventions](../docs/conventions.md#diagnostics).
+
+```yaml
+formatVersion: 1
+id: validation-selftest-expects-diagnostics
+type: validation
+title: "Self-test: a validation case that expects diagnostics in two documents"
+description: Exercises the case format only.
+given:
+  manifests:
+    selftest/first.yaml:
+      selftestItems:
+        - fictional: 1
+        - fictional: 2
+    selftest/second.yaml:
+      - a document does not have to be an object
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ001
+      pointer: /selftestItems/1/fictional
+      source: selftest/first.yaml
+      severity: error
+    - code: PGZ002
+      pointer: ""
+      source: selftest/second.yaml
+  additionalDiagnostics: allowed
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `given.manifests` | yes | The manifests, at least one. They are validated together, as one set. |
+| `expect.outcome` | yes | `valid` or `invalid`. |
+| `expect.diagnostics` | when the outcome is `invalid` | The diagnostics that must be reported, in any order. With the outcome `invalid` there is at least one. With the outcome `valid` the list MAY name warnings that must be reported. |
+| `expect.additionalDiagnostics` | no | `forbidden` (the default) or `allowed`. |
+
+An expected diagnostic has a `code` and a `pointer`, and optionally a `source` and a `severity`. The `source` is the name of one of the given manifests. It MAY be left out when the case gives exactly one manifest, and MUST be present when the case gives more than one.
+
+The engine validates the given manifests statically, without executing anything. The case passes when all of the following hold:
+
+1. **Outcome.** With `valid`, the engine reports no diagnostic of severity `error`. With `invalid`, it reports at least one.
+2. **Expected diagnostics.** For every expected diagnostic, the engine reports a diagnostic with the same `code`, the same `pointer` and the same `source`. Where the expected diagnostic gives a `severity`, the reported one has that severity too.
+3. **No others.** With `additionalDiagnostics: forbidden`, every reported diagnostic of severity `error` or `warning` is matched by an expected diagnostic in the sense of rule 2. With `allowed`, this rule does not apply.
+
+In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; a runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `expected`, `actual` and `fix` of a diagnostic are never compared. Diagnostics of severity `info` are never a reason for a case to fail.
+
+**Why additional diagnostics are forbidden by default.** A diagnostic is an instruction to an author, often to an AI agent, to change a manifest. An engine that reports an error the specification does not define rejects a valid manifest, and one that reports a second, spurious diagnostic beside the right one sends its reader to edit a place that is correct. Both are defects that a lenient comparison would hide, so a case is strict unless it says otherwise. `allowed` exists for one situation: a mistake whose further consequences the specification deliberately leaves open, such as the errors that follow from a reference that does not resolve. A case that uses `allowed` MUST say in its `description` why its list cannot be complete. Diagnostics of severity `info` are left out of the comparison because they are advice that changes nothing about validity, and an engine may offer more of it than the specification names.
+
+### `expression`
+
+An expression case gives one expression with typed inputs and expects its value or its error.
+
+```yaml
+formatVersion: 1
+id: expression-selftest-expects-value
+type: expression
+title: "Self-test: an expression case that expects a value"
+description: Exercises the case format only.
+given:
+  language: selftest-language
+  expression: "<<not an expression: synthetic text>>"
+  variables:
+    fictionalCount:
+      type:
+        type: integer
+      value: 3
+expect:
+  outcome: value
+  value:
+    selftest: true
+  type:
+    type: object
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `given.language` | yes | The identifier of the expression language, in kebab-case. |
+| `given.expression` | yes | The text of the expression. |
+| `given.variables` | no | A map from the name of each variable to its `type` and its `value`. |
+| `expect.outcome` | yes | `value`, `type-error` or `evaluation-error`. |
+| `expect.value`, `expect.type` | with the outcome `value` | The value the expression evaluates to, and the type that type checking assigns to the expression. |
+| `expect.code` | with an error outcome | The code of the diagnostic that reports the error. |
+
+The case format does not define an expression language. The language is a field, and the expression is an opaque string that only an engine that knows the language interprets. The identifiers of languages are assigned by the expression-language profile in [`profiles/`](../profiles/README.md) once it is published. The expression is given without the `${` and `}` that mark an expression inside a manifest: those belong to manifests, not to the language.
+
+A `type`, of a variable or of the expected value, is a JSON Schema within the type profile. The `value` of a variable MUST be a value of its `type`.
+
+The engine first type-checks the expression in an environment in which each variable has its declared type, without looking at any value, and then, if that succeeds, evaluates it with the given values. The case passes when:
+
+- **`value`**: type checking succeeds, the type it assigns to the expression is equivalent to `expect.type` — each is assignable to the other under the type profile — and evaluation yields a value that is equal to `expect.value`.
+- **`type-error`**: type checking rejects the expression and reports a diagnostic with the code `expect.code`. This is a static error: the engine MUST report it from the declared types alone, and it would report it whatever the values were.
+- **`evaluation-error`**: type checking succeeds, and evaluation with the given values fails and reports a diagnostic with the code `expect.code`. This is a run-time error: it depends on the values.
+
+An engine that reports the right code at the wrong stage fails the case. Only the code of an error is compared. A pointer is not, because an expression is a string and not a document.
+
+### `decide`
+
+A decide case gives manifests and the event history of one run, and expects the commands that the interpreter decides on next: `decide(manifests, history) → commands`.
+
+```yaml
+formatVersion: 1
+id: decide-selftest-ordered-exact
+type: decide
+title: "Self-test: a decide case with ordered commands that are matched exactly"
+description: Exercises the case format only.
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  history:
+    - type: selftest.fictional-started
+    - type: selftest.fictional-recorded
+      position: 1
+expect:
+  commands:
+    - type: selftest.fictional-do
+      position: 2
+    - type: selftest.fictional-finish
+  order: ordered
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `given.manifests` | yes | The manifests, at least one. |
+| `given.history` | yes | The events of the run so far, oldest first. The list MAY be empty. |
+| `expect.commands` | yes | Every command that must be emitted, and no other. The list MAY be empty. |
+| `expect.order` | yes | `ordered` or `unordered`. |
+| `expect.match` | no | `exact` (the default) or `subset`. |
+
+An event and a command are each an object with a `type`, a non-empty string, and any other members, which are its content. The case format does not define the types of events and commands or their content; they are defined in [`semantics/`](../semantics/README.md), and until their schemas are published the format accepts any content.
+
+The engine applies its interpreter to the manifests and the history, as a pure function, and produces a list of commands. The case passes when the emitted commands correspond to the expected commands one to one:
+
+- The engine emits exactly as many commands as the case expects. This holds for both values of `match`: a case always lists all commands.
+- With `order: ordered`, the first emitted command matches the first expected command, the second the second, and so on. Every case states the order, because whether the order of commands is significant is a property of the behaviour that is tested, and a default would hide the decision.
+- With `order: unordered`, there is a way to pair every emitted command with exactly one expected command so that the two of each pair match. A runner MUST find such a pairing if one exists; trying the commands in the order they come is not enough when one emitted command matches several expected ones.
+
+Whether an emitted command matches an expected one is decided by `match`:
+
+- **`exact`**: the two objects are equal.
+- **`subset`**: the emitted command contains the expected one. A value *contains* another when both are objects and, for every member of the expected object, the emitted object has a member of that name whose value contains the expected value; or both are arrays of the same length and each item of the emitted array contains the expected item at the same position; or neither is an object or an array and the two are equal. The emitted command may therefore have members that the case does not mention, at any depth, but never fewer items in an array. The `type` is a member like any other and so is always equal.
+
+`exact` is the default, so that a case is strict unless it says otherwise. `subset` is for a case that pins down the part of a command that its rule determines and leaves the rest to other cases. A case that uses it SHOULD say in its `description` what it leaves unchecked.
+
+### Reserved types: `eval` and `http`
+
+Two more case types are reserved. They are **not yet active**:
+
+| Type | What it will test |
+| --- | --- |
+| `eval` | An evaluation case and recorded responses of a model, and the score of a metric that is expected for them. |
+| `http` | A request to the control API of an engine, and the response that is expected. |
+
+The names `eval` and `http`, and the `id` prefixes `eval-` and `http-`, are reserved for these types. A case of either type will have the envelope above; its `given` and `expect` are not defined.
+
+A case of a reserved type is rejected by the schema: `type` accepts the three active types only. The alternative, accepting such a case and marking it inactive, was not chosen, because a marked case is still a file in the suite whose `given` and `expect` nobody has specified: it would pass every check while meaning nothing, and each runner would have to know to leave it out. With rejection, nobody can add a case of an inactive type by accident. Activating a type means changing the schema, which is a change to the case format and needs [an RFC](../rfcs/README.md#when-an-rfc-is-required). [`examples/invalid/conformance-case/`](../examples/invalid/conformance-case) holds a case of each reserved type, with the diagnostics it is rejected with.
+
+## Self-tests
+
+[`selftest/`](selftest) holds two cases for each active type. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
+
+- Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
+- Their expectations are arbitrary. No engine could produce them, and none is asked to.
+
+A runner MAY use the self-tests to test its own reading of the format. It MUST NOT count them in a result file. The suite is the content of `cases/` and nothing else.
+
+## Running the suite and reporting the result
+
+A runner runs every case of the suite of one release of the specification and writes one result file. The file MUST validate against [`result.schema.json`](result.schema.json).
+
+```json
+{
+  "formatVersion": 1,
+  "engine": {
+    "name": "example-engine",
+    "version": "0.3.1"
+  },
+  "specVersion": "0.1.0",
+  "cases": [
+    {
+      "id": "validation-example-first",
+      "outcome": "pass"
+    }
+  ],
+  "totals": {
+    "cases": 1,
+    "pass": 1,
+    "fail": 0,
+    "skip": 0,
+    "error": 0
+  }
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `formatVersion` | yes | The version of the result format, the integer `1`. |
+| `engine.name`, `engine.version` | yes | The engine that was tested and its version. |
+| `specVersion` | yes | The [version of the specification](../docs/conventions.md#versioning) whose suite was run. |
+| `unsupportedFeatures` | no | The optional features that the engine declares it does not implement. |
+| `cases` | yes | One entry for every case of the suite, with the `id` of the case and its `outcome`. |
+| `totals` | yes | The number of entries, and the number with each outcome. |
+
+Every case of the suite has exactly one entry, with one of four outcomes:
+
+| Outcome | Meaning | Further fields |
+| --- | --- | --- |
+| `pass` | The engine produced what the case expects, by the comparison rules of the case type. | None. |
+| `fail` | The engine ran the case and produced something else. | `actual` (required): what the engine produced. `message` (optional): where it differs. |
+| `skip` | The runner did not run the case. | `reason` (required): why. `feature` (optional): the optional feature that the case needs and the engine does not support. |
+| `error` | There was no output to compare: the engine or the runner crashed or timed out, or the runner could not read the case. | `message` (required): what went wrong. |
+
+`actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`. The schema does not constrain it.
+
+The numbers in `totals` MUST be the numbers of entries in `cases`: `totals.cases` is the number of entries and equals the sum of the other four. The schema cannot express this. A reader of a result file MUST count the entries itself and MUST treat a file whose totals disagree with its entries as invalid.
+
+## Claiming conformance
+
+An engine **conforms to a version of the specification** when it passes every active case of that version. Precisely, an engine MAY claim conformance to a version only if all of the following hold:
+
+1. Its runner ran every case in `cases/` as that version of the specification contains them, unchanged, against the version of the engine that the claim names. Every case of a type listed as active in this document is an active case.
+2. The result file has exactly one entry for every one of these cases and no entry for anything else.
+3. Every entry has the outcome `pass`, with one exception: an entry MAY have the outcome `skip` when it names a `feature`, the case lists that feature in its `features`, and the result file lists it in `unsupportedFeatures`. There is no entry with the outcome `fail` or `error`, and no other skip.
+4. The engine did not recognise the cases. An engine MUST NOT produce the expected output of a case by identifying the case, by its `id`, its content or otherwise, instead of by implementing the behaviour.
+5. The claim names the version of the specification and the version of the engine, lists the unsupported optional features, and is published together with the result file.
+
+That is: 100 % of the active cases of the claimed version, and no skips other than those for declared optional features. A case without `features` belongs to the required part of the suite and cannot be skipped. The specification defines no optional feature yet, so at present no skip is compatible with a claim of conformance.
+
+A claim is made for one version of the specification. Passing the suite of one version says nothing about another.
+
+While the suite of a version has no cases, there is nothing to pass, and an engine MUST NOT claim conformance to that version.
+
+### Partial conformance
+
+An engine that does not meet all of the conditions above does not conform, and MUST NOT be described as conforming, conformant or compliant, with or without a qualifier such as "mostly".
+
+It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, the number of cases with the outcome `pass` and the number of cases in the suite — "passes 212 of 240 cases of version 0.4.0" — published together with the result file, which names every case that did not pass. The numbers MAY be broken down by case type. No smaller unit of conformance is defined: there is no conformance to one case type or to a selection of cases.
+
+## Changing the format or a case
+
+Changing the case format, the result format or the expected result of an existing case needs [an RFC](../rfcs/README.md#when-an-rfc-is-required) and is, in most cases, a [breaking change](../docs/conventions.md#conformance-suite). Adding a case for behaviour that is already specified needs neither.

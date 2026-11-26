@@ -1,0 +1,16 @@
+formatVersion: 1
+id: validation-selftest-expects-validity
+type: validation
+title: "Self-test: a validation case that expects validity"
+description: >-
+  Exercises the case format only. The embedded document is not a manifest of any kind, and
+  no engine is expected to run this case.
+tags:
+  - selftest
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+      note: This is synthetic content, not a manifest.
+expect:
+  outcome: valid

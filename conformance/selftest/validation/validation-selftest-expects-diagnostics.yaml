@@ -1,0 +1,33 @@
+formatVersion: 1
+id: validation-selftest-expects-diagnostics
+type: validation
+title: "Self-test: a validation case that expects diagnostics in two documents"
+description: >-
+  Exercises the case format only: several embedded documents, expected diagnostics with a
+  source, an optional severity, and a list that is declared incomplete. The codes are
+  synthetic codes of the area Z and mean nothing.
+tags:
+  - selftest
+  - several-manifests
+rules:
+  - selftest/no-such-rule
+given:
+  manifests:
+    selftest/first.yaml:
+      selftestDocument: true
+      selftestItems:
+        - fictional: 1
+        - fictional: 2
+    selftest/second.yaml:
+      - a document does not have to be an object
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ001
+      pointer: /selftestItems/1/fictional
+      source: selftest/first.yaml
+      severity: error
+    - code: PGZ002
+      pointer: ""
+      source: selftest/second.yaml
+  additionalDiagnostics: allowed
