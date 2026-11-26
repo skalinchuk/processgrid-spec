@@ -198,6 +198,46 @@ def test_property_names_points_at_the_object(table: DiagnosticTable) -> None:
     assert diagnose(schema, {"m": {"long": 1}}, table) == [("PGS006", "/m")]
 
 
+def test_forbidden_property_names_use_the_code_of_property_names(table: DiagnosticTable) -> None:
+    # `propertyNames: false` forbids every name: the same violation as a name that fails a
+    # pattern, so the same code at the same place, not the fallback of a `false` schema.
+    assert diagnose({"propertyNames": False}, {"foo": 1}, table) == [("PGS006", "")]
+    assert diagnose({"propertyNames": False}, {}, table) == []
+    assert diagnose({"propertyNames": {"pattern": "^a"}}, {"foo": 1}, table) == [("PGS006", "")]
+    nested = {"properties": {"m": {"propertyNames": False}}}
+    assert diagnose(nested, {"m": {"foo": 1}}, table) == [("PGS006", "/m")]
+    inner = {"propertyNames": {"allOf": [False]}}
+    assert diagnose(inner, {"foo": 1}, table) == [("PGS006", "")]
+
+
+@pytest.mark.parametrize(
+    ("schema", "instance", "keyword"),
+    [
+        ({"contains": False}, [1], "contains"),
+        ({"items": False}, [1], "items"),
+        ({"additionalProperties": False}, {"a": 1}, "additionalProperties"),
+        ({"unevaluatedProperties": False}, {"a": 1}, "unevaluatedProperties"),
+        ({"unevaluatedItems": False}, [1], "unevaluatedItems"),
+    ],
+    ids=lambda v: str(v)[:32],
+)
+def test_keyword_set_to_false_keeps_its_own_code_at_the_container(
+    schema: dict[str, Any], instance: JsonValue, keyword: str, table: DiagnosticTable
+) -> None:
+    assert diagnose(schema, instance, table) == [(table.keywords[keyword], "")]
+    assert diagnose({"properties": {"v": schema}}, {"v": instance}, table) == [
+        (table.keywords[keyword], "/v")
+    ]
+
+
+def test_false_dependent_schema_forbids_the_object_that_has_the_property(
+    table: DiagnosticTable,
+) -> None:
+    schema = {"properties": {"o": {"dependentSchemas": {"a": False}}}}
+    assert diagnose(schema, {"o": {"a": 1}}, table) == [(table.fallback, "/o")]
+    assert diagnose(schema, {"o": {"b": 1}}, table) == []
+
+
 def test_property_called_like_the_keyword_is_not_mistaken_for_it(table: DiagnosticTable) -> None:
     schema = {"properties": {"propertyNames": {"type": "string"}}}
     assert diagnose(schema, {"propertyNames": 1}, table) == [("PGS002", "/propertyNames")]

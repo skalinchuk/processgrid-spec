@@ -157,10 +157,13 @@ def _reduce(error: ValidationError, table: DiagnosticTable) -> set[Diagnostic]:
                 reduced |= _reduce(failure, table)
             return reduced
     pointer = pointer_of(error.absolute_path)
-    if error.validator == "not" and error.validator_value == {}:
+    keyword = _keyword(error)
+    # The attribution to `propertyNames` comes first: under it a `false` schema forbids a
+    # name, which is a violation of `propertyNames` like any other.
+    if keyword != "propertyNames" and error.validator == "not" and error.validator_value == {}:
         # `not: {}` is how a `false` schema reaches the validator: nothing is allowed here.
         return {Diagnostic(pointer, table.code_for(None), "no value is allowed here")}
-    return {Diagnostic(pointer, table.code_for(_keyword(error)), error.message)}
+    return {Diagnostic(pointer, table.code_for(keyword), error.message)}
 
 
 def reduce_errors(errors: Iterable[ValidationError], table: DiagnosticTable) -> list[Diagnostic]:

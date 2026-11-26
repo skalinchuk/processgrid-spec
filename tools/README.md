@@ -148,10 +148,10 @@ is the empty string. In particular:
 | --- | --- |
 | `required` | the object that lacks the property |
 | `additionalProperties`, `unevaluatedProperties` | the object that has the extra property |
-| `propertyNames` (any failure of its subschema) | the object that has the property |
+| `propertyNames` (any failure of its subschema, `propertyNames: false` included) | the object that has the property |
 | `dependentRequired`, `minProperties`, `maxProperties` | the object |
 | `items: false`, `unevaluatedItems`, `contains`, `minItems`, `maxItems`, `uniqueItems` | the array |
-| a schema that is `false` (for example `properties: {x: false}`) | the value it forbids; the code is the fallback |
+| any other schema that is `false` (for example `properties: {x: false}`, or `dependentSchemas: {x: false}`, which forbids the object that has `x`) | the value it forbids; the code is the fallback |
 | every other keyword (`type`, `enum`, `const`, `pattern`, `minimum`, …) | the offending value |
 
 **Reduction.** Validation produces a tree of failures; it is reduced to a set of
