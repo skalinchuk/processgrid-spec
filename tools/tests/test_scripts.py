@@ -588,3 +588,32 @@ def test_scripts_and_workflow_name_no_terms_of_their_own() -> None:
     assert "FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}" in (
         REPOSITORY_ROOT / ".github/workflows/ci.yml"
     ).read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------- scripts directory
+
+
+def test_every_top_level_directory_has_a_readme() -> None:
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=REPOSITORY_ROOT,
+        env=script_environment(),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    names = [name for name in listed.stdout.split("\0") if name]
+    directories = {name.split("/")[0] for name in names if "/" in name and name[0] != "."}
+    assert "scripts" in directories
+    assert [d for d in sorted(directories) if f"{d}/README.md" not in names] == []
+
+
+def test_scripts_readme_describes_every_script_and_every_check() -> None:
+    readme = (REPOSITORY_ROOT / "scripts/README.md").read_text(encoding="utf-8")
+    assert "## What belongs here" in readme
+    assert "## What does not belong here" in readme
+    for script in sorted((REPOSITORY_ROOT / "scripts").glob("*.sh")):
+        assert f"[`{script.name}`]({script.name})" in readme
+    for name in CHECKS:
+        assert re.search(rf"^\| `{name}` \|", readme, re.MULTILINE)
+    assert "terms the maintainers do not want in the repository" in readme

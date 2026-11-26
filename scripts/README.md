@@ -1,0 +1,73 @@
+# Scripts
+
+The shell scripts that verify the repository, locally and in CI. They are the entry points only: what is checked is implemented by the tools they call, chiefly the checker in [`tools/`](../tools/README.md). This directory is not normative.
+
+## Contents
+
+| Script | Purpose |
+| --- | --- |
+| [`verify.sh`](verify.sh) | The local verification entry point and the one definition of green. The git hooks and the CI workflow call it and add nothing of their own. |
+| [`ci-install-tools.sh`](ci-install-tools.sh) | Installs the pinned command-line tools that `verify.sh` needs and that the CI image does not provide. |
+| [`forbidden-terms.sh`](forbidden-terms.sh) | Fails when the repository contains one of the terms the maintainers do not want in the repository. |
+
+## `verify.sh`
+
+```sh
+scripts/verify.sh              # every check
+scripts/verify.sh lint spec    # the named checks
+scripts/verify.sh --help
+```
+
+Run it from any directory of the checkout; `make verify` does the same.
+
+| Check | Runs | Needs |
+| --- | --- | --- |
+| `lint` | `ruff check` and `ruff format --check` over the Python sources of the tools | uv |
+| `types` | `pyright` and `mypy` | uv |
+| `tests` | `pytest` | uv, and shellcheck and actionlint for the tests of the scripts themselves |
+| `spec` | `pgspec check`: schemas, examples, conformance cases and the form of JSON and YAML files | uv |
+| `shell` | `shellcheck` over `scripts/*.sh` | shellcheck |
+| `workflows` | `actionlint` over `.github/workflows/` | actionlint |
+
+Each check prints one line, `PASS|FAIL  <name>  <summary>`, and the run ends with a verdict line that names the revision, with `-dirty` when the work tree has changes. The exit status is `0` when every check passed, `1` when a check failed and `2` for an unknown check name. The full output of each check is kept in a log file whose path is printed on failure: under `.verify-logs/` when git ignores that directory, otherwise under `${TMPDIR:-/tmp}`; `VERIFY_LOG_DIR` overrides both.
+
+A check fails when it cannot do its work, and never passes for want of something to look at:
+
+- a tool that is not installed fails the check that needs it;
+- `lint` and `types` fail when the tools have no Python sources;
+- `tests` fails when no test passed;
+- `spec` fails when the checker counted no schemas, no valid examples, no invalid examples, no cases or no formatted files;
+- `shell` fails when there is no script;
+- `workflows` fails when `.github/workflows/ci.yml` is missing.
+
+## `ci-install-tools.sh`
+
+```sh
+scripts/ci-install-tools.sh [destination-directory]    # default: ~/.local/bin
+```
+
+Downloads the pinned release of actionlint, verifies it against a pinned checksum and installs it. In a GitHub Actions job it also adds the destination to the path of the following steps. The script is written for CI, and it can be used on a Linux workstation as well. uv and shellcheck are not installed by it: the CI workflow sets up uv, and the CI image provides shellcheck.
+
+## `forbidden-terms.sh`
+
+```sh
+FORBIDDEN_TERMS=$'first term\nsecond term' scripts/forbidden-terms.sh [revision-range ...]
+```
+
+The terms are supplied in the environment variable `FORBIDDEN_TERMS`, one to a line, and are matched as fixed strings without regard to case in the content and the names of the tracked files and in the messages of the commits of the given revision range, by default every commit reachable from `HEAD`. Neither the script nor any other file of the repository names a term. In CI the list comes from a repository secret, and the check is skipped where the secret is not available.
+
+A match is reported as `path:line`, as a path or as a commit hash. The script never prints a term, in any capitalisation, on either stream: an occurrence of a term in a path is replaced with a marker such as `[redacted]`, and a line in which a term would still appear is withheld. The exit status is `0` when nothing was found or no terms were supplied, `1` when a term was found, and `2` when the script was not run in a repository or the repository could not be searched.
+
+This check is separate from `verify.sh`, because it depends on a list that is not in the repository.
+
+## What belongs here
+
+- Entry points that a contributor, a git hook or the CI workflow calls, written as shell scripts that pass `shellcheck`.
+- A test for the behaviour of every script, in [`tools/tests/test_scripts.py`](../tools/tests/test_scripts.py).
+
+## What does not belong here
+
+- The logic of a check. It belongs in the checker, in [`tools/`](../tools/README.md), where it is typed and tested.
+- Steps written into the CI workflow instead of a script. Every `run:` of the workflow calls one script of this directory, so that CI and a local run cannot differ.
+- Anything an engine or a runner of the conformance suite needs. The specification requires no code from this repository to be executed.
+- A list of forbidden terms, or anything that hints at one.

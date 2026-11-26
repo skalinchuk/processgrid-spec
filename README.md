@@ -61,7 +61,7 @@ These one-line descriptions are informative. The schema and the semantics of eac
 | [`examples/`](examples/README.md) | Valid and invalid example manifests for each schema. |
 | [`rfcs/`](rfcs/README.md) | Proposals for changes to the specification. |
 | [`docs/`](docs/README.md) | Conventions and explanatory chapters. |
-| `tools/`, `scripts/` | The checking tool (`pgspec`) and the scripts that run it. |
+| [`tools/`](tools/README.md), [`scripts/`](scripts/README.md) | The checking tool (`pgspec`) and the scripts that run it. |
 
 ## Validating
 
