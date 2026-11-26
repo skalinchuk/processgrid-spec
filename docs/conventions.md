@@ -226,12 +226,12 @@ Areas in use:
 | Area | Codes | Defined in | Reported about |
 | --- | --- | --- | --- |
 | `S` | `PGS001`–`PGS021`, `PGS099` | [`schemas/common/schema-diagnostics.json`](../schemas/common/schema-diagnostics.json) | A document that violates its schema. One code for each kind of violation. |
-| `T` | `PGT001`–`PGT002` | [`tools/README.md`](../tools/README.md#finding-codes) | The environment of the checker. |
+| `T` | `PGT001`–`PGT003` | [`tools/README.md`](../tools/README.md#finding-codes) | The environment of the checker. |
 | `D` | `PGD001`–`PGD005` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that cannot be read or parsed as JSON data. |
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |
 | `M` | `PGM001`–`PGM007` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
 | `E` | `PGE001`–`PGE009` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index. |
-| `C` | `PGC001` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format. |
+| `C` | `PGC001`–`PGC004` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
 
 The codes of the area `S` are part of the specification: they are the diagnostics of a document that violates its schema. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them.
 
@@ -306,5 +306,5 @@ Enforcement: `scripts/verify.sh` checks that what is in the repository is consis
 | Shape of a diagnostic | `PGE003`, `PGE004`, for the examples of the diagnostic schema only |
 | Codes in sidecars and in the table of the area `S` are well-formed | `PGE006`, `PGT002` |
 | Stability of codes | Review-only |
-| Conformance cases follow the case format | `PGC001` |
+| Conformance cases follow the case format, have unique identifiers, lie at their path and name their sources | `PGC001`–`PGC004` |
 | A change brings its cases, examples and changelog entry | Review-only |
