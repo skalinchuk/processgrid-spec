@@ -97,6 +97,7 @@ def test_exponent_beyond_the_supported_range_is_reported_not_approximated() -> N
         ('{"multipleOf": 1e400}', "3e400", "1e399"),
         ('{"multipleOf": 2}', "9007199254740994.0", "9007199254740993.0"),
         ('{"multipleOf": 1e-400}', "0", "1.5e-400"),
+        ('{"multipleOf": 1e5}', "300000", "3"),
         ('{"uniqueItems": true}', "[1, 2.0]", "[1, 1.0]"),
         ('{"minLength": 2.0}', '"ab"', '"a"'),
         ('{"type": "array", "maxItems": 1.0}', "[1]", "[1, 2]"),
