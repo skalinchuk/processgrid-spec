@@ -5,9 +5,6 @@
     "version": "0.4.0-dev"
   },
   "specVersion": "0.2.0",
-  "unsupportedFeatures": [
-    "example-feature"
-  ],
   "cases": [
     {
       "id": "validation-example-first",
@@ -44,8 +41,7 @@
     {
       "id": "decide-example-fourth",
       "outcome": "skip",
-      "reason": "The case needs a feature the engine does not implement.",
-      "feature": "example-feature"
+      "reason": "The case needs a part of the specification that the engine does not implement yet."
     },
     {
       "id": "expression-example-fifth",

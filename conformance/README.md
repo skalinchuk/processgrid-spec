@@ -54,7 +54,6 @@ Every case, of every type, has the same envelope:
 | `description` | yes | What the case exercises and why the expected result is the right one. |
 | `tags` | no | Labels in kebab-case for selecting and grouping cases. They never affect the result. |
 | `rules` | no | The identifiers of the rules of the specification that the case exercises. They are free-form strings until the specification assigns identifiers to its rules. |
-| `features` | no | The optional features of the specification that the case needs. See [Claiming conformance](#claiming-conformance). |
 | `given` | yes | The input. Its shape depends on `type`. |
 | `expect` | yes | The expected output. Its shape depends on `type`. |
 
@@ -301,7 +300,6 @@ A runner runs every case of the suite of one release of the specification and wr
 | `formatVersion` | yes | The version of the result format, the integer `1`. |
 | `engine.name`, `engine.version` | yes | The engine that was tested and its version. The version is written in the engine's own versioning scheme, which the result format does not constrain. |
 | `specVersion` | yes | The [version of the specification](../docs/conventions.md#versioning) whose suite was run. It MUST be a version in the grammar of [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html): `1.2.3-01` is not one, because a numeric pre-release identifier has no leading zero, while `1.2.3-0`, `1.2.3-01a` and `1.2.3+01` are. |
-| `unsupportedFeatures` | no | The optional features that the engine declares it does not implement. |
 | `cases` | yes | One entry for every case of the suite, with the `id` of the case and its `outcome`. |
 | `totals` | yes | The number of entries, and the number with each outcome. |
 
@@ -311,8 +309,10 @@ Every case of the suite has exactly one entry, with one of four outcomes:
 | --- | --- | --- |
 | `pass` | The engine produced what the case expects, by the comparison rules of the case type. | None. |
 | `fail` | The engine ran the case and produced something else. | `actual` (required): what the engine produced. `message` (optional): where it differs. |
-| `skip` | The runner did not run the case. | `reason` (required): why. `feature` (optional): the optional feature that the case needs and the engine does not support. |
+| `skip` | The runner did not run the case. | `reason` (required): why. |
 | `error` | There was no output to compare: the engine or the runner crashed or timed out, or the runner could not read the case. | `message` (required): what went wrong. |
+
+A `skip` records that a case was not run and why. The `reason` is for a human reader; it explains the skip and never excuses it: a skipped case [counts against conformance](#claiming-conformance) like a failed one, whatever the reason.
 
 `actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`. The schema does not constrain it.
 
@@ -324,11 +324,13 @@ An engine **conforms to a version of the specification** when it passes every ac
 
 1. Its runner ran every case in `cases/` as that version of the specification contains them, unchanged, against the version of the engine that the claim names. Every case of a type listed as active in this document is an active case.
 2. The result file has exactly one entry for every one of these cases and no entry for anything else.
-3. Every entry has the outcome `pass`, with one exception: an entry MAY have the outcome `skip` when it names a `feature`, the case lists that feature in its `features`, and the result file lists it in `unsupportedFeatures`. There is no entry with the outcome `fail` or `error`, and no other skip.
+3. Every entry has the outcome `pass`. There is no entry with the outcome `fail`, `skip` or `error`.
 4. The engine did not recognise the cases. An engine MUST NOT produce the expected output of a case by identifying the case, by its `id`, its content or otherwise, instead of by implementing the behaviour.
-5. The claim names the version of the specification and the version of the engine, lists the unsupported optional features, and is published together with the result file.
+5. The claim names the version of the specification and the version of the engine, and is published together with the result file.
 
-That is: 100 % of the active cases of the claimed version, and no skips other than those for declared optional features. A case without `features` belongs to the required part of the suite and cannot be skipped. The specification defines no optional feature yet, so at present no skip is compatible with a claim of conformance.
+That is: 100 % of the active cases of the claimed version, with no exception. A case that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped active case does not conform, and reports its result as [partial conformance](#partial-conformance).
+
+**No optional features.** The specification has no optional parts. A case cannot be marked as optional, and a result file cannot declare a part of the specification unsupported: the formats have no fields for either, and every active case counts towards conformance in the same way. A policy for optional features, if one is ever needed, changes what an engine must do and the format of cases and results, and therefore requires [an RFC](../rfcs/README.md#when-an-rfc-is-required); until one is accepted, a runner MUST NOT treat any active case as optional.
 
 A claim is made for one version of the specification. Passing the suite of one version says nothing about another.
 
@@ -338,7 +340,7 @@ While the suite of a version has no cases, there is nothing to pass, and an engi
 
 An engine that does not meet all of the conditions above does not conform, and MUST NOT be described as conforming, conformant or compliant, with or without a qualifier such as "mostly".
 
-It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, the number of cases with the outcome `pass` and the number of cases in the suite — "passes 212 of 240 cases of version 0.4.0" — published together with the result file, which names every case that did not pass. The numbers MAY be broken down by case type. No smaller unit of conformance is defined: there is no conformance to one case type or to a selection of cases.
+It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, the number of cases with the outcome `pass` and the number of cases in the suite — "passes 212 of 240 cases of version 0.4.0" — published together with the result file, which names every case that did not pass. A case with the outcome `skip` is one of the cases that did not pass: it is counted in the suite and not among the passes. The numbers MAY be broken down by case type. No smaller unit of conformance is defined: there is no conformance to one case type or to a selection of cases.
 
 ## Changing the format or a case
 

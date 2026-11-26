@@ -1,0 +1,18 @@
+formatVersion: 1
+id: decide-example-optional-feature-label
+type: decide
+title: "Example: a case that labels itself as needing an optional feature"
+description: >-
+  An example of a document the case format rejects. The specification defines no optional
+  features, every active case counts towards conformance, and a case has no field to say
+  otherwise.
+features:
+  - example-feature
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+  history: []
+expect:
+  commands: []
+  order: ordered

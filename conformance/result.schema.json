@@ -35,14 +35,6 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
     },
-    "unsupportedFeatures": {
-      "description": "The optional features of the specification that the engine declares it does not implement. Left out, the engine declares none.",
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/feature"
-      },
-      "uniqueItems": true
-    },
     "cases": {
       "description": "The outcome of every case of the suite, one entry for each case.",
       "type": "array",
@@ -105,12 +97,6 @@
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 100
     },
-    "feature": {
-      "description": "The name of an optional feature of the specification, in kebab-case.",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "maxLength": 63
-    },
     "caseResult": {
       "description": "The outcome of one case. The shape depends on `outcome`.",
       "oneOf": [
@@ -160,7 +146,7 @@
           "additionalProperties": false
         },
         {
-          "description": "The runner did not run the case.",
+          "description": "The runner did not run the case. A skipped case is a case that did not pass.",
           "type": "object",
           "properties": {
             "id": {
@@ -171,13 +157,9 @@
               "const": "skip"
             },
             "reason": {
-              "description": "Why the case was not run, for a human reader.",
+              "description": "Why the case was not run, for a human reader. The reason explains the skip and does not excuse it: whatever it says, the case counts against a claim of conformance.",
               "type": "string",
               "minLength": 1
-            },
-            "feature": {
-              "description": "The optional feature the case needs and the engine declares unsupported. A skip without it is not covered by a declared optional feature.",
-              "$ref": "#/$defs/feature"
             }
           },
           "required": [

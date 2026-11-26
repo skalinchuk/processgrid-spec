@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "engine": {
+    "name": "example-engine",
+    "version": "0.3.1"
+  },
+  "specVersion": "0.1.0",
+  "cases": [
+    {
+      "id": "validation-example-first",
+      "outcome": "skip",
+      "reason": "The engine does not implement what the case needs.",
+      "feature": "example-feature"
+    }
+  ],
+  "totals": {
+    "cases": 1,
+    "pass": 0,
+    "fail": 0,
+    "skip": 1,
+    "error": 0
+  }
+}

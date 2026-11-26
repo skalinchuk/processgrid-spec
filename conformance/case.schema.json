@@ -52,15 +52,6 @@
       },
       "uniqueItems": true
     },
-    "features": {
-      "description": "The optional features of the specification that the case needs. An engine that declares one of them unsupported may skip the case. A case without this property belongs to the required part of the suite.",
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/label"
-      },
-      "minItems": 1,
-      "uniqueItems": true
-    },
     "given": {
       "description": "The input of the case. Its shape depends on `type`.",
       "type": "object"
