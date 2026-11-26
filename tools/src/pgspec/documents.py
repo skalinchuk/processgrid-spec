@@ -4,12 +4,16 @@ Both loaders reject duplicate object keys. The YAML loader follows the YAML 1.2 
 schema (only ``true``/``false`` are booleans, ``null``/``~``/empty are null) and rejects
 anything the JSON data model cannot hold: non-string keys, non-finite numbers, custom
 tags and multi-document streams.
+
+Numbers keep the exact value they are written with: an integer is an ``int``, a number
+written with a fraction or an exponent is a ``JsonDecimal``. Nothing passes through a
+binary float, so both loaders agree on every number and none changes its value.
 """
 
 import json
-import math
 import re
 from collections.abc import Iterable, Iterator
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import yaml
@@ -17,7 +21,42 @@ import yaml
 from pgspec.config import YAML_SUFFIXES
 from pgspec.findings import Code, Finding
 
-type JsonValue = bool | int | float | str | list[JsonValue] | dict[str, JsonValue] | None
+
+class JsonDecimal(Decimal):
+    """A number written with a fraction or an exponent, kept exactly as a decimal."""
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:
+        """Show the number the way a document writes it, as messages quote values."""
+        return str(self)
+
+
+type JsonValue = bool | int | Decimal | str | list[JsonValue] | dict[str, JsonValue] | None
+
+_INTEGER_LEXEME = re.compile(r"[-+]?[0-9]+")
+
+
+def exact_number(lexeme: str) -> int | JsonDecimal:
+    """Return the exact value of a decimal number lexeme; raise ``ValueError`` if it has none.
+
+    The only numbers without one are those whose exponent is beyond what the decimal
+    arithmetic of Python can hold (about eighteen digits of exponent).
+    """
+    if _INTEGER_LEXEME.fullmatch(lexeme):
+        try:
+            return int(lexeme)
+        except ValueError:
+            # Python refuses to convert very long digit strings to `int` by default;
+            # the decimal holds the same integer exactly.
+            pass
+    try:
+        number = JsonDecimal(lexeme)
+    except InvalidOperation:
+        raise ValueError(f"the exponent of {lexeme} is beyond the supported range") from None
+    if not number.is_finite():
+        raise ValueError(f"{lexeme} is not a finite number")
+    return number
 
 
 class DocumentError(Exception):
@@ -107,15 +146,14 @@ def parse_json(text: str) -> RawJson:
     return parsed
 
 
-def _json_number(lexeme: str) -> int | float:
-    if re.fullmatch(r"-?[0-9]+", lexeme):
-        return int(lexeme)
-    return float(lexeme)
-
-
 def _json_value(raw: RawJson, path: tuple[str | int, ...]) -> JsonValue:
     if isinstance(raw, JsonNumber):
-        return _json_number(raw)
+        try:
+            return exact_number(raw)
+        except ValueError as error:
+            raise DocumentError(
+                Code.JSON_SYNTAX, f"invalid JSON: {error}", pointer=pointer_of(path)
+            ) from error
     if isinstance(raw, JsonObject):
         result: dict[str, JsonValue] = {}
         for key, member in raw.members:
@@ -201,13 +239,15 @@ def _yaml_scalar(node: yaml.ScalarNode) -> JsonValue:
         return None
     if kind == "bool" and text.lower() in ("true", "false"):
         return text.lower() == "true"
-    if kind == "int" and _INT.match(text):
-        digits = text.replace("0o", "", 1)
-        return int(digits, 8 if text.startswith("0o") else 16 if text.startswith("0x") else 10)
-    if kind == "float" and (_FLOAT.match(text) or _INT.match(text)):
-        number = float(int(text, 0)) if text.startswith(("0o", "0x")) else float(text)
-        if math.isfinite(number):
-            return number
+    if kind in ("int", "float") and _INT.match(text) and text.startswith(("0o", "0x")):
+        number = int(text[2:], 8 if text.startswith("0o") else 16)
+        return number if kind == "int" else JsonDecimal(number)
+    if (kind == "int" and _INT.match(text)) or (kind == "float" and _FLOAT.match(text)):
+        try:
+            exact = exact_number(text)
+        except ValueError as error:
+            raise _not_json(node, str(error)) from error
+        return JsonDecimal(exact) if kind == "float" else exact
     raise _not_json(node, f"scalar {text!r} tagged {node.tag!r} is not a JSON value")
 
 

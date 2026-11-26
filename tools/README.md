@@ -114,6 +114,23 @@ a `results/` directory. Without the case schema there are no cases to check.
 
 Every JSON and YAML file must be in canonical form; see below.
 
+## Numbers
+
+A number keeps the exact value it is written with, in JSON and in YAML alike, from the
+file to the verdict of the validator. It is never converted to a binary floating-point
+number, so `9007199254740993.0` and `9007199254740992` stay different, `0.3` is a
+multiple of `0.1`, and `1e400` is an ordinary finite number.
+
+- Two numbers are equal when they are mathematically equal: `1`, `1.0` and `10e-1` are
+  the same value for `const`, `enum` and `uniqueItems`.
+- A number without a fractional part is an integer however it is written: `1.0` and
+  `1e2` satisfy `type: integer`, in a document and in a schema keyword such as
+  `minLength`.
+- `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` and `multipleOf` are
+  decided exactly, whatever the size of the numbers.
+- The one limit is the exponent: a number whose exponent has more than eighteen digits
+  is reported as a finding (`PGD002` in JSON, `PGD005` in YAML) and never approximated.
+
 ## Diagnostics of a schema violation
 
 A diagnostic is a pair of a code and a JSON pointer.

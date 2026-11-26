@@ -2,10 +2,14 @@
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from decimal import Decimal
+from functools import reduce
 from pathlib import Path
+from typing import TypeGuard, cast
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, TypeChecker, validators
 from jsonschema.exceptions import ValidationError
+from jsonschema.protocols import Validator
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012, Schema, SchemaRegistry
@@ -40,6 +44,93 @@ _CLOSING_KEYWORDS = ("additionalProperties", "unevaluatedProperties", "items", "
 
 # What a `false` subschema is replaced with before validation; see `_normalise`.
 FALSE_SCHEMA: dict[str, JsonValue] = {"not": {}}
+
+
+# --------------------------------------------------------------------------- numbers
+#
+# Documents hold numbers as `int` and `Decimal` (see `pgspec.documents`). The stock
+# validator knows neither that a `Decimal` can be an integer nor how to divide one
+# exactly, so the two type checks and `multipleOf` are replaced. Equality (`const`,
+# `enum`, `uniqueItems`) and the bounds compare `int` and `Decimal` exactly as they are.
+
+
+def _is_number(_checker: TypeChecker, instance: object) -> bool:
+    return _is_real(instance)
+
+
+def _parts(number: float | Decimal) -> tuple[int, int, int] | None:
+    """Return ``number`` as (coefficient, its number of digits, exponent of ten).
+
+    ``None`` stands for a number that is not finite.
+    """
+    _, digits, exponent = Decimal(number).as_tuple()
+    if not isinstance(exponent, int):
+        return None
+    coefficient = reduce(lambda value, digit: value * 10 + digit, digits, 0)
+    return coefficient, len(digits), exponent
+
+
+def _is_integer(_checker: TypeChecker, instance: object) -> bool:
+    """Tell whether ``instance`` is a number without a fractional part: ``1.0`` is one."""
+    if not _is_real(instance):
+        return False
+    parts = _parts(instance)
+    if parts is None:
+        return False
+    coefficient, length, exponent = parts
+    if exponent >= 0:
+        return True
+    scale: int = 10 ** min(-exponent, length)
+    return coefficient % scale == 0
+
+
+def is_multiple(number: float | Decimal, step: float | Decimal) -> bool:
+    """Tell exactly whether ``number`` is an integer multiple of ``step``."""
+    number_parts, step_parts = _parts(number), _parts(step)
+    if number_parts is None or step_parts is None:
+        return False
+    (coefficient, length, exponent), (divisor, _, divisor_exponent) = number_parts, step_parts
+    if coefficient == 0 or divisor == 0:
+        return coefficient == 0
+    shift = exponent - divisor_exponent
+    if shift >= 0:
+        # coefficient * 10**shift without writing the power out: it can have any size.
+        power: int = pow(10, shift, divisor)
+        return coefficient * power % divisor == 0
+    if -shift > length:
+        return False
+    scale: int = 10**-shift
+    return coefficient % (divisor * scale) == 0
+
+
+def _is_real(value: object) -> TypeGuard[int | float | Decimal]:
+    return isinstance(value, int | float | Decimal) and not isinstance(value, bool)
+
+
+def _multiple_of(
+    _validator: Validator, step: object, instance: object, _schema: object
+) -> Iterator[ValidationError]:
+    if _is_real(instance) and _is_real(step) and not is_multiple(instance, step):
+        yield ValidationError(f"{instance!r} is not a multiple of {step!r}")
+
+
+# Naming a version registers the class for the `$schema` URI of the dialect. The validator
+# picks its class anew by that URI wherever a schema declares `$schema`, which every
+# schema file does at its root, so without the registration a reference from one file to
+# another would fall back to the stock class and to inexact numbers.
+# The published stubs leave `extend` untyped; the cast states what it returns: a
+# validator class like the one it extends.
+ExactValidator = cast(
+    "type[Validator]",
+    validators.extend(  # type: ignore[no-untyped-call]  # pyright: ignore[reportUnknownMemberType] - see above
+        Draft202012Validator,
+        validators={"multipleOf": _multiple_of},
+        type_checker=Draft202012Validator.TYPE_CHECKER.redefine_many(
+            {"integer": _is_integer, "number": _is_number}
+        ),
+        version="2020-12 with exact numbers",
+    ),
+)
 
 
 def schema_id(path: str) -> str:
@@ -96,11 +187,14 @@ def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
     return result
 
 
-def _errors(validator: Draft202012Validator, instance: JsonValue) -> list[ValidationError]:
-    # The published stubs leave one overload of `iter_errors` partly untyped and type its
-    # items loosely; this function is the one place that gives the result a precise type.
+def _errors(validator: Validator, instance: JsonValue) -> list[ValidationError]:
+    # The published stubs leave one overload of `iter_errors` partly untyped, type its
+    # items loosely and do not count `Decimal` among the values a document can hold; this
+    # function is the one place that gives the call and its result a precise type.
     errors: list[ValidationError] = list(
-        validator.iter_errors(instance)  # pyright: ignore[reportUnknownMemberType] - see above
+        validator.iter_errors(  # pyright: ignore[reportUnknownMemberType] - see above
+            instance  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType] - see above
+        )
     )
     return errors
 
@@ -129,10 +223,10 @@ class SchemaSet:
 
     def diagnose(self, path: str, instance: JsonValue, table: DiagnosticTable) -> list[Diagnostic]:
         """Validate ``instance`` against the schema at ``path`` and reduce the outcome."""
-        validator = Draft202012Validator(
+        validator = ExactValidator(
             self.schemas[path],
             registry=self.registry,
-            format_checker=Draft202012Validator.FORMAT_CHECKER,
+            format_checker=ExactValidator.FORMAT_CHECKER,
         )
         try:
             return reduce_errors(_errors(validator, instance), table)
@@ -163,7 +257,7 @@ def _check_schema(
     path: str, schema: dict[str, JsonValue], registry: SchemaRegistry
 ) -> list[Finding]:
     findings: list[Finding] = []
-    meta = Draft202012Validator(Draft202012Validator.META_SCHEMA, registry=Registry())
+    meta = ExactValidator(ExactValidator.META_SCHEMA, registry=Registry())
     errors: list[ValidationError] = sorted(
         _errors(meta, schema), key=lambda e: list(map(str, e.absolute_path))
     )
