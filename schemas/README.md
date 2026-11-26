@@ -1,0 +1,24 @@
+# Schemas
+
+The manifest schemas: one schema for each manifest kind, written in JSON Schema 2020-12. A schema defines which documents are well-formed manifests of that kind. This directory is normative.
+
+There are no schemas yet.
+
+## What belongs here
+
+- One schema per manifest kind: `Skill`, `Agent`, `Process`, `Trigger`, `Connection`, `Environment`, `Package`, `EvalSuite` and `Policy`.
+- Definitions shared by more than one kind, in [`common/`](common/README.md).
+
+## What does not belong here
+
+- Rules that a schema cannot express, such as references between manifests or what happens at run time. They belong in [`semantics/`](../semantics/README.md).
+- The definition of which JSON Schema features may be used. It belongs in [`profiles/`](../profiles/README.md).
+- Example manifests. They belong in [`examples/`](../examples/README.md).
+- Schemas generated for one programming language, or code of any kind.
+
+## Rules for schemas
+
+- Every schema declares `$schema` as `https://json-schema.org/draft/2020-12/schema` and stays within the type profile.
+- Schemas are closed by default: an object schema MUST reject properties that it does not declare, unless the schema states and justifies an exception.
+- Every schema and every property MUST have a `description` that says what the value means.
+- Every schema has at least one valid and one invalid example in `examples/`.
