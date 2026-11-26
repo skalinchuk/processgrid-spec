@@ -16,11 +16,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 import regex_subset
 from shapes import HERE
 
 TS = HERE / "ts"
+# The patterns that the expression spike must treat alike: one subset for both profiles.
+SHARED = yaml.safe_load((HERE.parent / "regex-subset-cases.yaml").read_text(encoding="utf-8"))
 
 ACCEPTED = [
     "",
@@ -103,6 +106,29 @@ def test_rejected(pattern: str, reason: str) -> None:
     message = regex_subset.check(pattern)
     assert message is not None
     assert reason in message
+
+
+@pytest.mark.parametrize("pattern", SHARED["accepted"])
+def test_shared_accepted(pattern: str) -> None:
+    assert regex_subset.check(pattern) is None
+
+
+@pytest.mark.parametrize("pattern", SHARED["rejected"])
+def test_shared_rejected(pattern: str) -> None:
+    assert regex_subset.check(pattern) is not None
+
+
+@pytest.mark.parametrize(
+    "case", SHARED["meaning"], ids=[f"{c['pattern']}-{c['text']!a}" for c in SHARED["meaning"]]
+)
+def test_shared_meaning(case: dict[str, str | bool]) -> None:
+    pattern, text = str(case["pattern"]), str(case["text"])
+    assert (re.search(regex_subset.to_python(pattern), text) is not None) is case["matches"]
+
+
+def test_shared_list_is_large_enough() -> None:
+    assert len(SHARED["accepted"]) + len(SHARED["rejected"]) >= 30
+    assert set(SHARED["accepted"]).isdisjoint(SHARED["rejected"])
 
 
 INPUTS = [

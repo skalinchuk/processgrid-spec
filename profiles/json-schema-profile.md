@@ -124,7 +124,7 @@ Recursion is allowed only through references to definitions, and only when it is
 
 ## Portable regular expressions
 
-JSON Schema says that `pattern` is an ECMA-262 regular expression, and engines in other languages use their own dialect. A pattern of the profile MUST be in the subset below, which every engine can implement with the same result for every input. An engine MUST decide a pattern with the meaning given here, translating it into the dialect of its regular-expression library where the native meaning differs.
+JSON Schema says that `pattern` is an ECMA-262 regular expression, and engines in other languages use their own dialect. A pattern of the profile MUST be in the subset below, which every engine can implement with the same result for every input. An engine MUST decide a pattern with the meaning given here, translating it into the dialect of its regular-expression library where the native meaning differs. This section is the one definition of the subset: the [expression profile](expression-cel.md#patterns) uses it for the pattern of `matches`.
 
 ### Matching and anchoring
 

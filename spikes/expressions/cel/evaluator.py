@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from expressions.cel import celtypes as t
+from expressions.cel import regex_subset
 from expressions.cel.celtypes import Type
 from expressions.cel.nodes import (
     Binary,
@@ -408,25 +409,8 @@ def to_duration(value: Value, node: Call) -> Value:
 
 
 def portable_regex(pattern: str) -> re.Pattern[str]:
-    """Compile a pattern of the portable subset with the meaning RE2 gives it."""
-    out: list[str] = []
-    i = 0
-    in_class = False
-    while i < len(pattern):
-        char = pattern[i]
-        if char == "\\":
-            out.append(pattern[i : i + 2])
-            i += 2
-            continue
-        if in_class:
-            in_class = char != "]"
-        elif char == "[":
-            in_class = True
-        elif char == "$":
-            char = r"\Z"  # in RE2, `$` matches only at the very end
-        out.append(char)
-        i += 1
-    return re.compile("".join(out), re.ASCII)
+    """Compile a pattern of the portable subset with the meaning the type profile gives it."""
+    return re.compile(regex_subset.to_python(pattern))
 
 
 # Conversion of the values of scopes and of results.

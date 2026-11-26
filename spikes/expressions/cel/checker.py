@@ -7,11 +7,11 @@ type `ERROR`, which absorbs further errors, so that one mistake gives one diagno
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from expressions.cel import celtypes as t
+from expressions.cel import regex_subset
 from expressions.cel.celtypes import Type
 from expressions.cel.nodes import (
     Binary,
@@ -1325,35 +1325,4 @@ _ARITHMETIC_SIGNATURES: dict[str, list[str]] = {
 
 def pattern_problem(pattern: str) -> str | None:
     """Return why a pattern is outside the portable subset, or None if it is inside."""
-    i = 0
-    in_class = False
-    while i < len(pattern):
-        char = pattern[i]
-        if char == "\\":
-            escape = pattern[i + 1 : i + 2]
-            if escape in ("p", "P"):
-                return "Unicode classes \\p{…} are not allowed"
-            if escape in ("b", "B") and not in_class:
-                return "word boundaries \\b are not allowed"
-            if escape == "k" or (escape.isdigit() and escape != "0"):
-                return "backreferences are not allowed"
-            if escape == "":
-                return "the pattern ends with a backslash"
-            i += 2
-            continue
-        if in_class:
-            if char == "]":
-                in_class = False
-        elif char == "[":
-            in_class = True
-            if pattern.startswith("[^]", i) or pattern.startswith("[]", i):
-                i += 2 if pattern.startswith("[]", i) else 3
-                continue
-        elif char == "(" and pattern.startswith("(?", i) and not pattern.startswith("(?:", i):
-            return "only the group forms (…) and (?:…) are allowed"
-        i += 1
-    try:
-        re.compile(pattern)
-    except re.error as error:
-        return f"it does not compile ({error})"
-    return None
+    return regex_subset.check(pattern)

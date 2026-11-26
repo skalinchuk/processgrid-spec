@@ -1,0 +1,106 @@
+# Patterns of the portable regular-expression subset of the type profile
+# (profiles/json-schema-profile.md, "Portable regular expressions"), which the expression
+# profile uses for the pattern of `matches` too. The tests of both spikes read this file:
+# each spike must accept every pattern of `accepted`, reject every pattern of `rejected`,
+# and give every case of `meaning` its result, a search for the pattern in the text.
+accepted:
+  - ""
+  - abc
+  - '^[a-z][a-z0-9-]*$'
+  - '^(?:[0-9]{3})?-[A-Z]{2,}$'
+  - 'a|b|'
+  - '()*'
+  - '^\d+(\.\d+)?$'
+  - '\w\W\s\S\D'
+  - '[\d\w\s]'
+  - '[\-a]'
+  - '[a-]'
+  - '[-a]'
+  - '[^\]\\]'
+  - '\x41é'
+  - 'é\t\n\v\f\r'
+  - '\/\.\*'
+  - 'a+?b*?c??d{2}?'
+  - '[.*+?(){}|$]'
+  - 'é+'
+  - '😀'
+  - '^.$'
+  - '^O-[0-9]+$'
+  - '^[A-Z]{3}-[0-9]+$'
+rejected:
+  - '\p{L}'
+  - '\P{L}'
+  - '(?=a)'
+  - '(?!a)'
+  - '(?<=a)b'
+  - '(?<!a)b'
+  - '(?<n>a)'
+  - '(?P<n>a)'
+  - '(?i)a'
+  - '(a)\1'
+  - '\k<n>'
+  - '\bword'
+  - '\Aa'
+  - 'a\Z'
+  - '\0'
+  - '\cA'
+  - '\q'
+  - '\-'
+  - 'x{,3}'
+  - 'x{3'
+  - 'a{2,1}'
+  - '{'
+  - '}'
+  - ']'
+  - '*a'
+  - 'a**'
+  - '^*'
+  - '(a'
+  - 'a)'
+  - '['
+  - '[]'
+  - '[]a]'
+  - '[^]'
+  - '[[a]]'
+  - '[a&&b]'
+  - '[a-z-0]'
+  - '[\d-z]'
+  - '[а-я]'
+  - '[z-a]'
+  - '[\S]'
+  - '\ud800'
+  - '\'
+meaning:
+  - pattern: '[0-9]'
+    text: a1b
+    matches: true
+  - pattern: '^abc$'
+    text: "abc\n"
+    matches: false
+  - pattern: '^a.b$'
+    text: "a\rb"
+    matches: false
+  - pattern: '^a.b$'
+    text: "a b"
+    matches: false
+  - pattern: '^a.b$'
+    text: "a\u0085b"
+    matches: true
+  - pattern: '^.$'
+    text: 😀
+    matches: true
+  - pattern: '^\d+$'
+    text: ١٢٣
+    matches: false
+  - pattern: '^\w+$'
+    text: é
+    matches: false
+  - pattern: '\s'
+    text: "a b"
+    matches: false
+  - pattern: '\s'
+    text: "a\vb"
+    matches: true
+  - pattern: '^[^a]$'
+    text: 😀
+    matches: true

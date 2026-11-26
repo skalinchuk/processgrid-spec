@@ -40,7 +40,7 @@ Where this profile does not say otherwise, an expression means what it means in 
 The profile is a subset of CEL in this precise sense:
 
 - Every expression that this profile accepts is a syntactically valid CEL expression.
-- Evaluating an accepted expression under this profile yields the same value as evaluating it with a runtime that conforms to CEL, with the values of the scopes mapped to CEL values as described in [Types](#types), or the same error.
+- Evaluating an accepted expression under this profile yields the same value as evaluating it with a runtime that conforms to CEL, with the values of the scopes mapped to CEL values as described in [Types](#types), or the same error. The one exception is a call of `matches` whose pattern uses `.` or `\s`, whose meaning the profile takes from the type profile and not from RE2; see [Patterns](#patterns).
 
 The type checker of this profile is stricter than the CEL type checker, and in one respect more permissive:
 
@@ -324,7 +324,9 @@ Each function is listed with the call styles that are allowed; both styles of `s
 
 #### Patterns
 
-The pattern of `matches` MUST be a string literal, so that it is checked before the expression runs (`PGX212`). It MUST be written in the portable subset of RE2 syntax that is interpreted alike by RE2, ECMAScript and the common backtracking engines: literal characters and the escapes `\.`, `\\` and the like; `.`; character classes `[…]` and `[^…]` with ranges; `\d`, `\w`, `\s` and their negations, which match ASCII characters only; the anchors `^` and `$`; groups `(…)` and `(?:…)`; alternation `|`; the quantifiers `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}` and their lazy forms. It MUST NOT use backreferences, look-around, named groups, flags such as `(?i)`, Unicode classes `\p{…}` or word boundaries `\b`. A pattern outside the subset is `PGX212`. The match is a search, as in CEL: `'order-17'.matches('[0-9]+')` is `true`. As in RE2, `$` matches only at the very end of the string, never before a final line feed.
+The pattern of `matches` MUST be a string literal, so that it is checked before the expression runs (`PGX212`). Its syntax and meaning are those of the portable subset of regular expressions defined in the type profile, [Portable regular expressions](json-schema-profile.md#portable-regular-expressions), which is the one definition of the subset for types and expressions; it is not restated here. A pattern outside that subset is `PGX212`. The match is a search, unanchored as for `pattern` in the type profile: `'order-17'.matches('[0-9]+')` is `true`, and a pattern that describes the whole string is written between `^` and `$`.
+
+The meaning of the subset differs from that of RE2, which CEL uses, in two places: `.` does not match U+000D, U+2028 or U+2029, which RE2's `.` matches, and `\s` matches U+000B, which RE2's `\s` does not. An engine that evaluates `matches` with an RE2 library, or with an existing CEL runtime, therefore translates the pattern, as the type profile requires of every engine whose library differs, for example by writing `.` and `\s` as explicit classes ([Translation](json-schema-profile.md#translation-informative)).
 
 ### Macros
 
