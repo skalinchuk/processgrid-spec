@@ -16,6 +16,8 @@ The maintainer reviews pull requests and decides whether they are merged. Expect
 
 ## Writing
 
+The conventions for schemas, naming, diagnostics and versioning are in [`docs/conventions.md`](docs/conventions.md).
+
 - Normative text uses the BCP 14 key words (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY and the others defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) in all capitals, and only where a requirement is meant.
 - Prose uses British spelling.
 - Markdown paragraphs are written on one line each, without hard wrapping.

@@ -20,6 +20,8 @@ A conformance case is data: inputs, and the outputs or diagnostics that are expe
 
 ## Schemas
 
+The binding rules for writing schemas, naming, diagnostics and versioning are in [`docs/conventions.md`](docs/conventions.md). Read it before changing anything under `schemas/`, `conformance/` or `examples/`.
+
 - Schemas are written in JSON Schema 2020-12 and stay within the type profile in [`profiles/`](profiles/README.md).
 - Schemas are closed by default: every object schema rejects properties it does not declare. An open object is an explicit, justified exception.
 - Every schema and every property has a `description`. A description says what the value means, not what its type is.

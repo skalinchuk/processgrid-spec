@@ -2,7 +2,7 @@
 
 The manifest schemas: one schema for each manifest kind, written in JSON Schema 2020-12. A schema defines which documents are well-formed manifests of that kind. This directory is normative.
 
-There are no schemas yet.
+The manifest kinds have no schemas yet. The shared diagnostic format is in [`common/`](common/README.md). Every schema is registered in `index.json`, which maps a schema name to its file.
 
 ## What belongs here
 

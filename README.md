@@ -75,7 +75,7 @@ make verify
 
 ## Status
 
-Early draft. The specification is at version 0.x: nothing is stable yet, any part may change without notice between versions, and there are no schemas yet. The manifest API version is `processgrid/v1alpha1`.
+Early draft. The specification is at version 0.x: nothing is stable yet, any part may change without notice between versions, and the manifest kinds have no schemas yet: so far the repository defines the diagnostic format and the conformance case and result formats. The manifest API version is `processgrid/v1alpha1`.
 
 ## Contributing
 
