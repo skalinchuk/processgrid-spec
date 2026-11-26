@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://processgrid.dev/spec/schemas/common/diagnostic.schema.json",
+  "$id": "https://processgrid.ai/spec/schemas/common/diagnostic.schema.json",
   "title": "Diagnostic",
   "description": "One machine-readable finding about a document: which rule was broken, where, what was expected, what was found and, when one can be offered, how to fix it. The fields are explained in docs/conventions.md.",
   "type": "object",

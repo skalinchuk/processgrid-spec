@@ -102,7 +102,7 @@ Enforcement: review-only. The [RFC process](../rfcs/README.md#when-an-rfc-is-req
 ### Dialect, identifier and location
 
 - A schema MUST be valid under the JSON Schema 2020-12 meta-schema and MUST declare `$schema` as `https://json-schema.org/draft/2020-12/schema`. Enforced: `PGM001`, `PGM002`.
-- A schema MUST declare `$id` as the base URI `https://processgrid.dev/spec/` followed by the path of the file in the repository, for example `https://processgrid.dev/spec/schemas/common/diagnostic.schema.json`. The base URI is provisional. Enforced: `PGM003`.
+- A schema MUST declare `$id` as the base URI `https://processgrid.ai/spec/` followed by the path of the file in the repository, for example `https://processgrid.ai/spec/schemas/common/diagnostic.schema.json`. An identifier need not resolve; the domain is the project's own. Enforced: `PGM003`.
 - A `$ref` MUST resolve to a schema of this repository or to a location inside the same file. A reference to another file SHOULD be written relative to the referring file, so that it does not repeat the base URI. Enforced: `PGM006` for resolution; the relative form is review-only.
 - A schema file MUST be named `<name>.schema.json`, in lower case, with the words of the name separated by hyphens. The schema of a manifest kind is named after the kind and lies directly in `schemas/`: `process.schema.json` for `Process`, `eval-suite.schema.json` for `EvalSuite`. Review-only. The checker treats every file with the suffix `.schema.json` under `schemas/`, `profiles/` and `conformance/` as a schema, and no other file.
 - A file MUST define one manifest kind and no more. Review-only.

@@ -147,7 +147,7 @@ def test_schema_keyword_that_must_be_an_integer_accepts_a_zero_fraction(repo: Re
     repo.write(
         "schemas/a.schema.json",
         '{\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n'
-        '  "$id": "https://processgrid.dev/spec/schemas/a.schema.json",\n'
+        '  "$id": "https://processgrid.ai/spec/schemas/a.schema.json",\n'
         '  "title": "Sample",\n  "description": "A sample schema.",\n'
         '  "minLength": 1.0,\n  "multipleOf": 0.5,\n  "maximum": 1e400\n}\n',
     )

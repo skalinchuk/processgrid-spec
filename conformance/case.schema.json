@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://processgrid.dev/spec/conformance/case.schema.json",
+  "$id": "https://processgrid.ai/spec/conformance/case.schema.json",
   "title": "Conformance case",
   "description": "One conformance case: an envelope that identifies the case, the input an engine is given and the output that is expected of it. A case is data only. The format, the comparison rules and the reserved case types are explained in conformance/README.md.",
   "type": "object",

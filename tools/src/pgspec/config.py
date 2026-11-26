@@ -1,7 +1,7 @@
 """Repository conventions the checker relies on, kept in one place."""
 
 # Base of every schema identifier. Provisional: change it here and nowhere else.
-SPEC_BASE_URI = "https://processgrid.dev/spec/"
+SPEC_BASE_URI = "https://processgrid.ai/spec/"
 
 JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
 

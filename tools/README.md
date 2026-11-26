@@ -83,8 +83,8 @@ Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
   even if another dialect of regular expressions accepts it;
 - declare `$schema` as `https://json-schema.org/draft/2020-12/schema`;
 - declare `$id` as the base URI followed by the file's path in the repository, for
-  example `https://processgrid.dev/spec/schemas/common/diagnostic.schema.json`. The base is
-  provisional and is the single constant `SPEC_BASE_URI` in `src/pgspec/config.py`;
+  example `https://processgrid.ai/spec/schemas/common/diagnostic.schema.json`. The base is
+  the single constant `SPEC_BASE_URI` in `src/pgspec/config.py`;
 - have a non-empty `title` and `description`;
 - use `$ref` only to schemas of this repository, itself included; see
   [References](#references);

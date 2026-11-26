@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://processgrid.dev/spec/conformance/result.schema.json",
+  "$id": "https://processgrid.ai/spec/conformance/result.schema.json",
   "title": "Conformance result",
   "description": "The file the runner of an engine writes after it has run the conformance suite: which engine ran against which version of the specification, the outcome of every case, and the totals. What the file means for a claim of conformance is explained in conformance/README.md.",
   "type": "object",

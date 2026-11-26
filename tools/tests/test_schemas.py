@@ -25,7 +25,7 @@ def test_schema_id_is_the_base_plus_the_repository_path() -> None:
     assert (
         schema_id("schemas/common/a.schema.json") == SPEC_BASE_URI + "schemas/common/a.schema.json"
     )
-    assert SPEC_BASE_URI == "https://processgrid.dev/spec/"
+    assert SPEC_BASE_URI == "https://processgrid.ai/spec/"
 
 
 @pytest.mark.parametrize(
