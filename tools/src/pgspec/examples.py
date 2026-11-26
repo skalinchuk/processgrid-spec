@@ -249,18 +249,24 @@ def _is_case(path: str) -> bool:
 def check_cases(
     root: Path, files: list[str], schemas: SchemaSet, table: DiagnosticTable | None
 ) -> list[Outcome]:
-    """Check every conformance case against the case schema; no case schema means no cases."""
+    """Check every conformance case against the case schema.
+
+    The cases are found first, so that none drops out of the check because something it
+    needs is absent: a case that cannot be checked is a finding and is still counted.
+    """
+    unusable: str | None = None
     if CASE_SCHEMA_PATH not in files:
-        return []
-    usable = CASE_SCHEMA_PATH in schemas.schemas
+        unusable = f"{CASE_SCHEMA_PATH} is missing"
+    elif CASE_SCHEMA_PATH not in schemas.schemas:
+        unusable = f"{CASE_SCHEMA_PATH} is not a valid schema"
     outcomes: list[Outcome] = []
     for path in files:
         if not _is_case(path):
             continue
         outcome = Outcome("case", path, CASE_SCHEMA_PATH)
-        if not usable:
-            outcome.unevaluated = f"{CASE_SCHEMA_PATH} is not a valid schema"
-            message = f"cannot be checked: {outcome.unevaluated}"
+        if unusable is not None:
+            outcome.unevaluated = unusable
+            message = f"cannot be checked: {unusable}"
             outcome.findings.append(Finding(path, Code.CASE_INVALID, message))
         elif table is None:
             outcome.unevaluated = _NO_TABLE

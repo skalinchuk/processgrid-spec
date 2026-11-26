@@ -1,5 +1,9 @@
 """Conformance cases: (c) cases."""
 
+import pytest
+
+from pgspec.cli import main
+
 from .conftest import Repo
 
 CASE_SCHEMA = "conformance/case.schema.json"
@@ -10,8 +14,38 @@ CASE_BODY: dict[str, object] = {
 }
 
 
-def test_without_a_case_schema_there_are_no_cases(repo: Repo) -> None:
+MISSING = "cannot be checked: conformance/case.schema.json is missing"
+
+
+def test_cases_without_a_case_schema_are_findings_and_are_counted(
+    repo: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.diagnostics_table()
     repo.write("conformance/core/a.yaml", "anything: goes\n")
+    repo.write("conformance/core/b.json", "{}\n")
+    report = repo.check()
+    assert [f.render() for f in report.sorted_findings()] == [
+        f"conformance/core/a.yaml: PGC001 {MISSING}",
+        f"conformance/core/b.json: PGC001 {MISSING}",
+    ]
+    assert report.count("case") == 2
+    assert [(r["verdict"], r["reason"]) for r in report.records()] == [
+        ("unevaluated", "conformance/case.schema.json is missing")
+    ] * 2
+    assert main(["--root", str(repo.root), "check"]) == 1
+    assert (
+        capsys.readouterr()
+        .out.splitlines()[-1]
+        .startswith(
+            "pgspec check: 2 findings; 0 schemas, 0 valid examples, 0 invalid examples, 2 cases, "
+        )
+    )
+
+
+def test_conformance_tree_without_cases_needs_no_case_schema(repo: Repo) -> None:
+    repo.write("conformance/README.md", "notes\n")
+    repo.write("conformance/results/run.json", '{\n  "not": "a case"\n}\n')
+    repo.schema("conformance/other.schema.json", {"type": "object"})
     report = repo.check()
     assert report.sorted_findings() == []
     assert report.count("case") == 0

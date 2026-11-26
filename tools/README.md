@@ -161,9 +161,14 @@ Other files in the example directories (a `README.md`, say) are ignored.
 
 ### Conformance cases
 
-If `conformance/case.schema.json` exists, every `.yaml`, `.yml` and `.json` file under
-`conformance/` must validate against it, except `*.schema.json` files and anything inside
-a `results/` directory. Without the case schema there are no cases to check.
+Every `.yaml`, `.yml` and `.json` file under `conformance/` is a case, except
+`*.schema.json` files and anything inside a `results/` directory. A case must validate
+against `conformance/case.schema.json`.
+
+The cases are found before anything else is looked at, so a case never drops out of the
+check: when the case schema is missing or not valid, every case is a finding (`PGC001`),
+is counted in the summary and has the verdict `unevaluated`. A tree without any case
+needs no case schema.
 
 ### Formatting
 
@@ -326,7 +331,7 @@ still parse.
 | `PGE007` | expected diagnostic was not produced |
 | `PGE008` | produced diagnostic is not in the sidecar |
 | `PGE009` | sidecar without an example |
-| `PGC001` | conformance case violates the case schema |
+| `PGC001` | conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.
