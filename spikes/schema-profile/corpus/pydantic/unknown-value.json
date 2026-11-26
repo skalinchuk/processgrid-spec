@@ -1,0 +1,17 @@
+{
+  "properties": {
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "payload": {
+      "title": "Payload"
+    }
+  },
+  "required": [
+    "kind",
+    "payload"
+  ],
+  "title": "Envelope",
+  "type": "object"
+}

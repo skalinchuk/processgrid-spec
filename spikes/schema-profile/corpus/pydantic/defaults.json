@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "retries": {
+      "default": 3,
+      "title": "Retries",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "fast",
+      "enum": [
+        "fast",
+        "safe"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    }
+  },
+  "title": "Settings",
+  "type": "object"
+}

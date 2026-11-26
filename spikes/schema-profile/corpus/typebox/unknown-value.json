@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": [
+    "kind",
+    "payload"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string"
+    },
+    "payload": {}
+  }
+}

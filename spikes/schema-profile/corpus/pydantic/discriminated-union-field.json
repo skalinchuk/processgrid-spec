@@ -1,0 +1,78 @@
+{
+  "$defs": {
+    "Created": {
+      "properties": {
+        "type": {
+          "const": "created",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "title": "Created",
+      "type": "object"
+    },
+    "Deleted": {
+      "properties": {
+        "type": {
+          "const": "deleted",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "reason"
+      ],
+      "title": "Deleted",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+    },
+    "event": {
+      "discriminator": {
+        "mapping": {
+          "created": "#/$defs/Created",
+          "deleted": "#/$defs/Deleted"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Created"
+        },
+        {
+          "$ref": "#/$defs/Deleted"
+        }
+      ],
+      "title": "Event"
+    }
+  },
+  "required": [
+    "at",
+    "event"
+  ],
+  "title": "EventRecord",
+  "type": "object"
+}

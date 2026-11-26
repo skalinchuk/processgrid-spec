@@ -1,0 +1,4 @@
+{
+  "pattern": "^\\p{L}+$",
+  "type": "string"
+}

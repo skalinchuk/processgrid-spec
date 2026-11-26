@@ -1,0 +1,19 @@
+{
+  "type": "array",
+  "additionalItems": false,
+  "items": [
+    {
+      "type": "string"
+    },
+    {
+      "type": "rest",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    }
+  ],
+  "minItems": 2
+}

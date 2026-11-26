@@ -1,0 +1,16 @@
+{
+  "name": "schema-profile-emitters",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Emits JSON Schema from Zod and TypeBox definitions of the shared type shapes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "typebox": "1.4.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

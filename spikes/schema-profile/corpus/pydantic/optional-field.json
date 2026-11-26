@@ -1,0 +1,19 @@
+{
+  "description": "`nickname` may be left out; when present it is a string.",
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "nickname": {
+      "default": "",
+      "title": "Nickname",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "title": "OptionalFieldNoNull",
+  "type": "object"
+}

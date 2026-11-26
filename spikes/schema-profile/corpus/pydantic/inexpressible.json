@@ -1,0 +1,3 @@
+{
+  "tuple-with-rest": "Pydantic does not implement unpacking in tuple types (PEP 646): it reads tuple[str, *tuple[int, ...]] as tuple[str, tuple[int, ...]], a pair whose second item is an array, and validates accordingly. No other Python type expresses a fixed head followed by a variadic tail of another type."
+}

@@ -1,0 +1,29 @@
+{
+  "$defs": {
+    "ListNode": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ListNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "next"
+      ],
+      "title": "ListNode",
+      "type": "object"
+    }
+  },
+  "$ref": "#/$defs/ListNode"
+}

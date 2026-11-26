@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "patternProperties": {
+    "^.*$": {
+      "type": "object",
+      "required": [
+        "sku",
+        "quantity"
+      ],
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

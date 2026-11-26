@@ -1,0 +1,19 @@
+{
+  "properties": {
+    "id": {
+      "readOnly": true,
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name"
+  ],
+  "title": "WithReadOnly",
+  "type": "object"
+}

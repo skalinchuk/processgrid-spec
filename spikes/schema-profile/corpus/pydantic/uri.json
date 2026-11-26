@@ -1,0 +1,5 @@
+{
+  "format": "uri",
+  "minLength": 1,
+  "type": "string"
+}

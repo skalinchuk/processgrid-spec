@@ -1,0 +1,20 @@
+{
+  "properties": {
+    "step": {
+      "multipleOf": 5,
+      "title": "Step",
+      "type": "integer"
+    },
+    "price": {
+      "multipleOf": 0.01,
+      "title": "Price",
+      "type": "number"
+    }
+  },
+  "required": [
+    "step",
+    "price"
+  ],
+  "title": "Steps",
+  "type": "object"
+}

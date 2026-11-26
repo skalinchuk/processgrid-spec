@@ -1,0 +1,19 @@
+{
+  "description": "The intersection of `Named` and `Aged`, written as multiple inheritance.",
+  "properties": {
+    "age": {
+      "title": "Age",
+      "type": "integer"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "age",
+    "name"
+  ],
+  "title": "NamedAndAged",
+  "type": "object"
+}

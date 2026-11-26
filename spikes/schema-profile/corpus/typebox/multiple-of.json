@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "required": [
+    "step",
+    "price"
+  ],
+  "properties": {
+    "step": {
+      "type": "integer",
+      "multipleOf": 5
+    },
+    "price": {
+      "type": "number",
+      "multipleOf": 0.01
+    }
+  }
+}

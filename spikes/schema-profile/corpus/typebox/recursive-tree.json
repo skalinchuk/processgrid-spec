@@ -1,0 +1,24 @@
+{
+  "$defs": {
+    "TreeNode": {
+      "type": "object",
+      "required": [
+        "value",
+        "children"
+      ],
+      "properties": {
+        "value": {
+          "type": "integer"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "TreeNode"
+          }
+        }
+      },
+      "$id": "TreeNode"
+    }
+  },
+  "$ref": "TreeNode"
+}

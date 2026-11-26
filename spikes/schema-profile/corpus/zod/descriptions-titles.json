@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "The name shown to customers."
+    },
+    "price": {
+      "type": "number",
+      "title": "Price",
+      "description": "The price in the shop's currency."
+    }
+  },
+  "required": [
+    "name",
+    "price"
+  ],
+  "title": "Product",
+  "description": "A product offered for sale."
+}

@@ -1,0 +1,60 @@
+[project]
+name = "schema-profile-spike"
+version = "0.0.0"
+description = "Spike: a JSON Schema profile with decidable assignability, measured against emitted schemas"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "email-validator==2.4.0",
+    "hypothesis==6.170.17",
+    "jsonschema==4.26.0",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.4",
+    "referencing==0.37.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "types-jsonschema==4.26.0.20261006",
+    "types-pyyaml==6.0.12.20250915",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["ts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "C4", "SIM", "PTH", "RUF", "ANN", "S", "PL", "T20"]
+ignore = [
+    # Magic values are clearer inline in a prototype.
+    "PLR2004",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607", "PLR0913"]
+
+[tool.pyright]
+include = ["."]
+exclude = ["ts", ".venv", "**/__pycache__"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["."]
+exclude = ["^ts/", "^\\.venv/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"

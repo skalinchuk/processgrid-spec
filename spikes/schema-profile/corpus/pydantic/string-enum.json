@@ -1,0 +1,9 @@
+{
+  "enum": [
+    "red",
+    "green",
+    "blue"
+  ],
+  "title": "Colour",
+  "type": "string"
+}

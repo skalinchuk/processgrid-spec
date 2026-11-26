@@ -1,0 +1,36 @@
+{
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "lives"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "cat"
+        },
+        "lives": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "good"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "dog"
+        },
+        "good": {
+          "type": "boolean"
+        }
+      }
+    }
+  ]
+}

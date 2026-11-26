@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": [
+    "name",
+    "price"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "The name shown to customers."
+    },
+    "price": {
+      "type": "number",
+      "title": "Price",
+      "description": "The price in the shop's currency."
+    }
+  },
+  "title": "Product",
+  "description": "A product offered for sale."
+}

@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "Cat": {
+      "properties": {
+        "kind": {
+          "const": "cat",
+          "title": "Kind",
+          "type": "string"
+        },
+        "lives": {
+          "title": "Lives",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "lives"
+      ],
+      "title": "Cat",
+      "type": "object"
+    },
+    "Dog": {
+      "properties": {
+        "kind": {
+          "const": "dog",
+          "title": "Kind",
+          "type": "string"
+        },
+        "good": {
+          "title": "Good",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "good"
+      ],
+      "title": "Dog",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "cat": "#/$defs/Cat",
+      "dog": "#/$defs/Dog"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Cat"
+    },
+    {
+      "$ref": "#/$defs/Dog"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "enum": [
+    1,
+    2,
+    3
+  ],
+  "title": "Priority",
+  "type": "integer"
+}

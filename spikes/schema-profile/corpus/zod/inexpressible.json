@@ -1,0 +1,3 @@
+{
+  "array-unique": "Zod has no uniqueness constraint for arrays. z.set() validates a JavaScript Set, which is not JSON data, and z.toJSONSchema rejects it."
+}

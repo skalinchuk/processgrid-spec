@@ -1,0 +1,8 @@
+{
+  "patternProperties": {
+    "^[a-z]+$": {
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}

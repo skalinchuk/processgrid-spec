@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "legacyCode": {
+      "type": "string",
+      "deprecated": true
+    }
+  }
+}

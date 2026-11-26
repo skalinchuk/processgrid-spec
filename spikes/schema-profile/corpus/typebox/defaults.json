@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "retries": {
+      "type": "integer",
+      "default": 3
+    },
+    "mode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "fast"
+        },
+        {
+          "type": "string",
+          "const": "safe"
+        }
+      ],
+      "default": "fast"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$defs": {
+    "Item": {
+      "properties": {
+        "sku": {
+          "title": "Sku",
+          "type": "string"
+        },
+        "quantity": {
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sku",
+        "quantity"
+      ],
+      "title": "Item",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Item"
+  },
+  "type": "array"
+}

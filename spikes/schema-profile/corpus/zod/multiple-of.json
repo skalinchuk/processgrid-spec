@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "step": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "multipleOf": 5
+    },
+    "price": {
+      "type": "number",
+      "multipleOf": 0.01
+    }
+  },
+  "required": [
+    "step",
+    "price"
+  ]
+}

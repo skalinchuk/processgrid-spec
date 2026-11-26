@@ -1,0 +1,12 @@
+{
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "auto"
+    },
+    {
+      "type": "number",
+      "const": 0
+    }
+  ]
+}

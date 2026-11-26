@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "Order": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "amount"
+      ],
+      "title": "Order",
+      "type": "object"
+    },
+    "Page_Order_": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Order"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Cursor"
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "next_cursor"
+      ],
+      "title": "Page[Order]",
+      "type": "object"
+    },
+    "Page_User_": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/User"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Cursor"
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "next_cursor"
+      ],
+      "title": "Page[User]",
+      "type": "object"
+    },
+    "User": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "User",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "users": {
+      "$ref": "#/$defs/Page_User_"
+    },
+    "orders": {
+      "$ref": "#/$defs/Page_Order_"
+    }
+  },
+  "required": [
+    "users",
+    "orders"
+  ],
+  "title": "Dashboard",
+  "type": "object"
+}
