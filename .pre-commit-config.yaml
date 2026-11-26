@@ -55,3 +55,11 @@ repos:
         always_run: true
         stages:
           - pre-push
+      - id: verify-spikes
+        name: verify spikes
+        entry: scripts/verify.sh spikes
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-push

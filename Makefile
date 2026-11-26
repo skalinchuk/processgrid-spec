@@ -10,8 +10,8 @@ verify: ## Run every check: the definition of green
 lint: ## Run the static checks: lint, types, shell scripts, workflows
 	scripts/verify.sh lint types shell workflows
 
-test: ## Run the tests and the specification check
-	scripts/verify.sh tests spec
+test: ## Run the tests, the specification check and the spikes
+	scripts/verify.sh tests spec spikes
 
 fmt: ## Rewrite code, JSON and YAML into their canonical form
 	cd tools && uv run --locked ruff format .

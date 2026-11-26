@@ -16,7 +16,7 @@ from .conftest import REPOSITORY_ROOT, Repo, git
 VERIFY = "scripts/verify.sh"
 RENAMED_VERIFY = "scripts/verify"
 FORBIDDEN_TERMS = REPOSITORY_ROOT / "scripts" / "forbidden-terms.sh"
-CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows"]
+CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows", "spikes"]
 
 # The tests of the verification script run it on a copy of this repository, and one of
 # its checks runs these tests: the marker in the environment stops the recursion there.
@@ -54,12 +54,33 @@ def run(root: Path, *command: str, environment: dict[str, str]) -> subprocess.Co
 # ------------------------------------------------------------------ verification script
 
 
+# Stand-ins for the tools that the spikes need, at the end of the search path: they make the
+# check find its tools where the machine has none, and the fake spikes of the tests never call
+# them. A test of a missing tool sets a search path of its own, without them.
+STUB_TOOLS = ("node", "npm")
+
+
+def stub_tools(directory: Path) -> Path:
+    directory.mkdir(parents=True)
+    for tool in STUB_TOOLS:
+        stub = directory / tool
+        stub.write_text(f"#!/bin/sh\necho 'stand-in for {tool}' >&2\nexit 1\n", encoding="utf-8")
+        stub.chmod(0o755)
+    return directory
+
+
 class Checkout:
     """A committed copy of this repository in which checks can be made to fail."""
 
-    def __init__(self, root: Path, logs: Path) -> None:
+    def __init__(self, root: Path, logs: Path, stubs: Path) -> None:
         self.root = root
-        self.environment = script_environment(**{NESTED: "1", "VERIFY_LOG_DIR": str(logs)})
+        self.environment = script_environment(
+            **{
+                NESTED: "1",
+                "VERIFY_LOG_DIR": str(logs),
+                "PATH": os.pathsep.join([os.environ["PATH"], str(stubs)]),
+            }
+        )
 
     def verify(self, *checks: str, path: str | None = None) -> subprocess.CompletedProcess[str]:
         environment = self.environment if path is None else {**self.environment, "PATH": path}
@@ -76,6 +97,16 @@ class Checkout:
             for target in sorted(self.root.glob(pattern)):
                 if target.is_file():
                     target.unlink()
+
+    def spikes(self, **scripts: str | None) -> None:
+        """Replace the spikes with fakes: a name and its verify.sh, or None for none."""
+        for directory in sorted((self.root / "spikes").glob("*/")):
+            shutil.rmtree(directory)
+        for name, script in scripts.items():
+            self.write(f"spikes/{name}/README.md", f"# Spike: {name}\n")
+            if script is not None:
+                self.write(f"spikes/{name}/verify.sh", f"#!/usr/bin/env bash\n{script}\n")
+                (self.root / f"spikes/{name}/verify.sh").chmod(0o755)
 
     def restore(self) -> None:
         run(self.root, "git", "checkout", "--quiet", "--", ".", environment=self.environment)
@@ -107,7 +138,7 @@ def checkout(tmp_path_factory: pytest.TempPathFactory) -> Checkout:
         ["commit", "--quiet", "--message", "chore: snapshot"],
     ):
         subprocess.run(["git", *arguments], cwd=root, env=environment, check=True)
-    return Checkout(root, base / "logs")
+    return Checkout(root, base / "logs", stub_tools(base / "stubs"))
 
 
 @pytest.fixture
@@ -137,15 +168,23 @@ def lines(completed: subprocess.CompletedProcess[str]) -> list[str]:
     return completed.stdout.splitlines()
 
 
+# A fake spike that passes, and checks that it was started in its own directory.
+PASSING_SPIKE = 'test "$(basename "$PWD")" = passing && echo "==> PASS  passing spike"'
+FAILING_SPIKE = 'echo "==> FAIL  failing spike"\nexit 1'
+
+
 @outermost
-def test_committed_tree_is_green(checkout: Checkout) -> None:
-    completed = checkout.verify()
+def test_committed_tree_is_green(seeded: Checkout) -> None:
+    # The real spikes are verified by the spikes check itself; here a fake one stands in.
+    seeded.spikes(passing=PASSING_SPIKE)
+    completed = seeded.verify()
     output = lines(completed)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert [line.split()[:2] for line in output[:-1]] == [["PASS", name] for name in CHECKS]
-    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}  6 passed, 0 failed", output[-1])
+    assert output[-2].endswith("  passing PASS")
+    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  7 passed, 0 failed", output[-1])
     for name in CHECKS:
-        assert (Path(checkout.environment["VERIFY_LOG_DIR"]) / f"{name}.log").is_file()
+        assert (Path(seeded.environment["VERIFY_LOG_DIR"]) / f"{name}.log").is_file()
 
 
 def seed_lint(checkout: Checkout) -> None:
@@ -179,6 +218,10 @@ def seed_workflows(checkout: Checkout) -> None:
     checkout.write(".github/workflows/seeded.yml", "on: push\njobs:\n  broken:\n    steps: []\n")
 
 
+def seed_spikes(checkout: Checkout) -> None:
+    checkout.spikes(failing=FAILING_SPIKE, passing=PASSING_SPIKE)
+
+
 SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("lint", seed_lint, "failed: ruff check"),
     ("lint", seed_format, "failed: ruff format --check"),
@@ -187,6 +230,7 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("spec", seed_spec, "pgspec check: 4 findings"),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
+    ("spikes", seed_spikes, "  failing FAIL, passing PASS"),
 ]
 
 
@@ -287,6 +331,14 @@ def malformed_ci_workflow(checkout: Checkout) -> None:
     checkout.write(".github/workflows/ci.yml", "name: ci\non: [push\njobs:\n  - {\n")
 
 
+def no_spikes(checkout: Checkout) -> None:
+    checkout.spikes()
+
+
+def spike_without_verify(checkout: Checkout) -> None:
+    checkout.spikes(passing=PASSING_SPIKE, unverified=None)
+
+
 EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("lint", empty_lint, "no Python sources found under tools/src"),
     ("types", empty_lint, "no Python sources found under tools/src"),
@@ -301,6 +353,8 @@ EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("workflows", workflows_without_the_ci_workflow, ".github/workflows/ci.yml is missing"),
     ("workflows", empty_ci_workflow, "actionlint reported problems"),
     ("workflows", malformed_ci_workflow, "actionlint reported problems"),
+    ("spikes", no_spikes, "nothing to check: no spikes/*/verify.sh"),
+    ("spikes", spike_without_verify, "  passing PASS, unverified FAIL (no verify.sh)"),
 ]
 
 
@@ -331,9 +385,11 @@ def test_check_with_nothing_to_check_fails(
 @pytest.mark.parametrize(
     ("tool", "checks"),
     [
-        ("uv", ["lint", "types", "tests", "spec"]),
+        ("uv", ["lint", "types", "tests", "spec", "spikes"]),
         ("shellcheck", ["shell"]),
         ("actionlint", ["workflows"]),
+        ("node", ["spikes"]),
+        ("npm", ["spikes"]),
     ],
 )
 def test_missing_tool_fails_the_checks_that_need_it(

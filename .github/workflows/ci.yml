@@ -28,6 +28,7 @@ jobs:
           - spec
           - shell
           - workflows
+          - spikes
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +38,11 @@ jobs:
           version: "0.9.24"
           enable-cache: true
           cache-dependency-glob: tools/uv.lock
+      # The spikes run TypeScript with the type stripping of Node.js 24; no other check needs it.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: ${{ matrix.check == 'spikes' }}
+        with:
+          node-version: "24"
       - name: Install tools
         run: scripts/ci-install-tools.sh
       - name: Verify

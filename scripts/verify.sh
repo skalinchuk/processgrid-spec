@@ -9,8 +9,8 @@
 # Exit status: 0 all checks passed, 1 a check failed, 2 unknown check name.
 #
 # A check that finds nothing to look at fails: no Python sources, no test that passed,
-# no schemas, examples or cases, no scripts, no CI workflow. Each of these is content the
-# repository requires, so its absence is a defect and never a reason to pass.
+# no schemas, examples or cases, no scripts, no CI workflow, no spike. Each of these is
+# content the repository requires, so its absence is a defect and never a reason to pass.
 #
 # The output of each check is kept in a log file: under .verify-logs/ when git
 # ignores that directory, otherwise under ${TMPDIR:-/tmp}. VERIFY_LOG_DIR overrides both.
@@ -19,10 +19,11 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
-readonly CHECKS=(lint types tests spec shell workflows)
+readonly CHECKS=(lint types tests spec shell workflows spikes)
 readonly CI_WORKFLOW=".github/workflows/ci.yml"
 
 SUMMARY=""
+LOG_DIR=""
 
 usage() {
   cat <<TEXT
@@ -35,6 +36,7 @@ Checks (all of them when none is named):
   spec       pgspec check: schemas, examples, conformance cases, formatting
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml
+  spikes     the verify.sh of every spike under spikes/, each in its own directory
 
 A check that finds nothing to check fails.
 TEXT
@@ -180,6 +182,45 @@ check_workflows() {
   SUMMARY="${#workflows[@]} workflows"
 }
 
+check_spikes() {
+  local spikes=()
+  local directory
+  for directory in "$ROOT"/spikes/*/; do
+    [[ -d "$directory" ]] && spikes+=("${directory%/}")
+  done
+  if ((${#spikes[@]} == 0)); then
+    echo "no spikes found under spikes/"
+    SUMMARY="nothing to check: no spikes/*/verify.sh"
+    return 1
+  fi
+  # The spikes are built with uv and Node.js: without them a spike cannot be verified.
+  need uv || return 1
+  need node || return 1
+  need npm || return 1
+  local results=() failed=0 name
+  for directory in "${spikes[@]}"; do
+    name="$(basename "$directory")"
+    if [[ ! -f "$directory/verify.sh" ]]; then
+      echo "spikes/$name has no verify.sh"
+      results+=("$name FAIL (no verify.sh)")
+      failed=$((failed + 1))
+      continue
+    fi
+    echo "--> spikes/$name/verify.sh"
+    # A spike that keeps logs is given a directory of its own next to the log of this check.
+    if (cd "$directory" && VERIFY_LOG_DIR="$LOG_DIR/spikes-$name" ./verify.sh); then
+      results+=("$name PASS")
+    else
+      results+=("$name FAIL")
+      failed=$((failed + 1))
+    fi
+  done
+  local joined
+  joined="$(printf '%s, ' "${results[@]}")"
+  SUMMARY="${joined%, }"
+  ((failed == 0))
+}
+
 log_directory() {
   if [[ -n "${VERIFY_LOG_DIR:-}" ]]; then
     printf '%s\n' "$VERIFY_LOG_DIR"
@@ -227,16 +268,15 @@ main() {
     fi
   done
 
-  local logs
-  logs="$(log_directory)"
-  if ! mkdir -p "$logs"; then
-    echo "verify: cannot create the log directory $logs" >&2
+  LOG_DIR="$(log_directory)"
+  if ! mkdir -p "$LOG_DIR"; then
+    echo "verify: cannot create the log directory $LOG_DIR" >&2
     return 1
   fi
 
   local passed=0 failed=0 log
   for name in "${selected[@]}"; do
-    log="$logs/$name.log"
+    log="$LOG_DIR/$name.log"
     SUMMARY=""
     if "check_$name" >"$log" 2>&1; then
       passed=$((passed + 1))

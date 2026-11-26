@@ -377,6 +377,7 @@ make help                      # the same through make: verify, lint, test, fmt,
 | `spec` | `pgspec check` | uv |
 | `shell` | `shellcheck scripts/*.sh` | shellcheck |
 | `workflows` | `actionlint` over `.github/workflows/` | actionlint |
+| `spikes` | the `verify.sh` of every spike in `spikes/` | uv, Node.js, npm |
 
 Each check prints one line, `PASS|FAIL  <name>  <summary>`, and the run ends with a
 verdict line naming the revision (with `-dirty` when the work tree has changes). The exit
@@ -386,7 +387,7 @@ of each check is kept in a log file whose path is printed on failure: under
 `.verify-logs/` when git ignores that directory, otherwise under `${TMPDIR:-/tmp}`.
 
 `make hooks` installs the git hooks: `lint`, `spec`, `shell` and `workflows` run before a
-commit, `types` and `tests` before a push.
+commit, `types`, `tests` and `spikes` before a push.
 
 `scripts/forbidden-terms.sh` is separate from the checks above: given a list of terms in
 the environment variable `FORBIDDEN_TERMS`, it fails when a tracked file or a commit

@@ -28,6 +28,7 @@ Run it from any directory of the checkout; `make verify` does the same.
 | `spec` | `pgspec check`: schemas, examples, conformance cases and the form of JSON and YAML files | uv |
 | `shell` | `shellcheck` over `scripts/*.sh` | shellcheck |
 | `workflows` | `actionlint` over `.github/workflows/` | actionlint |
+| `spikes` | the `verify.sh` of every spike in [`spikes/`](../spikes/README.md), one after another, each in its own directory | uv, Node.js and npm, and network access the first time a spike installs its pinned packages |
 
 Each check prints one line, `PASS|FAIL  <name>  <summary>`, and the run ends with a verdict line that names the revision, with `-dirty` when the work tree has changes. The exit status is `0` when every check passed, `1` when a check failed and `2` for an unknown check name. The full output of each check is kept in a log file whose path is printed on failure: under `.verify-logs/` when git ignores that directory, otherwise under `${TMPDIR:-/tmp}`; `VERIFY_LOG_DIR` overrides both.
 
@@ -38,7 +39,10 @@ A check fails when it cannot do its work, and never passes for want of something
 - `tests` fails when no test passed;
 - `spec` fails when the checker counted no schemas, no valid examples, no invalid examples, no cases or no formatted files;
 - `shell` fails when there is no script;
-- `workflows` fails when `.github/workflows/ci.yml` is missing.
+- `workflows` fails when `.github/workflows/ci.yml` is missing;
+- `spikes` fails when there is no spike, and when a spike has no `verify.sh`.
+
+The summary of `spikes` names each spike with `PASS` or `FAIL`, and the check passes only when the `verify.sh` of every spike exited with `0`. A spike that keeps logs of its own is given the directory `spikes-<name>` next to the log of the check, through `VERIFY_LOG_DIR`.
 
 ## `ci-install-tools.sh`
 
