@@ -1,5 +1,6 @@
 """Schema files: discovery, the rules each must satisfy, and offline validation."""
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from decimal import Decimal
@@ -240,6 +241,9 @@ class SchemaSet:
             return reduce_errors(_errors(validator, instance), table, context)
         except Unresolvable as error:
             return [Diagnostic("", table.code_for("$ref"), f"unresolvable reference: {error}")]
+        except RecursionError:
+            message = "the references of the schema never end, or the document is nested too deep"
+            return [Diagnostic("", table.code_for("$ref"), message)]
 
 
 @dataclass(frozen=True)
@@ -352,6 +356,74 @@ def _reference_problem(
     return None
 
 
+def _regular_expressions(schema: dict[str, JsonValue]) -> Iterator[tuple[tuple[str, ...], str]]:
+    """Yield the regular expressions of one schema, each with its location inside it."""
+    pattern = schema.get("pattern")
+    if isinstance(pattern, str):
+        yield ("pattern",), pattern
+    named = schema.get("patternProperties")
+    if isinstance(named, dict):
+        for expression in named:
+            yield ("patternProperties", expression), expression
+
+
+def _regex_problem(expression: str) -> str | None:
+    """Return why the validator cannot use ``expression``, or ``None`` if it can.
+
+    The validator matches with the `re` module of Python, so that is the syntax checked.
+    """
+    try:
+        re.compile(expression)
+    except re.error as error:
+        return str(error)
+    except (RecursionError, OverflowError) as error:
+        return f"{type(error).__name__}: {error}"
+    return None
+
+
+def _referred_files(
+    path: str, schema: dict[str, JsonValue], resources: _Resources
+) -> Iterator[tuple[str, str, str]]:
+    """Yield (pointer, reference, file) for every ``$ref`` that leads into a schema file."""
+    for place in _places(schema, (), schema_id(path)):
+        reference = place.schema.get("$ref")
+        target = _join(place.base, reference) if isinstance(reference, str) else None
+        if isinstance(reference, str) and target is not None:
+            resource = resources.get(urldefrag(target).url)
+            if resource is not None:
+                yield pointer_of((*place.pointer, "$ref")), reference, resource[0]
+
+
+def _spread_invalidity(
+    schemas: dict[str, dict[str, JsonValue]], resources: _Resources, invalid: set[str]
+) -> list[Finding]:
+    """Add to ``invalid`` every schema that refers, however indirectly, to an invalid one.
+
+    Validation against such a schema has no defined outcome either. Each reference that
+    makes a schema unusable is a finding.
+    """
+    findings: list[Finding] = []
+    grown = True
+    while grown:
+        grown = False
+        for path, schema in schemas.items():
+            if path in invalid:
+                continue
+            for pointer, reference, target in _referred_files(path, schema, resources):
+                if target in invalid:
+                    message = (
+                        f"`$ref` {reference!r} refers to {target}, which is not a valid schema"
+                    )
+                    findings.append(
+                        Finding(path, Code.SCHEMA_REF_UNRESOLVED, message, pointer=pointer)
+                    )
+                    grown = True
+            if grown:
+                invalid.add(path)
+                break
+    return findings
+
+
 def _check_keywords(
     path: str, schema: dict[str, JsonValue], registry: SchemaRegistry, resources: _Resources
 ) -> Iterator[Finding]:
@@ -369,6 +441,12 @@ def _check_keywords(
                 message = f"`{keyword}` is not supported by this checker; use `$anchor` and `$ref`"
                 pointer = pointer_of((*place.pointer, keyword))
                 yield Finding(path, Code.SCHEMA_REF_UNRESOLVED, message, pointer=pointer)
+        for location, expression in _regular_expressions(place.schema):
+            problem = _regex_problem(expression)
+            if problem is not None:
+                message = f"not a regular expression the checker can use: {problem}"
+                pointer = pointer_of((*place.pointer, *location))
+                yield Finding(path, Code.SCHEMA_INVALID, message, pointer=pointer)
         name = place.schema.get("format")
         if isinstance(name, str) and name not in SUPPORTED_FORMATS:
             message = f"format {name!r} is not asserted by this checker"
@@ -437,4 +515,5 @@ def load_schemas(root: Path, files: list[str]) -> tuple[SchemaSet, list[Finding]
         # Validating against a schema that is not itself valid has no defined outcome.
         if any(problem.code is Code.SCHEMA_INVALID for problem in problems):
             invalid.add(path)
+    findings.extend(_spread_invalidity(schemas, resources, invalid))
     return schema_set.without(invalid), findings, len(paths)

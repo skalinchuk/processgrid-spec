@@ -10,6 +10,7 @@ class Code(StrEnum):
     # Tool environment.
     FILES_UNLISTABLE = "PGT001"
     DIAGNOSTICS_TABLE_INVALID = "PGT002"
+    INTERNAL_ERROR = "PGT003"
 
     # Documents: reading and parsing.
     UNREADABLE = "PGD001"

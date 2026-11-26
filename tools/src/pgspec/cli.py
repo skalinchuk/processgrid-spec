@@ -7,11 +7,13 @@ from pathlib import Path
 
 from pgspec import __version__
 from pgspec.check import Report, run_check, run_format, write_results
+from pgspec.findings import Code, Finding
 from pgspec.repo import RepositoryError, find_root
 
 EXIT_OK = 0
 EXIT_FINDINGS = 1
 EXIT_USAGE = 2
+EXIT_INTERNAL = 3
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -48,16 +50,7 @@ def _emit(report: Report, label: str, summary: str) -> int:
     return EXIT_FINDINGS if findings else EXIT_OK
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command line and return the exit status."""
-    arguments = _parser().parse_args(argv)
-    root: Path | None = arguments.root
-    if root is None:
-        try:
-            root = find_root(Path(__file__).parent, Path.cwd())
-        except RepositoryError as error:
-            print(f"pgspec: no repository root: {error}", file=sys.stderr)  # noqa: T201 - usage error
-            return EXIT_USAGE
+def _run(arguments: argparse.Namespace, root: Path) -> int:
     if arguments.command == "check":
         report = run_check(root)
         results: Path | None = arguments.results
@@ -70,3 +63,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"formatted {path}")  # noqa: T201 - progress is the output of this program
     summary = f"{len(report.sorted_findings())} findings; {report.formatted_files} formatted files"
     return _emit(report, "pgspec fmt", summary)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command line and return the exit status."""
+    arguments = _parser().parse_args(argv)
+    root: Path | None = arguments.root
+    if root is None:
+        try:
+            root = find_root(Path(__file__).parent, Path.cwd())
+        except RepositoryError as error:
+            print(f"pgspec: no repository root: {error}", file=sys.stderr)  # noqa: T201 - usage error
+            return EXIT_USAGE
+    try:
+        return _run(arguments, root)
+    except Exception as error:
+        # Whatever a file contains, the outcome of the program is findings and an exit
+        # status, never a traceback. An error nothing else handled is a defect of the
+        # checker; it is reported as such, with a status of its own, because the run is
+        # incomplete: neither "no findings" nor the findings printed so far can be trusted.
+        detail = " ".join(f"{type(error).__name__}: {error}".split())
+        message = f"internal error, nothing was checked completely: {detail}"
+        print(Finding(".", Code.INTERNAL_ERROR, message).render())  # noqa: T201 - a finding
+        return EXIT_INTERNAL

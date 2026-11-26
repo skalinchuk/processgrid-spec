@@ -215,3 +215,54 @@ def test_reference_to_a_remote_schema_is_reported_without_fetching_it(widget_rep
         ["schemas/widget.schema.json#/properties/x/$ref:", "PGM006"],
     ]
     assert "PGS021" in widget_repo.codes()[0]
+
+
+@pytest.mark.parametrize("command", [["check"], ["fmt", "--check"]])
+def test_unexpected_error_is_a_finding_with_its_own_exit_status(
+    repo: Repo,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    command: list[str],
+) -> None:
+    def explode(*_args: object, **_kwargs: object) -> None:
+        raise LookupError("the unexpected\nhappened")
+
+    monkeypatch.setattr("pgspec.cli.run_check", explode)
+    monkeypatch.setattr("pgspec.cli.run_format", explode)
+    results = tmp_path / "results.json"
+    extra = ["--results", str(results)] if command == ["check"] else []
+    assert main(["--root", str(repo.root), *command, *extra]) == 3
+    captured = capsys.readouterr()
+    assert captured.out == (
+        ".: PGT003 internal error, nothing was checked completely: "
+        "LookupError: the unexpected happened\n"
+    )
+    assert "Traceback" not in captured.out + captured.err
+    assert not results.exists()
+
+
+def test_unexpected_error_does_not_escape_the_program_as_a_traceback(repo: Repo) -> None:
+    probe = (
+        "import sys, pgspec.cli as cli\n"
+        "def explode(root): raise ZeroDivisionError('boom')\n"
+        "cli.run_check = explode\n"
+        "sys.exit(cli.main(['--root', sys.argv[1], 'check']))\n"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", probe, str(repo.root)], capture_output=True, text=True, check=False
+    )
+    assert completed.returncode == 3
+    assert completed.stderr == ""
+    assert completed.stdout.startswith(".: PGT003 internal error")
+
+
+def test_interrupt_is_not_reported_as_an_internal_error(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def interrupt(*_args: object, **_kwargs: object) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("pgspec.cli.run_check", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        main(["--root", str(repo.root), "check"])

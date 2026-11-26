@@ -30,7 +30,13 @@ pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cas
 
 A location is a path relative to the repository root, refined by a 1-based line
 (`path:line`) or by a JSON pointer into the parsed document (`path#/pointer`; `path#` is
-the document root). Exit status: `0` no findings, `1` findings, `2` usage error.
+the document root). Exit status: `0` no findings, `1` findings, `2` usage error, `3`
+internal error.
+
+No input makes the program end in a traceback. An error that no check handles is a defect
+of the checker and is reported as the single finding `PGT003`, with exit status `3`: the
+run is incomplete, so neither the findings printed before it nor their absence mean
+anything, and no results file is written.
 
 `pgspec check --results FILE` also writes a JSON array with one record per example and
 case:
@@ -69,6 +75,10 @@ findings; a run with an `unevaluated` record always has at least one.
 Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
 
 - be valid under the JSON Schema 2020-12 meta-schema;
+- use, in `pattern` and as the keys of `patternProperties`, only regular expressions the
+  validator can match with. The validator uses the `re` module of Python, so an
+  expression that module does not compile is reported (`PGM001`, at the keyword or key)
+  even if another dialect of regular expressions accepts it;
 - declare `$schema` as `https://json-schema.org/draft/2020-12/schema`;
 - declare `$id` as the base URI followed by the file's path in the repository, for
   example `https://processgrid.dev/spec/schemas/common/diagnostic.schema.json`. The base is
@@ -79,6 +89,11 @@ Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
 - use `format` only with values the checker asserts: `date`, `email`, `idn-email`,
   `ipv4`, `ipv6`, `regex`, `uuid`. Other values would be ignored silently by the
   validator, so they are reported instead.
+
+A schema with a `PGM001` finding is not used for validation, and neither is a schema that
+refers to it, directly or through other schemas; each such reference is a `PGM006`
+finding. Their examples are not checked: the index entry is reported (`PGE002`) and the
+records of the examples say `unevaluated`.
 
 Nothing is fetched. The 2020-12 meta-schemas come from the locked dependency
 `jsonschema-specifications`, which bundles them as package data, and references between
@@ -283,6 +298,7 @@ still parse.
 | --- | --- |
 | `PGT001` | the files of the repository cannot be listed (not a git work tree, or no git) |
 | `PGT002` | the diagnostics table is missing or malformed |
+| `PGT003` | internal error: the checker stopped on an error it does not handle (exit status `3`) |
 | `PGD001` | file cannot be read or is not UTF-8 |
 | `PGD002` | invalid JSON |
 | `PGD003` | invalid YAML |
@@ -294,12 +310,12 @@ still parse.
 | `PGF004` | missing or repeated newline at the end of the file |
 | `PGF005` | indentation is not two spaces |
 | `PGF006` | carriage return or byte order mark |
-| `PGM001` | schema is not valid under the meta-schema |
+| `PGM001` | schema is not valid under the meta-schema, or holds a regular expression the validator cannot use |
 | `PGM002` | `$schema` is missing or not the 2020-12 dialect |
 | `PGM003` | `$id` is not the base URI plus the file path, or an embedded `$id` repeats another identifier |
 | `PGM004` | `title` is missing or empty |
 | `PGM005` | `description` is missing or empty |
-| `PGM006` | `$ref` does not resolve to a schema inside the repository, or a dynamic reference keyword is used |
+| `PGM006` | `$ref` does not resolve to a valid schema inside the repository, or a dynamic reference keyword is used |
 | `PGM007` | `format` value the checker does not assert |
 | `PGE001` | example is not in a directory listed in the index |
 | `PGE002` | the index is malformed or names a missing or invalid schema |

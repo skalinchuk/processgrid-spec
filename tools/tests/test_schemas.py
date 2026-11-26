@@ -1,7 +1,11 @@
 """Schema files: (a) schemas."""
 
+import json
+from pathlib import Path
+
 import pytest
 
+from pgspec.cli import main
 from pgspec.config import JSON_SCHEMA_DIALECT, SPEC_BASE_URI
 from pgspec.schemas import is_schema_path, schema_id
 
@@ -342,3 +346,87 @@ def test_reference_by_an_identifier_the_file_must_not_have_is_a_finding(repo: Re
         f"{A}#/$ref: PGM006 `$ref` {elsewhere!r} does not resolve to a schema in this repository",
         f"schemas/b.schema.json#/$id: PGM003 `$id` must be {SPEC_BASE_URI}schemas/b.schema.json",
     ]
+
+
+@pytest.mark.parametrize(
+    ("body", "pointer"),
+    [
+        ({"pattern": "["}, "/pattern"),
+        ({"properties": {"x": {"pattern": "(unclosed"}}}, "/properties/x/pattern"),
+        ({"patternProperties": {"^[a-": {}}}, "/patternProperties/^[a-"),
+        ({"propertyNames": {"pattern": "a{2,1}"}}, "/propertyNames/pattern"),
+        ({"items": {"anyOf": [{"pattern": "*"}]}}, "/items/anyOf/0/pattern"),
+        ({"pattern": "a{99999999999}"}, "/pattern"),
+        ({"pattern": "\\p{L}"}, "/pattern"),
+    ],
+)
+def test_malformed_regular_expression_is_a_finding_at_its_place(
+    repo: Repo, body: dict[str, object], pointer: str
+) -> None:
+    repo.schema(A, body)
+    (finding,) = repo.codes()
+    assert finding.startswith(f"{A}#{pointer}: PGM001 not a regular expression the checker can use")
+
+
+def test_regular_expression_in_data_is_not_checked(repo: Repo) -> None:
+    repo.schema(
+        A,
+        {
+            "const": {"pattern": "["},
+            "default": {"patternProperties": {"[": 1}},
+            "properties": {"pattern": {"type": "string"}},
+            "pattern": "^[a-z]+$",
+            "patternProperties": {"^x-": {}},
+        },
+    )
+    assert repo.codes() == []
+
+
+def test_schema_with_a_malformed_pattern_is_not_used_for_validation(
+    repo: Repo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.schema(A, {"properties": {"x": {"pattern": "["}}})
+    repo.schema("schemas/b.schema.json", {"properties": {"y": {"$ref": "a.schema.json"}}})
+    repo.schema("schemas/c.schema.json", {"items": {"$ref": "b.schema.json#/properties/y"}})
+    repo.schema("schemas/d.schema.json", {"type": "object"})
+    index = {name: f"schemas/{name}.schema.json" for name in "abcd"}
+    repo.write_json("schemas/index.json", index)
+    repo.diagnostics_table()
+    repo.write("examples/valid/a/one.yaml", "x: text\n")
+    repo.write("examples/valid/b/one.yaml", "y:\n  x: text\n")
+    repo.write("examples/valid/c/one.yaml", "- x: text\n")
+    repo.write("examples/valid/d/one.yaml", "x: text\n")
+    target = tmp_path / "results.json"
+    assert main(["--root", str(repo.root), "check", "--results", str(target)]) == 1
+    out = capsys.readouterr()
+    assert out.err == ""
+    assert [line.split(" ")[0:2] for line in out.out.splitlines()[:-1]] == [
+        ["examples/valid/a/one.yaml:", "PGE001"],
+        ["examples/valid/b/one.yaml:", "PGE001"],
+        ["examples/valid/c/one.yaml:", "PGE001"],
+        [f"{A}#/properties/x/pattern:", "PGM001"],
+        ["schemas/b.schema.json#/properties/y/$ref:", "PGM006"],
+        ["schemas/c.schema.json#/items/$ref:", "PGM006"],
+        ["schemas/index.json#/a:", "PGE002"],
+        ["schemas/index.json#/b:", "PGE002"],
+        ["schemas/index.json#/c:", "PGE002"],
+    ]
+    assert "refers to schemas/a.schema.json, which is not a valid schema" in out.out
+    records = json.loads(target.read_text(encoding="utf-8"))
+    assert {record["path"]: record["verdict"] for record in records} == {
+        "examples/valid/a/one.yaml": "unevaluated",
+        "examples/valid/b/one.yaml": "unevaluated",
+        "examples/valid/c/one.yaml": "unevaluated",
+        "examples/valid/d/one.yaml": "pass",
+    }
+
+
+def test_schema_whose_references_never_end_does_not_crash_validation(repo: Repo) -> None:
+    repo.schema(
+        A, {"$defs": {"loop": {"allOf": [{"$ref": "#/$defs/loop"}]}}, "$ref": "#/$defs/loop"}
+    )
+    repo.write_json("schemas/index.json", {"a": A})
+    repo.diagnostics_table()
+    repo.write("examples/valid/a/one.yaml", "x: text\n")
+    (finding,) = repo.codes()
+    assert finding.startswith("examples/valid/a/one.yaml#: PGE003 PGS021 ")
