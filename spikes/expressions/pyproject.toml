@@ -1,0 +1,85 @@
+[project]
+name = "expression-spike"
+version = "0.0.0"
+description = "Spike: which expression language manifests should use"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "jmespath==1.1.0",
+    "jsonata-python==0.7.2",
+    "jsonschema==4.26.0",
+    "pyyaml==6.0.4",
+]
+
+[dependency-groups]
+dev = [
+    # Reference CEL implementations, used only to cross-check the prototype.
+    "cel-python==0.5.0",
+    "common-expression-language==0.10.0",
+    "mypy==2.4.1",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "types-jsonschema==4.26.0.20261006",
+    "types-pyyaml==6.0.12.20261122",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "C4", "SIM", "PTH", "RUF", "ANN", "S", "PL", "T20"]
+ignore = [
+    # Magic values are clearer inline in a parser and its tests.
+    "PLR2004",
+    # A recursive-descent parser and a checker have many branches by nature.
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+    "C901",
+    # Assertions state the invariants that the checker guarantees to the evaluator.
+    "S101",
+    # Diagnostics are built from many optional parts, passed by keyword.
+    "PLR0913",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["expressions"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR0913"]
+# The report is a command-line program whose output is its purpose.
+"common/report.py" = ["T201"]
+
+[tool.pyright]
+include = ["."]
+exclude = [".venv", "**/__pycache__"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+extraPaths = [".."]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["."]
+exclude = ['^\.venv/']
+
+[[tool.mypy.overrides]]
+module = ["jsonata", "jsonata.*", "celpy", "celpy.*", "cel", "cel.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]
+addopts = "-q --strict-markers --cov=expressions --cov-report=term-missing:skip-covered --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = false
+source = ["expressions"]

@@ -324,7 +324,7 @@ Each function is listed with the call styles that are allowed; both styles of `s
 
 #### Patterns
 
-The pattern of `matches` MUST be a string literal, so that it is checked before the expression runs (`PGX212`). It MUST be written in the portable subset of RE2 syntax that is interpreted alike by RE2, ECMAScript and the common backtracking engines: literal characters and the escapes `\.`, `\\` and the like; `.`; character classes `[…]` and `[^…]` with ranges; `\d`, `\w`, `\s` and their negations, which match ASCII characters only; the anchors `^` and `$`; groups `(…)` and `(?:…)`; alternation `|`; the quantifiers `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}` and their lazy forms. It MUST NOT use backreferences, look-around, named groups, flags such as `(?i)`, Unicode classes `\p{…}` or word boundaries `\b`. A pattern outside the subset is `PGX212`. The match is a search, as in CEL: `'order-17'.matches('[0-9]+')` is `true`.
+The pattern of `matches` MUST be a string literal, so that it is checked before the expression runs (`PGX212`). It MUST be written in the portable subset of RE2 syntax that is interpreted alike by RE2, ECMAScript and the common backtracking engines: literal characters and the escapes `\.`, `\\` and the like; `.`; character classes `[…]` and `[^…]` with ranges; `\d`, `\w`, `\s` and their negations, which match ASCII characters only; the anchors `^` and `$`; groups `(…)` and `(?:…)`; alternation `|`; the quantifiers `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}` and their lazy forms. It MUST NOT use backreferences, look-around, named groups, flags such as `(?i)`, Unicode classes `\p{…}` or word boundaries `\b`. A pattern outside the subset is `PGX212`. The match is a search, as in CEL: `'order-17'.matches('[0-9]+')` is `true`. As in RE2, `$` matches only at the very end of the string, never before a final line feed.
 
 ### Macros
 
@@ -400,7 +400,7 @@ An example, for the expression `steps.checkout.output.stauts == 'active'` in the
   "code": "PGX202",
   "severity": "error",
   "pointer": "/spec/steps/1/when",
-  "message": "The field 'stauts' does not exist on steps.checkout.output (at offset 24); did you mean 'status'?",
+  "message": "The field 'stauts' does not exist on steps.checkout.output (at offset 25); did you mean 'status'?",
   "expected": ["lateFee", "status"],
   "actual": "stauts",
   "fix": {
@@ -483,7 +483,7 @@ Authors, and AI models in particular, write CEL with the habits of JavaScript an
 | `PGX118` | `typeof input.code === 'string'` | message: "'typeof' does not exist in CEL; types are checked before the expression runs." fix: "Remove the test: the checker already knows that input.code is a string." No replacement. |
 | `PGX119` | `steps.check-stock.output.available` | message: "'check-stock' is read as 'check' minus 'stock'; a name with a hyphen is selected with an index." fix: "Write steps['check-stock'].output.available.", replacement accordingly. Reported when the subtraction's operands are an unknown field and an unknown variable whose names, joined by `-`, name a known field. |
 
-The parser recognises `===`, `!==`, `?.`, `??`, `=>`, the backtick, a single `=`, single `&` and `|`, and the words `and`, `or`, `not` and `typeof` in operator position. The checker recognises the rest. When an expression has several mistakes, the parser reports the first; the checker reports each independent one.
+The parser recognises `===`, `!==`, `?.`, `??`, `=>`, the backtick, a single `=`, single `&` and `|`, chained relations, and the words `and`, `or`, `not` and `typeof` in operator position. The checker recognises the rest. Where the mistake is a wrong operator whose correction is certain (`PGX101`, `PGX102`, `PGX106`, `PGX109`, `PGX110`, `PGX116`), the parser reports it and continues as if the correction had been written, so that the checker can report the other mistakes of the same expression; `??` is handed to the checker, which chooses the fix by the type of its left operand. Every other syntax error ends parsing with one diagnostic.
 
 ## Limits
 

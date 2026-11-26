@@ -1,0 +1,19 @@
+{
+  "name": "expression-spike-typescript-probe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Probes of the TypeScript-ecosystem libraries for CEL, JSONata and JMESPath: what each can check before an expression runs.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "probe": "node probe.mjs"
+  },
+  "dependencies": {
+    "@bufbuild/cel": "0.6.2",
+    "@bufbuild/protobuf": "2.17.0",
+    "@jmespath-community/jmespath": "1.5.1",
+    "@marcbachmann/cel-js": "8.0.0",
+    "jmespath": "0.16.0",
+    "jsonata": "2.3.0"
+  }
+}
