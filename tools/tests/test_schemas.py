@@ -148,3 +148,197 @@ def test_ref_and_format_inside_data_keywords_are_not_keywords(repo: Repo) -> Non
         },
     )
     assert repo.codes() == []
+
+
+A = "schemas/a.schema.json"
+NOT_A_SCHEMA = "resolves to a location that is not a schema"
+
+
+NOT_SCHEMAS: list[tuple[dict[str, object], str, str]] = [
+    ({"$ref": "#/title"}, "/$ref", "#/title"),
+    ({"properties": {"a": {"$ref": "#/properties"}}}, "/properties/a/$ref", "#/properties"),
+    ({"const": {"x": {}}, "items": {"$ref": "#/const/x"}}, "/items/$ref", "#/const/x"),
+    ({"examples": [{}], "items": {"$ref": "#/examples/0"}}, "/items/$ref", "#/examples/0"),
+    ({"required": ["a"], "$ref": "#/required"}, "/$ref", "#/required"),
+    ({"allOf": [{}], "$ref": "#/allOf"}, "/$ref", "#/allOf"),
+    ({"$defs": {"t": {"default": {}}}, "$ref": "#/$defs/t/default"}, "/$ref", "#/$defs/t/default"),
+    ({"definitions": {"t": {}}, "$ref": "#/definitions/t"}, "/$ref", "#/definitions/t"),
+    ({"type": "string", "$ref": "#/type/0"}, "/$ref", "#/type/0"),
+    ({"$ref": "other.schema.json#/title"}, "/$ref", "other.schema.json#/title"),
+    (
+        {"$ref": "other.schema.json#/$defs/data/const"},
+        "/$ref",
+        "other.schema.json#/$defs/data/const",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("body", "pointer", "reference"), NOT_SCHEMAS, ids=[n[2] for n in NOT_SCHEMAS]
+)
+def test_reference_to_something_that_is_not_a_schema_is_a_finding(
+    repo: Repo, body: dict[str, object], pointer: str, reference: str
+) -> None:
+    repo.schema("schemas/other.schema.json", {"$defs": {"data": {"const": {"type": "string"}}}})
+    repo.schema(A, body)
+    assert repo.codes() == [f"{A}#{pointer}: PGM006 `$ref` {reference!r} {NOT_A_SCHEMA}"]
+
+
+def test_reference_to_a_schema_location_passes(repo: Repo) -> None:
+    repo.schema("schemas/other.schema.json", {"$defs": {"data": {"const": 1}}, "items": True})
+    repo.schema(
+        A,
+        {
+            "$defs": {
+                "t": {"properties": {"x": {"type": "string"}}},
+                "yes": True,
+                "a/b": {},
+                "a b": {},
+                "~": {},
+            },
+            "properties": {"a": {"type": "string"}},
+            "items": {"type": "string"},
+            "allOf": [
+                {"$ref": "#"},
+                {"$ref": "#/$defs/t"},
+                {"$ref": "#/$defs/t/properties/x"},
+                {"$ref": "#/$defs/yes"},
+                {"$ref": "#/$defs/a~1b"},
+                {"$ref": "#/$defs/a%20b"},
+                {"$ref": "#/$defs/~0"},
+                {"$ref": "#/properties/a"},
+                {"$ref": "#/items"},
+                {"$ref": "#/allOf/0"},
+                {"$ref": "other.schema.json"},
+                {"$ref": "other.schema.json#"},
+                {"$ref": "other.schema.json#/$defs/data"},
+                {"$ref": "other.schema.json#/items"},
+                {"$ref": "a.schema.json#/$defs/t"},
+            ],
+        },
+    )
+    assert repo.codes() == []
+
+
+EMBEDDED: dict[str, object] = {
+    "type": "object",
+    "properties": {"v": {"$ref": "#/$defs/inner"}, "w": {"$ref": "inner#/$defs/t"}},
+    "$defs": {
+        "inner": {
+            "$id": "inner",
+            "$defs": {"t": {"type": "integer"}},
+            "$ref": "#/$defs/t",
+        },
+    },
+}
+
+
+def test_reference_inside_an_embedded_resource_resolves_from_its_own_base(repo: Repo) -> None:
+    repo.schema(A, EMBEDDED)
+    repo.schema("schemas/b.schema.json", {"$ref": SPEC_BASE_URI + "schemas/inner#/$defs/t"})
+    repo.write_json("schemas/index.json", {"a": A, "b": "schemas/b.schema.json"})
+    repo.diagnostics_table()
+    repo.write("examples/valid/a/ok.yaml", "v: 1\nw: 2\n")
+    repo.write("examples/valid/b/ok.yaml", "3\n")
+    repo.write("examples/invalid/a/bad.yaml", "v: text\n")
+    repo.write_json(
+        "examples/invalid/a/bad.yaml.expected.json", [{"code": "PGS002", "pointer": "/v"}]
+    )
+    assert repo.codes() == []
+
+
+def test_reference_from_an_embedded_resource_does_not_fall_back_to_the_file(repo: Repo) -> None:
+    body: dict[str, object] = {
+        "$defs": {
+            "onlyInFile": {"type": "string"},
+            "inner": {"$id": "inner", "$ref": "#/$defs/onlyInFile"},
+        }
+    }
+    repo.schema(A, body)
+    assert repo.codes() == [
+        f"{A}#/$defs/inner/$ref: PGM006 `$ref` '#/$defs/onlyInFile' does not resolve to a schema "
+        "in this repository"
+    ]
+
+
+def test_reference_to_an_anchor_resolves(repo: Repo) -> None:
+    repo.schema(
+        "schemas/common/name.schema.json",
+        {"$defs": {"name": {"$anchor": "name", "type": "string", "minLength": 1}}},
+    )
+    repo.schema(
+        A,
+        {
+            "$defs": {"count": {"$anchor": "count", "type": "integer"}},
+            "properties": {
+                "n": {"$ref": "#count"},
+                "name": {"$ref": "common/name.schema.json#name"},
+                "missing": {"$ref": "#absent"},
+            },
+        },
+    )
+    repo.write_json("schemas/index.json", {"a": A})
+    repo.diagnostics_table()
+    repo.write("examples/invalid/a/bad.yaml", "n: text\nname: ''\n")
+    repo.write_json(
+        "examples/invalid/a/bad.yaml.expected.json",
+        [{"code": "PGS002", "pointer": "/n"}, {"code": "PGS013", "pointer": "/name"}],
+    )
+    assert repo.codes() == [
+        f"{A}#/properties/missing/$ref: PGM006 `$ref` '#absent' does not resolve to a schema in "
+        "this repository"
+    ]
+
+
+def test_dynamic_references_are_rejected_explicitly(repo: Repo) -> None:
+    repo.schema(
+        A,
+        {
+            "$dynamicAnchor": "node",
+            "properties": {"child": {"$dynamicRef": "#node"}},
+        },
+    )
+    assert repo.codes() == [
+        f"{A}#/$dynamicAnchor: PGM006 `$dynamicAnchor` is not supported by this checker; use "
+        "`$anchor` and `$ref`",
+        f"{A}#/properties/child/$dynamicRef: PGM006 `$dynamicRef` is not supported by this "
+        "checker; use `$anchor` and `$ref`",
+    ]
+
+
+def test_embedded_identifier_that_repeats_another_is_a_finding(repo: Repo) -> None:
+    repo.schema("schemas/b.schema.json", {"type": "string"})
+    repo.schema(
+        A,
+        {
+            "$defs": {
+                "one": {"$id": "inner"},
+                "two": {"$id": "inner"},
+                "three": {"$id": "b.schema.json"},
+            }
+        },
+    )
+    assert repo.codes() == [
+        f"{A}#/$defs/three/$id: PGM003 embedded `$id` {SPEC_BASE_URI}schemas/b.schema.json is "
+        "already the identifier of schemas/b.schema.json",
+        f"{A}#/$defs/two/$id: PGM003 embedded `$id` {SPEC_BASE_URI}schemas/inner is already the "
+        f"identifier of {A}#/$defs/one",
+    ]
+
+
+def test_reference_that_is_not_a_uri_is_a_finding_not_a_crash(repo: Repo) -> None:
+    repo.schema(A, {"$ref": "http://[not-an-address"})
+    assert repo.codes() == [
+        f"{A}#/$ref: PGM006 `$ref` 'http://[not-an-address' does not resolve to a schema in this "
+        "repository"
+    ]
+
+
+def test_reference_by_an_identifier_the_file_must_not_have_is_a_finding(repo: Repo) -> None:
+    elsewhere = SPEC_BASE_URI + "schemas/elsewhere.schema.json"
+    repo.schema("schemas/b.schema.json", {"$id": elsewhere})
+    repo.schema(A, {"$ref": elsewhere})
+    assert repo.codes() == [
+        f"{A}#/$ref: PGM006 `$ref` {elsewhere!r} does not resolve to a schema in this repository",
+        f"schemas/b.schema.json#/$id: PGM003 `$id` must be {SPEC_BASE_URI}schemas/b.schema.json",
+    ]

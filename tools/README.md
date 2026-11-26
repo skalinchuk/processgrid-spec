@@ -62,7 +62,8 @@ Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
   example `https://processgrid.dev/spec/schemas/common/diagnostic.schema.json`. The base is
   provisional and is the single constant `SPEC_BASE_URI` in `src/pgspec/config.py`;
 - have a non-empty `title` and `description`;
-- use `$ref` only to schemas of this repository (or to locations inside itself);
+- use `$ref` only to schemas of this repository, itself included; see
+  [References](#references);
 - use `format` only with values the checker asserts: `date`, `email`, `idn-email`,
   `ipv4`, `ipv6`, `regex`, `uuid`. Other values would be ignored silently by the
   validator, so they are reported instead.
@@ -71,6 +72,33 @@ Nothing is fetched. The 2020-12 meta-schemas come from the locked dependency
 `jsonschema-specifications`, which bundles them as package data, and references between
 repository schemas are resolved from a registry of the schema files keyed by `$id`.
 A reference to anything else is a finding, never a download.
+
+#### References
+
+A `$ref` is resolved the way the validator resolves it, and must end at a schema:
+
+- The reference is a URI reference. It is resolved against the identifier of the schema
+  resource it is written in: the `$id` of the file, or the `$id` of an *embedded
+  resource*, a subschema below the root that declares its own `$id`. Inside an embedded
+  resource `#/$defs/t` therefore means the `$defs` of that resource, not of the file.
+- The target is a schema file of this repository or an embedded resource of one,
+  optionally narrowed by a fragment: a JSON pointer (`#/$defs/name`) or the name of an
+  `$anchor` (`#name`).
+- A JSON pointer must lead to a *schema location*: every step goes through a keyword
+  that holds schemas (`$defs`, `properties`, `patternProperties`, `dependentSchemas`,
+  `items`, `prefixItems`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`,
+  `contains`, `propertyNames`, `additionalProperties`, `unevaluatedProperties`,
+  `unevaluatedItems`, `contentSchema`), and the target is an object or a boolean. A
+  pointer to anything else — `#/title`, a value inside `const`, `enum`, `default` or
+  `examples`, the `properties` map itself, a location under `definitions` — is a finding
+  even though something is there.
+- An embedded `$id` must be unique in the repository: one that resolves to the
+  identifier of a schema file or of another embedded resource is a finding (`PGM003`).
+- `$dynamicRef` and `$dynamicAnchor` are not supported and are findings wherever they
+  appear; `$anchor` and `$ref` express the same for a repository whose schemas are all
+  known.
+
+All of these are reported as `PGM006` at the keyword, unless said otherwise.
 
 ### Examples
 
@@ -256,10 +284,10 @@ still parse.
 | `PGF006` | carriage return or byte order mark |
 | `PGM001` | schema is not valid under the meta-schema |
 | `PGM002` | `$schema` is missing or not the 2020-12 dialect |
-| `PGM003` | `$id` is not the base URI plus the file path |
+| `PGM003` | `$id` is not the base URI plus the file path, or an embedded `$id` repeats another identifier |
 | `PGM004` | `title` is missing or empty |
 | `PGM005` | `description` is missing or empty |
-| `PGM006` | `$ref` does not resolve inside the repository |
+| `PGM006` | `$ref` does not resolve to a schema inside the repository, or a dynamic reference keyword is used |
 | `PGM007` | `format` value the checker does not assert |
 | `PGE001` | example is not in a directory listed in the index |
 | `PGE002` | the index is malformed or names a missing or invalid schema |

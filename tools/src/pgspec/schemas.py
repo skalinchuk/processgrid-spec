@@ -6,6 +6,7 @@ from decimal import Decimal
 from functools import reduce
 from pathlib import Path
 from typing import TypeGuard, cast
+from urllib.parse import unquote, urldefrag, urljoin
 
 from jsonschema import Draft202012Validator, TypeChecker, validators
 from jsonschema.exceptions import ValidationError
@@ -41,6 +42,9 @@ _SCHEMA_LIST_KEYWORDS = ("allOf", "anyOf", "oneOf", "prefixItems")
 _SCHEMA_MAP_KEYWORDS = ("properties", "patternProperties", "$defs", "dependentSchemas")
 # Keywords the validator reports itself, at the containing object or array, when `false`.
 _CLOSING_KEYWORDS = ("additionalProperties", "unevaluatedProperties", "items", "unevaluatedItems")
+
+# References that depend on the path of evaluation; the checker resolves static ones only.
+_DYNAMIC_KEYWORDS = ("$dynamicRef", "$dynamicAnchor")
 
 # What a `false` subschema is replaced with before validation; see `_normalise`.
 FALSE_SCHEMA: dict[str, JsonValue] = {"not": {}}
@@ -214,7 +218,8 @@ class SchemaSet:
             (schema_id(path), Resource.from_contents(schema, default_specification=DRAFT202012))
             for path, schema in prepared.items()
         ]
-        return cls(prepared, Registry[Schema]().with_resources(resources))
+        # Crawling makes embedded resources and anchors known once, for every lookup.
+        return cls(prepared, Registry[Schema]().with_resources(resources).crawl())
 
     def without(self, paths: set[str]) -> "SchemaSet":
         """Return the set with ``paths`` no longer selectable for validation."""
@@ -237,16 +242,138 @@ class SchemaSet:
             return [Diagnostic("", table.code_for("$ref"), f"unresolvable reference: {error}")]
 
 
-def _keywords(node: JsonValue, path: tuple[str | int, ...]) -> Iterator[tuple[str, str, str]]:
-    """Yield (pointer, keyword, value) for every ``$ref`` and ``format`` in a schema."""
+@dataclass(frozen=True)
+class _Place:
+    """An object schema inside a schema file: where it is and what its references are against."""
+
+    pointer: tuple[str | int, ...]
+    schema: dict[str, JsonValue]
+    base: str
+
+
+def _join(base: str, reference: str) -> str | None:
+    """Return ``reference`` resolved against ``base``, or ``None`` if it is not a URI reference."""
+    try:
+        return urljoin(base, reference)
+    except ValueError:
+        return None
+
+
+def _places(node: JsonValue, pointer: tuple[str | int, ...], base: str) -> Iterator[_Place]:
+    """Yield every object schema in ``node``, each with the base URI in force inside it.
+
+    An ``$id`` below the root starts an embedded resource: references inside it resolve
+    against that identifier, not against the identifier of the file.
+    """
     if not isinstance(node, dict):
         return
-    for keyword in ("$ref", "format"):
-        value = node.get(keyword)
-        if isinstance(value, str):
-            yield pointer_of((*path, keyword)), keyword, value
+    identifier = node.get("$id")
+    if pointer and isinstance(identifier, str):
+        base = urldefrag(_join(base, identifier) or base).url
+    yield _Place(pointer, node, base)
     for location, child in _children(node):
-        yield from _keywords(child, (*path, *location))
+        yield from _places(child, (*pointer, *location), base)
+
+
+def _leads_to_schema(schema: JsonValue, tokens: list[str]) -> bool:
+    if not tokens or not isinstance(schema, dict):
+        return not tokens and isinstance(schema, dict | bool)
+    keyword, rest = tokens[0], tokens[1:]
+    holder = schema.get(keyword)
+    if keyword in _SCHEMA_KEYWORDS and keyword in schema:
+        return _leads_to_schema(holder, rest)
+    name = rest[0] if rest else ""
+    if keyword in _SCHEMA_LIST_KEYWORDS and isinstance(holder, list) and name.isdecimal():
+        return int(name) < len(holder) and _leads_to_schema(holder[int(name)], rest[1:])
+    if keyword in _SCHEMA_MAP_KEYWORDS and isinstance(holder, dict) and name in holder:
+        return _leads_to_schema(holder[name], rest[1:])
+    return False
+
+
+def _is_schema_location(resource: JsonValue, fragment: str) -> bool:
+    """Tell whether the JSON pointer ``fragment`` leads to a schema inside ``resource``.
+
+    Every step must go through a keyword that holds schemas, so the target is a value the
+    validator would apply as a schema, not data that merely looks like one.
+    """
+    tokens = unquote(fragment[1:]).split("/")
+    return _leads_to_schema(
+        resource, [token.replace("~1", "/").replace("~0", "~") for token in tokens]
+    )
+
+
+type _Resources = dict[str, tuple[str, tuple[str | int, ...], JsonValue]]
+
+
+def _collect_resources(
+    schemas: dict[str, dict[str, JsonValue]],
+) -> tuple[_Resources, list[Finding]]:
+    """Map the identifier of every schema resource to its file, its place and its content.
+
+    The files come first, under the identifier their path gives them; then the embedded
+    resources. An embedded identifier that is already taken is a finding.
+    """
+    resources: _Resources = {
+        schema_id(path): (path, (), schema) for path, schema in schemas.items()
+    }
+    findings: list[Finding] = []
+    for path, schema in schemas.items():
+        for place in _places(schema, (), schema_id(path)):
+            if not place.pointer or not isinstance(place.schema.get("$id"), str):
+                continue
+            if place.base not in resources:
+                resources[place.base] = (path, place.pointer, place.schema)
+                continue
+            owner, where, _ = resources[place.base]
+            taken = owner + (f"#{pointer_of(where)}" if where else "")
+            message = f"embedded `$id` {place.base} is already the identifier of {taken}"
+            pointer = pointer_of((*place.pointer, "$id"))
+            findings.append(Finding(path, Code.SCHEMA_ID, message, pointer=pointer))
+    return resources, findings
+
+
+def _reference_problem(
+    reference: str, base: str, registry: SchemaRegistry, resources: _Resources
+) -> str | None:
+    """Return what is wrong with a ``$ref`` written where ``base`` is in force, if anything."""
+    unresolved = "does not resolve to a schema in this repository"
+    target = _join(base, reference)
+    if target is None:
+        return unresolved
+    uri, fragment = urldefrag(target)
+    try:
+        registry.resolver().lookup(target)
+    except Unresolvable:
+        return unresolved
+    if uri not in resources:
+        return unresolved
+    if fragment.startswith("/") and not _is_schema_location(resources[uri][2], fragment):
+        return "resolves to a location that is not a schema"
+    return None
+
+
+def _check_keywords(
+    path: str, schema: dict[str, JsonValue], registry: SchemaRegistry, resources: _Resources
+) -> Iterator[Finding]:
+    """Check ``$ref``, the dynamic keywords and ``format`` in every schema of the file."""
+    for place in _places(schema, (), schema_id(path)):
+        reference = place.schema.get("$ref")
+        if isinstance(reference, str):
+            problem = _reference_problem(reference, place.base, registry, resources)
+            if problem is not None:
+                pointer = pointer_of((*place.pointer, "$ref"))
+                message = f"`$ref` {reference!r} {problem}"
+                yield Finding(path, Code.SCHEMA_REF_UNRESOLVED, message, pointer=pointer)
+        for keyword in _DYNAMIC_KEYWORDS:
+            if keyword in place.schema:
+                message = f"`{keyword}` is not supported by this checker; use `$anchor` and `$ref`"
+                pointer = pointer_of((*place.pointer, keyword))
+                yield Finding(path, Code.SCHEMA_REF_UNRESOLVED, message, pointer=pointer)
+        name = place.schema.get("format")
+        if isinstance(name, str) and name not in SUPPORTED_FORMATS:
+            message = f"format {name!r} is not asserted by this checker"
+            pointer = pointer_of((*place.pointer, "format"))
+            yield Finding(path, Code.SCHEMA_FORMAT_UNSUPPORTED, message, pointer=pointer)
 
 
 def _check_text(path: str, schema: dict[str, JsonValue], key: str, code: Code) -> list[Finding]:
@@ -257,7 +384,7 @@ def _check_text(path: str, schema: dict[str, JsonValue], key: str, code: Code) -
 
 
 def _check_schema(
-    path: str, schema: dict[str, JsonValue], registry: SchemaRegistry
+    path: str, schema: dict[str, JsonValue], registry: SchemaRegistry, resources: _Resources
 ) -> list[Finding]:
     findings: list[Finding] = []
     meta = ExactValidator(ExactValidator.META_SCHEMA, registry=Registry())
@@ -276,20 +403,7 @@ def _check_schema(
         findings.append(Finding(path, Code.SCHEMA_ID, message, pointer="/$id"))
     findings.extend(_check_text(path, schema, "title", Code.SCHEMA_TITLE))
     findings.extend(_check_text(path, schema, "description", Code.SCHEMA_DESCRIPTION))
-    resolver = registry.resolver(base_uri=schema_id(path))
-    for pointer, keyword, value in _keywords(schema, ()):
-        if keyword == "format":
-            if value not in SUPPORTED_FORMATS:
-                message = f"format {value!r} is not asserted by this checker"
-                findings.append(
-                    Finding(path, Code.SCHEMA_FORMAT_UNSUPPORTED, message, pointer=pointer)
-                )
-            continue
-        try:
-            resolver.lookup(value)
-        except Unresolvable:
-            message = f"`$ref` {value!r} does not resolve to a schema in this repository"
-            findings.append(Finding(path, Code.SCHEMA_REF_UNRESOLVED, message, pointer=pointer))
+    findings.extend(_check_keywords(path, schema, registry, resources))
     return findings
 
 
@@ -314,9 +428,11 @@ def load_schemas(root: Path, files: list[str]) -> tuple[SchemaSet, list[Finding]
                 Finding(path, Code.SCHEMA_INVALID, "a schema file must hold an object", pointer="")
             )
     schema_set = SchemaSet.of(schemas)
+    resources, problems = _collect_resources(schemas)
+    findings.extend(problems)
     invalid: set[str] = set()
     for path, schema in schemas.items():
-        problems = _check_schema(path, schema, schema_set.registry)
+        problems = _check_schema(path, schema, schema_set.registry, resources)
         findings.extend(problems)
         # Validating against a schema that is not itself valid has no defined outcome.
         if any(problem.code is Code.SCHEMA_INVALID for problem in problems):
