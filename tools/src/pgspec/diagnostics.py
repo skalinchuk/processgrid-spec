@@ -6,20 +6,30 @@ in ``tools/README.md``.
 """
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 from jsonschema.exceptions import ValidationError
 
+# The class of `Registry.resolver()`; the package exports it from no public module.
+from referencing._core import Resolver
+from referencing.exceptions import Unresolvable
+from referencing.jsonschema import DRAFT202012, Schema
+
 from pgspec.config import DIAGNOSTIC_CODE_PATTERN, DIAGNOSTICS_PATH
-from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
+from pgspec.documents import DocumentError, JsonValue, json_equal, load_document, pointer_of
 from pgspec.findings import Code, Finding
 
 _CODE = re.compile(DIAGNOSTIC_CODE_PATTERN)
 _BRANCHING = ("anyOf", "oneOf")
 # Keywords whose value maps names to schemas: a name after one of them is not a keyword.
 _NAME_MAPS = ("properties", "patternProperties", "$defs", "dependentSchemas")
+# How many `$ref` and `allOf` steps are followed when a branch of a union is inspected.
+_INCLUSION_DEPTH = 16
+
+type SchemaResolver = Resolver[Schema]
 
 
 @dataclass(frozen=True, order=True)
@@ -127,34 +137,181 @@ def _keyword(error: ValidationError) -> str | None:
     return keyword if isinstance(keyword, str) else None
 
 
-def _rules_branch_out(error: ValidationError) -> bool:
-    """Tell whether a branch failure shows the branch was never meant for the instance.
+@dataclass(frozen=True)
+class SchemaContext:
+    """The schema an instance was validated against, with the resolver of its references."""
 
-    That is a ``type`` failure of the instance itself, or a ``const``/``enum`` failure of
-    the instance or of one of its direct members (a discriminator such as ``kind``).
+    schema: JsonValue
+    resolver: SchemaResolver
+
+
+def _enter(schema: JsonValue, resolver: SchemaResolver) -> SchemaResolver:
+    """Return the resolver for references written in ``schema``: an ``$id`` moves the base."""
+    if isinstance(schema, dict) and isinstance(schema.get("$id"), str):
+        return resolver.in_subresource(DRAFT202012.create_resource(schema))
+    return resolver
+
+
+def _follow(schema: dict[str, JsonValue], resolver: SchemaResolver) -> SchemaContext | None:
+    """Return the target of the ``$ref`` of ``schema``, or ``None`` if there is none."""
+    reference = schema.get("$ref")
+    if not isinstance(reference, str):
+        return None
+    try:
+        resolved = resolver.lookup(reference)
+    except Unresolvable:
+        return None
+    # The registry holds the schemas as loaded: its contents are JSON data.
+    return SchemaContext(cast("JsonValue", resolved.contents), resolved.resolver)
+
+
+def _locate(
+    schema: JsonValue,
+    resolver: SchemaResolver,
+    path: Sequence[str | int],
+    target: object,
+    hops: int = 0,
+) -> SchemaContext | None:
+    """Find ``target`` in ``schema`` by the schema path the validator reports for it.
+
+    The path does not record where the validator followed a ``$ref``, so wherever a step
+    is not a member of the schema at hand, or leads nowhere, the search goes on in the
+    schema it refers to. ``target`` is the value the path must end at.
     """
-    depth = len(error.relative_path)
-    if error.validator == "type":
-        return depth == 0
-    return error.validator in ("const", "enum") and depth <= 1
+    resolver = _enter(schema, resolver)
+    if not path:
+        return SchemaContext(schema, resolver) if schema is target else None
+    step = path[0]
+    if isinstance(schema, list) and isinstance(step, int) and 0 <= step < len(schema):
+        return _locate(schema[step], resolver, path[1:], target)
+    if not isinstance(schema, dict):
+        return None
+    found = _locate(schema[step], resolver, path[1:], target) if step in schema else None
+    if found is None and hops < _INCLUSION_DEPTH:
+        referred = _follow(schema, resolver)
+        if referred is not None:
+            return _locate(referred.schema, referred.resolver, path, target, hops + 1)
+    return found
 
 
-def _reduce(error: ValidationError, table: DiagnosticTable) -> set[Diagnostic]:
+type _Part = tuple[dict[str, JsonValue], SchemaResolver]
+
+
+def _included(schema: JsonValue, resolver: SchemaResolver, depth: int = 0) -> Iterator[_Part]:
+    """Yield ``schema`` and every schema it applies unconditionally: ``$ref`` and ``allOf``.
+
+    Only object schemas are yielded, each with the resolver of its references.
+    """
+    if not isinstance(schema, dict) or depth > _INCLUSION_DEPTH:
+        return
+    resolver = _enter(schema, resolver)
+    yield schema, resolver
+    target = _follow(schema, resolver)
+    if target is not None:
+        yield from _included(target.schema, target.resolver, depth + 1)
+    members = schema.get("allOf")
+    if isinstance(members, list):
+        for member in members:
+            yield from _included(member, resolver, depth + 1)
+
+
+def _narrowed(earlier: list[JsonValue] | None, allowed: list[JsonValue]) -> list[JsonValue]:
+    """Return the values of ``earlier`` that ``allowed`` allows too; ``None`` is no limit."""
+    if earlier is None:
+        return allowed
+    return [value for value in earlier if any(json_equal(value, other) for other in allowed)]
+
+
+def _fixed_values(schema: JsonValue, resolver: SchemaResolver) -> list[JsonValue] | None:
+    """Return the values ``const`` and ``enum`` leave to a property, or ``None`` if any."""
+    values: list[JsonValue] | None = None
+    for part, _ in _included(schema, resolver):
+        if "const" in part:
+            values = _narrowed(values, [part["const"]])
+        listed = part.get("enum")
+        if isinstance(listed, list):
+            values = _narrowed(values, listed)
+    return values
+
+
+def _fixed_properties(branch: SchemaContext) -> dict[str, list[JsonValue]]:
+    """Return the properties a branch requires and fixes, each with the values it allows."""
+    required: set[str] = set()
+    fixed: dict[str, list[JsonValue]] = {}
+    for part, resolver in _included(branch.schema, branch.resolver):
+        names = part.get("required")
+        if isinstance(names, list):
+            required.update(name for name in names if isinstance(name, str))
+        properties = part.get("properties")
+        if not isinstance(properties, dict):
+            continue
+        for name, schema in properties.items():
+            values = _fixed_values(schema, resolver)
+            if values is not None:
+                fixed[name] = _narrowed(fixed.get(name), values)
+    return {name: values for name, values in fixed.items() if name in required}
+
+
+def _discriminators(branches: list[dict[str, list[JsonValue]]]) -> list[str]:
+    """Return the properties that tell the branches apart.
+
+    Such a property is required and fixed by every branch, and no value of it is allowed
+    by two branches.
+    """
+    common = set(branches[0]).intersection(*branches[1:]) if branches else set[str]()
+    return sorted(
+        name
+        for name in common
+        if not any(
+            json_equal(value, other)
+            for index, branch in enumerate(branches)
+            for later in branches[index + 1 :]
+            for value in branch[name]
+            for other in later[name]
+        )
+    )
+
+
+def _excluded_by_discriminator(error: ValidationError, context: SchemaContext) -> set[int]:
+    """Return the branches of a failed union that a discriminator of the instance excludes."""
+    instance = cast("JsonValue", error.instance)
+    path = list(error.absolute_schema_path)
+    union = _locate(context.schema, context.resolver, path, error.validator_value)
+    if union is None or not isinstance(union.schema, list) or not isinstance(instance, dict):
+        return set()
+    branches = [_fixed_properties(SchemaContext(branch, union.resolver)) for branch in union.schema]
+    excluded: set[int] = set()
+    for name in _discriminators(branches):
+        if name in instance:
+            excluded.update(
+                index
+                for index, branch in enumerate(branches)
+                if not any(json_equal(instance[name], value) for value in branch[name])
+            )
+    return excluded
+
+
+def _reduce(
+    error: ValidationError, table: DiagnosticTable, context: SchemaContext
+) -> set[Diagnostic]:
     if error.validator in _BRANCHING and error.context:
         branches: dict[str | int, list[ValidationError]] = {}
         for child in error.context:
             # The first step of a child's schema path is the index of its branch.
             branch = child.relative_schema_path[0] if child.relative_schema_path else -1
             branches.setdefault(branch, []).append(child)
+        excluded = _excluded_by_discriminator(error, context)
         candidates = [
             failures
-            for failures in branches.values()
-            if not any(_rules_branch_out(failure) for failure in failures)
+            for branch, failures in branches.items()
+            if branch not in excluded
+            # A `type` failure of the value itself: the branch is for another kind of value.
+            and not any(f.validator == "type" and not f.relative_path for f in failures)
         ]
         if len(candidates) == 1:
             reduced: set[Diagnostic] = set()
             for failure in candidates[0]:
-                reduced |= _reduce(failure, table)
+                reduced |= _reduce(failure, table, context)
             return reduced
     pointer = pointer_of(error.absolute_path)
     keyword = _keyword(error)
@@ -166,12 +323,17 @@ def _reduce(error: ValidationError, table: DiagnosticTable) -> set[Diagnostic]:
     return {Diagnostic(pointer, table.code_for(keyword), error.message)}
 
 
-def reduce_errors(errors: Iterable[ValidationError], table: DiagnosticTable) -> list[Diagnostic]:
-    """Reduce validation errors to a sorted list of distinct (pointer, code) diagnostics."""
+def reduce_errors(
+    errors: Iterable[ValidationError], table: DiagnosticTable, context: SchemaContext
+) -> list[Diagnostic]:
+    """Reduce validation errors to a sorted list of distinct (pointer, code) diagnostics.
+
+    ``context`` is the schema the errors come from; unions are inspected in it.
+    """
     diagnostics: dict[tuple[str, str], Diagnostic] = {}
     for error in errors:
         for diagnostic in sorted(
-            _reduce(error, table), key=lambda d: (d.pointer, d.code, d.message)
+            _reduce(error, table, context), key=lambda d: (d.pointer, d.code, d.message)
         ):
             diagnostics.setdefault((diagnostic.pointer, diagnostic.code), diagnostic)
     return sorted(diagnostics.values())

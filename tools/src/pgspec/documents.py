@@ -86,6 +86,23 @@ def pointer_of(parts: Iterable[str | int]) -> str:
     return "".join("/" + str(part).replace("~", "~0").replace("/", "~1") for part in parts)
 
 
+def json_equal(one: JsonValue, two: JsonValue) -> bool:
+    """Tell whether two values are equal as JSON data.
+
+    Numbers are equal when they are mathematically equal (``1`` and ``1.0``); a boolean
+    equals only the same boolean; the order of the members of an object has no meaning.
+    """
+    if isinstance(one, bool) or isinstance(two, bool):
+        return one is two
+    if isinstance(one, list) and isinstance(two, list):
+        return len(one) == len(two) and all(map(json_equal, one, two))
+    if isinstance(one, dict) and isinstance(two, dict):
+        return one.keys() == two.keys() and all(json_equal(one[key], two[key]) for key in one)
+    if isinstance(one, list | dict) or isinstance(two, list | dict):
+        return False
+    return one == two
+
+
 def read_text(path: Path) -> str:
     """Read ``path`` as UTF-8 without newline translation."""
     try:

@@ -15,7 +15,7 @@ from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012, Schema, SchemaRegistry
 
 from pgspec.config import JSON_SCHEMA_DIALECT, SCHEMA_ROOTS, SCHEMA_SUFFIX, SPEC_BASE_URI
-from pgspec.diagnostics import Diagnostic, DiagnosticTable, reduce_errors
+from pgspec.diagnostics import Diagnostic, DiagnosticTable, SchemaContext, reduce_errors
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
 
@@ -228,8 +228,11 @@ class SchemaSet:
             registry=self.registry,
             format_checker=ExactValidator.FORMAT_CHECKER,
         )
+        # The same resolver the validator starts with: the base is the `$id` of the schema.
+        resource = DRAFT202012.create_resource(self.schemas[path])
+        context = SchemaContext(self.schemas[path], self.registry.resolver_with_root(resource))
         try:
-            return reduce_errors(_errors(validator, instance), table)
+            return reduce_errors(_errors(validator, instance), table, context)
         except Unresolvable as error:
             return [Diagnostic("", table.code_for("$ref"), f"unresolvable reference: {error}")]
 

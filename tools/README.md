@@ -160,12 +160,25 @@ diagnostics by these rules, which do not depend on the order of anything in the 
 1. Failures of subschemas reached through `allOf`, `$ref`, `if`/`then`/`else`,
    `dependentSchemas`, `properties`, `items` and the like are reported directly, each as
    (code of its keyword, its instance location).
-2. A failing `oneOf` or `anyOf` is looked at branch by branch. A branch is *ruled out*
-   if its own failures include a `type` failure of the value itself, or a `const` or
-   `enum` failure of the value itself or of one of its direct members (a discriminator
-   such as `kind`). If exactly one branch is not ruled out, the diagnostics are those of
-   that branch, reduced by these same rules. Otherwise (no branch or several branches
-   remain) the diagnostic is the code of `oneOf`/`anyOf` at the location of the value.
+2. A failing `oneOf` or `anyOf` is looked at branch by branch.
+   - A *discriminator* of the union is a property that every branch requires (`required`)
+     and fixes to a `const` or to the values of an `enum` (under `properties`), where no
+     value is allowed by two branches; `kind` is the usual one. These keywords are read
+     from the branch itself and from the schemas it applies unconditionally through
+     `$ref` and `allOf`, and the same holds for the schema of the property. Values are
+     compared as JSON data, so `1` and `1.0` are one value.
+   - A branch is *ruled out* if its own failures include a `type` failure of the value
+     itself, or if the value is an object that has a discriminator property whose value
+     the branch does not allow. Nothing else rules a branch out.
+   - If exactly one branch is not ruled out, the diagnostics are those of that branch,
+     reduced by these same rules: every failure inside it, a `const` or `enum` failure of
+     a member that is not a discriminator included, is reported with its own code at its
+     own location. Otherwise (no branch or several branches remain) the diagnostic is the
+     code of `oneOf`/`anyOf` at the location of the value.
+   - A union without a discriminator is not an error for the checker: only the `type`
+     rule can then rule a branch out, so unless the branches differ in `type` the
+     diagnostic is the code of `oneOf`/`anyOf` at the location of the value. The same
+     holds where the union is reached through `$dynamicRef`, which is not inspected.
 3. A `oneOf` that fails because more than one branch matches is the code of `oneOf` at
    the location of the value.
 4. Equal (code, pointer) pairs are reported once. Two missing required properties of one

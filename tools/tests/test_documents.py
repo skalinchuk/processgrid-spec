@@ -4,7 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from pgspec.documents import DocumentError, load_document, load_json, load_yaml, pointer_of
+from pgspec.documents import (
+    DocumentError,
+    json_equal,
+    load_document,
+    load_json,
+    load_yaml,
+    pointer_of,
+)
 from pgspec.findings import Code
 
 
@@ -186,6 +193,24 @@ def test_yaml_alias_used_twice_is_expanded() -> None:
 
 def test_yaml_merge_key_is_an_ordinary_key() -> None:
     assert load_yaml("a: &x {k: 1}\nb:\n  <<: *x\n") == {"a": {"k": 1}, "b": {"<<": {"k": 1}}}
+
+
+def test_json_equality_is_equality_of_json_data() -> None:
+    assert json_equal(load_json("1.0"), 1)
+    assert json_equal(
+        load_json('{"a": [1, {"b": null}], "c": 2.50}'),
+        load_json('{"c": 25e-1, "a": [1.0, {"b": null}]}'),
+    )
+    assert json_equal("a", "a")
+    assert not json_equal(True, 1)
+    assert not json_equal(0, False)
+    assert not json_equal("1", 1)
+    assert not json_equal([1, 2], [2, 1])
+    assert not json_equal([1], [1, 1])
+    assert not json_equal({"a": 1}, {"a": 1, "b": 1})
+    assert not json_equal({"a": 1}, {"a": 2})
+    assert not json_equal([], {})
+    assert not json_equal(None, [])
 
 
 def test_pointer_escapes_tilde_and_slash() -> None:

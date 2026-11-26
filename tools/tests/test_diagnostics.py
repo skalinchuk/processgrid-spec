@@ -8,7 +8,7 @@ import pytest
 
 from pgspec.config import DIAGNOSTICS_PATH
 from pgspec.diagnostics import DiagnosticTable, TableError, load_table, parse_table
-from pgspec.documents import JsonValue
+from pgspec.documents import JsonValue, load_json
 from pgspec.schemas import SchemaSet
 
 from .conftest import REPOSITORY_ROOT, Repo
@@ -320,10 +320,172 @@ def test_nested_branching_is_reduced_recursively(table: DiagnosticTable) -> None
 
 def test_branch_reached_through_a_reference_is_reduced_the_same_way(table: DiagnosticTable) -> None:
     schema = {
-        "$defs": {"a": {"properties": {"kind": {"enum": ["a"]}, "v": {"type": "integer"}}}},
-        "oneOf": [{"$ref": "#/$defs/a"}, {"properties": {"kind": {"const": "b"}}}],
+        "$defs": {
+            "a": {
+                "required": ["kind"],
+                "properties": {"kind": {"enum": ["a"]}, "v": {"type": "integer"}},
+            }
+        },
+        "oneOf": [
+            {"$ref": "#/$defs/a"},
+            {"required": ["kind"], "properties": {"kind": {"const": "b"}}},
+        ],
     }
     assert diagnose(schema, {"kind": "a", "v": "x"}, table) == [("PGS002", "/v")]
+
+
+MODES: dict[str, Any] = {
+    "oneOf": [
+        {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {"kind": {"const": "a"}, "mode": {"enum": ["fast", "slow"]}},
+        },
+        {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {"kind": {"const": "b"}, "mode": {"const": "off"}},
+        },
+    ]
+}
+
+
+def test_enum_failure_inside_the_selected_branch_is_reported_at_its_place(
+    table: DiagnosticTable,
+) -> None:
+    # `mode` is an ordinary member: only the discriminator `kind` rules a branch out.
+    assert diagnose(MODES, {"kind": "a", "mode": "warp"}, table) == [("PGS003", "/mode")]
+    assert diagnose(MODES, {"kind": "b", "mode": "fast"}, table) == [("PGS004", "/mode")]
+    nested = {"properties": {"job": MODES}}
+    assert diagnose(nested, {"job": {"kind": "a", "mode": 1}}, table) == [("PGS003", "/job/mode")]
+
+
+def test_discriminator_value_no_branch_allows_reports_the_union(table: DiagnosticTable) -> None:
+    assert diagnose(MODES, {"kind": "c", "mode": "fast"}, table) == [("PGS018", "")]
+    assert diagnose(MODES, {"mode": "off"}, table) == [("PGS018", "")]
+
+
+def test_discriminator_is_compared_as_json_data(table: DiagnosticTable) -> None:
+    schema = {
+        "anyOf": [
+            {"required": ["v"], "properties": {"v": {"const": 1}, "n": {"type": "string"}}},
+            {"required": ["v"], "properties": {"v": {"const": True}, "n": {"type": "null"}}},
+        ]
+    }
+    assert diagnose(schema, {"v": load_json("1.0"), "n": 5}, table) == [("PGS002", "/n")]
+    assert diagnose(schema, {"v": True, "n": 5}, table) == [("PGS002", "/n")]
+
+
+def test_discriminator_is_found_through_references_and_all_of(table: DiagnosticTable) -> None:
+    schema = {
+        "$defs": {
+            "kindA": {"const": "a"},
+            "base": {"required": ["kind"]},
+            "a": {
+                "allOf": [{"$ref": "#/$defs/base"}],
+                "properties": {"kind": {"$ref": "#/$defs/kindA"}, "mode": {"enum": ["x"]}},
+            },
+            "b": {
+                "$id": "https://example.invalid/embedded",
+                "$defs": {"kind": {"enum": ["b", "c"]}},
+                "required": ["kind"],
+                "properties": {"kind": {"$ref": "#/$defs/kind"}, "mode": {"const": "y"}},
+            },
+        },
+        "properties": {"job": {"oneOf": [{"$ref": "#/$defs/a"}, {"$ref": "#/$defs/b"}]}},
+    }
+    assert diagnose(schema, {"job": {"kind": "a", "mode": "y"}}, table) == [("PGS003", "/job/mode")]
+    assert diagnose(schema, {"job": {"kind": "c", "mode": "x"}}, table) == [("PGS004", "/job/mode")]
+
+
+@pytest.mark.parametrize(
+    "branches",
+    [
+        # Not required by every branch.
+        [
+            {"required": ["kind"], "properties": {"kind": {"const": "a"}, "mode": {"const": "x"}}},
+            {"properties": {"kind": {"const": "b"}}},
+        ],
+        # A value that two branches allow.
+        [
+            {
+                "required": ["kind"],
+                "properties": {"kind": {"enum": ["a", "c"]}, "mode": {"const": 1}},
+            },
+            {"required": ["kind"], "properties": {"kind": {"enum": ["b", "c"]}}},
+        ],
+        # Not fixed by every branch.
+        [
+            {"required": ["kind"], "properties": {"kind": {"const": "a"}, "mode": {"const": "x"}}},
+            {"required": ["kind"], "properties": {"kind": {"type": "string", "minLength": 9}}},
+        ],
+    ],
+    ids=["not-required", "overlapping", "not-fixed"],
+)
+def test_union_without_a_discriminator_falls_back_to_the_union_code(
+    branches: list[dict[str, Any]], table: DiagnosticTable
+) -> None:
+    # Only a `type` failure of the value rules a branch out here, so both branches remain.
+    assert diagnose({"oneOf": branches}, {"kind": "a", "mode": "y"}, table) == [("PGS018", "")]
+    typed = {"oneOf": [{"type": "string"}, *branches[:1]]}
+    assert diagnose(typed, {"kind": "a", "mode": "y"}, table) == [("PGS004", "/mode")]
+
+
+def test_values_fixed_in_several_places_are_intersected(table: DiagnosticTable) -> None:
+    schema = {
+        "oneOf": [
+            {
+                "required": ["kind"],
+                "properties": {"kind": {"enum": ["a", "b"], "allOf": [{"const": "a"}]}},
+                "allOf": [{"properties": {"kind": {"enum": ["a", "c"]}, "n": {"const": 1}}}],
+            },
+            {"required": ["kind"], "properties": {"kind": {"enum": ["b", "c"]}, "n": {"const": 2}}},
+        ]
+    }
+    # The first branch allows `a` only, so the branches share no value of `kind`.
+    assert diagnose(schema, {"kind": "a", "n": 2}, table) == [("PGS004", "/n")]
+    assert diagnose(schema, {"kind": "c", "n": 1}, table) == [("PGS004", "/n")]
+
+
+def test_reference_that_does_not_resolve_fixes_nothing(table: DiagnosticTable) -> None:
+    schema = {
+        "oneOf": [
+            {"required": ["kind"], "properties": {"kind": {"$ref": "#/$defs/absent"}}},
+            {"required": ["kind"], "properties": {"kind": {"const": "b"}}},
+        ]
+    }
+    # `kind` is absent from the instance, so the validator never meets the reference.
+    assert diagnose(schema, {}, table) == [("PGS018", "")]
+    endless = {
+        "$defs": {"loop": {"$ref": "#/$defs/loop"}},
+        "oneOf": [
+            {"required": ["kind"], "properties": {"kind": {"$ref": "#/$defs/loop"}}},
+            {"required": ["kind"], "properties": {"kind": True}},
+        ],
+    }
+    assert diagnose(endless, {}, table) == [("PGS018", "")]
+
+
+def test_union_met_through_a_cycle_of_references_is_still_found(table: DiagnosticTable) -> None:
+    schema: dict[str, Any] = {
+        "$defs": {
+            "one": {"$ref": "#/$defs/two"},
+            "two": {"anyOf": [{"$ref": "#/$defs/one"}, {"type": "null"}, {"minimum": 1}]},
+        },
+        "properties": {"v": {"$ref": "#/$defs/leaf"}, "w": {"$ref": "#/$defs/loop"}},
+    }
+    schema["$defs"]["leaf"] = MODES
+    schema["$defs"]["loop"] = {"$ref": "#/$defs/loop", "title": "refers to itself"}
+    assert diagnose(schema, {"v": {"kind": "b", "mode": 1}}, table) == [("PGS004", "/v/mode")]
+
+
+def test_union_that_cannot_be_inspected_falls_back_to_the_type_rule(table: DiagnosticTable) -> None:
+    schema = {
+        "$dynamicAnchor": "node",
+        "anyOf": [{"type": "string"}, {"type": "object", "properties": {"n": {"type": "null"}}}],
+        "properties": {"child": {"$dynamicRef": "#node"}},
+    }
+    assert diagnose(schema, {"child": {"n": 1}}, table) == [("PGS002", "/child/n")]
 
 
 def test_reduction_does_not_depend_on_the_order_of_branches(table: DiagnosticTable) -> None:
