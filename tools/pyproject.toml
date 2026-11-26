@@ -17,6 +17,7 @@ pgspec = "pgspec.cli:main"
 [dependency-groups]
 dev = [
     "mypy>=1.13",
+    "pre-commit>=4.0",
     "pyright>=1.1.390",
     "pytest>=8.3",
     "pytest-cov>=6.0",

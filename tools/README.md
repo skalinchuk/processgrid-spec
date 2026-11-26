@@ -239,6 +239,40 @@ still parse.
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.
 
+## Verifying a change
+
+`scripts/verify.sh` is the one definition of green. The git hooks and the CI workflow
+call it and add nothing of their own.
+
+```sh
+scripts/verify.sh              # every check
+scripts/verify.sh lint spec    # the named checks
+make help                      # the same through make: verify, lint, test, fmt, sync, hooks
+```
+
+| Check | Runs | Needs |
+| --- | --- | --- |
+| `lint` | `ruff check`, `ruff format --check` | uv |
+| `types` | `pyright`, `mypy` | uv |
+| `tests` | `pytest` | uv, and shellcheck and actionlint for the tests of the script itself |
+| `spec` | `pgspec check` | uv |
+| `shell` | `shellcheck scripts/*.sh` | shellcheck |
+| `workflows` | `actionlint` over `.github/workflows/` | actionlint |
+
+Each check prints one line, `PASS|FAIL  <name>  <summary>`, and the run ends with a
+verdict line naming the revision (with `-dirty` when the work tree has changes). The exit
+status is `0` when everything passed, `1` when a check failed and `2` for an unknown
+check name. A tool that is not installed fails the check that needs it. The full output
+of each check is kept in a log file whose path is printed on failure: under
+`.verify-logs/` when git ignores that directory, otherwise under `${TMPDIR:-/tmp}`.
+
+`make hooks` installs the git hooks: `lint`, `spec`, `shell` and `workflows` run before a
+commit, `types` and `tests` before a push.
+
+`scripts/forbidden-terms.sh` is separate from the checks above: given a list of terms in
+the environment variable `FORBIDDEN_TERMS`, it fails when a tracked file or a commit
+message contains one.
+
 ## Development
 
 ```sh

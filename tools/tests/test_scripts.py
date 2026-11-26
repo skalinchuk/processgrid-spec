@@ -1,0 +1,397 @@
+"""The repository scripts: the verification script and the forbidden-terms script."""
+
+import os
+import re
+import shutil
+import subprocess
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+import pytest
+
+from .conftest import REPOSITORY_ROOT, Repo, git
+
+VERIFY = "scripts/verify.sh"
+FORBIDDEN_TERMS = REPOSITORY_ROOT / "scripts" / "forbidden-terms.sh"
+CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows"]
+
+# The tests of the verification script run it on a copy of this repository, and one of
+# its checks runs these tests: the marker in the environment stops the recursion there.
+NESTED = "VERIFY_NESTED"
+outermost = pytest.mark.skipif(
+    os.environ.get(NESTED) == "1", reason="already inside a verification run started by a test"
+)
+
+
+def script_environment(**extra: str) -> dict[str, str]:
+    """Return an environment for a script: no inherited git or virtualenv variables."""
+    environment = {
+        name: value
+        for name, value in os.environ.items()
+        if not name.startswith("GIT_") and name not in ("VIRTUAL_ENV", "FORBIDDEN_TERMS")
+    }
+    environment.update(
+        GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_CONFIG_SYSTEM=os.devnull,
+        GIT_AUTHOR_NAME="Test",
+        GIT_AUTHOR_EMAIL="test@example.invalid",
+        GIT_COMMITTER_NAME="Test",
+        GIT_COMMITTER_EMAIL="test@example.invalid",
+    )
+    environment.update(extra)
+    return environment
+
+
+def run(root: Path, *command: str, environment: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        list(command), cwd=root, env=environment, capture_output=True, text=True, check=False
+    )
+
+
+# ------------------------------------------------------------------ verification script
+
+
+class Checkout:
+    """A committed copy of this repository in which checks can be made to fail."""
+
+    def __init__(self, root: Path, logs: Path) -> None:
+        self.root = root
+        self.environment = script_environment(**{NESTED: "1", "VERIFY_LOG_DIR": str(logs)})
+
+    def verify(self, *checks: str, path: str | None = None) -> subprocess.CompletedProcess[str]:
+        environment = self.environment if path is None else {**self.environment, "PATH": path}
+        return run(self.root, str(self.root / VERIFY), *checks, environment=environment)
+
+    def write(self, path: str, content: str) -> None:
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+
+    def restore(self) -> None:
+        run(self.root, "git", "checkout", "--quiet", "--", ".", environment=self.environment)
+        run(self.root, "git", "clean", "--quiet", "-fd", environment=self.environment)
+
+
+@pytest.fixture(scope="module")
+def checkout(tmp_path_factory: pytest.TempPathFactory) -> Checkout:
+    """Copy the files of this repository into a fresh one and commit them."""
+    base = tmp_path_factory.mktemp("verify")
+    root = base / "repo"
+    environment = script_environment()
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=REPOSITORY_ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    for name in filter(None, listed.stdout.split("\0")):
+        source = REPOSITORY_ROOT / name
+        if source.is_file():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, root / name)
+    for arguments in (
+        ["init", "--quiet", "--initial-branch=main"],
+        ["add", "--all"],
+        ["commit", "--quiet", "--message", "chore: snapshot"],
+    ):
+        subprocess.run(["git", *arguments], cwd=root, env=environment, check=True)
+    return Checkout(root, base / "logs")
+
+
+@pytest.fixture
+def seeded(checkout: Checkout) -> Iterator[Checkout]:
+    """Hand out the copy and put it back as committed afterwards."""
+    yield checkout
+    checkout.restore()
+
+
+def path_without(tool: str, directory: Path) -> str:
+    """Return a PATH on which ``tool`` is missing and every other program still is found."""
+    entries: list[str] = []
+    for index, entry in enumerate(filter(None, os.environ["PATH"].split(os.pathsep))):
+        if not (Path(entry) / tool).exists():
+            entries.append(entry)
+            continue
+        farm = directory / f"path-{index}"
+        farm.mkdir(parents=True)
+        for program in Path(entry).iterdir():
+            if program.name != tool:
+                (farm / program.name).symlink_to(program)
+        entries.append(str(farm))
+    return os.pathsep.join(entries)
+
+
+def lines(completed: subprocess.CompletedProcess[str]) -> list[str]:
+    return completed.stdout.splitlines()
+
+
+@outermost
+def test_committed_tree_is_green(checkout: Checkout) -> None:
+    completed = checkout.verify()
+    output = lines(completed)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert [line.split()[:2] for line in output[:-1]] == [["PASS", name] for name in CHECKS]
+    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}  6 passed, 0 failed", output[-1])
+    for name in CHECKS:
+        assert (Path(checkout.environment["VERIFY_LOG_DIR"]) / f"{name}.log").is_file()
+
+
+def seed_lint(checkout: Checkout) -> None:
+    checkout.write("tools/src/pgspec/seeded.py", '"""Seeded."""\n\nimport os\n')
+
+
+def seed_format(checkout: Checkout) -> None:
+    checkout.write("tools/src/pgspec/seeded.py", '"""Seeded."""\n\nVALUE = {  "a":1 }\n')
+
+
+def seed_pyright_and_mypy(checkout: Checkout) -> None:
+    checkout.write("tools/src/pgspec/seeded.py", '"""Seeded."""\n\nVALUE: int = "text"\n')
+
+
+def seed_tests(checkout: Checkout) -> None:
+    checkout.write(
+        "tools/tests/test_seeded.py",
+        '"""Seeded."""\n\n\ndef test_seeded() -> None:\n    assert 1 + 1 == 3\n',
+    )
+
+
+def seed_spec(checkout: Checkout) -> None:
+    checkout.write("schemas/seeded.schema.json", "{}\n")
+
+
+def seed_shell(checkout: Checkout) -> None:
+    checkout.write("scripts/seeded.sh", "#!/usr/bin/env bash\necho $1\n")
+
+
+def seed_workflows(checkout: Checkout) -> None:
+    checkout.write(".github/workflows/seeded.yml", "on: push\njobs:\n  broken:\n    steps: []\n")
+
+
+SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
+    ("lint", seed_lint, "failed: ruff check"),
+    ("lint", seed_format, "failed: ruff format --check"),
+    ("types", seed_pyright_and_mypy, "failed: pyright, mypy"),
+    ("tests", seed_tests, "1 failed"),
+    ("spec", seed_spec, "pgspec check: 4 findings"),
+    ("shell", seed_shell, "shellcheck reported problems"),
+    ("workflows", seed_workflows, "actionlint reported problems"),
+]
+
+
+@outermost
+@pytest.mark.parametrize(
+    ("check", "seed", "summary"), SEEDS, ids=[seed[1].__name__ for seed in SEEDS]
+)
+def test_seeded_failure_fails_the_check_by_name(
+    seeded: Checkout, check: str, seed: Callable[[Checkout], None], summary: str
+) -> None:
+    seed(seeded)
+    completed = seeded.verify(check)
+    output = lines(completed)
+    assert completed.returncode == 1, completed.stdout + completed.stderr
+    assert len(output) == 2
+    assert output[0].startswith(f"FAIL  {check:<9}  ")
+    assert summary in output[0]
+    assert f"(log: {seeded.environment['VERIFY_LOG_DIR']}/{check}.log)" in output[0]
+    assert re.fullmatch(r"==> FAIL  [0-9a-f]{7,40}-dirty  0 passed, 1 failed", output[1])
+
+
+@outermost
+def test_one_failing_check_fails_the_whole_run_and_the_others_still_run(seeded: Checkout) -> None:
+    seed_shell(seeded)
+    completed = seeded.verify("workflows", "shell", "spec")
+    output = lines(completed)
+    assert completed.returncode == 1
+    assert [line.split()[:2] for line in output[:-1]] == [
+        ["PASS", "workflows"],
+        ["FAIL", "shell"],
+        ["PASS", "spec"],
+    ]
+    assert output[-1].endswith("-dirty  2 passed, 1 failed")
+
+
+@outermost
+@pytest.mark.parametrize(
+    ("tool", "checks"),
+    [
+        ("uv", ["lint", "types", "tests", "spec"]),
+        ("shellcheck", ["shell"]),
+        ("actionlint", ["workflows"]),
+    ],
+)
+def test_missing_tool_fails_the_checks_that_need_it(
+    checkout: Checkout, tmp_path: Path, tool: str, checks: list[str]
+) -> None:
+    completed = checkout.verify(*checks, path=path_without(tool, tmp_path))
+    output = lines(completed)
+    assert completed.returncode == 1
+    assert [line.split(" (log:")[0] for line in output[:-1]] == [
+        f"FAIL  {check:<9}  {tool} is not installed" for check in checks
+    ]
+    assert f"0 passed, {len(checks)} failed" in output[-1]
+
+
+@outermost
+@pytest.mark.parametrize("arguments", [["nope"], ["lint", "nope"], ["LINT"], [""]])
+def test_unknown_check_is_a_usage_error_and_runs_nothing(
+    checkout: Checkout, arguments: list[str]
+) -> None:
+    completed = checkout.verify(*arguments)
+    assert completed.returncode == 2
+    assert completed.stdout == ""
+    assert f"unknown check '{arguments[-1]}'" in completed.stderr
+
+
+@outermost
+def test_help_lists_every_check(checkout: Checkout) -> None:
+    completed = checkout.verify("--help")
+    assert completed.returncode == 0
+    for name in CHECKS:
+        assert re.search(rf"^  {name}\s", completed.stdout, re.MULTILINE)
+
+
+def test_workflow_jobs_only_check_out_install_and_call_a_script() -> None:
+    """Every `run:` in the workflow is one call of a repository script, nothing else."""
+    workflow = (REPOSITORY_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    commands = re.findall(r"^\s+run: (.*)$", workflow, re.MULTILINE)
+    assert commands
+    for command in commands:
+        assert re.fullmatch(r"scripts/[a-z-]+\.sh( \$\{\{ matrix\.check \}\})?", command)
+    assert "run: |" not in workflow
+    for action in re.findall(r"^\s+- uses: (.*)$", workflow, re.MULTILINE):
+        assert re.fullmatch(r"[\w-]+/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action)
+    listed = re.findall(r"^          - ([a-z]+)$", workflow, re.MULTILINE)
+    assert listed == CHECKS
+
+
+def test_hooks_call_the_verification_script_for_every_check() -> None:
+    config = (REPOSITORY_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    entries = re.findall(r"^\s+entry: (.*)$", config, re.MULTILINE)
+    assert sorted(entries) == sorted(f"scripts/verify.sh {name}" for name in CHECKS)
+
+
+# --------------------------------------------------------------- forbidden-terms script
+
+TERM = "Zebra Crossing"
+OTHER = "quokka.9"
+
+
+def forbidden(repo: Repo, terms: str | None, *revisions: str) -> subprocess.CompletedProcess[str]:
+    extra = {} if terms is None else {"FORBIDDEN_TERMS": terms}
+    return run(repo.root, str(FORBIDDEN_TERMS), *revisions, environment=script_environment(**extra))
+
+
+def commit(repo: Repo, message: str) -> str:
+    git(repo.root, "add", "--all")
+    git(repo.root, "commit", "--quiet", "--allow-empty", "--message", message)
+    return git(repo.root, "rev-parse", "HEAD").strip()
+
+
+@pytest.mark.parametrize("terms", [None, "", "\n\n", "  \n\t\n\r\n"])
+def test_without_terms_nothing_is_checked(repo: Repo, terms: str | None) -> None:
+    repo.write("a.txt", f"{TERM}\n")
+    commit(repo, f"docs: {TERM}")
+    completed = forbidden(repo, terms)
+    assert completed.returncode == 0
+    assert completed.stdout == "forbidden-terms: no terms supplied, nothing checked\n"
+
+
+def test_clean_repository_passes(repo: Repo) -> None:
+    repo.write("a.txt", "nothing to see\n")
+    commit(repo, "docs: add a file")
+    completed = forbidden(repo, f"{TERM}\n{OTHER}\n")
+    assert completed.returncode == 0
+    assert completed.stdout == "forbidden-terms: nothing found\n"
+
+
+def test_term_in_file_content_is_reported_as_path_and_line(repo: Repo) -> None:
+    repo.write("docs/a file.md", f"first\nsecond\nabout the zebra crossing here\n{TERM.upper()}\n")
+    repo.write("b.txt", "fine\n")
+    commit(repo, "docs: add files")
+    completed = forbidden(repo, f"{OTHER}\r\n  {TERM}  \n")
+    assert completed.returncode == 1
+    assert completed.stdout.splitlines() == ["docs/a file.md:3", "docs/a file.md:4"]
+
+
+def test_output_never_shows_the_terms(repo: Repo) -> None:
+    repo.write("a.txt", f"{TERM} and {OTHER}\n")
+    commit(repo, f"docs: mention {TERM}")
+    completed = forbidden(repo, f"{TERM}\n{OTHER}\nunrelated-term\n")
+    assert completed.returncode == 1
+    shown = (completed.stdout + completed.stderr).lower()
+    for term in (TERM, OTHER, "unrelated-term"):
+        assert term.lower() not in shown
+
+
+def test_term_in_file_name_is_reported_as_the_path(repo: Repo) -> None:
+    repo.write("notes/zebra crossing.txt", "fine\n")
+    commit(repo, "docs: add a file")
+    completed = forbidden(repo, TERM)
+    assert completed.returncode == 1
+    assert completed.stdout.splitlines() == ["notes/zebra crossing.txt"]
+
+
+def test_term_in_commit_message_is_reported_as_the_commit_hash(repo: Repo) -> None:
+    repo.write("a.txt", "fine\n")
+    clean = commit(repo, "docs: add a file")
+    dirty = commit(repo, "docs: more\n\nSee the ZEBRA crossing notes.")
+    completed = forbidden(repo, TERM)
+    assert completed.returncode == 1
+    assert completed.stdout.splitlines() == [dirty]
+    assert clean not in completed.stdout
+
+
+def test_revision_range_limits_the_commits_but_not_the_files(repo: Repo) -> None:
+    repo.write("a.txt", "fine\n")
+    old = commit(repo, f"docs: {TERM}")
+    commit(repo, "docs: second")
+    recent = commit(repo, f"docs: third {TERM}")
+    assert forbidden(repo, TERM).stdout.splitlines() == [recent, old]
+    assert forbidden(repo, TERM, "HEAD~1..HEAD").stdout.splitlines() == [recent]
+    in_range = forbidden(repo, TERM, "HEAD~2..HEAD~1")
+    assert in_range.returncode == 0
+    assert in_range.stdout == "forbidden-terms: nothing found\n"
+    bad_range = forbidden(repo, TERM, "no-such-revision")
+    assert bad_range.returncode == 2
+
+
+def test_terms_are_fixed_strings_not_patterns(repo: Repo) -> None:
+    repo.write("a.txt", "quokkaX9\n")
+    commit(repo, "docs: add a file")
+    assert forbidden(repo, OTHER).returncode == 0
+    repo.write("a.txt", "QUOKKA.9\n")
+    commit(repo, "docs: change a file")
+    assert forbidden(repo, OTHER).stdout.splitlines() == ["a.txt:1"]
+
+
+def test_only_tracked_files_are_checked(repo: Repo) -> None:
+    repo.write("tracked.txt", "fine\n")
+    commit(repo, "docs: add a file")
+    repo.write("untracked.txt", f"{TERM}\n")
+    assert forbidden(repo, TERM).returncode == 0
+
+
+def test_repository_without_commits_checks_the_staged_files(repo: Repo) -> None:
+    repo.write("a.txt", f"{TERM}\n")
+    git(repo.root, "add", "--all")
+    completed = forbidden(repo, TERM)
+    assert completed.returncode == 1
+    assert completed.stdout.splitlines() == ["a.txt:1"]
+
+
+def test_outside_a_repository_is_an_error(tmp_path: Path) -> None:
+    completed = run(
+        tmp_path, str(FORBIDDEN_TERMS), environment=script_environment(FORBIDDEN_TERMS=TERM)
+    )
+    assert completed.returncode == 2
+
+
+def test_scripts_and_workflow_name_no_terms_of_their_own() -> None:
+    """The secret is the only source of terms: the files carry none and explain none."""
+    script = FORBIDDEN_TERMS.read_text(encoding="utf-8")
+    assert "terms the maintainers do not want in the repository" in script.replace("\n# ", " ")
+    assert "FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}" in (
+        REPOSITORY_ROOT / ".github/workflows/ci.yml"
+    ).read_text(encoding="utf-8")

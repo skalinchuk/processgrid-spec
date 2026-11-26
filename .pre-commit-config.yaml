@@ -1,0 +1,57 @@
+# The hooks mirror scripts/verify.sh, which is the one definition of green:
+# fast checks before a commit, slow checks before a push.
+# Install with `make hooks`.
+default_install_hook_types:
+  - pre-commit
+  - pre-push
+repos:
+  - repo: local
+    hooks:
+      - id: verify-lint
+        name: verify lint
+        entry: scripts/verify.sh lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-commit
+      - id: verify-spec
+        name: verify spec
+        entry: scripts/verify.sh spec
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-commit
+      - id: verify-shell
+        name: verify shell
+        entry: scripts/verify.sh shell
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-commit
+      - id: verify-workflows
+        name: verify workflows
+        entry: scripts/verify.sh workflows
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-commit
+      - id: verify-types
+        name: verify types
+        entry: scripts/verify.sh types
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-push
+      - id: verify-tests
+        name: verify tests
+        entry: scripts/verify.sh tests
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-push
