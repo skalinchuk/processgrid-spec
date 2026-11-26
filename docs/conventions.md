@@ -21,11 +21,21 @@ Two version numbers exist, and they are independent of each other.
 
 **The version of the specification** identifies a release of this repository as a whole: schemas, profiles, semantics and conformance suite. It follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). An engine claims conformance to a version of the specification.
 
-- The specification is at version 0.x. While the major version is 0, a release that contains a [breaking change](#breaking-changes) MUST increase the minor version, and a release without one MUST increase the patch version or the minor version.
+- The specification is at version 0.x. While the major version is 0, a release that contains a [breaking change](#breaking-changes) MUST increase the minor version and reset the patch version to 0, and a release that contains none MUST increase the patch version and MUST NOT increase the minor version. The minor version therefore changes exactly when something breaks: additions, corrections and clarifications are all patch releases while the major version is 0. Two [worked examples](#worked-examples-during-0x) follow.
 - From version 1.0.0 on, a release that contains a breaking change MUST increase the major version, a release that adds to the specification without breaking it MUST increase the minor version, and a release that only corrects or clarifies MUST increase the patch version.
 - Every release has a section in [`CHANGELOG.md`](../CHANGELOG.md). Changes that are not yet released are collected under "Unreleased". An entry for a breaking change MUST be marked **Breaking**.
 
 **The API version of manifests** is the value of `apiVersion` in a manifest, currently `processgrid/v1alpha1`. It identifies the generation of the manifest format that a manifest is written in, so that an engine can tell which schemas apply to it. Several releases of the specification can define the same API version. While an API version is an alpha version, a release of the specification MAY change it incompatibly; such a change is still a breaking change and is versioned and recorded as one. The rules for stable API versions will be written before the first one is published.
+
+### Worked examples during 0.x
+
+Both examples start from a released version 0.1.0 in which the schema of a kind has the required property `name` and nothing else.
+
+**A breaking change: a new required property.** A release adds the property `owner` to the schema and lists it under `required`. A manifest that was valid under 0.1.0 and has no `owner` is now rejected, so [the change is breaking](#schemas). The release increases the minor version and is 0.2.0, not 0.1.1. Its entry in the changelog is marked **Breaking**.
+
+**A non-breaking addition: a new optional property.** A release adds the property `labels` to the schema and does not require it. Every manifest that was valid under 0.1.0 stays valid, so the change is not breaking. The release increases the patch version and is 0.1.1, not 0.2.0: an addition does not increase the minor version on its own while the major version is 0. From version 1.0.0 on, the same addition would increase the minor version.
+
+A release that contains both changes contains a breaking change, and is 0.2.0.
 
 Enforcement: review-only.
 
