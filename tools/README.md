@@ -214,6 +214,12 @@ YAML is read by the YAML 1.2 core schema: only `true` and `false` are booleans, 
 is an error: keys that are not strings, `.inf`, `.nan`, custom tags and, for examples,
 cases and schemas, more than one document in a file.
 
+A scalar with an explicit tag of the core schema must have a form of that type, or it is
+an error (`PGD005`) and not a conversion: `!!null` takes the empty scalar, `~`, `null`,
+`Null` and `NULL`; `!!bool` takes `true`, `True`, `TRUE`, `false`, `False` and `FALSE`;
+`!!int` takes a decimal, `0o` octal or `0x` hexadecimal integer; `!!float` takes a decimal
+number with or without a fraction or an exponent; `!!str` takes anything.
+
 **Exempt files.** Lockfiles (`*-lock.json`, `*.lock.json`, `*-lock.yaml`, …) and files
 under `.github/` are neither checked for canonical form nor rewritten, but they must
 still parse.

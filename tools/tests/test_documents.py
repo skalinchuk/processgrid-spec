@@ -61,11 +61,79 @@ def test_yaml_follows_the_1_2_core_schema() -> None:
 
 
 def test_yaml_explicit_tags_of_the_core_schema_are_honoured() -> None:
-    assert load_yaml("a: !!float 3\nb: !!str 4\nc: !!float 0x10\n") == {
+    assert load_yaml("a: !!float 3\nb: !!str 4\nc: !!int 0x10\n") == {
         "a": 3.0,
         "b": "4",
-        "c": 16.0,
+        "c": 16,
     }
+
+
+@pytest.mark.parametrize(
+    ("scalar", "value"),
+    [
+        ("!!null", None),
+        ("!!null ~", None),
+        ("!!null null", None),
+        ("!!null Null", None),
+        ("!!null NULL", None),
+        ("!!bool true", True),
+        ("!!bool True", True),
+        ("!!bool TRUE", True),
+        ("!!bool false", False),
+        ("!!bool False", False),
+        ("!!bool FALSE", False),
+        ("!!int 12", 12),
+        ("!!int -3", -3),
+        ("!!int +4", 4),
+        ("!!int 0o17", 15),
+        ("!!int 0x1F", 31),
+        ("!!float 3", 3),
+        ("!!float -2.", -2),
+        ("!!float .5", 0.5),
+        ("!!float 1.5e3", 1500),
+        ("!!str ~", "~"),
+        ("!!str true", "true"),
+        ("!!str 12", "12"),
+        ("!!str", ""),
+    ],
+)
+def test_yaml_explicit_core_tag_accepts_the_forms_of_its_type(scalar: str, value: object) -> None:
+    loaded = load_yaml(f"x: {scalar}\n")
+    assert loaded == {"x": value}
+    assert isinstance(loaded, dict)
+    assert isinstance(loaded["x"], bool) is isinstance(value, bool)
+
+
+@pytest.mark.parametrize(
+    "scalar",
+    [
+        "!!null apple",
+        "!!null 0",
+        "!!null nULL",
+        "!!null false",
+        "!!bool yes",
+        "!!bool tRuE",
+        "!!bool 1",
+        "!!bool",
+        "!!int nope",
+        "!!int 1.0",
+        "!!int 1e3",
+        "!!int 0b11",
+        "!!int -0x1F",
+        "!!int",
+        "!!float 0x10",
+        "!!float 0o17",
+        "!!float abc",
+        "!!float 1_000",
+        "!!float .inf",
+        "!!float",
+    ],
+)
+def test_yaml_explicit_core_tag_rejects_any_other_form(scalar: str) -> None:
+    with pytest.raises(DocumentError) as caught:
+        load_yaml(f"a: 1\nx: {scalar}\n")
+    assert caught.value.code is Code.NOT_JSON_DATA
+    assert caught.value.line == 2
 
 
 def test_yaml_empty_stream_is_null() -> None:

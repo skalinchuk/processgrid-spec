@@ -231,17 +231,22 @@ def _not_json(node: yaml.Node, message: str) -> DocumentError:
 
 
 def _yaml_scalar(node: yaml.ScalarNode) -> JsonValue:
+    """Return the value of a scalar by its tag, resolved or written explicitly.
+
+    An explicit tag accepts exactly the forms the core schema resolves to that tag
+    (``!!float`` also a number without a fraction); any other content is an error, never
+    a silent conversion. ``!!str`` accepts everything.
+    """
     text: str = node.value
     kind = node.tag.removeprefix(_TAG)
     if kind == "str":
         return text
-    if kind == "null":
+    if kind == "null" and _NULL.match(text):
         return None
-    if kind == "bool" and text.lower() in ("true", "false"):
+    if kind == "bool" and _BOOL.match(text):
         return text.lower() == "true"
-    if kind in ("int", "float") and _INT.match(text) and text.startswith(("0o", "0x")):
-        number = int(text[2:], 8 if text.startswith("0o") else 16)
-        return number if kind == "int" else JsonDecimal(number)
+    if kind == "int" and _INT.match(text) and text.startswith(("0o", "0x")):
+        return int(text[2:], 8 if text.startswith("0o") else 16)
     if (kind == "int" and _INT.match(text)) or (kind == "float" and _FLOAT.match(text)):
         try:
             exact = exact_number(text)
