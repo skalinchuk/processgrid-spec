@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from pgspec.check import write_results
+from pgspec.cli import main
 
 from .conftest import WIDGET, Repo
 
@@ -230,3 +231,112 @@ def test_results_hold_expected_and_actual_for_each_example(
             "verdict": "fail",
         },
     ]
+
+
+def verdicts(repo: Repo, tmp_path: Path, status: int = 1) -> dict[str, tuple[object, object]]:
+    """Run the command line with ``--results``; return verdict and reason by path."""
+    target = tmp_path / "results.json"
+    assert main(["--root", str(repo.root), "check", "--results", str(target)]) == status
+    records = json.loads(target.read_text(encoding="utf-8"))
+    return {record["path"]: (record["verdict"], record.get("reason")) for record in records}
+
+
+def corpus(repo: Repo) -> list[str]:
+    """Write a valid example, an invalid one with its sidecar, and a case; return the paths."""
+    repo.write("examples/valid/widget/good.yaml", GOOD)
+    repo.write(BAD_PATH, BAD)
+    sidecar(repo, [{"code": "PGS016", "pointer": "/spec/size"}])
+    repo.schema("conformance/case.schema.json", {"type": "object"})
+    repo.write("conformance/cases/a.yaml", "name: a\n")
+    return ["examples/valid/widget/good.yaml", BAD_PATH, "conformance/cases/a.yaml"]
+
+
+def test_results_say_pass_only_for_what_was_compared(
+    widget_repo: Repo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = corpus(widget_repo)
+    assert verdicts(widget_repo, tmp_path, status=0) == dict.fromkeys(paths, ("pass", None))
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("table", [None, '{\n  "fallback": "PGS099"\n}\n', "{\n"])
+def test_results_without_a_usable_diagnostics_table_are_unevaluated(
+    widget_repo: Repo, tmp_path: Path, capsys: pytest.CaptureFixture[str], table: str | None
+) -> None:
+    paths = corpus(widget_repo)
+    if table is None:
+        (widget_repo.root / "schemas/common/schema-diagnostics.json").unlink()
+    else:
+        widget_repo.write("schemas/common/schema-diagnostics.json", table)
+    reason = "the diagnostics table schemas/common/schema-diagnostics.json could not be loaded"
+    assert verdicts(widget_repo, tmp_path) == dict.fromkeys(paths, ("unevaluated", reason))
+    assert " PGT002 " in capsys.readouterr().out or table == "{\n"
+
+
+def test_results_of_examples_that_could_not_be_compared_are_unevaluated(
+    widget_repo: Repo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    widget_repo.schema("schemas/broken.schema.json", {"type": "nonsense"})
+    widget_repo.write_json(
+        "schemas/index.json", {"widget": WIDGET, "broken": "schemas/broken.schema.json"}
+    )
+    widget_repo.write("examples/valid/gadget/unindexed.yaml", GOOD)
+    widget_repo.write("examples/valid/loose.yaml", GOOD)
+    widget_repo.write("examples/valid/broken/any.yaml", GOOD)
+    widget_repo.write("examples/valid/widget/unparsable.yaml", "kind: [\n")
+    widget_repo.write("examples/invalid/widget/no-sidecar.yaml", BAD)
+    widget_repo.write("examples/invalid/widget/bad-sidecar.yaml", BAD)
+    sidecar(widget_repo, [{"code": "nope"}], "examples/invalid/widget/bad-sidecar.yaml")
+    widget_repo.write("examples/invalid/widget/valid-no-sidecar.yaml", GOOD)
+    widget_repo.write("examples/invalid/widget/half-sidecar.yaml", BAD)
+    sidecar(
+        widget_repo,
+        [{"code": "PGS016", "pointer": "/spec/size"}, "junk"],
+        "examples/invalid/widget/half-sidecar.yaml",
+    )
+    assert verdicts(widget_repo, tmp_path) == {
+        "examples/valid/gadget/unindexed.yaml": (
+            "unevaluated",
+            "example directory 'gadget' is not in schemas/index.json",
+        ),
+        "examples/valid/loose.yaml": (
+            "unevaluated",
+            "an example must be in a directory named after its schema",
+        ),
+        "examples/valid/broken/any.yaml": (
+            "unevaluated",
+            "schemas/broken.schema.json is not a valid schema file of this repository",
+        ),
+        "examples/valid/widget/unparsable.yaml": (
+            "unevaluated",
+            "the file cannot be read as JSON data",
+        ),
+        "examples/invalid/widget/no-sidecar.yaml": (
+            "unevaluated",
+            "the sidecar is missing: there is nothing to compare the diagnostics with",
+        ),
+        "examples/invalid/widget/bad-sidecar.yaml": (
+            "unevaluated",
+            "the sidecar is malformed: there is nothing to compare the diagnostics with",
+        ),
+        # Decided without a sidecar: an invalid example that is valid has failed.
+        "examples/invalid/widget/valid-no-sidecar.yaml": ("fail", None),
+        # Compared with the entries of the sidecar that are well-formed.
+        "examples/invalid/widget/half-sidecar.yaml": ("fail", None),
+    }
+    capsys.readouterr()
+
+
+def test_result_of_a_case_without_a_usable_case_schema_is_unevaluated(
+    repo: Repo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.diagnostics_table()
+    repo.schema("conformance/case.schema.json", {"type": 12})
+    repo.write("conformance/cases/a.yaml", "name: a\n")
+    assert verdicts(repo, tmp_path) == {
+        "conformance/cases/a.yaml": (
+            "unevaluated",
+            "conformance/case.schema.json is not a valid schema",
+        )
+    }
+    capsys.readouterr()

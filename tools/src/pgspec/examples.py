@@ -10,6 +10,7 @@ from pgspec.config import (
     CASES_ROOT,
     DATA_SUFFIXES,
     DIAGNOSTIC_CODE_PATTERN,
+    DIAGNOSTICS_PATH,
     EXAMPLES_INVALID,
     EXAMPLES_VALID,
     INDEX_PATH,
@@ -34,6 +35,8 @@ class Outcome:
     expected: list[Diagnostic] = field(default_factory=list[Diagnostic])
     actual: list[Diagnostic] = field(default_factory=list[Diagnostic])
     findings: list[Finding] = field(default_factory=list[Finding])
+    # Why the comparison with the schema did not take place; ``None`` when it did.
+    unevaluated: str | None = None
 
     def as_record(self) -> dict[str, JsonValue]:
         """Return the outcome as one result record."""
@@ -42,7 +45,7 @@ class Outcome:
             {**diagnostic.as_record(), "message": diagnostic.message} for diagnostic in self.actual
         ]
         codes: list[JsonValue] = [*sorted({finding.code.value for finding in self.findings})]
-        return {
+        record: dict[str, JsonValue] = {
             "kind": self.kind,
             "path": self.path,
             "schema": self.schema,
@@ -51,26 +54,43 @@ class Outcome:
             "findings": codes,
             "verdict": "fail" if self.findings else "pass",
         }
+        if self.unevaluated is not None:
+            # Nothing was compared, so the record is neither a pass nor a failure of the
+            # example, whatever findings stand beside it.
+            record["verdict"] = "unevaluated"
+            record["reason"] = self.unevaluated
+        return record
 
 
-def load_index(root: Path, schemas: SchemaSet) -> tuple[dict[str, str], list[Finding]]:
+@dataclass
+class Index:
+    """The example index: which schema the examples of each directory are checked against."""
+
+    schemas: dict[str, str] = field(default_factory=dict[str, str])
+    # Directory names the index lists without a usable schema, each with what is wrong.
+    unusable: dict[str, str] = field(default_factory=dict[str, str])
+
+
+def load_index(root: Path, schemas: SchemaSet) -> tuple[Index, list[Finding]]:
     """Load the example index: example directory name to schema path. Missing means empty."""
     path = root / INDEX_PATH
+    index = Index()
     if not path.is_file():
-        return {}, []
+        return index, []
     try:
         data = load_document(path)
     except DocumentError as error:
-        return {}, [error.finding(INDEX_PATH)]
+        return index, [error.finding(INDEX_PATH)]
     if not isinstance(data, dict):
         message = "the index must be an object of example directory name to schema path"
-        return {}, [Finding(INDEX_PATH, Code.INDEX_INVALID, message, pointer="")]
-    index: dict[str, str] = {}
+        return index, [Finding(INDEX_PATH, Code.INDEX_INVALID, message, pointer="")]
     findings: list[Finding] = []
     for name, target in data.items():
         if isinstance(target, str) and target in schemas.schemas:
-            index[name] = target
+            index.schemas[name] = target
         else:
+            named = target if isinstance(target, str) else repr(target)
+            index.unusable[name] = f"{named} is not a valid schema file of this repository"
             message = f"{target!r} is not a valid schema file of this repository"
             findings.append(
                 Finding(INDEX_PATH, Code.INDEX_INVALID, message, pointer=pointer_of([name]))
@@ -129,25 +149,34 @@ def _compare(outcome: Outcome) -> None:
             )
 
 
+_NO_TABLE = f"the diagnostics table {DIAGNOSTICS_PATH} could not be loaded"
+_NOTHING_TO_COMPARE = "there is nothing to compare the diagnostics with"
+
+
 def _evaluate(
     outcome: Outcome, root: Path, files: set[str], schemas: SchemaSet, table: DiagnosticTable
 ) -> None:
+    """Validate the file of ``outcome`` against its schema and compare with what is expected.
+
+    Wherever the comparison cannot take place, ``outcome.unevaluated`` says why.
+    """
     path = outcome.path
     sidecar = path + SIDECAR_SUFFIX
     invalid = outcome.kind == "invalid-example"
-    if invalid:
-        if sidecar in files:
-            outcome.expected, problems = _parse_sidecar(root, sidecar)
-            outcome.findings.extend(problems)
-        else:
-            message = f"an invalid example needs the sidecar {sidecar.rsplit('/', 1)[-1]}"
-            outcome.findings.append(Finding(path, Code.SIDECAR_MISSING, message))
-    if outcome.schema is None:
+    missing = invalid and sidecar not in files
+    if missing:
+        message = f"an invalid example needs the sidecar {sidecar.rsplit('/', 1)[-1]}"
+        outcome.findings.append(Finding(path, Code.SIDECAR_MISSING, message))
+    elif invalid:
+        outcome.expected, problems = _parse_sidecar(root, sidecar)
+        outcome.findings.extend(problems)
+    if outcome.schema is None or outcome.unevaluated is not None:
         return
     try:
         instance = load_document(root / path)
     except DocumentError as error:
         outcome.findings.append(error.finding(path))
+        outcome.unevaluated = "the file cannot be read as JSON data"
         return
     outcome.actual = schemas.diagnose(outcome.schema, instance, table)
     if not invalid:
@@ -161,6 +190,9 @@ def _evaluate(
         outcome.findings.append(Finding(path, Code.INVALID_EXAMPLE_ACCEPTED, message))
     elif outcome.expected:
         _compare(outcome)
+    else:
+        state = "missing" if missing else "malformed"
+        outcome.unevaluated = f"the sidecar is {state}: {_NOTHING_TO_COMPARE}"
 
 
 def _is_data(path: str) -> bool:
@@ -187,7 +219,7 @@ def check_examples(
                 continue
             parts = path.removeprefix(base + "/").split("/")
             name = parts[0] if len(parts) > 1 else None
-            outcome = Outcome(kind, path, None if name is None else index.get(name))
+            outcome = Outcome(kind, path, None if name is None else index.schemas.get(name))
             if outcome.schema is None:
                 message = (
                     f"example directory {name!r} is not in {INDEX_PATH}"
@@ -195,7 +227,10 @@ def check_examples(
                     else "an example must be in a directory named after its schema"
                 )
                 outcome.findings.append(Finding(path, Code.EXAMPLE_UNINDEXED, message))
-            if table is not None:
+                outcome.unevaluated = index.unusable.get(name or "", message)
+            if table is None:
+                outcome.unevaluated = _NO_TABLE
+            else:
                 _evaluate(outcome, root, known, schemas, table)
             outcomes.append(outcome)
     return outcomes, findings
@@ -224,9 +259,12 @@ def check_cases(
             continue
         outcome = Outcome("case", path, CASE_SCHEMA_PATH)
         if not usable:
-            message = f"cannot be checked: {CASE_SCHEMA_PATH} is not a valid schema"
+            outcome.unevaluated = f"{CASE_SCHEMA_PATH} is not a valid schema"
+            message = f"cannot be checked: {outcome.unevaluated}"
             outcome.findings.append(Finding(path, Code.CASE_INVALID, message))
-        elif table is not None:
+        elif table is None:
+            outcome.unevaluated = _NO_TABLE
+        else:
             _evaluate(outcome, root, set(files), schemas, table)
         outcomes.append(outcome)
     return outcomes

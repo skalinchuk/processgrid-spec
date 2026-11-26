@@ -48,7 +48,19 @@ case:
 ```
 
 `kind` is `valid-example`, `invalid-example` or `case`; `findings` lists the codes of the
-findings about that file; `verdict` is `pass` when there are none, otherwise `fail`.
+findings about that file. `verdict` is one of:
+
+- `pass`: the file was compared with its schema and, for an invalid example, with its
+  sidecar, and there is no finding about it;
+- `fail`: it was compared and there are findings;
+- `unevaluated`: the comparison did not take place, and the member `reason`, present only
+  with this verdict, says why: the diagnostics table could not be loaded, the example
+  directory is not in the index, the schema is not valid, the file cannot be read, or an
+  invalid example has no usable sidecar. Findings may stand beside it, but an
+  `unevaluated` record is never a pass.
+
+A record says `pass` only for something that was checked. The exit status is that of the
+findings; a run with an `unevaluated` record always has at least one.
 
 ## What is checked
 
