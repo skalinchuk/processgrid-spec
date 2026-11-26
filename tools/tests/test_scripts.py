@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from pgspec.config import SCHEMA_ROOTS, SCHEMA_SUFFIX
+
 from .conftest import REPOSITORY_ROOT, Repo, git
 
 VERIFY = "scripts/verify.sh"
@@ -238,6 +240,8 @@ def only_skipped_tests(checkout: Checkout) -> None:
 
 
 def empty_spec(checkout: Checkout) -> None:
+    # Every directory the checker takes schemas from, so that it counts none.
+    checkout.remove(*(f"{root}/**/*{SCHEMA_SUFFIX}" for root in SCHEMA_ROOTS))
     checkout.remove(
         "schemas/**/*.json",
         "conformance/**/*.json",
