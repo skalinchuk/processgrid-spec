@@ -430,3 +430,18 @@ def test_schema_whose_references_never_end_does_not_crash_validation(repo: Repo)
     repo.write("examples/valid/a/one.yaml", "x: text\n")
     (finding,) = repo.codes()
     assert finding.startswith("examples/valid/a/one.yaml#: PGE003 PGS021 ")
+
+
+def test_identifier_that_is_not_a_uri_is_a_finding_not_a_crash(repo: Repo) -> None:
+    repo.schema(A, {"$defs": {"x": {"$id": "http://[not-an-address"}}})
+    repo.schema("schemas/b.schema.json", {"$id": "http://[not-an-address"})
+    repo.schema("schemas/c.schema.json", {"$ref": "a.schema.json"})
+    repo.write_json("schemas/index.json", {"a": A})
+    assert repo.codes() == [
+        f"{A}#/$defs/x/$id: PGM003 `$id` 'http://[not-an-address' is not a URI reference",
+        "schemas/b.schema.json#/$id: PGM003 `$id` 'http://[not-an-address' is not a URI reference",
+        "schemas/c.schema.json#/$ref: PGM006 `$ref` 'a.schema.json' does not resolve to a schema "
+        "in this repository",
+        f"schemas/index.json#/a: PGE002 '{A}' is not a valid schema file of this repository",
+    ]
+    assert repo.check().schemas == 3

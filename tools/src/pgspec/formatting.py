@@ -62,7 +62,10 @@ def canonical_json(text: str) -> str:
     """Return ``text`` in canonical form; raise ``DocumentError`` if it is not JSON data."""
     raw = parse_json(text)
     raw_to_value(raw)
-    return _dump(raw, 0) + "\n"
+    try:
+        return _dump(raw, 0) + "\n"
+    except RecursionError as error:
+        raise DocumentError(Code.JSON_SYNTAX, "invalid JSON: nested too deeply") from error
 
 
 def _first_difference(actual: str, expected: str) -> int:
@@ -162,8 +165,11 @@ def _yaml_problems(text: str) -> list[_Problem]:
     problems = _lexical_problems(text)
     seen: set[int] = set()
     lines = text.removeprefix("\ufeff").split("\n")
-    for document in documents:
-        problems.extend(_indentation_problems(document, lines, seen))
+    try:
+        for document in documents:
+            problems.extend(_indentation_problems(document, lines, seen))
+    except RecursionError as error:
+        raise DocumentError(Code.YAML_SYNTAX, "invalid YAML: nested too deeply") from error
     return problems
 
 

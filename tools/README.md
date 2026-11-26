@@ -36,7 +36,9 @@ internal error.
 No input makes the program end in a traceback. An error that no check handles is a defect
 of the checker and is reported as the single finding `PGT003`, with exit status `3`: the
 run is incomplete, so neither the findings printed before it nor their absence mean
-anything, and no results file is written.
+anything, and no results file is written. A file nested more deeply than the checker
+can follow is not such an error: it is reported as a file that cannot be parsed
+(`PGD002`, `PGD003`).
 
 `pgspec check --results FILE` also writes a JSON array with one record per example and
 case:
@@ -121,6 +123,8 @@ A `$ref` is resolved the way the validator resolves it, and must end at a schema
   even though something is there.
 - An embedded `$id` must be unique in the repository: one that resolves to the
   identifier of a schema file or of another embedded resource is a finding (`PGM003`).
+  A file with an `$id`, at the root or embedded, that is not a URI reference is a finding
+  (`PGM003`) and takes no further part in the check: no reference reaches it.
 - `$dynamicRef` and `$dynamicAnchor` are not supported and are findings wherever they
   appear; `$anchor` and `$ref` express the same for a repository whose schemas are all
   known.
@@ -332,7 +336,7 @@ still parse.
 | `PGF006` | carriage return or byte order mark |
 | `PGM001` | schema is not valid under the meta-schema, or holds a regular expression the validator cannot use |
 | `PGM002` | `$schema` is missing or not the 2020-12 dialect |
-| `PGM003` | `$id` is not the base URI plus the file path, or an embedded `$id` repeats another identifier |
+| `PGM003` | `$id` is not the base URI plus the file path, is not a URI reference, or an embedded `$id` repeats another identifier |
 | `PGM004` | `title` is missing or empty |
 | `PGM005` | `description` is missing or empty |
 | `PGM006` | `$ref` does not resolve to a valid schema inside the repository, or a dynamic reference keyword is used |

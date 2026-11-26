@@ -294,6 +294,21 @@ def _leads_to_schema(schema: JsonValue, tokens: list[str]) -> bool:
     return False
 
 
+def _malformed_identifiers(path: str, schema: dict[str, JsonValue]) -> list[Finding]:
+    """Return a finding for every ``$id`` in the file that is not a URI reference."""
+    return [
+        Finding(
+            path,
+            Code.SCHEMA_ID,
+            f"`$id` {identifier!r} is not a URI reference",
+            pointer=pointer_of((*place.pointer, "$id")),
+        )
+        for place in _places(schema, (), schema_id(path))
+        if isinstance(identifier := place.schema.get("$id"), str)
+        and _join(place.base, identifier) is None
+    ]
+
+
 def _is_schema_location(resource: JsonValue, fragment: str) -> bool:
     """Tell whether the JSON pointer ``fragment`` leads to a schema inside ``resource``.
 
@@ -505,6 +520,13 @@ def load_schemas(root: Path, files: list[str]) -> tuple[SchemaSet, list[Finding]
             findings.append(
                 Finding(path, Code.SCHEMA_INVALID, "a schema file must hold an object", pointer="")
             )
+    for path in list(schemas):
+        problems = _malformed_identifiers(path, schemas[path])
+        if problems:
+            # Nothing can be resolved against an identifier that is not a URI reference,
+            # so the file takes no further part: no reference reaches it.
+            findings.extend(problems)
+            del schemas[path]
     schema_set = SchemaSet.of(schemas)
     resources, problems = _collect_resources(schemas)
     findings.extend(problems)

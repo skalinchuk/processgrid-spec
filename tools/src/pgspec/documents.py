@@ -187,7 +187,10 @@ def _json_value(raw: RawJson, path: tuple[str | int, ...]) -> JsonValue:
 
 def raw_to_value(raw: RawJson) -> JsonValue:
     """Convert parsed JSON to plain data, rejecting duplicate keys."""
-    return _json_value(raw, ())
+    try:
+        return _json_value(raw, ())
+    except RecursionError as error:
+        raise DocumentError(Code.JSON_SYNTAX, "invalid JSON: nested too deeply") from error
 
 
 def load_json(text: str) -> JsonValue:
@@ -313,7 +316,10 @@ def nodes_to_value(documents: list[yaml.Node]) -> JsonValue:
         return None
     if len(documents) > 1:
         raise _not_json(documents[1], "more than one YAML document in the file")
-    return _yaml_value(documents[0], set())
+    try:
+        return _yaml_value(documents[0], set())
+    except RecursionError as error:
+        raise DocumentError(Code.YAML_SYNTAX, "invalid YAML: nested too deeply") from error
 
 
 def load_yaml(text: str) -> JsonValue:

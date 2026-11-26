@@ -1,8 +1,10 @@
 """Loading JSON and YAML into the JSON data model."""
 
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
+import yaml
 
 from pgspec.documents import (
     DocumentError,
@@ -10,9 +12,13 @@ from pgspec.documents import (
     load_document,
     load_json,
     load_yaml,
+    nodes_to_value,
     pointer_of,
+    raw_to_value,
 )
 from pgspec.findings import Code
+
+from .conftest import Repo
 
 
 def test_json_loads_plain_data() -> None:
@@ -238,3 +244,32 @@ def test_load_document_reports_a_missing_file(tmp_path: Path) -> None:
     with pytest.raises(DocumentError) as caught:
         load_document(tmp_path / "absent.json")
     assert caught.value.code is Code.UNREADABLE
+
+
+def test_nesting_too_deep_for_the_loader_is_a_finding_not_a_crash() -> None:
+    nested: list[object] = []
+    node = yaml.SequenceNode("tag:yaml.org,2002:seq", [], yaml.Mark("", 0, 0, 0, None, 0))
+    innermost, innermost_node = nested, node
+    for _ in range(20000):
+        deeper: list[object] = []
+        innermost.append(deeper)
+        innermost = deeper
+        deeper_node = yaml.SequenceNode("tag:yaml.org,2002:seq", [], node.start_mark)
+        innermost_node.value.append(deeper_node)
+        innermost_node = deeper_node
+    with pytest.raises(DocumentError) as json_error:
+        raw_to_value(cast("Any", nested))
+    assert json_error.value.code is Code.JSON_SYNTAX
+    with pytest.raises(DocumentError) as yaml_error:
+        nodes_to_value([node])
+    assert yaml_error.value.code is Code.YAML_SYNTAX
+
+
+@pytest.mark.parametrize("depth", [600, 5000])
+def test_deeply_nested_files_are_findings_not_crashes(repo: Repo, depth: int) -> None:
+    repo.write("deep.json", "[" * depth + "]" * depth + "\n")
+    repo.write("deep.yaml", "[" * depth + "]" * depth + "\n")
+    repo.write("deep-block.yaml", "".join("  " * level + "a:\n" for level in range(depth)))
+    findings = repo.codes()
+    assert "deep.json: PGD002 invalid JSON: nested too deeply" in findings
+    assert {line.split(" ")[1] for line in findings} <= {"PGD002", "PGD003"}
