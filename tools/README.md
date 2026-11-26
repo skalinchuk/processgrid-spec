@@ -165,6 +165,21 @@ Every `.yaml`, `.yml` and `.json` file under `conformance/` is a case, except
 `*.schema.json` files and anything inside a `results/` directory. A case must validate
 against `conformance/case.schema.json`.
 
+Beyond the schema, the checker enforces the rules of the case format that a schema cannot
+express:
+
+- the `id` of a case is unique among all cases of the repository, self-tests included;
+  each case that shares its `id` is a finding that names the others (`PGC002`);
+- a case of the suite, that is a case under `conformance/cases/`, lies at
+  `cases/<type>/<id>.yaml`: the directory is its `type`, the file its `id`, the suffix
+  `.yaml` (`PGC003`). Cases elsewhere under `conformance/`, such as the self-tests, may
+  lie anywhere;
+- in a validation case, the `source` of an expected diagnostic is the name of one of the
+  given manifests, and is present when the case gives more than one manifest (`PGC004`).
+
+These rules are checked on every case that can be read, whether or not it can be
+validated against the case schema.
+
 The cases are found before anything else is looked at, so a case never drops out of the
 check: when the case schema is missing or not valid, every case is a finding (`PGC001`),
 is counted in the summary and has the verdict `unevaluated`. A tree without any case
@@ -332,6 +347,9 @@ still parse.
 | `PGE008` | produced diagnostic is not in the sidecar |
 | `PGE009` | sidecar without an example |
 | `PGC001` | conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid |
+| `PGC002` | conformance case has the `id` of another case |
+| `PGC003` | case of the suite does not lie at `cases/<type>/<id>.yaml` |
+| `PGC004` | expected diagnostic of a validation case does not name a manifest of the case |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

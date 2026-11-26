@@ -18,6 +18,8 @@ SIDECAR_SUFFIX = ".expected.json"
 CASES_ROOT = "conformance"
 CASE_SCHEMA_PATH = "conformance/case.schema.json"
 CASE_RESULTS_DIR = "results"
+# The suite proper: its cases lie at `<type>/<id>.yaml` below this directory.
+CASE_SUITE_ROOT = "conformance/cases"
 
 DATA_SUFFIXES = (".json", ".yaml", ".yml")
 YAML_SUFFIXES = (".yaml", ".yml")

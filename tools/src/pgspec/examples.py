@@ -7,6 +7,7 @@ from pathlib import Path
 from pgspec.config import (
     CASE_RESULTS_DIR,
     CASE_SCHEMA_PATH,
+    CASE_SUITE_ROOT,
     CASES_ROOT,
     DATA_SUFFIXES,
     DIAGNOSTIC_CODE_PATTERN,
@@ -149,8 +150,29 @@ def _compare(outcome: Outcome) -> None:
             )
 
 
+def _reject(outcome: Outcome, code: Code) -> None:
+    """Turn every diagnostic of a file that must be valid into a finding."""
+    outcome.findings.extend(
+        Finding(outcome.path, code, _describe(diagnostic), pointer=diagnostic.pointer)
+        for diagnostic in outcome.actual
+    )
+
+
 _NO_TABLE = f"the diagnostics table {DIAGNOSTICS_PATH} could not be loaded"
 _NOTHING_TO_COMPARE = "there is nothing to compare the diagnostics with"
+
+
+def _read(outcome: Outcome, root: Path) -> tuple[JsonValue] | None:
+    """Load the file of ``outcome``; if it cannot be read, record that and return ``None``.
+
+    The document comes wrapped in a tuple because ``None`` is a document too.
+    """
+    try:
+        return (load_document(root / outcome.path),)
+    except DocumentError as error:
+        outcome.findings.append(error.finding(outcome.path))
+        outcome.unevaluated = "the file cannot be read as JSON data"
+        return None
 
 
 def _evaluate(
@@ -172,19 +194,12 @@ def _evaluate(
         outcome.findings.extend(problems)
     if outcome.schema is None or outcome.unevaluated is not None:
         return
-    try:
-        instance = load_document(root / path)
-    except DocumentError as error:
-        outcome.findings.append(error.finding(path))
-        outcome.unevaluated = "the file cannot be read as JSON data"
+    document = _read(outcome, root)
+    if document is None:
         return
-    outcome.actual = schemas.diagnose(outcome.schema, instance, table)
+    outcome.actual = schemas.diagnose(outcome.schema, document[0], table)
     if not invalid:
-        rejected = Code.CASE_INVALID if outcome.kind == "case" else Code.VALID_EXAMPLE_REJECTED
-        outcome.findings.extend(
-            Finding(path, rejected, _describe(diagnostic), pointer=diagnostic.pointer)
-            for diagnostic in outcome.actual
-        )
+        _reject(outcome, Code.VALID_EXAMPLE_REJECTED)
     elif not outcome.actual:
         message = "an invalid example must fail validation, but it is valid"
         outcome.findings.append(Finding(path, Code.INVALID_EXAMPLE_ACCEPTED, message))
@@ -246,13 +261,75 @@ def _is_case(path: str) -> bool:
     )
 
 
+def _misplaced(path: str, case: dict[str, JsonValue]) -> list[Finding]:
+    """Check that a case of the suite lies at ``cases/<type>/<id>.yaml``.
+
+    A case without a string ``id`` and ``type`` has no place to compare with; the case
+    schema reports it.
+    """
+    identifier, kind = case.get("id"), case.get("type")
+    if not path.startswith(CASE_SUITE_ROOT + "/"):
+        return []
+    if not isinstance(identifier, str) or not isinstance(kind, str):
+        return []
+    expected = f"{CASE_SUITE_ROOT}/{kind}/{identifier}.yaml"
+    if path == expected:
+        return []
+    message = f"a case of the suite lies at cases/<type>/<id>.yaml: expected {expected}"
+    return [Finding(path, Code.CASE_MISPLACED, message)]
+
+
+def _unknown_sources(path: str, case: dict[str, JsonValue]) -> list[Finding]:
+    """Check the ``source`` of the expected diagnostics of a validation case.
+
+    It names one of the manifests the case gives, and may be left out only when the case
+    gives exactly one. The schema cannot express either rule.
+    """
+    given, expect = case.get("given"), case.get("expect")
+    manifests = given.get("manifests") if isinstance(given, dict) else None
+    diagnostics = expect.get("diagnostics") if isinstance(expect, dict) else None
+    if case.get("type") != "validation" or not isinstance(manifests, dict):
+        return []
+    findings: list[Finding] = []
+    for position, diagnostic in enumerate(diagnostics if isinstance(diagnostics, list) else []):
+        if not isinstance(diagnostic, dict):
+            continue
+        where: list[str | int] = ["expect", "diagnostics", position]
+        source = diagnostic.get("source")
+        if "source" not in diagnostic and len(manifests) > 1:
+            message = "`source` is required: the case gives more than one manifest"
+            findings.append(
+                Finding(path, Code.CASE_SOURCE_UNKNOWN, message, pointer=pointer_of(where))
+            )
+        elif isinstance(source, str) and source not in manifests:
+            message = f"{source!r} is not the name of a manifest of the case"
+            pointer = pointer_of([*where, "source"])
+            findings.append(Finding(path, Code.CASE_SOURCE_UNKNOWN, message, pointer=pointer))
+    return findings
+
+
+def _duplicate_ids(owners: dict[str, list[Outcome]]) -> None:
+    """Report every case whose ``id`` another case has too, naming the others."""
+    for identifier, outcomes in owners.items():
+        if len(outcomes) < 2:
+            continue
+        for outcome in outcomes:
+            others = ", ".join(sorted(o.path for o in outcomes if o is not outcome))
+            message = f"case id {identifier!r} is also the id of {others}"
+            outcome.findings.append(
+                Finding(outcome.path, Code.CASE_DUPLICATE_ID, message, pointer="/id")
+            )
+
+
 def check_cases(
     root: Path, files: list[str], schemas: SchemaSet, table: DiagnosticTable | None
 ) -> list[Outcome]:
-    """Check every conformance case against the case schema.
+    """Check every conformance case: against the case schema, and the rules beyond it.
 
     The cases are found first, so that none drops out of the check because something it
     needs is absent: a case that cannot be checked is a finding and is still counted.
+    The rules the schema cannot express are checked on every case that can be read:
+    unique identifiers, the place of a suite case, the sources of expected diagnostics.
     """
     unusable: str | None = None
     if CASE_SCHEMA_PATH not in files:
@@ -260,17 +337,28 @@ def check_cases(
     elif CASE_SCHEMA_PATH not in schemas.schemas:
         unusable = f"{CASE_SCHEMA_PATH} is not a valid schema"
     outcomes: list[Outcome] = []
+    owners: dict[str, list[Outcome]] = {}
     for path in files:
         if not _is_case(path):
             continue
         outcome = Outcome("case", path, CASE_SCHEMA_PATH)
+        outcomes.append(outcome)
+        document = _read(outcome, root)
+        case = document[0] if document is not None else None
+        if isinstance(case, dict):
+            identifier = case.get("id")
+            if isinstance(identifier, str):
+                owners.setdefault(identifier, []).append(outcome)
+            outcome.findings.extend(_misplaced(path, case))
+            outcome.findings.extend(_unknown_sources(path, case))
         if unusable is not None:
             outcome.unevaluated = unusable
             message = f"cannot be checked: {unusable}"
             outcome.findings.append(Finding(path, Code.CASE_INVALID, message))
         elif table is None:
             outcome.unevaluated = _NO_TABLE
-        else:
-            _evaluate(outcome, root, set(files), schemas, table)
-        outcomes.append(outcome)
+        elif document is not None:
+            outcome.actual = schemas.diagnose(CASE_SCHEMA_PATH, document[0], table)
+            _reject(outcome, Code.CASE_INVALID)
+    _duplicate_ids(owners)
     return outcomes

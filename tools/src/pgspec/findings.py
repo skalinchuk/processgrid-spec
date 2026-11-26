@@ -49,6 +49,9 @@ class Code(StrEnum):
 
     # Conformance cases.
     CASE_INVALID = "PGC001"
+    CASE_DUPLICATE_ID = "PGC002"
+    CASE_MISPLACED = "PGC003"
+    CASE_SOURCE_UNKNOWN = "PGC004"
 
 
 @dataclass(frozen=True, order=True)
