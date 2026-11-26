@@ -125,7 +125,7 @@ expect:
 | --- | --- | --- |
 | `given.manifests` | yes | The manifests, at least one. They are validated together, as one set. |
 | `expect.outcome` | yes | `valid` or `invalid`. |
-| `expect.diagnostics` | when the outcome is `invalid` | The diagnostics that must be reported, in any order. With the outcome `invalid` there is at least one. With the outcome `valid` the list MAY name warnings that must be reported. |
+| `expect.diagnostics` | when the outcome is `invalid` | The diagnostics that must be reported, in any order. Which diagnostics the list can hold depends on the outcome; see [Expectations that cannot be met](#expectations-that-cannot-be-met). |
 | `expect.additionalDiagnostics` | no | `forbidden` (the default) or `allowed`. |
 
 An expected diagnostic has a `code` and a `pointer`, and optionally a `source` and a `severity`. The `source` is the name of one of the given manifests. It MAY be left out when the case gives exactly one manifest, and MUST be present when the case gives more than one.
@@ -137,6 +137,16 @@ The engine validates the given manifests statically, without executing anything.
 3. **No others.** With `additionalDiagnostics: forbidden`, every reported diagnostic of severity `error` or `warning` is matched by an expected diagnostic in the sense of rule 2. With `allowed`, this rule does not apply.
 
 In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; a runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `expected`, `actual` and `fix` of a diagnostic are never compared. Diagnostics of severity `info` are never a reason for a case to fail.
+
+#### Expectations that cannot be met
+
+A set of documents is valid exactly when no diagnostic of severity `error` is reported for it. An expectation that contradicts this could be met by no engine, so the case format rejects it:
+
+- With the outcome `valid`, an expected diagnostic MUST NOT have the severity `error`. The list MAY name diagnostics of severity `warning` or `info` that must be reported. An expected diagnostic without a `severity` is allowed, and can only be matched by a warning or by advice, because an error would contradict the outcome.
+- With the outcome `invalid`, the list MUST contain at least one diagnostic that can be the error: one whose `severity` is `error`, or one without a `severity`. A list that is empty, or in which every diagnostic is explicitly a `warning` or `info`, names no reason for the invalidity. This holds for both values of `additionalDiagnostics`: with `forbidden` no engine could pass such a case, and with `allowed` the case would expect an error without naming one, which tests nothing.
+- A case MUST NOT list two expected diagnostics with the same `code`, `pointer` and `source`. They would be matched by one reported diagnostic, and if their severities differ, by none.
+
+The schema enforces the first two rules. It cannot express the third, which compares the items of a list with each other by some of their members, nor the two rules about `source` above; these are not checked mechanically.
 
 **Why additional diagnostics are forbidden by default.** A diagnostic is an instruction to an author, often to an AI agent, to change a manifest. An engine that reports an error the specification does not define rejects a valid manifest, and one that reports a second, spurious diagnostic beside the right one sends its reader to edit a place that is correct. Both are defects that a lenient comparison would hide, so a case is strict unless it says otherwise. `allowed` exists for one situation: a mistake whose further consequences the specification deliberately leaves open, such as the errors that follow from a reference that does not resolve. A case that uses `allowed` MUST say in its `description` why its list cannot be complete. Diagnostics of severity `info` are left out of the comparison because they are advice that changes nothing about validity, and an engine may offer more of it than the specification names.
 

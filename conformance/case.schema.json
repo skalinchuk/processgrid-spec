@@ -182,10 +182,23 @@
       "additionalProperties": false,
       "oneOf": [
         {
-          "description": "Validity is expected. Diagnostics may still be listed: they are warnings that must be reported.",
+          "description": "Validity is expected. Diagnostics may still be listed: they are warnings or advice that must be reported. A diagnostic of severity `error` cannot be listed, because a set of documents on which an error is reported is not valid.",
           "properties": {
             "outcome": {
               "const": "valid"
+            },
+            "diagnostics": {
+              "items": {
+                "properties": {
+                  "severity": {
+                    "description": "The severity the diagnostic must have, which on a valid outcome is never `error`. Left out, the severity is not compared; the diagnostic that is reported is still a warning or advice, or the outcome would not be `valid`.",
+                    "enum": [
+                      "warning",
+                      "info"
+                    ]
+                  }
+                }
+              }
             }
           },
           "required": [
@@ -193,13 +206,21 @@
           ]
         },
         {
-          "description": "Invalidity is expected, and at least one diagnostic says why.",
+          "description": "Invalidity is expected, and at least one listed diagnostic says why: one that can be the error that invalidity requires.",
           "properties": {
             "outcome": {
               "const": "invalid"
             },
             "diagnostics": {
-              "minItems": 1
+              "contains": {
+                "description": "A diagnostic that can be an error: its severity is `error`, or it is left out and so not compared. A list without such a diagnostic, an empty list included, names no reason for the invalidity.",
+                "properties": {
+                  "severity": {
+                    "description": "The severity `error`, when a severity is given.",
+                    "const": "error"
+                  }
+                }
+              }
             }
           },
           "required": [

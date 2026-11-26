@@ -1,0 +1,22 @@
+formatVersion: 1
+id: validation-example-invalid-with-warnings-only
+type: validation
+title: "Example: invalidity is expected and every listed diagnostic is a warning or advice"
+description: >-
+  An example of a document the case format rejects. Invalidity means that an error is
+  reported, the list is complete, and nothing in the list can be an error.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+      exampleSetting: deprecated-spelling
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ010
+      pointer: /exampleSetting
+      severity: warning
+    - code: PGZ012
+      pointer: /exampleDocument
+      severity: info
+  additionalDiagnostics: forbidden

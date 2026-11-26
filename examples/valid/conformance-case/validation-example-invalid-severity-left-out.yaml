@@ -1,0 +1,20 @@
+formatVersion: 1
+id: validation-example-invalid-severity-left-out
+type: validation
+title: "Example: an invalid document whose diagnostic is listed without a severity"
+description: >-
+  An example of the case format, not a case of the suite. The severity of the one listed
+  diagnostic is not compared, so it can be the error that invalidity requires. The embedded
+  document is not a manifest of any kind and the code is a synthetic code of the area Z.
+tags:
+  - example
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+      exampleLimit: not-a-number
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ013
+      pointer: /exampleLimit

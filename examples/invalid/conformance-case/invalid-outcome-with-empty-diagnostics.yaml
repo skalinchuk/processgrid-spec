@@ -1,0 +1,14 @@
+formatVersion: 1
+id: validation-example-invalid-with-empty-diagnostics
+type: validation
+title: "Example: invalidity is expected and the list of diagnostics is empty"
+description: >-
+  An example of a document the case format rejects. An empty list names no diagnostic that
+  could be the error that invalidity requires.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+expect:
+  outcome: invalid
+  diagnostics: []

@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-example-invalid-with-error-and-warning
+type: validation
+title: "Example: an invalid document with an error and a warning, and no other diagnostic"
+description: >-
+  An example of the case format, not a case of the suite. The list is complete: one
+  diagnostic is the error that makes the document invalid, the other a warning that must be
+  reported beside it. The embedded document is not a manifest of any kind and the codes are
+  synthetic codes of the area Z.
+tags:
+  - example
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+      exampleSetting: deprecated-spelling
+      exampleLimit: not-a-number
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ013
+      pointer: /exampleLimit
+      severity: error
+    - code: PGZ010
+      pointer: /exampleSetting
+      severity: warning
+  additionalDiagnostics: forbidden

@@ -1,0 +1,17 @@
+formatVersion: 1
+id: validation-example-valid-with-error
+type: validation
+title: "Example: validity is expected together with a diagnostic of severity error"
+description: >-
+  An example of a document the case format rejects. A set of documents is valid exactly when
+  no error is reported, so no engine could meet both halves of this expectation.
+given:
+  manifests:
+    example/only.yaml:
+      exampleDocument: true
+expect:
+  outcome: valid
+  diagnostics:
+    - code: PGZ010
+      pointer: /exampleDocument
+      severity: error
