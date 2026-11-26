@@ -13,5 +13,5 @@ There are no chapters yet.
 ## What does not belong here
 
 - Requirements on manifests or engines. They belong in [`schemas/`](../schemas/README.md), [`profiles/`](../profiles/README.md) and [`semantics/`](../semantics/README.md).
-- Proposals for change. They belong in `rfcs/`.
+- Proposals for change. They belong in [`rfcs/`](../rfcs/README.md).
 - Documentation of a particular engine. Each engine documents itself.

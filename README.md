@@ -59,7 +59,7 @@ These one-line descriptions are informative. The schema and the semantics of eac
 | [`conformance/`](conformance/README.md) | Data-only conformance cases and the format they are written in. |
 | [`benchmarks/`](benchmarks/README.md) | Authoring benchmarks for AI models. |
 | [`examples/`](examples/README.md) | Valid and invalid example manifests for each schema. |
-| `rfcs/` | Proposals for changes to the specification. |
+| [`rfcs/`](rfcs/README.md) | Proposals for changes to the specification. |
 | [`docs/`](docs/README.md) | Conventions and explanatory chapters. |
 | `tools/`, `scripts/` | The checking tool (`pgspec`) and the scripts that run it. |
 
@@ -79,7 +79,7 @@ Early draft. The specification is at version 0.x: nothing is stable yet, any par
 
 ## Contributing
 
-Contributions are welcome. Read `CONTRIBUTING.md` before you open a pull request; it explains how to propose a change, how to sign off your commits and how to run the checks. AI coding agents working in this repository follow [AGENTS.md](AGENTS.md).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request; it explains how to propose a change, how to sign off your commits and how to run the checks. Changes to the specification itself go through the [RFC process](rfcs/README.md). The project is run as described in [GOVERNANCE.md](GOVERNANCE.md), everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md), and security problems are reported as described in [SECURITY.md](SECURITY.md). AI coding agents working in this repository follow [AGENTS.md](AGENTS.md).
 
 ## Licence
 
