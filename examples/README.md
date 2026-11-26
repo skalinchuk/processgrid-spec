@@ -12,23 +12,29 @@ examples/
   invalid/<schema-name>/    manifests that the schema rejects
 ```
 
-`<schema-name>` is the name of the schema file without its extension.
+`<schema-name>` is a name listed in `schemas/index.json`, by convention the schema file's name without `.schema.json`.
 
 ## What belongs here
 
 - **Valid examples** in `valid/<schema-name>/`: complete manifests that are accepted. They are small and each shows one feature or one typical use.
 - **Invalid examples** in `invalid/<schema-name>/`: manifests that are rejected, each wrong in exactly one way.
-- **A sidecar for every invalid example.** The sidecar is a file next to the example, with the same base name and the suffix `.expected.yaml`, that records the diagnostic the example must produce: the diagnostic `code` and the JSON `pointer` ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) to the place in the manifest where it is reported.
+- **A sidecar for every invalid example.** The sidecar is a file next to the example, named after the example file with the suffix `.expected.json`. It lists every diagnostic the example must produce: the diagnostic `code` and the JSON `pointer` ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) to the place in the manifest where it is reported. The checker compares both, as a set: a missing or an extra diagnostic is a failure.
 
 ```text
 examples/invalid/process/missing-name.yaml
-examples/invalid/process/missing-name.expected.yaml
+examples/invalid/process/missing-name.yaml.expected.json
 ```
 
-```yaml
-code: <diagnostic-code>
-pointer: /metadata/name
+```json
+[
+  {
+    "code": "PGS001",
+    "pointer": "/metadata"
+  }
+]
 ```
+
+`<schema-name>` is mapped to its schema file by `schemas/index.json`. The rules the checker applies, including which pointer is reported for each kind of violation, are in [`tools/README.md`](../tools/README.md).
 
 ## What does not belong here
 
