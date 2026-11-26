@@ -12,6 +12,7 @@ import pytest
 from .conftest import REPOSITORY_ROOT, Repo, git
 
 VERIFY = "scripts/verify.sh"
+RENAMED_VERIFY = "scripts/verify"
 FORBIDDEN_TERMS = REPOSITORY_ROOT / "scripts" / "forbidden-terms.sh"
 CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows"]
 
@@ -66,6 +67,13 @@ class Checkout:
         target = self.root / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
+
+    def remove(self, *patterns: str) -> None:
+        """Delete the files that match the glob patterns, which are relative to the root."""
+        for pattern in patterns:
+            for target in sorted(self.root.glob(pattern)):
+                if target.is_file():
+                    target.unlink()
 
     def restore(self) -> None:
         run(self.root, "git", "checkout", "--quiet", "--", ".", environment=self.environment)
@@ -210,6 +218,109 @@ def test_one_failing_check_fails_the_whole_run_and_the_others_still_run(seeded: 
         ["PASS", "spec"],
     ]
     assert output[-1].endswith("-dirty  2 passed, 1 failed")
+
+
+def empty_lint(checkout: Checkout) -> None:
+    checkout.remove("tools/src/**/*.py", "tools/tests/**/*.py")
+
+
+def empty_tests(checkout: Checkout) -> None:
+    checkout.remove("tools/tests/**/test_*.py")
+
+
+def only_skipped_tests(checkout: Checkout) -> None:
+    checkout.remove("tools/tests/**/test_*.py")
+    checkout.write(
+        "tools/tests/test_seeded.py",
+        '"""Seeded."""\n\nimport pytest\n\n\n'
+        '@pytest.mark.skip(reason="seeded")\ndef test_seeded() -> None:\n    """Seeded."""\n',
+    )
+
+
+def empty_spec(checkout: Checkout) -> None:
+    checkout.remove(
+        "schemas/**/*.json",
+        "conformance/**/*.json",
+        "conformance/**/*.yaml",
+        "examples/**/*.json",
+        "examples/**/*.yaml",
+    )
+
+
+def spec_without_cases(checkout: Checkout) -> None:
+    checkout.remove("conformance/selftest/**/*.yaml")
+
+
+def spec_without_invalid_examples(checkout: Checkout) -> None:
+    checkout.remove("examples/invalid/**/*.json", "examples/invalid/**/*.yaml")
+
+
+def empty_shell(checkout: Checkout) -> None:
+    checkout.remove("scripts/ci-install-tools.sh", "scripts/forbidden-terms.sh")
+    # The script still has to run: under a name the check does not look for.
+    (checkout.root / "scripts/verify.sh").rename(checkout.root / RENAMED_VERIFY)
+
+
+def empty_workflows(checkout: Checkout) -> None:
+    checkout.remove(".github/workflows/*")
+
+
+def missing_workflow_directory(checkout: Checkout) -> None:
+    shutil.rmtree(checkout.root / ".github")
+
+
+def workflows_without_the_ci_workflow(checkout: Checkout) -> None:
+    (checkout.root / ".github/workflows/ci.yml").rename(
+        checkout.root / ".github/workflows/other.yml"
+    )
+
+
+def empty_ci_workflow(checkout: Checkout) -> None:
+    checkout.write(".github/workflows/ci.yml", "")
+
+
+def malformed_ci_workflow(checkout: Checkout) -> None:
+    checkout.write(".github/workflows/ci.yml", "name: ci\non: [push\njobs:\n  - {\n")
+
+
+EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
+    ("lint", empty_lint, "no Python sources found under tools/src"),
+    ("types", empty_lint, "no Python sources found under tools/src"),
+    ("tests", empty_tests, "no tests passed"),
+    ("tests", only_skipped_tests, "no tests passed"),
+    ("spec", empty_spec, "nothing to check: 0 schemas"),
+    ("spec", spec_without_cases, "nothing to check: 0 cases"),
+    ("spec", spec_without_invalid_examples, "nothing to check: 0 invalid examples"),
+    ("shell", empty_shell, "no scripts found under scripts/"),
+    ("workflows", empty_workflows, ".github/workflows/ci.yml is missing"),
+    ("workflows", missing_workflow_directory, ".github/workflows/ci.yml is missing"),
+    ("workflows", workflows_without_the_ci_workflow, ".github/workflows/ci.yml is missing"),
+    ("workflows", empty_ci_workflow, "actionlint reported problems"),
+    ("workflows", malformed_ci_workflow, "actionlint reported problems"),
+]
+
+
+@outermost
+@pytest.mark.parametrize(
+    ("check", "empty", "summary"), EMPTY, ids=[f"{case[0]}-{case[1].__name__}" for case in EMPTY]
+)
+def test_check_with_nothing_to_check_fails(
+    seeded: Checkout, check: str, empty: Callable[[Checkout], None], summary: str
+) -> None:
+    """A check never passes because it found nothing to look at."""
+    empty(seeded)
+    script = seeded.root / RENAMED_VERIFY
+    completed = (
+        run(seeded.root, str(script), check, environment=seeded.environment)
+        if script.is_file()
+        else seeded.verify(check)
+    )
+    output = lines(completed)
+    assert completed.returncode == 1, completed.stdout + completed.stderr
+    assert len(output) == 2
+    assert output[0].startswith(f"FAIL  {check:<9}  ")
+    assert summary in output[0]
+    assert re.fullmatch(r"==> FAIL  [0-9a-f]{7,40}-dirty  0 passed, 1 failed", output[1])
 
 
 @outermost

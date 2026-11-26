@@ -8,6 +8,10 @@
 # followed by a final verdict line with the revision that was verified.
 # Exit status: 0 all checks passed, 1 a check failed, 2 unknown check name.
 #
+# A check that finds nothing to look at fails: no Python sources, no test that passed,
+# no schemas, examples or cases, no scripts, no CI workflow. Each of these is content the
+# repository requires, so its absence is a defect and never a reason to pass.
+#
 # The output of each check is kept in a log file: under .verify-logs/ when git
 # ignores that directory, otherwise under ${TMPDIR:-/tmp}. VERIFY_LOG_DIR overrides both.
 
@@ -16,6 +20,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
 readonly CHECKS=(lint types tests spec shell workflows)
+readonly CI_WORKFLOW=".github/workflows/ci.yml"
 
 SUMMARY=""
 
@@ -29,7 +34,9 @@ Checks (all of them when none is named):
   tests      pytest
   spec       pgspec check: schemas, examples, conformance cases, formatting
   shell      shellcheck over scripts/*.sh
-  workflows  actionlint over .github/workflows/
+  workflows  actionlint over .github/workflows/, which must hold ci.yml
+
+A check that finds nothing to check fails.
 TEXT
 }
 
@@ -61,7 +68,22 @@ conclude() {
   SUMMARY="$ok"
 }
 
+# need_sources: fail the current check when the tools have no Python sources.
+need_sources() {
+  local found=""
+  if [[ -d "$ROOT/tools/src" ]]; then
+    found="$(find "$ROOT/tools/src" -type f -name '*.py' -print -quit)"
+  fi
+  if [[ -n "$found" ]]; then
+    return 0
+  fi
+  echo "no Python sources found under tools/src"
+  SUMMARY="no Python sources found under tools/src"
+  return 1
+}
+
 check_lint() {
+  need_sources || return 1
   need uv || return 1
   local broken=()
   in_tools ruff check . || broken+=("ruff check")
@@ -70,6 +92,7 @@ check_lint() {
 }
 
 check_types() {
+  need_sources || return 1
   need uv || return 1
   local broken=()
   in_tools pyright || broken+=("pyright")
@@ -86,6 +109,13 @@ check_tests() {
   result="$(printf '%s\n' "$output" | tail -n 1)"
   coverage="$(printf '%s\n' "$output" | sed -n 's/.*Total coverage: \([0-9.]*%\).*/\1/p' | tail -n 1)"
   SUMMARY="${result}${coverage:+; coverage ${coverage}}"
+  # A run in which nothing passed proves nothing, whatever its exit status.
+  local passed
+  passed="$(printf '%s\n' "$result" | sed -n 's/^\(.*[^0-9]\)\{0,1\}\([0-9][0-9]*\) passed.*/\2/p')"
+  if [[ -z "$passed" ]] || ((passed == 0)); then
+    SUMMARY="no tests passed: ${SUMMARY}"
+    return 1
+  fi
   return "$status"
 }
 
@@ -95,38 +125,58 @@ check_spec() {
   output="$(in_tools pgspec --root "$ROOT" check 2>&1)" || status=$?
   printf '%s\n' "$output"
   SUMMARY="$(printf '%s\n' "$output" | tail -n 1)"
-  return "$status"
+  ((status == 0)) || return "$status"
+  # The summary line counts what was checked. Each count must be there and above zero.
+  local kind empty=()
+  for kind in "schemas" "valid examples" "invalid examples" "cases" "formatted files"; do
+    if ! printf '%s\n' "$SUMMARY" | grep --quiet --extended-regexp "[;,] [1-9][0-9]* ${kind}(,|\$)"; then
+      empty+=("0 ${kind}")
+    fi
+  done
+  if ((${#empty[@]} > 0)); then
+    local joined
+    joined="$(printf '%s, ' "${empty[@]}")"
+    SUMMARY="nothing to check: ${joined%, } (${SUMMARY})"
+    return 1
+  fi
 }
 
 check_shell() {
-  need shellcheck || return 1
   local scripts=()
   local script
   for script in "$ROOT"/scripts/*.sh; do
     [[ -f "$script" ]] && scripts+=("$script")
   done
-  if ((${#scripts[@]} > 0)); then
-    shellcheck "${scripts[@]}" || {
-      SUMMARY="shellcheck reported problems"
-      return 1
-    }
+  if ((${#scripts[@]} == 0)); then
+    echo "no scripts found under scripts/"
+    SUMMARY="no scripts found under scripts/"
+    return 1
   fi
+  need shellcheck || return 1
+  shellcheck "${scripts[@]}" || {
+    SUMMARY="shellcheck reported problems"
+    return 1
+  }
   SUMMARY="${#scripts[@]} scripts"
 }
 
 check_workflows() {
-  need actionlint || return 1
+  # The repository requires its CI workflow: without it nothing runs these checks.
+  if [[ ! -f "$ROOT/$CI_WORKFLOW" ]]; then
+    echo "$CI_WORKFLOW is missing"
+    SUMMARY="$CI_WORKFLOW is missing"
+    return 1
+  fi
   local workflows=()
   local workflow
   for workflow in "$ROOT"/.github/workflows/*.yml "$ROOT"/.github/workflows/*.yaml; do
     [[ -f "$workflow" ]] && workflows+=("$workflow")
   done
-  if ((${#workflows[@]} > 0)); then
-    (cd "$ROOT" && actionlint "${workflows[@]}") || {
-      SUMMARY="actionlint reported problems"
-      return 1
-    }
-  fi
+  need actionlint || return 1
+  (cd "$ROOT" && actionlint "${workflows[@]}") || {
+    SUMMARY="actionlint reported problems"
+    return 1
+  }
   SUMMARY="${#workflows[@]} workflows"
 }
 
