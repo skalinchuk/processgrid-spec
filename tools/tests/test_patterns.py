@@ -180,7 +180,7 @@ def test_pattern_properties_keys_have_the_profile_meaning(repo: Repo) -> None:
     repo.write_json("examples/invalid/map/newline-key.json", {"abc\n": 1})
     repo.write_json(
         "examples/invalid/map/newline-key.json.expected.json",
-        [{"code": "PGS005", "pointer": ""}],
+        [{"code": "PGS005", "pointer": "/abc\n"}],
     )
     assert repo.codes() == []
 

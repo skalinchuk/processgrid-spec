@@ -282,7 +282,8 @@ is the empty string. In particular:
 | Violation | Pointer |
 | --- | --- |
 | `required` | the object that lacks the property |
-| `additionalProperties`, `unevaluatedProperties` | the object that has the extra property |
+| `additionalProperties: false` | each property the object may not have, one diagnostic per property |
+| `unevaluatedProperties` | the object that has the extra property |
 | `propertyNames` (any failure of its subschema, `propertyNames: false` included) | the object that has the property |
 | `dependentRequired`, `minProperties`, `maxProperties` | the object |
 | `items: false`, `unevaluatedItems`, `contains`, `minItems`, `maxItems`, `uniqueItems` | the array |

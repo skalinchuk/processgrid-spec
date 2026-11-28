@@ -104,6 +104,9 @@ def test_load_table_reports_a_missing_or_unparsable_file(repo: Repo) -> None:
     assert broken.value.findings[0].code.value == "PGD002"
 
 
+# `additionalProperties: false` reports the member it rejects, here `a`, not its object.
+MEMBER = {"additionalProperties": "/a"}
+
 SCHEMA_PER_KEYWORD: list[tuple[str, dict[str, JsonValue], JsonValue]] = [
     ("type", {"type": "string"}, 1),
     ("required", {"required": ["a"]}, {}),
@@ -142,7 +145,7 @@ SCHEMA_PER_KEYWORD: list[tuple[str, dict[str, JsonValue], JsonValue]] = [
 def test_each_keyword_maps_to_its_code_at_the_instance(
     keyword: str, schema: dict[str, Any], instance: JsonValue, table: DiagnosticTable
 ) -> None:
-    assert diagnose(schema, instance, table) == [(table.keywords[keyword], "")]
+    assert diagnose(schema, instance, table) == [(table.keywords[keyword], MEMBER.get(keyword, ""))]
     assert table.keywords[keyword] != table.fallback
 
 
@@ -159,11 +162,25 @@ def test_false_branch_is_one_more_branch_that_fails(table: DiagnosticTable) -> N
     assert diagnose(schema, "ab", table) == []
 
 
-def test_closing_keywords_set_to_false_point_at_the_container(table: DiagnosticTable) -> None:
+def test_closing_keywords_set_to_false(table: DiagnosticTable) -> None:
+    """`items: false` points at the array; `additionalProperties: false` at the member."""
     schema = {"properties": {"o": {"additionalProperties": False}, "l": {"items": False}}}
     assert diagnose(schema, {"o": {"x": 1}, "l": [1]}, table) == [
         ("PGS009", "/l"),
-        ("PGS005", "/o"),
+        ("PGS005", "/o/x"),
+    ]
+
+
+def test_each_undeclared_member_is_reported_where_it_is(table: DiagnosticTable) -> None:
+    schema: dict[str, JsonValue] = {
+        "properties": {"kind": {"const": "skill"}},
+        "patternProperties": {"^x-": {}},
+        "additionalProperties": False,
+    }
+    instance: JsonValue = {"kind": "skill", "x-note": 1, "cases": [], "a/b": 2}
+    assert diagnose(schema, instance, table) == [
+        ("PGS005", "/a~1b"),
+        ("PGS005", "/cases"),
     ]
 
 
@@ -188,8 +205,8 @@ def test_pointer_is_the_instance_location_of_the_violation(table: DiagnosticTabl
     }
     instance: JsonValue = {"steps": [{"a/b": 1}, {"a/b": "x", "extra": 1}]}
     assert diagnose(schema, instance, table) == [
-        ("PGS005", "/steps/1"),
         ("PGS002", "/steps/1/a~1b"),
+        ("PGS005", "/steps/1/extra"),
     ]
 
 
@@ -224,9 +241,10 @@ def test_forbidden_property_names_use_the_code_of_property_names(table: Diagnost
 def test_keyword_set_to_false_keeps_its_own_code_at_the_container(
     schema: dict[str, Any], instance: JsonValue, keyword: str, table: DiagnosticTable
 ) -> None:
-    assert diagnose(schema, instance, table) == [(table.keywords[keyword], "")]
+    member = MEMBER.get(keyword, "")
+    assert diagnose(schema, instance, table) == [(table.keywords[keyword], member)]
     assert diagnose({"properties": {"v": schema}}, {"v": instance}, table) == [
-        (table.keywords[keyword], "/v")
+        (table.keywords[keyword], "/v" + member)
     ]
 
 

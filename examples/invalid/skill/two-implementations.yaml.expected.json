@@ -1,6 +1,10 @@
 [
   {
     "code": "PGS005",
-    "pointer": "/spec/implementation"
+    "pointer": "/spec/implementation/entrypoint"
+  },
+  {
+    "code": "PGS005",
+    "pointer": "/spec/implementation/runtime"
   }
 ]

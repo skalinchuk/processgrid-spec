@@ -36,8 +36,8 @@ def test_valid_and_invalid_examples_pass(widget_repo: Repo) -> None:
 def test_valid_example_that_violates_its_schema_is_a_finding(widget_repo: Repo) -> None:
     widget_repo.write("examples/valid/widget/bad.yaml", "kind: Gadget\nspec: {}\nextra: 1\n")
     assert widget_repo.codes() == [
-        "examples/valid/widget/bad.yaml#: PGE003 PGS005 Additional properties are not allowed "
-        "('extra' was unexpected)",
+        "examples/valid/widget/bad.yaml#/extra: PGE003 PGS005 'extra' is not a member this object "
+        "may have",
         "examples/valid/widget/bad.yaml#/kind: PGE003 PGS004 'Widget' was expected",
         "examples/valid/widget/bad.yaml#/spec: PGE003 PGS001 'size' is a required property",
     ]

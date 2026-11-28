@@ -291,6 +291,23 @@ def _excluded_by_discriminator(error: ValidationError, context: SchemaContext) -
     return excluded
 
 
+def _undeclared_members(error: ValidationError) -> list[str]:
+    """The members of the object that neither `properties` nor `patternProperties` admits."""
+    instance, schema = error.instance, error.schema
+    if not isinstance(instance, dict) or not isinstance(schema, dict):
+        return []
+    declared = schema.get("properties", {})
+    patterns = schema.get("patternProperties", {})
+    if not isinstance(declared, dict) or not isinstance(patterns, dict):
+        return []
+    return sorted(
+        name
+        for name in cast("dict[str, object]", instance)
+        if name not in declared
+        and not any(re.search(p, name) for p in cast("dict[str, object]", patterns))
+    )
+
+
 def _reduce(
     error: ValidationError, table: DiagnosticTable, context: SchemaContext
 ) -> set[Diagnostic]:
@@ -315,6 +332,19 @@ def _reduce(
             return reduced
     pointer = pointer_of(error.absolute_path)
     keyword = _keyword(error)
+    if keyword == "additionalProperties" and error.validator_value is False:
+        members = _undeclared_members(error)
+        if members:
+            # Each member that no keyword admits is reported where it is, not at its object.
+            code = table.code_for(keyword)
+            return {
+                Diagnostic(
+                    pointer_of([*error.absolute_path, name]),
+                    code,
+                    f"{name!r} is not a member this object may have",
+                )
+                for name in members
+            }
     # The attribution to `propertyNames` comes first: under it a `false` schema forbids a
     # name, which is a violation of `propertyNames` like any other.
     if keyword != "propertyNames" and error.validator == "not" and error.validator_value == {}:
