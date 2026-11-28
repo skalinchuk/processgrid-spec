@@ -21,6 +21,12 @@ expect:
   outcome: value
   value: true
   celType: bool
+cases:
+  - values:
+      input:
+        a: 0.104
+        b: 0.2
+    value: false
 cel:
   expressible: false
   note: 'CEL has doubles only: input.a + input.b == 0.3 is false. Model money in integer minor units.'
@@ -28,8 +34,8 @@ cel:
     expression: input.a + input.b == 0.3
     value: false
 jsonata:
-  expression: $round(input.a + input.b, 2) = 0.3
-  note: Exact only after rounding to the scale of the amounts; JSONata numbers are doubles.
+  expressible: false
+  note: 'JSONata numbers are doubles. $round(input.a + input.b, 2) = 0.3 is right only for amounts with at most two decimals: it is true for 0.104 and 0.2. Model money in integer minor units.'
   naive:
     expression: input.a + input.b = 0.3
     value: false

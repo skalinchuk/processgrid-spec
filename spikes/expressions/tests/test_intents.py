@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import pytest
 from jsonschema import Draft202012Validator
 
 from expressions.common import reference
+from expressions.common.diagnostics import Json
 from expressions.common.intents import LANGUAGES, Intent, load_all, run, run_naive
 from expressions.common.jsonequal import json_equal
 
@@ -35,6 +37,15 @@ def test_intent_is_well_formed(intent: Intent) -> None:
         assert name in ("input", "state", "steps", "trigger")
         Draft202012Validator.check_schema(variable["type"])  # type: ignore[arg-type]
         Draft202012Validator(variable["type"]).validate(variable["value"])  # type: ignore[arg-type]
+    if intent.more_cases:
+        assert intent.expect["outcome"] == "value", "only a value intent has further cases"
+    for case in intent.more_cases:
+        assert set(case) == {"values", "value"}
+        changed = case["values"]
+        assert isinstance(changed, dict) and changed
+        for name, value in changed.items():
+            assert name in intent.variables
+            Draft202012Validator(intent.variables[name]["type"]).validate(value)  # type: ignore[arg-type]
     for language in LANGUAGES:
         entry = intent.entries[language]
         if not intent.expressible(language):
@@ -53,6 +64,16 @@ def test_naive_expression_gives_the_recorded_value(pair: tuple[Intent, str]) -> 
     naive = intent.entries[language]["naive"]
     assert isinstance(naive, dict)
     assert json_equal(run_naive(intent, language), naive["value"])
+
+
+def test_a_solution_that_fails_one_case_fails_the_intent() -> None:
+    decimal = next(i for i in INTENTS if i.id == "decimal-sum-exact")
+    rounded: dict[str, Json] = {"expression": "$round(input.a + input.b, 2) = 0.3"}
+    trial = replace(decimal, entries={**decimal.entries, "jsonata": rounded})
+    _, *others = trial.cases
+    assert others, "the intent has a case that rounding gets wrong"
+    assert run(replace(trial, more_cases=()), "jsonata").status == "pass"
+    assert run(trial, "jsonata").status == "fail"
 
 
 def test_at_least_forty_intents_cover_every_behaviour() -> None:

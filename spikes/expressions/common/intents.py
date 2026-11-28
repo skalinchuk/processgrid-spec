@@ -31,6 +31,7 @@ class Intent:
     expect: dict[str, Json]
     entries: dict[str, dict[str, Json]]
     path: Path
+    more_cases: tuple[dict[str, Json], ...] = ()
 
     @property
     def schemas(self) -> dict[str, Json]:
@@ -41,6 +42,20 @@ class Intent:
     def values(self) -> dict[str, Json]:
         """The value of each variable."""
         return {name: v["value"] for name, v in self.variables.items()}
+
+    @property
+    def cases(self) -> list[tuple[dict[str, Json], Json]]:
+        """Every case of a value intent: the values of the variables and the expected value.
+
+        The first case is the one given with the variables and `expect`; the others are listed
+        under `cases`, each with the values of the variables it changes. An expression is a
+        solution of the intent only if it gives the expected value in every case.
+        """
+        out = [(self.values, self.expect.get("value"))]
+        for case in self.more_cases:
+            changed = cast("dict[str, Json]", case["values"])
+            out.append(({**self.values, **changed}, case["value"]))
+        return out
 
     def expressible(self, language: str) -> bool:
         """Whether the language has an expression for the intent."""
@@ -58,6 +73,7 @@ def load(path: Path) -> Intent:
         expect=cast("dict[str, Json]", data["expect"]),
         entries={name: cast("dict[str, Json]", data[name]) for name in LANGUAGES},
         path=path,
+        more_cases=tuple(cast("list[dict[str, Json]]", data.get("cases", []))),
     )
 
 
@@ -109,8 +125,11 @@ def _run_cel(intent: Intent, entry: Mapping[str, Json]) -> Result:
         manifest = cel.check_manifest_string(str(entry["template"]), intent.schemas)
         if manifest.diagnostics:
             return Result("fail", f"diagnostics {_codes(manifest.diagnostics)}")
-        outcome = cel.run_manifest_string(manifest, intent.schemas, intent.values)
         found_type = "string"
+        outcomes = [
+            (cel.run_manifest_string(manifest, intent.schemas, values), expected)
+            for values, expected in intent.cases
+        ]
     else:
         checked = cel.check(str(entry["expression"]), intent.schemas)
         if expect["outcome"] == "type-error":
@@ -121,13 +140,18 @@ def _run_cel(intent: Intent, entry: Mapping[str, Json]) -> Result:
         if not checked.ok:
             return Result("fail", f"diagnostics {_codes(checked.diagnostics)}")
         found_type = celtypes.name(checked.type)
-        outcome = cel.run(checked, intent.schemas, intent.values)
-    if outcome.error is not None:
-        return Result("fail", f"evaluation error {outcome.error.code}: {outcome.error.message}")
+        outcomes = [
+            (cel.run(checked, intent.schemas, values), expected)
+            for values, expected in intent.cases
+        ]
     if "celType" in expect and expect["celType"] != found_type:
         return Result("fail", f"type {found_type}, expected {expect['celType']}")
-    if not json_equal(outcome.value, expect["value"]):
-        return Result("fail", f"value {outcome.value!r}, expected {expect['value']!r}")
+    for i, (outcome, expected) in enumerate(outcomes):
+        if outcome.error is not None:
+            error = outcome.error
+            return Result("fail", f"case {i}: evaluation error {error.code}: {error.message}")
+        if not json_equal(outcome.value, expected):
+            return Result("fail", f"case {i}: value {outcome.value!r}, expected {expected!r}")
     return Result("pass")
 
 
@@ -149,10 +173,11 @@ def _run_library(
         return Result("not-detected", str(entry.get("note", "")))
     if names:
         return Result("fail", f"names check reported {[d.message for d in names]}")
-    try:
-        value = evaluate(expression, intent.values)
-    except (jsonata.JsonataError, jmespath.JmespathError) as error:
-        return Result("fail", f"error: {error}")
-    if not json_equal(value, intent.expect["value"]):
-        return Result("fail", f"value {value!r}, expected {intent.expect['value']!r}")
+    for i, (values, expected) in enumerate(intent.cases):
+        try:
+            value = evaluate(expression, values)
+        except (jsonata.JsonataError, jmespath.JmespathError) as error:
+            return Result("fail", f"case {i}: error: {error}")
+        if not json_equal(value, expected):
+            return Result("fail", f"case {i}: value {value!r}, expected {expected!r}")
     return Result("pass")

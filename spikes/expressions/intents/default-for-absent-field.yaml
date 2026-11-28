@@ -19,10 +19,21 @@ expect:
   outcome: value
   value: none
   celType: string
+cases:
+  - values:
+      input:
+        ticketId: T-3
+        note: Leave at the door.
+    value: Leave at the door.
+  - values:
+      input:
+        ticketId: T-3
+        note: ''
+    value: ''
 cel:
   expression: "has(input.note) ? input.note : 'none'"
 jsonata:
   expression: "$exists(input.note) ? input.note : 'none'"
 jmespath:
-  expression: "input.note || 'none'"
-  note: "'||' also replaces an empty string, an empty list and false."
+  expression: "not_null(input.note, 'none')"
+  note: "Not input.note || 'none', which also replaces an empty string, an empty list and false. not_null cannot tell an absent field from a field that is null."

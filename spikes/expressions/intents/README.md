@@ -35,7 +35,8 @@ jmespath:
 | `behaviour` | The number of the behaviour in the list below that the intent exercises. |
 | `description` | One line. |
 | `variables` | The scopes the expression reads (`input`, `state`, `steps`, `trigger`), each with a JSON Schema `type` and a `value`. The tests validate every value against its schema. Each language sees the variables as members of one document, so a plain path such as `input.text` reads the same in all three. |
-| `expect.outcome` | `value`: every expression evaluates to `expect.value`. `type-error`: the mistake must be reported before the expression runs; CEL must report `expect.code`. |
+| `expect.outcome` | `value`: every expression evaluates to `expect.value`, and to the `value` of every further case. `type-error`: the mistake must be reported before the expression runs; CEL must report `expect.code`. |
+| `cases` | Optional, for a value intent: further cases, each with `values`, the values of the variables it changes, and `value`, the expected value. An expression is a solution of the intent only if it gives the expected value in every case; a case that a plausible but wrong expression gets wrong belongs here. The tests validate the values of every case against the schemas. |
 | `expect.celType` | The name of the type the CEL checker assigns, as written in its diagnostics, when it is given. |
 | `<language>.expression` | The expression in that language, without `${ }`. |
 | `cel.template` | Instead of `expression`: a manifest string with embedded `${ … }`, for the interpolation intents. |
@@ -83,11 +84,11 @@ The behaviours the set covers. The profile is required to express those marked *
 | Language | Value intents expressed | Static errors reported before running | Intents it cannot satisfy |
 | --- | --- | --- | --- |
 | CEL (profile) | 49 of 55 | 6 of 6 | 6 |
-| JSONata | 55 of 55 | 1 of 6 (names check) | 5 |
+| JSONata | 54 of 55 | 1 of 6 (names check) | 6 |
 | JMESPath | 44 of 55 | 1 of 6 (names check) | 16 |
 
 - **CEL** cannot express: exact decimal arithmetic (`decimal-sum-exact`), duplicate removal, case conversion, merging objects, slicing, and a sum. Each is in an extension library of CEL that the profile leaves out; the largest and smallest value are expressible but quadratic.
-- **JSONata** expresses everything; exact decimals only by rounding with `$round`. It reports one of the six type errors (the misspelt name), and only through the spike's names check.
+- **JSONata** expresses everything but exact decimal arithmetic: `$round(input.a + input.b, 2) = 0.3` is right only for amounts with at most two decimals. It reports one of the six type errors (the misspelt name), and only through the spike's names check.
 - **JMESPath** cannot express arithmetic, remainders, timestamps, regular expressions, case conversion, duplicate removal, a map lookup by a computed key, or a filter that compares with a value outside the current element. The community dialect of JMESPath adds arithmetic and the root reference `$`; see [the survey](../survey.md).
 
-Every expression that a language has evaluates to the expected value in that language.
+Every expression that a language has evaluates to the expected value in that language, in every case of its intent.

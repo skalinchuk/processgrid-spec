@@ -29,10 +29,10 @@ Versions: Python 3.12; `jsonata-python` 0.7.2, `jmespath` 1.1.0, and, for the cr
 | Language | Value intents expressed | Static errors reported before running | Intents it cannot satisfy |
 | --- | --- | --- | --- |
 | CEL (profile) | 49 of 55 | 6 of 6 | 6 |
-| JSONata | 55 of 55 | 1 of 6 | 5 |
+| JSONata | 54 of 55 | 1 of 6 | 6 |
 | JMESPath | 44 of 55 | 1 of 6 | 16 |
 
-Every expression that a language has evaluates to its expected value. Every behaviour the profile is required to express has an intent and a CEL expression that passes. What each language cannot do, and what an author does instead, is in [the intents' README](intents/README.md#results).
+Every expression that a language has evaluates to its expected value in every case of its intent; an expression that is right for some of the inputs the schemas allow and wrong for others does not count. Every behaviour the profile is required to express has an intent and a CEL expression that passes. What each language cannot do, and what an author does instead, is in [the intents' README](intents/README.md#results).
 
 ### Static checking: can a wrong field name be reported before execution?
 
@@ -53,7 +53,7 @@ The profile catalogues 19 mistakes that authors carry over from JavaScript and P
 | Language | `0.1 + 0.2 == 0.3` | What works |
 | --- | --- | --- |
 | CEL | `false`: numbers are binary doubles | Integer minor units (`int` arithmetic is exact and overflow is an error). No rounding function in the profile. |
-| JSONata | `false`: numbers are binary doubles | `$round(a + b, 2) = 0.3` is `true`; integer minor units. |
+| JSONata | `false`: numbers are binary doubles | Integer minor units. `$round(a + b, 2) = 0.3` is `true`, but it is also `true` for `0.104 + 0.2`: rounding is exact only for amounts with at most two decimals. |
 | JMESPath | no arithmetic; `sum([0.1, 0.2])` is `0.30000000000000004` | `sum` of integer minor units. |
 
 None of the three has a decimal type. The profile recommends integer minor units; a decimal type is an open question.
