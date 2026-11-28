@@ -1,0 +1,22 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: dev
+spec:
+  connections:
+    lab-database:
+      connection: lims-sandbox
+  secretStore:
+    store: lab-vault
+    prefix: lab/dev
+  channels:
+    processes:
+      sample-intake:
+        next: 1.6.0-beta.1
+  effects:
+    allow:
+      - network.read
+      - database.read
+      - database.write
+      - model.invoke
+      - lab-instruments/centrifuge.start

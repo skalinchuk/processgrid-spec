@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: prod
+  description: The production laboratory, with the instruments of hall B.
+  labels:
+    lab.example/site: hall-b
+spec:
+  connections:
+    lab-database:
+      connection: lims-primary
+    balance-gateway:
+      connection: balance-gateway-hall-b
+    lab-model:
+      connection: hosted-model-eu
+  secretStore:
+    store: lab-vault
+    prefix: lab/prod
+  channels:
+    processes:
+      sample-intake:
+        stable: 1.4.0
+        canary: 1.5.0-rc.2
+      batch-analysis:
+        stable: 0.3.0
+    agents:
+      sample-classifier:
+        stable: 2.1.0
+  effects:
+    deny:
+      - money.move
+      - code.execute
+  payloadCapture:
+    inputs: digest
+    outputs: full

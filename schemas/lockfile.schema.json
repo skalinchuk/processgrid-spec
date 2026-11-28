@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/lockfile.schema.json",
+  "title": "Lockfile",
+  "description": "The lockfile `processgrid.lock` of a package: the exact version and content digest of every package in its dependency graph, and the version and content digest that every reference from one package to a manifest of another resolves to. It is a document of its own and not a manifest: it has no envelope. Explained in docs/manifests/package.md.",
+  "type": "object",
+  "properties": {
+    "lockfileVersion": {
+      "description": "The version of the lockfile format, which is 1.",
+      "type": "integer",
+      "const": 1
+    },
+    "package": {
+      "description": "The name of the package whose root holds the lockfile; it is the name in its descriptor.",
+      "$ref": "common/name.schema.json"
+    },
+    "packages": {
+      "$ref": "#/$defs/packages"
+    },
+    "references": {
+      "$ref": "#/$defs/references"
+    }
+  },
+  "required": [
+    "lockfileVersion",
+    "package",
+    "packages",
+    "references"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {
+      "description": "A content digest: `sha256:` followed by the SHA-256 hash in 64 lower-case hexadecimal digits, computed by the digest rule of docs/versioning.md.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "packages": {
+      "description": "Every package that the package depends on, directly or through other packages: a map from the name of each package to the one version that was selected for the whole graph. The map is open because its keys are names of packages.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the package.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/lockedPackage"
+      }
+    },
+    "lockedPackage": {
+      "description": "The selected version of one package and the digest of its content.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The selected version.",
+          "$ref": "common/version.schema.json"
+        },
+        "digest": {
+          "description": "The package digest of that version.",
+          "$ref": "#/$defs/digest"
+        },
+        "dependencies": {
+          "description": "The direct dependencies of that version: a map from the name of each package it depends on to the version selected for it, which is also its entry in `packages`. The map is open because its keys are names of packages.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of the package depended on.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "common/version.schema.json"
+          }
+        }
+      },
+      "required": [
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "references": {
+      "description": "Every reference `name@range` that a manifest of one package in the graph makes to a manifest of another, with what it resolves to. A reference to a manifest of the same package is not listed: the digest of the package covers it.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lockedReference"
+      },
+      "uniqueItems": true
+    },
+    "lockedReference": {
+      "description": "One reference and the manifest version it resolves to.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The name of the package whose manifest makes the reference; the name of the package that holds the lockfile for its own manifests.",
+          "$ref": "common/name.schema.json"
+        },
+        "kind": {
+          "description": "The kind of manifest the reference requires.",
+          "type": "string",
+          "enum": [
+            "Skill",
+            "Agent",
+            "Process"
+          ]
+        },
+        "reference": {
+          "description": "The reference as it is written, `name@range`.",
+          "$ref": "common/manifest-reference.schema.json"
+        },
+        "package": {
+          "description": "The name of the package that holds the manifest the reference resolves to.",
+          "$ref": "common/name.schema.json"
+        },
+        "version": {
+          "description": "The version of the manifest the reference resolves to.",
+          "$ref": "common/version.schema.json"
+        },
+        "digest": {
+          "description": "The manifest digest of that version.",
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "from",
+        "kind",
+        "reference",
+        "package",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

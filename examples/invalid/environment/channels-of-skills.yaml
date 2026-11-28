@@ -1,0 +1,9 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: staging
+spec:
+  channels:
+    skills:
+      weigh-sample:
+        stable: 1.2.0

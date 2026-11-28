@@ -1,0 +1,138 @@
+# Environment
+
+An `Environment` manifest describes one place where runs execute, such as `dev`, `staging` or `prod`. It binds what the other manifests name only abstractly: the local names of connections to `Connection` manifests, secret names to a secret store, and the channels of processes and agents to versions. It also decides which effects skills may have there, and how much of the data of runs is kept. The schema is [`environment.schema.json`](../../schemas/environment.schema.json).
+
+The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. It builds on the [shared definitions](common.md) and on [Versions of manifests](../versioning.md). The examples come from the laboratory of the other chapters; complete environments are in [`examples/valid/environment/`](../../examples/valid/environment/).
+
+## Contents
+
+- [The manifest](#the-manifest)
+- [Connections](#connections)
+- [Secret store](#secret-store)
+- [Channels](#channels)
+- [Effects](#effects)
+- [Payload capture](#payload-capture)
+- [Static rules](#static-rules)
+
+## The manifest
+
+`Environment` is not a versioned kind: its `metadata` is [`metadata.schema.json`](../../schemas/common/metadata.schema.json), and an environment is identified by its name. Every member of `spec` is optional.
+
+```yaml
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: prod
+spec:
+  connections:
+    lab-database:
+      connection: lims-primary
+  secretStore:
+    store: lab-vault
+    prefix: lab/prod
+  channels:
+    processes:
+      sample-intake:
+        stable: 1.4.0
+        canary: 1.5.0-rc.2
+  effects:
+    deny:
+      - money.move
+  payloadCapture:
+    inputs: digest
+    outputs: full
+```
+
+| Member of `spec` | Meaning |
+| --- | --- |
+| `connections` | The connection bindings: local names to `Connection` manifests. |
+| `secretStore` | The store from which secrets are supplied. |
+| `channels` | The channel pointers of processes and agents. |
+| `effects` | Which effects are allowed and which are denied. |
+| `payloadCapture` | What of inputs and outputs the history of a run keeps. |
+
+## Connections
+
+A skill, an agent or a trigger does not name the system it talks to; it names a connection by a **local name**, such as `lab-database`. `connections` maps each local name to the `Connection` manifest that it stands for in this environment, so that the same process uses a test database in `staging` and the production database in `prod` without a change to any manifest but the environment.
+
+```yaml
+connections:
+  lab-database:
+    connection: lims-primary
+  balance-gateway:
+    connection: balance-gateway-hall-b
+```
+
+A local name is a kebab-case [name](common.md#names); `connection` is the name of a `Connection` manifest. A manifest that runs in the environment MUST find every local name it uses bound there.
+
+## Secret store
+
+Manifests name secrets and never hold them ([Secret references](common.md#secret-references)). `secretStore` names the store from which the environment supplies their values: `store` is the name of a store that the engine or its host provides, and how the engine reaches it is outside this specification. `prefix`, when given, is put before the name of every secret, followed by `/`, so that several environments can share one store: with `prefix: lab/prod`, the secret `lab-database/password` is looked up as `lab/prod/lab-database/password`.
+
+An environment without `secretStore` supplies no secret. Whether every secret a manifest names exists in the store is a static rule, below; that the value of a secret is never recorded is stated with [secret references](common.md#secret-references).
+
+## Channels
+
+`channels` holds the [channel pointers](../versioning.md#channels) of the environment: for each process, under `processes`, and for each agent, under `agents`, a map from the name of a channel to the one version it points to. A pointer is an exact version, never a range.
+
+```yaml
+channels:
+  processes:
+    sample-intake:
+      stable: 1.4.0
+      canary: 1.5.0-rc.2
+  agents:
+    sample-classifier:
+      stable: 2.1.0
+```
+
+Moving a pointer is applying the environment with another version for it; a rollback moves it back. What a pointer may point to, how a run started through it pins its version, and why a run that has started never changes its version, are defined in [Channels](../versioning.md#channels).
+
+## Effects
+
+`effects` decides which [effects](common.md#effects) the skills that run in the environment may have.
+
+- `allow`, when given, lists the effects that are allowed; every other effect is denied. Without `allow`, every effect is allowed that `deny` does not name.
+- `deny` lists effects that are denied, whatever `allow` says.
+
+A skill MAY run in the environment only when every effect it declares is allowed and none is denied. An engine MUST NOT start a step that would invoke a skill whose effects are not permitted, and the static rules below find such a skill before anything runs. An effect is named exactly, by its full name: there are no wildcards, and allowing `network.write` does not allow `lab-instruments/centrifuge.start`.
+
+```yaml
+effects:
+  allow:
+    - network.read
+    - database.read
+    - model.invoke
+  deny:
+    - money.move
+```
+
+## Payload capture
+
+The history of a run records the inputs and outputs of the run, of its steps and of the calls its steps make. `payloadCapture` decides how much of each such payload the history keeps once the run has ended:
+
+| Mode | What is kept |
+| --- | --- |
+| `full` | The value itself. |
+| `digest` | The [digest of the JSON value](../versioning.md#the-hash) and the length in bytes of its canonical JSON, so that two runs can be compared without their data being kept. |
+| `none` | Only that there was a value. |
+
+`inputs` applies to the input of a run, of each step and of each call that a step makes, such as a model call or a tool call of an agent; `outputs` applies to every output and to the payload of every typed failure. Both are `full` by default.
+
+- While a run has not ended, an engine keeps what it needs to continue it, whatever the mode. When the run ends, the engine MUST reduce each payload to what its mode keeps.
+- Secrets are never kept in any mode ([Secret references](common.md#secret-references)).
+- A gate that compares the payloads of past runs, such as the drift gate, needs `full` for what it compares.
+
+## Static rules
+
+Beyond the schema, an environment MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+
+- Every `connection` of a binding names a `Connection` manifest that is available to the environment.
+- Every local connection name that a manifest running in the environment uses is bound in `connections`, to a connection of the type the manifest requires.
+- Every secret that a manifest running in the environment, or a connection it binds, refers to exists in the secret store, under the prefix; an environment without `secretStore` is used by no manifest that refers to a secret.
+- Every key under `channels.processes` names a `Process`, and every key under `channels.agents` names an `Agent`.
+- Every channel points to a version of that manifest that exists, and the version satisfies the conditions of [Channels](../versioning.md#channels).
+- Every effect in `allow` and `deny` is a core effect or is declared by a package available to the environment.
+- No effect is both in `allow` and in `deny`.
+- Every skill that a process or agent pointed to by a channel can invoke declares only effects that the environment permits.
+- When a policy of the environment requires the drift gate, `payloadCapture` keeps inputs and outputs in full.

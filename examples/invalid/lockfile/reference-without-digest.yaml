@@ -1,0 +1,12 @@
+lockfileVersion: 1
+package: lab-analysis
+packages:
+  lab-instruments:
+    version: 2.3.1
+    digest: sha256:9b1d6e0f2c4a8d3e7f5b1a9c2e6d4f8a0b3c5e7d9f1a2b4c6d8e0f1a3b5c7d9e
+references:
+  - from: lab-analysis
+    kind: Skill
+    reference: centrifuge-run@^3.1
+    package: lab-instruments
+    version: 3.2.0

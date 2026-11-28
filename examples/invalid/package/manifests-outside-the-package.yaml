@@ -1,0 +1,8 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: lab-analysis
+  version: 1.4.0
+spec:
+  manifests:
+    - ../shared-skills

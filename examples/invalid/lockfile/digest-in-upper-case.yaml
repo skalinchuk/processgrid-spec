@@ -1,0 +1,7 @@
+lockfileVersion: 1
+package: lab-analysis
+packages:
+  lab-units:
+    version: 1.0.6
+    digest: sha256:2F4E6A8C0B1D3F5A7C9E1B3D5F7A9C0E2B4D6F8A1C3E5B7D9F0A2C4E6B8D0F1A
+references: []

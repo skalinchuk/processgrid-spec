@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/package.schema.json",
+  "title": "Package",
+  "description": "A `Package` manifest, the descriptor of a package, kept in the file `processgrid.yaml` at the root of the package. It names and versions the package, lists the packages it depends on with a version range each, says which of its manifests other packages may use, and declares the extension points the package adds: effects and trigger types. `Package` is a versioned kind. Explained in docs/manifests/package.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which is `Package`.",
+      "type": "string",
+      "const": "Package"
+    },
+    "metadata": {
+      "description": "The name and version of the package, with an optional description and labels.",
+      "$ref": "common/versioned-metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of the descriptor. Every member is optional: a package without members depends on nothing, exports nothing, declares nothing and holds the manifests found under its root.",
+      "type": "object",
+      "properties": {
+        "manifests": {
+          "$ref": "#/$defs/manifests"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/dependencies"
+        },
+        "exports": {
+          "$ref": "#/$defs/exports"
+        },
+        "effects": {
+          "description": "The effects the package declares, each named in the namespace of the package, such as `lab-instruments/centrifuge.start`.",
+          "$ref": "common/effect-declarations.schema.json"
+        },
+        "triggerTypes": {
+          "description": "The trigger types the package declares, each named in the namespace of the package, such as `lab-chat/mention`.",
+          "$ref": "common/trigger-type-declarations.schema.json"
+        }
+      },
+      "additionalProperties": false
+    },
+    "manifests": {
+      "description": "Where the manifests of the package are: paths relative to the root of the package, each a file that holds one manifest or a directory whose `.yaml` and `.yml` files, at any depth, are manifests. Without it the root of the package is the one directory.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/packagePath"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "packagePath": {
+      "description": "A path relative to the root of the package, with `/` as separator: segments of letters, digits, `.`, `_` and `-`, each beginning with a letter, a digit or `_`, so that it can neither climb out of the package nor name a hidden file.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+      "maxLength": 1024
+    },
+    "dependencies": {
+      "description": "The packages this package depends on: a map from the name of each package to the range of its versions that this package accepts. The map is open because its keys are names of packages.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the package depended on.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "description": "The versions of the package that are accepted.",
+        "$ref": "common/version-range.schema.json"
+      }
+    },
+    "exports": {
+      "description": "The manifests of the package that the packages depending on it may use, listed by kind and name. Every version of an exported manifest that the package holds is exported. A manifest that is not listed is private to the package.",
+      "type": "object",
+      "properties": {
+        "skills": {
+          "$ref": "#/$defs/exportedNames"
+        },
+        "agents": {
+          "$ref": "#/$defs/exportedNames"
+        },
+        "processes": {
+          "$ref": "#/$defs/exportedNames"
+        },
+        "connections": {
+          "$ref": "#/$defs/exportedNames"
+        },
+        "evalSuites": {
+          "$ref": "#/$defs/exportedNames"
+        }
+      },
+      "additionalProperties": false
+    },
+    "exportedNames": {
+      "description": "The names of the exported manifests of one kind.",
+      "type": "array",
+      "items": {
+        "$ref": "common/name.schema.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

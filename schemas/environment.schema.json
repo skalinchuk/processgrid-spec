@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/environment.schema.json",
+  "title": "Environment",
+  "description": "An `Environment` manifest: a named place where runs execute, such as `dev`, `staging` or `prod`. It binds the local names of connections to `Connection` manifests, names the secret store that supplies secrets, points the channels of processes and agents at versions, allows and denies effects, and decides what of the inputs and outputs of runs is recorded. `Environment` is not a versioned kind. Explained in docs/manifests/environment.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which is `Environment`.",
+      "type": "string",
+      "const": "Environment"
+    },
+    "metadata": {
+      "description": "The name of the environment, with an optional description and labels.",
+      "$ref": "common/metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of the environment. Every member is optional: an environment without members binds nothing, points no channel, allows every effect and records payloads in full.",
+      "type": "object",
+      "properties": {
+        "connections": {
+          "$ref": "#/$defs/connections"
+        },
+        "secretStore": {
+          "$ref": "#/$defs/secretStore"
+        },
+        "channels": {
+          "$ref": "#/$defs/channels"
+        },
+        "effects": {
+          "$ref": "#/$defs/effects"
+        },
+        "payloadCapture": {
+          "$ref": "#/$defs/payloadCapture"
+        }
+      },
+      "additionalProperties": false
+    },
+    "connections": {
+      "description": "The connection bindings: a map from the local name by which manifests refer to a connection to the `Connection` manifest that it stands for in this environment. The map is open because its keys are names the author chooses.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The local name of the connection, a kebab-case name such as `lab-database`.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/connectionBinding"
+      }
+    },
+    "connectionBinding": {
+      "description": "The binding of one local connection name.",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "description": "The name of the `Connection` manifest that the local name stands for in this environment.",
+          "$ref": "common/name.schema.json"
+        }
+      },
+      "required": [
+        "connection"
+      ],
+      "additionalProperties": false
+    },
+    "secretStore": {
+      "description": "The secret store from which the environment supplies the value of every secret reference. Without it, the environment supplies no secret, and a manifest that refers to one cannot run in it.",
+      "type": "object",
+      "properties": {
+        "store": {
+          "description": "The name of a secret store that the engine or its host provides, such as `lab-vault`. How the engine reaches the store is outside this specification.",
+          "$ref": "common/name.schema.json"
+        },
+        "prefix": {
+          "description": "A prefix of kebab-case names separated by `/` that is put, followed by `/`, before the name of every secret this environment looks up, so that environments can share a store: with `prefix: lab/prod` the secret `lab-database/password` is looked up as `lab/prod/lab-database/password`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*$",
+          "maxLength": 126
+        }
+      },
+      "required": [
+        "store"
+      ],
+      "additionalProperties": false
+    },
+    "channels": {
+      "description": "The channel pointers of the environment: for each process and each agent, a map from the name of a channel to the version it points to. A caller that targets a channel runs the version it points to when the run starts.",
+      "type": "object",
+      "properties": {
+        "processes": {
+          "description": "The channels of processes: a map from the name of a process to its channel pointers. The map is open because its keys are names of manifests.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a process.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/pointers"
+          }
+        },
+        "agents": {
+          "description": "The channels of agents: a map from the name of an agent to its channel pointers. The map is open because its keys are names of manifests.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of an agent.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/pointers"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "pointers": {
+      "description": "The channel pointers of one process or agent: a map from the name of a channel, such as `stable` or `canary`, to the exact version it points to. The map is open because its keys are names the author chooses.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the channel, a kebab-case name.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "description": "The version the channel points to: one exact version, never a range.",
+        "$ref": "common/version.schema.json"
+      }
+    },
+    "effects": {
+      "description": "The effects that skills may have in this environment. A skill may run only when every effect it declares is allowed and none is denied.",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "description": "The effects that are allowed. Without it every effect is allowed that `deny` does not name; with it, only the effects it names.",
+          "type": "array",
+          "items": {
+            "$ref": "common/effect.schema.json"
+          },
+          "uniqueItems": true
+        },
+        "deny": {
+          "description": "The effects that are denied, whatever `allow` says.",
+          "type": "array",
+          "items": {
+            "$ref": "common/effect.schema.json"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "payloadCapture": {
+      "description": "What of the inputs and outputs of runs and steps the history of a run keeps once the run has ended. Secrets are never kept, whatever this says.",
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "description": "What is kept of each input: of a run, of a step and of a call that a step makes. By default `full`.",
+          "$ref": "#/$defs/captureMode"
+        },
+        "outputs": {
+          "description": "What is kept of each output and of each payload of a typed failure. By default `full`.",
+          "$ref": "#/$defs/captureMode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "captureMode": {
+      "description": "How much of a payload is kept: `full`, the value itself; `digest`, only the digest of its canonical JSON and its length in bytes; `none`, nothing but the fact that there was a value.",
+      "type": "string",
+      "enum": [
+        "full",
+        "digest",
+        "none"
+      ]
+    }
+  }
+}

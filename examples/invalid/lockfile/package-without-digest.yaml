@@ -1,0 +1,6 @@
+lockfileVersion: 1
+package: lab-analysis
+packages:
+  lab-units:
+    version: 1.0.6
+references: []

@@ -1,0 +1,9 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: external-audit
+  description: Runs for an external auditor, who may see that runs happened but not their data.
+spec:
+  payloadCapture:
+    inputs: none
+    outputs: none

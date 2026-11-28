@@ -2,7 +2,7 @@
 
 Conventions, the chapters on manifests, and explanatory chapters. The explanatory chapters are informative: they explain the specification and how to work on it, and they never add a requirement. Where a chapter and a normative part of the repository disagree, the normative part is right and the disagreement is a defect in the documentation.
 
-Two parts are normative. The conventions are rules for how the repository is written and changed, they use the BCP 14 key words, and they bind every contribution. The chapters under [`manifests/`](manifests/) define manifests: each states the rules of the schemas it explains, including the static rules that a schema cannot express, and binds manifests and engines.
+Two parts are normative. The conventions are rules for how the repository is written and changed, they use the BCP 14 key words, and they bind every contribution. The chapters under [`manifests/`](manifests/) define manifests: each states the rules of the schemas it explains, including the static rules that a schema cannot express, and binds manifests and engines. The chapter [Versions of manifests](versioning.md), on the identity, digests, lifecycle and channels of versions, is normative in the same way.
 
 ## Contents
 
@@ -19,6 +19,12 @@ Two parts are normative. The conventions are rules for how the repository is wri
 - [Process](manifests/process.md) — the `Process` kind: input, output and state types, typed failures, the graph of steps, the scopes of expressions, the step policy (`retry`, `timeout`, `onError`), the ten step kinds and the static rules of a process.
 
 - [Trigger](manifests/trigger.md) — the `Trigger` kind: the target process and channel, the input computed over the scope `trigger`, the eight built-in types `api`, `webhook`, `schedule`, `event`, `condition`, `state`, `channel` and `manual`, how a package declares a trigger type, and the static rules of a trigger.
+
+- [Environment](manifests/environment.md) — the `Environment` kind: connection bindings, the secret store, channel pointers, allowed and denied effects, payload capture, and the static rules of an environment.
+
+- [Package](manifests/package.md) — the `Package` kind, the descriptor `processgrid.yaml`: the manifests of a package, dependencies and the selection of versions, exports and the resolution of references, extension points, the lockfile `processgrid.lock`, and the static rules of a package.
+
+- [Versions of manifests](versioning.md) — identity by version and digest, the digest rule with worked examples, immutability, compatibility, the lifecycle of a version and channels.
 
 There are no explanatory chapters yet.
 

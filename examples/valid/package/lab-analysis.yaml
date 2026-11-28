@@ -1,0 +1,25 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: lab-analysis
+  version: 1.4.0
+  description: Intake, weighing and analysis of laboratory samples.
+spec:
+  manifests:
+    - skills
+    - processes
+    - evals/weighing.yaml
+  dependencies:
+    lab-instruments: ^2.3
+    lab-units: ~1.0.4
+  exports:
+    processes:
+      - sample-intake
+      - batch-analysis
+    skills:
+      - weigh-sample
+    evalSuites:
+      - weighing-accuracy
+  effects:
+    lab-analysis/report.file:
+      description: File a finished report in the archive of the laboratory, where it can no longer be changed.

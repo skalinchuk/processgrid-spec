@@ -47,5 +47,8 @@
   "money": "schemas/common/money.schema.json",
   "connection": "schemas/connection.schema.json",
   "connection-type-declarations": "schemas/common/connection-type-declarations.schema.json",
-  "model-provider-configuration": "schemas/common/model-provider-configuration.schema.json"
+  "model-provider-configuration": "schemas/common/model-provider-configuration.schema.json",
+  "environment": "schemas/environment.schema.json",
+  "package": "schemas/package.schema.json",
+  "lockfile": "schemas/lockfile.schema.json"
 }
