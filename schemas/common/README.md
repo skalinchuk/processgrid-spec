@@ -24,6 +24,9 @@ Schema definitions that more than one manifest kind uses, such as the manifest e
 | [`money.schema.json`](money.schema.json) | A non-negative amount of money in minor units of a currency. |
 | [`secret-reference.schema.json`](secret-reference.schema.json) | A reference to a secret by name. |
 | [`file-reference.schema.json`](file-reference.schema.json) | A reference to a file of the package by relative path. |
+| [`trigger-type-declarations.schema.json`](trigger-type-declarations.schema.json) | The trigger types a package declares, each with its configuration and the type of its `trigger` scope. |
+| [`latency-budget.schema.json`](latency-budget.schema.json) | Limits on latency percentiles, used by evaluation suites and the performance gate. |
+| [`run.schema.json`](run.schema.json) | The identifier of a run, and the definitions the history of a run shares. |
 | [`diagnostic.schema.json`](diagnostic.schema.json) | The format of a diagnostic: code, severity, location, message, expected and actual value, suggested fix. It is explained in [the conventions](../../docs/conventions.md#diagnostics). |
 | [`schema-diagnostics.json`](schema-diagnostics.json) | The codes of the diagnostics of a schema violation, one for each kind of violation. It is a table, not a schema. |
 
