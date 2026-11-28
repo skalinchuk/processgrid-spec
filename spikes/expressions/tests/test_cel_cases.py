@@ -261,3 +261,23 @@ def test_evaluation_error(expression: str, code: str) -> None:
 
 def test_the_table_has_at_least_a_hundred_expressions() -> None:
     assert len(VALUES_CASES) + len(TYPE_ERRORS) + len(EVALUATION_ERRORS) >= 100
+
+
+def test_a_template_with_a_value_outside_its_schema_reports_a_diagnostic() -> None:
+    checked = api.check_manifest_string("Order ${ input.id }", SCHEMAS)
+    assert not checked.diagnostics
+    outcome = api.run_manifest_string(checked, SCHEMAS, {**VALUES, "input": {"id": 3}})
+    assert outcome.error is not None
+    assert outcome.error.code == "PGX306"
+
+
+def test_a_missing_value_of_a_scope_reports_a_diagnostic() -> None:
+    checked = api.check("input.id", SCHEMAS)
+    values = {name: value for name, value in VALUES.items() if name != "state"}
+    outcome = api.run(checked, SCHEMAS, values)
+    assert outcome.error is not None
+    assert outcome.error.code == "PGX306"
+    template = api.check_manifest_string("Order ${ input.id }", SCHEMAS)
+    outcome = api.run_manifest_string(template, SCHEMAS, values)
+    assert outcome.error is not None
+    assert outcome.error.code == "PGX306"

@@ -71,26 +71,36 @@ class Outcome:
     error: Diagnostic | None = None
 
 
+def bind_scopes(schemas: Schemas, values: Mapping[str, Json]) -> dict[str, Value]:
+    """Convert the values of the scopes to CEL values, raising PGX306 if one does not fit."""
+    types = scope_types(schemas)
+    bound: dict[str, Value] = {}
+    for name, type_ in types.items():
+        if name not in values:
+            raise EvaluationError(
+                diagnostic("PGX306", f"/{name}: the scope has no value", (0, 0), actual=name)
+            )
+        try:
+            bound[name] = bind(values[name], type_, f"/{name}")
+        except BindingError as error:
+            raise EvaluationError(diagnostic("PGX306", str(error), (0, 0))) from error
+    return bound
+
+
 def run(checked: Checked, schemas: Schemas, values: Mapping[str, Json]) -> Outcome:
     """Evaluate a well-typed expression with the values of the scopes."""
     assert checked.ok and checked.node is not None
-    types = scope_types(schemas)
     try:
-        bound = {name: bind(values[name], types[name], f"/{name}") for name in types}
-    except BindingError as error:
-        return Outcome(error=diagnostic("PGX306", str(error), (0, 0)))
-    try:
+        bound = bind_scopes(schemas, values)
         return Outcome(to_json(evaluate(checked.node, bound), checked.node))
     except EvaluationError as error:
         return Outcome(error=error.diagnostic)
 
 
 def run_value(checked: Checked, schemas: Schemas, values: Mapping[str, Json]) -> Value:
-    """Evaluate and return the CEL value, raising on an error."""
+    """Evaluate and return the CEL value, raising EvaluationError on an error."""
     assert checked.node is not None
-    types = scope_types(schemas)
-    bound = {name: bind(values[name], types[name], f"/{name}") for name in types}
-    return evaluate(checked.node, bound)
+    return evaluate(checked.node, bind_scopes(schemas, values))
 
 
 # Manifest strings.
