@@ -54,13 +54,17 @@ typeCheckingMode = "strict"
 pythonVersion = "3.12"
 venvPath = "."
 venv = ".venv"
+# The tests reuse the repository checker's example discovery and document loader.
+extraPaths = ["../../tools/src"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
 files = ["."]
 exclude = ["^ts/", "^\\.venv/"]
+mypy_path = "../../tools/src"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
+pythonpath = ["../../tools/src"]
