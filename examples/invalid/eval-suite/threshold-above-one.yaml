@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: classification-accuracy
+spec:
+  target:
+    kind: agent
+    uses: sample-classifier@^2
+  dataset:
+    file: evals/classification.jsonl
+  metrics:
+    label-match:
+      class: deterministic
+      uses: match-label@^1
+      threshold: 90

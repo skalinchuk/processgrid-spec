@@ -121,7 +121,7 @@ The history of a run records the inputs and outputs of the run, of its steps and
 
 - While a run has not ended, an engine keeps what it needs to continue it, whatever the mode. When the run ends, the engine MUST reduce each payload to what its mode keeps.
 - Secrets are never kept in any mode ([Secret references](common.md#secret-references)).
-- A gate that compares the payloads of past runs, such as the drift gate, needs `full` for what it compares.
+- A gate that compares the payloads of past runs, such as the [drift gate](policy.md#the-gates), needs `full` for what it compares.
 
 ## Static rules
 

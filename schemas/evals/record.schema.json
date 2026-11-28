@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/evals/record.schema.json",
+  "title": "Dataset record",
+  "description": "One record of the dataset of an `EvalSuite`: one case, with the input the target is run with, optionally the output it is expected to produce, and optionally metadata for the metrics. A dataset is a file in JSON Lines, one record on each line. Explained in docs/manifests/eval-suite.md.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "The identifier of the case, unique within the dataset: letters, digits, `.`, `_` and `-`, beginning with a letter or a digit, such as `balance-drift-07`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "maxLength": 128
+    },
+    "input": {
+      "description": "The input the target is run with; it has the input type of the target."
+    },
+    "expected": {
+      "description": "The output the target is expected to produce, for the metrics that compare with it; it has the output type of the target."
+    },
+    "metadata": {
+      "description": "Further data about the case that metrics may read, such as the expected path or tool calls, or a category to group results by. The map is open because its keys and values are the author's.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of a metadata member, a lower camelCase identifier.",
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "description": "Any JSON value."
+      }
+    }
+  },
+  "required": [
+    "id",
+    "input"
+  ],
+  "additionalProperties": false
+}

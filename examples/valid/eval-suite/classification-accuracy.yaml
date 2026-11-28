@@ -1,0 +1,38 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: classification-accuracy
+  description: Whether the classifier labels spectra as the reference laboratory did, and explains why.
+spec:
+  target:
+    kind: agent
+    uses: sample-classifier@^2
+  dataset:
+    file: evals/classification.jsonl
+  judge:
+    connection: judge-model
+  metrics:
+    label-match:
+      class: deterministic
+      uses: match-label@^1
+      threshold: 0.9
+    expected-tools:
+      class: deterministic
+      uses: match-tool-calls@^1.1
+      aggregate: min
+      threshold: 1
+    reasoning-sound:
+      class: model-judged
+      uses: judge-reasoning@^1.2
+      aggregate: median
+      threshold: 0.75
+  budgets:
+    latency:
+      p50: 2s
+      p95: 8s
+    costPerCase:
+      amount: 3
+      currency: EUR
+  baseline:
+    channel: stable
+    maxRegression: 0.02

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/latency-budget.schema.json",
+  "title": "Latency budget",
+  "description": "The longest latency allowed at each of the percentiles `p50`, `p90`, `p95` and `p99`, each a duration; a percentile that is not given is not limited. The percentile *p* of a set of latencies is the smallest of them that at least *p* per cent of them do not exceed. Explained in docs/manifests/eval-suite.md.",
+  "type": "object",
+  "properties": {
+    "p50": {
+      "description": "The longest latency allowed at the median.",
+      "$ref": "duration.schema.json"
+    },
+    "p90": {
+      "description": "The longest latency allowed at the 90th percentile.",
+      "$ref": "duration.schema.json"
+    },
+    "p95": {
+      "description": "The longest latency allowed at the 95th percentile.",
+      "$ref": "duration.schema.json"
+    },
+    "p99": {
+      "description": "The longest latency allowed at the 99th percentile.",
+      "$ref": "duration.schema.json"
+    }
+  },
+  "additionalProperties": false
+}

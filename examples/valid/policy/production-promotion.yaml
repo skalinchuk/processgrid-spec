@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: production-promotion
+spec:
+  environments:
+    - prod
+  gates:
+    static:
+      failOnWarnings: true
+    unit: {}
+    simulation:
+      minPassRate: 0.95
+    evaluation:
+      suites:
+        - classification-accuracy
+        - intake-end-to-end
+    security:
+      maxSeverity: low
+    performance:
+      suites:
+        - intake-end-to-end
+      latency:
+        p95: 30s
+      maxErrorRate: 0.01
+    drift:
+      suite: classification-accuracy
+      metrics:
+        - reasoning-sound
+      window: 3d
+      minRuns: 200
+      maxDrift: 0.05

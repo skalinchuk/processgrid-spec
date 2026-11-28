@@ -24,6 +24,10 @@ Two parts are normative. The conventions are rules for how the repository is wri
 
 - [Package](manifests/package.md) — the `Package` kind, the descriptor `processgrid.yaml`: the manifests of a package, dependencies and the selection of versions, exports and the resolution of references, extension points, the lockfile `processgrid.lock`, and the static rules of a package.
 
+- [EvalSuite](manifests/eval-suite.md) — the `EvalSuite` kind: target, the dataset and its record format, deterministic and model-judged metrics and the metric contract, the judge connection, budgets of latency and cost, the baseline, the result of a suite, and its static rules.
+
+- [Policy](manifests/policy.md) — the `Policy` kind: the seven gates and their thresholds, promotion into an environment, and the static rules of a policy.
+
 - [Versions of manifests](versioning.md) — identity by version and digest, the digest rule with worked examples, immutability, compatibility, the lifecycle of a version and channels.
 
 There are no explanatory chapters yet.

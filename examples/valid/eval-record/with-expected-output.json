@@ -1,0 +1,20 @@
+{
+  "id": "spectrum-13",
+  "input": {
+    "sampleId": "S-000413",
+    "spectrum": [
+      0.12,
+      0.31,
+      0.08
+    ]
+  },
+  "expected": {
+    "label": "organic"
+  },
+  "metadata": {
+    "expectedTools": [
+      "lookup-reference-spectra"
+    ],
+    "category": "hard"
+  }
+}

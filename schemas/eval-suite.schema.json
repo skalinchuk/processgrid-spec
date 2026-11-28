@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/eval-suite.schema.json",
+  "title": "EvalSuite",
+  "description": "An `EvalSuite` manifest: an evaluation of an agent or a process. It names the target, a dataset of cases, the connection through which model-judged metrics call a model, the metrics with the threshold each must reach, budgets of latency and cost, and optionally a baseline that the target must not fall behind. `EvalSuite` is not a versioned kind. Explained in docs/manifests/eval-suite.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which is `EvalSuite`.",
+      "type": "string",
+      "const": "EvalSuite"
+    },
+    "metadata": {
+      "description": "The name of the suite, with an optional description and labels.",
+      "$ref": "common/metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of the suite.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "dataset": {
+          "description": "The dataset: a file of the package in the format of a dataset, JSON Lines with one record for each case.",
+          "$ref": "common/file-reference.schema.json"
+        },
+        "judge": {
+          "$ref": "#/$defs/judge"
+        },
+        "metrics": {
+          "$ref": "#/$defs/metrics"
+        },
+        "budgets": {
+          "$ref": "#/$defs/budgets"
+        },
+        "baseline": {
+          "$ref": "#/$defs/baseline"
+        }
+      },
+      "required": [
+        "target",
+        "dataset",
+        "metrics"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "description": "What the suite evaluates: an agent or a process, and the range of its versions the suite applies to.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of the target: `agent` or `process`.",
+          "type": "string",
+          "enum": [
+            "agent",
+            "process"
+          ]
+        },
+        "uses": {
+          "description": "The target, as a reference `name@range`. The range says which versions the suite can evaluate.",
+          "$ref": "common/manifest-reference.schema.json"
+        }
+      },
+      "required": [
+        "kind",
+        "uses"
+      ],
+      "additionalProperties": false
+    },
+    "judge": {
+      "description": "How model-judged metrics reach a model.",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "description": "The local name of the connection, bound in the environment the suite runs in, through which every model-judged metric calls its model, in place of the connection its skill names.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "maxLength": 63
+        }
+      },
+      "required": [
+        "connection"
+      ],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "description": "The metrics of the suite: a map from the name of each metric, a kebab-case name, to the metric. The map is open because its keys are names the author chooses.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the metric within the suite.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/metric"
+      }
+    },
+    "metric": {
+      "description": "One metric: the skill that scores a case, its class, how the scores of the cases are aggregated, and the threshold the aggregate must reach.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "`deterministic`, a skill that computes the score from the case and the observation alone; or `model-judged`, a prompt skill that asks a model for the score.",
+          "type": "string",
+          "enum": [
+            "deterministic",
+            "model-judged"
+          ]
+        },
+        "uses": {
+          "description": "The skill that scores one case, as a reference `name@range`.",
+          "$ref": "common/manifest-reference.schema.json"
+        },
+        "aggregate": {
+          "description": "How the scores of the cases are combined into the score of the suite: `mean` (the default), `median` or `min`.",
+          "type": "string",
+          "enum": [
+            "mean",
+            "median",
+            "min"
+          ]
+        },
+        "threshold": {
+          "$ref": "#/$defs/score"
+        }
+      },
+      "required": [
+        "class",
+        "uses",
+        "threshold"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "description": "A score from 0, the worst, to 1, the best.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "budgets": {
+      "description": "Limits on what running the target costs. A suite whose cases exceed a budget fails, whatever its scores.",
+      "type": "object",
+      "properties": {
+        "latency": {
+          "description": "The longest latency of a case allowed at each percentile, the latency of a case being the time from the start of its run to its end.",
+          "$ref": "common/latency-budget.schema.json"
+        },
+        "costPerCase": {
+          "description": "The largest mean cost of a case.",
+          "$ref": "#/$defs/money"
+        }
+      },
+      "additionalProperties": false
+    },
+    "money": {
+      "description": "An amount of money: an integer number of the minor unit of a currency, so that no amount is ever rounded.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "The amount in the minor unit of the currency, such as cents for `EUR`: `250` with `EUR` is 2.50 euros. For a currency without a minor unit, the amount is in its major unit.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "description": "The currency, by its three-letter code of ISO 4217, such as `EUR`.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false
+    },
+    "baseline": {
+      "description": "The version the target is compared with: the one a channel points to in the environment the suite runs in. The suite fails when a metric's score falls below the baseline's by more than `maxRegression`.",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The name of the channel of the target whose version is the baseline, such as `stable`.",
+          "$ref": "common/name.schema.json"
+        },
+        "maxRegression": {
+          "description": "How far, on the scale of scores from 0 to 1, the score of each metric may fall below the score of the baseline. By default 0: no metric may be worse.",
+          "$ref": "#/$defs/score"
+        }
+      },
+      "required": [
+        "channel"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

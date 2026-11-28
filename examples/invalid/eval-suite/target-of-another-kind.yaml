@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: weighing-accuracy
+spec:
+  target:
+    kind: skill
+    uses: weigh-sample@^1.2
+  dataset:
+    file: evals/weighing.jsonl
+  metrics:
+    mass-within-tolerance:
+      class: deterministic
+      uses: match-mass@^1
+      threshold: 0.99

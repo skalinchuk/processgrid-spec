@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/policy.schema.json",
+  "title": "Policy",
+  "description": "A `Policy` manifest: the gates that a version of a process or an agent must pass, at the thresholds given, before a channel of the environments it names may point to it. The gates are `static`, `unit`, `simulation`, `evaluation`, `security`, `performance` and `drift`; a gate that is not listed is not required. `Policy` is not a versioned kind. Explained in docs/manifests/policy.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which is `Policy`.",
+      "type": "string",
+      "const": "Policy"
+    },
+    "metadata": {
+      "description": "The name of the policy, with an optional description and labels.",
+      "$ref": "common/metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of the policy.",
+      "type": "object",
+      "properties": {
+        "environments": {
+          "description": "The names of the environments the policy applies to.",
+          "type": "array",
+          "items": {
+            "$ref": "common/name.schema.json"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "allowUnreleased": {
+          "description": "Whether a channel of these environments may point to a version that is `verified` but not yet released. By default `false`.",
+          "type": "boolean"
+        },
+        "gates": {
+          "$ref": "#/$defs/gates"
+        }
+      },
+      "required": [
+        "environments",
+        "gates"
+      ],
+      "additionalProperties": false
+    },
+    "gates": {
+      "description": "The gates required for promotion into the environments, each with its thresholds. A member names a gate; there are no other gates.",
+      "type": "object",
+      "properties": {
+        "static": {
+          "$ref": "#/$defs/staticGate"
+        },
+        "unit": {
+          "$ref": "#/$defs/unitGate"
+        },
+        "simulation": {
+          "$ref": "#/$defs/simulationGate"
+        },
+        "evaluation": {
+          "$ref": "#/$defs/evaluationGate"
+        },
+        "security": {
+          "$ref": "#/$defs/securityGate"
+        },
+        "performance": {
+          "$ref": "#/$defs/performanceGate"
+        },
+        "drift": {
+          "$ref": "#/$defs/driftGate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rate": {
+      "description": "A proportion from 0 to 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "suiteNames": {
+      "description": "The names of `EvalSuite` manifests.",
+      "type": "array",
+      "items": {
+        "$ref": "common/name.schema.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "staticGate": {
+      "description": "The static gate: the version satisfies its schema and every static rule.",
+      "type": "object",
+      "properties": {
+        "failOnWarnings": {
+          "description": "Whether a diagnostic of severity `warning` fails the gate as well as one of severity `error`. By default `false`.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "unitGate": {
+      "description": "The unit gate: the tests the package provides for the version pass.",
+      "type": "object",
+      "properties": {
+        "minPassRate": {
+          "description": "The smallest proportion of the tests that must pass. By default 1: every test.",
+          "$ref": "#/$defs/rate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "simulationGate": {
+      "description": "The simulation gate: the scenarios the package provides for the version, in which skills are replaced by simulated results, end as they expect.",
+      "type": "object",
+      "properties": {
+        "minPassRate": {
+          "description": "The smallest proportion of the scenarios that must pass. By default 1: every scenario.",
+          "$ref": "#/$defs/rate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluationGate": {
+      "description": "The evaluation gate: the evaluation suites that target the version pass, with their own thresholds, budgets and baselines.",
+      "type": "object",
+      "properties": {
+        "suites": {
+          "description": "The suites to run. Each suite whose target names the version and whose range admits it is run; at least one of them must.",
+          "$ref": "#/$defs/suiteNames"
+        }
+      },
+      "required": [
+        "suites"
+      ],
+      "additionalProperties": false
+    },
+    "securityGate": {
+      "description": "The security gate: the findings of the security checks of the version are no more severe than allowed.",
+      "type": "object",
+      "properties": {
+        "maxSeverity": {
+          "description": "The most severe finding that is tolerated: `none`, so that any finding fails the gate, or `low`, `medium` or `high`. A finding of severity `critical` always fails it.",
+          "type": "string",
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "maxSeverity"
+      ],
+      "additionalProperties": false
+    },
+    "performanceGate": {
+      "description": "The performance gate: run with the inputs of the datasets of the named suites, the version stays within the limits of latency and of failures.",
+      "type": "object",
+      "properties": {
+        "suites": {
+          "description": "The suites whose datasets supply the inputs of the runs.",
+          "$ref": "#/$defs/suiteNames"
+        },
+        "latency": {
+          "description": "The longest latency of a run allowed at each percentile.",
+          "$ref": "common/latency-budget.schema.json"
+        },
+        "maxErrorRate": {
+          "description": "The largest proportion of the runs that may fail.",
+          "$ref": "#/$defs/rate"
+        }
+      },
+      "required": [
+        "suites"
+      ],
+      "additionalProperties": false
+    },
+    "driftGate": {
+      "description": "The drift gate: the version behaves in the environment as it did in evaluation. Metrics of a suite score the runs of the version in the environment over a window of time, and their scores are compared with the scores of the same metrics in the evaluation of the version.",
+      "type": "object",
+      "properties": {
+        "suite": {
+          "description": "The name of the `EvalSuite` whose metrics score the runs.",
+          "$ref": "common/name.schema.json"
+        },
+        "metrics": {
+          "description": "The names of the metrics of the suite that are compared. They must be able to score a case without an expected output.",
+          "type": "array",
+          "items": {
+            "$ref": "common/name.schema.json"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "window": {
+          "description": "How far back from the time the gate runs the runs of the version are taken.",
+          "$ref": "common/duration.schema.json"
+        },
+        "minRuns": {
+          "description": "The smallest number of runs within the window for the gate to decide; with fewer the gate fails. By default 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxDrift": {
+          "description": "How far, on the scale of scores from 0 to 1, the score of each metric over the runs may fall below its score in evaluation.",
+          "$ref": "#/$defs/rate"
+        }
+      },
+      "required": [
+        "suite",
+        "metrics",
+        "window",
+        "maxDrift"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

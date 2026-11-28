@@ -1,0 +1,12 @@
+{
+  "id": "intake-004",
+  "input": {
+    "sampleId": "S-000004"
+  },
+  "metadata": {
+    "expected-path": [
+      "weigh",
+      "done"
+    ]
+  }
+}

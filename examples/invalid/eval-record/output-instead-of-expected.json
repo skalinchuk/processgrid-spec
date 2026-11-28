@@ -1,0 +1,9 @@
+{
+  "id": "intake-003",
+  "input": {
+    "sampleId": "S-000003"
+  },
+  "output": {
+    "accepted": false
+  }
+}

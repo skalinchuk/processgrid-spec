@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: staging-promotion
+spec:
+  gates:
+    static: {}

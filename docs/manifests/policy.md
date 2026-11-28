@@ -1,0 +1,97 @@
+# Policy
+
+A `Policy` manifest says what a version of a process or an agent must have passed before a channel of an environment may point to it: which **gates** are required, and at which thresholds. A policy is how `staging` can ask for less than `prod`. The schema is [`policy.schema.json`](../../schemas/policy.schema.json).
+
+The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. It builds on the [shared definitions](common.md), on [Versions of manifests](../versioning.md), which defines the lifecycle and the channels a policy governs, and on [EvalSuite](eval-suite.md). The examples come from the laboratory of the other chapters; complete policies are in [`examples/valid/policy/`](../../examples/valid/policy/).
+
+## Contents
+
+- [The manifest](#the-manifest)
+- [The gates](#the-gates)
+- [Promotion](#promotion)
+- [Static rules](#static-rules)
+
+## The manifest
+
+`Policy` is not a versioned kind: its `metadata` is [`metadata.schema.json`](../../schemas/common/metadata.schema.json), and a policy is identified by its name.
+
+```yaml
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: production-promotion
+spec:
+  environments:
+    - prod
+  gates:
+    static:
+      failOnWarnings: true
+    unit: {}
+    evaluation:
+      suites:
+        - classification-accuracy
+        - intake-end-to-end
+    security:
+      maxSeverity: low
+    performance:
+      suites:
+        - intake-end-to-end
+      latency:
+        p95: 30s
+      maxErrorRate: 0.01
+    drift:
+      suite: classification-accuracy
+      metrics:
+        - reasoning-sound
+      window: 3d
+      minRuns: 200
+      maxDrift: 0.05
+```
+
+| Member of `spec` | Required | Meaning |
+| --- | --- | --- |
+| `environments` | yes | The names of the environments the policy applies to. |
+| `allowUnreleased` | no | Whether a channel of these environments may point to a version that is `verified` but not yet `released`; by default `false`. A development environment typically allows it. |
+| `gates` | yes | The required gates, each with its thresholds. |
+
+A gate is required when it is a member of `gates`; a gate without thresholds of its own is written as the empty object, `unit: {}`. A gate that is not listed is not required. `gates` has exactly the seven members below and no other: a policy that names any other gate is rejected by the schema.
+
+## The gates
+
+| Gate | Passes when | Thresholds |
+| --- | --- | --- |
+| `static` | The version is valid under its schema and the static gate reports no diagnostic of severity `error`. | `failOnWarnings`: a `warning` fails it too; by default `false`. |
+| `unit` | The tests that the package provides for the version pass. | `minPassRate`, the smallest proportion of tests that pass; by default 1. |
+| `simulation` | The scenarios that the package provides for the version, runs in which skills and agents are replaced by simulated results so that nothing outside the engine is changed, end as each scenario expects. | `minPassRate`, as for `unit`. |
+| `evaluation` | Every listed [suite](eval-suite.md) whose target names the version and whose range admits it [passes](eval-suite.md#the-result-of-a-suite) in the environment, and at least one listed suite does target it. | `suites`, the names of the suites; their own thresholds, budgets and baselines apply. |
+| `security` | No finding of the security checks of the version is more severe than `maxSeverity`. | `maxSeverity`: `none`, `low`, `medium` or `high`. A `critical` finding always fails it. |
+| `performance` | The version, run with the inputs of the datasets of the listed suites, keeps within `latency` and fails in no larger a proportion of runs than `maxErrorRate`. | `suites`; `latency`, a [latency budget](eval-suite.md#budgets); `maxErrorRate`, from 0 to 1. |
+| `drift` | Scored by the listed metrics of the suite, the runs of the version in the environment during `window` score no more than `maxDrift` below the version's score in evaluation, for every listed metric. | `suite`; `metrics`; `window`, a duration; `minRuns`, by default 1; `maxDrift`, from 0 to 1. |
+
+Further rules for the gates:
+
+- **`static`.** The static gate is the one gate whose result depends on nothing but the manifests: it is what moves a version from `draft` to `validated`. Listing it in a policy adds the choice of `failOnWarnings`.
+- **`unit` and `simulation`.** How a package provides tests and scenarios is not yet part of this specification. A version for which the package provides none passes neither gate: a required gate is never passed for want of anything to check.
+- **`security`.** The security checks are those the engine or its host runs on a version: what its effects permit, the secrets and connections it uses, and known weaknesses of its code artifacts. A finding has one of the severities `low`, `medium`, `high` and `critical`. Which checks are run is not yet part of this specification; the scale and the threshold are.
+- **`performance`.** Each record of the datasets is one run. The latency of a run is measured as for an [evaluation](eval-suite.md#metrics); a run counts against `maxErrorRate` when it fails.
+- **`drift`.** The runs are those of the version, through any channel, that ended in the environment within `window` before the gate runs; each is a case whose record has the run's input and no `expected`, and whose observation is what the history of the run recorded. The listed metrics MUST be able to score a case without `expected`. The score of each metric over the runs is compared with its score in the latest passing evaluation of the version by that suite. With fewer than `minRuns` runs the gate fails. A drift gate is how a version that was tried through a `canary` channel earns a place on `stable`.
+
+A gate result records the gate, whether it passed, the values it measured against its thresholds, when it ran, and the digests of the version and of every suite it ran; [Lifecycle](../versioning.md#lifecycle) says how a transition refers to these results.
+
+## Promotion
+
+**Promotion** is pointing a [channel](../versioning.md#channels) of an environment at a version. A version **satisfies** the policy of an environment when it has a passing result, at the thresholds of the policy, for every gate the policy requires. A result obtained in another environment counts only for the gates whose result does not depend on the environment: `static`, `unit`, `simulation` and `security`. A result of the `evaluation`, `performance` or `drift` gate counts only in the environment it was obtained in, because it depends on the connections and the runs of that environment. An environment to which no policy applies requires no gate, and every `validated` version satisfies it.
+
+That a channel points only to a version that satisfies the policy of its environment, and the lifecycle states a version must be in, widened by `allowUnreleased`, are required in [Lifecycle](../versioning.md#lifecycle).
+
+## Static rules
+
+Beyond the schema, a policy MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+
+- Every name in `environments` names an `Environment`.
+- At most one policy applies to an environment.
+- Every suite named by the `evaluation`, `performance` and `drift` gates names an `EvalSuite`.
+- The `metrics` of the `drift` gate name metrics of its suite.
+- A `performance` gate has at least one threshold: `latency` or `maxErrorRate`.
+- A `drift` gate has a `window` greater than zero, and every environment of the policy keeps the inputs and outputs of runs in full ([Payload capture](environment.md#payload-capture)).
+- A policy with a `drift` gate has an `evaluation` gate that lists the suite of the drift gate.

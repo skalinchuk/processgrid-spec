@@ -1,0 +1,12 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: development
+  description: Lets every version that passes the static gate be tried in the development environments.
+spec:
+  environments:
+    - dev
+    - scratch
+  allowUnreleased: true
+  gates:
+    static: {}

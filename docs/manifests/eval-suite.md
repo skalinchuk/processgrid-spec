@@ -1,0 +1,185 @@
+# EvalSuite
+
+An `EvalSuite` manifest describes an evaluation of an agent or a process: a dataset of cases, the metrics that score each case, the thresholds the scores must reach, budgets of latency and cost, and a baseline the target must not fall behind. The [evaluation gate](policy.md#the-gates) of a policy runs suites, and their results decide whether a version may be promoted. The schema is [`eval-suite.schema.json`](../../schemas/eval-suite.schema.json); a record of a dataset has the schema [`evals/record.schema.json`](../../schemas/evals/record.schema.json), and a latency budget [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json).
+
+The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. It builds on the [shared definitions](common.md) and on [Versions of manifests](../versioning.md). The examples come from the laboratory of the other chapters; complete suites are in [`examples/valid/eval-suite/`](../../examples/valid/eval-suite/).
+
+## Contents
+
+- [The manifest](#the-manifest)
+- [Target](#target)
+- [Dataset](#dataset)
+- [Metrics](#metrics)
+- [Judge](#judge)
+- [Budgets](#budgets)
+- [Baseline](#baseline)
+- [The result of a suite](#the-result-of-a-suite)
+- [Static rules](#static-rules)
+
+## The manifest
+
+`EvalSuite` is not a versioned kind: its `metadata` is [`metadata.schema.json`](../../schemas/common/metadata.schema.json), and a suite is identified by its name. Because every manifest has a [digest](../versioning.md#the-digest-rule), a result records the digest of the suite it was obtained with, and the digest covers the dataset, which is a file the suite refers to.
+
+```yaml
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: classification-accuracy
+spec:
+  target:
+    kind: agent
+    uses: sample-classifier@^2
+  dataset:
+    file: evals/classification.jsonl
+  judge:
+    connection: judge-model
+  metrics:
+    label-match:
+      class: deterministic
+      uses: match-label@^1
+      threshold: 0.9
+    reasoning-sound:
+      class: model-judged
+      uses: judge-reasoning@^1.2
+      aggregate: median
+      threshold: 0.75
+  budgets:
+    latency:
+      p50: 2s
+      p95: 8s
+    costPerCase:
+      amount: 3
+      currency: EUR
+  baseline:
+    channel: stable
+    maxRegression: 0.02
+```
+
+| Member of `spec` | Required | Meaning |
+| --- | --- | --- |
+| `target` | yes | The agent or process evaluated. |
+| `dataset` | yes | The file of cases. |
+| `judge` | with a model-judged metric | The connection model-judged metrics call their model through. |
+| `metrics` | yes | The metrics, each with a threshold. |
+| `budgets` | no | Limits on latency and cost. |
+| `baseline` | no | The version the target is compared with. |
+
+## Target
+
+`target` names what the suite evaluates: `kind` is `agent` or `process`, and `uses` is a [reference](common.md#references-to-manifests) `name@range`. The range says which versions the suite can evaluate. When a gate runs the suite, the version evaluated is the candidate the gate runs for; it MUST satisfy the range. When the suite is run on its own, the version is the one the reference resolves to.
+
+## Dataset
+
+`dataset` is a [file reference](common.md#file-references) to the dataset, a file of the package in **JSON Lines**: UTF-8 text in which every line holds one JSON object, the record of one case, and ends with a line feed. A dataset has at least one record, and its records are its cases in the order of the file. A line MUST NOT be empty, and a record MUST NOT span lines.
+
+A record has the schema [`evals/record.schema.json`](../../schemas/evals/record.schema.json):
+
+| Member | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | The identifier of the case, unique in the dataset: letters, digits, `.`, `_` and `-`, beginning with a letter or a digit. |
+| `input` | yes | The input the target is run with, of the input type of the target. |
+| `expected` | no | The output the target is expected to produce, of the output type of the target. |
+| `metadata` | no | Further data about the case for the metrics to read: an object whose members are lower camelCase names and whose values are any JSON values, such as the steps a process is expected to take or the tools an agent is expected to call. |
+
+```json
+{"id": "spectrum-13", "input": {"sampleId": "S-000413", "spectrum": [0.12, 0.31, 0.08]}, "expected": {"label": "organic"}, "metadata": {"expectedTools": ["lookup-reference-spectra"]}}
+```
+
+The record is the whole of a case: a metric learns what a case expects from `expected` and `metadata` and from nothing else.
+
+## Metrics
+
+`metrics` maps the name of each metric, a kebab-case name chosen by the author, to the metric. A metric scores one case at a time; the scores of all cases are then aggregated into the score of the metric, which must reach the metric's `threshold`.
+
+| Member | Required | Meaning |
+| --- | --- | --- |
+| `class` | yes | `deterministic` or `model-judged`. |
+| `uses` | yes | The skill that scores a case, as `name@range`. |
+| `aggregate` | no | `mean` (the default), `median` or `min`. |
+| `threshold` | yes | The score the aggregate must reach, from 0 to 1. |
+
+The specification defines how a metric is called and what it returns; it defines no metric of its own. A metric is a skill, so that metrics are written, versioned, shared and pinned like every other skill.
+
+### The two classes
+
+- A **deterministic** metric computes its score from the case and the observation alone: for the same case and observation it returns the same score. Exact or fuzzy comparison of the output with `expected`, validity of the output against a schema, the tools called compared with those expected, the path a process took, and limits on latency, tokens or cost are deterministic metrics. Its skill MUST declare no effect.
+- A **model-judged** metric asks a model for the score. Its skill is a **judge**: a skill whose implementation is a prompt, with a typed input and a typed score output as below. It declares the effect `model.invoke` and no effect that changes anything outside the engine. Its score is only as reliable as the judge, which is why it runs through the suite's [judge connection](#judge).
+
+### The metric contract
+
+The skill of a metric is invoked once for each case, after the target has run for that case. Its input type MUST accept an object with these members:
+
+| Member | Value |
+| --- | --- |
+| `case` | The record of the case, as it is in the dataset. |
+| `observation` | What happened when the target ran for the case; see below. |
+
+The **observation** is an object with these members:
+
+| Member | Value |
+| --- | --- |
+| `output` | The output of the run, when it completed. |
+| `error` | The typed failure of the run, when it failed: an object with `type`, `message` and `payload`. Exactly one of `output` and `error` is present. |
+| `path` | For a process, the identifiers of the steps that completed or failed, in the order in which they did; for an agent, the empty list. |
+| `toolCalls` | The calls of skills that agents made during the run, in order: for each, `skill`, the name of the skill, `version`, its version, `input`, and `output` or `error`. |
+| `latency` | The time from the start of the run to its end, in milliseconds, an integer. |
+| `tokens` | The tokens of every model call of the run, as an object with the integers `input` and `output`; zero when there was none. |
+| `cost` | The cost of the run as the engine accounts for it, an amount of [money](#money). |
+
+Its output type MUST be a record with the member `score`, a number from 0 to 1, where 1 is the best; it MAY have further members, such as an explanation, which are recorded and not interpreted. A score outside 0 to 1 is a failure of the metric. A metric whose skill fails for a case gives that case the score 0, and the failure is recorded with the result.
+
+A failed run is a case like any other: the metric receives the failure in `observation.error` and decides its score.
+
+### Aggregation
+
+The scores of the cases are aggregated into the score of the metric:
+
+- `mean`: the arithmetic mean of the scores;
+- `median`: the middle score of the scores in ascending order, or the arithmetic mean of the two middle scores when their number is even;
+- `min`: the lowest score.
+
+Aggregation is exact: scores are not rounded before they are compared with a threshold.
+
+## Judge
+
+`judge.connection` is the local name of a connection, bound in the [environment](environment.md#connections) the suite runs in, through which every model-judged metric of the suite calls its model, in place of the connection its skill names. A suite with a model-judged metric MUST have a `judge`. Naming the judge in the suite, and not in each judge skill, makes the judge model a property of the evaluation: the same suite can be run with another judge, and a result records which one.
+
+## Budgets
+
+`budgets` limits what running the target costs. A suite whose cases exceed a budget fails, whatever its scores.
+
+- `latency` is a **latency budget**: the longest latency allowed at each of the percentiles `p50`, `p90`, `p95` and `p99`, each a [duration](common.md#durations), over the latencies of the cases. A percentile that is not given is not limited. The percentile *p* of a set of latencies is the smallest latency of the set that at least *p* per cent of the latencies do not exceed: of the latencies 1, 2, 3 and 9 seconds, `p50` is 2 seconds and `p90` is 9 seconds. The schema of a latency budget is [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json); the [performance gate](policy.md#the-gates) uses it too.
+- `costPerCase` is the largest mean cost of a case, an amount of money.
+
+### Money
+
+An amount of money is an object with an `amount`, a non-negative integer number of the minor unit of the currency, and a `currency`, its three-letter code of ISO 4217: `{amount: 250, currency: EUR}` is 2.50 euros. For a currency without a minor unit, the amount is in its major unit. Money is never written as a fraction, so no amount is ever rounded. Two amounts are compared only when they have the same currency.
+
+## Baseline
+
+`baseline` compares the target with another version of itself: the version that the channel `channel` of the target points to in the environment the suite runs in. The suite is run for the baseline version as for the candidate, or a result of the suite for the baseline version, obtained with a suite of the same digest, is reused. The suite fails when the score of any metric of the candidate is lower than the score of the same metric of the baseline by more than `maxRegression`, a difference on the scale of scores, by default 0. A baseline that names no channel is rejected by the schema.
+
+## The result of a suite
+
+A run of a suite gives a result for one version of the target. The suite **passes** when all of these hold:
+
+- the score of every metric reaches its threshold;
+- every budget holds;
+- with a baseline, no metric regresses by more than `maxRegression`.
+
+A result records the digests of the suite and of the target version, the version of the baseline, the score of every metric with the score of every case, the measured latencies and costs, and whether the suite passed. An engine MUST run every case of the dataset; a suite of which a case was not run does not pass.
+
+## Static rules
+
+Beyond the schemas, a suite MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+
+- `target.uses` resolves to a manifest of the kind `target.kind` names: an `Agent` for `agent`, a `Process` for `process`.
+- The dataset file is in JSON Lines, holds at least one record, and every record is valid under the record schema.
+- The identifiers of the records of the dataset are unique.
+- The `input` of every record has the input type of the target, and its `expected`, when present, has the output type of the target.
+- Every `uses` of a metric resolves to a `Skill`; the input type of the skill accepts the object of `case` and `observation`, and its output type is a record whose `score` is a number from 0 to 1.
+- The skill of a deterministic metric declares no effect.
+- The skill of a model-judged metric is a prompt skill that declares `model.invoke` and no effect that changes anything outside the engine.
+- A suite with a model-judged metric has a `judge`, and its connection is bound in the environment the suite runs in.
+- The `currency` of `costPerCase` is a code of ISO 4217.
+- The channel of a `baseline` exists for the target in the environment the suite runs in.

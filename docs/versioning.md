@@ -26,7 +26,7 @@ The versioned kinds are `Skill`, `Agent`, `Process` and `Package`. A version of 
 
 The digest is the truth. Whatever pins a version — a [lockfile](manifests/package.md#the-lockfile), a run that has started, the record of a gate — pins its digest, and the version number is only a name for it. Two manifests with the same digest are the same manifest, wherever they come from; two with different digests are different, whatever version they carry.
 
-A manifest of a kind that is not versioned has a digest too, by the same rule, and a run or a gate result that depends on it, such as a result of an `EvalSuite`, records it.
+A manifest of a kind that is not versioned has a digest too, by the same rule, and a run or a gate result that depends on it, such as a result of an [`EvalSuite`](manifests/eval-suite.md), records it.
 
 Two versions of a manifest whose version numbers differ only in build metadata, `1.4.0+a` and `1.4.0+b`, have the same precedence; they are the same version for every rule of this chapter.
 
@@ -249,8 +249,8 @@ Every version of a versioned kind in a registry is in exactly one of six states.
 | State | Meaning |
 | --- | --- |
 | `draft` | Applied; the manifest is valid under its schema and nothing more is known. |
-| `validated` | The static gate reported no error: every static rule holds. |
-| `verified` | Its gate results satisfy the policy of at least one environment. |
+| `validated` | The [static gate](manifests/policy.md#the-gates) reported no error: every static rule holds. |
+| `verified` | It [satisfies the policy](manifests/policy.md#promotion) of at least one environment. |
 | `released` | Its author has released it for use: channels of every environment whose policy it satisfies may point to it. |
 | `deprecated` | Still usable, but its author advises against new use. |
 | `retired` | No new run may start with it. Runs that have started with it continue to their end. |
@@ -269,8 +269,7 @@ Every version of a versioned kind in a registry is in exactly one of six states.
 
 What each state allows:
 
-- A [channel](#channels) of an environment MAY point only to a version whose gate results satisfy the policy of that environment, and that is `released` or `deprecated`. In an environment whose policy allows unreleased versions, it MAY also point to a `verified` version, so that a version can be tried before it is released.
-- An environment to which no policy applies requires no gate: every `validated` version satisfies it.
+- A [channel](#channels) of an environment MAY point only to a version that [satisfies the policy](manifests/policy.md#promotion) of that environment and that is `released` or `deprecated`. In an environment whose policy [allows unreleased versions](manifests/policy.md#the-manifest), it MAY also point to a `verified` version, so that a version can be tried before it is released.
 - A channel that points to a `deprecated` version is reported as a warning.
 
 **Records.** A registry MUST record every transition with:
@@ -289,7 +288,7 @@ The exchange format of these records is not yet part of this specification.
 
 A **channel** is a named pointer from a process or an agent to one of its versions, kept by an [environment](manifests/environment.md#channels): `sample-intake` in `prod` may have `stable` at `1.4.0` and `canary` at `1.5.0-rc.2`. The names `stable`, `canary` and `next` are conventional; the specification gives no channel name a meaning of its own.
 
-- A caller targets a channel, never a version: a [trigger](manifests/trigger.md#target) names a process and a channel, and the baseline of an evaluation names a channel.
+- A caller targets a channel, never a version: a [trigger](manifests/trigger.md#target) names a process and a channel, and the [baseline](manifests/eval-suite.md#baseline) of an evaluation names a channel.
 - When a run starts through a channel, the engine MUST resolve the pointer once, at the start, and MUST pin the version it points to by its digest, together with the digest of every manifest that version refers to, as its lockfile resolves them. The run keeps these pins to its end.
 - A pointer moves when the environment is applied with another version for it. Moving it changes the version that later runs start with; a run that has already started MUST NOT change its version. The application of the environment is recorded with who moved the pointer, when, and from which version to which.
 - A **rollback** is moving a pointer back to an earlier version. It is an ordinary move, under the same conditions as any other: the earlier version MUST NOT be retired, and its gate results MUST satisfy the policy of the environment.

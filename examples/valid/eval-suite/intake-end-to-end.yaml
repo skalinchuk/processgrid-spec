@@ -1,0 +1,22 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: intake-end-to-end
+spec:
+  target:
+    kind: process
+    uses: sample-intake@>=1.4.0 <2
+  dataset:
+    file: evals/intake-cases.jsonl
+  metrics:
+    accepted-as-expected:
+      class: deterministic
+      uses: match-output@^1
+      threshold: 0.98
+    path-taken:
+      class: deterministic
+      uses: match-path@^1
+      threshold: 0.95
+  budgets:
+    latency:
+      p99: 45s
