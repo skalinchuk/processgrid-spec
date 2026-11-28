@@ -96,3 +96,67 @@ def test_an_untagged_any_of_has_no_type() -> None:
     schema: Json = {"anyOf": [{"type": "string"}, {"type": "integer"}]}
     checked = api.check("input", {"input": schema})
     assert [d.code for d in checked.diagnostics] == ["PGX217"]
+
+
+def record(additional: bool) -> Json:
+    return {
+        "type": "object",
+        "properties": {"n": {"type": "integer"}},
+        "required": ["n"],
+        "additionalProperties": additional,
+    }
+
+
+def test_a_declared_field_of_an_open_object_is_read_when_extra_members_are_present() -> None:
+    schemas = {"input": record(True)}
+    checked = api.check("input.n", schemas)
+    assert checked.ok, [(d.code, d.message) for d in checked.diagnostics]
+    outcome = api.run(checked, schemas, {"input": {"n": 1, "extra": 2}})
+    assert outcome.error is None, outcome.error.message
+    assert outcome.value == 1
+
+
+def test_an_open_object_is_passed_on_with_its_extra_members() -> None:
+    schemas = {"input": record(True)}
+    checked = api.check("input", schemas)
+    assert checked.ok, [(d.code, d.message) for d in checked.diagnostics]
+    value: Json = {"n": 1, "extra": {"deep": [1, "two"]}}
+    outcome = api.run(checked, schemas, {"input": value})
+    assert outcome.error is None, outcome.error.message
+    assert outcome.value == value
+    whole = api.check_manifest_string("${ input }", schemas)
+    assert whole.schema == record(True)
+
+
+def test_an_undeclared_member_of_an_open_object_cannot_be_read() -> None:
+    checked = api.check("input.extra", {"input": record(True)})
+    assert [d.code for d in checked.diagnostics] == ["PGX202"]
+
+
+def test_a_closed_object_still_rejects_an_extra_member() -> None:
+    schemas = {"input": record(False)}
+    checked = api.check("input.n", schemas)
+    assert checked.ok
+    outcome = api.run(checked, schemas, {"input": {"n": 1, "extra": 2}})
+    assert outcome.error is not None
+    assert outcome.error.code == "PGX306"
+    assert "extra" in outcome.error.message
+
+
+def test_the_type_of_an_open_object_says_that_it_is_open() -> None:
+    open_type = t.from_schema(record(True))
+    closed_type = t.from_schema(record(False))
+    assert open_type != closed_type
+    assert t.name(open_type) == "object(n: int, ...)"
+    assert t.to_schema(open_type) == record(True)
+    assert t.to_schema(closed_type) == record(False)
+
+
+@pytest.mark.parametrize("emitter", EMITTERS)
+def test_a_normalised_union_accepts_the_extra_members_its_variants_allow(emitter: str) -> None:
+    schemas = {"input": normalised_union(emitter)}
+    checked = api.check("input.kind == 'cat' ? input.lives : 0", schemas)
+    assert checked.ok
+    outcome = api.run(checked, schemas, {"input": {"kind": "cat", "lives": 9, "name": "Tom"}})
+    assert outcome.error is None, outcome.error.message
+    assert outcome.value == 9

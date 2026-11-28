@@ -450,7 +450,10 @@ def bind(value: Json, type_: Type, where: str = "") -> Value:
     for key, item in value.items():
         found = type_.get(key)
         if found is None:
-            raise BindingError(f"{where}: the property {key!r} is not allowed")
+            if not type_.open:
+                raise BindingError(f"{where}: the property {key!r} is not allowed")
+            out[key] = _plain(item)
+            continue
         out[key] = bind(item, found.type, f"{where}/{key}")
     for key, found in type_.fields:
         if found.required and key not in value:

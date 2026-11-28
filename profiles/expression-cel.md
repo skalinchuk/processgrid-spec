@@ -168,7 +168,7 @@ PlainPath      = IDENT { "." SELECTOR | "[" ( INT_LIT | STRING_LIT ) "]" } ;
 | `duration` | signed spans of time with nanosecond precision, at most about 10,000 years | `duration` |
 | `list(T)` | lists of values of type `T` | `list(T)` |
 | `map(T)` | maps from string keys to values of type `T` | `map(string, T)` |
-| object | maps with a fixed set of field names, each with its own type, some of them required | `object` with its field names |
+| object | maps with a fixed set of field names, each with its own type, some of them required; an **open** object may have further members that it does not declare | `object` with its field names, followed by `...` when it is open |
 | union | objects of one of several object types that are told apart by the value of one string field, the **tag** | `union` with the tag field |
 | `T?` | the values of `T` and `null` | `T?` |
 
@@ -188,7 +188,8 @@ The types of the values an expression reads come from JSON Schemas. A schema is 
 | `type: boolean` | `bool` |
 | `type: "null"` | `null_type` |
 | `type: array` with `items: S` | `list(T)` with `T` the type of `S` |
-| `type: object` with `properties`, with `additionalProperties: false` or absent | object; a field is required when it is in `required` |
+| `type: object` with `properties`, with `additionalProperties: false` | closed object; a field is required when it is in `required` |
+| `type: object` with `properties`, with `additionalProperties: true` or absent | open object, with the fields of a closed object; absent means `true` in JSON Schema, and the type profile requires the keyword to be stated |
 | `type: object` with `additionalProperties: S` and without `properties` | `map(T)` with `T` the type of `S` |
 | `anyOf` or `oneOf` whose branches are all object schemas that require one and the same property and fix it to distinct string `const` values | union, tagged by that property; the type profile writes a discriminated union with either keyword and recommends `anyOf` |
 | `$ref` to a definition in the same document | the type of the definition |
@@ -199,13 +200,13 @@ A schema that matches no rule — no `type`, a `type` list other than one type a
 
 ### From JSON values to CEL values
 
-A value of a scope is converted to a CEL value according to its schema: `integer` to `int`, `number` to `double`, and so on. A JSON number for an `int` that has a fractional part, or that lies outside the range of `int`, and a value that does not match its schema at all are evaluation errors (`PGX306`). A JSON number for a `double` that cannot be represented as a finite binary64 number is the same error. Objects and maps become CEL maps; an absent optional property is an absent key, never `null`.
+A value of a scope is converted to a CEL value according to its schema: `integer` to `int`, `number` to `double`, and so on. A JSON number for an `int` that has a fractional part, or that lies outside the range of `int`, and a value that does not match its schema at all are evaluation errors (`PGX306`). A JSON number for a `double` that cannot be represented as a finite binary64 number is the same error. Objects and maps become CEL maps; an absent optional property is an absent key, never `null`. A member of an open object that its schema does not declare is kept as it is, so that the object is passed on whole; it cannot be read (see [Names, fields and indexes](#names-fields-and-indexes)).
 
 ### From CEL values and types back to JSON
 
 The value of an expression is converted to JSON: `bool`, `int`, `double`, `string` and `null` to the JSON value; a list to an array; a map or object to an object; a `timestamp` to its RFC 3339 string in UTC with the suffix `Z` and with the fractional seconds that are not zero, as by `string(t)`; a `duration` to its string as by `string(d)`. A `double` that is not finite cannot be converted and is an evaluation error (`PGX307`).
 
-The type of an expression that is not a plain path is converted to a JSON Schema: `bool` to `{type: boolean}`, `int` to `{type: integer}`, `double` to `{type: number}`, `string` to `{type: string}`, a string enumeration to `{type: string, enum: […]}`, `null_type` to `{type: "null"}`, `list(T)` to `{type: array, items: …}`, `map(T)` to `{type: object, additionalProperties: …}`, an object to a closed object schema with its `properties` and `required`, a union to a `oneOf` of its object schemas, `T?` to the schema of `T` with `"null"` added to its `type`, `timestamp` to `{type: string, format: date-time}` and `duration` to `{type: string}`. An `int` is therefore acceptable where a `number` is required, and a `double` is not acceptable where an `integer` is required.
+The type of an expression that is not a plain path is converted to a JSON Schema: `bool` to `{type: boolean}`, `int` to `{type: integer}`, `double` to `{type: number}`, `string` to `{type: string}`, a string enumeration to `{type: string, enum: […]}`, `null_type` to `{type: "null"}`, `list(T)` to `{type: array, items: …}`, `map(T)` to `{type: object, additionalProperties: …}`, an object to an object schema with its `properties` and `required` and with `additionalProperties` `false` when it is closed and `true` when it is open, a union to a `oneOf` of its object schemas, `T?` to the schema of `T` with `"null"` added to its `type`, `timestamp` to `{type: string, format: date-time}` and `duration` to `{type: string}`. An `int` is therefore acceptable where a `number` is required, and a `double` is not acceptable where an `integer` is required.
 
 ## Scopes
 
@@ -231,7 +232,7 @@ The checker assigns a type to every subexpression, from the types of the scopes 
 ### Names, fields and indexes
 
 - An identifier is a scope or an iteration variable in whose body it appears. Any other identifier is an error (`PGX201`), with the closest known name as a suggestion; `undefined` is reported as `PGX108` and the names of functions of other languages as `PGX113`.
-- `e.f`, where `e` is an object: `f` MUST be a field of the object (`PGX202`, with the closest field name as a suggestion). The type is the field's type. If the field is optional, the selection MUST be [narrowed](#narrowing) by a presence test (`PGX205`).
+- `e.f`, where `e` is an object: `f` MUST be a field of the object (`PGX202`, with the closest field name as a suggestion). This holds for an open object too: a member it does not declare has no known type and cannot be read, although it is kept in the value and passed on with the object. The type is the field's type. If the field is optional, the selection MUST be [narrowed](#narrowing) by a presence test (`PGX205`).
 - `e.f`, where `e` is a union: if `f` is the tag or a field of every variant with one and the same type, the type is that type. If `f` is a field of some variants only, `e` MUST be narrowed to those variants by a test of the tag (`PGX209`).
 - `e.f`, where `e` is a `map(T)`: the type is `T`; whether the key is present is decided at run time (`PGX304`).
 - `e.f`, where `e` has any other type: `PGX202`, except that `length` on a string or a list is `PGX105`.

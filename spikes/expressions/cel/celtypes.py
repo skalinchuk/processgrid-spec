@@ -47,9 +47,14 @@ class Field:
 
 @dataclass(frozen=True)
 class ObjectT:
-    """An object with a fixed set of fields."""
+    """An object with a fixed set of fields.
+
+    An open object may have further members that its schema does not declare. They are kept in
+    its value, but cannot be read: their types are not known.
+    """
 
     fields: tuple[tuple[str, Field], ...]
+    open: bool = False
 
     def get(self, name: str) -> Field | None:
         """Return the field called `name`, if there is one."""
@@ -132,6 +137,8 @@ def name(t: Type) -> str:
         inner = ", ".join(
             f"{key}{'' if field.required else '?'}: {name(field.type)}" for key, field in t.fields
         )
+        if t.open:
+            inner = f"{inner}, ..." if inner else "..."
         return f"object({inner})"
     if isinstance(t, UnionT):
         return f"union({t.tag}: {'|'.join(key for key, _ in t.variants)})"
@@ -252,6 +259,10 @@ class SchemaConverter:
             properties = {}
         if not isinstance(properties, dict):
             return Untyped(pointer)
+        # A missing additionalProperties means true in JSON Schema; only false closes an object.
+        if additional is not None and not isinstance(additional, bool):
+            return Untyped(pointer)
+        open_ = additional is not False
         required = schema.get("required", [])
         required_names = (
             {r for r in required if isinstance(r, str)}
@@ -268,7 +279,7 @@ class SchemaConverter:
             )
             for key, value in properties.items()
         )
-        return ObjectT(fields)
+        return ObjectT(fields, open_)
 
     def _union(self, schema: Schema, pointer: str) -> Type:
         """A tagged union, written with `anyOf` or `oneOf`; the type profile allows either."""
@@ -339,7 +350,7 @@ def to_schema(t: Type) -> Json:
             "type": "object",
             "properties": {key: to_schema(field.type) for key, field in t.fields},
             "required": required,
-            "additionalProperties": False,
+            "additionalProperties": t.open,
         }
     if isinstance(t, UnionT):
         return {"oneOf": [to_schema(variant) for _, variant in t.variants]}
