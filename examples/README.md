@@ -56,6 +56,13 @@ Example documents for each schema: manifests, and documents of the other formats
 | `event` | [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json) | [valid](valid/event), [invalid](invalid/event) |
 | `command` | [`schemas/semantics/command.schema.json`](../schemas/semantics/command.schema.json) | [valid](valid/command), [invalid](invalid/command) |
 | `run` | [`schemas/common/run.schema.json`](../schemas/common/run.schema.json) | [valid](valid/run), [invalid](invalid/run) |
+| `environment` | [`schemas/environment.schema.json`](../schemas/environment.schema.json) | [valid](valid/environment), [invalid](invalid/environment) |
+| `package` | [`schemas/package.schema.json`](../schemas/package.schema.json) | [valid](valid/package), [invalid](invalid/package) |
+| `lockfile` | [`schemas/lockfile.schema.json`](../schemas/lockfile.schema.json) | [valid](valid/lockfile), [invalid](invalid/lockfile) |
+| `eval-suite` | [`schemas/eval-suite.schema.json`](../schemas/eval-suite.schema.json) | [valid](valid/eval-suite), [invalid](invalid/eval-suite) |
+| `eval-record` | [`schemas/evals/record.schema.json`](../schemas/evals/record.schema.json) | [valid](valid/eval-record), [invalid](invalid/eval-record) |
+| `latency-budget` | [`schemas/common/latency-budget.schema.json`](../schemas/common/latency-budget.schema.json) | [valid](valid/latency-budget), [invalid](invalid/latency-budget) |
+| `policy` | [`schemas/policy.schema.json`](../schemas/policy.schema.json) | [valid](valid/policy), [invalid](invalid/policy) |
 | `conformance-case` | [`conformance/case.schema.json`](../conformance/case.schema.json) | [valid](valid/conformance-case), [invalid](invalid/conformance-case) |
 | `conformance-result` | [`conformance/result.schema.json`](../conformance/result.schema.json) | [valid](valid/conformance-result), [invalid](invalid/conformance-result) |
 
