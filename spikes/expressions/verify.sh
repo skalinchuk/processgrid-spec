@@ -6,14 +6,16 @@
 #
 # Each step prints one line, PASS|FAIL <step>, and the run ends with a verdict line. The exit
 # status is 0 when every step passed and 1 otherwise. The output of each step is kept in a log
-# file under ${TMPDIR:-/tmp}/expression-spike-verify-logs, or VERIFY_LOG_DIR.
+# file in a directory made for this run, under VERIFY_LOG_DIR or else ${TMPDIR:-/tmp}; the run
+# prints its name. Nothing else in that directory is touched, and runs at the same time do not
+# share their logs.
 
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE
-LOGS="${VERIFY_LOG_DIR:-${TMPDIR:-/tmp}/expression-spike-verify-logs}"
-readonly LOGS
+LOG_BASE="${VERIFY_LOG_DIR:-${TMPDIR:-/tmp}}"
+readonly LOG_BASE
 
 # The spike's packages are named after the libraries they wrap (jsonata, jmespath), so the
 # directory of the spike must never be on the import path: the parent is, and the current
@@ -28,8 +30,9 @@ for tool in uv node npm; do
     exit 1
   fi
 done
-mkdir -p "$LOGS" || exit 1
-rm -f "$LOGS"/*.log
+mkdir -p "$LOG_BASE" || exit 1
+LOGS="$(mktemp -d "$LOG_BASE/expression-spike-verify.XXXXXX")" || exit 1
+readonly LOGS
 
 failed=0
 step() {
@@ -61,6 +64,8 @@ for log in report typescript-probe; do
     sed 's/^/      /' "$LOGS/$log.log"
   fi
 done
+
+printf '      logs: %s\n' "$LOGS"
 
 if ((failed > 0)); then
   echo "==> FAIL  expression spike: $failed step(s) failed"
