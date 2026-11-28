@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, localcontext
+from pathlib import Path
+
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+import assignable
 import automata
 import profile_lint
 from assignable import is_assignable, iter_keywords
+from canonical import load_json
 from instances import pattern_matches, valid
 from pairs import Pair, load_pairs
 from profile_lint import ANNOTATIONS, PROFILE_KEYWORDS, resolve_local
@@ -138,3 +143,50 @@ def test_references_that_name_no_schema_are_never_assignable(schema: dict[str, o
 
 def test_a_source_without_a_usable_type_is_not_assignable() -> None:
     assert not is_assignable({"type": 5}, {"type": "integer"})
+
+
+ABOVE_ONE = "1.00000000000000000000000000001"
+BELOW_ONE = "0.99999999999999999999999999999"
+# (point of the source, bound of the target, kind of bound, expected verdict)
+BOUNDARY = [
+    (point, bound, kind, Decimal(point) <= Decimal(bound) if kind == "maximum" else
+     Decimal(point) >= Decimal(bound))
+    for point, bound in [(ABOVE_ONE, "1"), ("1", "1"), (BELOW_ONE, "1"),
+                         ("1", ABOVE_ONE), ("1", BELOW_ONE)]
+    for kind in ("maximum", "minimum")
+]  # fmt: skip
+
+
+def _point_pair(point: str, bound: str, kind: str) -> tuple[str, str]:
+    source = f'{{"type": "number", "minimum": {point}, "maximum": {point}}}'
+    target = f'{{"type": "number", "{kind}": {bound}}}'
+    return source, target
+
+
+@pytest.mark.parametrize(("point", "bound", "kind", "expected"), BOUNDARY)
+def test_decimal_bounds_are_compared_exactly(
+    point: str, bound: str, kind: str, *, expected: bool
+) -> None:
+    source = {"type": "number", "minimum": Decimal(point), "maximum": Decimal(point)}
+    target = {"type": "number", kind: int(bound) if bound == "1" else Decimal(bound)}
+    assert profile_lint.lint(source) == []
+    assert profile_lint.lint(target) == []
+    for precision in (5, 28, 100):
+        with localcontext() as context:
+            context.prec = precision
+            assert bool(is_assignable(source, target)) == expected, precision
+
+
+@pytest.mark.parametrize(("point", "bound", "kind", "expected"), BOUNDARY)
+def test_the_command_line_reads_decimal_bounds_exactly(
+    tmp_path: Path, point: str, bound: str, kind: str, *, expected: bool
+) -> None:
+    source_text, target_text = _point_pair(point, bound, kind)
+    source, target = tmp_path / "source.json", tmp_path / "target.json"
+    source.write_text(source_text, encoding="utf-8")
+    target.write_text(target_text, encoding="utf-8")
+    assert load_json(source) == {
+        "type": "number", "minimum": Decimal(point), "maximum": Decimal(point)
+    }  # fmt: skip
+    status = assignable.main(["assignable.py", str(source), str(target)])
+    assert status == (0 if expected else 1)

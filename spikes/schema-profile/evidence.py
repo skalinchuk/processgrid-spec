@@ -14,7 +14,6 @@ target with the profile's meaning (`instances.valid`):
 
 from __future__ import annotations
 
-import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +24,7 @@ from hypothesis import strategies as st
 from hypothesis.errors import NoSuchExample, Unsatisfiable
 
 from assignable import is_assignable
+from canonical import compact
 from instances import Json, strategy, valid
 from pairs import HERE, Pair, load_pairs
 
@@ -67,8 +67,18 @@ def sample(pair: Pair) -> Sample:
                 rejected.append(instance)
 
     run()
-    distinct = {json.dumps(i, sort_keys=True, default=str) for i in drawn}
+    distinct = {compact(_sorted(i)) for i in drawn}
     return Sample(len(drawn), len(distinct), rejected)
+
+
+def _sorted(value: object) -> object:
+    """The value with the members of every object in key order, to compare instances."""
+    if isinstance(value, dict):
+        members = cast("dict[str, object]", value)
+        return {k: _sorted(members[k]) for k in sorted(members)}
+    if isinstance(value, list):
+        return [_sorted(v) for v in cast("list[object]", value)]
+    return value
 
 
 def counterexample(pair: Pair) -> tuple[bool, Json]:
@@ -96,7 +106,7 @@ def render() -> str:
         found, instance = counterexample(pair)
         found_count += found
         verdict = is_assignable(pair.source, pair.target)
-        shown = json.dumps(instance, ensure_ascii=False) if found else "none found"
+        shown = compact(instance, ensure_ascii=False) if found else "none found"
         rows.append(f"| `{pair.id}` | {shown.replace('|', '\\|')} | {verdict.reason} |")
     con_rows: list[str] = []
     for pair in conservative:

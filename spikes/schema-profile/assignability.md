@@ -23,7 +23,7 @@ The check walks both schemas together. A pair of positions is compared at most o
 ### Facets
 
 - **Strings.** If the target has a `format`, the source must have the same one. Patterns and lengths are compared together as regular languages (next section), so `{pattern: "^a+$", maxLength: 3}` is found to be included in `{pattern: "^a{1,3}$"}`.
-- **Numbers.** Exact rational arithmetic. The source is an interval, open or closed at each end, intersected with a lattice of multiples of a step: its `multipleOf`, combined with 1 for an integer. A lattice of few points is enumerated. Otherwise, the bounds are compared using the actual extreme points of the lattice (so `{type: integer, exclusiveMinimum: 0}` is included in `{minimum: 1}`), and a target step *m* requires a source step that is a multiple of *m*: if the lattice has two points or more, that condition is necessary and sufficient. An empty source is included in everything.
+- **Numbers.** Exact rational arithmetic. Numbers are read from JSON and YAML with every digit they are written with, and a point of the source is validated against the target as the exact decimal it is, never rounded to the precision of a decimal context or of a float. The source is an interval, open or closed at each end, intersected with a lattice of multiples of a step: its `multipleOf`, combined with 1 for an integer. A lattice of few points is enumerated. Otherwise, the bounds are compared using the actual extreme points of the lattice (so `{type: integer, exclusiveMinimum: 0}` is included in `{minimum: 1}`), and a target step *m* requires a source step that is a multiple of *m*: if the lattice has two points or more, that condition is necessary and sufficient. An empty source is included in everything.
 - **Arrays.** The lengths the source allows (from `minItems`, `maxItems` and `items: false` after `prefixItems`) must lie within the target's; then every position the source can have is compared with the target's schema for that position, the prefix positions one by one and the rest once. `uniqueItems` on the target needs `uniqueItems` on the source, or arrays of at most one item.
 - **Objects.** Four combinations of record (named members) and map (keys chosen by the author):
   - record into record: every member the target requires is required by the source; every member the source declares is compared with the target's, or is refused by a closed target; an open source needs an open target whose members accept any value;
@@ -49,7 +49,7 @@ Let *m* and *n* be the numbers of subschemas of the source and the target. The s
 - branch selection in a target union, linear in its branches;
 - pattern inclusion, which is PSPACE-complete in general: the subset construction can be exponential in the size of the patterns. The product is bounded by the budget, and the patterns emitters produce are small: the largest in the corpus, Zod's date pattern, is compared with a date pattern in under 5 ms.
 
-On the pair corpus, all 237 verdicts take 0.03 s together.
+On the pair corpus, all 247 verdicts take 0.03 s together.
 
 ## Conservative cases
 
@@ -78,7 +78,7 @@ In each case below the inclusion holds, the algorithm answers false, and a pair 
 
 ## Results
 
-- 237 pairs in [`pairs/`](pairs), 128 with verdict true and 109 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
-- The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 135 pairs that are true or conservative (fewer only for sources with fewer instances, which are then drawn exhaustively); none is rejected by the target.
-- For all 102 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 7 conservative pairs was one found.
+- 247 pairs in [`pairs/`](pairs), 134 with verdict true and 113 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
+- The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 141 pairs that are true or conservative (fewer only for sources with fewer instances, which are then drawn exhaustively); none is rejected by the target.
+- For all 106 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 7 conservative pairs was one found.
 - Across emitters ([`cross-emitter.md`](cross-emitter.md)): of the 322 ordered pairs of libraries over the shapes all of them can use, 264 are assignable. Most of the 58 that are not are real differences between the libraries: Zod bounds integers to the safe range, Zod's `date-time` requires the offset `Z`, Pydantic's `Decimal` also accepts numbers, Zod's `bytes` is a base64 pattern; the rest are the format-and-pattern conservative case above.

@@ -22,7 +22,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import cast
 
-from canonical import dumps
+from canonical import dumps, load_json
 from profile_lint import (
     ANNOTATIONS,
     FORMATS,
@@ -474,7 +474,7 @@ def normalise(schema: object, disabled: frozenset[str] = frozenset()) -> tuple[o
 
 
 def main(argv: list[str]) -> int:
-    schema = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
+    schema = load_json(Path(argv[1]))
     result, fired = normalise(schema)
     sys.stdout.write(dumps(result))
     sys.stderr.write(f"rules: {', '.join(fired) or 'none'}\n")

@@ -14,7 +14,6 @@ Usage: python assignable.py SOURCE.json TARGET.json
 
 from __future__ import annotations
 
-import json
 import math
 import sys
 from collections.abc import Iterator
@@ -25,7 +24,16 @@ from pathlib import Path
 from typing import Any, cast
 
 import automata
-from instances import TooDeepError, exact, is_integer, json_equal, valid
+from canonical import compact, load_json
+from instances import (
+    TooDeepError,
+    exact,
+    exact_decimal,
+    is_integer,
+    is_number,
+    json_equal,
+    valid,
+)
 from profile_lint import Schema, as_list, as_schema, declared_types, escape, resolve_local
 
 ALL_TYPES = ("null", "boolean", "string", "integer", "number", "array", "object")
@@ -170,7 +178,7 @@ class _Checker:
                 return _no(
                     source,
                     target,
-                    f"the value {json.dumps(value, default=str)} is not valid against the target",
+                    f"the value {compact(value)} is not valid against the target",
                     value,
                 )
         return YES
@@ -656,7 +664,7 @@ def _kind(value: object) -> str:
         return "boolean"
     if isinstance(value, str):
         return "string"
-    if isinstance(value, int | float):
+    if is_number(value):
         return "integer" if is_integer(value) else "number"
     return "array" if isinstance(value, list) else "object"
 
@@ -688,10 +696,18 @@ def _all_strings(keys: Schema) -> bool:
 
 
 def _json_number(value: Fraction) -> int | Decimal:
-    """A JSON number with exactly this value (the decimal expansion must terminate)."""
+    """The JSON number with exactly this value, whatever its number of digits.
+
+    Bounds and steps are decimals, so every point the check computes has a terminating
+    decimal expansion; one that does not is not a JSON number and stops the check. No
+    arithmetic of the `decimal` context is involved, so nothing is rounded."""
     if value.denominator == 1:
         return int(value)
-    return Decimal(value.numerator) / Decimal(value.denominator)
+    number = exact_decimal(value)
+    if number is None:
+        msg = f"{value} has no finite decimal expansion"
+        raise UndecidedError(msg)
+    return number
 
 
 def is_assignable(source: object, target: object) -> Verdict:
@@ -728,8 +744,8 @@ def iter_keywords(schema: object) -> Iterator[str]:
 
 
 def main(argv: list[str]) -> int:
-    source: Any = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
-    target: Any = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+    source: Any = load_json(Path(argv[1]))
+    target: Any = load_json(Path(argv[2]))
     verdict = is_assignable(source, target)
     sys.stdout.write(f"{verdict}\n")
     return 0 if verdict else 1

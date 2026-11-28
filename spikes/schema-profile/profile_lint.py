@@ -28,6 +28,7 @@ from typing import Any, cast
 from jsonschema import Draft202012Validator
 
 import regex_subset
+from canonical import load_json
 
 HERE = Path(__file__).resolve().parent
 DEF_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -797,7 +798,7 @@ def in_profile(schema: object) -> bool:
 def main(argv: list[str]) -> int:
     status = 0
     for name in argv[1:]:
-        schema = json.loads(Path(name).read_text(encoding="utf-8"))
+        schema = load_json(Path(name))
         for violation in lint(schema):
             status = 1
             sys.stdout.write(f"{name}{violation}\n")

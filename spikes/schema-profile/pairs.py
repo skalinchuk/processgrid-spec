@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-import yaml
+from canonical import load_yaml_text
 
 HERE = Path(__file__).resolve().parent
 
@@ -29,7 +29,8 @@ class Pair:
 def load_pairs() -> list[Pair]:
     found: list[Pair] = []
     for path in sorted((HERE / "pairs").glob("*.yaml")):
-        entries = cast("list[dict[str, Any]]", yaml.safe_load(path.read_text(encoding="utf-8")))
+        # Numbers are read exactly: a bound written with 29 decimal places keeps them all.
+        entries = cast("list[dict[str, Any]]", load_yaml_text(path.read_text(encoding="utf-8")))
         for entry in entries:
             found.append(
                 Pair(

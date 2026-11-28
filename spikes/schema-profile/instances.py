@@ -29,7 +29,7 @@ import automata
 import regex_subset
 from profile_lint import Schema, as_list, as_schema, declared_types, resolve_local
 
-type Json = bool | int | float | str | list[Json] | dict[str, Json] | None
+type Json = bool | int | float | Decimal | str | list[Json] | dict[str, Json] | None
 
 # --- numbers ----------------------------------------------------------------------------
 
@@ -47,6 +47,23 @@ def exact(value: object) -> Fraction:
         return Fraction(value)
     msg = f"not a number: {value!r}"
     raise TypeError(msg)
+
+
+def exact_decimal(value: Fraction) -> Decimal | None:
+    """The decimal with exactly this value, or None when its expansion does not end.
+
+    Built from its digits, so the precision of the `decimal` context plays no part."""
+    twos = fives = 0
+    rest = value.denominator
+    while rest % 2 == 0:
+        rest, twos = rest // 2, twos + 1
+    while rest % 5 == 0:
+        rest, fives = rest // 5, fives + 1
+    if rest != 1:
+        return None
+    places = max(twos, fives)
+    digits = abs(value.numerator) * 10**places // value.denominator
+    return Decimal((int(value < 0), tuple(int(d) for d in str(digits)), -places))
 
 
 def is_number(value: object) -> bool:
@@ -454,7 +471,7 @@ def _format(name: str) -> st.SearchStrategy[str]:
     return strategies[name]
 
 
-def number_strategy(node: Schema, *, integer: bool) -> st.SearchStrategy[int | float]:
+def number_strategy(node: Schema, *, integer: bool) -> st.SearchStrategy[int | float | Decimal]:
     """Numbers within the bounds and step of a number schema."""
     low = _bound(node, "minimum", "exclusiveMinimum", lower=True)
     high = _bound(node, "maximum", "exclusiveMaximum", lower=False)
@@ -481,6 +498,11 @@ def number_strategy(node: Schema, *, integer: bool) -> st.SearchStrategy[int | f
         if k_low is not None and k_high is not None and k_low > k_high:
             return st.nothing()  # the schema has no number
         return st.integers(k_low, k_high).map(lambda k: _as_json_number(k * step))
+    if low is not None and low == high:
+        # One number at most, which a float may not hold: draw it exactly.
+        if _exclusive(node, lower=True) or _exclusive(node, lower=False):
+            return st.nothing()
+        return st.just(_as_json_number(low))
     floats = st.floats(
         min_value=float(low) if low is not None else -1e6,
         max_value=float(high) if high is not None else 1e6,
@@ -489,7 +511,9 @@ def number_strategy(node: Schema, *, integer: bool) -> st.SearchStrategy[int | f
         allow_nan=False,
         allow_infinity=False,
     )
-    return cast("st.SearchStrategy[int | float]", floats).filter(lambda x: _number_ok(x, node))
+    return cast("st.SearchStrategy[int | float | Decimal]", floats).filter(
+        lambda x: _number_ok(x, node)
+    )
 
 
 def _lcm(a: Fraction, b: Fraction) -> Fraction:
@@ -516,12 +540,14 @@ def _exclusive(node: Schema, *, lower: bool) -> bool:
     return a >= b if lower else a <= b
 
 
-def _as_json_number(value: Fraction) -> int | float:
+def _as_json_number(value: Fraction) -> int | float | Decimal:
+    """The number as an int, as a float when one holds it exactly, else as a decimal."""
     if value.denominator == 1:
         return int(value)
     number = float(value)
     if exact(number) != value:
-        number = float(Decimal(value.numerator) / Decimal(value.denominator))
+        decimal = exact_decimal(value)
+        return number if decimal is None else decimal
     return number
 
 
