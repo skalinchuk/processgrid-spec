@@ -4,8 +4,8 @@ For every pair, instances of the source are drawn with Hypothesis and validated 
 target with the profile's meaning (`instances.valid`):
 
 - `sample(pair)` draws at least `SAMPLES` instances (or every instance, for a source with
-  fewer) and returns those the target rejects. For a pair with verdict true, or a
-  conservative pair, there must be none.
+  fewer) and returns how many it drew, how many of them were distinct, and those the
+  target rejects. For a pair with verdict true, or a conservative pair, there must be none.
 - `counterexample(pair)` searches for one instance of the source that the target rejects;
   Hypothesis shrinks it to a small one.
 
@@ -14,6 +14,7 @@ target with the profile's meaning (`instances.valid`):
 
 from __future__ import annotations
 
+import itertools
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,10 +24,11 @@ from hypothesis import HealthCheck, Phase, find, given, settings
 from hypothesis import strategies as st
 from hypothesis.errors import NoSuchExample, Unsatisfiable
 
-from assignable import is_assignable
+from assignable import finite_values, is_assignable, literal_values
 from canonical import compact
 from instances import Json, strategy, valid
 from pairs import HERE, Pair, load_pairs
+from profile_lint import as_schema, declared_types
 
 SAMPLES = 200
 PER_EXAMPLE = 10
@@ -81,6 +83,48 @@ def _sorted(value: object) -> object:
     return value
 
 
+def all_values(schema: object) -> list[object] | None:
+    """Every instance of a source with few instances, or None."""
+    node = as_schema(schema)
+    if node is None:
+        return None
+    values = literal_values(node)
+    if values is not None:
+        return values
+    types = declared_types(node) or []
+    found: list[object] = []
+    for name in types:
+        part: list[object] | None
+        if name == "array":
+            part = _finite_array(node)
+        elif name == "object":
+            closed = node.get("additionalProperties") is False
+            part = [{}] if closed and not node.get("properties") else None
+        elif name == "number" and "minimum" in node and node.get("minimum") == node.get("maximum"):
+            part = [node["minimum"]]
+        else:
+            part = finite_values(node, name)
+        if part is None:
+            return None
+        found += part
+    return found
+
+
+def _finite_array(node: dict[str, object]) -> list[object] | None:
+    """The instances of a tuple of fixed length whose items have few instances."""
+    if node.get("maxItems") == 0:
+        return [[]]
+    prefix = node.get("prefixItems")
+    if node.get("items") is not False or not isinstance(prefix, list):
+        return None
+    if node.get("minItems") != len(cast("list[object]", prefix)):
+        return None
+    options = [all_values(item) for item in cast("list[object]", prefix)]
+    if any(o is None for o in options):
+        return None
+    return [list(c) for c in itertools.product(*cast("list[list[object]]", options))]
+
+
 def counterexample(pair: Pair) -> tuple[bool, Json]:
     """(found, instance): an instance of the source that the target rejects, if found."""
     source = strategy(pair.source, pair.source)
@@ -112,6 +156,20 @@ def render() -> str:
     for pair in conservative:
         found, _ = counterexample(pair)
         con_rows.append(f"| `{pair.id}` | {'found' if found else 'none'} | {pair.note} |")
+    sample_rows: list[str] = []
+    full = exhausted = empty = rejected = 0
+    for pair in [p for p in pairs if p.expected or p.conservative]:
+        result = sample(pair)
+        values = all_values(pair.source)
+        rejected += bool(result.rejected)
+        if result.drawn >= SAMPLES:
+            full += 1
+        else:
+            exhausted += values is not None and result.distinct == len(values)
+            empty += values == []
+        known = str(len(values)) if values is not None else "not enumerated"
+        sample_rows.append(f"| `{pair.id}` | {result.drawn} | {result.distinct} | {known} |")
+    sampled = len(sample_rows)
     lines = [
         "# Pair evidence",
         "",
@@ -128,9 +186,12 @@ def render() -> str:
         f"- Conservative pairs with a counterexample found: "
         f"{sum(r.split('|')[2].strip() == 'found' for r in con_rows)} of {len(conservative)} "
         "(none is expected: the inclusion holds).",
-        f"- Every pair with verdict true, and every conservative pair, is sampled with at least "
-        f"{SAMPLES} instances of the source in `tests/test_property.py`; none may be rejected "
-        "by the target.",
+        f"- Pairs with verdict true and conservative pairs, sampled in "
+        f"`tests/test_property.py`: {sampled}. {full} of them with at least {SAMPLES} draws "
+        f"from the source; the other {sampled - full} have a source with fewer instances than "
+        f"that, and Hypothesis stopped once it had drawn them: every instance was drawn for "
+        f"{exhausted} of them (sources with no instance at all: {empty}). Pairs with an "
+        f"instance the target rejects: {rejected} (none may have one).",
         "",
         "## Counterexamples to the false verdicts",
         "",
@@ -143,6 +204,16 @@ def render() -> str:
         "| Pair | Counterexample | Why the algorithm answers false |",
         "| --- | --- | --- |",
         *con_rows,
+        "",
+        "## Sampling",
+        "",
+        "For each pair with verdict true and each conservative pair: the instances drawn from "
+        "the source, how many of them were distinct, and how many instances the source has "
+        "when there are few enough to list.",
+        "",
+        "| Pair | Draws | Distinct | Instances of the source |",
+        "| --- | --- | --- | --- |",
+        *sample_rows,
         "",
     ]
     return "\n".join(lines)
