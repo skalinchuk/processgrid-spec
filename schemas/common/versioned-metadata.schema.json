@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/versioned-metadata.schema.json",
+  "title": "Versioned metadata",
+  "description": "The `metadata` of a manifest of a versioned kind: the name and the version together identify one version of the manifest; a description and labels are optional. Explained in docs/manifests/common.md.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "name.schema.json"
+    },
+    "version": {
+      "$ref": "version.schema.json"
+    },
+    "description": {
+      "$ref": "metadata.schema.json#/$defs/description"
+    },
+    "labels": {
+      "$ref": "metadata.schema.json#/$defs/labels"
+    }
+  },
+  "required": [
+    "name",
+    "version"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/type-reference.schema.json",
+  "title": "Type",
+  "description": "The value of a type position of a manifest, such as an input, an output or a state: a schema of the type profile, written inline. A reference to a schema file of the package is the profile's reference form, `{\"$ref\": \"<relative path>.schema.json#/$defs/<name>\"}`. The value of the type position is the root of that schema. The schema is checked against the meta-schema of the profile; the rules of the profile that its meta-schema cannot express are static rules. Explained in docs/manifests/common.md.",
+  "$ref": "../../profiles/json-schema-profile.schema.json"
+}

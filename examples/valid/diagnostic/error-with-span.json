@@ -1,0 +1,13 @@
+{
+  "code": "PGZ020",
+  "severity": "error",
+  "pointer": "/spec/steps/weigh/with/grams",
+  "source": "processes/sample-intake.yaml",
+  "span": {
+    "start": 9,
+    "end": 14
+  },
+  "message": "The field gram does not exist; the field is named grams.",
+  "expected": "grams",
+  "actual": "gram"
+}

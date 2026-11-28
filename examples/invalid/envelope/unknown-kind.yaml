@@ -1,0 +1,5 @@
+apiVersion: processgrid/v1alpha1
+kind: Workflow
+metadata:
+  name: weigh-sample
+spec: {}

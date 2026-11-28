@@ -1,11 +1,23 @@
 # Common definitions
 
-Schema definitions that more than one manifest kind uses, such as the manifest envelope (`apiVersion`, `kind`, `metadata`, `spec`), names and versions. The schemas of the manifest kinds refer to these definitions with `$ref`.
+Schema definitions that more than one manifest kind uses, such as the manifest envelope (`apiVersion`, `kind`, `metadata`, `spec`), names and versions. The schemas of the manifest kinds refer to these definitions with `$ref`. Every definition for manifests is explained in [the chapter on shared definitions](../../docs/manifests/common.md).
 
 ## Contents
 
 | File | Contents |
 | --- | --- |
+| [`envelope.schema.json`](envelope.schema.json) | The envelope of a manifest — `apiVersion`, `kind`, `metadata`, `spec` — with `spec` open, and the definitions `apiVersion` and `kind` that the schema of each kind refers to. |
+| [`metadata.schema.json`](metadata.schema.json), [`versioned-metadata.schema.json`](versioned-metadata.schema.json) | The `metadata` of a manifest, without and with a required `version`, and the definitions of a description and of labels. |
+| [`name.schema.json`](name.schema.json) | The name of a manifest. |
+| [`version.schema.json`](version.schema.json), [`version-range.schema.json`](version-range.schema.json) | A semantic version, and a range of them in the npm style. |
+| [`manifest-reference.schema.json`](manifest-reference.schema.json) | A reference to a manifest, `name@range`. |
+| [`type-reference.schema.json`](type-reference.schema.json) | A type: a schema of the type profile, inline or as a reference to a schema file of the package. |
+| [`expression.schema.json`](expression.schema.json), [`template.schema.json`](template.schema.json), [`plain-path.schema.json`](plain-path.schema.json) | The shapes of strings that hold expressions. |
+| [`effect.schema.json`](effect.schema.json), [`effect-declarations.schema.json`](effect-declarations.schema.json) | The name of an effect, and declarations of effects. |
+| [`effects.json`](effects.json) | The core effects with their definitions. It is a table in the form of `effect-declarations.schema.json`, not a schema. |
+| [`duration.schema.json`](duration.schema.json) | A length of time such as `1h30m`. |
+| [`secret-reference.schema.json`](secret-reference.schema.json) | A reference to a secret by name. |
+| [`file-reference.schema.json`](file-reference.schema.json) | A reference to a file of the package by relative path. |
 | [`diagnostic.schema.json`](diagnostic.schema.json) | The format of a diagnostic: code, severity, location, message, expected and actual value, suggested fix. It is explained in [the conventions](../../docs/conventions.md#diagnostics). |
 | [`schema-diagnostics.json`](schema-diagnostics.json) | The codes of the diagnostics of a schema violation, one for each kind of violation. It is a table, not a schema. |
 

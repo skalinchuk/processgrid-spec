@@ -1,0 +1,12 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: weigh-sample
+  version: 1.2.0
+  description: Weighs a sample on the bench balance and returns the mass in grams.
+  labels:
+    lab.example/bench: b-12
+    shift: night
+    reviewed: ""
+spec:
+  anything: here

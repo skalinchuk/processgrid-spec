@@ -1,0 +1,3 @@
+lab-instruments/centrifuge.start:
+  description: Start a centrifuge run.
+  risk: high

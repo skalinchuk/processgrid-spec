@@ -2,7 +2,7 @@
 
 The manifest schemas: one schema for each manifest kind, written in JSON Schema 2020-12. A schema defines which documents are well-formed manifests of that kind. This directory is normative.
 
-The manifest kinds have no schemas yet. The shared diagnostic format is in [`common/`](common/README.md). Every schema is registered in `index.json`, which maps a schema name to its file.
+The manifest kinds have no schemas yet. The definitions they share — the envelope and metadata, names, versions, references, types, expressions, effects, durations, secret and file references — and the diagnostic format are in [`common/`](common/README.md), explained in [the chapter on shared definitions](../docs/manifests/common.md). Every schema is registered in `index.json`, which maps a schema name to its file.
 
 ## What belongs here
 
@@ -18,7 +18,7 @@ The manifest kinds have no schemas yet. The shared diagnostic format is in [`com
 
 ## Rules for schemas
 
-- Every schema declares `$schema` as `https://json-schema.org/draft/2020-12/schema` and stays within the type profile.
+- Every schema declares `$schema` as `https://json-schema.org/draft/2020-12/schema` and is a schema of the type profile; the checker proves it (`PGM008`).
 - Schemas are closed by default: an object schema MUST reject properties that it does not declare, unless the schema states and justifies an exception.
 - Every schema and every property MUST have a `description` that says what the value means.
 - Every schema has at least one valid and one invalid example in `examples/`.

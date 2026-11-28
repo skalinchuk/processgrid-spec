@@ -1,0 +1,1 @@
+"${ steps.weigh.output.grams > 2.5 }"

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/duration.schema.json",
+  "title": "Duration",
+  "description": "A length of time: one or more components, each a non-negative integer without leading zeros and a unit, the units in the order `d`, `h`, `m`, `s`, `ms` and each at most once, with nothing between them: `30s`, `15m`, `1h30m`, `7d`, `250ms`. A day is exactly 24 hours; months and years are not durations. Explained in docs/manifests/common.md.",
+  "type": "string",
+  "pattern": "^(?:(?:0|[1-9][0-9]*)d(?:(?:0|[1-9][0-9]*)h)?(?:(?:0|[1-9][0-9]*)m)?(?:(?:0|[1-9][0-9]*)s)?(?:(?:0|[1-9][0-9]*)ms)?|(?:0|[1-9][0-9]*)h(?:(?:0|[1-9][0-9]*)m)?(?:(?:0|[1-9][0-9]*)s)?(?:(?:0|[1-9][0-9]*)ms)?|(?:0|[1-9][0-9]*)m(?:(?:0|[1-9][0-9]*)s)?(?:(?:0|[1-9][0-9]*)ms)?|(?:0|[1-9][0-9]*)s(?:(?:0|[1-9][0-9]*)ms)?|(?:0|[1-9][0-9]*)ms)$",
+  "maxLength": 64
+}

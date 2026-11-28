@@ -1,0 +1,4 @@
+lab-instruments/centrifuge.start:
+  description: Start a run of a laboratory centrifuge, which spins the loaded samples.
+lab-instruments/freezer.setTemperature:
+  description: Change the target temperature of a sample freezer.

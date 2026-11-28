@@ -7,12 +7,28 @@ Example documents for each schema: manifests, and documents of the other formats
 | Name | Schema | Examples |
 | --- | --- | --- |
 | `diagnostic` | [`schemas/common/diagnostic.schema.json`](../schemas/common/diagnostic.schema.json) | [valid](valid/diagnostic), [invalid](invalid/diagnostic) |
+| `envelope` | [`schemas/common/envelope.schema.json`](../schemas/common/envelope.schema.json) | [valid](valid/envelope), [invalid](invalid/envelope) |
+| `metadata` | [`schemas/common/metadata.schema.json`](../schemas/common/metadata.schema.json) | [valid](valid/metadata), [invalid](invalid/metadata) |
+| `versioned-metadata` | [`schemas/common/versioned-metadata.schema.json`](../schemas/common/versioned-metadata.schema.json) | [valid](valid/versioned-metadata), [invalid](invalid/versioned-metadata) |
+| `name` | [`schemas/common/name.schema.json`](../schemas/common/name.schema.json) | [valid](valid/name), [invalid](invalid/name) |
+| `version` | [`schemas/common/version.schema.json`](../schemas/common/version.schema.json) | [valid](valid/version), [invalid](invalid/version) |
+| `version-range` | [`schemas/common/version-range.schema.json`](../schemas/common/version-range.schema.json) | [valid](valid/version-range), [invalid](invalid/version-range) |
+| `manifest-reference` | [`schemas/common/manifest-reference.schema.json`](../schemas/common/manifest-reference.schema.json) | [valid](valid/manifest-reference), [invalid](invalid/manifest-reference) |
+| `type-reference` | [`schemas/common/type-reference.schema.json`](../schemas/common/type-reference.schema.json) | [valid](valid/type-reference), [invalid](invalid/type-reference) |
+| `expression` | [`schemas/common/expression.schema.json`](../schemas/common/expression.schema.json) | [valid](valid/expression), [invalid](invalid/expression) |
+| `template` | [`schemas/common/template.schema.json`](../schemas/common/template.schema.json) | [valid](valid/template), [invalid](invalid/template) |
+| `plain-path` | [`schemas/common/plain-path.schema.json`](../schemas/common/plain-path.schema.json) | [valid](valid/plain-path), [invalid](invalid/plain-path) |
+| `effect` | [`schemas/common/effect.schema.json`](../schemas/common/effect.schema.json) | [valid](valid/effect), [invalid](invalid/effect) |
+| `effect-declarations` | [`schemas/common/effect-declarations.schema.json`](../schemas/common/effect-declarations.schema.json) | [valid](valid/effect-declarations), [invalid](invalid/effect-declarations) |
+| `duration` | [`schemas/common/duration.schema.json`](../schemas/common/duration.schema.json) | [valid](valid/duration), [invalid](invalid/duration) |
+| `secret-reference` | [`schemas/common/secret-reference.schema.json`](../schemas/common/secret-reference.schema.json) | [valid](valid/secret-reference), [invalid](invalid/secret-reference) |
+| `file-reference` | [`schemas/common/file-reference.schema.json`](../schemas/common/file-reference.schema.json) | [valid](valid/file-reference), [invalid](invalid/file-reference) |
 | `conformance-case` | [`conformance/case.schema.json`](../conformance/case.schema.json) | [valid](valid/conformance-case), [invalid](invalid/conformance-case) |
 | `conformance-result` | [`conformance/result.schema.json`](../conformance/result.schema.json) | [valid](valid/conformance-result), [invalid](invalid/conformance-result) |
 
 The examples of conformance cases are examples of the case format, with synthetic content. They are not cases of the conformance suite, and no engine runs them.
 
-There are no examples of manifests yet.
+There are no examples of whole manifests yet; the examples of the shared definitions show the parts of manifests that every kind uses, taken from one laboratory that receives, weighs and analyses samples.
 
 ## Layout
 

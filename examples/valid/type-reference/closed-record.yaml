@@ -1,0 +1,11 @@
+type: object
+properties:
+  sampleId:
+    type: string
+    pattern: "^S-[0-9]{6}$"
+  grams:
+    type: number
+    minimum: 0
+required:
+  - sampleId
+additionalProperties: false

@@ -1,0 +1,4 @@
+name: weigh-sample
+version: 1.2.0
+labels:
+  shift: "-night"

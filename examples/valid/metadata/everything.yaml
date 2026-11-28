@@ -1,0 +1,6 @@
+name: weigh-sample
+version: 1.2.0
+description: Weighs a sample on the bench balance.
+labels:
+  lab.example/bench: b-12
+  lab.example/instrument-kind: balance

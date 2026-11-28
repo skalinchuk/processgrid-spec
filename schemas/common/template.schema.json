@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/template.schema.json",
+  "title": "Template",
+  "description": "A string that embeds at least one expression among other text, such as `Sample ${ input.sampleId } is ready`. An embedded expression begins at a `${` that does not follow a `$`; `$${` stands for the text `${`. The schema treats the template as opaque; how it is evaluated is defined by the expression profile (profiles/expression-cel.md). Explained in docs/manifests/common.md.",
+  "type": "string",
+  "pattern": "(?:^|[^$])\\$\\{"
+}

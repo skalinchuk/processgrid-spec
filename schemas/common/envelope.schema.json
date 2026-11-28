@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/envelope.schema.json",
+  "title": "Manifest envelope",
+  "description": "The envelope every manifest has: `apiVersion`, `kind`, `metadata` and `spec`. The root of this schema is the envelope as a reader sees it before it knows the kind, with `spec` left open; the schema of each kind specialises it by fixing `kind` with `const`, referring to metadata.schema.json or versioned-metadata.schema.json for `metadata`, and closing `spec`. Explained in docs/manifests/common.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "#/$defs/apiVersion"
+    },
+    "kind": {
+      "$ref": "#/$defs/kind"
+    },
+    "metadata": {
+      "description": "What identifies and describes the manifest. A versioned kind requires `version`; see versioned-metadata.schema.json.",
+      "$ref": "metadata.schema.json"
+    },
+    "spec": {
+      "description": "The content of the manifest. The object is open here, because its schema depends on `kind`; the schema of each kind closes it.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "apiVersion": {
+      "description": "The generation of the manifest format the manifest is written in. The only API version is `processgrid/v1alpha1`.",
+      "type": "string",
+      "const": "processgrid/v1alpha1"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which decides the schema of `spec`.",
+      "type": "string",
+      "enum": [
+        "Skill",
+        "Agent",
+        "Process",
+        "Trigger",
+        "Connection",
+        "Environment",
+        "Package",
+        "EvalSuite",
+        "Policy"
+      ]
+    }
+  }
+}

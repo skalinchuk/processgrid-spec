@@ -1,0 +1,10 @@
+{
+  "code": "PGZ021",
+  "severity": "error",
+  "pointer": "/spec/steps/weigh/with/grams",
+  "span": {
+    "start": 20,
+    "end": 20
+  },
+  "message": "The expression ends before its closing brace."
+}

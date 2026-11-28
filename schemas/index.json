@@ -2,5 +2,21 @@
   "diagnostic": "schemas/common/diagnostic.schema.json",
   "conformance-case": "conformance/case.schema.json",
   "conformance-result": "conformance/result.schema.json",
-  "json-schema-profile": "profiles/json-schema-profile.schema.json"
+  "json-schema-profile": "profiles/json-schema-profile.schema.json",
+  "envelope": "schemas/common/envelope.schema.json",
+  "name": "schemas/common/name.schema.json",
+  "version": "schemas/common/version.schema.json",
+  "version-range": "schemas/common/version-range.schema.json",
+  "manifest-reference": "schemas/common/manifest-reference.schema.json",
+  "type-reference": "schemas/common/type-reference.schema.json",
+  "expression": "schemas/common/expression.schema.json",
+  "template": "schemas/common/template.schema.json",
+  "plain-path": "schemas/common/plain-path.schema.json",
+  "effect": "schemas/common/effect.schema.json",
+  "effect-declarations": "schemas/common/effect-declarations.schema.json",
+  "duration": "schemas/common/duration.schema.json",
+  "secret-reference": "schemas/common/secret-reference.schema.json",
+  "file-reference": "schemas/common/file-reference.schema.json",
+  "metadata": "schemas/common/metadata.schema.json",
+  "versioned-metadata": "schemas/common/versioned-metadata.schema.json"
 }

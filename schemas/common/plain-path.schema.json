@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/plain-path.schema.json",
+  "title": "Plain path",
+  "description": "A whole embedded expression that only names a scope and selects fields and items with literal keys, such as `${ input.sample.id }` or `${ steps['weigh'].output }`: the form that passes one value on unchanged. The schema checks the shape; the expression profile (profiles/expression-cel.md) defines its meaning and its type. Explained in docs/manifests/common.md.",
+  "type": "string",
+  "pattern": "^\\$\\{\\s*[_A-Za-z][_A-Za-z0-9]*(?:\\.[_A-Za-z][_A-Za-z0-9]*|\\[(?:[0-9]+|'(?:[^'\\\\\\n\\r]|\\\\.)*'|\"(?:[^\"\\\\\\n\\r]|\\\\.)*\"|[rR]'[^'\\n\\r]*'|[rR]\"[^\"\\n\\r]*\")\\])*\\s*\\}$"
+}

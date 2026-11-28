@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/file-reference.schema.json",
+  "title": "File reference",
+  "description": "A reference to a file of the package, such as a prompt or instructions in Markdown: `{\"file\": \"<relative path>\"}`. The path is relative to the directory of the manifest, uses `/` as separator, is never absolute and has no `.` or `..` segment except leading `../` segments. The schema checks the form; that the file exists and lies inside the package is a static rule explained in docs/manifests/common.md.",
+  "type": "object",
+  "properties": {
+    "file": {
+      "description": "The relative path of the file, resolved against the directory of the manifest.",
+      "type": "string",
+      "pattern": "^(?:\\.\\./)*[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+      "maxLength": 1024
+    }
+  },
+  "required": [
+    "file"
+  ],
+  "additionalProperties": false
+}

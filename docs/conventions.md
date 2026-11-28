@@ -143,7 +143,7 @@ JSON and YAML files MUST be in the canonical form described in [`tools/README.md
 
 A manifest has the envelope `apiVersion`, `kind`, `metadata` and `spec`.
 
-- **`apiVersion`** is `processgrid/` followed by the API version: `v`, a positive integer and, for a version that is not yet stable, `alpha` or `beta` and a positive integer. It matches `^processgrid/v[1-9][0-9]*((alpha|beta)[1-9][0-9]*)?$`. The only API version at present is `processgrid/v1alpha1`.
+- **`apiVersion`** is `processgrid/` followed by the API version: `v`, a positive integer and, for a version that is not yet stable, `alpha` or `beta` and a positive integer. It matches `^processgrid/v[1-9][0-9]*((alpha|beta)[1-9][0-9]*)?$`. The only API version at present is `processgrid/v1alpha1`. The first release of the specification is 0.1.0; its manifests are of the API version `processgrid/v1alpha1`.
 - **`kind`** is written in PascalCase, without separators: `Process`, `EvalSuite`. It matches `^[A-Z][A-Za-z0-9]*$`.
 - **`metadata.name`** is written in kebab-case: lower-case letters and digits in groups separated by single hyphens, beginning with a letter. It matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` and is at most 63 characters long.
 - **Property names** are written in camelCase and match `^[a-z][A-Za-z0-9]*$`. An abbreviation is treated as a word: `apiVersion`, `httpTimeout`, not `APIVersion` or `HTTPTimeout`. Keys of a map whose keys the author chooses, such as the names of variables, are data and not property names; the schema of the map states the rule for them.
@@ -151,7 +151,7 @@ A manifest has the envelope `apiVersion`, `kind`, `metadata` and `spec`.
 
 The same rules for property names and enumerated values apply to every other format this repository defines, such as diagnostics, conformance cases and results.
 
-Enforcement: review-only for now. Once the schema of the envelope is published, it enforces the patterns of `apiVersion`, `kind` and `metadata.name` for manifests; the naming of properties and enumerated values in the schemas themselves stays review-only.
+Enforcement: for manifests, the shared schemas in [`schemas/common/`](../schemas/common/README.md) enforce `apiVersion`, `kind` and `metadata.name` (explained in [the chapter on shared definitions](manifests/common.md)); for the examples of this repository that is `PGE003` and `PGE004`. The naming of properties and enumerated values in the schemas themselves stays review-only.
 
 ## Diagnostics
 
@@ -186,6 +186,7 @@ The schema of a diagnostic is [`schemas/common/diagnostic.schema.json`](../schem
 | `severity` | yes | `error`, `warning` or `info`. See below. |
 | `pointer` | yes | The location of the mistake: a JSON pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) into the document named by `source`. |
 | `source` | no | The name of the document that `pointer` points into. |
+| `span` | no | The part of the string at `pointer` that the mistake is in. See below. |
 | `message` | yes | One sentence for a human reader that says what is wrong. |
 | `expected` | no | What the rule requires at the location, as JSON data. |
 | `actual` | no | What was found at the location, as JSON data. |
@@ -198,6 +199,8 @@ A diagnostic has no other fields: the object is closed like every other.
 **`pointer`.** The pointer addresses a value in the data of the document, after parsing, not a position in its text: a YAML manifest is addressed as the JSON data it stands for. The empty string is the root. The pointer names the most specific value that the rule applies to. A mistake that consists of something missing is reported at the value that lacks it: a missing required property at the object that should have it. For violations of a schema, the location for every keyword is fixed in [`tools/README.md`](../tools/README.md#diagnostics-of-a-schema-violation).
 
 **`source`.** A non-empty string that names one document among those that were checked: the path of a file, or the name a manifest was submitted under. It MAY be left out when exactly one document was checked. When more than one document was checked, every diagnostic MUST carry it.
+
+**`span`.** When the value at `pointer` is a string and the mistake lies in a part of it — one token of an embedded expression, one component of a version range — `span` names that part as `{"start": s, "end": e}`: positions counted in Unicode code points from zero at the start of the string, `start` inclusive and `end` exclusive. `end` MUST NOT be less than `start`; `start` equal to `end` names the empty place between two code points, such as where something is missing. Both MUST be at most the length of the string. The positions count the code points of the string as JSON data, after the YAML or JSON text has been read, not the characters of the source text: a YAML escape or a folded line is counted as the code points it stands for. `span` MAY be given only when the value at `pointer` is a string, and is then a refinement of `pointer`, never a replacement for it. The schema checks that `start` and `end` are non-negative integers; the other rules are review-only for examples and binding on engines.
 
 **`message`.** One sentence in English that can be read without the other fields. It does not replace them: whatever a program needs is in `code`, `pointer`, `expected`, `actual` and `fix`.
 

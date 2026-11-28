@@ -1,0 +1,6 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: weigh-sample
+spec: {}
+status: ready

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/effect-declarations.schema.json",
+  "title": "Effect declarations",
+  "description": "Declarations of effects: a map from the name of each effect to its definition. The core vocabulary in effects.json beside this schema has this form, and so do the effects a package declares in its own namespace. The map is open because its keys are names. Explained in docs/manifests/common.md.",
+  "type": "object",
+  "propertyNames": {
+    "description": "The name of the declared effect, of the form of `effect.schema.json`.",
+    "type": "string",
+    "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-zA-Z0-9]*\\.[a-z][a-zA-Z0-9]*$",
+    "maxLength": 160
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/declaration"
+  },
+  "$defs": {
+    "declaration": {
+      "description": "The declaration of one effect.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "The definition of the effect: what a skill that declares it can do, precisely enough for an environment to decide whether to allow it.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

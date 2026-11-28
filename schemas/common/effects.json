@@ -1,0 +1,32 @@
+{
+  "network.read": {
+    "description": "Retrieve data from another system over a network without asking that system to change anything: an HTTP GET, a DNS lookup, reading a feed or a queue without consuming from it."
+  },
+  "network.write": {
+    "description": "Send data over a network to another system in a way that may change its state: an HTTP POST, PUT, PATCH or DELETE, publishing or consuming a message, calling a remote procedure that is not known to be read-only."
+  },
+  "filesystem.read": {
+    "description": "Read files or directory listings of a file system that the engine or the host provides, outside the files of the package itself."
+  },
+  "filesystem.write": {
+    "description": "Create, change, move or delete files or directories of a file system that the engine or the host provides."
+  },
+  "database.read": {
+    "description": "Query a database or another store of records without changing its content."
+  },
+  "database.write": {
+    "description": "Insert, update or delete records of a database or another store of records, or change its structure."
+  },
+  "message.send": {
+    "description": "Send a message that a person receives: an e-mail, a chat message, a text message, a push notification or a letter."
+  },
+  "money.move": {
+    "description": "Initiate, authorise, capture or reverse a transfer of money or of another monetary value: a payment, a refund, a payout, a transfer between accounts."
+  },
+  "code.execute": {
+    "description": "Run code or a program that is not part of the skill's own implementation: start a subprocess, evaluate a script or a query language that can run arbitrary code, start a container or a virtual machine."
+  },
+  "model.invoke": {
+    "description": "Send input to an AI model and receive its output, whether the model runs at a provider or locally."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/effect.schema.json",
+  "title": "Effect",
+  "description": "The name of an effect, something a skill can do in the world, written `<domain>.<action>`: a core effect of the specification such as `network.read`, or an effect a package declares in its own namespace, `<package>/<domain>.<action>`. The core effects are listed with their definitions in effects.json beside this schema. Explained in docs/manifests/common.md.",
+  "type": "string",
+  "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-zA-Z0-9]*\\.[a-z][a-zA-Z0-9]*$",
+  "maxLength": 160
+}

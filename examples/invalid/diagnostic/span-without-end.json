@@ -1,0 +1,9 @@
+{
+  "code": "PGZ020",
+  "severity": "error",
+  "pointer": "/spec/steps/weigh/with/grams",
+  "span": {
+    "start": 9
+  },
+  "message": "The field gram does not exist."
+}

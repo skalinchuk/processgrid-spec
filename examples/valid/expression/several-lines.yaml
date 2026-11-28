@@ -1,0 +1,4 @@
+|-
+  ${ input.readings
+      .filter(r, r.valid)
+      .size() > 3 }

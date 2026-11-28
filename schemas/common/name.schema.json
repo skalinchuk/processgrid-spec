@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/name.schema.json",
+  "title": "Manifest name",
+  "description": "The name of a manifest, `metadata.name`: lower-case letters and digits in groups separated by single hyphens, beginning with a letter, at most 63 characters. Other manifests refer to a manifest by this name. Explained in docs/manifests/common.md.",
+  "type": "string",
+  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+  "minLength": 1,
+  "maxLength": 63
+}

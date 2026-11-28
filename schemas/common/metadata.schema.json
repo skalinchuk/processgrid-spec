@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/metadata.schema.json",
+  "title": "Metadata",
+  "description": "The `metadata` of a manifest of a kind that has no version: its name and, optionally, a version, a description and labels. Explained in docs/manifests/common.md.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "name.schema.json"
+    },
+    "version": {
+      "$ref": "version.schema.json"
+    },
+    "description": {
+      "$ref": "#/$defs/description"
+    },
+    "labels": {
+      "$ref": "#/$defs/labels"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "description": {
+      "description": "What the manifest is for, for a human reader. It has no effect on validation or execution.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "labels": {
+      "description": "Labels for selecting and grouping manifests: a map from a label key to a label value. The map is open because its keys are chosen by the author. Labels have no effect on validation or execution.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A label key: a name in kebab-case, optionally preceded by a namespace of dot-separated kebab-case names and a slash, such as `lab.example/bench`.",
+        "type": "string",
+        "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 127
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/labelValue"
+      }
+    },
+    "labelValue": {
+      "description": "A label value: empty, or letters, digits, `.`, `_` and `-` beginning and ending with a letter or a digit, at most 63 characters.",
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)?$",
+      "maxLength": 63
+    }
+  }
+}

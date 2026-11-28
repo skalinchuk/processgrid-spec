@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/expression.schema.json",
+  "title": "Expression",
+  "description": "A string that is one whole embedded expression, `${ … }`: it begins with `${`, ends with `}` and holds something other than whitespace between them. The schema treats the expression as opaque; whether the string is exactly one expression, and what it means, is defined by the expression profile (profiles/expression-cel.md). Explained in docs/manifests/common.md.",
+  "type": "string",
+  "pattern": "^\\$\\{\\s*\\S(?:.|[\\n\\r\\u2028\\u2029])*\\}$"
+}

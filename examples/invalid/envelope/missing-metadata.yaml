@@ -1,0 +1,3 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+spec: {}
