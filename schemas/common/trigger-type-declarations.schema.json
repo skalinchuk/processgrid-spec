@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/trigger-type-declarations.schema.json",
+  "title": "Trigger type declarations",
+  "description": "Declarations of trigger types that a package adds: a map from the name of each trigger type, `<package>/<name>`, to its declaration. A trigger uses a declared type through the built-in type `channel`. The descriptor of a package refers to this schema. The map is open because its keys are names. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "propertyNames": {
+    "description": "The name of the trigger type: the name of the declaring package, `/` and a kebab-case name, such as `lab-chat/mention`.",
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+    "maxLength": 127
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/declaration"
+  },
+  "$defs": {
+    "declaration": {
+      "description": "The declaration of one trigger type.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the trigger type fires on, for a human reader.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "config": {
+          "description": "The configuration schema: the type of the `config` of a trigger of this type.",
+          "$ref": "type-reference.schema.json"
+        },
+        "context": {
+          "description": "The context schema: the type of the scope `trigger` in the expressions of a trigger of this type. It is a record, and its member `payload`, when it has one, is the input of a run when the trigger has no `input`.",
+          "$ref": "type-reference.schema.json"
+        }
+      },
+      "required": [
+        "description",
+        "config",
+        "context"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

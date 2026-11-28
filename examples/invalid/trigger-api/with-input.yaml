@@ -1,0 +1,7 @@
+type: api
+target:
+  process: sample-intake
+  channel: stable
+mode: sync
+input:
+  sampleId: ${ trigger.payload.id }

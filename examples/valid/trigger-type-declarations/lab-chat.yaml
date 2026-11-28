@@ -1,0 +1,30 @@
+lab-chat/mention:
+  description: A message in a room of the laboratory chat that mentions the bot.
+  config:
+    type: object
+    properties:
+      room:
+        type: string
+    required:
+      - room
+    additionalProperties: false
+  context:
+    type: object
+    properties:
+      payload:
+        type: object
+        properties:
+          text:
+            type: string
+          author:
+            type: string
+        required:
+          - text
+          - author
+        additionalProperties: false
+      receivedAt:
+        type: string
+    required:
+      - payload
+      - receivedAt
+    additionalProperties: false

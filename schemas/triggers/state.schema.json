@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/state.schema.json",
+  "title": "State trigger",
+  "description": "The `spec` of a trigger of type `state`: a run starts when a lifecycle event of a run or of a step of another process occurs and passes the filter. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `state`.",
+      "type": "string",
+      "const": "state"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "process": {
+      "description": "The name of the process whose runs are watched. Runs of every version of it are watched.",
+      "$ref": "../common/name.schema.json"
+    },
+    "events": {
+      "description": "The lifecycle events that fire the trigger.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "steps": {
+      "description": "The identifiers of the steps whose events fire the trigger. Without it the events of every step do. It applies only to the events of steps and tasks.",
+      "type": "array",
+      "items": {
+        "description": "The identifier of a step of the watched process.",
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$",
+        "maxLength": 63
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "filter": {
+      "$ref": "../trigger.schema.json#/$defs/filter"
+    },
+    "input": {
+      "$ref": "../trigger.schema.json#/$defs/input"
+    }
+  },
+  "required": [
+    "type",
+    "target",
+    "process",
+    "events"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "event": {
+      "description": "A lifecycle event: of a run (`run-started`, `run-completed`, `run-failed`, `run-cancelled`, and `state-changed` when its state changes), of a step (`step-completed`, `step-failed`), or of the task of a `human` step (`task-created`, `task-overdue`, `task-answered`).",
+      "type": "string",
+      "enum": [
+        "run-started",
+        "run-completed",
+        "run-failed",
+        "run-cancelled",
+        "state-changed",
+        "step-completed",
+        "step-failed",
+        "task-created",
+        "task-overdue",
+        "task-answered"
+      ]
+    }
+  }
+}

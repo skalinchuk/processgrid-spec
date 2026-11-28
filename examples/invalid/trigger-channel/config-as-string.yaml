@@ -1,0 +1,6 @@
+type: channel
+target:
+  process: sample-intake
+  channel: stable
+channel: lab-chat/mention
+config: bench-requests

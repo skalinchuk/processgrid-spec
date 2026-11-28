@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/condition.schema.json",
+  "title": "Condition trigger",
+  "description": "The `spec` of a trigger of type `condition`: a source is polled at an interval, and a run starts when a condition over the polled value changes from false to true. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `condition`.",
+      "type": "string",
+      "const": "condition"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "interval": {
+      "description": "The time between two polls, greater than zero.",
+      "$ref": "../common/duration.schema.json"
+    },
+    "condition": {
+      "description": "The condition, a boolean whole-value expression over the scope `trigger`, in which `trigger.value` is the polled value.",
+      "$ref": "../common/expression.schema.json"
+    },
+    "debounce": {
+      "description": "How long the condition must stay true, over consecutive polls, before the trigger fires. Without it the trigger fires at the first poll at which the condition is true.",
+      "$ref": "../common/duration.schema.json"
+    },
+    "rearm": {
+      "description": "When the trigger can fire again after it fired. `when-false`, the default: after a poll at which the condition is false, so that it fires once for each change from false to true. `never`: it fires once only.",
+      "type": "string",
+      "enum": [
+        "when-false",
+        "never"
+      ]
+    },
+    "cooldown": {
+      "description": "The shortest time between two firings, whatever the condition does in between.",
+      "$ref": "../common/duration.schema.json"
+    },
+    "input": {
+      "$ref": "../trigger.schema.json#/$defs/input"
+    }
+  },
+  "required": [
+    "type",
+    "target",
+    "source",
+    "interval",
+    "condition"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "description": "What is polled: a skill that is invoked at each poll and whose output is the polled value.",
+      "type": "object",
+      "properties": {
+        "uses": {
+          "description": "The skill, as `name@range`.",
+          "$ref": "../common/manifest-reference.schema.json"
+        },
+        "with": {
+          "description": "The input of the skill. It is a literal value: no scope is visible when it is evaluated. Without it the input is the empty object."
+        }
+      },
+      "required": [
+        "uses"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

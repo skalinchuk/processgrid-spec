@@ -1,0 +1,5 @@
+type: channel
+target:
+  process: sample-intake
+  channel: stable
+channel: mention

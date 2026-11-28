@@ -1,0 +1,5 @@
+type: schedule
+target:
+  process: centrifuge-check
+  channel: stable
+timeZone: Europe/Lisbon

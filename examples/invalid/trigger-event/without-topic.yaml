@@ -1,0 +1,5 @@
+type: event
+target:
+  process: sample-intake
+  channel: stable
+filter: ${ trigger.payload.priority == 'urgent' }

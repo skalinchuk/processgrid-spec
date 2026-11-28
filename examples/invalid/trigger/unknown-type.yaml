@@ -1,0 +1,9 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: sample-intake-api
+spec:
+  type: email
+  target:
+    process: sample-intake
+    channel: stable

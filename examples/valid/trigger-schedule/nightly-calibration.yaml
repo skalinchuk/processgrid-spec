@@ -1,0 +1,13 @@
+type: schedule
+target:
+  process: balance-calibration
+  channel: stable
+schedule:
+  type: cron
+  cron: 30 2 * * 1-5
+timeZone: Europe/Lisbon
+jitter: 5m
+catchUp: one
+overlap: skip
+input:
+  scheduledFor: ${ string(trigger.scheduledFor) }

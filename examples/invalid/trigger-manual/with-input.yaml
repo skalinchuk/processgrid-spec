@@ -1,0 +1,6 @@
+type: manual
+target:
+  process: sample-intake
+  channel: stable
+input:
+  sampleId: S-000001

@@ -1,0 +1,6 @@
+type: event
+target:
+  process: sample-intake
+  channel: stable
+topic: lab.samples.received
+filter: trigger.payload.priority == 'urgent'

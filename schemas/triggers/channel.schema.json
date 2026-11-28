@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/channel.schema.json",
+  "title": "Channel trigger",
+  "description": "The `spec` of a trigger of type `channel`: a run starts when a message arrives in a messaging system. The core defines only this envelope; each kind of channel is a trigger type that a package declares, with the schema of its configuration and of its context. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `channel`.",
+      "type": "string",
+      "const": "channel"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "channel": {
+      "description": "The trigger type a package declares, as `<package>/<name>`, such as `lab-chat/mention`.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 127
+    },
+    "config": {
+      "description": "The configuration of the channel, a value of the configuration schema that the package declares for the trigger type. The object is open here because its schema is declared by the package; that it has that schema is a static rule.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "filter": {
+      "$ref": "../trigger.schema.json#/$defs/filter"
+    },
+    "input": {
+      "$ref": "../trigger.schema.json#/$defs/input"
+    }
+  },
+  "required": [
+    "type",
+    "target",
+    "channel"
+  ],
+  "additionalProperties": false
+}

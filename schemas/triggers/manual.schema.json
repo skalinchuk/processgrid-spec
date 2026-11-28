@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/manual.schema.json",
+  "title": "Manual trigger",
+  "description": "The `spec` of a trigger of type `manual`: a run starts when a person starts it, by filling in a form that is generated from the input type of the process; the answer is the input of the run. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `manual`.",
+      "type": "string",
+      "const": "manual"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "allowed": {
+      "description": "Who may start a run: users and groups. Without it, whoever the environment permits to start runs of the process.",
+      "type": "array",
+      "items": {
+        "description": "`user:` followed by the identifier of a user, or `group:` followed by the identifier of a group.",
+        "type": "string",
+        "pattern": "^(?:user|group):[A-Za-z0-9][A-Za-z0-9._@+-]*$",
+        "maxLength": 256
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "type",
+    "target"
+  ],
+  "additionalProperties": false
+}

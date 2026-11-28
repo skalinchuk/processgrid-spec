@@ -1,0 +1,33 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: courier-delivery
+spec:
+  type: webhook
+  target:
+    process: batch-analysis
+    channel: stable
+  signature:
+    scheme: hmac
+    algorithm: sha256
+    header: X-Courier-Signature
+    encoding: hex
+    prefix: sha256=
+    secret:
+      secret: courier/webhook-key
+  payload:
+    type: object
+    properties:
+      batch:
+        type: string
+      samples:
+        type: array
+        items:
+          type: string
+    required:
+      - batch
+      - samples
+    additionalProperties: false
+  input:
+    batchId: ${ trigger.payload.batch }
+    sampleIds: ${ trigger.payload.samples }

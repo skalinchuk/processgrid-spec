@@ -206,7 +206,7 @@ An **assignee** is `user:` followed by the identifier of a user, `group:` follow
 
 The answer is validated against the form type and recorded with who gave it; an answer that does not have the form type is rejected and the task stays open. The step completes with the answer as its output.
 
-When `dueIn` passes without an answer, the task is overdue: that is recorded and can start a `state` trigger, and nothing else changes. When `timeout` passes without an answer, `onTimeout` decides, discriminated by `action`:
+When `dueIn` passes without an answer, the task is overdue: that is recorded and can start a [`state` trigger](trigger.md#state), and nothing else changes. When `timeout` passes without an answer, `onTimeout` decides, discriminated by `action`:
 
 | `action` | Members | What happens |
 | --- | --- | --- |

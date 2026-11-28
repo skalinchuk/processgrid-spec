@@ -1,0 +1,7 @@
+type: manual
+target:
+  process: sample-intake
+  channel: stable
+allowed:
+  - group:lab-technicians
+  - user:avery.lab

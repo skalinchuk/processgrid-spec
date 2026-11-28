@@ -1,0 +1,7 @@
+type: schedule
+target:
+  process: centrifuge-check
+  channel: stable
+schedule:
+  type: cron
+  cron: 0 30 2 * * 1-5

@@ -1,0 +1,7 @@
+type: state
+target:
+  process: notify-submitter
+  channel: stable
+process: sample-intake
+events:
+  - run-paused

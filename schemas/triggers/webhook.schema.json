@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/webhook.schema.json",
+  "title": "Webhook trigger",
+  "description": "The `spec` of a trigger of type `webhook`: a run starts when another system posts a request to the URL that the environment generates for the trigger, and the request is verified and validated first. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `webhook`.",
+      "type": "string",
+      "const": "webhook"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "signature": {
+      "description": "How the signature of a request is verified, discriminated by `scheme`. A request whose signature does not verify is rejected and starts no run.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hmac"
+        },
+        {
+          "$ref": "#/$defs/unsigned"
+        }
+      ]
+    },
+    "payload": {
+      "description": "The type of the body of a request. A request whose body does not have it is rejected and starts no run. Without it the body may be any JSON value.",
+      "$ref": "../common/type-reference.schema.json"
+    },
+    "input": {
+      "$ref": "../trigger.schema.json#/$defs/input"
+    }
+  },
+  "required": [
+    "type",
+    "target",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "hmac": {
+      "description": "The request carries an HMAC of its body, computed with a secret shared with the sender, in a header.",
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "description": "The scheme, which is `hmac`.",
+          "type": "string",
+          "const": "hmac"
+        },
+        "algorithm": {
+          "description": "The hash function of the HMAC.",
+          "type": "string",
+          "enum": [
+            "sha256",
+            "sha512"
+          ]
+        },
+        "header": {
+          "description": "The name of the header that carries the signature, compared without regard to case.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+$",
+          "maxLength": 128
+        },
+        "encoding": {
+          "description": "How the signature is written in the header: `hex`, the default, or `base64`.",
+          "type": "string",
+          "enum": [
+            "hex",
+            "base64"
+          ]
+        },
+        "prefix": {
+          "description": "Text that stands before the signature in the header, such as `sha256=`, and is removed before the comparison.",
+          "type": "string",
+          "maxLength": 64
+        },
+        "secret": {
+          "description": "The shared secret.",
+          "$ref": "../common/secret-reference.schema.json"
+        }
+      },
+      "required": [
+        "scheme",
+        "algorithm",
+        "header",
+        "secret"
+      ],
+      "additionalProperties": false
+    },
+    "unsigned": {
+      "description": "Requests are not signed and are accepted without verification. The choice is stated so that it is never made by omission.",
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "description": "The scheme, which is `none`.",
+          "type": "string",
+          "const": "none"
+        }
+      },
+      "required": [
+        "scheme"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

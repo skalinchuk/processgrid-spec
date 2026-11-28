@@ -1,0 +1,5 @@
+type: api
+target:
+  process: sample-intake
+  channel: stable
+mode: async

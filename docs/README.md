@@ -12,6 +12,8 @@ Two parts are normative. The conventions are rules for how the repository is wri
 
 - [Process](manifests/process.md) — the `Process` kind: input, output and state types, typed failures, the graph of steps, the scopes of expressions, the step policy (`retry`, `timeout`, `onError`), the ten step kinds and the static rules of a process.
 
+- [Trigger](manifests/trigger.md) — the `Trigger` kind: the target process and channel, the input computed over the scope `trigger`, the eight built-in types `api`, `webhook`, `schedule`, `event`, `condition`, `state`, `channel` and `manual`, how a package declares a trigger type, and the static rules of a trigger.
+
 There are no explanatory chapters yet.
 
 ## What belongs here

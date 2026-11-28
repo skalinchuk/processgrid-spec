@@ -1,0 +1,11 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: sample-intake-api
+spec:
+  type: api
+  target:
+    process: sample-intake
+    channel: stable
+    version: 1.0.0
+  mode: sync

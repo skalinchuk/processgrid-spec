@@ -1,0 +1,8 @@
+type: schedule
+target:
+  process: centrifuge-check
+  channel: canary
+schedule:
+  type: interval
+  interval: 15m
+overlap: queue

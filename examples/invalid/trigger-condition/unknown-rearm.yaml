@@ -1,0 +1,9 @@
+type: condition
+target:
+  process: freezer-alarm
+  channel: stable
+source:
+  uses: read-freezer-temperature@^1
+interval: 1m
+condition: ${ trigger.value.celsius > -70.0 }
+rearm: always

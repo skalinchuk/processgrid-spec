@@ -1,0 +1,14 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: nightly-calibration
+spec:
+  type: schedule
+  target:
+    process: balance-calibration
+    channel: stable
+  schedule:
+    type: cron
+    cron: 30 2 * * 1-5
+  timeZone: Europe/Lisbon
+  catchUp: latest

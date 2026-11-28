@@ -1,0 +1,10 @@
+type: state
+target:
+  process: notify-submitter
+  channel: stable
+process: sample-intake
+events:
+  - run-failed
+filter: ${ trigger.run.error.type == 'sample-rejected' }
+input:
+  runId: ${ trigger.run.id }

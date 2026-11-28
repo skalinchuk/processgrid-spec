@@ -1,0 +1,6 @@
+type: webhook
+target:
+  process: batch-analysis
+  channel: stable
+signature:
+  scheme: none

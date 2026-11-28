@@ -1,0 +1,5 @@
+lab-chat/mention:
+  description: A message that mentions the bot.
+  config:
+    type: object
+    additionalProperties: false

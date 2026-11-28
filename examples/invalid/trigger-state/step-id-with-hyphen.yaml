@@ -1,0 +1,9 @@
+type: state
+target:
+  process: notify-submitter
+  channel: stable
+process: sample-intake
+events:
+  - task-overdue
+steps:
+  - review-sample

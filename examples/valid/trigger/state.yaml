@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: rejected-sample-follow-up
+spec:
+  type: state
+  target:
+    process: notify-submitter
+    channel: stable
+  process: sample-intake
+  events:
+    - run-failed
+  filter: ${ trigger.run.error.type == 'sample-rejected' }
+  input:
+    runId: ${ trigger.run.id }

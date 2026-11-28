@@ -1,0 +1,7 @@
+type: schedule
+target:
+  process: audit-freezers
+  channel: stable
+schedule:
+  type: once
+  at: 2026-12-31T18:00:00Z

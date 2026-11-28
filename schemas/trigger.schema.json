@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/trigger.schema.json",
+  "title": "Trigger",
+  "description": "A `Trigger` manifest: it binds a source of events to a process. It names the process and the channel whose version it starts, how the input of a run is computed, and the type of the trigger with the members of that type. `Trigger` is not a versioned kind. The `spec` of each of the eight built-in types has its schema in triggers/ beside this schema. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which is `Trigger`.",
+      "type": "string",
+      "const": "Trigger"
+    },
+    "metadata": {
+      "description": "The name of the trigger, with an optional description and labels.",
+      "$ref": "common/metadata.schema.json"
+    },
+    "spec": {
+      "description": "The content of the trigger, discriminated by `type`.",
+      "anyOf": [
+        {
+          "$ref": "triggers/api.schema.json"
+        },
+        {
+          "$ref": "triggers/webhook.schema.json"
+        },
+        {
+          "$ref": "triggers/schedule.schema.json"
+        },
+        {
+          "$ref": "triggers/event.schema.json"
+        },
+        {
+          "$ref": "triggers/condition.schema.json"
+        },
+        {
+          "$ref": "triggers/state.schema.json"
+        },
+        {
+          "$ref": "triggers/channel.schema.json"
+        },
+        {
+          "$ref": "triggers/manual.schema.json"
+        }
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "description": "The process a run is started of, and the channel that selects its version. A trigger never names a version: the version is the one the channel points to in the environment when the run starts.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The name of the process.",
+          "$ref": "common/name.schema.json"
+        },
+        "channel": {
+          "description": "The name of the channel of the process, such as `stable` or `canary`.",
+          "$ref": "common/name.schema.json"
+        }
+      },
+      "required": [
+        "process",
+        "channel"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "description": "The input of the run, computed from the context of the trigger: a value whose strings may hold expressions over the scope `trigger`. Without it the input is the payload of the context of the type, or the empty object for a type whose context has no payload."
+    },
+    "filter": {
+      "description": "A condition, a boolean whole-value expression over the scope `trigger`. An event for which it is false starts no run. Without it every event starts a run.",
+      "$ref": "common/expression.schema.json"
+    }
+  }
+}

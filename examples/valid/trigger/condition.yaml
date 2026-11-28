@@ -1,0 +1,21 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: freezer-too-warm
+spec:
+  type: condition
+  target:
+    process: freezer-alarm
+    channel: stable
+  source:
+    uses: read-freezer-temperature@^1
+    with:
+      freezer: f-03
+  interval: 1m
+  condition: ${ trigger.value.celsius > -70.0 }
+  debounce: 5m
+  rearm: when-false
+  cooldown: 1h
+  input:
+    freezer: f-03
+    celsius: ${ trigger.value.celsius }

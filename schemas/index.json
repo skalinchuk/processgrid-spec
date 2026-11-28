@@ -29,5 +29,15 @@
   "step-wait": "schemas/steps/wait.schema.json",
   "step-human": "schemas/steps/human.schema.json",
   "step-set": "schemas/steps/set.schema.json",
-  "step-end": "schemas/steps/end.schema.json"
+  "step-end": "schemas/steps/end.schema.json",
+  "trigger": "schemas/trigger.schema.json",
+  "trigger-api": "schemas/triggers/api.schema.json",
+  "trigger-webhook": "schemas/triggers/webhook.schema.json",
+  "trigger-schedule": "schemas/triggers/schedule.schema.json",
+  "trigger-event": "schemas/triggers/event.schema.json",
+  "trigger-condition": "schemas/triggers/condition.schema.json",
+  "trigger-state": "schemas/triggers/state.schema.json",
+  "trigger-channel": "schemas/triggers/channel.schema.json",
+  "trigger-manual": "schemas/triggers/manual.schema.json",
+  "trigger-type-declarations": "schemas/common/trigger-type-declarations.schema.json"
 }

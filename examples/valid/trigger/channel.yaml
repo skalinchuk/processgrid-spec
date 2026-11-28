@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: bench-chat-request
+spec:
+  type: channel
+  target:
+    process: sample-intake
+    channel: stable
+  channel: lab-chat/mention
+  config:
+    room: bench-requests
+  input:
+    sampleId: ${ trigger.payload.text }
+    submittedBy: ${ trigger.payload.author }

@@ -1,0 +1,6 @@
+type: api
+target:
+  process: sample-intake
+  channel: next
+mode: streaming
+timeout: 2m

@@ -1,0 +1,5 @@
+type: webhook
+target:
+  process: batch-analysis
+  channel: stable
+input: ${ trigger.payload }

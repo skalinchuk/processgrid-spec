@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/schedule.schema.json",
+  "title": "Schedule trigger",
+  "description": "The `spec` of a trigger of type `schedule`: a run starts at the times of a schedule — a cron expression, a fixed interval or one point in time. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `schedule`.",
+      "type": "string",
+      "const": "schedule"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "schedule": {
+      "description": "When the trigger fires, discriminated by `type`: exactly one of a cron expression, an interval and a one-off time.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/cron"
+        },
+        {
+          "$ref": "#/$defs/interval"
+        },
+        {
+          "$ref": "#/$defs/once"
+        }
+      ]
+    },
+    "timeZone": {
+      "description": "The IANA time zone in which a cron expression is read, such as `Europe/Lisbon`. Without it the time zone is `UTC`.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$",
+      "maxLength": 64
+    },
+    "jitter": {
+      "description": "The longest random delay added to each firing, so that many triggers with the same schedule do not fire at the same instant. Without it there is no delay.",
+      "$ref": "../common/duration.schema.json"
+    },
+    "catchUp": {
+      "description": "What happens to the firings that were missed while the trigger could not fire. `skip`, the default: they are dropped. `one`: one run starts for all of them. `all`: one run starts for each of them, in order.",
+      "type": "string",
+      "enum": [
+        "skip",
+        "one",
+        "all"
+      ]
+    },
+    "overlap": {
+      "description": "What happens when the trigger fires while a run it started earlier has not ended. `skip`, the default: the firing is dropped. `allow`: the run starts anyway. `queue`: the run starts when the earlier one ends; at most one firing waits. `replace`: the earlier run is cancelled and the new one starts.",
+      "type": "string",
+      "enum": [
+        "skip",
+        "allow",
+        "queue",
+        "replace"
+      ]
+    },
+    "input": {
+      "$ref": "../trigger.schema.json#/$defs/input"
+    }
+  },
+  "required": [
+    "type",
+    "target",
+    "schedule"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "cron": {
+      "description": "Fire at the times a cron expression matches, read in `timeZone`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the schedule, which is `cron`.",
+          "type": "string",
+          "const": "cron"
+        },
+        "cron": {
+          "description": "A cron expression of five fields separated by single spaces — minute, hour, day of the month, month and day of the week — each `*`, a number, a range `a-b`, a list `a,b`, or one of these with a step `/n`, such as `30 6 * * 1-5`.",
+          "type": "string",
+          "pattern": "^[0-9*,/-]+(?: [0-9*,/-]+){4}$",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "type",
+        "cron"
+      ],
+      "additionalProperties": false
+    },
+    "interval": {
+      "description": "Fire at a fixed interval, the first time one interval after the trigger is enabled.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the schedule, which is `interval`.",
+          "type": "string",
+          "const": "interval"
+        },
+        "interval": {
+          "description": "The time between two firings, greater than zero.",
+          "$ref": "../common/duration.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "interval"
+      ],
+      "additionalProperties": false
+    },
+    "once": {
+      "description": "Fire once, at one point in time.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the schedule, which is `once`.",
+          "type": "string",
+          "const": "once"
+        },
+        "at": {
+          "description": "The point in time: an RFC 3339 date and time with an offset, such as `2026-03-02T08:00:00Z`.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "type",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

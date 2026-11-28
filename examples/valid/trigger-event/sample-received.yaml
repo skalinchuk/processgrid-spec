@@ -1,0 +1,26 @@
+type: event
+target:
+  process: sample-intake
+  channel: stable
+topic: lab.samples.received
+payload:
+  type: object
+  properties:
+    sampleId:
+      type: string
+    submittedBy:
+      type: string
+    priority:
+      type: string
+      enum:
+        - routine
+        - urgent
+  required:
+    - sampleId
+    - submittedBy
+    - priority
+  additionalProperties: false
+filter: ${ trigger.payload.priority == 'urgent' }
+input:
+  sampleId: ${ trigger.payload.sampleId }
+  submittedBy: ${ trigger.payload.submittedBy }

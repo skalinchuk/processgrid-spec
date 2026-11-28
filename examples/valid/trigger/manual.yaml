@@ -1,0 +1,12 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: manual-intake
+spec:
+  type: manual
+  target:
+    process: sample-intake
+    channel: stable
+  allowed:
+    - group:lab-technicians
+    - user:avery.lab

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/triggers/event.schema.json",
+  "title": "Event trigger",
+  "description": "The `spec` of a trigger of type `event`: a run starts when a message that passes the filter arrives on a topic of the environment's event bus. Explained in docs/manifests/trigger.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the trigger, which is `event`.",
+      "type": "string",
+      "const": "event"
+    },
+    "target": {
+      "$ref": "../trigger.schema.json#/$defs/target"
+    },
+    "topic": {
+      "description": "The name of the topic: kebab-case names separated by `.`, such as `lab.samples.received`.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*$",
+      "maxLength": 255
+    },
+    "payload": {
+      "description": "The type of the payload of a message. A message whose payload does not have it starts no run. Without it the payload may be any JSON value.",
+      "$ref": "../common/type-reference.schema.json"
+    },
+    "filter": {
+      "$ref": "../trigger.schema.json#/$defs/filter"
+    },
+    "input": {
+      "$ref": "../trigger.schema.json#/$defs/input"
+    }
+  },
+  "required": [
+    "type",
+    "target",
+    "topic"
+  ],
+  "additionalProperties": false
+}
