@@ -32,6 +32,22 @@ spec:
         required:
           - payload
         additionalProperties: false
+  connectionTypes:
+    lab-chat/workspace:
+      description: A workspace of the laboratory chat, reached through its bot interface.
+      configuration:
+        type: object
+        properties:
+          workspace:
+            type: string
+            minLength: 1
+        required:
+          - workspace
+        additionalProperties: false
+      secrets:
+        botToken:
+          description: The token the bot signs in with.
+          required: true
   exports:
     connections:
       - lab-chat-workspace

@@ -49,6 +49,10 @@
         "triggerTypes": {
           "description": "The trigger types the package declares, each named in the namespace of the package, such as `lab-chat/mention`.",
           "$ref": "common/trigger-type-declarations.schema.json"
+        },
+        "connectionTypes": {
+          "description": "The connection types the package declares, each named in the namespace of the package.",
+          "$ref": "common/connection-type-declarations.schema.json"
         }
       },
       "additionalProperties": false

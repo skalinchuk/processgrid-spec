@@ -50,6 +50,7 @@ spec:
 | `exports` | Which of its manifests other packages may use. |
 | `effects` | The effects it declares, in the form of [`effect-declarations.schema.json`](../../schemas/common/effect-declarations.schema.json). |
 | `triggerTypes` | The trigger types it declares, in the form of [`trigger-type-declarations.schema.json`](../../schemas/common/trigger-type-declarations.schema.json). |
+| `connectionTypes` | The connection types it declares, in the form of [`connection-type-declarations.schema.json`](../../schemas/common/connection-type-declarations.schema.json). |
 
 The version of a package and the versions of the manifests in it are independent of each other. A package version is immutable like every other version: the [digest of the package](../versioning.md#the-digest-of-a-package) is its identity, and [Immutability](../versioning.md#immutability) applies to it unchanged.
 
@@ -86,7 +87,7 @@ A package extends what the core defines in three ways, each declared in its desc
 
 - **Effects**, in `effects`: the rules are in [Effects of packages](common.md#effects-of-packages).
 - **Trigger types**, in `triggerTypes`: the rules are in [Trigger types of packages](trigger.md#trigger-types-of-packages).
-- **Connection types**, declared in the descriptor beside the other two; the rules are in the chapter on connections.
+- **Connection types**, in `connectionTypes`: the rules are in [Declaring a connection type](connection.md#declaring-a-connection-type).
 
 A declaration is visible to the manifests of the declaring package and of every package that depends on it directly.
 
@@ -138,7 +139,7 @@ Beyond the schemas, a package MUST satisfy these rules. They are reported as dia
 - The dependencies can be resolved: for every package of the graph, a version satisfies every range on it.
 - Every name in `exports` names a manifest of that kind in the package.
 - No two packages visible to a manifest export a manifest of the same kind and name.
-- Every name declared in `effects` and `triggerTypes` has the name of the package as its namespace.
+- Every name declared in `effects`, `triggerTypes` and `connectionTypes` has the name of the package as its namespace.
 - The package has no symbolic link, and every file a manifest refers to lies inside it.
 - The lockfile, when present, names the package in `package`; lists every package of the dependency graph and no other; records for each the version selected, which satisfies every range on it; and lists every reference to a manifest of another package, with the version that reference resolves to.
 - No two entries of `references` have the same `from`, `kind` and `reference`.
