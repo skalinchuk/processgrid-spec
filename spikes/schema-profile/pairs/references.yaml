@@ -1,0 +1,334 @@
+# Chains of references: the source or the target is a string reached through n
+# references (the root's and those of N0 to N(n-2)), on either side of 64.
+# The definitions are written once per length and reused with an alias.
+- name: chain-of-63-references-into-integer
+  source:
+    $ref: "#/$defs/N0"
+    $defs: &chain63
+      N0: {$ref: "#/$defs/N1"}
+      N1: {$ref: "#/$defs/N2"}
+      N2: {$ref: "#/$defs/N3"}
+      N3: {$ref: "#/$defs/N4"}
+      N4: {$ref: "#/$defs/N5"}
+      N5: {$ref: "#/$defs/N6"}
+      N6: {$ref: "#/$defs/N7"}
+      N7: {$ref: "#/$defs/N8"}
+      N8: {$ref: "#/$defs/N9"}
+      N9: {$ref: "#/$defs/N10"}
+      N10: {$ref: "#/$defs/N11"}
+      N11: {$ref: "#/$defs/N12"}
+      N12: {$ref: "#/$defs/N13"}
+      N13: {$ref: "#/$defs/N14"}
+      N14: {$ref: "#/$defs/N15"}
+      N15: {$ref: "#/$defs/N16"}
+      N16: {$ref: "#/$defs/N17"}
+      N17: {$ref: "#/$defs/N18"}
+      N18: {$ref: "#/$defs/N19"}
+      N19: {$ref: "#/$defs/N20"}
+      N20: {$ref: "#/$defs/N21"}
+      N21: {$ref: "#/$defs/N22"}
+      N22: {$ref: "#/$defs/N23"}
+      N23: {$ref: "#/$defs/N24"}
+      N24: {$ref: "#/$defs/N25"}
+      N25: {$ref: "#/$defs/N26"}
+      N26: {$ref: "#/$defs/N27"}
+      N27: {$ref: "#/$defs/N28"}
+      N28: {$ref: "#/$defs/N29"}
+      N29: {$ref: "#/$defs/N30"}
+      N30: {$ref: "#/$defs/N31"}
+      N31: {$ref: "#/$defs/N32"}
+      N32: {$ref: "#/$defs/N33"}
+      N33: {$ref: "#/$defs/N34"}
+      N34: {$ref: "#/$defs/N35"}
+      N35: {$ref: "#/$defs/N36"}
+      N36: {$ref: "#/$defs/N37"}
+      N37: {$ref: "#/$defs/N38"}
+      N38: {$ref: "#/$defs/N39"}
+      N39: {$ref: "#/$defs/N40"}
+      N40: {$ref: "#/$defs/N41"}
+      N41: {$ref: "#/$defs/N42"}
+      N42: {$ref: "#/$defs/N43"}
+      N43: {$ref: "#/$defs/N44"}
+      N44: {$ref: "#/$defs/N45"}
+      N45: {$ref: "#/$defs/N46"}
+      N46: {$ref: "#/$defs/N47"}
+      N47: {$ref: "#/$defs/N48"}
+      N48: {$ref: "#/$defs/N49"}
+      N49: {$ref: "#/$defs/N50"}
+      N50: {$ref: "#/$defs/N51"}
+      N51: {$ref: "#/$defs/N52"}
+      N52: {$ref: "#/$defs/N53"}
+      N53: {$ref: "#/$defs/N54"}
+      N54: {$ref: "#/$defs/N55"}
+      N55: {$ref: "#/$defs/N56"}
+      N56: {$ref: "#/$defs/N57"}
+      N57: {$ref: "#/$defs/N58"}
+      N58: {$ref: "#/$defs/N59"}
+      N59: {$ref: "#/$defs/N60"}
+      N60: {$ref: "#/$defs/N61"}
+      N61: {$ref: "#/$defs/N62"}
+      N62: {type: string}
+  target: {type: integer}
+  expected: false
+- name: integer-into-chain-of-63-references
+  source: {type: integer}
+  target: {$ref: "#/$defs/N0", $defs: *chain63}
+  expected: false
+- name: chain-of-63-references-into-string
+  source: {$ref: "#/$defs/N0", $defs: *chain63}
+  target: {type: string}
+  expected: true
+- name: short-string-into-chain-of-63-references
+  source: {type: string, maxLength: 3}
+  target: {$ref: "#/$defs/N0", $defs: *chain63}
+  expected: true
+- name: chain-of-64-references-into-integer
+  source:
+    $ref: "#/$defs/N0"
+    $defs: &chain64
+      N0: {$ref: "#/$defs/N1"}
+      N1: {$ref: "#/$defs/N2"}
+      N2: {$ref: "#/$defs/N3"}
+      N3: {$ref: "#/$defs/N4"}
+      N4: {$ref: "#/$defs/N5"}
+      N5: {$ref: "#/$defs/N6"}
+      N6: {$ref: "#/$defs/N7"}
+      N7: {$ref: "#/$defs/N8"}
+      N8: {$ref: "#/$defs/N9"}
+      N9: {$ref: "#/$defs/N10"}
+      N10: {$ref: "#/$defs/N11"}
+      N11: {$ref: "#/$defs/N12"}
+      N12: {$ref: "#/$defs/N13"}
+      N13: {$ref: "#/$defs/N14"}
+      N14: {$ref: "#/$defs/N15"}
+      N15: {$ref: "#/$defs/N16"}
+      N16: {$ref: "#/$defs/N17"}
+      N17: {$ref: "#/$defs/N18"}
+      N18: {$ref: "#/$defs/N19"}
+      N19: {$ref: "#/$defs/N20"}
+      N20: {$ref: "#/$defs/N21"}
+      N21: {$ref: "#/$defs/N22"}
+      N22: {$ref: "#/$defs/N23"}
+      N23: {$ref: "#/$defs/N24"}
+      N24: {$ref: "#/$defs/N25"}
+      N25: {$ref: "#/$defs/N26"}
+      N26: {$ref: "#/$defs/N27"}
+      N27: {$ref: "#/$defs/N28"}
+      N28: {$ref: "#/$defs/N29"}
+      N29: {$ref: "#/$defs/N30"}
+      N30: {$ref: "#/$defs/N31"}
+      N31: {$ref: "#/$defs/N32"}
+      N32: {$ref: "#/$defs/N33"}
+      N33: {$ref: "#/$defs/N34"}
+      N34: {$ref: "#/$defs/N35"}
+      N35: {$ref: "#/$defs/N36"}
+      N36: {$ref: "#/$defs/N37"}
+      N37: {$ref: "#/$defs/N38"}
+      N38: {$ref: "#/$defs/N39"}
+      N39: {$ref: "#/$defs/N40"}
+      N40: {$ref: "#/$defs/N41"}
+      N41: {$ref: "#/$defs/N42"}
+      N42: {$ref: "#/$defs/N43"}
+      N43: {$ref: "#/$defs/N44"}
+      N44: {$ref: "#/$defs/N45"}
+      N45: {$ref: "#/$defs/N46"}
+      N46: {$ref: "#/$defs/N47"}
+      N47: {$ref: "#/$defs/N48"}
+      N48: {$ref: "#/$defs/N49"}
+      N49: {$ref: "#/$defs/N50"}
+      N50: {$ref: "#/$defs/N51"}
+      N51: {$ref: "#/$defs/N52"}
+      N52: {$ref: "#/$defs/N53"}
+      N53: {$ref: "#/$defs/N54"}
+      N54: {$ref: "#/$defs/N55"}
+      N55: {$ref: "#/$defs/N56"}
+      N56: {$ref: "#/$defs/N57"}
+      N57: {$ref: "#/$defs/N58"}
+      N58: {$ref: "#/$defs/N59"}
+      N59: {$ref: "#/$defs/N60"}
+      N60: {$ref: "#/$defs/N61"}
+      N61: {$ref: "#/$defs/N62"}
+      N62: {$ref: "#/$defs/N63"}
+      N63: {type: string}
+  target: {type: integer}
+  expected: false
+- name: integer-into-chain-of-64-references
+  source: {type: integer}
+  target: {$ref: "#/$defs/N0", $defs: *chain64}
+  expected: false
+- name: chain-of-64-references-into-string
+  source: {$ref: "#/$defs/N0", $defs: *chain64}
+  target: {type: string}
+  expected: true
+- name: short-string-into-chain-of-64-references
+  source: {type: string, maxLength: 3}
+  target: {$ref: "#/$defs/N0", $defs: *chain64}
+  expected: true
+- name: chain-of-65-references-into-integer
+  source:
+    $ref: "#/$defs/N0"
+    $defs: &chain65
+      N0: {$ref: "#/$defs/N1"}
+      N1: {$ref: "#/$defs/N2"}
+      N2: {$ref: "#/$defs/N3"}
+      N3: {$ref: "#/$defs/N4"}
+      N4: {$ref: "#/$defs/N5"}
+      N5: {$ref: "#/$defs/N6"}
+      N6: {$ref: "#/$defs/N7"}
+      N7: {$ref: "#/$defs/N8"}
+      N8: {$ref: "#/$defs/N9"}
+      N9: {$ref: "#/$defs/N10"}
+      N10: {$ref: "#/$defs/N11"}
+      N11: {$ref: "#/$defs/N12"}
+      N12: {$ref: "#/$defs/N13"}
+      N13: {$ref: "#/$defs/N14"}
+      N14: {$ref: "#/$defs/N15"}
+      N15: {$ref: "#/$defs/N16"}
+      N16: {$ref: "#/$defs/N17"}
+      N17: {$ref: "#/$defs/N18"}
+      N18: {$ref: "#/$defs/N19"}
+      N19: {$ref: "#/$defs/N20"}
+      N20: {$ref: "#/$defs/N21"}
+      N21: {$ref: "#/$defs/N22"}
+      N22: {$ref: "#/$defs/N23"}
+      N23: {$ref: "#/$defs/N24"}
+      N24: {$ref: "#/$defs/N25"}
+      N25: {$ref: "#/$defs/N26"}
+      N26: {$ref: "#/$defs/N27"}
+      N27: {$ref: "#/$defs/N28"}
+      N28: {$ref: "#/$defs/N29"}
+      N29: {$ref: "#/$defs/N30"}
+      N30: {$ref: "#/$defs/N31"}
+      N31: {$ref: "#/$defs/N32"}
+      N32: {$ref: "#/$defs/N33"}
+      N33: {$ref: "#/$defs/N34"}
+      N34: {$ref: "#/$defs/N35"}
+      N35: {$ref: "#/$defs/N36"}
+      N36: {$ref: "#/$defs/N37"}
+      N37: {$ref: "#/$defs/N38"}
+      N38: {$ref: "#/$defs/N39"}
+      N39: {$ref: "#/$defs/N40"}
+      N40: {$ref: "#/$defs/N41"}
+      N41: {$ref: "#/$defs/N42"}
+      N42: {$ref: "#/$defs/N43"}
+      N43: {$ref: "#/$defs/N44"}
+      N44: {$ref: "#/$defs/N45"}
+      N45: {$ref: "#/$defs/N46"}
+      N46: {$ref: "#/$defs/N47"}
+      N47: {$ref: "#/$defs/N48"}
+      N48: {$ref: "#/$defs/N49"}
+      N49: {$ref: "#/$defs/N50"}
+      N50: {$ref: "#/$defs/N51"}
+      N51: {$ref: "#/$defs/N52"}
+      N52: {$ref: "#/$defs/N53"}
+      N53: {$ref: "#/$defs/N54"}
+      N54: {$ref: "#/$defs/N55"}
+      N55: {$ref: "#/$defs/N56"}
+      N56: {$ref: "#/$defs/N57"}
+      N57: {$ref: "#/$defs/N58"}
+      N58: {$ref: "#/$defs/N59"}
+      N59: {$ref: "#/$defs/N60"}
+      N60: {$ref: "#/$defs/N61"}
+      N61: {$ref: "#/$defs/N62"}
+      N62: {$ref: "#/$defs/N63"}
+      N63: {$ref: "#/$defs/N64"}
+      N64: {type: string}
+  target: {type: integer}
+  expected: false
+- name: integer-into-chain-of-65-references
+  source: {type: integer}
+  target: {$ref: "#/$defs/N0", $defs: *chain65}
+  expected: false
+- name: chain-of-65-references-into-string
+  source: {$ref: "#/$defs/N0", $defs: *chain65}
+  target: {type: string}
+  expected: true
+- name: short-string-into-chain-of-65-references
+  source: {type: string, maxLength: 3}
+  target: {$ref: "#/$defs/N0", $defs: *chain65}
+  expected: true
+- name: chain-of-67-references-into-integer
+  source:
+    $ref: "#/$defs/N0"
+    $defs: &chain67
+      N0: {$ref: "#/$defs/N1"}
+      N1: {$ref: "#/$defs/N2"}
+      N2: {$ref: "#/$defs/N3"}
+      N3: {$ref: "#/$defs/N4"}
+      N4: {$ref: "#/$defs/N5"}
+      N5: {$ref: "#/$defs/N6"}
+      N6: {$ref: "#/$defs/N7"}
+      N7: {$ref: "#/$defs/N8"}
+      N8: {$ref: "#/$defs/N9"}
+      N9: {$ref: "#/$defs/N10"}
+      N10: {$ref: "#/$defs/N11"}
+      N11: {$ref: "#/$defs/N12"}
+      N12: {$ref: "#/$defs/N13"}
+      N13: {$ref: "#/$defs/N14"}
+      N14: {$ref: "#/$defs/N15"}
+      N15: {$ref: "#/$defs/N16"}
+      N16: {$ref: "#/$defs/N17"}
+      N17: {$ref: "#/$defs/N18"}
+      N18: {$ref: "#/$defs/N19"}
+      N19: {$ref: "#/$defs/N20"}
+      N20: {$ref: "#/$defs/N21"}
+      N21: {$ref: "#/$defs/N22"}
+      N22: {$ref: "#/$defs/N23"}
+      N23: {$ref: "#/$defs/N24"}
+      N24: {$ref: "#/$defs/N25"}
+      N25: {$ref: "#/$defs/N26"}
+      N26: {$ref: "#/$defs/N27"}
+      N27: {$ref: "#/$defs/N28"}
+      N28: {$ref: "#/$defs/N29"}
+      N29: {$ref: "#/$defs/N30"}
+      N30: {$ref: "#/$defs/N31"}
+      N31: {$ref: "#/$defs/N32"}
+      N32: {$ref: "#/$defs/N33"}
+      N33: {$ref: "#/$defs/N34"}
+      N34: {$ref: "#/$defs/N35"}
+      N35: {$ref: "#/$defs/N36"}
+      N36: {$ref: "#/$defs/N37"}
+      N37: {$ref: "#/$defs/N38"}
+      N38: {$ref: "#/$defs/N39"}
+      N39: {$ref: "#/$defs/N40"}
+      N40: {$ref: "#/$defs/N41"}
+      N41: {$ref: "#/$defs/N42"}
+      N42: {$ref: "#/$defs/N43"}
+      N43: {$ref: "#/$defs/N44"}
+      N44: {$ref: "#/$defs/N45"}
+      N45: {$ref: "#/$defs/N46"}
+      N46: {$ref: "#/$defs/N47"}
+      N47: {$ref: "#/$defs/N48"}
+      N48: {$ref: "#/$defs/N49"}
+      N49: {$ref: "#/$defs/N50"}
+      N50: {$ref: "#/$defs/N51"}
+      N51: {$ref: "#/$defs/N52"}
+      N52: {$ref: "#/$defs/N53"}
+      N53: {$ref: "#/$defs/N54"}
+      N54: {$ref: "#/$defs/N55"}
+      N55: {$ref: "#/$defs/N56"}
+      N56: {$ref: "#/$defs/N57"}
+      N57: {$ref: "#/$defs/N58"}
+      N58: {$ref: "#/$defs/N59"}
+      N59: {$ref: "#/$defs/N60"}
+      N60: {$ref: "#/$defs/N61"}
+      N61: {$ref: "#/$defs/N62"}
+      N62: {$ref: "#/$defs/N63"}
+      N63: {$ref: "#/$defs/N64"}
+      N64: {$ref: "#/$defs/N65"}
+      N65: {$ref: "#/$defs/N66"}
+      N66: {type: string}
+  target: {type: integer}
+  expected: false
+- name: integer-into-chain-of-67-references
+  source: {type: integer}
+  target: {$ref: "#/$defs/N0", $defs: *chain67}
+  expected: false
+- name: chain-of-67-references-into-string
+  source: {$ref: "#/$defs/N0", $defs: *chain67}
+  target: {type: string}
+  expected: true
+- name: short-string-into-chain-of-67-references
+  source: {type: string, maxLength: 3}
+  target: {$ref: "#/$defs/N0", $defs: *chain67}
+  expected: true

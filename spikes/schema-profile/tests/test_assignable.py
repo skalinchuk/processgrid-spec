@@ -99,3 +99,42 @@ def test_too_complex_patterns_are_answered_conservatively() -> None:
     verdict = is_assignable(source, target)
     assert not verdict
     assert "too complex" in verdict.reason
+
+
+def _chain(references: int, end: dict[str, object]) -> dict[str, object]:
+    """A schema that reaches `end` through `references` references."""
+    defs: dict[str, object] = {
+        f"N{i}": {"$ref": f"#/$defs/N{i + 1}"} for i in range(references - 1)
+    }
+    defs[f"N{references - 1}"] = end
+    return {"$ref": "#/$defs/N0", "$defs": defs}
+
+
+@pytest.mark.parametrize("references", [1, 63, 64, 65, 67, 500])
+def test_a_chain_of_references_of_any_length_ends_at_its_definition(references: int) -> None:
+    chain = _chain(references, {"type": "string"})
+    assert profile_lint.lint(chain) == []
+    assert valid("sample", chain, chain)
+    assert not is_assignable(chain, {"type": "integer"})
+    assert not is_assignable({"type": "integer"}, chain)
+    assert is_assignable(chain, {"type": "string"})
+    assert is_assignable({"type": "string"}, chain)
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {"$ref": "#/$defs/a", "$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}}},
+        {"$ref": "#/$defs/missing"},
+        {"$ref": "#/$defs/a", "$defs": {"a": {"$ref": "#/$defs/missing"}}},
+    ],
+)
+def test_references_that_name_no_schema_are_never_assignable(schema: dict[str, object]) -> None:
+    for source, target in ((schema, {"type": "integer"}), ({"type": "integer"}, schema)):
+        verdict = is_assignable(source, target)
+        assert not verdict
+        assert verdict.reason.startswith("not decided:"), verdict.reason
+
+
+def test_a_source_without_a_usable_type_is_not_assignable() -> None:
+    assert not is_assignable({"type": 5}, {"type": "integer"})

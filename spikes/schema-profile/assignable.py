@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import automata
-from instances import exact, is_integer, json_equal, valid
+from instances import TooDeepError, exact, is_integer, json_equal, valid
 from profile_lint import Schema, as_list, as_schema, declared_types, escape, resolve_local
 
 ALL_TYPES = ("null", "boolean", "string", "integer", "number", "array", "object")
@@ -78,6 +78,40 @@ def _no(source: Node, target: Node, reason: str, witness: object = None) -> Verd
     return Verdict(False, source.pointer, target.pointer, reason, witness)
 
 
+class UndecidedError(Exception):
+    """The check cannot go on: a reference does not resolve, references form a cycle that
+    reaches no schema, or a resource limit was hit. The verdict is then false, never true."""
+
+    def __init__(self, reason: str, pointer: str = "", *, in_source: bool = False) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.pointer = pointer
+        self.in_source = in_source
+
+
+def resolve(node: Node, *, in_source: bool = False) -> tuple[Node, bool]:
+    """Follow `$ref` to the schema it finally names; return it and whether a reference was
+    followed. A chain of references of any length ends at its last definition; a reference
+    that does not resolve, or a cycle of references that never reaches a schema, raises
+    `UndecidedError`."""
+    seen: set[str] = set()
+    followed = False
+    while True:
+        ref = node.schema.get("$ref")
+        if not isinstance(ref, str):
+            return node, followed
+        if ref in seen:
+            msg = f"the reference {ref!r} is part of a cycle of references that names no schema"
+            raise UndecidedError(msg, node.pointer, in_source=in_source)
+        seen.add(ref)
+        target = as_schema(resolve_local(node.root, ref))
+        if target is None:
+            msg = f"the reference {ref!r} does not resolve to a schema"
+            raise UndecidedError(msg, node.pointer, in_source=in_source)
+        node = Node(target, node.root, ref[1:])
+        followed = True
+
+
 class _Checker:
     def __init__(self) -> None:
         # Pairs of definitions assumed to be included while their check is in progress:
@@ -88,7 +122,7 @@ class _Checker:
 
     def check(self, source: Node, target: Node) -> Verdict:
         target, t_ref = self.follow(target)
-        source, s_ref = self.follow(source)
+        source, s_ref = self.follow(source, in_source=True)
         if (t_ref or s_ref) and self.assume(source, target, ""):
             return YES
         if _is_anything(target.schema):
@@ -106,7 +140,10 @@ class _Checker:
             return self.values(source, target, values)
         if _is_anything(source.schema):
             return _no(source, target, "the source accepts every value; the target does not")
-        types = declared_types(source.schema) or []
+        types = declared_types(source.schema)
+        if not types:
+            # Not a schema of the profile: no type to compare, which must not pass as true.
+            return _no(source, target, "the source declares no type that can be compared")
         for name in types:
             verdict = self.typed(source, name, target)
             if not verdict:
@@ -121,16 +158,8 @@ class _Checker:
         self.assumed.add(key)
         return False
 
-    def follow(self, node: Node) -> tuple[Node, bool]:
-        followed = False
-        for _ in range(64):
-            ref = node.schema.get("$ref")
-            if not isinstance(ref, str):
-                return node, followed
-            target = resolve_local(node.root, ref)
-            node = Node(cast("Schema", target), node.root, ref[1:])
-            followed = True
-        return node, followed
+    def follow(self, node: Node, *, in_source: bool = False) -> tuple[Node, bool]:
+        return resolve(node, in_source=in_source)
 
     def values(self, source: Node, target: Node, values: list[object]) -> Verdict:
         """A finite source: every value it allows must be valid against the target."""
@@ -225,7 +254,7 @@ class _Checker:
             source.root,
             source.pointer + f"/properties/{escape(tag)}",
         )
-        member = self.follow(member)[0]
+        member = self.follow(member, in_source=True)[0]
         values = literal_values(member.schema)
         if values is None:
             return _no(
@@ -609,7 +638,7 @@ def _type_set(node: Node) -> set[str]:
         if branches is not None:
             out: set[str] = set()
             for i, b in enumerate(branches):
-                out |= _type_set(_Checker().follow(node.child(b, key, i))[0])
+                out |= _type_set(resolve(node.child(b, key, i))[0])
             return out
     values = literal_values(schema)
     if values is not None:
@@ -633,9 +662,9 @@ def _kind(value: object) -> str:
 
 
 def _const_of(node: Node, tag: str) -> object:
-    resolved = _Checker().follow(node)[0]
+    resolved = resolve(node)[0]
     props = as_schema(resolved.schema.get("properties")) or {}
-    member = _Checker().follow(Node(cast("Schema", props[tag]), node.root, ""))[0]
+    member = resolve(Node(cast("Schema", props[tag]), node.root, ""))[0]
     return member.schema["const"]
 
 
@@ -666,10 +695,19 @@ def _json_number(value: Fraction) -> int | Decimal:
 
 
 def is_assignable(source: object, target: object) -> Verdict:
-    """Whether every instance valid against `source` is valid against `target`."""
-    return _Checker().check(
-        Node(cast("Schema", source), source, ""), Node(cast("Schema", target), target, "")
-    )
+    """Whether every instance valid against `source` is valid against `target`.
+
+    When the check cannot be completed (see `UndecidedError`) the verdict is false and its
+    reason says why: an interrupted check never answers true."""
+    try:
+        return _Checker().check(
+            Node(cast("Schema", source), source, ""), Node(cast("Schema", target), target, "")
+        )
+    except UndecidedError as error:
+        where = (error.pointer, "") if error.in_source else ("", error.pointer)
+        return Verdict(False, *where, f"not decided: {error.reason}")
+    except (RecursionError, TooDeepError):
+        return Verdict(False, "", "", "not decided: the schemas are nested too deeply")
 
 
 def iter_keywords(schema: object) -> Iterator[str]:

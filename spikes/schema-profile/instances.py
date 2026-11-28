@@ -168,14 +168,32 @@ def _type_ok(name: str, value: object) -> bool:
     return isinstance(value, dict)
 
 
+MAX_VALIDATION_DEPTH = 200
+
+
+class TooDeepError(Exception):
+    """Validation went deeper than `MAX_VALIDATION_DEPTH`; it has no answer."""
+
+
 def valid(instance: object, schema: object, root: object, depth: int = 0) -> bool:
-    """Whether the instance is valid against the profile schema."""
+    """Whether the instance is valid against the profile schema.
+
+    A chain of references is followed to its end, whatever its length; a reference that
+    does not resolve, or a cycle of references that names no schema, accepts nothing.
+    Nesting deeper than `MAX_VALIDATION_DEPTH` raises `TooDeepError` rather than guess."""
+    if depth > MAX_VALIDATION_DEPTH:
+        msg = f"validation is nested deeper than {MAX_VALIDATION_DEPTH} levels"
+        raise TooDeepError(msg)
     node = as_schema(schema)
-    if node is None or depth > 200:
+    seen: set[str] = set()
+    while node is not None and isinstance(node.get("$ref"), str):
+        ref = cast("str", node["$ref"])
+        if ref in seen:
+            return False
+        seen.add(ref)
+        node = as_schema(resolve_local(root, ref))
+    if node is None:
         return False
-    if "$ref" in node:
-        target = resolve_local(root, cast("str", node["$ref"]))
-        return valid(instance, target, root, depth + 1)
     for key in ("anyOf", "oneOf"):
         branches = as_list(node.get(key))
         if branches is not None:

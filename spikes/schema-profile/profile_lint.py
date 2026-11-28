@@ -682,17 +682,22 @@ def unguarded_refs(node: object) -> Iterator[str]:
                 yield from unguarded_refs(branch)
 
 
-def deref(root: object, node: object, limit: int = 64) -> object:
-    """Follow `$ref` until a schema that is not a reference."""
-    for _ in range(limit):
+def deref(root: object, node: object) -> object:
+    """Follow `$ref` until a schema that is not a reference, however long the chain.
+
+    A reference that does not resolve, or a cycle of references, ends the chain at the
+    reference itself; the `ref-resolves` and `recursion` rules reject both."""
+    seen: set[str] = set()
+    while True:
         schema = as_schema(node)
         if schema is None or not isinstance(schema.get("$ref"), str):
             return node
-        target = resolve_local(root, cast("str", schema["$ref"]))
-        if target is None:
+        ref = cast("str", schema["$ref"])
+        target = resolve_local(root, ref)
+        if target is None or ref in seen:
             return node
+        seen.add(ref)
         node = target
-    return node
 
 
 def type_set(root: object, node: object, depth: int = 0) -> frozenset[str]:
