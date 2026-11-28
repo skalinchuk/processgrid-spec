@@ -190,12 +190,12 @@ The types of the values an expression reads come from JSON Schemas. A schema is 
 | `type: array` with `items: S` | `list(T)` with `T` the type of `S` |
 | `type: object` with `properties`, with `additionalProperties: false` or absent | object; a field is required when it is in `required` |
 | `type: object` with `additionalProperties: S` and without `properties` | `map(T)` with `T` the type of `S` |
-| `oneOf` whose branches are all object schemas that require one and the same property and fix it to distinct string `const` values | union, tagged by that property |
+| `anyOf` or `oneOf` whose branches are all object schemas that require one and the same property and fix it to distinct string `const` values | union, tagged by that property; the type profile writes a discriminated union with either keyword and recommends `anyOf` |
 | `$ref` to a definition in the same document | the type of the definition |
 
 Keywords that constrain values without changing their kind (`minimum`, `maxLength`, `pattern`, `format`, `description` and the like) do not change the type. An `enum` or `const` of a type other than `string` is ignored for typing.
 
-A schema that matches no rule — no `type`, a `type` list other than one type and `"null"`, an `anyOf`, a `oneOf` that is not discriminated, an object with both `properties` and an `additionalProperties` schema, a recursive `$ref` — has no type in this profile. An expression that reads a value of such a schema is rejected with `PGX217` at the place where it reads it. Schemas of manifests are written within the type profile, which is expected to keep them within these rules; if it does not, this table is extended, and this profile never falls back to an untyped value.
+A schema that matches no rule — no `type`, a `type` list other than one type and `"null"`, an `anyOf` or `oneOf` that is not a union of tagged objects, a schema with both `anyOf` and `oneOf`, an object with both `properties` and an `additionalProperties` schema, a recursive `$ref` — has no type in this profile. An expression that reads a value of such a schema is rejected with `PGX217` at the place where it reads it. Schemas of manifests are written within the type profile, which is expected to keep them within these rules; if it does not, this table is extended, and this profile never falls back to an untyped value.
 
 ### From JSON values to CEL values
 

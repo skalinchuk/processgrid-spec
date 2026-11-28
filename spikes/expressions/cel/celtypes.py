@@ -208,7 +208,7 @@ class SchemaConverter:
                 inner = self.convert({**schema, "type": others[0]}, pointer)
                 return inner if isinstance(inner, Untyped) else NullableT(inner)
             return Untyped(pointer)
-        if "oneOf" in schema:
+        if "oneOf" in schema or "anyOf" in schema:
             return self._union(schema, pointer)
         if type_ == "string":
             values = schema.get("enum")
@@ -271,12 +271,16 @@ class SchemaConverter:
         return ObjectT(fields)
 
     def _union(self, schema: Schema, pointer: str) -> Type:
-        branches = schema.get("oneOf")
+        """A tagged union, written with `anyOf` or `oneOf`; the type profile allows either."""
+        if "oneOf" in schema and "anyOf" in schema:
+            return Untyped(pointer)
+        keyword = "oneOf" if "oneOf" in schema else "anyOf"
+        branches = schema.get(keyword)
         if not isinstance(branches, list) or not branches:
             return Untyped(pointer)
         objects: list[ObjectT] = []
         for i, branch in enumerate(branches):
-            converted = self.convert(branch, f"{pointer}/oneOf/{i}")
+            converted = self.convert(branch, f"{pointer}/{keyword}/{i}")
             if not isinstance(converted, ObjectT):
                 return Untyped(pointer)
             objects.append(converted)
