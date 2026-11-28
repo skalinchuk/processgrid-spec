@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/schemas/semantics/event.schema.json",
   "title": "Event",
-  "description": "One event of the history of a run: a fact the engine recorded, in the order of its sequence number. The member `type` selects the kind of event. The vocabulary, and the definitions that the commands share, are explained in semantics/events.md.",
+  "description": "One event of the history of a run: a fact the engine recorded, in the order of its sequence number. The member `type` selects the kind of event. Explained in semantics/events.md.",
   "anyOf": [
     {
       "$ref": "#/$defs/run.started"
@@ -68,6 +68,9 @@
       "$ref": "#/$defs/human-task.timed-out"
     },
     {
+      "$ref": "#/$defs/human-task.overdue"
+    },
+    {
       "$ref": "#/$defs/human-task.cancelled"
     },
     {
@@ -96,6 +99,15 @@
     },
     {
       "$ref": "#/$defs/agent.approval-denied"
+    },
+    {
+      "$ref": "#/$defs/agent.guardrail-requested"
+    },
+    {
+      "$ref": "#/$defs/agent.guardrail-completed"
+    },
+    {
+      "$ref": "#/$defs/agent.guardrail-failed"
     },
     {
       "$ref": "#/$defs/map.started"
@@ -132,20 +144,20 @@
           "const": "run.started"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "runId": {
-          "$ref": "#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The identifier of the run."
         },
         "process": {
-          "$ref": "#/$defs/processPin",
+          "$ref": "../common/run.schema.json#/$defs/processPin",
           "description": "The process the run executes."
         },
         "input": {
@@ -155,7 +167,7 @@
           "description": "Every reference reachable from the process, resolved to a version and a digest. The run uses these manifests and no others for its whole life.",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/resolution"
+            "$ref": "../common/run.schema.json#/$defs/resolution"
           }
         },
         "environment": {
@@ -190,15 +202,15 @@
           "type": "object",
           "properties": {
             "runId": {
-              "$ref": "#/$defs/runId",
+              "$ref": "../common/run.schema.json#/$defs/runId",
               "description": "The run that started this run."
             },
             "activation": {
-              "$ref": "#/$defs/activation",
+              "$ref": "../common/run.schema.json#/$defs/activation",
               "description": "The subprocess step of the parent run that started this run."
             },
             "attempt": {
-              "$ref": "#/$defs/attempt",
+              "$ref": "../common/run.schema.json#/$defs/attempt",
               "description": "The attempt of that step."
             },
             "mode": {
@@ -240,10 +252,10 @@
           "const": "run.cancel-requested"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "reason": {
           "description": "Why the cancellation was asked for, for a human reader.",
@@ -252,7 +264,7 @@
           "maxLength": 4096
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who asked for it, when it was a person."
         }
       },
@@ -272,16 +284,16 @@
           "const": "run.completed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "output": {
           "description": "The output of the run, valid against the output type of the process."
@@ -305,19 +317,19 @@
           "const": "run.failed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "error": {
-          "$ref": "#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the run failed."
         }
       },
@@ -339,13 +351,13 @@
           "const": "run.cancelled"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "reason": {
           "description": "The reason given with the request, when there was one.",
@@ -371,38 +383,38 @@
           "const": "step.scheduled"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that began."
         },
         "kind": {
-          "$ref": "#/$defs/stepKind",
+          "$ref": "../common/run.schema.json#/$defs/stepKind",
           "description": "The kind of the step."
         },
         "uses": {
-          "$ref": "#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The skill, agent or process the step uses, as pinned for the run."
         },
         "input": {
           "description": "The input the step gives the skill, agent or process it uses, evaluated from the step's input mapping."
         },
         "invocation": {
-          "$ref": "#/$defs/invocation",
+          "$ref": "../common/run.schema.json#/$defs/invocation",
           "description": "Present when the engine delivers the invocation to an executor."
         }
       },
@@ -426,17 +438,17 @@
           "const": "step.started"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the activation."
         }
       },
@@ -450,7 +462,7 @@
       "additionalProperties": false
     },
     "step.completed": {
-      "description": "An activation completed with an output. For a skill step the executor reports it; for every other kind the interpreter decides it.",
+      "description": "An activation completed. For a skill step the executor reports it; for every other kind the interpreter decides it.",
       "type": "object",
       "properties": {
         "type": {
@@ -458,37 +470,37 @@
           "const": "step.completed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that completed."
         },
         "output": {
-          "description": "The output of the step: the value of `steps.<id>.output` from now on."
+          "description": "The output of the step: the value of `steps.<id>.output` from now on. Absent for a branch or a set step, which have no output."
         },
         "state": {
           "description": "The state of the run after the step, for a set step."
         },
         "next": {
-          "$ref": "#/$defs/stepId",
+          "$ref": "../common/run.schema.json#/$defs/stepId",
           "description": "The step that the branch step chose, for a branch step."
         },
         "signal": {
-          "$ref": "#/$defs/sequence",
+          "$ref": "../common/run.schema.json#/$defs/sequence",
           "description": "The sequence number of the signal event the step consumed, for a wait step on a signal."
         }
       },
@@ -498,8 +510,7 @@
         "time",
         "cause",
         "activation",
-        "attempt",
-        "output"
+        "attempt"
       ],
       "additionalProperties": false
     },
@@ -512,27 +523,27 @@
           "const": "step.failed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that failed."
         },
         "error": {
-          "$ref": "#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the attempt failed."
         }
       },
@@ -556,36 +567,36 @@
           "const": "step.retry-scheduled"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that will be made."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn whose model call is retried, for an agent step."
         },
         "delay": {
-          "$ref": "#/$defs/durationMs",
+          "$ref": "../common/run.schema.json#/$defs/durationMs",
           "description": "The delay before the attempt, in milliseconds."
         },
         "timer": {
-          "$ref": "#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The retry timer."
         },
         "fireAt": {
-          "$ref": "#/$defs/timestamp",
+          "$ref": "../common/run.schema.json#/$defs/timestamp",
           "description": "When the timer will fire, computed by the engine from its clock and the delay."
         }
       },
@@ -611,16 +622,16 @@
           "const": "step.cancelled"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "reason": {
@@ -652,28 +663,28 @@
           "const": "timer.started"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "timer": {
-          "$ref": "#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The timer."
         },
         "duration": {
-          "$ref": "#/$defs/durationMs",
+          "$ref": "../common/run.schema.json#/$defs/durationMs",
           "description": "The length of the timer in milliseconds, when it was started with a length."
         },
         "at": {
-          "$ref": "#/$defs/timestamp",
+          "$ref": "../common/run.schema.json#/$defs/timestamp",
           "description": "The instant the timer was started for, when it was started with an instant."
         },
         "fireAt": {
-          "$ref": "#/$defs/timestamp",
+          "$ref": "../common/run.schema.json#/$defs/timestamp",
           "description": "When the timer will fire, computed by the engine."
         }
       },
@@ -696,13 +707,13 @@
           "const": "timer.fired"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "timer": {
-          "$ref": "#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The timer that fired."
         }
       },
@@ -723,16 +734,16 @@
           "const": "timer.cancelled"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "timer": {
-          "$ref": "#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The timer that was cancelled."
         }
       },
@@ -754,23 +765,23 @@
           "const": "signal.received"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "name": {
-          "$ref": "#/$defs/signalName",
+          "$ref": "../common/run.schema.json#/$defs/signalName",
           "description": "The name of the signal."
         },
         "payload": {
           "description": "The data sent with the signal."
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who sent it, when it was a person."
         }
       },
@@ -791,16 +802,16 @@
           "const": "human-task.created"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to. It identifies the task."
         },
         "title": {
@@ -809,8 +820,14 @@
           "minLength": 1,
           "maxLength": 4096
         },
+        "instructions": {
+          "description": "What the assignees are asked to do, evaluated from the step's template, when the step has instructions.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
         "assignees": {
-          "$ref": "#/$defs/principals",
+          "$ref": "../common/run.schema.json#/$defs/principals",
           "description": "Who may claim and answer the task."
         }
       },
@@ -834,17 +851,17 @@
           "const": "human-task.claimed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who claimed the task."
         }
       },
@@ -866,21 +883,21 @@
           "const": "human-task.delegated"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who delegated the task."
         },
         "to": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who the task was delegated to."
         }
       },
@@ -903,20 +920,20 @@
           "const": "human-task.answered"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who answered."
         },
         "answer": {
@@ -934,7 +951,7 @@
       "additionalProperties": false
     },
     "human-task.escalated": {
-      "description": "The deadline of the task passed and the task was escalated to further assignees with a new deadline.",
+      "description": "The timeout of the task passed and the task was escalated: it is assigned to other assignees, in place of the first, with a new timeout.",
       "type": "object",
       "properties": {
         "type": {
@@ -942,25 +959,26 @@
           "const": "human-task.escalated"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "level": {
-          "description": "The escalation level reached, counted from 1.",
+          "description": "The escalation level reached: 1, the one escalation a human step can have.",
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 1
         },
         "assignees": {
-          "$ref": "#/$defs/principals",
+          "$ref": "../common/run.schema.json#/$defs/principals",
           "description": "Who may claim and answer the task from now on."
         }
       },
@@ -976,7 +994,7 @@
       "additionalProperties": false
     },
     "human-task.timed-out": {
-      "description": "The last deadline of the task passed without an answer. The task is closed; the step fails with `task-timed-out`.",
+      "description": "The last timeout of the task passed without an answer, and the task was closed. The step then fails with `timeout`, or completes with the answer that `onTimeout` gives.",
       "type": "object",
       "properties": {
         "type": {
@@ -984,22 +1002,23 @@
           "const": "human-task.timed-out"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "level": {
-          "description": "The escalation level whose deadline passed.",
+          "description": "The escalation level whose timeout passed: 0 for the first, 1 after the escalation.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "required": [
@@ -1012,6 +1031,37 @@
       ],
       "additionalProperties": false
     },
+    "human-task.overdue": {
+      "description": "The task passed its due time without an answer. It stays open and nothing else changes; the engine tells the assignees.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.overdue"
+        },
+        "sequence": {
+          "$ref": "../common/run.schema.json#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "../common/run.schema.json#/$defs/time"
+        },
+        "cause": {
+          "$ref": "../common/run.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "../common/run.schema.json#/$defs/activation",
+          "description": "The human step the task belongs to."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation"
+      ],
+      "additionalProperties": false
+    },
     "human-task.cancelled": {
       "description": "The task was withdrawn because its step was cancelled. The engine removes it from the assignees.",
       "type": "object",
@@ -1021,16 +1071,16 @@
           "const": "human-task.cancelled"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         }
       },
@@ -1052,28 +1102,28 @@
           "const": "agent.model-call-requested"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn the call begins."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the model call."
         },
         "idempotencyKey": {
-          "$ref": "#/$defs/idempotencyKey",
+          "$ref": "../common/run.schema.json#/$defs/idempotencyKey",
           "description": "The idempotency key of the call."
         }
       },
@@ -1098,24 +1148,24 @@
           "const": "agent.model-call-completed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn of the call."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the model call."
         },
         "output": {
@@ -1125,12 +1175,12 @@
           "description": "The tool calls the model asked for, in its order.",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/toolCall"
+            "$ref": "../common/run.schema.json#/$defs/toolCall"
           },
           "minItems": 1
         },
         "usage": {
-          "$ref": "#/$defs/usage",
+          "$ref": "../common/run.schema.json#/$defs/usage",
           "description": "What the call consumed."
         }
       },
@@ -1154,28 +1204,28 @@
           "const": "agent.model-call-failed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn of the call."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the model call."
         },
         "error": {
-          "$ref": "#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the call failed."
         }
       },
@@ -1199,38 +1249,38 @@
           "const": "agent.tool-call-requested"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn whose response asked for the call."
         },
         "index": {
-          "$ref": "#/$defs/callIndex",
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
           "description": "The position of the call in that response."
         },
         "skill": {
-          "$ref": "#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The skill that is called, as pinned for the run."
         },
         "arguments": {
           "description": "The input of the skill."
         },
         "idempotencyKey": {
-          "$ref": "#/$defs/idempotencyKey",
+          "$ref": "../common/run.schema.json#/$defs/idempotencyKey",
           "description": "The idempotency key of the call."
         }
       },
@@ -1257,24 +1307,24 @@
           "const": "agent.tool-call-completed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn of the call."
         },
         "index": {
-          "$ref": "#/$defs/callIndex",
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
           "description": "The position of the call."
         },
         "output": {
@@ -1301,31 +1351,31 @@
           "const": "agent.tool-call-failed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn of the call."
         },
         "index": {
-          "$ref": "#/$defs/callIndex",
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
           "description": "The position of the call."
         },
         "error": {
-          "$ref": "#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the call failed."
         }
       },
@@ -1342,7 +1392,7 @@
       "additionalProperties": false
     },
     "agent.approval-requested": {
-      "description": "A tool call needs a person's approval because the policy of the agent requires it for an effect of the skill. The engine asks for the approval; the call waits.",
+      "description": "A tool call, or the call of a guardrail, needs a person's approval because the policy of the agent requires it for an effect of the skill. The engine asks for the approval; the call waits. Exactly one of `guardrail` and the pair `turn` and `index` is present.",
       "type": "object",
       "properties": {
         "type": {
@@ -1350,35 +1400,39 @@
           "const": "agent.approval-requested"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
-          "description": "The turn of the call."
+          "$ref": "../common/run.schema.json#/$defs/turn",
+          "description": "The turn of the tool call."
         },
         "index": {
-          "$ref": "#/$defs/callIndex",
-          "description": "The position of the call."
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
+          "description": "The position of the tool call."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail, when the call is that of a guardrail."
         },
         "skill": {
-          "$ref": "#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The skill that would be called."
         },
         "effects": {
-          "$ref": "#/$defs/effects",
+          "$ref": "../common/run.schema.json#/$defs/effects",
           "description": "The effects of the skill that the policy requires an approval for."
         },
         "arguments": {
@@ -1391,8 +1445,6 @@
         "time",
         "cause",
         "activation",
-        "turn",
-        "index",
         "skill",
         "effects",
         "arguments"
@@ -1400,7 +1452,7 @@
       "additionalProperties": false
     },
     "agent.approval-granted": {
-      "description": "A person approved the tool call.",
+      "description": "A person approved the call. It identifies the call as its `agent.approval-requested` does.",
       "type": "object",
       "properties": {
         "type": {
@@ -1408,25 +1460,29 @@
           "const": "agent.approval-granted"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
-          "description": "The turn of the call."
+          "$ref": "../common/run.schema.json#/$defs/turn",
+          "description": "The turn of the tool call."
         },
         "index": {
-          "$ref": "#/$defs/callIndex",
-          "description": "The position of the call."
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
+          "description": "The position of the tool call."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail, when the call is that of a guardrail."
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who approved."
         }
       },
@@ -1435,14 +1491,12 @@
         "sequence",
         "time",
         "activation",
-        "turn",
-        "index",
         "by"
       ],
       "additionalProperties": false
     },
     "agent.approval-denied": {
-      "description": "A person refused the tool call. The call is not made; the refusal is given to the model as its result.",
+      "description": "A person refused the call, which is not made. A refused tool call is given to the model as its result; a refused guardrail fails the step. It identifies the call as its `agent.approval-requested` does.",
       "type": "object",
       "properties": {
         "type": {
@@ -1450,25 +1504,29 @@
           "const": "agent.approval-denied"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "#/$defs/turn",
-          "description": "The turn of the call."
+          "$ref": "../common/run.schema.json#/$defs/turn",
+          "description": "The turn of the tool call."
         },
         "index": {
-          "$ref": "#/$defs/callIndex",
-          "description": "The position of the call."
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
+          "description": "The position of the tool call."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail, when the call is that of a guardrail."
         },
         "by": {
-          "$ref": "#/$defs/principal",
+          "$ref": "../common/run.schema.json#/$defs/principal",
           "description": "Who refused."
         },
         "reason": {
@@ -1483,9 +1541,139 @@
         "sequence",
         "time",
         "activation",
-        "turn",
-        "index",
         "by"
+      ],
+      "additionalProperties": false
+    },
+    "agent.guardrail-requested": {
+      "description": "The interpreter asked for a guardrail of the agent to be called with the value it checks. The engine delivers the invocation of the guardrail's skill to an executor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.guardrail-requested"
+        },
+        "sequence": {
+          "$ref": "../common/run.schema.json#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "../common/run.schema.json#/$defs/time"
+        },
+        "cause": {
+          "$ref": "../common/run.schema.json#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "../common/run.schema.json#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "../common/run.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail."
+        },
+        "skill": {
+          "$ref": "../common/run.schema.json#/$defs/pin",
+          "description": "The skill of the guardrail, as pinned for the run."
+        },
+        "value": {
+          "description": "The value the guardrail checks: the input of the agent, or the output the model returned."
+        },
+        "idempotencyKey": {
+          "$ref": "../common/run.schema.json#/$defs/idempotencyKey",
+          "description": "The idempotency key of the call."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "guardrail",
+        "skill",
+        "value",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "agent.guardrail-completed": {
+      "description": "A guardrail returned its verdict, valid against the verdict type.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.guardrail-completed"
+        },
+        "sequence": {
+          "$ref": "../common/run.schema.json#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "../common/run.schema.json#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "../common/run.schema.json#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "../common/run.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail."
+        },
+        "verdict": {
+          "description": "The verdict: `pass`, and an optional `reason`."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "guardrail",
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "agent.guardrail-failed": {
+      "description": "The skill of a guardrail failed and gave no verdict.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.guardrail-failed"
+        },
+        "sequence": {
+          "$ref": "../common/run.schema.json#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "../common/run.schema.json#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "../common/run.schema.json#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "../common/run.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail."
+        },
+        "error": {
+          "$ref": "../common/run.schema.json#/$defs/error",
+          "description": "Why the guardrail failed."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "guardrail",
+        "error"
       ],
       "additionalProperties": false
     },
@@ -1498,19 +1686,19 @@
           "const": "map.started"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The map step."
         },
         "items": {
@@ -1542,36 +1730,28 @@
           "const": "map.joined"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The map step."
         },
-        "join": {
-          "description": "The join rule of the step.",
-          "type": "string",
-          "enum": [
-            "all",
-            "all-settled"
-          ]
-        },
         "completed": {
-          "$ref": "#/$defs/count",
+          "$ref": "../common/run.schema.json#/$defs/count",
           "description": "How many items completed."
         },
         "failed": {
-          "$ref": "#/$defs/count",
+          "$ref": "../common/run.schema.json#/$defs/count",
           "description": "How many items failed."
         },
         "cancelled": {
-          "$ref": "#/$defs/count",
+          "$ref": "../common/run.schema.json#/$defs/count",
           "description": "How many items were cancelled or never started."
         }
       },
@@ -1581,7 +1761,6 @@
         "time",
         "cause",
         "activation",
-        "join",
         "completed",
         "failed",
         "cancelled"
@@ -1597,20 +1776,20 @@
           "const": "parallel.started"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The parallel step."
         },
         "branches": {
-          "$ref": "#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches, in ascending code-point order of their names."
         }
       },
@@ -1633,37 +1812,36 @@
           "const": "parallel.joined"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The parallel step."
         },
         "join": {
-          "description": "The join rule of the step.",
+          "description": "The join of the step.",
           "type": "string",
           "enum": [
             "all",
-            "any",
-            "all-settled"
+            "first"
           ]
         },
         "completed": {
-          "$ref": "#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches that completed."
         },
         "failed": {
-          "$ref": "#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches that failed."
         },
         "cancelled": {
-          "$ref": "#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches that were cancelled."
         }
       },
@@ -1689,24 +1867,24 @@
           "const": "subprocess.started"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The subprocess step."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the step."
         },
         "process": {
-          "$ref": "#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The process of the child run, as pinned for this run."
         },
         "mode": {
@@ -1718,7 +1896,7 @@
           ]
         },
         "runId": {
-          "$ref": "#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The identifier of the child run, chosen by the interpreter."
         }
       },
@@ -1744,24 +1922,24 @@
           "const": "subprocess.completed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The subprocess step."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the step."
         },
         "runId": {
-          "$ref": "#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The child run."
         },
         "output": {
@@ -1788,28 +1966,28 @@
           "const": "subprocess.failed"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "redacted": {
-          "$ref": "#/$defs/redacted"
+          "$ref": "../common/run.schema.json#/$defs/redacted"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The subprocess step."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the step."
         },
         "runId": {
-          "$ref": "#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The child run, when it was created."
         },
         "error": {
-          "$ref": "#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "The error of the child run, or why it could not be created; `cancelled` when it was cancelled."
         }
       },
@@ -1832,24 +2010,24 @@
           "const": "subprocess.cancel-requested"
         },
         "sequence": {
-          "$ref": "#/$defs/sequence"
+          "$ref": "../common/run.schema.json#/$defs/sequence"
         },
         "time": {
-          "$ref": "#/$defs/time"
+          "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The subprocess step."
         },
         "attempt": {
-          "$ref": "#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the step."
         },
         "runId": {
-          "$ref": "#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The child run."
         }
       },
@@ -1861,330 +2039,6 @@
         "activation",
         "attempt",
         "runId"
-      ],
-      "additionalProperties": false
-    },
-    "sequence": {
-      "description": "The position of an event in the history of its run: 1 for the first event, and one more than the previous event for every later one, without gaps.",
-      "type": "integer",
-      "minimum": 1
-    },
-    "time": {
-      "description": "The instant at which the engine appended the event, read from the engine's clock, as an RFC 3339 date-time in UTC with the suffix `Z`. It is a record for people and tools; the interpreter never reads it.",
-      "type": "string",
-      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]{1,9})?Z$"
-    },
-    "timestamp": {
-      "description": "An instant as an RFC 3339 date-time in UTC with the suffix `Z`.",
-      "type": "string",
-      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]{1,9})?Z$"
-    },
-    "cause": {
-      "description": "The sequence number of the event whose reaction emitted the command. An event that a command produced carries the cause of that command; an event that came from outside the interpreter has none.",
-      "type": "integer",
-      "minimum": 1
-    },
-    "redacted": {
-      "description": "The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event.",
-      "type": "array",
-      "items": {
-        "description": "The name of a payload member of the event, or of a payload member of one of its objects written as `<member>.<member>`, such as `error.details`.",
-        "type": "string",
-        "pattern": "^[a-z][A-Za-z0-9]*(?:\\.[a-z][A-Za-z0-9]*)?$"
-      },
-      "minItems": 1,
-      "uniqueItems": true
-    },
-    "runId": {
-      "description": "The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*$",
-      "minLength": 1,
-      "maxLength": 128
-    },
-    "stepId": {
-      "description": "The identifier of a step in the graph that declares it.",
-      "type": "string",
-      "pattern": "^[a-z][a-zA-Z0-9]*$",
-      "maxLength": 63
-    },
-    "branchName": {
-      "description": "The name of a branch of a parallel step.",
-      "type": "string",
-      "pattern": "^[a-z][a-zA-Z0-9]*$",
-      "maxLength": 63
-    },
-    "activation": {
-      "description": "The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, as defined in semantics/events.md.",
-      "type": "string",
-      "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*$",
-      "maxLength": 1024
-    },
-    "attempt": {
-      "description": "The number of an attempt of an activation or of a model call, counted from 1.",
-      "type": "integer",
-      "minimum": 1
-    },
-    "turn": {
-      "description": "The number of a turn of an agent, counted from 1. A turn is one model call and the tool calls its response requests.",
-      "type": "integer",
-      "minimum": 1
-    },
-    "callIndex": {
-      "description": "The position of a tool call in the response of the model that requested it, counted from 0.",
-      "type": "integer",
-      "minimum": 0
-    },
-    "timerId": {
-      "description": "The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, as defined in semantics/events.md.",
-      "type": "string",
-      "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*)?/(?:timeout-[1-9][0-9]*|retry-[1-9][0-9]*|wait|deadline-(?:0|[1-9][0-9]*))$",
-      "maxLength": 1100
-    },
-    "idempotencyKey": {
-      "description": "The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent, `/` and the call. It is the same for every attempt of the invocation.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*/(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*|/tool-[1-9][0-9]*\\.(?:0|[1-9][0-9]*))?$",
-      "maxLength": 1300
-    },
-    "digest": {
-      "description": "The content digest of a manifest: `sha256:` and 64 lower-case hexadecimal digits.",
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
-    },
-    "pinnedKind": {
-      "description": "The kind of a pinned manifest.",
-      "type": "string",
-      "enum": [
-        "Skill",
-        "Agent",
-        "Process"
-      ]
-    },
-    "pin": {
-      "description": "One manifest pinned for the run: its kind, name, version and content digest.",
-      "type": "object",
-      "properties": {
-        "kind": {
-          "$ref": "#/$defs/pinnedKind"
-        },
-        "name": {
-          "$ref": "../common/name.schema.json"
-        },
-        "version": {
-          "$ref": "../common/version.schema.json"
-        },
-        "digest": {
-          "$ref": "#/$defs/digest"
-        }
-      },
-      "required": [
-        "kind",
-        "name",
-        "version",
-        "digest"
-      ],
-      "additionalProperties": false
-    },
-    "resolution": {
-      "description": "How one reference written in a manifest was resolved when the run started: the reference as written, and the kind, name, version and digest of the manifest it resolved to.",
-      "type": "object",
-      "properties": {
-        "reference": {
-          "$ref": "../common/manifest-reference.schema.json"
-        },
-        "kind": {
-          "$ref": "#/$defs/pinnedKind"
-        },
-        "name": {
-          "$ref": "../common/name.schema.json"
-        },
-        "version": {
-          "$ref": "../common/version.schema.json"
-        },
-        "digest": {
-          "$ref": "#/$defs/digest"
-        }
-      },
-      "required": [
-        "reference",
-        "kind",
-        "name",
-        "version",
-        "digest"
-      ],
-      "additionalProperties": false
-    },
-    "errorType": {
-      "description": "The type of an error: a kebab-case name, optionally preceded by the name of the package that defines it and `/`. The core error types are listed in semantics/events.md.",
-      "type": "string",
-      "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
-      "maxLength": 127
-    },
-    "error": {
-      "description": "A typed error: what went wrong, as a type a process can route on, a message for people and optional details.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "$ref": "#/$defs/errorType"
-        },
-        "message": {
-          "description": "One sentence for a human reader that says what went wrong. Its wording is not stable and nothing parses it.",
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
-        "details": {
-          "description": "Further data about the error, as JSON data whose shape is fixed per error type. It is a payload member."
-        }
-      },
-      "required": [
-        "type",
-        "message"
-      ],
-      "additionalProperties": false
-    },
-    "principal": {
-      "description": "A person or a group of people, as the engine identifies them: `user:` or `group:` followed by the identifier the engine's directory gives them.",
-      "type": "string",
-      "pattern": "^(?:user|group):\\S+$",
-      "maxLength": 255
-    },
-    "principals": {
-      "description": "The people and groups a human task is assigned to, at least one, each once.",
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/principal"
-      },
-      "minItems": 1,
-      "uniqueItems": true
-    },
-    "stepKind": {
-      "description": "The kind of a step.",
-      "type": "string",
-      "enum": [
-        "skill",
-        "agent",
-        "branch",
-        "map",
-        "parallel",
-        "subprocess",
-        "wait",
-        "human",
-        "set",
-        "end"
-      ]
-    },
-    "durationMs": {
-      "description": "A length of time in milliseconds.",
-      "type": "integer",
-      "minimum": 0
-    },
-    "count": {
-      "description": "A number of items.",
-      "type": "integer",
-      "minimum": 0
-    },
-    "branchNames": {
-      "description": "Names of branches of a parallel step, in ascending code-point order, each once.",
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/branchName"
-      },
-      "uniqueItems": true
-    },
-    "signalName": {
-      "description": "The name of a signal: a kebab-case name of at most 63 characters.",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
-      "maxLength": 63
-    },
-    "effects": {
-      "description": "Effect names, each once.",
-      "type": "array",
-      "items": {
-        "$ref": "../common/effect.schema.json"
-      },
-      "minItems": 1,
-      "uniqueItems": true
-    },
-    "invocation": {
-      "description": "Present when the engine is to deliver the invocation of the pinned skill to an executor. It carries the idempotency key the executor gives the skill.",
-      "type": "object",
-      "properties": {
-        "idempotencyKey": {
-          "$ref": "#/$defs/idempotencyKey"
-        }
-      },
-      "required": [
-        "idempotencyKey"
-      ],
-      "additionalProperties": false
-    },
-    "toolCall": {
-      "description": "One tool call that a model requested: the name of the tool, which is the name of a skill, and its arguments.",
-      "type": "object",
-      "properties": {
-        "name": {
-          "description": "The name the model gave the tool. The interpreter resolves it among the skills the agent may call.",
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255
-        },
-        "arguments": {
-          "description": "The arguments the model gave, as JSON data. They become the input of the skill."
-        }
-      },
-      "required": [
-        "name",
-        "arguments"
-      ],
-      "additionalProperties": false
-    },
-    "usage": {
-      "description": "What a model call consumed, as reported by the engine.",
-      "type": "object",
-      "properties": {
-        "inputTokens": {
-          "description": "The number of tokens the model read.",
-          "type": "integer",
-          "minimum": 0
-        },
-        "outputTokens": {
-          "description": "The number of tokens the model wrote.",
-          "type": "integer",
-          "minimum": 0
-        },
-        "cost": {
-          "description": "The cost of the call in the currency of the agent's budget, when the agent has a cost budget.",
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "required": [
-        "inputTokens",
-        "outputTokens"
-      ],
-      "additionalProperties": false
-    },
-    "processPin": {
-      "description": "The process a run executes, pinned: its name, version and content digest.",
-      "type": "object",
-      "properties": {
-        "name": {
-          "$ref": "../common/name.schema.json"
-        },
-        "version": {
-          "$ref": "../common/version.schema.json"
-        },
-        "digest": {
-          "$ref": "#/$defs/digest"
-        }
-      },
-      "required": [
-        "name",
-        "version",
-        "digest"
       ],
       "additionalProperties": false
     }

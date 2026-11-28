@@ -1,4 +1,4 @@
 type: cancel-timer
 cause: 11
-timer: "weigh#1/timeout-1"
+timer: "weigh#1/timeout"
 sequence: 12

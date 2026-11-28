@@ -86,6 +86,7 @@ The **outcome** of an activation that ended is its output, its error, or its can
 | `human-task.answered` | the task is open and its activation is active |
 | `agent.model-call-completed`, `agent.model-call-failed` | the activation is active, and the call of that turn and attempt was requested and has no result |
 | `agent.tool-call-completed`, `agent.tool-call-failed` | the activation is active, and the tool call was requested with `agent.tool-call-requested` and has no result |
+| `agent.guardrail-completed`, `agent.guardrail-failed` | the activation is active, and the guardrail was requested with `agent.guardrail-requested` and has no result |
 | `agent.approval-granted`, `agent.approval-denied` | the activation is active, and the approval was requested and is not decided |
 | `subprocess.completed`, `subprocess.failed` | the activation is active, the attempt is its current attempt, and its child run was started and neither has a result nor was asked to cancel |
 
@@ -101,9 +102,9 @@ An external event that is not effective is **stale**: it stays in the history as
 
 - `input` is the `input` of `run.started`.
 - `trigger` is the `context` of the `trigger` of `run.started`.
-- `state` is the **state of the run**: the initial state ([I-RUN-5](#run-start)), replaced by the `state` of every `step.completed` that has one, in the order of the history.
-- `steps` has, for an expression evaluated in a scope instance *X*, an entry for each step *s* that has a completed activation in *X* or in a scope instance that encloses *X*. Its `output` is the output of the latest completed activation of *s* in the nearest of these scope instances, searching *X* first and then outwards.
-- `item`, inside the scope instance of an item of a map activation, is the item of the map's `map.started` at the index of that scope instance, for the innermost such scope instance.
+- `state`, in a process that has a state type, is the **state of the run**: the initial state ([I-RUN-5](#run-start)), replaced by the `state` of every `step.completed` that has one, in the order of the history. A process without a state type has no state.
+- `steps` has, for an expression evaluated in a scope instance *X*, an entry for each step *s* that has an activation in *X* or in a scope instance that encloses *X* that completed with an output or failed finally. The entry is taken from the latest such activation of *s* in the nearest of these scope instances, searching *X* first and then outwards: `{"output": …}` when it completed with an output, and `{"error": …}`, its typed error with the members `type`, `message` and `payload`, when it failed. A step that completes without an output, a `branch` or a `set` step, has no entry. The static rules make sure that an expression reads `steps.<s>.error` only where the run arrives through the `onError` of *s*.
+- inside the scope instance of an item of a map activation, the scope named by the map step's `as`, by default `item`, is the item of the map's `map.started` at the index of that scope instance.
 
 ## Run start
 
@@ -113,17 +114,17 @@ An external event that is not effective is **stale**: it stays in the history as
 
 **I-RUN-3.** A child run is not resolved anew: its pins are the resolutions of its parent's pins that its process reaches ([C-APPLY-9](commands.md#child-runs)).
 
-**I-RUN-4.** On `run.started`: enter the start step of the process in the root scope instance.
+**I-RUN-4.** On `run.started`: when the process has a state type, compute the initial state (I-RUN-5); then enter the start step of the process in the root scope instance.
 
-**I-RUN-5.** The **initial state** of a run is the `default` of the root of the process's state type, when it has one, and otherwise the empty object.
+**I-RUN-5.** The **initial state** of a run is the process's `initialState`, its expressions evaluated with the scope `input` alone. When an evaluation fails, emit `fail-run` with an error of type `expression-error` instead of entering the start step; when the value is not valid against the state type, `fail-run` with `state-invalid`.
 
 ## Entering a step
 
 **I-ENTER-1.** To **enter** a step *s* in a scope instance *X*, the interpreter forms the activation of *s* in *X* ([E-ID-4](events.md#identifiers)) — the frames of *X*, then *s*, `#` and the visit — and emits the **entry** of the kind of *s*, as the chapter of the kind defines it. Every entry begins with `schedule-step` for attempt 1 with the activation and the kind.
 
-**I-ENTER-2.** For a step that uses a skill, an agent or a process, `uses` is the pin of the manifest its reference resolves to ([I-RUN-2](#run-start)). The input of the step is its input mapping evaluated in *X*. When the evaluation fails, the entry is `schedule-step` without `input`, then `fail-step` for attempt 1 with an error of type `expression-error` whose `details` has the `code` of the evaluation error. When the input is not valid against the input type of the manifest it is given to, the entry is `schedule-step` with the `input`, then `fail-step` with `input-invalid`. In both cases `schedule-step` has no `invocation`, and nothing is delivered.
+**I-ENTER-2.** For a step that uses a skill, an agent or a process, `uses` is the pin of the manifest its reference resolves to ([I-RUN-2](#run-start)). The input of the step is its `with` evaluated in *X*, or the empty object when the step has no `with`. When the evaluation fails, the entry is `schedule-step` without `input`, then `fail-step` for attempt 1 with an error of type `expression-error` whose `payload` has the `code` of the evaluation error. When the input is not valid against the input type of the manifest it is given to, the entry is `schedule-step` with the `input`, then `fail-step` with `input-invalid`. In both cases `schedule-step` has no `invocation`, and nothing is delivered.
 
-**I-ENTER-3.** For a step whose kind has a timeout ([I-TIMEOUT-1](#timeouts)) and that gives one, other than a `human` step, whose timeout is the deadline of its task ([I-HUMAN-1](steps/human.md)), the entry includes `start-timer` for the timer `<activation>/timeout-1` with the timeout as its `duration`, right after `schedule-step`, unless the entry fails or completes the step at once.
+**I-ENTER-3.** For a step that has a `timeout` and whose kind has a step timeout ([I-TIMEOUT-1](#timeouts)), the entry includes `start-timer` for the timer `<activation>/timeout` with the timeout as its `duration`, right after `schedule-step`, unless the entry fails or completes the step at once.
 
 ## Routing
 
@@ -149,41 +150,38 @@ When the root scope instance ends, no activation of the run is active: its one a
 
 ## Failure and onError
 
-**I-ERROR-1.** On an effective `step.failed` of the current attempt *n* of an activation *A* of a step *s* in a scope instance *X*, where *s* is not an `end` step: emit `cancel-timer` for every running timer of *A*, in the order in which they were started. Then, when the failure is retried ([I-RETRY-2](#retry)), apply [I-RETRY-3](#retry). Otherwise the failure is **final** and *s*'s `onError` decides:
+**I-ERROR-1.** On an effective `step.failed` of the current attempt *n* of an activation *A* of a step *s* in a scope instance *X*, where *s* is not an `end` step: when the failure is retried ([I-RETRY-2](#retry)), apply [I-RETRY-3](#retry); the step's timeout timer keeps running. Otherwise the failure is **final**: emit `cancel-timer` for every running timer of *A*, in the order in which they were started, and *s*'s `onError` decides:
 
-- when `onError` routes to a step *t*: enter *t* in *X*;
-- when `onError` fails with a typed error: *X* fails ([I-SCOPE-2](#the-end-of-a-scope-instance)) with an error whose `type` and `message` are those `onError` gives and whose `details` has the member `error`, the error of the step;
-- when *s* has no `onError`: *X* fails with the error of the step.
+- when `onError` is a step identifier *t*: enter *t* in *X*. The expressions of *t* and of the steps after it read the failure as `steps.<s>.error` ([I-STATE-8](#the-state-of-a-run));
+- when `onError` is a typed failure: evaluate its `message` and its `payload` in *X*, where `steps.<s>.error` is the error of the step; *X* fails ([I-SCOPE-2](#the-end-of-a-scope-instance)) with the error whose `type` is the failure's `error`, with the `message` and the `payload` when the failure has them. When an evaluation fails, *X* fails with an error of type `expression-error` instead;
+- when *s* has no `onError`: *X* fails with the error of the step, unchanged.
 
 The failure of an `end` step ends its scope instance instead ([I-END-4](steps/end.md)).
 
-**I-ERROR-2.** An activation that failed has no output. After a handled failure, `steps.<s>` keeps the output of the latest completed activation of *s*, if there is one; the error itself is not a value of a scope.
+**I-ERROR-2.** An activation that failed has no output. From its final failure on, `steps.<s>` is `{"error": …}` with the error of the step ([I-STATE-8](#the-state-of-a-run)), until another activation of *s* completes or fails.
 
 ## Retry
 
 **I-RETRY-1.** The attempts of `skill` steps and of synchronous `subprocess` steps are retried, and so are the model calls of `agent` steps ([I-AGENT-5](steps/agent.md)). No other failure is retried.
 
-**I-RETRY-2.** A failed attempt *n* with an error *e* is **retried** when the step has a retry policy, *n* is less than its maximum number of attempts, and *e* is retryable. *e* is retryable when its type is one of the retryable error types the policy lists; when the policy lists none, when its type is a core error type marked "retried by default" in [the table of core error types](events.md#errors), or is not a core error type. A step without a retry policy makes one attempt.
+**I-RETRY-2.** A failed attempt *n* with an error *e* is **retried** when all of these hold:
 
-**I-RETRY-3.** When attempt *n* is retried, emit `schedule-retry` for attempt *n* + 1 with the timer `<activation>/retry-<n+1>` and the delay *d*(*n*). With a backoff that has the initial delay *i*, the multiplier *m* and the maximum delay *x*, *d*(*n*) is *i* × *m*<sup>*n*−1</sup>, or *x* when that is greater, computed exactly and rounded down to a whole number of milliseconds; *m* is 1 when the backoff gives none, and there is no maximum when it gives none. Without a backoff, *d*(*n*) is 0.
+- the step has a `retry`, and *n* is less than its `maxAttempts`;
+- the attempt was delivered: its `step.scheduled` has `invocation`, its child run was started, or, for a model call, the call was requested. An attempt that failed at its entry, because its input could not be evaluated or is not valid ([I-ENTER-2](#entering-a-step)), is never retried, because a second attempt would have the same input;
+- the failure was not recorded because the step's timeout passed ([I-TIMEOUT-2](#timeouts)), which bounds all the attempts together;
+- the `retry` has no `retryOn`, or the type of *e* is one that `retryOn` lists.
 
-**I-RETRY-4.** On an effective `timer.fired` of the timer `<activation>/retry-<k>` of an activation *A* of a skill or subprocess step: emit `schedule-step` for attempt *k* with the `kind`, `uses`, `input` and `invocation` of the first attempt; then, when the step has a timeout, `start-timer` for `<activation>/timeout-<k>`; then, for a subprocess step, the `start-subprocess` of [I-SUB-4](steps/subprocess.md). The input is not evaluated again: every attempt sends the input of the first.
+A step without a `retry` makes one attempt.
+
+**I-RETRY-3.** When attempt *n* is retried, emit `schedule-retry` for attempt *n* + 1 with the timer `<activation>/retry-<n+1>` and the delay *d*(*n*). With a `backoff` that has the `delay` *i*, the `multiplier` *m* and the `maxDelay` *x*, *d*(*n*) is *i* × *m*<sup>*n*−1</sup>, or *x* when that is greater, computed exactly and rounded down to a whole number of milliseconds; *m* is 1 when the backoff gives none, and there is no maximum when it gives none. Without a `backoff`, *d*(*n*) is 0, and the next attempt follows at once.
+
+**I-RETRY-4.** On an effective `timer.fired` of the timer `<activation>/retry-<k>` of an activation *A* of a skill or subprocess step: emit `schedule-step` for attempt *k* with the `kind`, `uses`, `input` and `invocation` of the first attempt; then, for a subprocess step, the `start-subprocess` of [I-SUB-4](steps/subprocess.md). The input is not evaluated again: every attempt sends the input of the first. The step's timeout timer keeps running across the attempts.
 
 ## Timeouts
 
-**I-TIMEOUT-1.** A timeout bounds:
+**I-TIMEOUT-1.** The `timeout` of a step bounds the activation as a whole, from its entry to its result, across all its attempts and their retry delays. It applies to `skill`, `agent`, `map`, `parallel` and `wait` steps and to synchronous `subprocess` steps; a detached subprocess step starts its child in its entry and has nothing left to bound. The `timeout` of a `human` step is the timeout of its task, which `onTimeout` handles ([I-HUMAN-3](steps/human.md)), and not a step timeout. The timer of a step timeout is `<activation>/timeout`.
 
-| Kind | What the timeout bounds |
-| --- | --- |
-| `skill` | each attempt, from its `step.scheduled` |
-| `subprocess`, synchronous | each attempt, from its `step.scheduled` |
-| `agent`, `map`, `parallel` | the activation as a whole |
-| `wait` on a signal or a condition | the activation as a whole |
-| `human` | the task: its first deadline ([I-HUMAN-1](steps/human.md)) |
-
-No other kind has a timeout. The timer of a timeout is `<activation>/timeout-<n>` for attempt *n*; for the kinds that make one attempt, *n* is 1.
-
-**I-TIMEOUT-2.** On an effective `timer.fired` of the timer `<activation>/timeout-<n>`: the attempt *n* fails with an error of type `timeout`, as the chapter of the kind says: [I-SKILL-4](steps/skill.md), [I-AGENT-10](steps/agent.md), [I-MAP-6](steps/map.md), [I-PARALLEL-5](steps/parallel.md), [I-SUB-5](steps/subprocess.md), [I-WAIT-9](steps/wait.md). The engine stops what still executes ([C-APPLY-6](commands.md#applying-commands)). A `timeout` failure is then retried or handled like any other ([I-ERROR-1](#failure-and-onerror)).
+**I-TIMEOUT-2.** On an effective `timer.fired` of the timer `<activation>/timeout` of an active activation *A*: emit what the chapter of the kind lists — [I-SKILL-4](steps/skill.md), [I-AGENT-10](steps/agent.md), [I-MAP-6](steps/map.md), [I-PARALLEL-5](steps/parallel.md), [I-SUB-5](steps/subprocess.md), [I-WAIT-9](steps/wait.md) — and then `fail-step` for the current attempt of *A* with an error of type `timeout`. When *A* is waiting for a retry, the kind's commands are `cancel-timer` for the retry timer, and the failure is recorded for its last attempt. The engine stops what still executes ([C-APPLY-6](commands.md#applying-commands)). The failure is not retried ([I-RETRY-2](#retry)) and is handled by `onError` like any other ([I-ERROR-1](#failure-and-onerror)).
 
 ## Suspension and resumption
 
@@ -220,18 +218,21 @@ The rules that an event triggers are applied in this order. An event that the ta
 | --- | --- |
 | `run.started` | [I-RUN-4](#run-start) |
 | `run.cancel-requested` | [I-CANCEL-2](#cancellation) |
-| `step.completed` | [I-END-3](steps/end.md) for an `end` step, [I-ROUTE-1](#routing) for every other kind; then [I-WAIT-8](steps/wait.md) |
+| `step.completed` | [I-END-3](steps/end.md) for an `end` step, [I-ROUTE-1](#routing) for every other kind; then, when it has `state`, [I-WAIT-8](steps/wait.md) |
 | `step.failed` | [I-END-4](steps/end.md) for an `end` step, [I-ERROR-1](#failure-and-onerror) for every other kind |
-| `timer.fired` of `…/timeout-<n>` | the timeout rule of the kind ([I-TIMEOUT-2](#timeouts)) |
+| `timer.fired` of `…/timeout` | [I-TIMEOUT-2](#timeouts) with the timeout rule of the kind |
 | `timer.fired` of `…/retry-<n>` | [I-RETRY-4](#retry) |
 | `timer.fired` of `…/model-<t>/retry-<n>` | [I-AGENT-6](steps/agent.md) |
 | `timer.fired` of `…/wait` | [I-WAIT-3](steps/wait.md) |
 | `timer.fired` of `…/deadline-<level>` | [I-HUMAN-3](steps/human.md) |
+| `timer.fired` of `…/due` | [I-HUMAN-7](steps/human.md) |
 | `signal.received` | [I-WAIT-6](steps/wait.md) |
 | `human-task.answered` | [I-HUMAN-2](steps/human.md) |
 | `agent.model-call-completed` | [I-AGENT-3](steps/agent.md) |
 | `agent.model-call-failed` | [I-AGENT-5](steps/agent.md) |
 | `agent.tool-call-completed`, `agent.tool-call-failed` recorded from outside | [I-AGENT-8](steps/agent.md) |
+| `agent.guardrail-completed` | [I-AGENT-15](steps/agent.md) |
+| `agent.guardrail-failed` | [I-AGENT-16](steps/agent.md) |
 | `agent.approval-granted` | [I-AGENT-7](steps/agent.md) |
 | `agent.approval-denied` | [I-AGENT-8](steps/agent.md) |
 | `subprocess.completed` | [I-SUB-2](steps/subprocess.md) |
@@ -240,53 +241,52 @@ The rules that an event triggers are applied in this order. An event that the ta
 
 ## The members of manifests the rules read
 
-The rules read these members of the manifests, as the chapters on the kinds define them.
+The rules read these members of manifests, as the chapters on [processes](../docs/manifests/process.md) and [agents](../docs/manifests/agent.md) define them.
 
 | Of | Members |
 | --- | --- |
-| a process | `input`, `output` and `state`, its types; `start`, the identifier of its first step; `steps`, its steps by identifier |
-| every step | `kind`; `next`, the step that follows, for every kind except `branch` and `end` |
-| a `skill`, `agent` or `subprocess` step | `uses`, the reference of what it uses; `with`, its input mapping |
-| a step that is retried | `retry`: `maxAttempts`, `backoff` with `initialDelay`, `multiplier` and `maxDelay`, and `retryOn`, the retryable error types |
-| a step that has a timeout | `timeout`, a duration greater than zero |
-| a step with an error handler | `onError`: either `next`, a step to route to, or `fail`, with the `error` type and the `message` of the error to fail with |
-| a `branch` step | `cases`, each with a condition `when` and a `next`; `default` |
-| a `map` step | `items`, an expression for the list; `concurrency`, or `unbounded: true`; `start` and `steps`, its sub-graph; `join`, `all` or `all-settled` |
-| a `parallel` step | `branches`, a map from a branch name to a sub-graph with `start` and `steps`; `join`, `all`, `any` or `all-settled` |
+| a process | `input`, `output` and `state`, its types; `initialState`; `errors`; `start`; `steps` |
+| every step | `kind`; `next`, for every kind except `branch` and `end` |
+| a `skill`, `agent` or `subprocess` step | `uses`; `with` |
+| a `skill`, `agent` or `subprocess` step | `retry`: `maxAttempts`, `backoff` with `delay`, `multiplier` and `maxDelay`, and `retryOn` |
+| a step with a step policy | `timeout`; `onError`, a step identifier or a typed failure with `error`, `message` and `payload` |
+| a `branch` step | `cases`, each with `when` and `next`; `default` |
+| a `map` step | `items`; `as`; `concurrency`, a positive integer or `unbounded`; `body`, a graph with `start` and `steps` |
+| a `parallel` step | `branches`, from a branch name to a graph with `start` and `steps`; `join`, `all` or `first` |
 | a `subprocess` step | `mode`, `sync` or `detached` |
-| a `wait` step | exactly one of `duration`, `until` (an instant), `signal` (with `name` and an optional payload `type`) and `condition` |
-| a `human` step | `title`; `form`, the type of the answer; `assignees`; `timeout` or `due`, the first deadline; `escalations`, each with `assignees` and a `timeout` |
-| a `set` step | `assign`, a map from a member of the state to an expression |
-| an `end` step | `output`, or `fail` with `error`, `message` and optional `details` |
+| a `wait` step | `until`, discriminated by `type`: `duration` with `duration`, `timestamp` with `timestamp`, `signal` with `signal` and `payload`, `condition` with `condition` |
+| a `human` step | `title`; `instructions`; `form`; `assignees`; `dueIn`; `timeout`; `onTimeout`, discriminated by `action`: `fail`, `escalate` with `assignees` and `timeout`, `complete` with `answer` |
+| a `set` step | `assign` |
+| an `end` step | `output`, or `fail`, a typed failure |
 | a skill | `input`, `output`, `effects` |
-| an agent | `input`, `output`, `instructions`, `skills`; `policy` with `maxTurns`, `budget` (`tokens` and `cost`) and `approvals`, each naming an `effect` |
+| an agent | `input`, `output`, `instructions`, `skills`; `policy` with `maxTurns`, `budget` with `cost` and `tokens`, `approvals`, each with an `effect`, and `guardrails`, each with `uses` and `check` |
 
 ## Choices made
 
-The questions below were left open by the requirements this chapter implements. Each entry gives the choice and the reason for it.
+The questions below were left open by the chapters this one builds on. Each entry gives the choice and the reason for it.
 
 1. **One reaction per external event, run to its end.** The interpreter reacts to the last event when it is external, and to everything its own commands record, within one call ([I-REACT-2](#reactions)); the engine serialises external events ([E-ORD-2](events.md#ordering)). Every reaction then reads a state that no later fact has changed, the order of the history is the order of the decisions, and a conformance case can give one external event and expect every command it leads to.
 2. **Every decision is a command, and every command records one event.** Completing a branch or set step, the joins of map and parallel steps and the end of the run are commands like delivering an invocation ([commands.md](commands.md#what-a-command-is)). The history alone then explains every step a run took, and there is one mechanism instead of two.
 3. **`cause` on commands and on the events they record.** It says which event each decision reacts to, and it distinguishes the events the interpreter decided from the external ones, which [I-REACT-1](#reactions) relies on.
 4. **The idempotency key leaves out the attempt** ([E-KEY-2](events.md#the-idempotency-key)). A retry follows a failure whose effect is unknown, so it must be recognisable as the same operation; the attempt is delivered beside the key for a skill that wants to tell attempts apart.
 5. **Child runs have identifiers the interpreter computes** ([E-ID-2](events.md#identifiers)). A detached subprocess step can then complete with the identifier of its child in the same reaction, without a round trip to the engine.
-6. **What a timeout bounds** ([I-TIMEOUT-1](#timeouts)). Each attempt for skill and subprocess steps, so that a retry gets a full timeout; the whole activation for agent, map, parallel and wait steps, which are not retried; the first deadline of the task for a human step.
+6. **One timer for the step timeout** ([I-TIMEOUT-1](#timeouts)). The process chapter counts the timeout across all attempts, so the timer starts at the entry and keeps running through retries; a failure it causes is final.
 7. **What is retried** ([I-RETRY-1](#retry)). Attempts of skill and synchronous subprocess steps, and the model calls of agent steps; an agent step is never retried as a whole, so that a retry does not repeat completed tool calls. A failed tool call is given to the model as its result, and the model decides what to do about it.
-8. **Errors retried by default** ([I-RETRY-2](#retry)). `timeout`, `unavailable` and `execution-failed`, and every error type a skill defines; not the errors that a second attempt with the same input cannot change, such as `input-invalid` or `expression-error`.
+8. **An attempt that failed at its entry is not retried** ([I-RETRY-2](#retry)). Without `retryOn` every failure is retried, but an input that cannot be evaluated or is not valid would be the same in every attempt, since a retry sends the input of the first.
 9. **A deterministic backoff without jitter** ([I-RETRY-3](#retry)). The interpreter cannot draw random numbers. Jitter, if it is added later, can be chosen by the engine and recorded in `step.retry-scheduled`.
 10. **A retry sends the input of the first attempt** ([I-RETRY-4](#retry)). The state can change between attempts, through other branches; a retry that sent another input would not be the same operation that its idempotency key names.
-11. **Who validates what.** The interpreter validates every input it evaluates and every output it receives as data — the output of a model, of a run — because it can do so purely; the engine validates the outputs of skills and the answers of people before it records them ([E-HIST-8](events.md#the-history)), so that an invalid result is reported where it arises.
-12. **Signals wait to be consumed** ([I-WAIT-5](steps/wait.md)). A signal that arrives before the run reaches its wait step stays available, and each signal is consumed by at most one wait step, the earliest scheduled. Otherwise a sender would race the run.
-13. **Condition waits are re-evaluated after every step that completes** ([I-WAIT-8](steps/wait.md)). Only a completed step changes the values a condition reads. There is no detection of a condition that can never become true; the step's timeout bounds the wait.
-14. **`end` and `onError` inside a sub-graph end the item or the branch, not the run.** The failure then reaches the run through the join of the map or parallel step, which can tolerate it (`all-settled`) or handle it with its own `onError`.
-15. **Join rules.** A map step joins with `all` or `all-settled`, a parallel step with `all`, `any` or `all-settled`. `all` stops at the first failure and cancels what still runs, so that a doomed fan-out does not keep spending.
-16. **Escalation of a task.** Escalations are an ordered list, each with its assignees and its own timeout; an escalation replaces the assignees and clears the claim, and after the last deadline the step fails with `task-timed-out`, which `onError` can route.
+11. **Who validates what.** The interpreter validates every input it evaluates and every output it receives as data — the output of a model, of a run — because it can do so purely; the engine validates the outputs of skills, the verdicts of guardrails and the answers of people before it records them ([E-HIST-8](events.md#the-history)), so that an invalid result is reported where it arises.
+12. **Signals wait to be consumed** ([I-WAIT-5](steps/wait.md)). A signal that arrives before the run reaches its wait step stays available, and each signal is consumed by at most one wait step, the earliest scheduled. A signal whose payload does not have a wait's payload type is not consumed by that wait.
+13. **Condition waits are re-evaluated when the state changes** ([I-WAIT-8](steps/wait.md)), as the process chapter says: after each `step.completed` with a `state`. There is no detection of a condition that can never become true; the step's timeout bounds the wait.
+14. **`end` and `onError` inside a sub-graph end the item or the branch, not the run.** The failure reaches the run through the map or parallel step, which fails with that failure unchanged and can handle it with its own `onError`.
+15. **Joins.** A map step fails at its first failed item and cancels the items still running; a parallel step joins with `all` or `first`. `first` completes with the first branch that completes and cancels the others, and fails only when every branch has failed, with the failure of the last. A join that collects failures beside outputs (`all-settled`) and one that completes with the first branch to end either way are possible additions.
+16. **One escalation of a task.** `onTimeout: escalate` reassigns the task once, with its own timeout; the escalation replaces the assignees and clears the claim, and when its timeout passes the step fails with `timeout`. The due time only marks the task overdue.
 17. **Cancellation is immediate** ([I-CANCEL-2](#cancellation)). The run is cancelled in the reaction to the request; the engine stops executors as far as it can, and results that arrive later have no effect. A detached child is not cancelled with its parent, because it was started not to depend on it.
 18. **A loop limit of 1000 entries of one step in one call** ([I-REACT-5](#reactions)). A loop through steps that wait for nothing would make a reaction endless. The limit counts within one call only, so a loop that waits for something in each round is not limited.
-19. **The initial state** is the `default` of the state type, or the empty object ([I-RUN-5](#run-start)), so that a process states its initial state where it states its type.
+19. **The initial state is computed in the reaction to `run.started`** ([I-RUN-5](#run-start)), from `initialState` and the input, so that every engine computes the same state; a failure of that computation fails the run before its first step.
 20. **A set step assigns members of the state, all at once** ([I-SET-1](steps/set.md)). Every expression reads the state before the step, so the order in which the assignments are written does not matter.
-21. **The turns of an agent.** A turn is one model call. A response that asks for tools in the last turn the policy allows fails the step at once, because the results of those tools could never reach the model. A budget is checked after every model call, and tokens count what the model read and wrote.
-22. **A tool the agent may not call, or arguments that are not valid, are reported to the model** ([I-AGENT-4](steps/agent.md)), as errors in place of the result. A model that misnames a tool can then correct itself.
-23. **The interpreter does not compute digests** ([I-DECIDE-5](#the-contract)). It finds pinned manifests by kind, name and version, and the engine guarantees that they are the pinned content.
-24. **Payloads that are not captured** stay available to the interpreter until the run ends and are never exposed beyond it ([E-RED-2](events.md#payloads-secrets-and-redaction)). A run in progress cannot be continued without them.
-25. **The error of a handled failure is not a value of a scope** ([I-ERROR-2](#failure-and-onerror)). The scope `steps` holds outputs; how a handler reads the error it handles is left to a later version.
+21. **The turns and the budget of an agent** ([I-AGENT-13](steps/agent.md)). A turn is one model call. A response that asks for tools in the last turn the policy allows fails the step at once, because the results of those tools could never reach the model. The budget is checked before every model call, retries included, against the sums of the calls so far, so a call can take the run beyond its limit and the limit stops the next one, as the agent chapter says.
+22. **A tool the agent may not call, arguments that are not valid, and a refused approval of a tool call are reported to the model** ([I-AGENT-4](steps/agent.md), [I-AGENT-8](steps/agent.md)), as errors in place of the result. A model that misnames a tool can then correct itself, and the agent chapter says only that a refused call is not made. A refused approval of a guardrail fails the step with `approval-denied`, because a check that cannot run must not be skipped.
+23. **Guardrails are calls of the agent step** ([I-AGENT-14](steps/agent.md)). They are recorded like tool calls, in the order of the policy, one at a time; they are not retried, and a guardrail that fails without a verdict fails the step, so that no check is skipped.
+24. **The interpreter does not compute digests** ([I-DECIDE-5](#the-contract)). It finds pinned manifests by kind, name and version, and the engine guarantees that they are the pinned content.
+25. **Payloads that are not captured** stay available to the interpreter until the run ends and are never exposed beyond it ([E-RED-2](events.md#payloads-secrets-and-redaction)). A run in progress cannot be continued without them.

@@ -56,5 +56,6 @@
   "latency-budget": "schemas/common/latency-budget.schema.json",
   "policy": "schemas/policy.schema.json",
   "event": "schemas/semantics/event.schema.json",
-  "command": "schemas/semantics/command.schema.json"
+  "command": "schemas/semantics/command.schema.json",
+  "run": "schemas/common/run.schema.json"
 }

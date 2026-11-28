@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/run.schema.json",
+  "title": "Run identifier",
+  "description": "The identifier of a run. The `$defs` hold the other values that the history of a run and the commands of the interpreter share: sequence numbers, activations, attempts, timers, idempotency keys, pins, typed errors and principals. Explained in semantics/events.md.",
+  "$ref": "#/$defs/runId",
+  "$defs": {
+    "sequence": {
+      "description": "The position of an event in the history of its run: 1 for the first event, and one more than the previous event for every later one, without gaps.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "time": {
+      "description": "The instant at which the engine appended the event, read from the engine's clock, as an RFC 3339 date-time in UTC with the suffix `Z`. It is a record for people and tools; the interpreter never reads it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]{1,9})?Z$"
+    },
+    "timestamp": {
+      "description": "An instant as an RFC 3339 date-time in UTC with the suffix `Z`.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]{1,9})?Z$"
+    },
+    "cause": {
+      "description": "The sequence number of the event whose reaction emitted the command. An event that a command produced carries the cause of that command; an event that came from outside the interpreter has none.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "redacted": {
+      "description": "The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event.",
+      "type": "array",
+      "items": {
+        "description": "The name of a payload member of the event, or of a payload member of one of its objects written as `<member>.<member>`, such as `error.payload`.",
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(?:\\.[a-z][A-Za-z0-9]*)?$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "runId": {
+      "description": "The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "stepId": {
+      "description": "The identifier of a step in the graph that declares it.",
+      "$ref": "../process.schema.json#/$defs/stepId"
+    },
+    "branchName": {
+      "description": "The name of a branch of a parallel step, which has the form of a step identifier.",
+      "$ref": "../process.schema.json#/$defs/stepId"
+    },
+    "activation": {
+      "description": "The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, as defined in semantics/events.md.",
+      "type": "string",
+      "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*$",
+      "maxLength": 1024
+    },
+    "attempt": {
+      "description": "The number of an attempt of an activation or of a model call, counted from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "turn": {
+      "description": "The number of a turn of an agent, counted from 1. A turn is one model call and the tool calls its response requests.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "callIndex": {
+      "description": "The position of a tool call in the response of the model that requested it, counted from 0.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "timerId": {
+      "description": "The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, as defined in semantics/events.md.",
+      "type": "string",
+      "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*)?/(?:timeout|retry-[1-9][0-9]*|wait|due|deadline-(?:0|1))$",
+      "maxLength": 1100
+    },
+    "idempotencyKey": {
+      "description": "The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call. It is the same for every attempt of the invocation.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*/(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*|/tool-[1-9][0-9]*\\.(?:0|[1-9][0-9]*)|/guardrail-(?:input|output)-(?:0|[1-9][0-9]*))?$",
+      "maxLength": 1300
+    },
+    "digest": {
+      "description": "The content digest of a manifest: `sha256:` and 64 lower-case hexadecimal digits.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "pinnedKind": {
+      "description": "The kind of a pinned manifest.",
+      "type": "string",
+      "enum": [
+        "Skill",
+        "Agent",
+        "Process"
+      ]
+    },
+    "pin": {
+      "description": "One manifest pinned for the run: its kind, name, version and content digest.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/pinnedKind"
+        },
+        "name": {
+          "$ref": "name.schema.json"
+        },
+        "version": {
+          "$ref": "version.schema.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "resolution": {
+      "description": "How one reference written in a manifest was resolved when the run started: the reference as written, and the kind, name, version and digest of the manifest it resolved to.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "$ref": "manifest-reference.schema.json"
+        },
+        "kind": {
+          "$ref": "#/$defs/pinnedKind"
+        },
+        "name": {
+          "$ref": "name.schema.json"
+        },
+        "version": {
+          "$ref": "version.schema.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "reference",
+        "kind",
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "errorType": {
+      "description": "The type of an error, as the process chapter defines error types. The core error types are listed in semantics/events.md.",
+      "$ref": "../process.schema.json#/$defs/errorType"
+    },
+    "error": {
+      "description": "A typed error: what went wrong, as a type a process can route on, an optional message for people and an optional payload. It is the value a step that `onError` routes to reads as `steps.<id>.error`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/errorType"
+        },
+        "message": {
+          "description": "What went wrong, for a human reader. Its wording is not stable and nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "payload": {
+          "description": "Data about the error, of the payload type of its error type. It is a payload member."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "principal": {
+      "description": "A person or a group of people: `user:` or `group:` followed by an identifier, as a human step names its assignees.",
+      "type": "string",
+      "pattern": "^(?:user|group):[A-Za-z0-9][A-Za-z0-9._@+-]*$",
+      "maxLength": 255
+    },
+    "principals": {
+      "description": "The people and groups a human task is assigned to, at least one, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/principal"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "stepKind": {
+      "description": "The kind of a step.",
+      "type": "string",
+      "enum": [
+        "skill",
+        "agent",
+        "branch",
+        "map",
+        "parallel",
+        "subprocess",
+        "wait",
+        "human",
+        "set",
+        "end"
+      ]
+    },
+    "durationMs": {
+      "description": "A length of time in milliseconds.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "count": {
+      "description": "A number of items.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "branchNames": {
+      "description": "Names of branches of a parallel step, in ascending code-point order, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/branchName"
+      },
+      "uniqueItems": true
+    },
+    "signalName": {
+      "description": "The name of a signal: a kebab-case name of at most 63 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "effects": {
+      "description": "Effect names, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "effect.schema.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "invocation": {
+      "description": "Present when the engine is to deliver the invocation of the pinned skill to an executor. It carries the idempotency key the executor gives the skill.",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": {
+          "$ref": "#/$defs/idempotencyKey"
+        }
+      },
+      "required": [
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "toolCall": {
+      "description": "One tool call that a model requested: the name of the tool, which is the name of a skill, and its arguments.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name the model gave the tool. The interpreter resolves it among the skills the agent may call.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "arguments": {
+          "description": "The arguments the model gave, as JSON data. They become the input of the skill."
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "usage": {
+      "description": "What a model call consumed, as reported by the engine.",
+      "type": "object",
+      "properties": {
+        "inputTokens": {
+          "description": "The number of tokens the model read.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputTokens": {
+          "description": "The number of tokens the model wrote.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "description": "The cost the engine accounts for the call, in the currency of the agent's cost budget, when the agent has one.",
+          "$ref": "money.schema.json"
+        }
+      },
+      "required": [
+        "inputTokens",
+        "outputTokens"
+      ],
+      "additionalProperties": false
+    },
+    "guardrailCheck": {
+      "description": "Which value of an agent a guardrail checks: its `input`, before the first turn, or its `output`, before it is returned.",
+      "type": "string",
+      "enum": [
+        "input",
+        "output"
+      ]
+    },
+    "guardrail": {
+      "description": "One guardrail of an agent: the value it checks and its position among the guardrails of the policy that check that value, counted from 0.",
+      "type": "object",
+      "properties": {
+        "check": {
+          "$ref": "#/$defs/guardrailCheck"
+        },
+        "index": {
+          "description": "The position of the guardrail among those of the same `check`, in the order of the policy, counted from 0.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "check",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "processPin": {
+      "description": "The process a run executes, pinned: its name, version and content digest.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "name.schema.json"
+        },
+        "version": {
+          "$ref": "version.schema.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

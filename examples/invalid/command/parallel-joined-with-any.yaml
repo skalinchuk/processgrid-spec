@@ -1,0 +1,9 @@
+type: join-parallel
+cause: 11
+activation: "checks#1"
+join: any
+completed:
+  - chemistry
+failed: []
+cancelled:
+  - microbiology

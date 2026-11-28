@@ -11,4 +11,6 @@ toolCalls:
 usage:
   inputTokens: 1840
   outputTokens: 96
-  cost: 0.0042
+  cost:
+    amount: 1
+    currency: EUR

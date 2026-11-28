@@ -38,6 +38,9 @@
       "$ref": "#/$defs/request-approval"
     },
     {
+      "$ref": "#/$defs/call-guardrail"
+    },
+    {
       "$ref": "#/$defs/start-map"
     },
     {
@@ -57,6 +60,9 @@
     },
     {
       "$ref": "#/$defs/create-human-task"
+    },
+    {
+      "$ref": "#/$defs/mark-human-task-overdue"
     },
     {
       "$ref": "#/$defs/escalate-human-task"
@@ -87,29 +93,29 @@
           "const": "schedule-step"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that began."
         },
         "kind": {
-          "$ref": "event.schema.json#/$defs/stepKind",
+          "$ref": "../common/run.schema.json#/$defs/stepKind",
           "description": "The kind of the step."
         },
         "uses": {
-          "$ref": "event.schema.json#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The skill, agent or process the step uses, as pinned for the run."
         },
         "input": {
           "description": "The input the step gives the skill, agent or process it uses, evaluated from the step's input mapping."
         },
         "invocation": {
-          "$ref": "event.schema.json#/$defs/invocation",
+          "$ref": "../common/run.schema.json#/$defs/invocation",
           "description": "Present when the engine delivers the invocation to an executor."
         }
       },
@@ -131,28 +137,28 @@
           "const": "complete-step"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that completed."
         },
         "output": {
-          "description": "The output of the step: the value of `steps.<id>.output` from now on."
+          "description": "The output of the step: the value of `steps.<id>.output` from now on. Absent for a branch or a set step, which have no output."
         },
         "state": {
           "description": "The state of the run after the step, for a set step."
         },
         "next": {
-          "$ref": "event.schema.json#/$defs/stepId",
+          "$ref": "../common/run.schema.json#/$defs/stepId",
           "description": "The step that the branch step chose, for a branch step."
         },
         "signal": {
-          "$ref": "event.schema.json#/$defs/sequence",
+          "$ref": "../common/run.schema.json#/$defs/sequence",
           "description": "The sequence number of the signal event the step consumed, for a wait step on a signal."
         }
       },
@@ -160,8 +166,7 @@
         "type",
         "cause",
         "activation",
-        "attempt",
-        "output"
+        "attempt"
       ],
       "additionalProperties": false
     },
@@ -174,18 +179,18 @@
           "const": "fail-step"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that failed."
         },
         "error": {
-          "$ref": "event.schema.json#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the attempt failed."
         }
       },
@@ -207,26 +212,26 @@
           "const": "schedule-retry"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt that will be made."
         },
         "turn": {
-          "$ref": "event.schema.json#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn whose model call is retried, for an agent step."
         },
         "delay": {
-          "$ref": "event.schema.json#/$defs/durationMs",
+          "$ref": "../common/run.schema.json#/$defs/durationMs",
           "description": "The delay before the attempt, in milliseconds."
         },
         "timer": {
-          "$ref": "event.schema.json#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The retry timer."
         }
       },
@@ -249,10 +254,10 @@
           "const": "cancel-step"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The activation the event is about."
         },
         "reason": {
@@ -282,18 +287,18 @@
           "const": "start-timer"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "timer": {
-          "$ref": "event.schema.json#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The timer."
         },
         "duration": {
-          "$ref": "event.schema.json#/$defs/durationMs",
+          "$ref": "../common/run.schema.json#/$defs/durationMs",
           "description": "The length of the timer in milliseconds, when it was started with a length."
         },
         "at": {
-          "$ref": "event.schema.json#/$defs/timestamp",
+          "$ref": "../common/run.schema.json#/$defs/timestamp",
           "description": "The instant the timer was started for, when it was started with an instant."
         }
       },
@@ -313,10 +318,10 @@
           "const": "cancel-timer"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "timer": {
-          "$ref": "event.schema.json#/$defs/timerId",
+          "$ref": "../common/run.schema.json#/$defs/timerId",
           "description": "The timer that was cancelled."
         }
       },
@@ -336,22 +341,22 @@
           "const": "call-model"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "event.schema.json#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn the call begins."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the model call."
         },
         "idempotencyKey": {
-          "$ref": "event.schema.json#/$defs/idempotencyKey",
+          "$ref": "../common/run.schema.json#/$defs/idempotencyKey",
           "description": "The idempotency key of the call."
         }
       },
@@ -374,29 +379,29 @@
           "const": "call-tool"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "event.schema.json#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn whose response asked for the call."
         },
         "index": {
-          "$ref": "event.schema.json#/$defs/callIndex",
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
           "description": "The position of the call in that response."
         },
         "skill": {
-          "$ref": "event.schema.json#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The skill that is called, as pinned for the run."
         },
         "arguments": {
           "description": "The input of the skill."
         },
         "idempotencyKey": {
-          "$ref": "event.schema.json#/$defs/idempotencyKey",
+          "$ref": "../common/run.schema.json#/$defs/idempotencyKey",
           "description": "The idempotency key of the call."
         }
       },
@@ -421,22 +426,22 @@
           "const": "reject-tool-call"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "event.schema.json#/$defs/turn",
+          "$ref": "../common/run.schema.json#/$defs/turn",
           "description": "The turn of the call."
         },
         "index": {
-          "$ref": "event.schema.json#/$defs/callIndex",
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
           "description": "The position of the call."
         },
         "error": {
-          "$ref": "event.schema.json#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the call failed."
         }
       },
@@ -459,26 +464,30 @@
           "const": "request-approval"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The agent step."
         },
         "turn": {
-          "$ref": "event.schema.json#/$defs/turn",
-          "description": "The turn of the call."
+          "$ref": "../common/run.schema.json#/$defs/turn",
+          "description": "The turn of the tool call."
         },
         "index": {
-          "$ref": "event.schema.json#/$defs/callIndex",
-          "description": "The position of the call."
+          "$ref": "../common/run.schema.json#/$defs/callIndex",
+          "description": "The position of the tool call."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail, when the call is that of a guardrail."
         },
         "skill": {
-          "$ref": "event.schema.json#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The skill that would be called."
         },
         "effects": {
-          "$ref": "event.schema.json#/$defs/effects",
+          "$ref": "../common/run.schema.json#/$defs/effects",
           "description": "The effects of the skill that the policy requires an approval for."
         },
         "arguments": {
@@ -489,11 +498,51 @@
         "type",
         "cause",
         "activation",
-        "turn",
-        "index",
         "skill",
         "effects",
         "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "call-guardrail": {
+      "description": "Deliver the invocation of a guardrail's skill, with the value it checks, to an executor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "call-guardrail"
+        },
+        "cause": {
+          "$ref": "../common/run.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "../common/run.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "guardrail": {
+          "$ref": "../common/run.schema.json#/$defs/guardrail",
+          "description": "The guardrail."
+        },
+        "skill": {
+          "$ref": "../common/run.schema.json#/$defs/pin",
+          "description": "The skill of the guardrail, as pinned for the run."
+        },
+        "value": {
+          "description": "The value the guardrail checks: the input of the agent, or the output the model returned."
+        },
+        "idempotencyKey": {
+          "$ref": "../common/run.schema.json#/$defs/idempotencyKey",
+          "description": "The idempotency key of the call."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "guardrail",
+        "skill",
+        "value",
+        "idempotencyKey"
       ],
       "additionalProperties": false
     },
@@ -506,10 +555,10 @@
           "const": "start-map"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The map step."
         },
         "items": {
@@ -539,30 +588,22 @@
           "const": "join-map"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The map step."
         },
-        "join": {
-          "description": "The join rule of the step.",
-          "type": "string",
-          "enum": [
-            "all",
-            "all-settled"
-          ]
-        },
         "completed": {
-          "$ref": "event.schema.json#/$defs/count",
+          "$ref": "../common/run.schema.json#/$defs/count",
           "description": "How many items completed."
         },
         "failed": {
-          "$ref": "event.schema.json#/$defs/count",
+          "$ref": "../common/run.schema.json#/$defs/count",
           "description": "How many items failed."
         },
         "cancelled": {
-          "$ref": "event.schema.json#/$defs/count",
+          "$ref": "../common/run.schema.json#/$defs/count",
           "description": "How many items were cancelled or never started."
         }
       },
@@ -570,7 +611,6 @@
         "type",
         "cause",
         "activation",
-        "join",
         "completed",
         "failed",
         "cancelled"
@@ -586,14 +626,14 @@
           "const": "start-parallel"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The parallel step."
         },
         "branches": {
-          "$ref": "event.schema.json#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches, in ascending code-point order of their names."
         }
       },
@@ -614,31 +654,30 @@
           "const": "join-parallel"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The parallel step."
         },
         "join": {
-          "description": "The join rule of the step.",
+          "description": "The join of the step.",
           "type": "string",
           "enum": [
             "all",
-            "any",
-            "all-settled"
+            "first"
           ]
         },
         "completed": {
-          "$ref": "event.schema.json#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches that completed."
         },
         "failed": {
-          "$ref": "event.schema.json#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches that failed."
         },
         "cancelled": {
-          "$ref": "event.schema.json#/$defs/branchNames",
+          "$ref": "../common/run.schema.json#/$defs/branchNames",
           "description": "The branches that were cancelled."
         }
       },
@@ -662,18 +701,18 @@
           "const": "start-subprocess"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The subprocess step."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the step."
         },
         "process": {
-          "$ref": "event.schema.json#/$defs/pin",
+          "$ref": "../common/run.schema.json#/$defs/pin",
           "description": "The process of the child run, as pinned for this run."
         },
         "mode": {
@@ -685,7 +724,7 @@
           ]
         },
         "runId": {
-          "$ref": "event.schema.json#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The identifier of the child run, chosen by the interpreter."
         },
         "input": {
@@ -713,18 +752,18 @@
           "const": "cancel-subprocess"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The subprocess step."
         },
         "attempt": {
-          "$ref": "event.schema.json#/$defs/attempt",
+          "$ref": "../common/run.schema.json#/$defs/attempt",
           "description": "The attempt of the step."
         },
         "runId": {
-          "$ref": "event.schema.json#/$defs/runId",
+          "$ref": "../common/run.schema.json#/$defs/runId",
           "description": "The child run."
         }
       },
@@ -746,10 +785,10 @@
           "const": "create-human-task"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to. It identifies the task."
         },
         "title": {
@@ -758,8 +797,14 @@
           "minLength": 1,
           "maxLength": 4096
         },
+        "instructions": {
+          "description": "What the assignees are asked to do, evaluated from the step's template, when the step has instructions.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
         "assignees": {
-          "$ref": "event.schema.json#/$defs/principals",
+          "$ref": "../common/run.schema.json#/$defs/principals",
           "description": "Who may claim and answer the task."
         }
       },
@@ -772,6 +817,29 @@
       ],
       "additionalProperties": false
     },
+    "mark-human-task-overdue": {
+      "description": "Record that an open task passed its due time, and tell its assignees.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "mark-human-task-overdue"
+        },
+        "cause": {
+          "$ref": "../common/run.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "../common/run.schema.json#/$defs/activation",
+          "description": "The human step the task belongs to."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation"
+      ],
+      "additionalProperties": false
+    },
     "escalate-human-task": {
       "description": "Give an open task to further assignees.",
       "type": "object",
@@ -781,19 +849,20 @@
           "const": "escalate-human-task"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "level": {
-          "description": "The escalation level reached, counted from 1.",
+          "description": "The escalation level reached: 1, the one escalation a human step can have.",
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 1
         },
         "assignees": {
-          "$ref": "event.schema.json#/$defs/principals",
+          "$ref": "../common/run.schema.json#/$defs/principals",
           "description": "Who may claim and answer the task from now on."
         }
       },
@@ -807,7 +876,7 @@
       "additionalProperties": false
     },
     "time-out-human-task": {
-      "description": "Close an open task whose last deadline passed.",
+      "description": "Close an open task whose last timeout passed.",
       "type": "object",
       "properties": {
         "type": {
@@ -815,16 +884,17 @@
           "const": "time-out-human-task"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         },
         "level": {
-          "description": "The escalation level whose deadline passed.",
+          "description": "The escalation level whose timeout passed: 0 for the first, 1 after the escalation.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "required": [
@@ -844,10 +914,10 @@
           "const": "cancel-human-task"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "activation": {
-          "$ref": "event.schema.json#/$defs/activation",
+          "$ref": "../common/run.schema.json#/$defs/activation",
           "description": "The human step the task belongs to."
         }
       },
@@ -867,7 +937,7 @@
           "const": "complete-run"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "output": {
           "description": "The output of the run, valid against the output type of the process."
@@ -889,10 +959,10 @@
           "const": "fail-run"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "error": {
-          "$ref": "event.schema.json#/$defs/error",
+          "$ref": "../common/run.schema.json#/$defs/error",
           "description": "Why the run failed."
         }
       },
@@ -912,7 +982,7 @@
           "const": "cancel-run"
         },
         "cause": {
-          "$ref": "event.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause"
         },
         "reason": {
           "description": "The reason given with the request, when there was one.",

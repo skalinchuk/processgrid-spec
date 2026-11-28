@@ -44,10 +44,11 @@ Some commands only record a decision: `complete-step` and `join-map`, for instan
 | `schedule-step` with `invocation` | To an executor of the pinned skill (`uses`): the `input`, the `attempt`, the idempotency key, and the connections and resolved secrets the skill declares, from the environment of the run. |
 | `call-model` | To the model connection of the agent: the conversation of the agent step up to the turn ([I-AGENT-2](steps/agent.md)), with the idempotency key. |
 | `call-tool` | To an executor of the pinned skill: the `arguments` as its input, the attempt 1, the idempotency key, and its connections and secrets. |
-| `request-approval` | To the people the environment designates to approve: the skill, the effects and the arguments. |
-| `create-human-task`, `escalate-human-task` | To the assignees: the task, its title and its form. |
+| `call-guardrail` | To an executor of the guardrail's skill: the `value` as its input, the attempt 1, the idempotency key, and its connections and secrets. |
+| `request-approval` | As a task to the people the environment designates to approve: the skill, the effects and the arguments or the value. |
+| `create-human-task`, `escalate-human-task`, `mark-human-task-overdue` | To the assignees: the task, its title, its instructions and its form, and that it is overdue. |
 
-**C-APPLY-8.** An engine MUST keep every invocation alive until its result is recorded or the run gives it up. After a restart, or when an executor does not answer, it MUST deliver again every invocation that is still outstanding ([E-HIST-7](events.md#the-history)) and was not given up: an attempt of a skill step whose activation is active and whose attempt is the current one, a model call or tool call of an active agent activation, an approval that is not decided, a task that is open, a timer that has neither fired nor been cancelled, and a child run that has not ended. Every step therefore executes at least once, and possibly more than once; the idempotency key ([E-KEY-1](events.md#the-idempotency-key)) is the same at every delivery. The result of the first execution that reports is recorded, and later ones are not.
+**C-APPLY-8.** An engine MUST keep every invocation alive until its result is recorded or the run gives it up. After a restart, or when an executor does not answer, it MUST deliver again every invocation that is still outstanding ([E-HIST-7](events.md#the-history)) and was not given up: an attempt of a skill step whose activation is active and whose attempt is the current one, a model call, tool call or guardrail of an active agent activation, an approval that is not decided, a task that is open, a timer that has neither fired nor been cancelled, and a child run that has not ended. Every step therefore executes at least once, and possibly more than once; the idempotency key ([E-KEY-1](events.md#the-idempotency-key)) is the same at every delivery. The result of the first execution that reports is recorded, and later ones are not.
 
 ## Child runs
 
@@ -80,6 +81,7 @@ The child run then proceeds as every run does. When the child run cannot be crea
 | [`call-tool`](#call-tool) | [`agent.tool-call-requested`](events.md#agenttool-call-requested) | delivers the invocation of the skill to an executor |
 | [`reject-tool-call`](#reject-tool-call) | [`agent.tool-call-failed`](events.md#agenttool-call-failed) | nothing |
 | [`request-approval`](#request-approval) | [`agent.approval-requested`](events.md#agentapproval-requested) | asks a person for the approval |
+| [`call-guardrail`](#call-guardrail) | [`agent.guardrail-requested`](events.md#agentguardrail-requested) | delivers the invocation of the guardrail's skill to an executor |
 | [`start-map`](#start-map) | [`map.started`](events.md#mapstarted) | nothing |
 | [`join-map`](#join-map) | [`map.joined`](events.md#mapjoined) | nothing |
 | [`start-parallel`](#start-parallel) | [`parallel.started`](events.md#parallelstarted) | nothing |
@@ -87,6 +89,7 @@ The child run then proceeds as every run does. When the child run cannot be crea
 | [`start-subprocess`](#start-subprocess) | [`subprocess.started`](events.md#subprocessstarted) | creates the child run |
 | [`cancel-subprocess`](#cancel-subprocess) | [`subprocess.cancel-requested`](events.md#subprocesscancel-requested) | records `run.cancel-requested` in the child run |
 | [`create-human-task`](#create-human-task) | [`human-task.created`](events.md#human-taskcreated) | shows the task to its assignees |
+| [`mark-human-task-overdue`](#mark-human-task-overdue) | [`human-task.overdue`](events.md#human-taskoverdue) | tells the assignees |
 | [`escalate-human-task`](#escalate-human-task) | [`human-task.escalated`](events.md#human-taskescalated) | shows the task to the new assignees |
 | [`time-out-human-task`](#time-out-human-task) | [`human-task.timed-out`](events.md#human-tasktimed-out) | closes the task |
 | [`cancel-human-task`](#cancel-human-task) | [`human-task.cancelled`](events.md#human-taskcancelled) | withdraws the task |
@@ -123,7 +126,7 @@ Records [`step.completed`](events.md#stepcompleted). Example: [`complete-step.ya
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The activation the event is about. |
 | `attempt` | [`attempt`](events.md#shared-values) | yes | The attempt that completed. |
-| `output` | any JSON value | yes | The output of the step: the value of `steps.<id>.output` from now on. Payload. |
+| `output` | any JSON value | no | The output of the step: the value of `steps.<id>.output` from now on. Absent for a branch or a set step, which have no output. Payload. |
 | `state` | any JSON value | no | The state of the run after the step, for a set step. Payload. |
 | `next` | [`stepId`](events.md#shared-values) | no | The step that the branch step chose, for a branch step. |
 | `signal` | [`sequence`](events.md#shared-values) | no | The sequence number of the signal event the step consumed, for a wait step on a signal. |
@@ -237,11 +240,26 @@ Records [`agent.approval-requested`](events.md#agentapproval-requested). Example
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The agent step. |
-| `turn` | [`turn`](events.md#shared-values) | yes | The turn of the call. |
-| `index` | [`callIndex`](events.md#shared-values) | yes | The position of the call. |
+| `turn` | [`turn`](events.md#shared-values) | no | The turn of the tool call. |
+| `index` | [`callIndex`](events.md#shared-values) | no | The position of the tool call. |
+| `guardrail` | [`guardrail`](events.md#shared-values) | no | The guardrail, when the call is that of a guardrail. |
 | `skill` | [`pin`](events.md#shared-values) | yes | The skill that would be called. |
 | `effects` | [`effects`](events.md#shared-values) | yes | The effects of the skill that the policy requires an approval for. |
 | `arguments` | any JSON value | yes | The input the skill would be called with. Payload. |
+
+### `call-guardrail`
+
+Deliver the invocation of a guardrail's skill, with the value it checks, to an executor.
+
+Records [`agent.guardrail-requested`](events.md#agentguardrail-requested). Example: [`call-guardrail.yaml`](../examples/valid/command/call-guardrail.yaml).
+
+| Member | Value | Required | Meaning |
+| --- | --- | --- | --- |
+| `activation` | [`activation`](events.md#shared-values) | yes | The agent step. |
+| `guardrail` | [`guardrail`](events.md#shared-values) | yes | The guardrail. |
+| `skill` | [`pin`](events.md#shared-values) | yes | The skill of the guardrail, as pinned for the run. |
+| `value` | any JSON value | yes | The value the guardrail checks: the input of the agent, or the output the model returned. Payload. |
+| `idempotencyKey` | [`idempotencyKey`](events.md#shared-values) | yes | The idempotency key of the call. |
 
 ### `start-map`
 
@@ -264,7 +282,6 @@ Records [`map.joined`](events.md#mapjoined). Example: [`join-map.yaml`](../examp
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The map step. |
-| `join` | `all` or `all-settled` | yes | The join rule of the step. |
 | `completed` | [`count`](events.md#shared-values) | yes | How many items completed. |
 | `failed` | [`count`](events.md#shared-values) | yes | How many items failed. |
 | `cancelled` | [`count`](events.md#shared-values) | yes | How many items were cancelled or never started. |
@@ -289,7 +306,7 @@ Records [`parallel.joined`](events.md#paralleljoined). Example: [`join-parallel.
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The parallel step. |
-| `join` | `all` or `any` or `all-settled` | yes | The join rule of the step. |
+| `join` | `all` or `first` | yes | The join of the step. |
 | `completed` | [`branchNames`](events.md#shared-values) | yes | The branches that completed. |
 | `failed` | [`branchNames`](events.md#shared-values) | yes | The branches that failed. |
 | `cancelled` | [`branchNames`](events.md#shared-values) | yes | The branches that were cancelled. |
@@ -331,7 +348,18 @@ Records [`human-task.created`](events.md#human-taskcreated). Example: [`create-h
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The human step the task belongs to. It identifies the task. |
 | `title` | string | yes | The title of the task, evaluated from the step's template. |
+| `instructions` | string | no | What the assignees are asked to do, evaluated from the step's template, when the step has instructions. |
 | `assignees` | [`principals`](events.md#shared-values) | yes | Who may claim and answer the task. |
+
+### `mark-human-task-overdue`
+
+Record that an open task passed its due time, and tell its assignees.
+
+Records [`human-task.overdue`](events.md#human-taskoverdue). Example: [`mark-human-task-overdue.yaml`](../examples/valid/command/mark-human-task-overdue.yaml).
+
+| Member | Value | Required | Meaning |
+| --- | --- | --- | --- |
+| `activation` | [`activation`](events.md#shared-values) | yes | The human step the task belongs to. |
 
 ### `escalate-human-task`
 
@@ -342,19 +370,19 @@ Records [`human-task.escalated`](events.md#human-taskescalated). Example: [`esca
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The human step the task belongs to. |
-| `level` | integer | yes | The escalation level reached, counted from 1. |
+| `level` | integer | yes | The escalation level reached: 1, the one escalation a human step can have. |
 | `assignees` | [`principals`](events.md#shared-values) | yes | Who may claim and answer the task from now on. |
 
 ### `time-out-human-task`
 
-Close an open task whose last deadline passed.
+Close an open task whose last timeout passed.
 
 Records [`human-task.timed-out`](events.md#human-tasktimed-out). Example: [`time-out-human-task.yaml`](../examples/valid/command/time-out-human-task.yaml).
 
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](events.md#shared-values) | yes | The human step the task belongs to. |
-| `level` | integer | yes | The escalation level whose deadline passed. |
+| `level` | integer | yes | The escalation level whose timeout passed: 0 for the first, 1 after the escalation. |
 
 ### `cancel-human-task`
 

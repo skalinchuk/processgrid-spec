@@ -1,6 +1,6 @@
 # Events
 
-A run is event-sourced. Everything an engine knows about a run is in its **history**: the list of events the engine has recorded for it, oldest first. The state of the run at any moment is a fold over that list, and nothing else; the [interpreter](interpreter.md) reads the history and nothing about the run besides it. This chapter defines the history, the identifiers its events use, the idempotency key, what is redacted, the typed error, and every event type with its members. The schema of an event is [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json); the commands that produce most events are in [commands.md](commands.md).
+A run is event-sourced. Everything an engine knows about a run is in its **history**: the list of events the engine has recorded for it, oldest first. The state of the run at any moment is a fold over that list, and nothing else; the [interpreter](interpreter.md) reads the history and nothing about the run besides it. This chapter defines the history, the identifiers its events use, the idempotency key, what is redacted, the typed error, and every event type with its members. The schema of an event is [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json), and the values that events and commands share are in [`schemas/common/run.schema.json`](../schemas/common/run.schema.json); the commands that produce most events are in [commands.md](commands.md).
 
 The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. Each requirement has an identifier, such as `E-HIST-2`, that a conformance case cites; the scheme is described in [the README of this directory](README.md#rule-identifiers).
 
@@ -15,6 +15,7 @@ The examples come from a laboratory that receives, weighs and analyses samples: 
 - [Payloads, secrets and redaction](#payloads-secrets-and-redaction)
 - [Errors](#errors)
 - [Events by step kind](#events-by-step-kind)
+- [Lifecycle events of state triggers](#lifecycle-events-of-state-triggers)
 - [Shared values](#shared-values)
 - [The events at a glance](#the-events-at-a-glance)
 - [Catalogue of events](#catalogue-of-events)
@@ -48,6 +49,7 @@ Events come from two sources. Most are produced by **commands**: the interpreter
 | `human-task.claimed`, `human-task.delegated`, `human-task.answered` | A person acts on a task. |
 | `agent.model-call-completed`, `agent.model-call-failed` | A model call returns. |
 | `agent.tool-call-completed`, `agent.tool-call-failed` | An executor reports the result of a tool call. |
+| `agent.guardrail-completed`, `agent.guardrail-failed` | An executor reports the result of a guardrail. |
 | `agent.approval-granted`, `agent.approval-denied` | A person decides on an approval. |
 | `subprocess.completed`, `subprocess.failed` | The child run of a synchronous subprocess step ends, or cannot be created. |
 
@@ -61,6 +63,7 @@ Events come from two sources. Most are produced by **commands**: the interpreter
 | `human-task.claimed`, `human-task.delegated`, `human-task.answered` | An **open** task: created, and not answered, timed out or cancelled. Who may act is in E-HIST-9. |
 | `agent.model-call-completed`, `agent.model-call-failed` | A model call, identified by its activation, turn and attempt, that was requested and has no result yet. |
 | `agent.tool-call-completed`, `agent.tool-call-failed` | A tool call, identified by its activation, turn and index, that was requested with `agent.tool-call-requested` and has no result yet. |
+| `agent.guardrail-completed`, `agent.guardrail-failed` | A guardrail that was requested with `agent.guardrail-requested` and has no result yet. |
 | `agent.approval-granted`, `agent.approval-denied` | An approval that was requested and not yet decided. |
 | `subprocess.completed`, `subprocess.failed` | A synchronous subprocess attempt that was started and has no result yet. |
 
@@ -71,12 +74,13 @@ The interpreter decides which of these events still matter; one that arrives aft
 - The `output` of a `step.completed` from an executor MUST be valid against the output type of the pinned skill. When it is not, the engine MUST record `step.failed` with the error type `output-invalid` instead.
 - The `output` of an `agent.tool-call-completed` MUST be valid against the output type of the pinned skill. When it is not, the engine MUST record `agent.tool-call-failed` with `output-invalid` instead.
 - An `agent.model-call-completed` MUST have exactly one of `output` and `toolCalls`.
+- The `verdict` of an `agent.guardrail-completed` MUST be valid against the verdict type of a guardrail ([Guardrails](../docs/manifests/agent.md#guardrails)). When it is not, the engine MUST record `agent.guardrail-failed` with `output-invalid` instead.
 - The `answer` of a `human-task.answered` MUST be valid against the form type of the human step. An answer that is not is refused to the person who gave it and not recorded.
 
-**E-HIST-9.** The **assignees** of a task are the principals of its `human-task.created`, or of its latest `human-task.escalated`. A person is an assignee when a principal `user:<id>` names them or a principal `group:<id>` names a group they belong to. The **claimant** is the principal of the latest `human-task.claimed` or the `to` of the latest `human-task.delegated`, whichever is later, and there is none after a `human-task.escalated`. An engine MUST record:
+**E-HIST-9.** The **assignees** of a task are the principals of its `human-task.created`, or of its latest `human-task.escalated`. A person is an assignee when a principal `user:<id>` names them or a principal `group:<id>` names a group they belong to; an answer by a member of a group counts as an answer by the group. The **claimant** is the principal of the latest `human-task.claimed` or the `to` of the latest `human-task.delegated`, whichever is later, and there is none after a `human-task.escalated`. An engine MUST record:
 
 - `human-task.claimed` only by an assignee, for a task without a claimant;
-- `human-task.delegated` only by the claimant, or by an assignee of a task without a claimant, and only to a `user:` principal;
+- `human-task.delegated` only by the claimant, and only to a `user:` principal;
 - `human-task.answered` only by the claimant, or by an assignee of a task without a claimant.
 
 **E-HIST-10.** The `time` of an event SHOULD NOT be earlier than the `time` of the event before it. The interpreter never reads it ([I-DECIDE-3](interpreter.md#the-contract)).
@@ -121,27 +125,29 @@ index      = "0" / %x31-39 *DIGIT                ; 0, 1, …
 
 **E-ID-5. Attempts.** The attempts of an activation are numbered from 1; a retry makes the next attempt. The attempts of one model call of an agent step are numbered from 1 as well.
 
-**E-ID-6. Calls of an agent.** A **turn** of an agent step is one model call and the tool calls its response asks for; turns are numbered from 1. The tool calls of a turn are numbered by their position in the response, from 0. A model call is named `model-<turn>` and a tool call `tool-<turn>.<index>`: `model-2`, `tool-2.0`.
+**E-ID-6. Calls of an agent.** A **turn** of an agent step is one model call and the tool calls its response asks for; turns are numbered from 1. The tool calls of a turn are numbered by their position in the response, from 0. A guardrail is numbered by its position among the guardrails of the policy with the same `check`, from 0. A model call is named `model-<turn>`, a tool call `tool-<turn>.<index>` and the call of a guardrail `guardrail-<check>-<index>`: `model-2`, `tool-2.0`, `guardrail-input-0`.
 
 **E-ID-7. Timers.** A timer belongs to an activation and has a purpose. Its identifier is:
 
 ```abnf
 timer   = activation [ "/model-" turn ] "/" purpose
-purpose = "timeout-" attempt / "retry-" attempt / "wait" / "deadline-" level
+purpose = "timeout" / "retry-" attempt / "wait" / "due" / "deadline-" level
+level   = "0" / "1"
 ```
 
 | Purpose | Timer |
 | --- | --- |
-| `timeout-<n>` | The timeout of attempt *n* of the activation. |
+| `timeout` | The timeout of the step, across all its attempts. |
 | `retry-<n>` | The delay before attempt *n*. With `/model-<turn>`, the delay before attempt *n* of that model call. |
-| `wait` | The duration or the instant a wait step waits for. |
-| `deadline-<level>` | The deadline of a human task: level 0 for the first deadline, level *k* for the deadline after the *k*-th escalation. |
+| `wait` | The length of time or the instant a wait step waits for. |
+| `due` | The due time of a human task, after which it is overdue. |
+| `deadline-<level>` | The timeout of a human task: level 0 for the first, level 1 for the timeout after its escalation. |
 
-`turn`, `attempt` and `level` are written as numbers without leading zeros. Every timer an activation can start has a different identifier, so the identifier alone says which timer fired.
+`turn` and `attempt` are written as numbers without leading zeros. Every timer an activation can start has a different identifier, so the identifier alone says which timer fired.
 
 **E-ID-8. Tasks.** A human step has at most one task per activation, and the task is identified by the activation.
 
-**E-ID-9. Principals.** A person is written `user:<id>` and a group of people `group:<id>`, where `<id>` is the identifier the engine's directory gives them and contains no white space.
+**E-ID-9. Principals.** A person is written `user:<id>` and a group of people `group:<id>`, with an identifier as a human step writes its assignees ([`human`](../docs/manifests/process.md#human)): it begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`.
 
 ## The idempotency key
 
@@ -154,8 +160,9 @@ Steps execute at least once: an engine that loses track of an invocation, becaus
 | An attempt of a skill step | *run* `/` *activation* | `run-5b2e9c/weigh#1` |
 | A model call of an agent step | *run* `/` *activation* `/model-` *turn* | `run-5b2e9c/classify#1/model-2` |
 | A tool call of an agent step | *run* `/` *activation* `/tool-` *turn* `.` *index* | `run-5b2e9c/classify#1/tool-2.0` |
+| The call of a guardrail of an agent step | *run* `/` *activation* `/guardrail-` *check* `-` *index* | `run-5b2e9c/classify#1/guardrail-output-0` |
 
-*run* is the identifier of the run ([E-ID-1](#identifiers), [E-ID-2](#identifiers)), *activation* the identifier of the activation ([E-ID-4](#identifiers)) and *turn* and *index* those of the call ([E-ID-6](#identifiers)). Because an activation identifier contains the identifiers of the enclosing activations with their map items and parallel branches, and because a run identifier contains no `/`, two different invocations never have the same key, and one invocation has the same key on every engine and after every restart.
+*run* is the identifier of the run ([E-ID-1](#identifiers), [E-ID-2](#identifiers)), *activation* the identifier of the activation ([E-ID-4](#identifiers)) and *turn*, *check* and *index* those of the call ([E-ID-6](#identifiers)). Because an activation identifier contains the identifiers of the enclosing activations with their map items and parallel branches, and because a run identifier contains no `/`, two different invocations never have the same key, and one invocation has the same key on every engine and after every restart.
 
 **E-KEY-2.** The key does not contain the attempt. Every attempt of an invocation has the same key, and the attempt number is delivered beside it. A retry follows a failure whose effect is unknown — an attempt that timed out may have done its work — so the retry must be recognisable as the same operation; a skill that wants to tell attempts apart combines the key with the attempt.
 
@@ -165,7 +172,7 @@ Steps execute at least once: an engine that loses track of an invocation, becaus
 
 ## Payloads, secrets and redaction
 
-A **payload member** is a member of an event that holds data of the run rather than data about it: an input or an output, the state, the items of a map, a signal's data, an answer, a model's response, the arguments and output of a tool call, the details of an error and the context of a trigger. The [catalogue](#catalogue-of-events) marks every payload member with "Payload"; `error.details` and `trigger.context` are payload members wherever an error or a trigger appears.
+A **payload member** is a member of an event that holds data of the run rather than data about it: an input or an output, the state, the items of a map, a signal's data, an answer, a model's response, the arguments and output of a tool call, the payload of an error, the value a guardrail checks and its verdict, and the context of a trigger. The [catalogue](#catalogue-of-events) marks every payload member with "Payload"; `error.payload` and `trigger.context` are payload members wherever an error or a trigger appears.
 
 **E-RED-1. Secrets.** The value of a secret never enters a history ([secret references](../docs/manifests/common.md#secret-references)). Events and commands carry the names of secrets, never their values: the interpreter never sees a secret value, and the engine resolves a secret only when it delivers an invocation. When the result of an executor, the response of a model or the data of a signal contains, inside a string, the value of a secret that the engine resolved for the run, the engine MUST replace each occurrence with `[secret:<name>]`, where `<name>` is the name of the secret, before it records the event.
 
@@ -175,36 +182,34 @@ A **payload member** is a member of an event that holds data of the run rather t
 - MUST NOT expose its value beyond the interpreter: a copy of the history that leaves the engine's store — through an interface, an export, a log or a trace — omits the member;
 - MUST remove it from the history it keeps once the run has ended.
 
-**E-RED-3.** An event from which a payload member was omitted or removed MUST name it in `redacted`, as the member's name or, for a member of an object of the event, as `<member>.<member>` (`error.details`). An event from which nothing was removed has no `redacted`.
+**E-RED-3.** An event from which a payload member was omitted or removed MUST name it in `redacted`, as the member's name or, for a member of an object of the event, as `<member>.<member>` (`error.payload`). An event from which nothing was removed has no `redacted`.
 
 **E-RED-4.** The history that an engine gives the interpreter for a run that has not ended MUST have every payload member: no event of it has `redacted`.
 
 ## Errors
 
-A failure is described by a **typed error**: an object with a `type`, which a process can route on, a `message` for people and optional `details`. Its schema is [`error`](#shared-values).
+A failure is described by a **typed error**: an object with a `type`, which a process can route on, an optional `message` for people and an optional `payload`, of the payload type of the error type. Its schema is [`error`](#shared-values). It is the value that a step reached through `onError` reads as `steps.<id>.error` ([I-STATE-8](interpreter.md#the-state-of-a-run)), and its members correspond to those of a typed failure in a manifest: the `error` of a failure is the `type` of the error ([Typed failures](../docs/manifests/process.md#typed-failures)).
 
-**E-ERR-1.** The `type` of an error is a kebab-case name, optionally preceded by the name of a package and `/`: `timeout`, `lab-instruments/instrument-offline`. The specification defines the **core error types** below. A skill, an `end` step or an `onError` handler MAY report an error of any other type.
+**E-ERR-1.** The `type` of an error is an error type as the process chapter defines it: a kebab-case name, optionally preceded by the name of a package and `/`. The specification defines the **core error types** below; this table is the one list of them. A process, a skill, an agent or a package MAY define error types of other names, and MUST NOT define one of these names.
 
-| Type | Meaning | Retried by default |
-| --- | --- | --- |
-| `timeout` | An attempt or a step did not end within its timeout. | yes |
-| `unavailable` | The executor, the model provider or another system that an invocation needs could not be reached; the same request may succeed later. | yes |
-| `execution-failed` | An executor reported a failure without a more specific type. | yes |
-| `cancelled` | The operation was cancelled: the child run of a subprocess step was cancelled. | no |
-| `expression-error` | Evaluating an expression of the step failed with an evaluation error of the [expression profile](../profiles/expression-cel.md#evaluation); `details.code` is its code. | no |
-| `input-invalid` | The input of an invocation, as evaluated, is not valid against the input type it is given to. | no |
-| `output-invalid` | An output is not valid against the output type it must have. | no |
-| `state-invalid` | The state a set step computed is not valid against the state type of the process. | no |
-| `tool-not-allowed` | A model asked for a tool that the agent may not call. It is given to the model, never the error of a step. | — |
-| `approval-denied` | A person refused a tool call. It is given to the model, never the error of a step. | — |
-| `max-turns-exceeded` | An agent needed more turns than its policy allows. | no |
-| `budget-exceeded` | An agent used more tokens or cost than its policy allows. | no |
-| `task-timed-out` | A human task was not answered by its last deadline. | no |
-| `item-failed` | An item of a map step failed; `details.index` is its index and `details.error` its error. | no |
-| `branch-failed` | One or more branches of a parallel step failed; `details.branches` maps the name of each failed branch to its error. | no |
-| `loop-limit-exceeded` | A loop of steps that do not wait for anything was entered more often than the interpreter allows ([I-REACT-5](interpreter.md#reactions)). | no |
+| Type | Meaning |
+| --- | --- |
+| `timeout` | A step did not end within its timeout ([I-TIMEOUT-1](interpreter.md#timeouts)), or a human task was not answered within its last timeout. |
+| `cancelled` | The child run of a subprocess step was cancelled. |
+| `unavailable` | The executor, the model provider or another system that an invocation needs could not be reached; the same request may succeed later. |
+| `execution-failed` | An executor reported a failure without a more specific type, or the interpreter could not start an invocation. |
+| `expression-error` | Evaluating an expression of the step failed with an evaluation error of the [expression profile](../profiles/expression-cel.md#evaluation); `payload.code` is its code. |
+| `input-invalid` | The input of an invocation, as evaluated, is not valid against the input type it is given to. |
+| `output-invalid` | An output is not valid against the output type it must have. |
+| `state-invalid` | A state that a set step or `initialState` computed is not valid against the state type of the process. |
+| `tool-not-allowed` | A model asked for a tool that the agent may not call. It is given to the model as the result of the call. |
+| `approval-denied` | A person refused a call that needed an approval. For a tool call it is given to the model as the result of the call; for a guardrail it fails the agent step. |
+| `max-turns-exceeded` | An agent needed another turn after `policy.maxTurns` turns. |
+| `budget-exceeded` | An agent would need another model call after its cost or its tokens reached the limit of `policy.budget`. |
+| `guardrail-failed` | A guardrail of an agent returned a verdict that does not pass; `payload.guardrail` is its `check` and `index`, and `payload.reason` the reason of the verdict when it has one. |
+| `loop-limit-exceeded` | A loop of steps that do not wait for anything was entered more often than the interpreter allows ([I-REACT-5](interpreter.md#reactions)). |
 
-The last column is the default the [retry rules](interpreter.md#retry) use when a step names no retryable error types; an error type that is not a core type is retried by default.
+Which failures are retried is decided by the step's `retry` ([I-RETRY-2](interpreter.md#retry)), not by the error type.
 
 ## Events by step kind
 
@@ -213,24 +218,44 @@ After the `step.scheduled` of the first attempt of an activation, these are the 
 | Kind | Events that can follow the scheduling of an activation | Rules |
 | --- | --- | --- |
 | `skill` | `timer.started` (timeout), `step.started`, `step.completed`, `step.failed`, `timer.fired`, `timer.cancelled`, `step.retry-scheduled`, `step.scheduled` (next attempt), `step.cancelled` | [skill.md](steps/skill.md) |
-| `agent` | `timer.started`, `agent.model-call-requested`, `agent.model-call-completed`, `agent.model-call-failed`, `step.retry-scheduled` (of a model call), `agent.tool-call-requested`, `agent.tool-call-completed`, `agent.tool-call-failed`, `agent.approval-requested`, `agent.approval-granted`, `agent.approval-denied`, `timer.fired`, `timer.cancelled`, `step.completed`, `step.failed`, `step.cancelled` | [agent.md](steps/agent.md) |
+| `agent` | `timer.started`, `agent.guardrail-requested`, `agent.guardrail-completed`, `agent.guardrail-failed`, `agent.model-call-requested`, `agent.model-call-completed`, `agent.model-call-failed`, `step.retry-scheduled` (of a model call), `agent.tool-call-requested`, `agent.tool-call-completed`, `agent.tool-call-failed`, `agent.approval-requested`, `agent.approval-granted`, `agent.approval-denied`, `timer.fired`, `timer.cancelled`, `step.completed`, `step.failed`, `step.cancelled` | [agent.md](steps/agent.md) |
 | `branch` | `step.completed`, `step.failed` | [branch.md](steps/branch.md) |
 | `map` | `timer.started`, `map.started`, the events of the activations in its items, `map.joined`, `timer.fired`, `timer.cancelled`, `step.completed`, `step.failed`, `step.cancelled` | [map.md](steps/map.md) |
 | `parallel` | `timer.started`, `parallel.started`, the events of the activations in its branches, `parallel.joined`, `timer.fired`, `timer.cancelled`, `step.completed`, `step.failed`, `step.cancelled` | [parallel.md](steps/parallel.md) |
 | `subprocess` | `timer.started`, `subprocess.started`, `subprocess.completed`, `subprocess.failed`, `subprocess.cancel-requested`, `timer.fired`, `timer.cancelled`, `step.retry-scheduled`, `step.scheduled` (next attempt), `step.completed`, `step.failed`, `step.cancelled` | [subprocess.md](steps/subprocess.md) |
 | `wait` | `timer.started`, `timer.fired`, `timer.cancelled`, `signal.received`, `step.completed`, `step.failed`, `step.cancelled` | [wait.md](steps/wait.md) |
-| `human` | `human-task.created`, `timer.started`, `human-task.claimed`, `human-task.delegated`, `human-task.answered`, `timer.fired`, `human-task.escalated`, `human-task.timed-out`, `timer.cancelled`, `human-task.cancelled`, `step.completed`, `step.failed`, `step.cancelled` | [human.md](steps/human.md) |
+| `human` | `human-task.created`, `timer.started`, `human-task.claimed`, `human-task.delegated`, `human-task.answered`, `timer.fired`, `human-task.overdue`, `human-task.escalated`, `human-task.timed-out`, `timer.cancelled`, `human-task.cancelled`, `step.completed`, `step.failed`, `step.cancelled` | [human.md](steps/human.md) |
 | `set` | `step.completed`, `step.failed` | [set.md](steps/set.md) |
 | `end` | `step.completed`, `step.failed`; in the graph of the process, then `run.completed` or `run.failed` | [end.md](steps/end.md) |
 
 A `step.started` and an executor's result can also arrive after an activation ended; they are recorded and have no effect.
 
+## Lifecycle events of state triggers
+
+A trigger of the type `state` ([`state`](../docs/manifests/trigger.md#state)) names lifecycle events of the runs of a process. This table is where they are defined in terms of the history: a lifecycle event occurs when the history of a watched run records the event in the second column.
+
+| Lifecycle event | Occurs with |
+| --- | --- |
+| `run-started` | `run.started` |
+| `run-completed` | `run.completed` |
+| `run-failed` | `run.failed` |
+| `run-cancelled` | `run.cancelled` |
+| `state-changed` | a `step.completed` with `state`, when that state differs from the state before it |
+| `step-completed` | a `step.completed` of an activation of the step |
+| `step-failed` | a `step.failed` that is final: the activation fails with it ([I-STATE-2](interpreter.md#the-state-of-a-run)) |
+| `task-created` | `human-task.created` |
+| `task-overdue` | `human-task.overdue` |
+| `task-answered` | `human-task.answered` |
+
+The steps that a `steps` filter of the trigger names are matched by the step identifier of the activation's last frame ([E-ID-4](#identifiers)).
+
 ## Shared values
 
-The schema of an event defines these values in its `$defs`; the [command schema](../schemas/semantics/command.schema.json) refers to them there.
+These values are defined in the `$defs` of [`schemas/common/run.schema.json`](../schemas/common/run.schema.json), whose root is the identifier of a run; the schemas of events and of commands refer to them there.
 
 | Name | Value |
 | --- | --- |
+| (root) | The identifier of a run; the same as `runId`. |
 | `sequence` | The position of an event in the history of its run: 1 for the first event, and one more than the previous event for every later one, without gaps. |
 | `time` | The instant at which the engine appended the event, read from the engine's clock, as an RFC 3339 date-time in UTC with the suffix `Z`. It is a record for people and tools; the interpreter never reads it. |
 | `timestamp` | An instant as an RFC 3339 date-time in UTC with the suffix `Z`. |
@@ -238,20 +263,20 @@ The schema of an event defines these values in its `$defs`; the [command schema]
 | `redacted` | The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event. |
 | `runId` | The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`. |
 | `stepId` | The identifier of a step in the graph that declares it. |
-| `branchName` | The name of a branch of a parallel step. |
+| `branchName` | The name of a branch of a parallel step, which has the form of a step identifier. |
 | `activation` | The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, as defined in semantics/events.md. |
 | `attempt` | The number of an attempt of an activation or of a model call, counted from 1. |
 | `turn` | The number of a turn of an agent, counted from 1. A turn is one model call and the tool calls its response requests. |
 | `callIndex` | The position of a tool call in the response of the model that requested it, counted from 0. |
 | `timerId` | The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, as defined in semantics/events.md. |
-| `idempotencyKey` | The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent, `/` and the call. It is the same for every attempt of the invocation. |
+| `idempotencyKey` | The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call. It is the same for every attempt of the invocation. |
 | `digest` | The content digest of a manifest: `sha256:` and 64 lower-case hexadecimal digits. |
 | `pinnedKind` | The kind of a pinned manifest. |
 | `pin` | One manifest pinned for the run: its kind, name, version and content digest. |
 | `resolution` | How one reference written in a manifest was resolved when the run started: the reference as written, and the kind, name, version and digest of the manifest it resolved to. |
-| `errorType` | The type of an error: a kebab-case name, optionally preceded by the name of the package that defines it and `/`. The core error types are listed in semantics/events.md. |
-| `error` | A typed error: what went wrong, as a type a process can route on, a message for people and optional details. |
-| `principal` | A person or a group of people, as the engine identifies them: `user:` or `group:` followed by the identifier the engine's directory gives them. |
+| `errorType` | The type of an error, as the process chapter defines error types. The core error types are listed in semantics/events.md. |
+| `error` | A typed error: what went wrong, as a type a process can route on, an optional message for people and an optional payload. It is the value a step that `onError` routes to reads as `steps.<id>.error`. |
+| `principal` | A person or a group of people: `user:` or `group:` followed by an identifier, as a human step names its assignees. |
 | `principals` | The people and groups a human task is assigned to, at least one, each once. |
 | `stepKind` | The kind of a step. |
 | `durationMs` | A length of time in milliseconds. |
@@ -262,6 +287,8 @@ The schema of an event defines these values in its `$defs`; the [command schema]
 | `invocation` | Present when the engine is to deliver the invocation of the pinned skill to an executor. It carries the idempotency key the executor gives the skill. |
 | `toolCall` | One tool call that a model requested: the name of the tool, which is the name of a skill, and its arguments. |
 | `usage` | What a model call consumed, as reported by the engine. |
+| `guardrailCheck` | Which value of an agent a guardrail checks: its `input`, before the first turn, or its `output`, before it is returned. |
+| `guardrail` | One guardrail of an agent: the value it checks and its position among the guardrails of the policy that check that value, counted from 0. |
 | `processPin` | The process a run executes, pinned: its name, version and content digest. |
 
 ## The events at a glance
@@ -289,6 +316,7 @@ The schema of an event defines these values in its `$defs`; the [command schema]
 | [`human-task.answered`](#human-taskanswered) | the engine, from outside |
 | [`human-task.escalated`](#human-taskescalated) | [`escalate-human-task`](commands.md#escalate-human-task) |
 | [`human-task.timed-out`](#human-tasktimed-out) | [`time-out-human-task`](commands.md#time-out-human-task) |
+| [`human-task.overdue`](#human-taskoverdue) | [`mark-human-task-overdue`](commands.md#mark-human-task-overdue) |
 | [`human-task.cancelled`](#human-taskcancelled) | [`cancel-human-task`](commands.md#cancel-human-task) |
 | [`agent.model-call-requested`](#agentmodel-call-requested) | [`call-model`](commands.md#call-model) |
 | [`agent.model-call-completed`](#agentmodel-call-completed) | the engine, from outside |
@@ -299,6 +327,9 @@ The schema of an event defines these values in its `$defs`; the [command schema]
 | [`agent.approval-requested`](#agentapproval-requested) | [`request-approval`](commands.md#request-approval) |
 | [`agent.approval-granted`](#agentapproval-granted) | the engine, from outside |
 | [`agent.approval-denied`](#agentapproval-denied) | the engine, from outside |
+| [`agent.guardrail-requested`](#agentguardrail-requested) | [`call-guardrail`](commands.md#call-guardrail) |
+| [`agent.guardrail-completed`](#agentguardrail-completed) | the engine, from outside |
+| [`agent.guardrail-failed`](#agentguardrail-failed) | the engine, from outside |
 | [`map.started`](#mapstarted) | [`start-map`](commands.md#start-map) |
 | [`map.joined`](#mapjoined) | [`join-map`](commands.md#join-map) |
 | [`parallel.started`](#parallelstarted) | [`start-parallel`](commands.md#start-parallel) |
@@ -397,7 +428,7 @@ Recorded by the engine from outside the interpreter. Example: [`step-started.yam
 
 ### `step.completed`
 
-An activation completed with an output. For a skill step the executor reports it; for every other kind the interpreter decides it.
+An activation completed. For a skill step the executor reports it; for every other kind the interpreter decides it.
 
 Recorded by the engine from the result an executor reports for a skill step, or produced by the command [`complete-step`](commands.md#complete-step). Example: [`step-completed.yaml`](../examples/valid/event/step-completed.yaml).
 
@@ -405,7 +436,7 @@ Recorded by the engine from the result an executor reports for a skill step, or 
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The activation the event is about. |
 | `attempt` | [`attempt`](#shared-values) | yes | The attempt that completed. |
-| `output` | any JSON value | yes | The output of the step: the value of `steps.<id>.output` from now on. Payload. |
+| `output` | any JSON value | no | The output of the step: the value of `steps.<id>.output` from now on. Absent for a branch or a set step, which have no output. Payload. |
 | `state` | any JSON value | no | The state of the run after the step, for a set step. Payload. |
 | `next` | [`stepId`](#shared-values) | no | The step that the branch step chose, for a branch step. |
 | `signal` | [`sequence`](#shared-values) | no | The sequence number of the signal event the step consumed, for a wait step on a signal. |
@@ -503,6 +534,7 @@ Produced by the command [`create-human-task`](commands.md#create-human-task). Ex
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The human step the task belongs to. It identifies the task. |
 | `title` | string | yes | The title of the task, evaluated from the step's template. |
+| `instructions` | string | no | What the assignees are asked to do, evaluated from the step's template, when the step has instructions. |
 | `assignees` | [`principals`](#shared-values) | yes | Who may claim and answer the task. |
 
 ### `human-task.claimed`
@@ -542,26 +574,36 @@ Recorded by the engine from outside the interpreter. Example: [`human-task-answe
 
 ### `human-task.escalated`
 
-The deadline of the task passed and the task was escalated to further assignees with a new deadline.
+The timeout of the task passed and the task was escalated: it is assigned to other assignees, in place of the first, with a new timeout.
 
 Produced by the command [`escalate-human-task`](commands.md#escalate-human-task). Example: [`human-task-escalated.yaml`](../examples/valid/event/human-task-escalated.yaml).
 
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The human step the task belongs to. |
-| `level` | integer | yes | The escalation level reached, counted from 1. |
+| `level` | integer | yes | The escalation level reached: 1, the one escalation a human step can have. |
 | `assignees` | [`principals`](#shared-values) | yes | Who may claim and answer the task from now on. |
 
 ### `human-task.timed-out`
 
-The last deadline of the task passed without an answer. The task is closed; the step fails with `task-timed-out`.
+The last timeout of the task passed without an answer, and the task was closed. The step then fails with `timeout`, or completes with the answer that `onTimeout` gives.
 
 Produced by the command [`time-out-human-task`](commands.md#time-out-human-task). Example: [`human-task-timed-out.yaml`](../examples/valid/event/human-task-timed-out.yaml).
 
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The human step the task belongs to. |
-| `level` | integer | yes | The escalation level whose deadline passed. |
+| `level` | integer | yes | The escalation level whose timeout passed: 0 for the first, 1 after the escalation. |
+
+### `human-task.overdue`
+
+The task passed its due time without an answer. It stays open and nothing else changes; the engine tells the assignees.
+
+Produced by the command [`mark-human-task-overdue`](commands.md#mark-human-task-overdue). Example: [`human-task-overdue.yaml`](../examples/valid/event/human-task-overdue.yaml).
+
+| Member | Value | Required | Meaning |
+| --- | --- | --- | --- |
+| `activation` | [`activation`](#shared-values) | yes | The human step the task belongs to. |
 
 ### `human-task.cancelled`
 
@@ -657,45 +699,86 @@ Recorded by the engine from the result an executor reports, or produced by the c
 
 ### `agent.approval-requested`
 
-A tool call needs a person's approval because the policy of the agent requires it for an effect of the skill. The engine asks for the approval; the call waits.
+A tool call, or the call of a guardrail, needs a person's approval because the policy of the agent requires it for an effect of the skill. The engine asks for the approval; the call waits. Exactly one of `guardrail` and the pair `turn` and `index` is present.
 
 Produced by the command [`request-approval`](commands.md#request-approval). Example: [`agent-approval-requested.yaml`](../examples/valid/event/agent-approval-requested.yaml).
 
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The agent step. |
-| `turn` | [`turn`](#shared-values) | yes | The turn of the call. |
-| `index` | [`callIndex`](#shared-values) | yes | The position of the call. |
+| `turn` | [`turn`](#shared-values) | no | The turn of the tool call. |
+| `index` | [`callIndex`](#shared-values) | no | The position of the tool call. |
+| `guardrail` | [`guardrail`](#shared-values) | no | The guardrail, when the call is that of a guardrail. |
 | `skill` | [`pin`](#shared-values) | yes | The skill that would be called. |
 | `effects` | [`effects`](#shared-values) | yes | The effects of the skill that the policy requires an approval for. |
 | `arguments` | any JSON value | yes | The input the skill would be called with. Payload. |
 
 ### `agent.approval-granted`
 
-A person approved the tool call.
+A person approved the call. It identifies the call as its `agent.approval-requested` does.
 
 Recorded by the engine from outside the interpreter. Example: [`agent-approval-granted.yaml`](../examples/valid/event/agent-approval-granted.yaml).
 
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The agent step. |
-| `turn` | [`turn`](#shared-values) | yes | The turn of the call. |
-| `index` | [`callIndex`](#shared-values) | yes | The position of the call. |
+| `turn` | [`turn`](#shared-values) | no | The turn of the tool call. |
+| `index` | [`callIndex`](#shared-values) | no | The position of the tool call. |
+| `guardrail` | [`guardrail`](#shared-values) | no | The guardrail, when the call is that of a guardrail. |
 | `by` | [`principal`](#shared-values) | yes | Who approved. |
 
 ### `agent.approval-denied`
 
-A person refused the tool call. The call is not made; the refusal is given to the model as its result.
+A person refused the call, which is not made. A refused tool call is given to the model as its result; a refused guardrail fails the step. It identifies the call as its `agent.approval-requested` does.
 
 Recorded by the engine from outside the interpreter. Example: [`agent-approval-denied.yaml`](../examples/valid/event/agent-approval-denied.yaml).
 
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The agent step. |
-| `turn` | [`turn`](#shared-values) | yes | The turn of the call. |
-| `index` | [`callIndex`](#shared-values) | yes | The position of the call. |
+| `turn` | [`turn`](#shared-values) | no | The turn of the tool call. |
+| `index` | [`callIndex`](#shared-values) | no | The position of the tool call. |
+| `guardrail` | [`guardrail`](#shared-values) | no | The guardrail, when the call is that of a guardrail. |
 | `by` | [`principal`](#shared-values) | yes | Who refused. |
 | `reason` | string | no | Why, for the model and for people. |
+
+### `agent.guardrail-requested`
+
+The interpreter asked for a guardrail of the agent to be called with the value it checks. The engine delivers the invocation of the guardrail's skill to an executor.
+
+Produced by the command [`call-guardrail`](commands.md#call-guardrail). Example: [`agent-guardrail-requested.yaml`](../examples/valid/event/agent-guardrail-requested.yaml).
+
+| Member | Value | Required | Meaning |
+| --- | --- | --- | --- |
+| `activation` | [`activation`](#shared-values) | yes | The agent step. |
+| `guardrail` | [`guardrail`](#shared-values) | yes | The guardrail. |
+| `skill` | [`pin`](#shared-values) | yes | The skill of the guardrail, as pinned for the run. |
+| `value` | any JSON value | yes | The value the guardrail checks: the input of the agent, or the output the model returned. Payload. |
+| `idempotencyKey` | [`idempotencyKey`](#shared-values) | yes | The idempotency key of the call. |
+
+### `agent.guardrail-completed`
+
+A guardrail returned its verdict, valid against the verdict type.
+
+Recorded by the engine from outside the interpreter. Example: [`agent-guardrail-completed.yaml`](../examples/valid/event/agent-guardrail-completed.yaml).
+
+| Member | Value | Required | Meaning |
+| --- | --- | --- | --- |
+| `activation` | [`activation`](#shared-values) | yes | The agent step. |
+| `guardrail` | [`guardrail`](#shared-values) | yes | The guardrail. |
+| `verdict` | any JSON value | yes | The verdict: `pass`, and an optional `reason`. Payload. |
+
+### `agent.guardrail-failed`
+
+The skill of a guardrail failed and gave no verdict.
+
+Recorded by the engine from outside the interpreter. Example: [`agent-guardrail-failed.yaml`](../examples/valid/event/agent-guardrail-failed.yaml).
+
+| Member | Value | Required | Meaning |
+| --- | --- | --- | --- |
+| `activation` | [`activation`](#shared-values) | yes | The agent step. |
+| `guardrail` | [`guardrail`](#shared-values) | yes | The guardrail. |
+| `error` | [`error`](#shared-values) | yes | Why the guardrail failed. |
 
 ### `map.started`
 
@@ -718,7 +801,6 @@ Produced by the command [`join-map`](commands.md#join-map). Example: [`map-joine
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The map step. |
-| `join` | `all` or `all-settled` | yes | The join rule of the step. |
 | `completed` | [`count`](#shared-values) | yes | How many items completed. |
 | `failed` | [`count`](#shared-values) | yes | How many items failed. |
 | `cancelled` | [`count`](#shared-values) | yes | How many items were cancelled or never started. |
@@ -743,7 +825,7 @@ Produced by the command [`join-parallel`](commands.md#join-parallel). Example: [
 | Member | Value | Required | Meaning |
 | --- | --- | --- | --- |
 | `activation` | [`activation`](#shared-values) | yes | The parallel step. |
-| `join` | `all` or `any` or `all-settled` | yes | The join rule of the step. |
+| `join` | `all` or `first` | yes | The join of the step. |
 | `completed` | [`branchNames`](#shared-values) | yes | The branches that completed. |
 | `failed` | [`branchNames`](#shared-values) | yes | The branches that failed. |
 | `cancelled` | [`branchNames`](#shared-values) | yes | The branches that were cancelled. |

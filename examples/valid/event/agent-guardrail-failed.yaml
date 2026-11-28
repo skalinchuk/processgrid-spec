@@ -1,0 +1,10 @@
+type: agent.guardrail-failed
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "classify#1"
+guardrail:
+  check: output
+  index: 0
+error:
+  type: unavailable
+  message: The screening service did not answer.

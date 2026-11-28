@@ -162,6 +162,8 @@ A run starts when a lifecycle event of a run, a step or a task of another proces
 | `step-completed`, `step-failed` | a step completes or fails after its last attempt |
 | `task-created`, `task-overdue`, `task-answered` | the task of a `human` step is created, passes its due time or is answered |
 
+Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers).
+
 ### `channel`
 
 A run starts when a message arrives in a messaging system, such as a chat or a mail box. The core defines no channel of its own: `channel` names a trigger type that a package declares, as `<package>/<name>`, and `config` is its configuration, of the configuration schema the package declares; the context is of the context schema the package declares. Schema: [`triggers/channel.schema.json`](../../schemas/triggers/channel.schema.json).

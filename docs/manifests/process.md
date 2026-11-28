@@ -90,7 +90,7 @@ An **error type** is a kebab-case name such as `sample-rejected`, optionally pre
 
 - the process itself declares the types it can fail with in `errors`, each with a `description` and, optionally, the type of its `payload`;
 - a skill, an agent or a process that a step calls has error types of its own, declared by its kind, and a step that calls it can fail with them;
-- the core error type `timeout` is the failure of a step whose [timeout](#the-step-policy) has passed.
+- the **core error types** are defined by the specification and listed, in one place, in [the semantics](../../semantics/events.md#errors): among them `timeout`, the failure of a step whose [timeout](#the-step-policy) has passed, and the failures an engine reports for a step it could not run as written, such as `expression-error` or `input-invalid`.
 
 The payload of a failure has the payload type of its error type; an error type without a payload type has no payload. A run that fails ends with a typed failure of an error type the process declares, so that a caller — a `subprocess` step or the caller of an API — can handle every failure by its type. A run fails in two ways: an `end` step with `fail`, and an `onError` that gives a failure. A step failure that no `onError` handles fails the run with the failure of the step unchanged; if its error type is not one the process declares, a caller sees an error type it was not told about, so a process SHOULD handle the failures of its steps that it does not declare.
 
@@ -241,6 +241,6 @@ Beyond the schemas, a process MUST satisfy these rules. They are reported as dia
 - Every expression is well-typed in the scopes visible at its place, and reads only steps that are certain to have completed there.
 - The `items` of a `map` has a list type; the `when` of a case and a wait `condition` have the type `bool`; a wait `timestamp` that is an expression has the type `timestamp`; an assignee that is an expression has the type `string`.
 - Every error type in `retryOn` is one the step can fail with, and every failure in an `end` or an `onError` names an error type the process declares in `errors`.
-- No name of `errors` is `timeout`, the core error type.
+- No name of `errors` is the name of a [core error type](../../semantics/events.md#errors).
 - A `timeout`, a `backoff` `delay`, a `maxDelay` and an escalation `timeout` are greater than zero, and `maxDelay` is not less than `delay`.
 - A `subprocess` does not, directly or through other processes, call the process it is in without a condition that can end the recursion.

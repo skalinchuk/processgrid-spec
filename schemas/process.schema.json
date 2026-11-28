@@ -158,7 +158,7 @@
       "$ref": "common/expression.schema.json"
     },
     "errorType": {
-      "description": "The name of an error type: a kebab-case name such as `sample-rejected`, optionally preceded by the name of the package that defines it and `/`, such as `lab-instruments/balance-offline`. The name `timeout` is the core error type of a step whose timeout has passed.",
+      "description": "The name of an error type: a kebab-case name such as `sample-rejected`, optionally preceded by the name of the package that defines it and `/`, such as `lab-instruments/balance-offline`. The core error types, such as `timeout` for a step whose timeout has passed, are listed in semantics/events.md.",
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
       "maxLength": 127

@@ -3,7 +3,6 @@ sequence: 12
 time: "2026-03-02T09:15:00Z"
 cause: 11
 activation: "measureAliquots#1"
-join: all
 completed: 3
 failed: 0
 cancelled: 0

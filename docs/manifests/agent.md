@@ -4,7 +4,7 @@ An `Agent` is an AI model configured with instructions, a typed input and output
 
 The schema is [`schemas/agent.schema.json`](../../schemas/agent.schema.json). The chapter builds on the [shared definitions](common.md) and on the chapter on [skills](skill.md), and is normative: the key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals.
 
-How the turns of a run are recorded and resumed, and the failures a run can end with, are defined by the execution semantics. Examples are in [`examples/valid/agent/`](../../examples/valid/agent) and [`examples/invalid/agent/`](../../examples/invalid/agent).
+How the turns of a run are recorded and resumed, and the failures a run can end with, are defined by the execution semantics ([the `agent` step](../../semantics/steps/agent.md)). Examples are in [`examples/valid/agent/`](../../examples/valid/agent) and [`examples/invalid/agent/`](../../examples/invalid/agent).
 
 ## Contents
 

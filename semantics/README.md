@@ -6,7 +6,7 @@ The execution semantics: what it means to run a process. A schema says which man
 
 | File | Contents |
 | --- | --- |
-| [`events.md`](events.md) | The history of a run: ordering, identifiers, the idempotency key, redaction, typed errors, and every event type. Schema: [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json). |
+| [`events.md`](events.md) | The history of a run: ordering, identifiers, the idempotency key, redaction, typed errors, and every event type. Schemas: [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json), and [`schemas/common/run.schema.json`](../schemas/common/run.schema.json) for the identifiers and other values that events and commands share. |
 | [`commands.md`](commands.md) | How an engine applies commands, delivers invocations and creates child runs, and every command type. Schema: [`schemas/semantics/command.schema.json`](../schemas/semantics/command.schema.json). |
 | [`interpreter.md`](interpreter.md) | The contract `decide(manifests, history) → commands`, determinism, reactions, the state of a run, and the rules every step shares: run start, entry, routing, retry, timeouts, failure and `onError`, suspension, cancellation and the end of a run. |
 | [`steps/`](steps/) | The rules of each step kind: [`skill`](steps/skill.md), [`agent`](steps/agent.md), [`branch`](steps/branch.md), [`map`](steps/map.md), [`parallel`](steps/parallel.md), [`subprocess`](steps/subprocess.md), [`wait`](steps/wait.md), [`human`](steps/human.md), [`set`](steps/set.md), [`end`](steps/end.md). |

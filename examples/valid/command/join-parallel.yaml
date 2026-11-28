@@ -1,7 +1,7 @@
 type: join-parallel
 cause: 11
 activation: "checks#1"
-join: any
+join: first
 completed:
   - chemistry
 failed: []
