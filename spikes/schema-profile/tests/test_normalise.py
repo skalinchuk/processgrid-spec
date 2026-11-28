@@ -8,7 +8,7 @@ import pytest
 from jsonschema import Draft7Validator, Draft202012Validator
 
 import profile_lint
-from canonical import load_json
+from canonical import dumps, load_json
 from normalise import APPROXIMATE_RULES, DECLINED, REJECTIONS, RULES, normalise, normalise_in_full
 from shapes import EMITTERS, HERE
 
@@ -335,3 +335,15 @@ def test_normalised_root_keeps_dialect() -> None:
     assert isinstance(result, dict)
     assert result["$schema"] == S
     assert result["$ref"] == "#/$defs/Root"
+
+
+UNION_FIXTURES = HERE.parent / "expressions" / "tests" / "schemas"
+
+
+@pytest.mark.parametrize("emitter", EMITTERS)
+def test_union_fixtures_of_the_expression_spike_are_current(emitter: str) -> None:
+    """The expression spike keeps copies of the tagged unions this normaliser writes."""
+    source = HERE / "corpus" / emitter / "discriminated-union.json"
+    fixture = UNION_FIXTURES / f"discriminated-union-{emitter}.json"
+    normalised = normalise_in_full(load_json(source))
+    assert dumps(normalised.schema) == fixture.read_text(encoding="utf-8")
