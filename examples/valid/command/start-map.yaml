@@ -1,0 +1,8 @@
+type: start-map
+cause: 11
+activation: "measureAliquots#1"
+items:
+  - aliquot: A
+  - aliquot: B
+  - aliquot: C
+concurrency: 2

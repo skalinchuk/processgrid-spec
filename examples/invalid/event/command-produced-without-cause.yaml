@@ -1,0 +1,6 @@
+type: run.completed
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+output:
+  sampleId: S-004211
+  classification: contaminated

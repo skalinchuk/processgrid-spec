@@ -1,0 +1,5 @@
+type: complete-run
+cause: 11
+output:
+  sampleId: S-004211
+  classification: contaminated

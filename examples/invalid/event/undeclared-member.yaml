@@ -1,0 +1,6 @@
+type: step.started
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "weigh#1"
+attempt: 1
+worker: bench-3

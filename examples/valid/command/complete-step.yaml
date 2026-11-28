@@ -1,0 +1,6 @@
+type: complete-step
+cause: 11
+activation: "weigh#1"
+attempt: 1
+output:
+  grams: 12.5

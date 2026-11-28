@@ -1,0 +1,7 @@
+type: fail-run
+cause: 11
+error:
+  type: item-failed
+  message: Aliquot 2 could not be measured.
+  details:
+    index: 2

@@ -1,0 +1,6 @@
+type: start-parallel
+cause: 11
+activation: "checks#1"
+branches:
+  - chemistry
+  - microbiology

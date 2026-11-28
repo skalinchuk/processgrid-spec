@@ -1,0 +1,9 @@
+type: agent.model-call-failed
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "classify#1"
+turn: 1
+attempt: 1
+error:
+  type: unavailable
+  message: The model provider returned status 503.

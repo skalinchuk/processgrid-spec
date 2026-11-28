@@ -1,0 +1,7 @@
+type: signal.received
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+name: courier-arrived
+payload:
+  courier: Westside Couriers
+  boxes: 2

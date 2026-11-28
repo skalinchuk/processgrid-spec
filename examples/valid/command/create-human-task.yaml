@@ -1,0 +1,6 @@
+type: create-human-task
+cause: 11
+activation: "review#1"
+title: Review the classification of sample S-004211
+assignees:
+  - "group:lab-supervisors"

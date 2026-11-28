@@ -1,0 +1,2192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/semantics/event.schema.json",
+  "title": "Event",
+  "description": "One event of the history of a run: a fact the engine recorded, in the order of its sequence number. The member `type` selects the kind of event. The vocabulary, and the definitions that the commands share, are explained in semantics/events.md.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/run.started"
+    },
+    {
+      "$ref": "#/$defs/run.cancel-requested"
+    },
+    {
+      "$ref": "#/$defs/run.completed"
+    },
+    {
+      "$ref": "#/$defs/run.failed"
+    },
+    {
+      "$ref": "#/$defs/run.cancelled"
+    },
+    {
+      "$ref": "#/$defs/step.scheduled"
+    },
+    {
+      "$ref": "#/$defs/step.started"
+    },
+    {
+      "$ref": "#/$defs/step.completed"
+    },
+    {
+      "$ref": "#/$defs/step.failed"
+    },
+    {
+      "$ref": "#/$defs/step.retry-scheduled"
+    },
+    {
+      "$ref": "#/$defs/step.cancelled"
+    },
+    {
+      "$ref": "#/$defs/timer.started"
+    },
+    {
+      "$ref": "#/$defs/timer.fired"
+    },
+    {
+      "$ref": "#/$defs/timer.cancelled"
+    },
+    {
+      "$ref": "#/$defs/signal.received"
+    },
+    {
+      "$ref": "#/$defs/human-task.created"
+    },
+    {
+      "$ref": "#/$defs/human-task.claimed"
+    },
+    {
+      "$ref": "#/$defs/human-task.delegated"
+    },
+    {
+      "$ref": "#/$defs/human-task.answered"
+    },
+    {
+      "$ref": "#/$defs/human-task.escalated"
+    },
+    {
+      "$ref": "#/$defs/human-task.timed-out"
+    },
+    {
+      "$ref": "#/$defs/human-task.cancelled"
+    },
+    {
+      "$ref": "#/$defs/agent.model-call-requested"
+    },
+    {
+      "$ref": "#/$defs/agent.model-call-completed"
+    },
+    {
+      "$ref": "#/$defs/agent.model-call-failed"
+    },
+    {
+      "$ref": "#/$defs/agent.tool-call-requested"
+    },
+    {
+      "$ref": "#/$defs/agent.tool-call-completed"
+    },
+    {
+      "$ref": "#/$defs/agent.tool-call-failed"
+    },
+    {
+      "$ref": "#/$defs/agent.approval-requested"
+    },
+    {
+      "$ref": "#/$defs/agent.approval-granted"
+    },
+    {
+      "$ref": "#/$defs/agent.approval-denied"
+    },
+    {
+      "$ref": "#/$defs/map.started"
+    },
+    {
+      "$ref": "#/$defs/map.joined"
+    },
+    {
+      "$ref": "#/$defs/parallel.started"
+    },
+    {
+      "$ref": "#/$defs/parallel.joined"
+    },
+    {
+      "$ref": "#/$defs/subprocess.started"
+    },
+    {
+      "$ref": "#/$defs/subprocess.completed"
+    },
+    {
+      "$ref": "#/$defs/subprocess.failed"
+    },
+    {
+      "$ref": "#/$defs/subprocess.cancel-requested"
+    }
+  ],
+  "$defs": {
+    "run.started": {
+      "description": "The run was created. It is the first event of every history: it pins the process and every manifest the run can reach, and records the input, the environment and what started the run.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "run.started"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId",
+          "description": "The identifier of the run."
+        },
+        "process": {
+          "$ref": "#/$defs/processPin",
+          "description": "The process the run executes."
+        },
+        "input": {
+          "description": "The input of the run, valid against the input type of the process."
+        },
+        "pins": {
+          "description": "Every reference reachable from the process, resolved to a version and a digest. The run uses these manifests and no others for its whole life.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resolution"
+          }
+        },
+        "environment": {
+          "description": "The name of the environment the run executes in.",
+          "$ref": "../common/name.schema.json"
+        },
+        "trigger": {
+          "description": "What started the run. Absent for a run that another run started as a subprocess.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "../common/name.schema.json",
+              "description": "The name of the trigger manifest that fired, when one did."
+            },
+            "type": {
+              "description": "The type of the trigger, such as `api`, `schedule` or `manual`.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 127
+            },
+            "context": {
+              "description": "The context of the trigger, the value of the scope `trigger`. It is a payload member."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "parent": {
+          "description": "The step of another run that started this run as a subprocess. Absent for a run that a trigger started.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/runId",
+              "description": "The run that started this run."
+            },
+            "activation": {
+              "$ref": "#/$defs/activation",
+              "description": "The subprocess step of the parent run that started this run."
+            },
+            "attempt": {
+              "$ref": "#/$defs/attempt",
+              "description": "The attempt of that step."
+            },
+            "mode": {
+              "description": "Whether the parent waits for the run (`sync`) or not (`detached`).",
+              "type": "string",
+              "enum": [
+                "sync",
+                "detached"
+              ]
+            }
+          },
+          "required": [
+            "runId",
+            "activation",
+            "attempt",
+            "mode"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "runId",
+        "process",
+        "input",
+        "pins",
+        "environment"
+      ],
+      "additionalProperties": false
+    },
+    "run.cancel-requested": {
+      "description": "Someone asked for the run to be cancelled, through the control interface of the engine or because the parent of the run was cancelled.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "run.cancel-requested"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "reason": {
+          "description": "Why the cancellation was asked for, for a human reader.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who asked for it, when it was a person."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time"
+      ],
+      "additionalProperties": false
+    },
+    "run.completed": {
+      "description": "The run ended successfully with an output. It is a final event: nothing follows it that changes the run.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "run.completed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "output": {
+          "description": "The output of the run, valid against the output type of the process."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "run.failed": {
+      "description": "The run ended with a typed error. It is a final event.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "run.failed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "error": {
+          "$ref": "#/$defs/error",
+          "description": "Why the run failed."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "run.cancelled": {
+      "description": "The run ended because it was cancelled. It is a final event.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "run.cancelled"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "reason": {
+          "description": "The reason given with the request, when there was one.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause"
+      ],
+      "additionalProperties": false
+    },
+    "step.scheduled": {
+      "description": "An attempt of an activation began. For the first attempt this is the moment the step was entered. For a skill step whose input could be evaluated, the engine delivers the invocation to an executor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "step.scheduled"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt that began."
+        },
+        "kind": {
+          "$ref": "#/$defs/stepKind",
+          "description": "The kind of the step."
+        },
+        "uses": {
+          "$ref": "#/$defs/pin",
+          "description": "The skill, agent or process the step uses, as pinned for the run."
+        },
+        "input": {
+          "description": "The input the step gives the skill, agent or process it uses, evaluated from the step's input mapping."
+        },
+        "invocation": {
+          "$ref": "#/$defs/invocation",
+          "description": "Present when the engine delivers the invocation to an executor."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "attempt",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "step.started": {
+      "description": "An executor began to execute an attempt of a skill step. An engine may record it more than once for one attempt when it delivers the invocation again.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "step.started"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the activation."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "attempt"
+      ],
+      "additionalProperties": false
+    },
+    "step.completed": {
+      "description": "An activation completed with an output. For a skill step the executor reports it; for every other kind the interpreter decides it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "step.completed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt that completed."
+        },
+        "output": {
+          "description": "The output of the step: the value of `steps.<id>.output` from now on."
+        },
+        "state": {
+          "description": "The state of the run after the step, for a set step."
+        },
+        "next": {
+          "$ref": "#/$defs/stepId",
+          "description": "The step that the branch step chose, for a branch step."
+        },
+        "signal": {
+          "$ref": "#/$defs/sequence",
+          "description": "The sequence number of the signal event the step consumed, for a wait step on a signal."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "attempt",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "step.failed": {
+      "description": "An attempt of an activation failed with a typed error. For a skill step the executor reports it; otherwise the interpreter decides it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "step.failed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt that failed."
+        },
+        "error": {
+          "$ref": "#/$defs/error",
+          "description": "Why the attempt failed."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "attempt",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "step.retry-scheduled": {
+      "description": "The interpreter decided to try a failed attempt again after a delay. The engine starts the retry timer and records `timer.fired` for it when the delay has passed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "step.retry-scheduled"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt that will be made."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn whose model call is retried, for an agent step."
+        },
+        "delay": {
+          "$ref": "#/$defs/durationMs",
+          "description": "The delay before the attempt, in milliseconds."
+        },
+        "timer": {
+          "$ref": "#/$defs/timerId",
+          "description": "The retry timer."
+        },
+        "fireAt": {
+          "$ref": "#/$defs/timestamp",
+          "description": "When the timer will fire, computed by the engine from its clock and the delay."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "attempt",
+        "delay",
+        "timer",
+        "fireAt"
+      ],
+      "additionalProperties": false
+    },
+    "step.cancelled": {
+      "description": "An activation ended because it was cancelled. The engine stops whatever it still executes for the activation; a result that arrives later is recorded and has no effect.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "step.cancelled"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "reason": {
+          "description": "Why it was cancelled: the run was cancelled (`run-cancelled`), the join of the enclosing map or parallel step no longer needs it (`join`), or the enclosing step timed out (`timeout`).",
+          "type": "string",
+          "enum": [
+            "run-cancelled",
+            "join",
+            "timeout"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "timer.started": {
+      "description": "A timer was started. The engine records `timer.fired` when it is due, unless it is cancelled first.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "timer.started"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "timer": {
+          "$ref": "#/$defs/timerId",
+          "description": "The timer."
+        },
+        "duration": {
+          "$ref": "#/$defs/durationMs",
+          "description": "The length of the timer in milliseconds, when it was started with a length."
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp",
+          "description": "The instant the timer was started for, when it was started with an instant."
+        },
+        "fireAt": {
+          "$ref": "#/$defs/timestamp",
+          "description": "When the timer will fire, computed by the engine."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "timer",
+        "fireAt"
+      ],
+      "additionalProperties": false
+    },
+    "timer.fired": {
+      "description": "A timer became due. This is how time enters the run.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "timer.fired"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "timer": {
+          "$ref": "#/$defs/timerId",
+          "description": "The timer that fired."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "timer"
+      ],
+      "additionalProperties": false
+    },
+    "timer.cancelled": {
+      "description": "A timer was cancelled before it fired.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "timer.cancelled"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "timer": {
+          "$ref": "#/$defs/timerId",
+          "description": "The timer that was cancelled."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "timer"
+      ],
+      "additionalProperties": false
+    },
+    "signal.received": {
+      "description": "A signal was sent to the run. It stays available until a wait step on a signal of its name consumes it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "signal.received"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "name": {
+          "$ref": "#/$defs/signalName",
+          "description": "The name of the signal."
+        },
+        "payload": {
+          "description": "The data sent with the signal."
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who sent it, when it was a person."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.created": {
+      "description": "A task for people was created for a human step. The engine makes it visible to the assignees.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.created"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to. It identifies the task."
+        },
+        "title": {
+          "description": "The title of the task, evaluated from the step's template.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "assignees": {
+          "$ref": "#/$defs/principals",
+          "description": "Who may claim and answer the task."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "title",
+        "assignees"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.claimed": {
+      "description": "An assignee claimed the task. From now on only the claimant may answer or delegate it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.claimed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who claimed the task."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "by"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.delegated": {
+      "description": "The claimant, or an assignee of an unclaimed task, handed the task to someone else, who becomes its claimant.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.delegated"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who delegated the task."
+        },
+        "to": {
+          "$ref": "#/$defs/principal",
+          "description": "Who the task was delegated to."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "by",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.answered": {
+      "description": "Someone who may answer the task answered it. The engine records only an answer that is valid against the form type of the step.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.answered"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who answered."
+        },
+        "answer": {
+          "description": "The answer, valid against the form type of the step."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "by",
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.escalated": {
+      "description": "The deadline of the task passed and the task was escalated to further assignees with a new deadline.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.escalated"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "level": {
+          "description": "The escalation level reached, counted from 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "assignees": {
+          "$ref": "#/$defs/principals",
+          "description": "Who may claim and answer the task from now on."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "level",
+        "assignees"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.timed-out": {
+      "description": "The last deadline of the task passed without an answer. The task is closed; the step fails with `task-timed-out`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.timed-out"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "level": {
+          "description": "The escalation level whose deadline passed.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "human-task.cancelled": {
+      "description": "The task was withdrawn because its step was cancelled. The engine removes it from the assignees.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "human-task.cancelled"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The human step the task belongs to."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation"
+      ],
+      "additionalProperties": false
+    },
+    "agent.model-call-requested": {
+      "description": "The interpreter asked for one model call of an agent step. The engine sends the conversation so far to the model of the agent.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.model-call-requested"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn the call begins."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the model call."
+        },
+        "idempotencyKey": {
+          "$ref": "#/$defs/idempotencyKey",
+          "description": "The idempotency key of the call."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "turn",
+        "attempt",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "agent.model-call-completed": {
+      "description": "The model answered. Exactly one of `output` and `toolCalls` is present: the model either gave its final output or asked for tools to be called.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.model-call-completed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the model call."
+        },
+        "output": {
+          "description": "The final output the model gave."
+        },
+        "toolCalls": {
+          "description": "The tool calls the model asked for, in its order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/toolCall"
+          },
+          "minItems": 1
+        },
+        "usage": {
+          "$ref": "#/$defs/usage",
+          "description": "What the call consumed."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "turn",
+        "attempt",
+        "usage"
+      ],
+      "additionalProperties": false
+    },
+    "agent.model-call-failed": {
+      "description": "A model call failed: the provider could not be reached, refused the request or returned something the engine could not read.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.model-call-failed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the model call."
+        },
+        "error": {
+          "$ref": "#/$defs/error",
+          "description": "Why the call failed."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "turn",
+        "attempt",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "agent.tool-call-requested": {
+      "description": "The interpreter asked for one tool call of an agent step. The engine delivers the invocation of the skill to an executor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.tool-call-requested"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn whose response asked for the call."
+        },
+        "index": {
+          "$ref": "#/$defs/callIndex",
+          "description": "The position of the call in that response."
+        },
+        "skill": {
+          "$ref": "#/$defs/pin",
+          "description": "The skill that is called, as pinned for the run."
+        },
+        "arguments": {
+          "description": "The input of the skill."
+        },
+        "idempotencyKey": {
+          "$ref": "#/$defs/idempotencyKey",
+          "description": "The idempotency key of the call."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "turn",
+        "index",
+        "skill",
+        "arguments",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "agent.tool-call-completed": {
+      "description": "A tool call completed with the output of its skill, valid against the skill's output type.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.tool-call-completed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "output": {
+          "description": "The output of the skill."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "turn",
+        "index",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "agent.tool-call-failed": {
+      "description": "A tool call failed: its skill reported an error, or the interpreter rejected the call before it was made. The error is given to the model as the result of the call.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.tool-call-failed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "error": {
+          "$ref": "#/$defs/error",
+          "description": "Why the call failed."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "turn",
+        "index",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "agent.approval-requested": {
+      "description": "A tool call needs a person's approval because the policy of the agent requires it for an effect of the skill. The engine asks for the approval; the call waits.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.approval-requested"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "skill": {
+          "$ref": "#/$defs/pin",
+          "description": "The skill that would be called."
+        },
+        "effects": {
+          "$ref": "#/$defs/effects",
+          "description": "The effects of the skill that the policy requires an approval for."
+        },
+        "arguments": {
+          "description": "The input the skill would be called with."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "turn",
+        "index",
+        "skill",
+        "effects",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "agent.approval-granted": {
+      "description": "A person approved the tool call.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.approval-granted"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who approved."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "turn",
+        "index",
+        "by"
+      ],
+      "additionalProperties": false
+    },
+    "agent.approval-denied": {
+      "description": "A person refused the tool call. The call is not made; the refusal is given to the model as its result.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "agent.approval-denied"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "by": {
+          "$ref": "#/$defs/principal",
+          "description": "Who refused."
+        },
+        "reason": {
+          "description": "Why, for the model and for people.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "turn",
+        "index",
+        "by"
+      ],
+      "additionalProperties": false
+    },
+    "map.started": {
+      "description": "A map step fanned out: it evaluated its list of items and began to run its sub-graph for them.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "map.started"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The map step."
+        },
+        "items": {
+          "description": "The items, in the order of the list.",
+          "type": "array"
+        },
+        "concurrency": {
+          "description": "The most items that run at once. Absent when the step is unbounded.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "map.joined": {
+      "description": "A map step joined: no item runs any more, and the step completes or fails next.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "map.joined"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The map step."
+        },
+        "join": {
+          "description": "The join rule of the step.",
+          "type": "string",
+          "enum": [
+            "all",
+            "all-settled"
+          ]
+        },
+        "completed": {
+          "$ref": "#/$defs/count",
+          "description": "How many items completed."
+        },
+        "failed": {
+          "$ref": "#/$defs/count",
+          "description": "How many items failed."
+        },
+        "cancelled": {
+          "$ref": "#/$defs/count",
+          "description": "How many items were cancelled or never started."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "join",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "additionalProperties": false
+    },
+    "parallel.started": {
+      "description": "A parallel step fanned out: it began to run every branch.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "parallel.started"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The parallel step."
+        },
+        "branches": {
+          "$ref": "#/$defs/branchNames",
+          "description": "The branches, in ascending code-point order of their names."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "branches"
+      ],
+      "additionalProperties": false
+    },
+    "parallel.joined": {
+      "description": "A parallel step joined: no branch runs any more, and the step completes or fails next.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "parallel.joined"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The parallel step."
+        },
+        "join": {
+          "description": "The join rule of the step.",
+          "type": "string",
+          "enum": [
+            "all",
+            "any",
+            "all-settled"
+          ]
+        },
+        "completed": {
+          "$ref": "#/$defs/branchNames",
+          "description": "The branches that completed."
+        },
+        "failed": {
+          "$ref": "#/$defs/branchNames",
+          "description": "The branches that failed."
+        },
+        "cancelled": {
+          "$ref": "#/$defs/branchNames",
+          "description": "The branches that were cancelled."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "join",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "additionalProperties": false
+    },
+    "subprocess.started": {
+      "description": "A run of another process was created for a subprocess step. The engine creates the child run, whose history begins with its own `run.started`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "subprocess.started"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The subprocess step."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the step."
+        },
+        "process": {
+          "$ref": "#/$defs/pin",
+          "description": "The process of the child run, as pinned for this run."
+        },
+        "mode": {
+          "description": "Whether the step waits for the child run (`sync`) or not (`detached`).",
+          "type": "string",
+          "enum": [
+            "sync",
+            "detached"
+          ]
+        },
+        "runId": {
+          "$ref": "#/$defs/runId",
+          "description": "The identifier of the child run, chosen by the interpreter."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "attempt",
+        "process",
+        "mode",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "subprocess.completed": {
+      "description": "The child run of a synchronous subprocess step completed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "subprocess.completed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The subprocess step."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the step."
+        },
+        "runId": {
+          "$ref": "#/$defs/runId",
+          "description": "The child run."
+        },
+        "output": {
+          "description": "The output of the child run."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "attempt",
+        "runId",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "subprocess.failed": {
+      "description": "The child run of a synchronous subprocess step failed or was cancelled, or could not be created.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "subprocess.failed"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "redacted": {
+          "$ref": "#/$defs/redacted"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The subprocess step."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the step."
+        },
+        "runId": {
+          "$ref": "#/$defs/runId",
+          "description": "The child run, when it was created."
+        },
+        "error": {
+          "$ref": "#/$defs/error",
+          "description": "The error of the child run, or why it could not be created; `cancelled` when it was cancelled."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "activation",
+        "attempt",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "subprocess.cancel-requested": {
+      "description": "The run asked for the child run of a synchronous subprocess step to be cancelled. The engine records `run.cancel-requested` in the child run.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the event.",
+          "const": "subprocess.cancel-requested"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "cause": {
+          "$ref": "#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation",
+          "description": "The subprocess step."
+        },
+        "attempt": {
+          "$ref": "#/$defs/attempt",
+          "description": "The attempt of the step."
+        },
+        "runId": {
+          "$ref": "#/$defs/runId",
+          "description": "The child run."
+        }
+      },
+      "required": [
+        "type",
+        "sequence",
+        "time",
+        "cause",
+        "activation",
+        "attempt",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "sequence": {
+      "description": "The position of an event in the history of its run: 1 for the first event, and one more than the previous event for every later one, without gaps.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "time": {
+      "description": "The instant at which the engine appended the event, read from the engine's clock, as an RFC 3339 date-time in UTC with the suffix `Z`. It is a record for people and tools; the interpreter never reads it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]{1,9})?Z$"
+    },
+    "timestamp": {
+      "description": "An instant as an RFC 3339 date-time in UTC with the suffix `Z`.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]{1,9})?Z$"
+    },
+    "cause": {
+      "description": "The sequence number of the event whose reaction emitted the command. An event that a command produced carries the cause of that command; an event that came from outside the interpreter has none.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "redacted": {
+      "description": "The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event.",
+      "type": "array",
+      "items": {
+        "description": "The name of a payload member of the event, or of a payload member of one of its objects written as `<member>.<member>`, such as `error.details`.",
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(?:\\.[a-z][A-Za-z0-9]*)?$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "runId": {
+      "description": "The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "stepId": {
+      "description": "The identifier of a step in the graph that declares it.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "maxLength": 63
+    },
+    "branchName": {
+      "description": "The name of a branch of a parallel step.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "maxLength": 63
+    },
+    "activation": {
+      "description": "The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, as defined in semantics/events.md.",
+      "type": "string",
+      "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*$",
+      "maxLength": 1024
+    },
+    "attempt": {
+      "description": "The number of an attempt of an activation or of a model call, counted from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "turn": {
+      "description": "The number of a turn of an agent, counted from 1. A turn is one model call and the tool calls its response requests.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "callIndex": {
+      "description": "The position of a tool call in the response of the model that requested it, counted from 0.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "timerId": {
+      "description": "The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, as defined in semantics/events.md.",
+      "type": "string",
+      "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*)?/(?:timeout-[1-9][0-9]*|retry-[1-9][0-9]*|wait|deadline-(?:0|[1-9][0-9]*))$",
+      "maxLength": 1100
+    },
+    "idempotencyKey": {
+      "description": "The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent, `/` and the call. It is the same for every attempt of the invocation.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*/(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*|/tool-[1-9][0-9]*\\.(?:0|[1-9][0-9]*))?$",
+      "maxLength": 1300
+    },
+    "digest": {
+      "description": "The content digest of a manifest: `sha256:` and 64 lower-case hexadecimal digits.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "pinnedKind": {
+      "description": "The kind of a pinned manifest.",
+      "type": "string",
+      "enum": [
+        "Skill",
+        "Agent",
+        "Process"
+      ]
+    },
+    "pin": {
+      "description": "One manifest pinned for the run: its kind, name, version and content digest.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/pinnedKind"
+        },
+        "name": {
+          "$ref": "../common/name.schema.json"
+        },
+        "version": {
+          "$ref": "../common/version.schema.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "resolution": {
+      "description": "How one reference written in a manifest was resolved when the run started: the reference as written, and the kind, name, version and digest of the manifest it resolved to.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "$ref": "../common/manifest-reference.schema.json"
+        },
+        "kind": {
+          "$ref": "#/$defs/pinnedKind"
+        },
+        "name": {
+          "$ref": "../common/name.schema.json"
+        },
+        "version": {
+          "$ref": "../common/version.schema.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "reference",
+        "kind",
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "errorType": {
+      "description": "The type of an error: a kebab-case name, optionally preceded by the name of the package that defines it and `/`. The core error types are listed in semantics/events.md.",
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 127
+    },
+    "error": {
+      "description": "A typed error: what went wrong, as a type a process can route on, a message for people and optional details.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/errorType"
+        },
+        "message": {
+          "description": "One sentence for a human reader that says what went wrong. Its wording is not stable and nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "details": {
+          "description": "Further data about the error, as JSON data whose shape is fixed per error type. It is a payload member."
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "principal": {
+      "description": "A person or a group of people, as the engine identifies them: `user:` or `group:` followed by the identifier the engine's directory gives them.",
+      "type": "string",
+      "pattern": "^(?:user|group):\\S+$",
+      "maxLength": 255
+    },
+    "principals": {
+      "description": "The people and groups a human task is assigned to, at least one, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/principal"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "stepKind": {
+      "description": "The kind of a step.",
+      "type": "string",
+      "enum": [
+        "skill",
+        "agent",
+        "branch",
+        "map",
+        "parallel",
+        "subprocess",
+        "wait",
+        "human",
+        "set",
+        "end"
+      ]
+    },
+    "durationMs": {
+      "description": "A length of time in milliseconds.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "count": {
+      "description": "A number of items.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "branchNames": {
+      "description": "Names of branches of a parallel step, in ascending code-point order, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/branchName"
+      },
+      "uniqueItems": true
+    },
+    "signalName": {
+      "description": "The name of a signal: a kebab-case name of at most 63 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "effects": {
+      "description": "Effect names, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "../common/effect.schema.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "invocation": {
+      "description": "Present when the engine is to deliver the invocation of the pinned skill to an executor. It carries the idempotency key the executor gives the skill.",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": {
+          "$ref": "#/$defs/idempotencyKey"
+        }
+      },
+      "required": [
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "toolCall": {
+      "description": "One tool call that a model requested: the name of the tool, which is the name of a skill, and its arguments.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name the model gave the tool. The interpreter resolves it among the skills the agent may call.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "arguments": {
+          "description": "The arguments the model gave, as JSON data. They become the input of the skill."
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "usage": {
+      "description": "What a model call consumed, as reported by the engine.",
+      "type": "object",
+      "properties": {
+        "inputTokens": {
+          "description": "The number of tokens the model read.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputTokens": {
+          "description": "The number of tokens the model wrote.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "description": "The cost of the call in the currency of the agent's budget, when the agent has a cost budget.",
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "inputTokens",
+        "outputTokens"
+      ],
+      "additionalProperties": false
+    },
+    "processPin": {
+      "description": "The process a run executes, pinned: its name, version and content digest.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "../common/name.schema.json"
+        },
+        "version": {
+          "$ref": "../common/version.schema.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

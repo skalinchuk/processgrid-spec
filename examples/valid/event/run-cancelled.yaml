@@ -1,0 +1,5 @@
+type: run.cancelled
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+cause: 11
+reason: The sample was withdrawn by the submitter.

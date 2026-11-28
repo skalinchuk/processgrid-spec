@@ -1,0 +1,11 @@
+type: parallel.joined
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+cause: 11
+activation: "checks#1"
+join: any
+completed:
+  - chemistry
+failed: []
+cancelled:
+  - microbiology

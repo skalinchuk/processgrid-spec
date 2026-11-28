@@ -1,0 +1,7 @@
+type: join-map
+cause: 11
+activation: "measureAliquots#1"
+join: all
+completed: 3
+failed: 0
+cancelled: 0

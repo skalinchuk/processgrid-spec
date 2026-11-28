@@ -1,0 +1,6 @@
+type: schedule-retry
+cause: 11
+activation: "weigh#1"
+attempt: 2
+delay: 2000
+timer: "weigh#1/retry-2"

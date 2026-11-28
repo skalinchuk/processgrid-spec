@@ -1,0 +1,4 @@
+type: cancel-timer
+cause: 11
+timer: "weigh#1/timeout-1"
+sequence: 12

@@ -1,0 +1,8 @@
+type: parallel.started
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+cause: 11
+activation: "checks#1"
+branches:
+  - chemistry
+  - microbiology

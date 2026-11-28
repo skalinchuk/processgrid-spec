@@ -1,0 +1,11 @@
+type: agent.tool-call-completed
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "classify#1"
+turn: 1
+index: 0
+output:
+  spectrum: ref-soil-7
+  peaks:
+    - 412
+    - 538

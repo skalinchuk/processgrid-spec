@@ -1,0 +1,931 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/semantics/command.schema.json",
+  "title": "Command",
+  "description": "One command that the interpreter emits: a request to the engine to do something and to record the event that says it was done. The member `type` selects the kind of command. Explained in semantics/commands.md.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/schedule-step"
+    },
+    {
+      "$ref": "#/$defs/complete-step"
+    },
+    {
+      "$ref": "#/$defs/fail-step"
+    },
+    {
+      "$ref": "#/$defs/schedule-retry"
+    },
+    {
+      "$ref": "#/$defs/cancel-step"
+    },
+    {
+      "$ref": "#/$defs/start-timer"
+    },
+    {
+      "$ref": "#/$defs/cancel-timer"
+    },
+    {
+      "$ref": "#/$defs/call-model"
+    },
+    {
+      "$ref": "#/$defs/call-tool"
+    },
+    {
+      "$ref": "#/$defs/reject-tool-call"
+    },
+    {
+      "$ref": "#/$defs/request-approval"
+    },
+    {
+      "$ref": "#/$defs/start-map"
+    },
+    {
+      "$ref": "#/$defs/join-map"
+    },
+    {
+      "$ref": "#/$defs/start-parallel"
+    },
+    {
+      "$ref": "#/$defs/join-parallel"
+    },
+    {
+      "$ref": "#/$defs/start-subprocess"
+    },
+    {
+      "$ref": "#/$defs/cancel-subprocess"
+    },
+    {
+      "$ref": "#/$defs/create-human-task"
+    },
+    {
+      "$ref": "#/$defs/escalate-human-task"
+    },
+    {
+      "$ref": "#/$defs/time-out-human-task"
+    },
+    {
+      "$ref": "#/$defs/cancel-human-task"
+    },
+    {
+      "$ref": "#/$defs/complete-run"
+    },
+    {
+      "$ref": "#/$defs/fail-run"
+    },
+    {
+      "$ref": "#/$defs/cancel-run"
+    }
+  ],
+  "$defs": {
+    "schedule-step": {
+      "description": "Begin an attempt of an activation. For a skill step that carries `invocation`, also deliver the invocation of the pinned skill, with the input, the attempt and the idempotency key, to an executor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "schedule-step"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt that began."
+        },
+        "kind": {
+          "$ref": "event.schema.json#/$defs/stepKind",
+          "description": "The kind of the step."
+        },
+        "uses": {
+          "$ref": "event.schema.json#/$defs/pin",
+          "description": "The skill, agent or process the step uses, as pinned for the run."
+        },
+        "input": {
+          "description": "The input the step gives the skill, agent or process it uses, evaluated from the step's input mapping."
+        },
+        "invocation": {
+          "$ref": "event.schema.json#/$defs/invocation",
+          "description": "Present when the engine delivers the invocation to an executor."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "attempt",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "complete-step": {
+      "description": "Record that an activation completed with an output.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "complete-step"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt that completed."
+        },
+        "output": {
+          "description": "The output of the step: the value of `steps.<id>.output` from now on."
+        },
+        "state": {
+          "description": "The state of the run after the step, for a set step."
+        },
+        "next": {
+          "$ref": "event.schema.json#/$defs/stepId",
+          "description": "The step that the branch step chose, for a branch step."
+        },
+        "signal": {
+          "$ref": "event.schema.json#/$defs/sequence",
+          "description": "The sequence number of the signal event the step consumed, for a wait step on a signal."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "attempt",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "fail-step": {
+      "description": "Record that an attempt failed with a typed error. When the attempt is still executing somewhere, stop it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "fail-step"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt that failed."
+        },
+        "error": {
+          "$ref": "event.schema.json#/$defs/error",
+          "description": "Why the attempt failed."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "attempt",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "schedule-retry": {
+      "description": "Arrange for a failed attempt to be tried again after a delay: start the retry timer.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "schedule-retry"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt that will be made."
+        },
+        "turn": {
+          "$ref": "event.schema.json#/$defs/turn",
+          "description": "The turn whose model call is retried, for an agent step."
+        },
+        "delay": {
+          "$ref": "event.schema.json#/$defs/durationMs",
+          "description": "The delay before the attempt, in milliseconds."
+        },
+        "timer": {
+          "$ref": "event.schema.json#/$defs/timerId",
+          "description": "The retry timer."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "attempt",
+        "delay",
+        "timer"
+      ],
+      "additionalProperties": false
+    },
+    "cancel-step": {
+      "description": "End an activation as cancelled, and stop whatever is still executing for it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "cancel-step"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The activation the event is about."
+        },
+        "reason": {
+          "description": "Why it was cancelled: the run was cancelled (`run-cancelled`), the join of the enclosing map or parallel step no longer needs it (`join`), or the enclosing step timed out (`timeout`).",
+          "type": "string",
+          "enum": [
+            "run-cancelled",
+            "join",
+            "timeout"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "start-timer": {
+      "description": "Start a timer for a length of time or for an instant. Exactly one of `duration` and `at` is present.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "start-timer"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "timer": {
+          "$ref": "event.schema.json#/$defs/timerId",
+          "description": "The timer."
+        },
+        "duration": {
+          "$ref": "event.schema.json#/$defs/durationMs",
+          "description": "The length of the timer in milliseconds, when it was started with a length."
+        },
+        "at": {
+          "$ref": "event.schema.json#/$defs/timestamp",
+          "description": "The instant the timer was started for, when it was started with an instant."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "timer"
+      ],
+      "additionalProperties": false
+    },
+    "cancel-timer": {
+      "description": "Cancel a timer that has not fired.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "cancel-timer"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "timer": {
+          "$ref": "event.schema.json#/$defs/timerId",
+          "description": "The timer that was cancelled."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "timer"
+      ],
+      "additionalProperties": false
+    },
+    "call-model": {
+      "description": "Send the conversation of an agent step so far to its model.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "call-model"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "event.schema.json#/$defs/turn",
+          "description": "The turn the call begins."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt of the model call."
+        },
+        "idempotencyKey": {
+          "$ref": "event.schema.json#/$defs/idempotencyKey",
+          "description": "The idempotency key of the call."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "turn",
+        "attempt",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "call-tool": {
+      "description": "Deliver the invocation of a skill that the model asked for to an executor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "call-tool"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "event.schema.json#/$defs/turn",
+          "description": "The turn whose response asked for the call."
+        },
+        "index": {
+          "$ref": "event.schema.json#/$defs/callIndex",
+          "description": "The position of the call in that response."
+        },
+        "skill": {
+          "$ref": "event.schema.json#/$defs/pin",
+          "description": "The skill that is called, as pinned for the run."
+        },
+        "arguments": {
+          "description": "The input of the skill."
+        },
+        "idempotencyKey": {
+          "$ref": "event.schema.json#/$defs/idempotencyKey",
+          "description": "The idempotency key of the call."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "turn",
+        "index",
+        "skill",
+        "arguments",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "reject-tool-call": {
+      "description": "Record that a tool call the model asked for is not made, with the error the model receives instead of a result.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "reject-tool-call"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "event.schema.json#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "event.schema.json#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "error": {
+          "$ref": "event.schema.json#/$defs/error",
+          "description": "Why the call failed."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "turn",
+        "index",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "request-approval": {
+      "description": "Ask a person to approve a tool call.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "request-approval"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The agent step."
+        },
+        "turn": {
+          "$ref": "event.schema.json#/$defs/turn",
+          "description": "The turn of the call."
+        },
+        "index": {
+          "$ref": "event.schema.json#/$defs/callIndex",
+          "description": "The position of the call."
+        },
+        "skill": {
+          "$ref": "event.schema.json#/$defs/pin",
+          "description": "The skill that would be called."
+        },
+        "effects": {
+          "$ref": "event.schema.json#/$defs/effects",
+          "description": "The effects of the skill that the policy requires an approval for."
+        },
+        "arguments": {
+          "description": "The input the skill would be called with."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "turn",
+        "index",
+        "skill",
+        "effects",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "start-map": {
+      "description": "Record the fan-out of a map step.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "start-map"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The map step."
+        },
+        "items": {
+          "description": "The items, in the order of the list.",
+          "type": "array"
+        },
+        "concurrency": {
+          "description": "The most items that run at once. Absent when the step is unbounded.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "join-map": {
+      "description": "Record the join of a map step.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "join-map"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The map step."
+        },
+        "join": {
+          "description": "The join rule of the step.",
+          "type": "string",
+          "enum": [
+            "all",
+            "all-settled"
+          ]
+        },
+        "completed": {
+          "$ref": "event.schema.json#/$defs/count",
+          "description": "How many items completed."
+        },
+        "failed": {
+          "$ref": "event.schema.json#/$defs/count",
+          "description": "How many items failed."
+        },
+        "cancelled": {
+          "$ref": "event.schema.json#/$defs/count",
+          "description": "How many items were cancelled or never started."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "join",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "additionalProperties": false
+    },
+    "start-parallel": {
+      "description": "Record the fan-out of a parallel step.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "start-parallel"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The parallel step."
+        },
+        "branches": {
+          "$ref": "event.schema.json#/$defs/branchNames",
+          "description": "The branches, in ascending code-point order of their names."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "branches"
+      ],
+      "additionalProperties": false
+    },
+    "join-parallel": {
+      "description": "Record the join of a parallel step.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "join-parallel"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The parallel step."
+        },
+        "join": {
+          "description": "The join rule of the step.",
+          "type": "string",
+          "enum": [
+            "all",
+            "any",
+            "all-settled"
+          ]
+        },
+        "completed": {
+          "$ref": "event.schema.json#/$defs/branchNames",
+          "description": "The branches that completed."
+        },
+        "failed": {
+          "$ref": "event.schema.json#/$defs/branchNames",
+          "description": "The branches that failed."
+        },
+        "cancelled": {
+          "$ref": "event.schema.json#/$defs/branchNames",
+          "description": "The branches that were cancelled."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "join",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "additionalProperties": false
+    },
+    "start-subprocess": {
+      "description": "Create a child run of the pinned process with the given input. For `sync`, report its end to this run.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "start-subprocess"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The subprocess step."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt of the step."
+        },
+        "process": {
+          "$ref": "event.schema.json#/$defs/pin",
+          "description": "The process of the child run, as pinned for this run."
+        },
+        "mode": {
+          "description": "Whether the step waits for the child run (`sync`) or not (`detached`).",
+          "type": "string",
+          "enum": [
+            "sync",
+            "detached"
+          ]
+        },
+        "runId": {
+          "$ref": "event.schema.json#/$defs/runId",
+          "description": "The identifier of the child run, chosen by the interpreter."
+        },
+        "input": {
+          "description": "The input of the child run, valid against the input type of its process."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "attempt",
+        "process",
+        "mode",
+        "runId",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "cancel-subprocess": {
+      "description": "Ask for the child run of a synchronous subprocess step to be cancelled.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "cancel-subprocess"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The subprocess step."
+        },
+        "attempt": {
+          "$ref": "event.schema.json#/$defs/attempt",
+          "description": "The attempt of the step."
+        },
+        "runId": {
+          "$ref": "event.schema.json#/$defs/runId",
+          "description": "The child run."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "attempt",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "create-human-task": {
+      "description": "Create a task for people and make it visible to its assignees.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "create-human-task"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The human step the task belongs to. It identifies the task."
+        },
+        "title": {
+          "description": "The title of the task, evaluated from the step's template.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "assignees": {
+          "$ref": "event.schema.json#/$defs/principals",
+          "description": "Who may claim and answer the task."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "title",
+        "assignees"
+      ],
+      "additionalProperties": false
+    },
+    "escalate-human-task": {
+      "description": "Give an open task to further assignees.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "escalate-human-task"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "level": {
+          "description": "The escalation level reached, counted from 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "assignees": {
+          "$ref": "event.schema.json#/$defs/principals",
+          "description": "Who may claim and answer the task from now on."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "level",
+        "assignees"
+      ],
+      "additionalProperties": false
+    },
+    "time-out-human-task": {
+      "description": "Close an open task whose last deadline passed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "time-out-human-task"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The human step the task belongs to."
+        },
+        "level": {
+          "description": "The escalation level whose deadline passed.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "cancel-human-task": {
+      "description": "Withdraw an open task.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "cancel-human-task"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "activation": {
+          "$ref": "event.schema.json#/$defs/activation",
+          "description": "The human step the task belongs to."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "activation"
+      ],
+      "additionalProperties": false
+    },
+    "complete-run": {
+      "description": "End the run successfully with an output.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "complete-run"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "output": {
+          "description": "The output of the run, valid against the output type of the process."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "fail-run": {
+      "description": "End the run with a typed error.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "fail-run"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "error": {
+          "$ref": "event.schema.json#/$defs/error",
+          "description": "Why the run failed."
+        }
+      },
+      "required": [
+        "type",
+        "cause",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "cancel-run": {
+      "description": "End the run as cancelled.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the command.",
+          "const": "cancel-run"
+        },
+        "cause": {
+          "$ref": "event.schema.json#/$defs/cause"
+        },
+        "reason": {
+          "description": "The reason given with the request, when there was one.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "type",
+        "cause"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

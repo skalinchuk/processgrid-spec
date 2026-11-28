@@ -1,0 +1,8 @@
+type: human-task.escalated
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+cause: 11
+activation: "review#1"
+level: 1
+assignees:
+  - "user:a.mensah"

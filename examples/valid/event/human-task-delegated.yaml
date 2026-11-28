@@ -1,0 +1,6 @@
+type: human-task.delegated
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "review#1"
+by: "user:j.okafor"
+to: "user:m.lindqvist"

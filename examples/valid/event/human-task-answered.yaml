@@ -1,0 +1,8 @@
+type: human-task.answered
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "review#1"
+by: "user:m.lindqvist"
+answer:
+  approved: true
+  comment: Confirmed by microscopy.

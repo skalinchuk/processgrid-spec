@@ -1,0 +1,8 @@
+type: human-task.created
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+cause: 11
+activation: "review#1"
+title: Review the classification of sample S-004211
+assignees:
+  - "group:lab-supervisors"

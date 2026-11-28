@@ -54,5 +54,7 @@
   "eval-suite": "schemas/eval-suite.schema.json",
   "eval-record": "schemas/evals/record.schema.json",
   "latency-budget": "schemas/common/latency-budget.schema.json",
-  "policy": "schemas/policy.schema.json"
+  "policy": "schemas/policy.schema.json",
+  "event": "schemas/semantics/event.schema.json",
+  "command": "schemas/semantics/command.schema.json"
 }

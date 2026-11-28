@@ -1,0 +1,6 @@
+type: call-model
+cause: 11
+activation: "classify#1"
+turn: 1
+attempt: 1
+idempotencyKey: "run-5b2e9c/classify#1/model-1"

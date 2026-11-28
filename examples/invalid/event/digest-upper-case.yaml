@@ -1,0 +1,28 @@
+type: run.started
+sequence: 1
+time: "2026-03-02T09:15:00Z"
+runId: run-5b2e9c
+process:
+  name: sample-analysis
+  version: "1.4.0"
+  digest: "sha256:3F1C9A7E52B04D6688E1F0A2C4B6D8E0A1C3E5F7092B4D6F8A0C2E4F6A8B0C2D"
+input:
+  sampleId: S-004211
+  matrix: soil
+pins:
+  - reference: "weigh-sample@^1.2"
+    kind: Skill
+    name: weigh-sample
+    version: "1.2.3"
+    digest: "sha256:8d0b2f4a6c8e0a2c4e6a8c0e2a4c6e8a0c2e4a6c8e0a2c4e6a8c0e2a4c6e8a01"
+  - reference: "sample-classifier@~2.0"
+    kind: Agent
+    name: sample-classifier
+    version: "2.0.4"
+    digest: "sha256:c47e19b2d5a8f30e6b9c2d5f8a1b4e7c0d3f6a9b2c5e8f1a4d7b0c3e6f9a2b5c"
+environment: staging
+trigger:
+  name: sample-registered
+  type: event
+  context:
+    topic: lab.samples.registered

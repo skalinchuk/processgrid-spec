@@ -1,0 +1,8 @@
+type: agent.approval-denied
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+activation: "classify#1"
+turn: 2
+index: 0
+by: "user:a.mensah"
+reason: "The submitter is told by the report, not by message."

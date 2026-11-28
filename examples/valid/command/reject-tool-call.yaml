@@ -1,0 +1,8 @@
+type: reject-tool-call
+cause: 11
+activation: "classify#1"
+turn: 1
+index: 0
+error:
+  type: tool-not-allowed
+  message: "The agent may not call 'delete-sample'."

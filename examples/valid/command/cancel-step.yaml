@@ -1,0 +1,4 @@
+type: cancel-step
+cause: 11
+activation: "checks#1.microbiology/culture#1"
+reason: join
