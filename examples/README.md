@@ -23,12 +23,45 @@ Example documents for each schema: manifests, and documents of the other formats
 | `duration` | [`schemas/common/duration.schema.json`](../schemas/common/duration.schema.json) | [valid](valid/duration), [invalid](invalid/duration) |
 | `secret-reference` | [`schemas/common/secret-reference.schema.json`](../schemas/common/secret-reference.schema.json) | [valid](valid/secret-reference), [invalid](invalid/secret-reference) |
 | `file-reference` | [`schemas/common/file-reference.schema.json`](../schemas/common/file-reference.schema.json) | [valid](valid/file-reference), [invalid](invalid/file-reference) |
+| `json-schema-profile` | [`profiles/json-schema-profile.schema.json`](../profiles/json-schema-profile.schema.json) | [valid](valid/json-schema-profile), [invalid](invalid/json-schema-profile) |
+| `process` | [`schemas/process.schema.json`](../schemas/process.schema.json) | [valid](valid/process), [invalid](invalid/process) |
+| `step-skill` | [`schemas/steps/skill.schema.json`](../schemas/steps/skill.schema.json) | [valid](valid/step-skill), [invalid](invalid/step-skill) |
+| `step-agent` | [`schemas/steps/agent.schema.json`](../schemas/steps/agent.schema.json) | [valid](valid/step-agent), [invalid](invalid/step-agent) |
+| `step-branch` | [`schemas/steps/branch.schema.json`](../schemas/steps/branch.schema.json) | [valid](valid/step-branch), [invalid](invalid/step-branch) |
+| `step-map` | [`schemas/steps/map.schema.json`](../schemas/steps/map.schema.json) | [valid](valid/step-map), [invalid](invalid/step-map) |
+| `step-parallel` | [`schemas/steps/parallel.schema.json`](../schemas/steps/parallel.schema.json) | [valid](valid/step-parallel), [invalid](invalid/step-parallel) |
+| `step-subprocess` | [`schemas/steps/subprocess.schema.json`](../schemas/steps/subprocess.schema.json) | [valid](valid/step-subprocess), [invalid](invalid/step-subprocess) |
+| `step-wait` | [`schemas/steps/wait.schema.json`](../schemas/steps/wait.schema.json) | [valid](valid/step-wait), [invalid](invalid/step-wait) |
+| `step-human` | [`schemas/steps/human.schema.json`](../schemas/steps/human.schema.json) | [valid](valid/step-human), [invalid](invalid/step-human) |
+| `step-set` | [`schemas/steps/set.schema.json`](../schemas/steps/set.schema.json) | [valid](valid/step-set), [invalid](invalid/step-set) |
+| `step-end` | [`schemas/steps/end.schema.json`](../schemas/steps/end.schema.json) | [valid](valid/step-end), [invalid](invalid/step-end) |
+| `trigger` | [`schemas/trigger.schema.json`](../schemas/trigger.schema.json) | [valid](valid/trigger), [invalid](invalid/trigger) |
+| `trigger-api` | [`schemas/triggers/api.schema.json`](../schemas/triggers/api.schema.json) | [valid](valid/trigger-api), [invalid](invalid/trigger-api) |
+| `trigger-webhook` | [`schemas/triggers/webhook.schema.json`](../schemas/triggers/webhook.schema.json) | [valid](valid/trigger-webhook), [invalid](invalid/trigger-webhook) |
+| `trigger-schedule` | [`schemas/triggers/schedule.schema.json`](../schemas/triggers/schedule.schema.json) | [valid](valid/trigger-schedule), [invalid](invalid/trigger-schedule) |
+| `trigger-event` | [`schemas/triggers/event.schema.json`](../schemas/triggers/event.schema.json) | [valid](valid/trigger-event), [invalid](invalid/trigger-event) |
+| `trigger-condition` | [`schemas/triggers/condition.schema.json`](../schemas/triggers/condition.schema.json) | [valid](valid/trigger-condition), [invalid](invalid/trigger-condition) |
+| `trigger-state` | [`schemas/triggers/state.schema.json`](../schemas/triggers/state.schema.json) | [valid](valid/trigger-state), [invalid](invalid/trigger-state) |
+| `trigger-channel` | [`schemas/triggers/channel.schema.json`](../schemas/triggers/channel.schema.json) | [valid](valid/trigger-channel), [invalid](invalid/trigger-channel) |
+| `trigger-manual` | [`schemas/triggers/manual.schema.json`](../schemas/triggers/manual.schema.json) | [valid](valid/trigger-manual), [invalid](invalid/trigger-manual) |
+| `trigger-type-declarations` | [`schemas/common/trigger-type-declarations.schema.json`](../schemas/common/trigger-type-declarations.schema.json) | [valid](valid/trigger-type-declarations), [invalid](invalid/trigger-type-declarations) |
+| `skill` | [`schemas/skill.schema.json`](../schemas/skill.schema.json) | [valid](valid/skill), [invalid](invalid/skill) |
+| `connection-type` | [`schemas/common/connection-type.schema.json`](../schemas/common/connection-type.schema.json) | [valid](valid/connection-type), [invalid](invalid/connection-type) |
+| `model` | [`schemas/common/model.schema.json`](../schemas/common/model.schema.json) | [valid](valid/model), [invalid](invalid/model) |
+| `agent` | [`schemas/agent.schema.json`](../schemas/agent.schema.json) | [valid](valid/agent), [invalid](invalid/agent) |
+| `money` | [`schemas/common/money.schema.json`](../schemas/common/money.schema.json) | [valid](valid/money), [invalid](invalid/money) |
+| `connection` | [`schemas/connection.schema.json`](../schemas/connection.schema.json) | [valid](valid/connection), [invalid](invalid/connection) |
+| `connection-type-declarations` | [`schemas/common/connection-type-declarations.schema.json`](../schemas/common/connection-type-declarations.schema.json) | [valid](valid/connection-type-declarations), [invalid](invalid/connection-type-declarations) |
+| `model-provider-configuration` | [`schemas/common/model-provider-configuration.schema.json`](../schemas/common/model-provider-configuration.schema.json) | [valid](valid/model-provider-configuration), [invalid](invalid/model-provider-configuration) |
+| `event` | [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json) | [valid](valid/event), [invalid](invalid/event) |
+| `command` | [`schemas/semantics/command.schema.json`](../schemas/semantics/command.schema.json) | [valid](valid/command), [invalid](invalid/command) |
+| `run` | [`schemas/common/run.schema.json`](../schemas/common/run.schema.json) | [valid](valid/run), [invalid](invalid/run) |
 | `conformance-case` | [`conformance/case.schema.json`](../conformance/case.schema.json) | [valid](valid/conformance-case), [invalid](invalid/conformance-case) |
 | `conformance-result` | [`conformance/result.schema.json`](../conformance/result.schema.json) | [valid](valid/conformance-result), [invalid](invalid/conformance-result) |
 
 The examples of conformance cases are examples of the case format, with synthetic content. They are not cases of the conformance suite, and no engine runs them.
 
-There are no examples of whole manifests yet; the examples of the shared definitions show the parts of manifests that every kind uses, taken from one laboratory that receives, weighs and analyses samples.
+The examples, of whole manifests and of their parts, and of events and commands, are taken from one laboratory that receives, weighs and analyses samples.
 
 ## Layout
 
