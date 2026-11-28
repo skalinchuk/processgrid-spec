@@ -27,26 +27,20 @@ from hypothesis import strategies as st
 
 import automata
 import regex_subset
-from profile_lint import Schema, as_list, as_schema, declared_types, resolve_local
+from profile_lint import (
+    Schema,
+    as_list,
+    as_schema,
+    declared_types,
+    exact,
+    is_number,
+    json_equal,
+    resolve_local,
+)
 
 type Json = bool | int | float | Decimal | str | list[Json] | dict[str, Json] | None
 
 # --- numbers ----------------------------------------------------------------------------
-
-
-def exact(value: object) -> Fraction:
-    """The exact value of a JSON number as written (floats by their shortest repr)."""
-    if isinstance(value, bool):
-        msg = "a boolean is not a number"
-        raise TypeError(msg)
-    if isinstance(value, int):
-        return Fraction(value)
-    if isinstance(value, float):
-        return Fraction(Decimal(repr(value)))
-    if isinstance(value, Decimal):
-        return Fraction(value)
-    msg = f"not a number: {value!r}"
-    raise TypeError(msg)
 
 
 def exact_decimal(value: Fraction) -> Decimal | None:
@@ -66,26 +60,8 @@ def exact_decimal(value: Fraction) -> Decimal | None:
     return Decimal((int(value < 0), tuple(int(d) for d in str(digits)), -places))
 
 
-def is_number(value: object) -> bool:
-    return isinstance(value, int | float | Decimal) and not isinstance(value, bool)
-
-
 def is_integer(value: object) -> bool:
     return is_number(value) and exact(value).denominator == 1
-
-
-def json_equal(a: object, b: object) -> bool:
-    """Equality of JSON values: numbers mathematically, booleans apart from numbers."""
-    same_type = type(a) is type(b)
-    if is_number(a) and is_number(b):
-        return exact(a) == exact(b)
-    if isinstance(a, list) and isinstance(b, list):
-        xs, ys = cast("list[object]", a), cast("list[object]", b)
-        return len(xs) == len(ys) and all(json_equal(x, y) for x, y in zip(xs, ys, strict=True))
-    if isinstance(a, dict) and isinstance(b, dict):
-        da, db = cast("dict[str, object]", a), cast("dict[str, object]", b)
-        return set(da) == set(db) and all(json_equal(da[k], db[k]) for k in da)
-    return same_type and a == b
 
 
 # --- formats ----------------------------------------------------------------------------

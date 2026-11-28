@@ -21,6 +21,7 @@ import sys
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from fractions import Fraction
 from functools import cache
 from pathlib import Path
 from typing import Any, cast
@@ -125,6 +126,7 @@ CODE_RULES = {
     "recursion": "Every cycle of references passes through properties, items or a map.",
     "required-declared": "Every required property is declared in properties.",
     "literal-type": "const and enum values have the declared type.",
+    "literal-overlap": "const beside enum is one of the enum values, so the schema admits one.",
     "items-false": "items: false appears only after prefixItems.",
     "bounds": "Lower bounds do not exceed upper bounds.",
 }
@@ -173,6 +175,35 @@ def meta_schema_errors(schema: object) -> list[Violation]:
 
 def is_number(value: object) -> bool:
     return isinstance(value, int | float | Decimal) and not isinstance(value, bool)
+
+
+def exact(value: object) -> Fraction:
+    """The exact value of a JSON number as written (floats by their shortest repr)."""
+    if isinstance(value, bool):
+        msg = "a boolean is not a number"
+        raise TypeError(msg)
+    if isinstance(value, int):
+        return Fraction(value)
+    if isinstance(value, float):
+        return Fraction(Decimal(repr(value)))
+    if isinstance(value, Decimal):
+        return Fraction(value)
+    msg = f"not a number: {value!r}"
+    raise TypeError(msg)
+
+
+def json_equal(a: object, b: object) -> bool:
+    """Equality of JSON values: numbers mathematically, booleans apart from numbers."""
+    same_type = type(a) is type(b)
+    if is_number(a) and is_number(b):
+        return exact(a) == exact(b)
+    if isinstance(a, list) and isinstance(b, list):
+        xs, ys = cast("list[object]", a), cast("list[object]", b)
+        return len(xs) == len(ys) and all(json_equal(x, y) for x, y in zip(xs, ys, strict=True))
+    if isinstance(a, dict) and isinstance(b, dict):
+        da, db = cast("dict[str, object]", a), cast("dict[str, object]", b)
+        return set(da) == set(db) and all(json_equal(da[k], db[k]) for k in da)
+    return same_type and a == b
 
 
 def is_integer_value(value: object) -> bool:
@@ -369,6 +400,15 @@ class _Linter:
                 self.add(f"{pointer}/enum", "literal", "enum values are scalars")
             elif _has_duplicates(listed):
                 self.add(f"{pointer}/enum", "literal", "enum values are distinct")
+            elif "const" in schema:
+                const = cast("object", schema.get("const"))
+                if not any(json_equal(const, v) for v in listed):
+                    self.add(
+                        pointer,
+                        "literal-overlap",
+                        f"const {const!r} is not one of the enum values; "
+                        "the schema admits no value",
+                    )
         if main is None:
             return
         types = set(declared_types(schema) or [])
@@ -570,16 +610,10 @@ def _count(value: object) -> bool:
 def _has_duplicates(values: list[object]) -> bool:
     seen: list[object] = []
     for value in values:
-        if any(_same(value, other) for other in seen):
+        if any(json_equal(value, other) for other in seen):
             return True
         seen.append(value)
     return False
-
-
-def _same(a: object, b: object) -> bool:
-    if is_number(a) and is_number(b):
-        return Decimal(str(a)) == Decimal(str(b))
-    return type(a) is type(b) and a == b
 
 
 def _tokens_ok(pattern: str) -> bool:

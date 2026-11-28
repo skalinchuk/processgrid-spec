@@ -102,6 +102,11 @@ CASES: dict[str, tuple[dict[str, Any], dict[str, Any], list[object]]] = {
         {"type": "string", "enum": ["a", "b"]},
         ["a", "b", "c", 1],
     ),
+    "const-within-enum": (
+        {"type": "string", "const": "a", "enum": ["a", "b"]},
+        {"type": "string", "const": "a"},
+        ["a", "b", "c", 1],
+    ),
     "single-enum-to-const": (
         {"type": "string", "enum": ["only"]},
         {"type": "string", "const": "only"},
@@ -152,6 +157,93 @@ def test_rule(rule: str) -> None:
         same = _valid(given, instance, draft7=rule == "draft7-tuple") == _valid(result, instance)
         if RULES[rule].exact:
             assert same, instance
+
+
+# Schemas whose normalisation once changed which instances they accept, each with the
+# instances that showed it. Membership is decided by Draft 2020-12, before and after.
+WITNESSES: list[tuple[str, dict[str, Any], list[object]]] = [
+    (
+        "oneOf of overlapping literals",
+        {"oneOf": [{"const": "x"}, {"enum": ["x", "y"]}]},
+        ["x", "y", "z", 1],
+    ),
+    (
+        "oneOf of literals of several types",
+        {"oneOf": [{"enum": [1, "a"]}, {"type": "integer", "enum": [1.0, 2]}, {"const": True}]},
+        [1, 1.0, 2, "a", True, False, None],
+    ),
+    (
+        "anyOf of literals with a type that excludes some",
+        {"anyOf": [{"type": "string", "enum": ["a", 1]}, {"type": "integer", "const": 2}]},
+        ["a", 1, 2, 2.0, "b"],
+    ),
+    ("const outside its enum", {"type": "string", "const": "a", "enum": ["b"]}, ["a", "b"]),
+    ("const inside its enum", {"type": "number", "const": 1, "enum": [1.0, 2]}, [1, 1.0, 2]),
+    (
+        "allOf with a member fixed to true and to 1",
+        {
+            "allOf": [
+                {"type": "object", "properties": {"x": {"const": True}}},
+                {"type": "object", "properties": {"x": {"const": 1}}},
+            ]
+        },
+        [{"x": 1}, {"x": True}, {}, {"x": 1.0}],
+    ),
+    (
+        "allOf with a member fixed to 1 and to 1.0",
+        {
+            "allOf": [
+                {"type": "object", "properties": {"x": {"const": 1}}},
+                {"type": "object", "properties": {"x": {"const": 1.0}}},
+            ]
+        },
+        [{"x": 1}, {"x": True}, {}, {"x": 2}],
+    ),
+    (
+        "anyOf of literals true and 1",
+        {"anyOf": [{"const": True}, {"const": 1}]},
+        [True, 1, 1.0, False, 0],
+    ),
+    (
+        "nullable with a literal",
+        {"anyOf": [{"type": "integer", "const": 1}, {"type": "null"}]},
+        [1, 1.0, True, None, 2],
+    ),
+]
+
+
+@pytest.mark.parametrize(("name", "given", "instances"), WITNESSES, ids=[w[0] for w in WITNESSES])
+def test_normalisation_keeps_membership(
+    name: str, given: dict[str, Any], instances: list[object]
+) -> None:
+    result, _fired = normalise(given)
+    for instance in instances:
+        assert _valid(given, instance) == _valid(result, instance), (name, instance, result)
+
+
+def test_const_outside_its_enum_is_rejected_not_rewritten() -> None:
+    given = {"type": "string", "const": "a", "enum": ["b"]}
+    result, fired = normalise(given)
+    assert result == given
+    assert fired == []
+    assert "literal-overlap" in {v.rule for v in profile_lint.lint(result)}
+
+
+def test_overlapping_one_of_keeps_only_the_values_one_branch_admits() -> None:
+    result, _fired = normalise({"oneOf": [{"const": "x"}, {"enum": ["x", "y"]}]})
+    assert result == {"const": "y"}
+
+
+def test_members_equal_in_python_but_not_in_json_are_not_merged() -> None:
+    given = {
+        "allOf": [
+            {"type": "object", "properties": {"x": {"const": True}}},
+            {"type": "object", "properties": {"x": {"const": 1}}},
+        ]
+    }
+    result, fired = normalise(given)
+    assert "allof-merge-objects" not in fired
+    assert "allOf" in result  # type: ignore[operator]
 
 
 def test_approximate_rule_differs_only_where_its_caveat_says() -> None:

@@ -98,3 +98,11 @@
   source: {oneOf: [{type: object, properties: {kind: {const: a}, n: {type: integer}}, required: [kind, n], additionalProperties: false}, {type: object, properties: {kind: {const: b}}, required: [kind], additionalProperties: false}]}
   target: {oneOf: [{type: object, properties: {kind: {const: a}, n: {type: number}}, required: [kind], additionalProperties: false}, {type: object, properties: {kind: {const: b}}, required: [kind], additionalProperties: true}]}
   expected: true
+- name: tag-true-into-union-with-tags-true-and-one
+  source: {type: object, properties: {kind: {const: true}, x: {type: string}}, required: [kind, x], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: true}, x: {type: string}}, required: [kind, x], additionalProperties: false}, {type: object, properties: {kind: {const: 1}, x: {type: integer}}, required: [kind, x], additionalProperties: false}]}
+  expected: true
+- name: tag-one-into-union-with-tags-true-and-one
+  source: {type: object, properties: {kind: {const: 1}, x: {type: string}}, required: [kind, x], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {kind: {const: true}, x: {type: string}}, required: [kind, x], additionalProperties: false}, {type: object, properties: {kind: {const: 1}, x: {type: integer}}, required: [kind, x], additionalProperties: false}]}
+  expected: false

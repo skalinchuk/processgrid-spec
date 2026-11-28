@@ -182,8 +182,9 @@ A rule is listed against a construct when switching that rule off leaves the con
 | `allof-single` | yes | allOf with one member is replaced by the member. | 0 |
 | `allof-merge-objects` | yes | allOf of open object schemas becomes one open object schema with the union of their properties and required names. Only open members are merged: a closed member would reject the members of the others, which a merge would not. | 1 |
 | `nullable-type-array` | yes | anyOf of a typed schema and {"type": "null"} becomes that schema with type [T, null]; a const or enum gains null. | 11 |
-| `const-union-to-enum` | yes | A union whose branches are all literals becomes one enum. | 1 |
-| `single-enum-to-const` | yes | enum with one value becomes const. | 0 |
+| `const-union-to-enum` | yes | A union whose branches are all literals becomes one enum: for anyOf, every value some branch admits; for oneOf, every value exactly one branch admits. A branch admits the values of its const and enum together that have its type. | 1 |
+| `const-within-enum` | yes | const beside an enum that lists the same value: the enum is dropped. A const outside its enum admits no value and is left for the profile check to reject. | 0 |
+| `single-enum-to-const` | yes | enum with one value, and no const beside it, becomes const. | 0 |
 | `flatten-union` | yes | anyOf nested directly in anyOf is flattened. | 0 |
 | `oneof-to-anyof` | yes | oneOf whose branches are discriminated or of disjoint types becomes anyOf: such branches never both match, so the two keywords accept the same instances. | 4 |
 | `drop-discriminator` | yes | The OpenAPI keyword discriminator is dropped; JSON Schema ignores it. | 2 |

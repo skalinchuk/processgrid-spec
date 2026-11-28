@@ -54,7 +54,7 @@ A number is an integer when its fractional part is zero, however it is written: 
 
 ### Literals
 
-The values of `const` and `enum` MUST be scalars: strings, numbers, booleans or `null`. `enum` MUST be a non-empty array of distinct values; numbers are distinct when they differ mathematically, so `1` and `1.0` are the same value. When the schema declares `type`, every value MUST be of a declared type.
+The values of `const` and `enum` MUST be scalars: strings, numbers, booleans or `null`. `enum` MUST be a non-empty array of distinct values; numbers are distinct when they differ mathematically, so `1` and `1.0` are the same value. When the schema declares `type`, every value MUST be of a declared type. When a schema has both `const` and `enum`, the value of `const` MUST be one of the values of `enum`: otherwise the schema admits no value. Values are compared as JSON data: `true` is not `1`, and `1` is `1.0`.
 
 A single value SHOULD be written as `const`, not as an `enum` of one.
 
@@ -226,6 +226,7 @@ The meta-schema closes every kind of schema, fixes where each keyword may stand 
 | Recursion is [guarded](#references). | It needs the graph of references. |
 | Every name in `required` is declared in `properties`. | It compares two keywords' values. |
 | `const` and `enum` values have the declared type, `null` only with a nullable type, integers only with `integer`. | It compares two keywords' values. |
+| `const` beside `enum` is one of its values. | It compares two keywords' values. |
 | `items: false` appears only beside `prefixItems`. | It depends on the value of `items`. |
 | The bounds of a schema admit a value. | It compares two keywords' values. |
 

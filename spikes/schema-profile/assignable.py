@@ -25,16 +25,18 @@ from typing import Any, cast
 
 import automata
 from canonical import compact, load_json
-from instances import (
-    TooDeepError,
+from instances import TooDeepError, exact_decimal, is_integer, valid
+from profile_lint import (
+    Schema,
+    as_list,
+    as_schema,
+    declared_types,
+    escape,
     exact,
-    exact_decimal,
-    is_integer,
     is_number,
     json_equal,
-    valid,
+    resolve_local,
 )
-from profile_lint import Schema, as_list, as_schema, declared_types, escape, resolve_local
 
 ALL_TYPES = ("null", "boolean", "string", "integer", "number", "array", "object")
 MAX_ENUMERATION = 1000
@@ -252,7 +254,8 @@ class _Checker:
         tag = _discriminator(resolved)
         if tag is None:
             return _no(source, target, "the target's object branches have no discriminator")
-        tags = {_const_of(b, tag): b for b in branches}
+        # A list, not a dict: true and 1 are different tags but equal Python keys.
+        tags = [(_const_of(b, tag), b) for b in branches]
         properties = as_schema(source.schema.get("properties")) or {}
         required = as_list(source.schema.get("required")) or []
         if tag not in required:
@@ -269,7 +272,7 @@ class _Checker:
                 source, target, f"the source does not fix the discriminator {tag!r} to known values"
             )
         for value in values:
-            branch = next((b for t, b in tags.items() if json_equal(t, value)), None)
+            branch = next((b for t, b in tags if json_equal(t, value)), None)
             if branch is None:
                 return _no(source, target, f"no branch of the target has {tag} = {value!r}")
             narrowed = dict(source.schema)
@@ -551,9 +554,14 @@ def _is_anything(schema: Schema) -> bool:
 
 
 def literal_values(schema: Schema) -> list[object] | None:
+    """The values `const` and `enum` allow together (compared as JSON), or None."""
+    listed = as_list(schema.get("enum"))
     if "const" in schema:
-        return [schema["const"]]
-    return as_list(schema.get("enum"))
+        const: object = schema["const"]
+        if listed is not None and not any(json_equal(const, v) for v in listed):
+            return []
+        return [const]
+    return listed
 
 
 def finite_values(schema: Schema, name: str) -> list[object] | None:

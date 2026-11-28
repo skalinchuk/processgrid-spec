@@ -49,7 +49,7 @@ Let *m* and *n* be the numbers of subschemas of the source and the target. The s
 - branch selection in a target union, linear in its branches;
 - pattern inclusion, which is PSPACE-complete in general: the subset construction can be exponential in the size of the patterns. The product is bounded by the budget, and the patterns emitters produce are small: the largest in the corpus, Zod's date pattern, is compared with a date pattern in under 5 ms.
 
-On the pair corpus, all 247 verdicts take 0.03 s together.
+On the pair corpus, all 249 verdicts take 0.03 s together.
 
 ## Conservative cases
 
@@ -78,7 +78,7 @@ In each case below the inclusion holds, the algorithm answers false, and a pair 
 
 ## Results
 
-- 247 pairs in [`pairs/`](pairs), 134 with verdict true and 113 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
-- The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 141 pairs that are true or conservative (fewer only for sources with fewer instances, which are then drawn exhaustively); none is rejected by the target.
-- For all 106 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 7 conservative pairs was one found.
+- 249 pairs in [`pairs/`](pairs), 135 with verdict true and 114 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
+- The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 142 pairs that are true or conservative (fewer only for sources with fewer instances, which are then drawn exhaustively); none is rejected by the target.
+- For all 107 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 7 conservative pairs was one found.
 - Across emitters ([`cross-emitter.md`](cross-emitter.md)): of the 322 ordered pairs of libraries over the shapes all of them can use, 264 are assignable. Most of the 58 that are not are real differences between the libraries: Zod bounds integers to the safe range, Zod's `date-time` requires the offset `Z`, Pydantic's `Decimal` also accepts numbers, Zod's `bytes` is a base64 pattern; the rest are the format-and-pattern conservative case above.

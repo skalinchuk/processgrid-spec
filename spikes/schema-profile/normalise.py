@@ -18,7 +18,6 @@ import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from decimal import Decimal
 from pathlib import Path
 from typing import cast
 
@@ -33,7 +32,9 @@ from profile_lint import (
     declared_types,
     deref,
     iter_children,
+    json_equal,
     union_problem,
+    value_types,
 )
 
 DEF_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -87,8 +88,16 @@ RULES: dict[str, Rule] = {
         'anyOf of a typed schema and {"type": "null"} becomes that schema with type '
         "[T, null]; a const or enum gains null."
     ),
-    "const-union-to-enum": Rule("A union whose branches are all literals becomes one enum."),
-    "single-enum-to-const": Rule("enum with one value becomes const."),
+    "const-union-to-enum": Rule(
+        "A union whose branches are all literals becomes one enum: for anyOf, every value "
+        "some branch admits; for oneOf, every value exactly one branch admits. A branch "
+        "admits the values of its const and enum together that have its type."
+    ),
+    "const-within-enum": Rule(
+        "const beside an enum that lists the same value: the enum is dropped. A const "
+        "outside its enum admits no value and is left for the profile check to reject."
+    ),
+    "single-enum-to-const": Rule("enum with one value, and no const beside it, becomes const."),
     "flatten-union": Rule("anyOf nested directly in anyOf is flattened."),
     "oneof-to-anyof": Rule(
         "oneOf whose branches are discriminated or of disjoint types becomes anyOf: such "
@@ -238,6 +247,7 @@ class _Normaliser:
             ("const-union-to-enum", self.const_union_to_enum),
             ("nullable-type-array", self.nullable_type_array),
             ("oneof-to-anyof", self.oneof_to_anyof),
+            ("const-within-enum", self.const_within_enum),
             ("single-enum-to-const", self.single_enum_to_const),
         ]
 
@@ -340,7 +350,7 @@ class _Normaliser:
         required: list[str] = []
         for body in objects:
             for name, value in cast("Schema", body.get("properties", {})).items():
-                if name in properties and properties[name] != value:
+                if name in properties and not json_equal(properties[name], value):
                     return schema
                 properties[name] = value
             for name in cast("list[str]", body.get("required", [])):
@@ -376,36 +386,43 @@ class _Normaliser:
             branches = schema.get(key)
             if not isinstance(branches, list):
                 continue
-            values: list[object] = []
+            admitted: list[list[object]] = []
             types: set[str] = set()
             for branch in cast("list[object]", branches):
-                if not isinstance(branch, dict):
+                body = as_schema(branch)
+                if body is None or any(
+                    k not in ANNOTATIONS | {"const", "enum", "type"} for k in body
+                ):
                     return schema
-                body = cast("Schema", branch)
-                if any(k not in ANNOTATIONS | {"const", "enum", "type"} for k in body):
+                values = _admitted(body)
+                if values is None:
                     return schema
-                if "const" in body:
-                    values.append(body["const"])
-                elif isinstance(body.get("enum"), list):
-                    values.extend(cast("list[object]", body["enum"]))
-                else:
-                    return schema
-                if isinstance(body.get("type"), str):
-                    types.add(cast("str", body["type"]))
-                else:
-                    types.add("*")
+                admitted.append(values)
+                types.add(cast("str", body["type"]) if isinstance(body.get("type"), str) else "*")
             rest = {k: v for k, v in schema.items() if k != key}
             if not _is_annotation_only(rest):
                 return schema
-            unique: list[object] = []
-            for value in values:
-                if not any(_same(value, seen) for seen in unique):
-                    unique.append(value)
+            # anyOf admits a value one branch admits; oneOf, a value exactly one admits.
+            unique = _distinct([v for values in admitted for v in values])
+            if key == "oneOf":
+                unique = [
+                    v for v in unique if sum(_contains(values, v) for values in admitted) == 1
+                ]
+            if not unique:
+                return schema  # no value at all: nothing in the profile says so
             out: Schema = dict(rest)
             if len(types) == 1 and "*" not in types:
                 out["type"] = types.pop()
             out["enum"] = unique
             self.fired.add("const-union-to-enum")
+            return out
+        return schema
+
+    def const_within_enum(self, schema: Schema) -> Schema:
+        values = as_list(schema.get("enum"))
+        if "const" in schema and values is not None and _contains(values, schema["const"]):
+            out = {k: v for k, v in schema.items() if k != "enum"}
+            self.fired.add("const-within-enum")
             return out
         return schema
 
@@ -417,8 +434,8 @@ class _Normaliser:
         if not _is_annotation_only(rest):
             return schema
         pair = cast("list[object]", branches)
-        nulls = [b for b in pair if as_schema(b) == {"type": "null"}]
-        others = [b for b in pair if b not in nulls]
+        nulls = [b for b in pair if json_equal(b, {"type": "null"})]
+        others = [b for b in pair if not any(b is n for n in nulls)]
         if len(nulls) != 1 or len(others) != 1 or not isinstance(others[0], dict):
             return schema
         other = dict(cast("Schema", others[0]))
@@ -447,7 +464,11 @@ class _Normaliser:
 
     def single_enum_to_const(self, schema: Schema) -> Schema:
         values = schema.get("enum")
-        if isinstance(values, list) and len(cast("list[object]", values)) == 1:
+        if (
+            isinstance(values, list)
+            and len(cast("list[object]", values)) == 1
+            and "const" not in schema
+        ):
             out = {k: v for k, v in schema.items() if k != "enum"}
             out["const"] = cast("list[object]", values)[0]
             self.fired.add("single-enum-to-const")
@@ -455,13 +476,40 @@ class _Normaliser:
         return schema
 
 
-def _same(a: object, b: object) -> bool:
-    numeric = (int, float, Decimal)
-    if isinstance(a, numeric) and isinstance(b, numeric):
-        if isinstance(a, bool) or isinstance(b, bool):
-            return a is b
-        return Decimal(str(a)) == Decimal(str(b))
-    return type(a) is type(b) and a == b
+def _contains(values: list[object], value: object) -> bool:
+    """Whether a list holds the value, compared as JSON (true is not 1; 1 is 1.0)."""
+    return any(json_equal(value, v) for v in values)
+
+
+def _distinct(values: list[object]) -> list[object]:
+    out: list[object] = []
+    for value in values:
+        if not _contains(out, value):
+            out.append(value)
+    return out
+
+
+def _admitted(body: Schema) -> list[object] | None:
+    """The values a literal schema admits: its const and enum together, of its type; None
+    when it is not a literal or its type cannot be read."""
+    candidates: list[object] | None = None
+    if "const" in body:
+        candidates = [body["const"]]
+    if "enum" in body:
+        listed = as_list(body["enum"])
+        if listed is None:
+            return None
+        candidates = (
+            listed if candidates is None else [v for v in candidates if _contains(listed, v)]
+        )
+    if candidates is None:
+        return None
+    if "type" in body:
+        declared = declared_types(body)
+        if declared is None:
+            return None
+        candidates = [v for v in candidates if value_types(v) & set(declared)]
+    return _distinct(candidates)
 
 
 def normalise(schema: object, disabled: frozenset[str] = frozenset()) -> tuple[object, list[str]]:

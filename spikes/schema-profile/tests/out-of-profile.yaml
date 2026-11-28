@@ -361,3 +361,10 @@
     type: string
     minLength: 5
     maxLength: 3
+- name: const-outside-enum
+  rule: literal-overlap
+  reason: A const beside an enum that does not list it admits no value.
+  schema:
+    type: string
+    const: a
+    enum: [b]
