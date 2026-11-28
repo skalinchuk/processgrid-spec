@@ -193,6 +193,32 @@ check_spikes() {
     SUMMARY="nothing to check: no spikes/*/verify.sh"
     return 1
   fi
+  # Every spike listed in spikes/required.txt must be present: a whole spike directory that goes
+  # missing would otherwise drop out of the check without a trace.
+  local list="$ROOT/spikes/required.txt" required=() line missing=()
+  if [[ ! -f "$list" ]]; then
+    echo "spikes/required.txt is missing"
+    SUMMARY="spikes/required.txt is missing"
+    return 1
+  fi
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%%#*}"
+    line="${line//[[:space:]]/}"
+    [[ -n "$line" ]] && required+=("$line")
+  done <"$list"
+  if ((${#required[@]} == 0)); then
+    echo "spikes/required.txt lists no spikes"
+    SUMMARY="nothing to check: spikes/required.txt lists no spikes"
+    return 1
+  fi
+  for line in "${required[@]}"; do
+    [[ -d "$ROOT/spikes/$line" ]] || missing+=("$line")
+  done
+  if ((${#missing[@]} > 0)); then
+    echo "required spikes missing: ${missing[*]}"
+    SUMMARY="missing: ${missing[*]}"
+    return 1
+  fi
   # The spikes are built with uv and Node.js: without them a spike cannot be verified.
   need uv || return 1
   need node || return 1

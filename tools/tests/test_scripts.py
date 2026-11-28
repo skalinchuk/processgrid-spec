@@ -98,10 +98,15 @@ class Checkout:
                 if target.is_file():
                     target.unlink()
 
-    def spikes(self, **scripts: str | None) -> None:
-        """Replace the spikes with fakes: a name and its verify.sh, or None for none."""
+    def spikes(self, *, required: list[str] | None = None, **scripts: str | None) -> None:
+        """Replace the spikes with fakes: a name and its verify.sh, or None for none.
+
+        The list of required spikes names every fake unless ``required`` is given.
+        """
         for directory in sorted((self.root / "spikes").glob("*/")):
             shutil.rmtree(directory)
+        names = list(scripts) if required is None else required
+        self.write("spikes/required.txt", "# fakes\n" + "".join(f"{name}\n" for name in names))
         for name, script in scripts.items():
             self.write(f"spikes/{name}/README.md", f"# Spike: {name}\n")
             if script is not None:
@@ -339,6 +344,23 @@ def spike_without_verify(checkout: Checkout) -> None:
     checkout.spikes(passing=PASSING_SPIKE, unverified=None)
 
 
+def first_required_spike_missing(checkout: Checkout) -> None:
+    checkout.spikes(required=["first", "second"], second=PASSING_SPIKE)
+
+
+def second_required_spike_missing(checkout: Checkout) -> None:
+    checkout.spikes(required=["first", "second"], first=PASSING_SPIKE)
+
+
+def no_required_spike_list(checkout: Checkout) -> None:
+    checkout.spikes(passing=PASSING_SPIKE)
+    (checkout.root / "spikes/required.txt").unlink()
+
+
+def empty_required_spike_list(checkout: Checkout) -> None:
+    checkout.spikes(required=[], passing=PASSING_SPIKE)
+
+
 EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("lint", empty_lint, "no Python sources found under tools/src"),
     ("types", empty_lint, "no Python sources found under tools/src"),
@@ -355,6 +377,10 @@ EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("workflows", malformed_ci_workflow, "actionlint reported problems"),
     ("spikes", no_spikes, "nothing to check: no spikes/*/verify.sh"),
     ("spikes", spike_without_verify, "  passing PASS, unverified FAIL (no verify.sh)"),
+    ("spikes", first_required_spike_missing, "missing: first"),
+    ("spikes", second_required_spike_missing, "missing: second"),
+    ("spikes", no_required_spike_list, "spikes/required.txt is missing"),
+    ("spikes", empty_required_spike_list, "nothing to check: spikes/required.txt lists no spikes"),
 ]
 
 

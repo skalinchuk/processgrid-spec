@@ -7,7 +7,7 @@ Experiments that answer a design question before the specification commits to an
 ## What belongs here
 
 - One directory per question, named after it (for example `schema-profile/`, `expressions/`), with a `README.md` that states the question, how to run the spike, and its results.
-- Prototype code, held to the same quality bar as the rest of the repository: typed, linted, tested. Each spike has its own project files and a `verify.sh` that runs its checks; `scripts/verify.sh` runs every spike's `verify.sh`.
+- Prototype code, held to the same quality bar as the rest of the repository: typed, linted, tested. Each spike has its own project files and a `verify.sh` that runs its checks; `scripts/verify.sh` runs every spike's `verify.sh`, and fails when a spike listed in [`required.txt`](required.txt) is missing.
 - Corpora and fixtures the spike measures, with the exact versions of the libraries that produced them.
 - Reports with the numbers, the method and what remains unknown.
 

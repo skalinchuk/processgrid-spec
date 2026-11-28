@@ -1,0 +1,5 @@
+# The spikes that scripts/verify.sh requires: one directory name under spikes/ per line.
+# A listed spike that is missing fails the check; a spike directory that is not listed is
+# still verified.
+schema-profile
+expressions
