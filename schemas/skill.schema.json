@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/skill.schema.json",
+  "title": "Skill",
+  "description": "A `Skill` manifest: a reusable, typed unit of work with an input type, an output type, the effects it can have, the connections it needs and exactly one implementation — code, a composite chain of other skills, a prompt or a remote call. A skill is a versioned kind. Explained in docs/manifests/skill.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, always `Skill` here.",
+      "type": "string",
+      "const": "Skill"
+    },
+    "metadata": {
+      "$ref": "common/versioned-metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of a skill.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the skill does, when to use it and what it returns, written for the person or the model that decides whether to call it. An agent's model is given this text as the description of the skill.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "input": {
+          "description": "The type of the input of the skill. When it is left out, the skill takes no input, which is the same as the type of the empty, closed object.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "output": {
+          "description": "The type of the output of the skill. Every skill has one.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "effects": {
+          "description": "Every effect the skill can have in the world, each listed once. A skill that only computes its output lists none.",
+          "type": "array",
+          "items": {
+            "$ref": "common/effect.schema.json"
+          },
+          "uniqueItems": true
+        },
+        "connections": {
+          "$ref": "#/$defs/connections"
+        },
+        "implementation": {
+          "$ref": "#/$defs/implementation"
+        }
+      },
+      "required": [
+        "description",
+        "output",
+        "effects",
+        "implementation"
+      ],
+      "additionalProperties": false
+    },
+    "localName": {
+      "description": "The local name of a connection of the skill: a key of its `connections`.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "connections": {
+      "description": "The connections the skill needs: a map from a local name, chosen by the author of the skill, to the name of the connection type the connection must have. The map is open because its keys are names; each key has the form of a manifest name.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The local name of the connection.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "common/connection-type.schema.json"
+      }
+    },
+    "implementation": {
+      "description": "How the skill does its work: exactly one implementation, chosen by `kind`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/codeImplementation"
+        },
+        {
+          "$ref": "#/$defs/compositeImplementation"
+        },
+        {
+          "$ref": "#/$defs/promptImplementation"
+        },
+        {
+          "$ref": "#/$defs/remoteImplementation"
+        }
+      ]
+    },
+    "codeImplementation": {
+      "description": "A function written in the language of an engine, shipped in the code of the package.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of implementation.",
+          "type": "string",
+          "const": "code"
+        },
+        "runtime": {
+          "description": "The language runtime the function is written for.",
+          "type": "string",
+          "enum": [
+            "python",
+            "typescript",
+            "dotnet",
+            "java"
+          ]
+        },
+        "entrypoint": {
+          "description": "The function, written `<module>:<symbol>`: the module, or the type for the runtimes that have no modules, and the name of the function in it. What a module and a symbol are for each runtime is defined in docs/manifests/skill.md.",
+          "type": "string",
+          "pattern": "^[^\\s:]+:[^\\s:]+$",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "kind",
+        "runtime",
+        "entrypoint"
+      ],
+      "additionalProperties": false
+    },
+    "compositeImplementation": {
+      "description": "A chain of other skills, run one after the other, each exactly once; the output of the skill is computed from the outputs of the chain.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of implementation.",
+          "type": "string",
+          "const": "composite"
+        },
+        "steps": {
+          "description": "The elements of the chain, in the order in which they run.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/compositeStep"
+          },
+          "minItems": 1
+        },
+        "result": {
+          "description": "The output of the skill: an expression over `input` and the outputs of the elements, `steps.<id>.output`.",
+          "$ref": "common/expression.schema.json"
+        }
+      },
+      "required": [
+        "kind",
+        "steps",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "compositeStep": {
+      "description": "One element of a composite chain: the skill it calls and how its input is made.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The identifier of the element, unique in the chain, by which later elements and the result refer to its output as `steps.<id>.output`.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "maxLength": 63
+        },
+        "uses": {
+          "description": "The skill the element calls, by name and version range. An agent or a process may stand in the place of a skill.",
+          "$ref": "common/manifest-reference.schema.json"
+        },
+        "with": {
+          "$ref": "#/$defs/inputMapping"
+        },
+        "connections": {
+          "description": "How the connections the called skill needs are bound: a map from a local name of the called skill to a local name of this skill. A connection of the called skill that is not in the map is bound to the connection of this skill with the same local name. The map is open because its keys are names.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A local name of a connection of the called skill.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/localName"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "uses"
+      ],
+      "additionalProperties": false
+    },
+    "inputMapping": {
+      "description": "The input of the called skill: either one expression whose value is the whole input, or a map from the names of the members of the input to their values. When it is left out, the input is the empty object.",
+      "anyOf": [
+        {
+          "$ref": "common/expression.schema.json"
+        },
+        {
+          "description": "A map from the name of a member of the input to its value. A string anywhere in a value is an expression, a template or a literal, as the expression profile defines. The map is open because its keys are the members of the input of the called skill.",
+          "type": "object",
+          "additionalProperties": {
+            "description": "The value of the member: JSON data in which strings may hold expressions."
+          }
+        }
+      ]
+    },
+    "promptImplementation": {
+      "description": "One call of an AI model with a prompt made from a template, whose answer is the structured output of the skill. There is no loop and no use of tools; an agent is for that.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of implementation.",
+          "type": "string",
+          "const": "prompt"
+        },
+        "model": {
+          "description": "The model that is called; `model.connection` is a local name of the skill's `connections`.",
+          "$ref": "common/model.schema.json"
+        },
+        "template": {
+          "description": "The prompt, as Markdown with `{{ name }}` placeholders for the variables: written inline, or kept in a file of the package. The template is literal text; `${` in it is not an expression.",
+          "anyOf": [
+            {
+              "description": "The template, written inline.",
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "$ref": "common/file-reference.schema.json"
+            }
+          ]
+        },
+        "variables": {
+          "description": "The variables of the template: a map from the name of a variable to its value, a string that is an expression, a template or a literal over the scope `input`. The map is open because its keys are names.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of the variable, as it is written in a placeholder.",
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "description": "The value of the variable.",
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "model",
+        "template"
+      ],
+      "additionalProperties": false
+    },
+    "remoteImplementation": {
+      "description": "A call to an external endpoint through an adapter that a package supplies, such as an adapter for a tool protocol or for a described HTTP interface.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of implementation.",
+          "type": "string",
+          "const": "remote"
+        },
+        "adapter": {
+          "description": "The adapter that makes the call, written `<package>/<name>`: the name of the package that supplies it and the name of the adapter in that package.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "maxLength": 127
+        },
+        "endpoint": {
+          "description": "Where the call goes: an absolute URI, or a connection of the skill that holds the address and the credentials.",
+          "anyOf": [
+            {
+              "description": "An absolute URI with a scheme, such as `https://tools.lab.example/mcp`.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9+.-]*:\\S+$",
+              "maxLength": 2048
+            },
+            {
+              "description": "A connection of the skill, named by its local name.",
+              "type": "object",
+              "properties": {
+                "connection": {
+                  "$ref": "#/$defs/localName"
+                }
+              },
+              "required": [
+                "connection"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "configuration": {
+          "description": "The configuration of the adapter for this skill, such as the name of the remote operation. Its schema is declared with the adapter, so the object is open here; it is literal data, in which `${` is not an expression, and it never holds a secret.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "kind",
+        "adapter",
+        "endpoint"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

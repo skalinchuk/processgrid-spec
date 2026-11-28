@@ -15,6 +15,8 @@ Schema definitions that more than one manifest kind uses, such as the manifest e
 | [`expression.schema.json`](expression.schema.json), [`template.schema.json`](template.schema.json), [`plain-path.schema.json`](plain-path.schema.json) | The shapes of strings that hold expressions. |
 | [`effect.schema.json`](effect.schema.json), [`effect-declarations.schema.json`](effect-declarations.schema.json) | The name of an effect, and declarations of effects. |
 | [`effects.json`](effects.json) | The core effects with their definitions. It is a table in the form of `effect-declarations.schema.json`, not a schema. |
+| [`connection-type.schema.json`](connection-type.schema.json) | The name of a connection type, built-in or declared by a package. |
+| [`model.schema.json`](model.schema.json) | The model a prompt skill or an agent calls: a connection and the parameters of the calls. |
 | [`duration.schema.json`](duration.schema.json) | A length of time such as `1h30m`. |
 | [`secret-reference.schema.json`](secret-reference.schema.json) | A reference to a secret by name. |
 | [`file-reference.schema.json`](file-reference.schema.json) | A reference to a file of the package by relative path. |

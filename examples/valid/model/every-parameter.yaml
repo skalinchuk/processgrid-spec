@@ -1,0 +1,7 @@
+connection: assistant-model
+parameters:
+  temperature: 0.2
+  topP: 1
+  maxOutputTokens: 1024
+  stopSequences:
+    - END OF REPORT

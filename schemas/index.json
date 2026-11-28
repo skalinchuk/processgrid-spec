@@ -39,5 +39,8 @@
   "trigger-state": "schemas/triggers/state.schema.json",
   "trigger-channel": "schemas/triggers/channel.schema.json",
   "trigger-manual": "schemas/triggers/manual.schema.json",
-  "trigger-type-declarations": "schemas/common/trigger-type-declarations.schema.json"
+  "trigger-type-declarations": "schemas/common/trigger-type-declarations.schema.json",
+  "skill": "schemas/skill.schema.json",
+  "connection-type": "schemas/common/connection-type.schema.json",
+  "model": "schemas/common/model.schema.json"
 }

@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: book-centrifuge
+  version: 1.0.0
+spec:
+  description: Books a slot on a shared centrifuge through the instrument scheduler.
+  input:
+    type: object
+    properties:
+      minutes:
+        type: integer
+        minimum: 1
+    required:
+      - minutes
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      slot:
+        type: string
+    required:
+      - slot
+    additionalProperties: false
+  effects:
+    - network.write
+  connections:
+    scheduler: lab-tools/tool-server
+  implementation:
+    kind: remote
+    adapter: lab-tools/tool-protocol
+    endpoint:
+      connection: scheduler
+    configuration:
+      operation: book-slot

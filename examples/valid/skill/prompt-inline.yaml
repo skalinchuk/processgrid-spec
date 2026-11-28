@@ -1,0 +1,37 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: summarise-assay
+  version: 1.0.0
+spec:
+  description: Writes a one-sentence summary of an assay result for the report.
+  input:
+    type: object
+    properties:
+      assay:
+        type: string
+    required:
+      - assay
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      summary:
+        type: string
+    required:
+      - summary
+    additionalProperties: false
+  effects:
+    - model.invoke
+  connections:
+    writer: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: writer
+    template: |
+      Summarise this assay result in one sentence:
+
+      {{ assay }}
+    variables:
+      assay: ${ input.assay }

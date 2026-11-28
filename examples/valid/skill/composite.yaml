@@ -1,0 +1,51 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: receive-sample
+  version: 0.3.0
+spec:
+  description: Registers an incoming sample, weighs it and returns its record with the mass.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      origin:
+        type: string
+    required:
+      - sampleId
+      - origin
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      grams:
+        type: number
+    required:
+      - sampleId
+      - grams
+    additionalProperties: false
+  effects:
+    - database.write
+    - network.read
+    - lab-instruments/balance.read
+  connections:
+    lims: lab-records/lims
+    bench-balance: lab-instruments/balance
+  implementation:
+    kind: composite
+    steps:
+      - id: register
+        uses: register-sample@^2.1
+        with:
+          sampleId: ${ input.sampleId }
+          note: Received from ${ input.origin }
+          priority: 3
+      - id: weigh
+        uses: weigh-sample@~1.2
+        with: ${ steps.register.output }
+        connections:
+          balance: bench-balance
+    result: "${ {'sampleId': input.sampleId, 'grams': steps.weigh.output.grams} }"

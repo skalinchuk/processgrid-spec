@@ -1,0 +1,23 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: weigh-sample
+  version: 1.2.0
+spec:
+  description: Weighs a sample on the bench balance and returns its mass in grams.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: number
+  effects:
+    - network.read
+  implementation:
+    kind: remote
+    adapter: tool-protocol
+    endpoint: https://tools.lab.example/mcp

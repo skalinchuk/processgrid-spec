@@ -1,0 +1,30 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: weigh-sample
+  version: 1.2.0
+  description: Reads the bench balance of the laboratory.
+  labels:
+    lab.example/bench: b-12
+spec:
+  description: Weighs a received sample on the bench balance and returns its mass in grams.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+        pattern: "^S-[0-9]{6}$"
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    $ref: types/sample.schema.json#/$defs/WeighedSample
+  effects:
+    - network.read
+    - lab-instruments/balance.read
+  connections:
+    balance: lab-instruments/balance
+  implementation:
+    kind: code
+    runtime: python
+    entrypoint: lab_skills.weighing:weigh_sample

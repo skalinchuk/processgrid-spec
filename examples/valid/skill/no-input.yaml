@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: read-room-temperature
+  version: 1.0.0
+spec:
+  description: Reads the temperature of the cold room in degrees Celsius.
+  output:
+    type: number
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: typescript
+    entrypoint: src/cold-room.js:readTemperature

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/connection-type.schema.json",
+  "title": "Connection type name",
+  "description": "The name of a connection type, the kind of external system a connection configures: a built-in type of the specification such as `model-provider`, written as a name, or a type a package declares in its own namespace, written `<package>/<name>` such as `lab-instruments/balance`. Explained in docs/manifests/connection.md.",
+  "type": "string",
+  "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+  "maxLength": 127
+}

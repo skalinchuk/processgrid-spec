@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/model.schema.json",
+  "title": "Model",
+  "description": "The AI model that a prompt skill or an agent calls: the local name of a connection of the built-in type `model-provider`, and the parameters of the calls. The set of parameters is closed, so that a misspelt parameter is an error and not a value that a provider silently ignores. Explained in docs/manifests/skill.md.",
+  "type": "object",
+  "properties": {
+    "connection": {
+      "description": "The local name of the connection of the type `model-provider` through which the model is called. Which connection manifest the name stands for is decided where the skill or agent is bound to an environment.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    }
+  },
+  "required": [
+    "connection"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "parameters": {
+      "description": "The parameters of every call of the model. A parameter that is left out takes the default of the provider.",
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "description": "How random the sampling of the model is: 0 is the least random. The upper bound depends on the provider.",
+          "type": "number",
+          "minimum": 0
+        },
+        "topP": {
+          "description": "Nucleus sampling: the model samples only from the most probable tokens whose probabilities add up to this share.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "maxOutputTokens": {
+          "description": "The largest number of tokens the model may produce in one call.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "stopSequences": {
+          "description": "Texts at which the model stops producing output; the text that stops it is not part of the output.",
+          "type": "array",
+          "items": {
+            "description": "One text at which the model stops.",
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

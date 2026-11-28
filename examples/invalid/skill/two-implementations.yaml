@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: weigh-sample
+  version: 1.2.0
+spec:
+  description: Weighs a sample on the bench balance and returns its mass in grams.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: number
+  effects:
+    - model.invoke
+  connections:
+    balance-model: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: balance-model
+    template: Estimate the mass of the sample {{ sampleId }}.
+    runtime: python
+    entrypoint: lab_skills.weighing:weigh_sample

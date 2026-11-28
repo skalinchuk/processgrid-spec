@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: look-up-reference-range
+  version: 0.1.0
+spec:
+  description: Looks up the reference range of an analyte in the public catalogue of the laboratory.
+  input:
+    type: object
+    properties:
+      analyte:
+        type: string
+    required:
+      - analyte
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      low:
+        type: number
+      high:
+        type: number
+    required:
+      - low
+      - high
+    additionalProperties: false
+  effects:
+    - network.read
+  implementation:
+    kind: remote
+    adapter: lab-tools/described-http
+    endpoint: https://catalogue.lab.example/api

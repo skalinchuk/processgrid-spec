@@ -1,0 +1,49 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: classify-sample
+  version: 2.0.0-rc.1
+spec:
+  description: Classifies a sample from the free-text note written when it was received.
+  input:
+    type: object
+    properties:
+      note:
+        type: string
+      grams:
+        type: number
+    required:
+      - note
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      category:
+        type: string
+        enum:
+          - blood
+          - soil
+          - water
+          - other
+    required:
+      - category
+    additionalProperties: false
+  effects:
+    - model.invoke
+  connections:
+    classifier: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: classifier
+      parameters:
+        temperature: 0
+        topP: 0.9
+        maxOutputTokens: 200
+        stopSequences:
+          - "###"
+    template:
+      file: prompts/classify-sample.md
+    variables:
+      note: ${ input.note }
+      mass: ${ input.grams } g
