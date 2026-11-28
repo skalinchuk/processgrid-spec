@@ -536,6 +536,19 @@ How the common needs of a process are written in this profile. Each line is a wh
 
 A type mismatch is reported before the expression runs, never as a value: `input.total == '100'` (`PGX203`), `steps.checkout.output.stauts` (`PGX202`), `input.total.startsWith('1')` (`PGX204`).
 
+### Not expressible in this profile
+
+These common needs have no expression in this profile. The first three would be closed by functions of the standard extension libraries of CEL, which the profile leaves out ([What is removed from CEL](#what-is-removed-from-cel)); the other three have no counterpart in any standard library of CEL. Whether to add any of them is an [open question](#open-questions).
+
+| Need | Why | What an author does instead |
+| --- | --- | --- |
+| Lower case before comparing | No case conversion; `lowerAscii` is in the strings extension of CEL. | Compare with each expected spelling, or convert in a step. |
+| The first n items of a list | No slice; `slice` is in the lists extension of CEL. | For a small fixed n, `[l[0], l[1]]` guarded by `size(l)`; otherwise slice in a step. |
+| Remove duplicates from a list | No duplicate removal; `distinct` is in the lists extension of CEL. | Remove them in a step. |
+| Sum a field over a list | No sum and no fold macro. | Compute the sum in a step. |
+| Merge two objects | A map literal cannot take the members of another map, and no function merges maps. | Write the object out field by field, with `has()` and defaults, or merge in a step. |
+| Exact decimal arithmetic | Numbers are binary doubles and there is no decimal type ([Numbers, decimals and money](#numbers-decimals-and-money)). | Model amounts in integer minor units. |
+
 ## Open questions
 
 - **Positions in diagnostics.** The diagnostic format has no member for an offset inside a string. A member such as `span` with an offset and a length, in code points, would let a program point at the mistake; it is a change of the common diagnostic schema, not of this profile.

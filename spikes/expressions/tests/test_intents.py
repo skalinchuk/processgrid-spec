@@ -81,15 +81,43 @@ def test_at_least_forty_intents_cover_every_behaviour() -> None:
     assert {i.behaviour for i in INTENTS} == set(range(1, 46))
 
 
-# The behaviours the profile must express.
+# The behaviours the profile must express, marked R in the intents' README.
 REQUIRED = {*range(1, 16), 17, *range(19, 25), 26, 29, 35, 42, 43, 44, 45}
 
+# The behaviours the profile does not express: the need as the profile names it, and the reason.
+# The profile lists the same needs under "Not expressible in this profile".
+CEL_GAPS: dict[int, tuple[str, str]] = {
+    16: ("Exact decimal arithmetic", "numbers are binary doubles; the profile has no decimal type"),
+    25: ("The first n items of a list", "no slice function; the CEL list extension has one"),
+    30: ("Remove duplicates from a list", "no distinct function; the CEL list extension has one"),
+    31: ("Sum a field over a list", "no sum function and no fold macro"),
+    34: ("Merge two objects", "a map literal cannot take the members of another map"),
+    40: ("Lower case before comparing", "no case conversion; the CEL string extension has one"),
+}
 
-def test_cel_expresses_every_required_behaviour() -> None:
-    for behaviour in REQUIRED:
+
+def test_cel_expresses_every_behaviour_but_the_listed_gaps() -> None:
+    behaviours = {i.behaviour for i in INTENTS}
+    inexpressible = {i.behaviour for i in INTENTS if not i.expressible("cel")}
+    assert inexpressible == set(CEL_GAPS)
+    for behaviour in sorted(behaviours - set(CEL_GAPS)):
         intents = [i for i in INTENTS if i.behaviour == behaviour]
-        assert intents
         assert all(i.expressible("cel") for i in intents), behaviour
+
+
+def test_no_required_behaviour_is_a_gap() -> None:
+    assert {i.behaviour for i in INTENTS} >= REQUIRED
+    assert not REQUIRED & set(CEL_GAPS)
+
+
+def test_the_profile_lists_the_same_gaps() -> None:
+    profile = (INTENTS[0].path.parents[3] / "profiles" / "expression-cel.md").read_text(
+        encoding="utf-8"
+    )
+    section = profile.split("### Not expressible in this profile", 1)[1].split("\n#", 1)[0]
+    rows = re.findall(r"^\| ([^|]+?) \|", section, flags=re.MULTILINE)
+    listed = {row for row in rows if row not in ("Need", "---")}
+    assert listed == {need for need, _ in CEL_GAPS.values()}
 
 
 # The CEL expressions of the intents, cross-checked against the two CEL libraries for Python.

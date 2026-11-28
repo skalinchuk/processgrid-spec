@@ -87,7 +87,7 @@ The behaviours the set covers. The profile is required to express those marked *
 | JSONata | 54 of 55 | 1 of 6 (names check) | 6 |
 | JMESPath | 44 of 55 | 1 of 6 (names check) | 16 |
 
-- **CEL** cannot express: exact decimal arithmetic (`decimal-sum-exact`), duplicate removal, case conversion, merging objects, slicing, and a sum. Each is in an extension library of CEL that the profile leaves out; the largest and smallest value are expressible but quadratic.
+- **CEL** cannot express: exact decimal arithmetic (`decimal-sum-exact`), duplicate removal, case conversion, merging objects, slicing, and a sum. Case conversion, slicing and duplicate removal are in the standard extension libraries of CEL that the profile leaves out; a sum, merging and decimals are in none. The profile lists the six under [Not expressible in this profile](../../../profiles/expression-cel.md#not-expressible-in-this-profile), and [`tests/test_intents.py`](../tests/test_intents.py) checks that they are exactly the behaviours the intents mark inexpressible for CEL. The largest and smallest value are expressible but quadratic.
 - **JSONata** expresses everything but exact decimal arithmetic: `$round(input.a + input.b, 2) = 0.3` is right only for amounts with at most two decimals. It reports one of the six type errors (the misspelt name), and only through the spike's names check.
 - **JMESPath** cannot express arithmetic, remainders, timestamps, regular expressions, case conversion, duplicate removal, a map lookup by a computed key, or a filter that compares with a value outside the current element. The community dialect of JMESPath adds arithmetic and the root reference `$`; see [the survey](../survey.md).
 

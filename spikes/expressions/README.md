@@ -69,7 +69,7 @@ The prototype's values were compared with two CEL libraries for Python on all 13
 ### What argues for changing the profile
 
 - **Numeric comparisons across `int` and `double`** (`input.temperature > 30`) are accepted by the profile, as the CEL runtime defines them, although the CEL checker rejects them. One library (`cel-python`) rejects them at run time. If engines are to reuse CEL libraries, this deviation needs a decision.
-- **The missing functions** — a sum, the greatest and least, case conversion, duplicate removal, slicing, merging — are the six intents CEL cannot satisfy. All are in CEL's extension libraries, which the libraries implement unevenly. The benchmark should show whether authors miss them.
+- **The missing functions** — case conversion, slicing, duplicate removal, a sum and merging — are five of the six intents CEL cannot satisfy; the sixth is exact decimal arithmetic. Case conversion, slicing and duplicate removal are in CEL's standard extension libraries, which the libraries implement unevenly; a sum and merging are in none. The greatest and least of a list are expressible, but only quadratically, and are in the math extension. The benchmark should show whether authors miss them.
 - **Presence tests** are strict: reading an optional field needs `has()` first, and `has(a.b) && has(a.b.c) ? a.b.c : d` is long for a deep optional path. The optional types of CEL (`a.?b.?c.orValue(d)`) would be shorter, but they are an extension.
 - **Positions**: the diagnostic format has no member for an offset inside a string, so the prototype writes the offset into the message. A member for it is proposed in the profile's open questions.
 
