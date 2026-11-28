@@ -18,5 +18,16 @@
   "secret-reference": "schemas/common/secret-reference.schema.json",
   "file-reference": "schemas/common/file-reference.schema.json",
   "metadata": "schemas/common/metadata.schema.json",
-  "versioned-metadata": "schemas/common/versioned-metadata.schema.json"
+  "versioned-metadata": "schemas/common/versioned-metadata.schema.json",
+  "process": "schemas/process.schema.json",
+  "step-skill": "schemas/steps/skill.schema.json",
+  "step-agent": "schemas/steps/agent.schema.json",
+  "step-branch": "schemas/steps/branch.schema.json",
+  "step-map": "schemas/steps/map.schema.json",
+  "step-parallel": "schemas/steps/parallel.schema.json",
+  "step-subprocess": "schemas/steps/subprocess.schema.json",
+  "step-wait": "schemas/steps/wait.schema.json",
+  "step-human": "schemas/steps/human.schema.json",
+  "step-set": "schemas/steps/set.schema.json",
+  "step-end": "schemas/steps/end.schema.json"
 }

@@ -1,0 +1,7 @@
+kind: subprocess
+uses: assay-report@~0.4
+with:
+  batchId: ${ input.batchId }
+mode: sync
+timeout: 1h
+next: done

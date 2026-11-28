@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/map.schema.json",
+  "title": "Map step",
+  "description": "A step of kind `map`: it runs its body, a sub-graph, once for each item of a list, at most `concurrency` items at a time, and completes with the list of the outputs of the body in the order of the items. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `map`.",
+      "type": "string",
+      "const": "map"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "items": {
+      "description": "The list to map over: a whole-value expression whose value is a list.",
+      "$ref": "../common/expression.schema.json"
+    },
+    "as": {
+      "description": "The name under which the body reads the current item, as a scope of its expressions. Without it the name is `item`. It is a lower camelCase identifier and is not the name of another scope.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "maxLength": 63
+    },
+    "concurrency": {
+      "description": "The largest number of items whose body runs at the same time: a positive integer, or `unbounded` to state explicitly that every item may run at once. There is no default.",
+      "anyOf": [
+        {
+          "description": "A limit on the number of items that run at the same time.",
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "description": "No limit: every item may run at once.",
+          "const": "unbounded"
+        }
+      ]
+    },
+    "body": {
+      "description": "The sub-graph that runs for each item. Its `end` steps give the output for the item; an `end` step with a failure fails the item.",
+      "$ref": "../process.schema.json#/$defs/graph"
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "items",
+    "concurrency",
+    "body",
+    "next"
+  ],
+  "additionalProperties": false
+}

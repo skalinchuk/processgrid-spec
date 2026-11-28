@@ -1,0 +1,4 @@
+kind: branch
+cases:
+  - when: ${ steps.assessHazard.output.hazard == 'none' }
+    next: accept

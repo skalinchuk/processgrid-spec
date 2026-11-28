@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: label-sample
+  version: 1.0.0
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labelId:
+        type: string
+    required:
+      - labelId
+    additionalProperties: false
+  errors:
+    printer-jammed:
+      description: The label printer jammed.
+      retryable: true
+  start: done
+  steps:
+    done:
+      kind: end
+      fail:
+        error: printer-jammed

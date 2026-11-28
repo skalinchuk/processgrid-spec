@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/set.schema.json",
+  "title": "Set step",
+  "description": "A step of kind `set`: it changes the state of the run by expressions, without a side effect. Every expression reads the scopes as they were before the step, and then the fields are replaced at once. It has no output. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `set`.",
+      "type": "string",
+      "const": "set"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "assign": {
+      "description": "The fields of the state to replace: a map from the name of a top-level field of the state to its new value, which may hold expressions. Fields that are not named keep their value. The map is open because its keys are the names of fields of the state.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of a top-level field of the state type.",
+        "type": "string",
+        "pattern": "^[_A-Za-z][_A-Za-z0-9]*$",
+        "maxLength": 128
+      },
+      "additionalProperties": {
+        "$ref": "../process.schema.json#/$defs/value"
+      }
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    }
+  },
+  "required": [
+    "kind",
+    "assign",
+    "next"
+  ],
+  "additionalProperties": false
+}

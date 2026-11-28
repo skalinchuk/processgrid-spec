@@ -1,0 +1,4 @@
+kind: subprocess
+with:
+  batchId: ${ input.batchId }
+next: done

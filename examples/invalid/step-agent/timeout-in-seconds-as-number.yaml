@@ -1,0 +1,4 @@
+kind: agent
+uses: hazard-classifier@^2
+timeout: 600
+next: route

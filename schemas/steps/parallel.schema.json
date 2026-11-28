@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/parallel.schema.json",
+  "title": "Parallel step",
+  "description": "A step of kind `parallel`: it runs two or more named branches, each a sub-graph, at the same time, and joins them by its join rule. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `parallel`.",
+      "type": "string",
+      "const": "parallel"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "branches": {
+      "description": "The branches: a map from the name of each branch to its sub-graph. The map is open because its keys are names the author chooses.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the branch, a lower camelCase identifier.",
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "../process.schema.json#/$defs/graph"
+      }
+    },
+    "join": {
+      "description": "When the step completes. `all`, the default: when every branch has completed; the output is an object with the output of each branch under its name, and a branch that fails cancels the others and fails the step. `first`: when the first branch completes; the others are cancelled, the output is an object with the name of that branch in `branch` and its output in `output`, and the step fails only when every branch fails.",
+      "type": "string",
+      "enum": [
+        "all",
+        "first"
+      ]
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "branches",
+    "next"
+  ],
+  "additionalProperties": false
+}

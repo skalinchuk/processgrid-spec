@@ -1,0 +1,113 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: batch-analysis
+  version: 0.3.0
+  description: Waits for a batch to arrive, analyses every sample of it and files a report.
+spec:
+  input:
+    type: object
+    properties:
+      batchId:
+        type: string
+      sampleIds:
+        type: array
+        items:
+          type: string
+    required:
+      - batchId
+      - sampleIds
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      reportId:
+        type: string
+    required:
+      - reportId
+    additionalProperties: false
+  start: awaitDelivery
+  steps:
+    awaitDelivery:
+      kind: wait
+      until:
+        type: signal
+        signal: batch-delivered
+        payload:
+          type: object
+          properties:
+            receivedBy:
+              type: string
+          required:
+            - receivedBy
+          additionalProperties: false
+      timeout: 3d
+      next: analyseSamples
+    analyseSamples:
+      kind: map
+      items: ${ input.sampleIds }
+      as: sampleId
+      concurrency: 4
+      body:
+        start: prepare
+        steps:
+          prepare:
+            kind: skill
+            uses: prepare-aliquot@^1
+            with:
+              sampleId: ${ sampleId }
+            next: assays
+          assays:
+            kind: parallel
+            branches:
+              spectrometry:
+                start: runSpectrometry
+                steps:
+                  runSpectrometry:
+                    kind: skill
+                    uses: run-spectrometry@^3.1
+                    with:
+                      aliquot: ${ steps.prepare.output }
+                    next: spectrometryDone
+                  spectrometryDone:
+                    kind: end
+                    output: ${ steps.runSpectrometry.output }
+              chromatography:
+                start: runChromatography
+                steps:
+                  runChromatography:
+                    kind: skill
+                    uses: run-chromatography@^2
+                    with:
+                      aliquot: ${ steps.prepare.output }
+                    next: chromatographyDone
+                  chromatographyDone:
+                    kind: end
+                    output: ${ steps.runChromatography.output }
+            join: all
+            timeout: 6h
+            next: sampleDone
+          sampleDone:
+            kind: end
+            output:
+              sampleId: ${ sampleId }
+              assays: ${ steps.assays.output }
+      next: settle
+    settle:
+      kind: wait
+      until:
+        type: duration
+        duration: 15m
+      next: fileReport
+    fileReport:
+      kind: subprocess
+      uses: assay-report@~0.4
+      with:
+        batchId: ${ input.batchId }
+        results: ${ steps.analyseSamples.output }
+      mode: sync
+      next: done
+    done:
+      kind: end
+      output:
+        reportId: ${ steps.fileReport.output.reportId }

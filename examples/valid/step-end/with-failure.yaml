@@ -1,0 +1,6 @@
+kind: end
+fail:
+  error: sample-rejected
+  message: Sample ${ input.sampleId } was rejected.
+  payload:
+    reason: ${ steps.review.output.reason }

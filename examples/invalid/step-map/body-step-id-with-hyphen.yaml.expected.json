@@ -1,0 +1,10 @@
+[
+  {
+    "code": "PGS014",
+    "pointer": "/body/start"
+  },
+  {
+    "code": "PGS006",
+    "pointer": "/body/steps"
+  }
+]

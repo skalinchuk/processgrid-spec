@@ -1,0 +1,5 @@
+kind: wait
+until:
+  type: timestamp
+  timestamp: ${ input.collectAt }
+next: collect

@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/process.schema.json",
+  "title": "Process",
+  "description": "A `Process` manifest: a business process as a typed graph of steps over a typed state. It declares the types of its input, its output and its state, the typed failures it can end with, the step it starts at and its steps. `Process` is a versioned kind. The schema of each of the ten step kinds is in steps/ beside this schema; the definitions the step schemas share are in the `$defs` of this schema. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, which is `Process`.",
+      "type": "string",
+      "const": "Process"
+    },
+    "metadata": {
+      "description": "The name and the version that identify this version of the process, with an optional description and labels.",
+      "$ref": "common/versioned-metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of a process: its types, its typed failures and its graph of steps.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "The type of the input of a run: what the trigger or the caller passes in. Expressions read it in the scope `input`.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "output": {
+          "description": "The type of the output of a run that completes. The `output` of every `end` step that completes the run must have this type.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "state": {
+          "description": "The type of the state of a run: an object that `set` steps change and that expressions read in the scope `state`. A process without it has no state.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "initialState": {
+          "description": "The state at the start of a run, a value of the `state` type. Strings in it may hold expressions that read the scope `input`. A process with a state type must give it.",
+          "$ref": "#/$defs/value"
+        },
+        "errors": {
+          "$ref": "#/$defs/errorDeclarations"
+        },
+        "start": {
+          "description": "The identifier of the step a run begins with.",
+          "$ref": "#/$defs/stepId"
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        }
+      },
+      "required": [
+        "input",
+        "output",
+        "start",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "stepId": {
+      "description": "The identifier of a step: a lower camelCase identifier, a lower-case letter followed by letters and digits, at most 63 characters, such as `weighSample`. It is an identifier of the expression profile, so `steps.<id>.output` always parses; a hyphen would read as a subtraction.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "maxLength": 63
+    },
+    "steps": {
+      "description": "The steps of a graph: a map from the identifier of each step to the step. The map is open because its keys are identifiers the author chooses.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The identifier of the step.",
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "step": {
+      "description": "One step, discriminated by its `kind`.",
+      "anyOf": [
+        {
+          "$ref": "steps/skill.schema.json"
+        },
+        {
+          "$ref": "steps/agent.schema.json"
+        },
+        {
+          "$ref": "steps/branch.schema.json"
+        },
+        {
+          "$ref": "steps/map.schema.json"
+        },
+        {
+          "$ref": "steps/parallel.schema.json"
+        },
+        {
+          "$ref": "steps/subprocess.schema.json"
+        },
+        {
+          "$ref": "steps/wait.schema.json"
+        },
+        {
+          "$ref": "steps/human.schema.json"
+        },
+        {
+          "$ref": "steps/set.schema.json"
+        },
+        {
+          "$ref": "steps/end.schema.json"
+        }
+      ]
+    },
+    "graph": {
+      "description": "A sub-graph of steps inside a step, such as the body of a `map` or a branch of a `parallel`: the step it starts at and its steps. It ends in `end` steps of its own, whose `output` is the result of the sub-graph.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The identifier of the step the sub-graph begins with. It names a step of this sub-graph.",
+          "$ref": "#/$defs/stepId"
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        }
+      },
+      "required": [
+        "start",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "stepDescription": {
+      "description": "What the step does, for a human reader. It has no effect on validation or execution.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "next": {
+      "description": "The identifier of the step that runs after this one completes. It names a step of the same graph.",
+      "$ref": "#/$defs/stepId"
+    },
+    "value": {
+      "description": "A value of a manifest that may hold expressions: any JSON value, in which every string that is a whole value `${ … }` is replaced by the value of its expression and every other string that embeds expressions is evaluated as a template. The schema is open because the value takes the type of the position it is written in; that type is checked by the static rules."
+    },
+    "condition": {
+      "description": "A condition: a whole-value expression that evaluates to a boolean.",
+      "$ref": "common/expression.schema.json"
+    },
+    "errorType": {
+      "description": "The name of an error type: a kebab-case name such as `sample-rejected`, optionally preceded by the name of the package that defines it and `/`, such as `lab-instruments/balance-offline`. The name `timeout` is the core error type of a step whose timeout has passed.",
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 127
+    },
+    "errorDeclarations": {
+      "description": "The error types this process defines: a map from the name of each to its declaration. A run of the process can fail only with these types, and a caller of the process can handle them. The map is open because its keys are names the author chooses.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the error type, a kebab-case name without a package prefix.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/errorDeclaration"
+      }
+    },
+    "errorDeclaration": {
+      "description": "The declaration of one error type of the process.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the failure means, for a human reader and for a caller that decides how to handle it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "payload": {
+          "description": "The type of the payload a failure of this type carries. A failure of an error type without it carries no payload.",
+          "$ref": "common/type-reference.schema.json"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "failure": {
+      "description": "A typed failure: an error type, a message and a payload of the type the error type declares.",
+      "type": "object",
+      "properties": {
+        "error": {
+          "description": "The error type of the failure, one that the process declares in `errors`.",
+          "$ref": "#/$defs/errorType"
+        },
+        "message": {
+          "description": "What went wrong, for a human reader. It may be a template.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "payload": {
+          "description": "The payload of the failure, of the payload type of the error type. It may hold expressions.",
+          "$ref": "#/$defs/value"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "retry": {
+      "description": "How a failed attempt of the step is repeated. Without it a step is attempted once.",
+      "type": "object",
+      "properties": {
+        "maxAttempts": {
+          "description": "The largest number of attempts, the first one included. `1` means that the step is not repeated.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "backoff": {
+          "$ref": "#/$defs/backoff"
+        },
+        "retryOn": {
+          "description": "The error types after which another attempt is made. A failure of another type ends the attempts at once. Without it every error type is retried.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/errorType"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "maxAttempts"
+      ],
+      "additionalProperties": false
+    },
+    "backoff": {
+      "description": "The delay before each repeated attempt. Without it an attempt follows the failure of the previous one at once.",
+      "type": "object",
+      "properties": {
+        "delay": {
+          "description": "The delay before the second attempt.",
+          "$ref": "common/duration.schema.json"
+        },
+        "multiplier": {
+          "description": "The factor by which the delay grows from one attempt to the next. `1`, the default, keeps the delay fixed.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "maxDelay": {
+          "description": "The longest delay; a delay that would grow beyond it is this long.",
+          "$ref": "common/duration.schema.json"
+        }
+      },
+      "required": [
+        "delay"
+      ],
+      "additionalProperties": false
+    },
+    "timeout": {
+      "description": "How long the step may take, from the moment it starts to its result, across all its attempts. When it passes, the step fails with the error type `timeout`. It is greater than zero.",
+      "$ref": "common/duration.schema.json"
+    },
+    "onError": {
+      "description": "What happens when the step fails after its last attempt. A step identifier routes the run to that step, which reads the failure in `steps.<id>.error`. A failure fails the run with that typed failure instead. Without it the run fails with the failure of the step.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stepId"
+        },
+        {
+          "$ref": "#/$defs/failure"
+        }
+      ]
+    }
+  }
+}

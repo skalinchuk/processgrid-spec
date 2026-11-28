@@ -1,0 +1,7 @@
+kind: parallel
+branches:
+  - start: leftDone
+    steps:
+      leftDone:
+        kind: end
+next: compare

@@ -29,11 +29,12 @@ A manifest is a YAML document with a Kubernetes-style envelope:
 apiVersion: processgrid/v1alpha1
 kind: Process
 metadata:
-  name: invoice-approval
+  name: sample-intake
+  version: 1.0.0
 spec: {}
 ```
 
-The example shows the envelope only. The content of `spec` is defined by the schema of each kind, and no schema has been published yet.
+The example shows the envelope only. The content of `spec` is defined by the schema of each kind; a complete process is in [`examples/valid/process/`](examples/valid/process/).
 
 | Kind | What it describes |
 | --- | --- |

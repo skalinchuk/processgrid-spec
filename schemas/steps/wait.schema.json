@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/wait.schema.json",
+  "title": "Wait step",
+  "description": "A step of kind `wait`: it suspends the run until exactly one thing happens — a duration passes, a point in time is reached, a signal arrives or a condition becomes true. A suspended run holds no process and no memory. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `wait`.",
+      "type": "string",
+      "const": "wait"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "until": {
+      "description": "What the step waits for, discriminated by `type`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/duration"
+        },
+        {
+          "$ref": "#/$defs/timestamp"
+        },
+        {
+          "$ref": "#/$defs/signal"
+        },
+        {
+          "$ref": "#/$defs/condition"
+        }
+      ]
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "until",
+    "next"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "duration": {
+      "description": "Wait for a length of time, counted from the moment the step starts. The output is the empty object.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the wait, which is `duration`.",
+          "type": "string",
+          "const": "duration"
+        },
+        "duration": {
+          "description": "How long to wait.",
+          "$ref": "../common/duration.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "duration"
+      ],
+      "additionalProperties": false
+    },
+    "timestamp": {
+      "description": "Wait until a point in time. A point that has passed when the step starts ends the wait at once. The output is the empty object.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the wait, which is `timestamp`.",
+          "type": "string",
+          "const": "timestamp"
+        },
+        "timestamp": {
+          "description": "The point in time: an RFC 3339 date and time with an offset, such as `2026-03-02T08:00:00Z`, or a whole-value expression whose value is a timestamp.",
+          "type": "string",
+          "pattern": "^(?:[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])|\\$\\{\\s*\\S(?:.|[\\n\\r\\u2028\\u2029])*\\})$",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "type",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "signal": {
+      "description": "Wait until a signal of the given name is sent to the run. The output is the payload of the signal.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the wait, which is `signal`.",
+          "type": "string",
+          "const": "signal"
+        },
+        "signal": {
+          "description": "The name of the signal, a kebab-case name such as `sample-arrived`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "payload": {
+          "description": "The type of the payload of the signal. A signal whose payload does not have it is rejected and does not end the wait. Without it the signal carries no payload.",
+          "$ref": "../common/type-reference.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "signal"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "description": "Wait until a condition over the run is true. It is evaluated when the step starts and again every time the state of the run changes, for example through a concurrent branch of a `parallel`. The output is the empty object.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The form of the wait, which is `condition`.",
+          "type": "string",
+          "const": "condition"
+        },
+        "condition": {
+          "description": "The condition, a boolean whole-value expression.",
+          "$ref": "../process.schema.json#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "condition"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

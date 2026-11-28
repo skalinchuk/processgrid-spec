@@ -1,0 +1,5 @@
+kind: skill
+uses: weigh-sample@^1.2
+onError:
+  message: The balance failed.
+next: recordMass

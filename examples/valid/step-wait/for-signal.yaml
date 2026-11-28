@@ -1,0 +1,15 @@
+kind: wait
+until:
+  type: signal
+  signal: batch-delivered
+  payload:
+    type: object
+    properties:
+      receivedBy:
+        type: string
+    required:
+      - receivedBy
+    additionalProperties: false
+timeout: 3d
+onError: chaseCourier
+next: analyse

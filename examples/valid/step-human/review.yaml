@@ -1,0 +1,26 @@
+kind: human
+title: Review sample ${ input.sampleId }
+instructions: Check the hazard classification and accept or reject the sample.
+form:
+  type: object
+  properties:
+    accept:
+      type: boolean
+    reason:
+      type: string
+  required:
+    - accept
+    - reason
+  additionalProperties: false
+assignees:
+  - group:lab-technicians
+  - ${ input.submittedBy }
+dueIn: 4h
+timeout: 1d
+onTimeout:
+  action: escalate
+  assignees:
+    - group:lab-managers
+  timeout: 4h
+onError: notifyManager
+next: decide

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/skill.schema.json",
+  "title": "Skill step",
+  "description": "A step of kind `skill`: it invokes one version of a skill with an input and completes with the skill's output, which later steps read as `steps.<id>.output`. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `skill`.",
+      "type": "string",
+      "const": "skill"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "uses": {
+      "description": "The skill to invoke, as `name@range`.",
+      "$ref": "../common/manifest-reference.schema.json"
+    },
+    "with": {
+      "description": "The input of the skill: a value of the input type of the skill, in which strings may hold expressions. Without it the input is the empty object.",
+      "$ref": "../process.schema.json#/$defs/value"
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "retry": {
+      "$ref": "../process.schema.json#/$defs/retry"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "uses",
+    "next"
+  ],
+  "additionalProperties": false
+}

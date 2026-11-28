@@ -1,0 +1,14 @@
+kind: parallel
+branches:
+  left:
+    start: leftDone
+    steps:
+      leftDone:
+        kind: end
+  right:
+    start: rightDone
+    steps:
+      rightDone:
+        kind: end
+join: majority
+next: compare

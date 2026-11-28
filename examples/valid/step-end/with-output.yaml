@@ -1,0 +1,4 @@
+kind: end
+output:
+  sampleId: ${ input.sampleId }
+  accepted: true

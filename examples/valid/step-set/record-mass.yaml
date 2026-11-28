@@ -1,0 +1,5 @@
+kind: set
+assign:
+  grams: ${ steps.weigh.output.grams }
+  weighedAt: ${ steps.weigh.output.at }
+next: assessHazard

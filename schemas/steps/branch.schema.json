@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/branch.schema.json",
+  "title": "Branch step",
+  "description": "A step of kind `branch`: it routes the run to the `next` of the first case whose condition is true, and to `default` when none is. It has no output and no side effect. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `branch`.",
+      "type": "string",
+      "const": "branch"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "cases": {
+      "description": "The cases, in the order in which their conditions are evaluated. The first case whose condition is true decides.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "minItems": 1
+    },
+    "default": {
+      "description": "The step the run goes to when no condition is true.",
+      "$ref": "../process.schema.json#/$defs/stepId"
+    }
+  },
+  "required": [
+    "kind",
+    "cases",
+    "default"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "case": {
+      "description": "One case of a branch: a condition and the step to go to when it is true.",
+      "type": "object",
+      "properties": {
+        "when": {
+          "description": "The condition of the case, a boolean whole-value expression.",
+          "$ref": "../process.schema.json#/$defs/condition"
+        },
+        "next": {
+          "description": "The step the run goes to when the condition is true.",
+          "$ref": "../process.schema.json#/$defs/stepId"
+        }
+      },
+      "required": [
+        "when",
+        "next"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,6 @@
+kind: wait
+until:
+  type: duration
+  duration: 15m
+  signal: batch-delivered
+next: measure

@@ -1,0 +1,10 @@
+kind: agent
+uses: hazard-classifier@^2
+with:
+  sampleId: ${ input.sampleId }
+  grams: ${ state.grams }
+timeout: 10m
+onError:
+  error: classification-failed
+  message: The hazard of sample ${ input.sampleId } could not be classified.
+next: route

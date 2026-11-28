@@ -1,0 +1,6 @@
+kind: subprocess
+uses: archive-batch@^1
+with:
+  batchId: ${ input.batchId }
+mode: detached
+next: done

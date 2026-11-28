@@ -1,0 +1,3 @@
+kind: end
+output: ${ steps.weigh.output }
+next: assessHazard

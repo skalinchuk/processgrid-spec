@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/end.schema.json",
+  "title": "End step",
+  "description": "A step of kind `end`: it ends its graph, either with an output or with a typed failure. In the graph of the process it ends the run; in the body of a `map` or a branch of a `parallel` it ends that sub-graph. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `end`.",
+      "type": "string",
+      "const": "end"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "output": {
+      "description": "The output the graph completes with, a value of its output type. It may hold expressions.",
+      "$ref": "../process.schema.json#/$defs/value"
+    },
+    "fail": {
+      "description": "The typed failure the graph fails with.",
+      "$ref": "../process.schema.json#/$defs/failure"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "additionalProperties": false
+}

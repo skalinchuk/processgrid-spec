@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/human.schema.json",
+  "title": "Human step",
+  "description": "A step of kind `human`: it creates a task for a person, suspends the run until one of the assignees answers it, and completes with the answer, which has the form type. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `human`.",
+      "type": "string",
+      "const": "human"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "title": {
+      "description": "The title of the task as the assignees see it. It may be a template.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "instructions": {
+      "description": "What the assignees are asked to do, for a human reader. It may be a template.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "form": {
+      "description": "The form type: the type of the answer. An answer that does not have it is rejected and does not complete the task.",
+      "$ref": "../common/type-reference.schema.json"
+    },
+    "assignees": {
+      "$ref": "#/$defs/assignees"
+    },
+    "dueIn": {
+      "description": "When the task is due, counted from its creation. When it passes, the task is overdue: the assignees and observers are told, and nothing else changes.",
+      "$ref": "../common/duration.schema.json"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onTimeout": {
+      "description": "What happens when the timeout passes and the task has no answer, discriminated by `action`. Without it the action is `fail`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fail"
+        },
+        {
+          "$ref": "#/$defs/escalate"
+        },
+        {
+          "$ref": "#/$defs/complete"
+        }
+      ]
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "title",
+    "form",
+    "assignees",
+    "next"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "assignees": {
+      "description": "Who may answer the task: users and groups. Any one of them may claim the task and answer it.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assignee"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "assignee": {
+      "description": "One assignee: `user:` followed by the identifier of a user, `group:` followed by the identifier of a group, such as `group:lab-technicians`, or a whole-value expression whose value is such a string.",
+      "type": "string",
+      "pattern": "^(?:(?:user|group):[A-Za-z0-9][A-Za-z0-9._@+-]*|\\$\\{\\s*\\S(?:.|[\\n\\r\\u2028\\u2029])*\\})$",
+      "maxLength": 4096
+    },
+    "fail": {
+      "description": "The step fails with the error type `timeout`; `onError` decides what follows.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "description": "The action, which is `fail`.",
+          "type": "string",
+          "const": "fail"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "escalate": {
+      "description": "The task is assigned to other assignees, in place of the first, with a new deadline. When that passes too, the step fails with the error type `timeout`.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "description": "The action, which is `escalate`.",
+          "type": "string",
+          "const": "escalate"
+        },
+        "assignees": {
+          "$ref": "#/$defs/assignees"
+        },
+        "timeout": {
+          "description": "How long the new assignees have, counted from the escalation. It is greater than zero.",
+          "$ref": "../common/duration.schema.json"
+        }
+      },
+      "required": [
+        "action",
+        "assignees",
+        "timeout"
+      ],
+      "additionalProperties": false
+    },
+    "complete": {
+      "description": "The task is closed and the step completes with a stated answer, as if an assignee had given it.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "description": "The action, which is `complete`.",
+          "type": "string",
+          "const": "complete"
+        },
+        "answer": {
+          "description": "The answer the step completes with, a value of the form type. It may hold expressions.",
+          "$ref": "../process.schema.json#/$defs/value"
+        }
+      },
+      "required": [
+        "action",
+        "answer"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

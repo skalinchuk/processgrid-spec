@@ -1,0 +1,6 @@
+kind: wait
+until:
+  type: condition
+  condition: ${ state.centrifugeFree }
+timeout: 2h
+next: spin

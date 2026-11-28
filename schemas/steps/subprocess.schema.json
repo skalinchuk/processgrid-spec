@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/subprocess.schema.json",
+  "title": "Subprocess step",
+  "description": "A step of kind `subprocess`: it starts a run of another process as a child of this run. A synchronous call waits for the child and completes with its output, or fails with its typed failure; a detached call completes as soon as the child has started. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `subprocess`.",
+      "type": "string",
+      "const": "subprocess"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "uses": {
+      "description": "The process to run, as `name@range`.",
+      "$ref": "../common/manifest-reference.schema.json"
+    },
+    "with": {
+      "description": "The input of the process: a value of the input type of the process, in which strings may hold expressions. Without it the input is the empty object.",
+      "$ref": "../process.schema.json#/$defs/value"
+    },
+    "mode": {
+      "description": "`sync`, the default: the step waits for the child run and completes with its output. `detached`: the step completes once the child run has started, with an object whose `runId` is the identifier of the child; the child then runs on its own, and its result does not reach this run.",
+      "type": "string",
+      "enum": [
+        "sync",
+        "detached"
+      ]
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "retry": {
+      "$ref": "../process.schema.json#/$defs/retry"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "uses",
+    "next"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,5 @@
+kind: wait
+until:
+  type: duration
+  duration: 15m
+next: measure

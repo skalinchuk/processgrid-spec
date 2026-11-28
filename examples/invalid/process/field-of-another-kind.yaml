@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: label-sample
+  version: 1.0.0
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labelId:
+        type: string
+    required:
+      - labelId
+    additionalProperties: false
+  start: printLabel
+  steps:
+    printLabel:
+      kind: skill
+      uses: print-label@^1
+      cases:
+        - when: ${ input.sampleId == '' }
+          next: done
+      next: done
+    done:
+      kind: end
+      output:
+        labelId: ${ steps.printLabel.output.labelId }

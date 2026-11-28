@@ -1,0 +1,10 @@
+kind: human
+title: Review sample ${ input.sampleId }
+form:
+  type: boolean
+assignees:
+  - group:lab-technicians
+timeout: 1d
+onTimeout:
+  action: ignore
+next: decide

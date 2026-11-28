@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/steps/agent.schema.json",
+  "title": "Agent step",
+  "description": "A step of kind `agent`: it runs one version of an agent with an input until the agent produces its output, and completes with that output. Every model call and tool call of the agent is recorded inside the step. Explained in docs/manifests/process.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "The kind of the step, which is `agent`.",
+      "type": "string",
+      "const": "agent"
+    },
+    "description": {
+      "$ref": "../process.schema.json#/$defs/stepDescription"
+    },
+    "uses": {
+      "description": "The agent to run, as `name@range`.",
+      "$ref": "../common/manifest-reference.schema.json"
+    },
+    "with": {
+      "description": "The input of the agent: a value of the input type of the agent, in which strings may hold expressions. Without it the input is the empty object.",
+      "$ref": "../process.schema.json#/$defs/value"
+    },
+    "next": {
+      "$ref": "../process.schema.json#/$defs/next"
+    },
+    "retry": {
+      "$ref": "../process.schema.json#/$defs/retry"
+    },
+    "timeout": {
+      "$ref": "../process.schema.json#/$defs/timeout"
+    },
+    "onError": {
+      "$ref": "../process.schema.json#/$defs/onError"
+    }
+  },
+  "required": [
+    "kind",
+    "uses",
+    "next"
+  ],
+  "additionalProperties": false
+}

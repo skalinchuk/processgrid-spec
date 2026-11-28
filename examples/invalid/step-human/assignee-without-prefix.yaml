@@ -1,0 +1,7 @@
+kind: human
+title: Review sample ${ input.sampleId }
+form:
+  type: boolean
+assignees:
+  - lab-technicians
+next: decide

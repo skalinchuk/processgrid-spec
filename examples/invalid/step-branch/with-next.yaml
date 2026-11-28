@@ -1,0 +1,6 @@
+kind: branch
+cases:
+  - when: ${ state.grams > 10.0 }
+    next: review
+default: accept
+next: accept

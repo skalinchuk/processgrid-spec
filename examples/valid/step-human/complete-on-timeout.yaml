@@ -1,0 +1,18 @@
+kind: human
+title: Confirm the freezer inventory
+form:
+  type: object
+  properties:
+    confirmed:
+      type: boolean
+  required:
+    - confirmed
+  additionalProperties: false
+assignees:
+  - user:avery.lab
+timeout: 8h
+onTimeout:
+  action: complete
+  answer:
+    confirmed: false
+next: decide

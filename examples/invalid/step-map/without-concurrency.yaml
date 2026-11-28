@@ -1,0 +1,9 @@
+kind: map
+items: ${ input.tubes }
+body:
+  start: scanned
+  steps:
+    scanned:
+      kind: end
+      output: ${ item }
+next: store

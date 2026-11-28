@@ -1,0 +1,10 @@
+kind: map
+items: ${ input.tubes }
+concurrency: 2
+body:
+  start: scan-tube
+  steps:
+    scan-tube:
+      kind: end
+      output: ${ item }
+next: store

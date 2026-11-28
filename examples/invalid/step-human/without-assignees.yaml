@@ -1,0 +1,5 @@
+kind: human
+title: Review sample ${ input.sampleId }
+form:
+  type: boolean
+next: decide

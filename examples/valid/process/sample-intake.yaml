@@ -1,0 +1,131 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: sample-intake
+  version: 1.0.0
+  description: Weighs an incoming sample, classifies its hazard and has a technician review hazardous ones.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+        pattern: "^S-[0-9]{6}$"
+      submittedBy:
+        type: string
+    required:
+      - sampleId
+      - submittedBy
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      accepted:
+        type: boolean
+    required:
+      - sampleId
+      - accepted
+    additionalProperties: false
+  state:
+    type: object
+    properties:
+      grams:
+        type: number
+    required:
+      - grams
+    additionalProperties: false
+  initialState:
+    grams: 0
+  errors:
+    sample-rejected:
+      description: The technician rejected the sample after review.
+      payload:
+        type: object
+        properties:
+          reason:
+            type: string
+        required:
+          - reason
+        additionalProperties: false
+  start: weigh
+  steps:
+    weigh:
+      kind: skill
+      uses: weigh-sample@^1.2
+      with:
+        sampleId: ${ input.sampleId }
+      retry:
+        maxAttempts: 3
+        backoff:
+          delay: 2s
+          multiplier: 2
+          maxDelay: 30s
+        retryOn:
+          - lab-instruments/balance-busy
+      timeout: 2m
+      next: recordMass
+    recordMass:
+      kind: set
+      assign:
+        grams: ${ steps.weigh.output.grams }
+      next: assessHazard
+    assessHazard:
+      kind: agent
+      uses: hazard-classifier@^2
+      with:
+        sampleId: ${ input.sampleId }
+        grams: ${ state.grams }
+      timeout: 10m
+      onError: review
+      next: route
+    route:
+      kind: branch
+      cases:
+        - when: ${ steps.assessHazard.output.hazard == 'none' }
+          next: accept
+      default: review
+    review:
+      kind: human
+      title: Review sample ${ input.sampleId }
+      instructions: Check the hazard classification and accept or reject the sample.
+      form:
+        type: object
+        properties:
+          accept:
+            type: boolean
+          reason:
+            type: string
+        required:
+          - accept
+          - reason
+        additionalProperties: false
+      assignees:
+        - group:lab-technicians
+      dueIn: 4h
+      timeout: 1d
+      onTimeout:
+        action: escalate
+        assignees:
+          - group:lab-managers
+        timeout: 4h
+      next: decide
+    decide:
+      kind: branch
+      cases:
+        - when: ${ steps.review.output.accept }
+          next: accept
+      default: reject
+    accept:
+      kind: end
+      output:
+        sampleId: ${ input.sampleId }
+        accepted: true
+    reject:
+      kind: end
+      fail:
+        error: sample-rejected
+        message: Sample ${ input.sampleId } was rejected.
+        payload:
+          reason: ${ steps.review.output.reason }

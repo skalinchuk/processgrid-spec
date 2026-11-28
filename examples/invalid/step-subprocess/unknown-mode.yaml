@@ -1,0 +1,4 @@
+kind: subprocess
+uses: assay-report@~0.4
+mode: async
+next: done

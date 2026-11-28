@@ -1,0 +1,15 @@
+kind: skill
+description: Weighs the sample on the bench balance.
+uses: weigh-sample@^1.2
+with:
+  sampleId: ${ input.sampleId }
+retry:
+  maxAttempts: 3
+  backoff:
+    delay: 1s
+    multiplier: 2
+  retryOn:
+    - lab-instruments/balance-busy
+timeout: 30s
+onError: reportFault
+next: recordMass

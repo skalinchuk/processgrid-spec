@@ -1,0 +1,7 @@
+kind: wait
+until:
+  type: duration
+  duration: 15m
+retry:
+  maxAttempts: 2
+next: measure

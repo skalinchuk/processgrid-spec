@@ -1,0 +1,5 @@
+kind: wait
+until:
+  type: event
+  event: batch-delivered
+next: measure

@@ -1,0 +1,25 @@
+kind: parallel
+branches:
+  spectrometry:
+    start: run
+    steps:
+      run:
+        kind: skill
+        uses: run-spectrometry@^3.1
+        next: done
+      done:
+        kind: end
+        output: ${ steps.run.output }
+  chromatography:
+    start: runColumn
+    steps:
+      runColumn:
+        kind: skill
+        uses: run-chromatography@^2
+        next: columnDone
+      columnDone:
+        kind: end
+        output: ${ steps.runColumn.output }
+join: first
+timeout: 6h
+next: compare

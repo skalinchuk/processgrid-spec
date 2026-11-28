@@ -1,0 +1,7 @@
+kind: branch
+cases:
+  - when: ${ steps.assessHazard.output.hazard == 'none' }
+    next: accept
+  - when: ${ steps.assessHazard.output.hazard == 'biological' }
+    next: quarantine
+default: review

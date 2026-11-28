@@ -1,0 +1,18 @@
+kind: map
+items: ${ input.sampleIds }
+as: sampleId
+concurrency: 4
+body:
+  start: prepare
+  steps:
+    prepare:
+      kind: skill
+      uses: prepare-aliquot@^1
+      with:
+        sampleId: ${ sampleId }
+      next: prepared
+    prepared:
+      kind: end
+      output: ${ steps.prepare.output }
+timeout: 2h
+next: report
