@@ -1251,12 +1251,16 @@ class Checker:
         path = path_of(node.operand)
         if not isinstance(union, t.UnionT) or node.field != union.tag or path is None:
             return NO_FACTS
-        tags = frozenset(
-            lit.value for lit in literals if isinstance(lit, Literal) and isinstance(lit.value, str)
-        )
+        # Only literal strings are known before the expression runs; a computed element could
+        # be any tag, so a list with one says nothing about the variant.
+        tags: set[str] = set()
+        for lit in literals:
+            if not (isinstance(lit, Literal) and isinstance(lit.value, str)):
+                return NO_FACTS
+            tags.add(lit.value)
         if not positive:
-            tags = frozenset(key for key, _ in union.variants) - tags
-        return Facts(variants=((path, tags),))
+            return Facts(variants=((path, frozenset(k for k, _ in union.variants) - tags),))
+        return Facts(variants=((path, frozenset(tags)),))
 
 
 def an(found: Type) -> str:

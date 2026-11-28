@@ -70,3 +70,50 @@ def test_the_reported_expression_is_not_accepted_for_any_variant(tag: str) -> No
     schema = union(*(variant(t, {"value": VALUE_TYPES[t]}) for t in "abc"))
     narrowed = api.check(f"input.kind == '{tag}' ? input.value : 0", {"input": schema})
     assert narrowed.ok == (tag == "c"), [(d.code, d.message) for d in narrowed.diagnostics]
+
+
+ONLY: Json = union(
+    variant("a", {"onlyA": {"type": "integer"}}),
+    variant("b", {"onlyB": {"type": "integer"}}),
+)
+ONLY_SCHEMAS: dict[str, Json] = {
+    "input": ONLY,
+    "state": {
+        "type": "object",
+        "properties": {"kinds": {"type": "array", "items": {"type": "string"}}},
+        "required": ["kinds"],
+        "additionalProperties": False,
+    },
+}
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "input.kind in ['a', input.kind] ? input.onlyA : 0",
+        "input.kind in [input.kind, 'a'] ? input.onlyA : 0",
+        "input.kind in ['a', 'a' + ''] ? input.onlyA : 0",
+        "input.kind in state.kinds ? input.onlyA : 0",
+        "input.kind in ['a'] + state.kinds ? input.onlyA : 0",
+    ],
+)
+def test_a_membership_test_with_a_computed_element_does_not_narrow(expression: str) -> None:
+    checked = api.check(expression, ONLY_SCHEMAS)
+    assert [d.code for d in checked.diagnostics] == ["PGX209"]
+
+
+@pytest.mark.parametrize(
+    ("expression", "value"),
+    [
+        ("input.kind in ['a'] ? input.onlyA : 0", 0),
+        ("input.kind in ['b'] ? input.onlyB : 0", 1),
+        ("input.kind in ['a', \"a\"] ? input.onlyA : 0", 0),
+    ],
+)
+def test_a_membership_test_with_literal_elements_narrows(expression: str, value: Json) -> None:
+    checked = api.check(expression, ONLY_SCHEMAS)
+    assert checked.ok, [(d.code, d.message) for d in checked.diagnostics]
+    values: dict[str, Json] = {"input": {"kind": "b", "onlyB": 1}, "state": {"kinds": ["a"]}}
+    outcome = api.run(checked, ONLY_SCHEMAS, values)
+    assert outcome.error is None, outcome.error.message
+    assert outcome.value == value

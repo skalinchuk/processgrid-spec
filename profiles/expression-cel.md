@@ -250,7 +250,7 @@ A **path** is an identifier followed by zero or more field selections, `input.or
 | `p == null` | `p` is null | `p` is not null |
 | `p.t == 'v'`, `t` the tag of a union `p` | `p` is the variant `v` | `p` is not the variant `v` |
 | `p.t != 'v'` | `p` is not the variant `v` | `p` is the variant `v` |
-| `p.t in ['v', 'w']` | `p` is one of the variants `v`, `w` | — |
+| `p.t in ['v', 'w']`, every element of the list a string literal | `p` is one of the variants `v`, `w` | — |
 | `!c` | the facts of `c` when false | the facts of `c` when true |
 | `a && b` | the facts of `a` and of `b` when true | — |
 | `a \|\| b` | — | the facts of `a` and of `b` when false |
