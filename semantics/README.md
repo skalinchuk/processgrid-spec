@@ -2,13 +2,56 @@
 
 The execution semantics: what it means to run a process. A schema says which manifests are well-formed; the semantics say what an engine MUST do with them. This directory is normative and uses the BCP 14 key words.
 
-There is no semantics text yet.
+## Contents
+
+| File | Contents |
+| --- | --- |
+| [`events.md`](events.md) | The history of a run: ordering, identifiers, the idempotency key, redaction, typed errors, and every event type. Schema: [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json). |
+| [`commands.md`](commands.md) | How an engine applies commands, delivers invocations and creates child runs, and every command type. Schema: [`schemas/semantics/command.schema.json`](../schemas/semantics/command.schema.json). |
+| [`interpreter.md`](interpreter.md) | The contract `decide(manifests, history) → commands`, determinism, reactions, the state of a run, and the rules every step shares: run start, entry, routing, retry, timeouts, failure and `onError`, suspension, cancellation and the end of a run. |
+| [`steps/`](steps/) | The rules of each step kind: [`skill`](steps/skill.md), [`agent`](steps/agent.md), [`branch`](steps/branch.md), [`map`](steps/map.md), [`parallel`](steps/parallel.md), [`subprocess`](steps/subprocess.md), [`wait`](steps/wait.md), [`human`](steps/human.md), [`set`](steps/set.md), [`end`](steps/end.md). |
+
+Examples of events and commands are in [`examples/valid/event/`](../examples/valid/event) and [`examples/valid/command/`](../examples/valid/command), one per type.
+
+## Rule identifiers
+
+Every requirement of the semantics has an identifier, so that a conformance case can name the rules it exercises in its `rules`. An identifier is written `<chapter>-<area>-<number>`:
+
+- `<chapter>` is `E` for [events.md](events.md), `C` for [commands.md](commands.md), and `I` for [interpreter.md](interpreter.md) and the chapters in [`steps/`](steps/);
+- `<area>` is an upper-case word that names a section or a step kind;
+- `<number>` counts the rules of the area from 1.
+
+| Identifier | Area | Defined in |
+| --- | --- | --- |
+| `E-HIST-n` | the history | [events.md](events.md#the-history) |
+| `E-ORD-n` | ordering | [events.md](events.md#ordering) |
+| `E-ID-n` | identifiers | [events.md](events.md#identifiers) |
+| `E-KEY-n` | the idempotency key | [events.md](events.md#the-idempotency-key) |
+| `E-RED-n` | payloads, secrets and redaction | [events.md](events.md#payloads-secrets-and-redaction) |
+| `E-ERR-n` | errors | [events.md](events.md#errors) |
+| `C-APPLY-n` | applying commands | [commands.md](commands.md) |
+| `I-DECIDE-n` | the contract | [interpreter.md](interpreter.md#the-contract) |
+| `I-REACT-n` | reactions | [interpreter.md](interpreter.md#reactions) |
+| `I-STATE-n` | the state of a run | [interpreter.md](interpreter.md#the-state-of-a-run) |
+| `I-RUN-n` | run start | [interpreter.md](interpreter.md#run-start) |
+| `I-ENTER-n` | entering a step | [interpreter.md](interpreter.md#entering-a-step) |
+| `I-ROUTE-n` | routing | [interpreter.md](interpreter.md#routing) |
+| `I-SCOPE-n` | the end of a scope instance | [interpreter.md](interpreter.md#the-end-of-a-scope-instance) |
+| `I-ERROR-n` | failure and `onError` | [interpreter.md](interpreter.md#failure-and-onerror) |
+| `I-RETRY-n` | retry | [interpreter.md](interpreter.md#retry) |
+| `I-TIMEOUT-n` | timeouts | [interpreter.md](interpreter.md#timeouts) |
+| `I-SUSPEND-n` | suspension and resumption | [interpreter.md](interpreter.md#suspension-and-resumption) |
+| `I-CANCEL-n` | cancellation | [interpreter.md](interpreter.md#cancellation) |
+| `I-FINAL-n` | the end of a run | [interpreter.md](interpreter.md#the-end-of-a-run) |
+| `I-SKILL-n`, `I-AGENT-n`, `I-BRANCH-n`, `I-MAP-n`, `I-PARALLEL-n`, `I-SUB-n`, `I-WAIT-n`, `I-HUMAN-n`, `I-SET-n`, `I-END-n` | the step kinds | [`steps/`](steps/) |
+
+An identifier is stable. Once a release contains a rule, its identifier keeps its meaning; a rule that is removed leaves a gap that is never filled, and a new rule takes the next number of its area. A rule that changes so much that a case citing it would be misled gets a new identifier.
 
 ## What belongs here
 
 - **Events** — the facts that an engine records about a run. A run is event-sourced: its state is derived from its events and from nothing else.
-- **Commands** — the requests that can change a run, and the events that each command may produce.
-- **The interpreter's contract** — how an engine turns a manifest and the events so far into the next commands and events, including ordering, determinism, failure, retry and recovery.
+- **Commands** — the requests that the interpreter makes, and the event that each command records.
+- **The interpreter's contract** — how an engine turns the manifests and the events so far into the next commands, including ordering, determinism, failure, retry and recovery.
 - Rules for verifying manifests that a schema alone cannot express, such as references between manifests.
 
 ## What does not belong here
