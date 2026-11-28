@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/connection-type-declarations.schema.json",
+  "title": "Connection type declarations",
+  "description": "Declarations of connection types: a map from the name of each connection type to its declaration — what it connects to, the schema of its configuration and the secrets it needs. The built-in types in connection-types.json beside this schema have this form, and so do the types a package declares in its own namespace. The map is open because its keys are names. Explained in docs/manifests/connection.md.",
+  "type": "object",
+  "propertyNames": {
+    "description": "The name of the declared connection type, of the form of `connection-type.schema.json`.",
+    "type": "string",
+    "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+    "maxLength": 127
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/declaration"
+  },
+  "$defs": {
+    "declaration": {
+      "description": "The declaration of one connection type.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What a connection of this type connects to and what its configuration means.",
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration": {
+          "description": "The schema of the configuration of a connection of this type, a type of the type profile: inline, or a reference to a schema file. Its root is a closed object, and it declares no member that is a secret.",
+          "$ref": "type-reference.schema.json"
+        },
+        "secrets": {
+          "description": "The secrets a connection of this type is given beside its configuration: a map from the name of each secret to its declaration. The map is open because its keys are names.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of the secret, written like a property name.",
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/secret"
+          }
+        }
+      },
+      "required": [
+        "description",
+        "configuration"
+      ],
+      "additionalProperties": false
+    },
+    "secret": {
+      "description": "The declaration of one secret of a connection type.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the secret is, such as the password of the database user.",
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "description": "Whether every connection of the type must give the secret. When it is left out, the secret is optional.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

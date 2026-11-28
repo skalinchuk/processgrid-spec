@@ -1,0 +1,30 @@
+lab-records/lims:
+  description: The laboratory information management system, a relational database of samples and their results.
+  configuration:
+    type: object
+    properties:
+      host:
+        type: string
+        minLength: 1
+      port:
+        type: integer
+        minimum: 1
+        maximum: 65535
+      database:
+        type: string
+        minLength: 1
+    required:
+      - host
+      - database
+    additionalProperties: false
+  secrets:
+    user:
+      description: The name of the database user.
+      required: true
+    password:
+      description: The password of the database user.
+      required: true
+lab-instruments/balance:
+  description: A bench balance attached to a serial port of the host.
+  configuration:
+    $ref: types/balance-configuration.schema.json

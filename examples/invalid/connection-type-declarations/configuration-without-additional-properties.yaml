@@ -1,0 +1,7 @@
+lab-records/lims:
+  description: The laboratory information management system.
+  configuration:
+    type: object
+    properties:
+      host:
+        type: string

@@ -1,0 +1,10 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: bench-model
+spec:
+  type: model-provider
+  configuration:
+    provider: local-server
+    model: lab-tagger-7b
+    endpoint: http://127.0.0.1:8080

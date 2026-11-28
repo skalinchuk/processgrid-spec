@@ -44,5 +44,8 @@
   "connection-type": "schemas/common/connection-type.schema.json",
   "model": "schemas/common/model.schema.json",
   "agent": "schemas/agent.schema.json",
-  "money": "schemas/common/money.schema.json"
+  "money": "schemas/common/money.schema.json",
+  "connection": "schemas/connection.schema.json",
+  "connection-type-declarations": "schemas/common/connection-type-declarations.schema.json",
+  "model-provider-configuration": "schemas/common/model-provider-configuration.schema.json"
 }

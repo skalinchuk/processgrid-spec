@@ -74,7 +74,7 @@ An engine MUST validate the input against the input type before the implementati
 
 ## Connections
 
-A skill that talks to an external system names the connection it needs, not the system: `connections` maps a **local name**, chosen by the author of the skill and written as a [name](common.md#names), to the name of a **connection type**. A connection type is either the built-in type `model-provider` or a type that a package declares, written `<package>/<name>` ([schema](../../schemas/common/connection-type.schema.json)).
+A skill that talks to an external system names the connection it needs, not the system: `connections` maps a **local name**, chosen by the author of the skill and written as a [name](common.md#names), to the name of a **connection type**. A [connection type](connection.md#connection-types) is either the built-in type `model-provider` or a type that a package declares, written `<package>/<name>` ([schema](../../schemas/common/connection-type.schema.json)).
 
 ```yaml
 connections:
@@ -210,7 +210,7 @@ A prompt skill and an [agent](agent.md) name the model they call in the same for
 
 | Member | Required | Meaning |
 | --- | --- | --- |
-| `connection` | yes | The local name of a connection of the type `model-provider`. |
+| `connection` | yes | The local name of a connection of the type [`model-provider`](connection.md#the-model-provider). |
 | `parameters` | no | The parameters of every call. |
 
 The parameters are a closed set, so that a misspelt name is rejected instead of being passed to a provider that ignores it:

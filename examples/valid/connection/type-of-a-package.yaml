@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: lims-production
+spec:
+  type: lab-records/lims
+  configuration:
+    host: lims.lab.example
+    port: 5432
+    database: samples
+  secrets:
+    user:
+      secret: lims/user
+    password:
+      secret: lims/password

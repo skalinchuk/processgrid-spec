@@ -16,6 +16,9 @@ Schema definitions that more than one manifest kind uses, such as the manifest e
 | [`effect.schema.json`](effect.schema.json), [`effect-declarations.schema.json`](effect-declarations.schema.json) | The name of an effect, and declarations of effects. |
 | [`effects.json`](effects.json) | The core effects with their definitions. It is a table in the form of `effect-declarations.schema.json`, not a schema. |
 | [`connection-type.schema.json`](connection-type.schema.json) | The name of a connection type, built-in or declared by a package. |
+| [`connection-type-declarations.schema.json`](connection-type-declarations.schema.json) | Declarations of connection types: configuration schema and secrets of each. |
+| [`connection-types.json`](connection-types.json) | The built-in connection types. It is a table in the form of `connection-type-declarations.schema.json`, not a schema. |
+| [`model-provider-configuration.schema.json`](model-provider-configuration.schema.json) | The configuration of a connection of the built-in type `model-provider`. |
 | [`model.schema.json`](model.schema.json) | The model a prompt skill or an agent calls: a connection and the parameters of the calls. |
 | [`duration.schema.json`](duration.schema.json) | A length of time such as `1h30m`. |
 | [`money.schema.json`](money.schema.json) | A non-negative amount of money in minor units of a currency. |

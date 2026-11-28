@@ -1,0 +1,13 @@
+{
+  "model-provider": {
+    "description": "A provider of AI models, reached over a network or running locally, through which a prompt skill or an agent calls a model. One connection names one model of one provider.",
+    "configuration": {
+      "$ref": "model-provider-configuration.schema.json"
+    },
+    "secrets": {
+      "credentials": {
+        "description": "The credential the provider requires, such as an API key or a token. A provider that needs none, such as a local server, is configured without it."
+      }
+    }
+  }
+}

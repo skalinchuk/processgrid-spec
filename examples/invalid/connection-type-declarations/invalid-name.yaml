@@ -1,0 +1,5 @@
+Lab-Records/LIMS:
+  description: The laboratory information management system.
+  configuration:
+    type: object
+    additionalProperties: false

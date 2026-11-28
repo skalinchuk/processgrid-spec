@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/model-provider-configuration.schema.json",
+  "title": "Model provider configuration",
+  "description": "The configuration of a connection of the built-in type `model-provider`: which provider serves the model, which model it is, pinned to a dated snapshot where the provider offers one, and where the provider is reached. Its credentials are the secret `credentials` of the connection, never a member of the configuration. Explained in docs/manifests/connection.md.",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "description": "The provider that serves the model, as a name the engine recognises, such as the name of a company that offers models or of a server that runs models locally.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "model": {
+      "description": "The identifier of the model at the provider, exactly as the provider writes it. Where the provider offers dated snapshots of a model, it names a snapshot and not an alias that the provider moves to newer versions.",
+      "type": "string",
+      "pattern": "^\\S+$",
+      "maxLength": 256
+    },
+    "endpoint": {
+      "description": "The base URL at which the provider is reached, `http` or `https`. When it is left out, the engine uses the default endpoint it knows for the provider.",
+      "type": "string",
+      "pattern": "^https?://[^\\s/?#]+(?:[/?#]\\S*)?$",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "provider",
+    "model"
+  ],
+  "additionalProperties": false
+}

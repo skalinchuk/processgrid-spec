@@ -1,0 +1,8 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: bench-balance
+spec:
+  type: no-such-package/balance
+  configuration:
+    port: COM3

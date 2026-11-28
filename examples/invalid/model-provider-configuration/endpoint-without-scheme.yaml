@@ -1,0 +1,3 @@
+provider: example
+model: example-large-2026-01-15
+endpoint: models.example.com/v1
