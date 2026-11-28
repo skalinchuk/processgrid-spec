@@ -238,6 +238,20 @@ def test_expected_diagnostic_of_a_single_manifest_needs_no_source(repo: Repo) ->
     assert repo.codes() == []
 
 
+@pytest.mark.parametrize("kind", ["validation", "decide"])
+def test_case_must_give_at_least_one_manifest(repo: Repo, kind: str) -> None:
+    path = f"conformance/selftest/{kind}/{kind}-a.yaml"
+    suite(repo).write(path, case(f"{kind}-a", kind, extra="given:\n  manifests: {}\n"))
+    assert repo.codes() == [
+        f"{path}#/given/manifests: PGC005 a case gives at least one manifest",
+    ]
+    repo.write(path, case(f"{kind}-a", kind, extra="given:\n  manifests:\n    a.yaml: {}\n"))
+    assert repo.codes() == []
+    # Anything that is not a map of manifests is left to the case schema.
+    repo.write(path, case(f"{kind}-a", kind, extra="given:\n  manifests: []\n"))
+    assert repo.codes() == []
+
+
 def test_case_that_cannot_be_read_is_counted_and_unevaluated(repo: Repo) -> None:
     suite(repo).write("conformance/cases/validation/broken.yaml", "id: [\n")
     report = repo.check()

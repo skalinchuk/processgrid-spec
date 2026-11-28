@@ -90,7 +90,9 @@ Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
   [References](#references);
 - use `format` only with values the checker asserts: `date`, `email`, `idn-email`,
   `ipv4`, `ipv6`, `regex`, `uuid`. Other values would be ignored silently by the
-  validator, so they are reported instead.
+  validator, so they are reported instead;
+- under `schemas/` and `conformance/`, be a schema of the type profile; see
+  [The type profile](#the-type-profile).
 
 A schema with a `PGM001` finding is not used for validation, and neither is a schema that
 refers to it, directly or through other schemas; each such reference is a `PGM006`
@@ -101,6 +103,57 @@ Nothing is fetched. The 2020-12 meta-schemas come from the locked dependency
 `jsonschema-specifications`, which bundles them as package data, and references between
 repository schemas are resolved from a registry of the schema files keyed by `$id`.
 A reference to anything else is a finding, never a download.
+
+#### The type profile
+
+Every schema under `schemas/` and every `conformance/*.schema.json` must be a *profile
+schema*: inside the subset of JSON Schema that
+[`profiles/json-schema-profile.md`](../profiles/json-schema-profile.md) defines. The
+schemas under `profiles/` are not bound: the meta-schema of the profile describes schemas,
+and is not one of them.
+
+Membership is decided by two parts together, as the profile says:
+
+- the meta-schema of the profile, `profiles/json-schema-profile.schema.json`, which the
+  checker loads from the repository it checks, like any other schema;
+- the rules that no JSON Schema can express, which the checker applies by code: every
+  pattern parses under the grammar of the portable subset; a union has branches of
+  pairwise disjoint types, and its object branches share a discriminator fixed by
+  distinct `const` values (references, to other files too, are followed); every
+  reference resolves to a schema; every cycle of references through definitions passes
+  through `properties`, `items`, `prefixItems` or the values of a map; every name in
+  `required` is declared; `const` and `enum` values have the declared type, and `const`
+  beside `enum` is one of its values; `items: false` stands only beside `prefixItems`;
+  and the bounds of a schema admit a value.
+
+Beside the code rules, the checker walks the schema and explains keyword by keyword what
+the meta-schema rejects — a keyword outside the profile, one that does not apply to the
+declared type, an object without `additionalProperties`, a `format` the profile does not
+recognise — because the meta-schema's own verdict says only that no kind of schema
+matched. Where the walk finds nothing and the meta-schema still rejects the schema, the
+failures of the meta-schema are reported as they are, so the meta-schema stays binding.
+
+Each violation is a finding `PGM008` at the offending keyword or schema, and its message
+names the rule in brackets, for example
+`schemas/common/x.schema.json#/$defs/a/allOf: PGM008 outside the type profile [keyword]:
+intersections (allOf) are not in the profile`. The rule names are the keys of `RULES` in
+`src/pgspec/profile.py`.
+
+A repository without `profiles/json-schema-profile.schema.json` has no type profile, and
+then no schema is checked against it. A meta-schema that is not itself a valid schema has
+its own findings (`PGM001`); the code rules are still applied.
+
+#### Regular expressions
+
+When the checker validates an example or a case, `pattern` and the keys of
+`patternProperties` have the meaning the type profile gives them, not the meaning of
+Python's `re` module: the pattern is a search, unanchored; `$` matches only at the end of
+the input; `.` matches every code point except U+000A, U+000D, U+2028 and U+2029; `\d`,
+`\w` and `\s` are the ASCII classes `[0-9]`, `[A-Za-z0-9_]` and `[\t\n\v\f\r ]`.
+The checker translates each pattern of the portable subset into an equivalent pattern of
+`re` (`src/pgspec/patterns.py`) before it validates. An expression outside the subset can
+stand only in a schema that the profile does not bind, or in one that already has a
+`PGM008` finding; it is matched with the meaning `re` gives it.
 
 #### References
 
@@ -179,7 +232,10 @@ express:
   `.yaml` (`PGC003`). Cases elsewhere under `conformance/`, such as the self-tests, may
   lie anywhere;
 - in a validation case, the `source` of an expected diagnostic is the name of one of the
-  given manifests, and is present when the case gives more than one manifest (`PGC004`).
+  given manifests, and is present when the case gives more than one manifest (`PGC004`);
+- a case that gives `manifests` gives at least one: the map is not empty (`PGC005`). The
+  type profile has no keyword that bounds the size of a map, so the case schema cannot
+  say it.
 
 These rules are checked on every case that can be read, whether or not it can be
 validated against the case schema.
@@ -341,6 +397,7 @@ still parse.
 | `PGM005` | `description` is missing or empty |
 | `PGM006` | `$ref` does not resolve to a valid schema inside the repository, or a dynamic reference keyword is used |
 | `PGM007` | `format` value the checker does not assert |
+| `PGM008` | schema under `schemas/` or `conformance/` is outside the type profile |
 | `PGE001` | example is not in a directory listed in the index |
 | `PGE002` | the index is malformed or names a missing or invalid schema |
 | `PGE003` | valid example violates its schema |
@@ -354,6 +411,7 @@ still parse.
 | `PGC002` | conformance case has the `id` of another case |
 | `PGC003` | case of the suite does not lie at `cases/<type>/<id>.yaml` |
 | `PGC004` | expected diagnostic of a validation case does not name a manifest of the case |
+| `PGC005` | conformance case gives an empty map of manifests |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

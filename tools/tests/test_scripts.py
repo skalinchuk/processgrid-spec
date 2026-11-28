@@ -1,5 +1,6 @@
 """The repository scripts: the verification script and the forbidden-terms script."""
 
+import json
 import os
 import re
 import shutil
@@ -9,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from pgspec.config import SCHEMA_ROOTS, SCHEMA_SUFFIX
+from pgspec.config import JSON_SCHEMA_DIALECT, SCHEMA_ROOTS, SCHEMA_SUFFIX, SPEC_BASE_URI
 
 from .conftest import REPOSITORY_ROOT, Repo, git
 
@@ -215,6 +216,24 @@ def seed_spec(checkout: Checkout) -> None:
     checkout.write("schemas/seeded.schema.json", "{}\n")
 
 
+def seed_out_of_profile(checkout: Checkout) -> None:
+    # A schema that breaks no rule but one of the type profile: it uses `allOf`.
+    checkout.write(
+        "schemas/seeded.schema.json",
+        json.dumps(
+            {
+                "$schema": JSON_SCHEMA_DIALECT,
+                "$id": SPEC_BASE_URI + "schemas/seeded.schema.json",
+                "title": "Seeded",
+                "description": "A schema outside the type profile.",
+                "allOf": [{"type": "string"}, {"type": "string", "minLength": 1}],
+            },
+            indent=2,
+        )
+        + "\n",
+    )
+
+
 def seed_shell(checkout: Checkout) -> None:
     checkout.write("scripts/seeded.sh", "#!/usr/bin/env bash\necho $1\n")
 
@@ -233,6 +252,7 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("types", seed_pyright_and_mypy, "failed: pyright, mypy"),
     ("tests", seed_tests, "1 failed"),
     ("spec", seed_spec, "pgspec check: 4 findings"),
+    ("spec", seed_out_of_profile, "pgspec check: 1 findings"),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),

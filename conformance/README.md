@@ -142,10 +142,10 @@ In these rules the `code` and the `pointer` are compared as strings. A reported 
 A set of documents is valid exactly when no diagnostic of severity `error` is reported for it. An expectation that contradicts this could be met by no engine, so the case format rejects it:
 
 - With the outcome `valid`, an expected diagnostic MUST NOT have the severity `error`. The list MAY name diagnostics of severity `warning` or `info` that must be reported. An expected diagnostic without a `severity` is allowed, and can only be matched by a warning or by advice, because an error would contradict the outcome.
-- With the outcome `invalid`, the list MUST contain at least one diagnostic that can be the error: one whose `severity` is `error`, or one without a `severity`. A list that is empty, or in which every diagnostic is explicitly a `warning` or `info`, names no reason for the invalidity. This holds for both values of `additionalDiagnostics`: with `forbidden` no engine could pass such a case, and with `allowed` the case would expect an error without naming one, which tests nothing.
+- With the outcome `invalid`, the list MUST begin with a diagnostic that can be the error: one whose `severity` is `error`, or one without a `severity`. A list that is empty, or in which every diagnostic is explicitly a `warning` or `info`, names no reason for the invalidity. This holds for both values of `additionalDiagnostics`: with `forbidden` no engine could pass such a case, and with `allowed` the case would expect an error without naming one, which tests nothing. The place of that diagnostic is the only thing about the order of the list that the format fixes, and it does not affect the comparison: the diagnostics are still matched in any order. Fixing it lets the schema, which stays inside the [type profile](../profiles/json-schema-profile.md), check the rule without comparing the items of the list with each other.
 - A case MUST NOT list two expected diagnostics with the same `code`, `pointer` and `source`. They would be matched by one reported diagnostic, and if their severities differ, by none.
 
-The schema enforces the first two rules. It cannot express the third, which compares the items of a list with each other by some of their members, nor the two rules about `source` above. The checker enforces the rules about `source` (`PGC004`); the rule against duplicate expected diagnostics is checked in review.
+The schema enforces the first two rules. It cannot express the third, which compares the items of a list with each other by some of their members, nor the two rules about `source` above, nor that `given.manifests` holds at least one manifest. The checker enforces the rules about `source` (`PGC004`) and the one about the manifests (`PGC005`); the rule against duplicate expected diagnostics is checked in review.
 
 **Why additional diagnostics are forbidden by default.** A diagnostic is an instruction to an author, often to an AI agent, to change a manifest. An engine that reports an error the specification does not define rejects a valid manifest, and one that reports a second, spurious diagnostic beside the right one sends its reader to edit a place that is correct. Both are defects that a lenient comparison would hide, so a case is strict unless it says otherwise. `allowed` exists for one situation: a mistake whose further consequences the specification deliberately leaves open, such as the errors that follow from a reference that does not resolve. A case that uses `allowed` MUST say in its `description` why its list cannot be complete. Diagnostics of severity `info` are left out of the comparison because they are advice that changes nothing about validity, and an engine may offer more of it than the specification names.
 
@@ -224,7 +224,7 @@ expect:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `given.manifests` | yes | The manifests, at least one. |
+| `given.manifests` | yes | The manifests, at least one; the checker reports an empty map (`PGC005`). |
 | `given.history` | yes | The events of the run so far, oldest first. The list MAY be empty. |
 | `expect.commands` | yes | Every command that must be emitted, and no other. The list MAY be empty. |
 | `expect.order` | yes | `ordered` or `unordered`. |

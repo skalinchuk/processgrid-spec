@@ -16,10 +16,19 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012, Schema, SchemaRegistry
 
-from pgspec.config import JSON_SCHEMA_DIALECT, SCHEMA_ROOTS, SCHEMA_SUFFIX, SPEC_BASE_URI
+from pgspec.config import (
+    JSON_SCHEMA_DIALECT,
+    PROFILE_META_SCHEMA_PATH,
+    PROFILE_ROOTS,
+    SCHEMA_ROOTS,
+    SCHEMA_SUFFIX,
+    SPEC_BASE_URI,
+)
 from pgspec.diagnostics import Diagnostic, DiagnosticTable, SchemaContext, reduce_errors
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
+from pgspec.patterns import PatternError, to_python
+from pgspec.profile import Documents, Violation, escape, lint
 
 # Formats the validator asserts without optional dependencies. Any other ``format`` value
 # would be silently ignored, so a schema using one is reported instead.
@@ -161,13 +170,40 @@ def _children(schema: dict[str, JsonValue]) -> Iterator[tuple[tuple[str | int, .
                 yield (keyword, name), item
 
 
-def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """Return ``schema`` with `false` subschemas spelled as the equivalent ``{"not": {}}``.
+def profile_pattern(expression: str) -> str:
+    """Return the pattern the validator searches with, to give ``expression`` its meaning.
 
-    The validator reports a violated `false` subschema at the location of the parent
-    value; spelled as ``not`` it is reported at the value the subschema applies to.
-    The closing keywords keep `false`: there the validator already reports the
-    containing object or array, which is the location wanted.
+    A pattern of the portable subset is translated so that Python's `re` matches it as the
+    type profile defines. Any other expression keeps the meaning `re` gives it: it can
+    only stand in a schema the profile does not bind, or one with a finding already.
+    """
+    try:
+        return to_python(expression)
+    except PatternError:
+        return expression
+
+
+def _translate_patterns(schema: dict[str, JsonValue]) -> None:
+    """Give the ``pattern`` and the ``patternProperties`` keys of one schema their meaning."""
+    pattern = schema.get("pattern")
+    if isinstance(pattern, str):
+        schema["pattern"] = profile_pattern(pattern)
+    named = schema.get("patternProperties")
+    if isinstance(named, dict):
+        schema["patternProperties"] = {profile_pattern(key): value for key, value in named.items()}
+
+
+def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """Return ``schema`` prepared for the validator.
+
+    `false` subschemas are spelled as the equivalent ``{"not": {}}``: the validator reports
+    a violated `false` subschema at the location of the parent value; spelled as ``not``
+    it is reported at the value the subschema applies to. The closing keywords keep
+    `false`: there the validator already reports the containing object or array, which is
+    the location wanted.
+
+    Regular expressions are translated (`profile_pattern`), so that ``pattern`` and
+    ``patternProperties`` mean what the type profile says, not what `re` says.
     """
     result = dict(schema)
     for location, child in _children(schema):
@@ -189,6 +225,7 @@ def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
         elif isinstance(container, dict):
             container = {**container, str(location[1]): replacement}
         result[keyword] = container
+    _translate_patterns(result)
     return result
 
 
@@ -538,4 +575,58 @@ def load_schemas(root: Path, files: list[str]) -> tuple[SchemaSet, list[Finding]
         if any(problem.code is Code.SCHEMA_INVALID for problem in problems):
             invalid.add(path)
     findings.extend(_spread_invalidity(schemas, resources, invalid))
+    findings.extend(_check_profile(schemas, schema_set, invalid))
     return schema_set.without(invalid), findings, len(paths)
+
+
+def _meta_violations(validator: Validator, schema: dict[str, JsonValue]) -> list[Violation]:
+    errors = sorted(_errors(validator, schema), key=lambda e: list(map(str, e.absolute_path)))
+    return [
+        Violation(
+            "".join(f"/{escape(str(p))}" for p in error.absolute_path),
+            "meta-schema",
+            (f"not valid under the profile's meta-schema: {error.message}"),
+        )
+        for error in errors
+    ]
+
+
+def _check_profile(
+    schemas: dict[str, dict[str, JsonValue]], schema_set: SchemaSet, invalid: set[str]
+) -> list[Finding]:
+    """Check that every schema the type profile binds is a profile schema.
+
+    The profile binds the schemas under `PROFILE_ROOTS`. Membership is decided by the
+    meta-schema of the profile and by the rules of `pgspec.profile`; a repository without
+    the meta-schema has no profile, and nothing is checked. A meta-schema that is not a
+    valid schema has its own findings, and then only the code rules are checked.
+    """
+    if PROFILE_META_SCHEMA_PATH not in schemas:
+        return []
+    meta: Validator | None = None
+    if PROFILE_META_SCHEMA_PATH not in invalid:
+        meta = ExactValidator(
+            schema_set.schemas[PROFILE_META_SCHEMA_PATH],
+            registry=schema_set.registry,
+            format_checker=ExactValidator.FORMAT_CHECKER,
+        )
+    documents = Documents({schema_id(path): schema for path, schema in schemas.items()})
+    findings: list[Finding] = []
+    for path, schema in schemas.items():
+        if path.split("/", 1)[0] not in PROFILE_ROOTS:
+            continue
+        violations = lint(schema_id(path), schema, documents)
+        if not violations and meta is not None:
+            # The walk explains what the meta-schema rejects; whatever it does not explain
+            # is still a violation.
+            violations = _meta_violations(meta, schema)
+        findings.extend(
+            Finding(
+                path,
+                Code.SCHEMA_OUTSIDE_PROFILE,
+                f"outside the type profile [{violation.rule}]: {violation.message}",
+                pointer=violation.pointer,
+            )
+            for violation in violations
+        )
+    return findings

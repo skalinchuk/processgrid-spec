@@ -308,6 +308,20 @@ def _unknown_sources(path: str, case: dict[str, JsonValue]) -> list[Finding]:
     return findings
 
 
+def _without_manifests(path: str, case: dict[str, JsonValue]) -> list[Finding]:
+    """Check that a case that gives manifests gives at least one.
+
+    The type profile has no keyword that bounds the size of a map, so the case schema
+    cannot express the rule.
+    """
+    given = case.get("given")
+    manifests = given.get("manifests") if isinstance(given, dict) else None
+    if manifests != {}:
+        return []
+    message = "a case gives at least one manifest"
+    return [Finding(path, Code.CASE_WITHOUT_MANIFESTS, message, pointer="/given/manifests")]
+
+
 def _duplicate_ids(owners: dict[str, list[Outcome]]) -> None:
     """Report every case whose ``id`` another case has too, naming the others."""
     for identifier, outcomes in owners.items():
@@ -329,7 +343,8 @@ def check_cases(
     The cases are found first, so that none drops out of the check because something it
     needs is absent: a case that cannot be checked is a finding and is still counted.
     The rules the schema cannot express are checked on every case that can be read:
-    unique identifiers, the place of a suite case, the sources of expected diagnostics.
+    unique identifiers, the place of a suite case, the sources of expected diagnostics,
+    and that a case gives at least one manifest.
     """
     unusable: str | None = None
     if CASE_SCHEMA_PATH not in files:
@@ -351,6 +366,7 @@ def check_cases(
                 owners.setdefault(identifier, []).append(outcome)
             outcome.findings.extend(_misplaced(path, case))
             outcome.findings.extend(_unknown_sources(path, case))
+            outcome.findings.extend(_without_manifests(path, case))
         if unusable is not None:
             outcome.unevaluated = unusable
             message = f"cannot be checked: {unusable}"

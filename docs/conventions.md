@@ -116,16 +116,16 @@ Enforcement: review-only. The [RFC process](../rfcs/README.md#when-an-rfc-is-req
 
 ### Closed objects
 
-- An object schema MUST reject the properties it does not declare, with `additionalProperties: false`, or with `unevaluatedProperties: false` where the properties are declared in more than one subschema. Review-only.
+- An object schema MUST reject the properties it does not declare, with `additionalProperties: false`. Review-only; that every object schema states `additionalProperties` at all is enforced by `PGM008`.
 - An object that is open by intent — a map from names chosen by the author to values, or a value whose schema is not yet published — is an exception. The schema MUST say in the `description` of that object that it is open and why. Review-only.
 
 ### Keywords
 
-- A schema MUST NOT use `not`. A rule that needs negation is written positively or stated in the semantics. Review-only.
-- A schema MUST NOT use `if`/`then`/`else` as a general conditional. A choice between shapes is written as a discriminated union. The only form that MAY be used is an `if` that tests nothing but the `const` or `enum` value of one required property, where a discriminated union cannot express the schema, and the `description` MUST then say why. Review-only.
-- A union (`oneOf` or `anyOf`) MUST be discriminated: every branch requires one and the same property and fixes it to a `const` or `enum` value that no other branch allows, or the branches have different `type`s. This is what lets a validator name the one branch that was meant and report the mistakes inside it; see the reduction rules in [`tools/README.md`](../tools/README.md#diagnostics-of-a-schema-violation). Review-only.
+- A schema MUST NOT use `not`. A rule that needs negation is written positively or stated in the semantics. Enforced for the schemas the type profile binds: `PGM008`.
+- A schema MUST NOT use `if`/`then`/`else`. A choice between shapes is written as a discriminated union. Enforced for the schemas the type profile binds: `PGM008`.
+- A union (`oneOf` or `anyOf`) MUST be discriminated as the [type profile](../profiles/json-schema-profile.md#unions) requires: its branches have pairwise disjoint types, and the branches that admit objects all require one and the same property and fix it to a `const` value that no other branch has. This is what lets a validator name the one branch that was meant and report the mistakes inside it; see the reduction rules in [`tools/README.md`](../tools/README.md#diagnostics-of-a-schema-violation). Enforced for the schemas the type profile binds: `PGM008`.
 - A schema MUST use `format` only with the values the checker asserts: `date`, `email`, `idn-email`, `ipv4`, `ipv6`, `regex` and `uuid`. Enforced: `PGM007`.
-- Schemas of manifests MUST stay within the type profile in [`profiles/`](../profiles/README.md). Review-only; the profile is not yet published.
+- Every schema under `schemas/` and every schema of the conformance formats under `conformance/` MUST be a profile schema of the [type profile](../profiles/json-schema-profile.md): valid under its meta-schema and satisfying every rule the meta-schema cannot express. Enforced: `PGM008`. The meta-schema of the profile itself, under `profiles/`, describes schemas and is not bound.
 
 ### Examples
 
@@ -229,9 +229,9 @@ Areas in use:
 | `T` | `PGT001`–`PGT003` | [`tools/README.md`](../tools/README.md#finding-codes) | The environment of the checker. |
 | `D` | `PGD001`–`PGD005` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that cannot be read or parsed as JSON data. |
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |
-| `M` | `PGM001`–`PGM007` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
+| `M` | `PGM001`–`PGM008` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
 | `E` | `PGE001`–`PGE009` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index. |
-| `C` | `PGC001`–`PGC004` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
+| `C` | `PGC001`–`PGC005` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
 
 The codes of the area `S` are part of the specification: they are the diagnostics of a document that violates its schema. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them.
 
@@ -290,10 +290,10 @@ Enforcement: `scripts/verify.sh` checks that what is in the repository is consis
 | `description` on every property and definition | Review-only |
 | Quality of descriptions | Review-only |
 | Closed objects; justified exceptions | Review-only |
-| No `not`; no `if`/`then`/`else` | Review-only |
-| Unions are discriminated | Review-only |
+| No `not`; no `if`/`then`/`else` | `PGM008` |
+| Unions are discriminated | `PGM008` |
 | Only asserted `format` values | `PGM007` |
-| Schemas stay within the type profile | Review-only |
+| Schemas stay within the type profile | `PGM008` |
 | Index entries name valid schemas | `PGE002` |
 | Every schema is in the index | Review-only |
 | At least one valid and one invalid example per schema | Review-only |
@@ -306,5 +306,5 @@ Enforcement: `scripts/verify.sh` checks that what is in the repository is consis
 | Shape of a diagnostic | `PGE003`, `PGE004`, for the examples of the diagnostic schema only |
 | Codes in sidecars and in the table of the area `S` are well-formed | `PGE006`, `PGT002` |
 | Stability of codes | Review-only |
-| Conformance cases follow the case format, have unique identifiers, lie at their path and name their sources | `PGC001`–`PGC004` |
+| Conformance cases follow the case format, have unique identifiers, lie at their path, name their sources and give at least one manifest | `PGC001`–`PGC005` |
 | A change brings its cases, examples and changelog entry | Review-only |

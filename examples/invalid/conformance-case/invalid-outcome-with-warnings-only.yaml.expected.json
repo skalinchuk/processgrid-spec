@@ -1,6 +1,6 @@
 [
   {
-    "code": "PGS012",
-    "pointer": "/expect/diagnostics"
+    "code": "PGS004",
+    "pointer": "/expect/diagnostics/0/severity"
   }
 ]

@@ -8,6 +8,10 @@ JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
 SCHEMA_ROOTS = ("schemas", "profiles", "conformance")
 SCHEMA_SUFFIX = ".schema.json"
 
+# The meta-schema of the type profile, and the directories whose schemas the profile binds.
+PROFILE_META_SCHEMA_PATH = "profiles/json-schema-profile.schema.json"
+PROFILE_ROOTS = ("schemas", "conformance")
+
 INDEX_PATH = "schemas/index.json"
 DIAGNOSTICS_PATH = "schemas/common/schema-diagnostics.json"
 
