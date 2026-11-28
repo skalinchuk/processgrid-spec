@@ -9,7 +9,7 @@ from jsonschema import Draft7Validator, Draft202012Validator
 
 import profile_lint
 from canonical import load_json
-from normalise import REJECTIONS, RULES, normalise
+from normalise import APPROXIMATE_RULES, DECLINED, REJECTIONS, RULES, normalise, normalise_in_full
 from shapes import EMITTERS, HERE
 
 S = "https://json-schema.org/draft/2020-12/schema"
@@ -28,6 +28,11 @@ CASES: dict[str, tuple[dict[str, Any], dict[str, Any], list[object]]] = {
     ),
     "match-all-pattern-properties": (
         {"type": "object", "patternProperties": {".*": {"type": "integer"}}},
+        {"type": "object", "additionalProperties": {"type": "integer"}},
+        [{}, {"a": 1}, {"a": "x"}, {"a\nb": "x"}],
+    ),
+    "anchored-match-all-pattern-properties": (
+        {"type": "object", "patternProperties": {"^.*$": {"type": "integer"}}},
         {"type": "object", "additionalProperties": {"type": "integer"}},
         [{}, {"a": 1}, {"a": "x"}, {"a\nb": "x"}],
     ),
@@ -150,13 +155,19 @@ def test_every_rule_has_a_case() -> None:
 @pytest.mark.parametrize("rule", CASES)
 def test_rule(rule: str) -> None:
     given, expected, instances = CASES[rule]
-    result, fired = normalise(given)
+    result, fired = normalise(given, approximate=not RULES[rule].exact)
     assert result == expected
     assert rule in fired
-    for instance in instances:
-        same = _valid(given, instance, draft7=rule == "draft7-tuple") == _valid(result, instance)
-        if RULES[rule].exact:
-            assert same, instance
+    differs = [
+        instance
+        for instance in instances
+        if _valid(given, instance, draft7=rule == "draft7-tuple") != _valid(result, instance)
+    ]
+    if RULES[rule].exact:
+        assert differs == []
+    else:
+        # An approximate rule is marked so because it changes membership: show where.
+        assert differs, "an approximate rule whose case shows no difference"
 
 
 # Schemas whose normalisation once changed which instances they accept, each with the
@@ -246,14 +257,38 @@ def test_members_equal_in_python_but_not_in_json_are_not_merged() -> None:
     assert "allOf" in result  # type: ignore[operator]
 
 
-def test_approximate_rule_differs_only_where_its_caveat_says() -> None:
-    given = {"type": "object", "patternProperties": {"^.*$": {"type": "integer"}}}
-    result, fired = normalise(given)
-    assert fired == ["match-all-pattern-properties"]
-    assert not RULES["match-all-pattern-properties"].exact
-    assert _valid(given, {"a": "x"}) == _valid(result, {"a": "x"})
-    # A key with a line terminator: the pattern does not apply to it in ECMA-262.
-    assert _valid(result, {"a\nb": "x"}) is False
+def test_anchored_match_all_pattern_is_rejected_by_default() -> None:
+    # TypeBox's Type.Record(Type.String(), Type.Integer()), as committed in the corpus.
+    given = cast("dict[str, Any]", load_json(HERE / "corpus" / "typebox" / "string-map.json"))
+    assert list(given["patternProperties"]) == ["^.*$"]
+    outcome = normalise_in_full(given)
+    assert outcome.schema == given
+    assert outcome.fired == []
+    assert outcome.declined == [DECLINED["anchored-match-all-pattern-properties"]]
+    assert "line terminator" in outcome.declined[0]
+    assert {v.rule for v in profile_lint.lint(outcome.schema)} >= {"keyword"}
+    # The key with an embedded newline is not matched by ^.*$, so the emitted schema
+    # leaves its value unconstrained; the map the approximate rule writes does not.
+    instance = {"a\nb": "x"}
+    assert _valid(given, instance)
+    assert _valid(outcome.schema, instance)
+    approximate, fired = normalise(given, approximate=True)
+    assert fired == ["anchored-match-all-pattern-properties"]
+    assert not _valid(approximate, instance)
+
+
+def test_no_approximate_rule_fires_by_default() -> None:
+    assert "anchored-match-all-pattern-properties" in APPROXIMATE_RULES
+    schemas: list[object] = [case[0] for case in CASES.values()]
+    for emitter in EMITTERS:
+        schemas += [
+            load_json(p)
+            for p in (HERE / "corpus" / emitter).glob("*.json")
+            if p.name != "inexpressible.json"
+        ]
+    for schema in schemas:
+        _result, fired = normalise(schema)
+        assert APPROXIMATE_RULES.isdisjoint(fired), schema
 
 
 def test_closed_member_blocks_the_allof_merge() -> None:

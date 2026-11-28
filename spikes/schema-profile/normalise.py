@@ -1,13 +1,18 @@
 """Mechanical rewrites of what emitters produce into the profile.
 
 `normalise(schema)` returns the rewritten schema and the identifiers of the rules that
-fired. Every rule is a rewrite whose result accepts the same instances as its input —
-under the reading of JSON Schema the emitter meant (draft 7 for `items` as a list) — with
-the one exception marked approximate in `RULES`. A construct for which no such rewrite
-exists is left as it is, so that the profile check rejects it; `REJECTIONS` says why each
-of the constructs emitters were seen to produce cannot be rewritten.
+fired. Every rule it applies is a rewrite whose result accepts the same instances as its
+input — under the reading of JSON Schema the emitter meant (draft 7 for `items` as a
+list). A construct for which no such rewrite exists is left as it is, so that the profile
+check rejects it; `REJECTIONS` says why each of the constructs emitters were seen to
+produce cannot be rewritten, and `normalise_in_full` also returns, for the constructs
+left as they are on purpose, why.
 
-Usage: python normalise.py SCHEMA.json   (prints the normalised schema)
+A rule marked approximate in `RULES` changes which instances are accepted. It is not a
+normalisation: it is applied only when asked for (`approximate=True`), and a schema that
+is in the profile only after it does not describe what the emitted schema accepts.
+
+Usage: python normalise.py [--approximate] SCHEMA.json   (prints the normalised schema)
 """
 
 from __future__ import annotations
@@ -56,11 +61,18 @@ RULES: dict[str, Rule] = {
         "additionalProperties: {} (a schema that accepts everything) becomes true."
     ),
     "match-all-pattern-properties": Rule(
-        "patternProperties with one pattern that matches every key, and nothing else, "
-        "becomes additionalProperties: <schema> (a map).",
+        "patternProperties with one pattern that matches every key (such as .* or ^, which "
+        "match the empty prefix of any key), and nothing else, becomes additionalProperties: "
+        "<schema> (a map)."
+    ),
+    "anchored-match-all-pattern-properties": Rule(
+        "patternProperties with the one pattern ^.*$ (or ^(.*)$), and nothing else, becomes "
+        "additionalProperties: <schema> (a map). Applied only when approximate rules are "
+        "asked for.",
         exact=False,
-        caveat="For the pattern ^.*$ only: '.' does not match a line terminator, so a key "
-        "that contains one was unconstrained before and must match the value schema after.",
+        caveat="'.' does not match a line terminator, so a key that contains one is not "
+        "matched by the pattern and was unconstrained before; after the rewrite it must match "
+        "the value schema.",
     ),
     "draft7-tuple": Rule(
         "items as a list (draft 7) becomes prefixItems; additionalItems becomes items. "
@@ -113,6 +125,8 @@ RULES: dict[str, Rule] = {
     ),
 }
 
+APPROXIMATE_RULES = frozenset(rule_id for rule_id, rule in RULES.items() if not rule.exact)
+
 REJECTIONS: dict[str, str] = {
     "pattern": "A regular expression outside the portable subset (a Unicode property escape, "
     "lookaround) cannot be rewritten: the equivalent expansions need Unicode tables or "
@@ -129,6 +143,25 @@ REJECTIONS: dict[str, str] = {
 MATCH_ALL_EXACT = frozenset({"", ".*", "^", "^.*", "(.*)", "^(.*)"})
 MATCH_ALL_APPROXIMATE = frozenset({"^.*$", "^(.*)$"})
 
+# Why a construct that one of the approximate rules would rewrite is left as it is.
+DECLINED: dict[str, str] = {
+    "anchored-match-all-pattern-properties": "patternProperties with the pattern ^.*$ is not "
+    "rewritten into a map: '.' does not match a line terminator, so the pattern does not "
+    "match a key that contains one, which the schema leaves unconstrained; a map would "
+    "constrain it, and accept fewer objects.",
+}
+
+
+@dataclass(frozen=True)
+class Normalised:
+    """The outcome of normalisation."""
+
+    schema: object
+    # The rules that fired.
+    fired: list[str]
+    # Why constructs that only an approximate rule would rewrite were left as they are.
+    declined: list[str]
+
 
 def _is_annotation_only(schema: Schema) -> bool:
     """Only annotations, and the keywords of the root, which do not constrain the value."""
@@ -136,21 +169,26 @@ def _is_annotation_only(schema: Schema) -> bool:
 
 
 class _Normaliser:
-    def __init__(self, schema: object, disabled: frozenset[str]) -> None:
+    def __init__(self, schema: object, disabled: frozenset[str], *, approximate: bool) -> None:
         self.root: object = copy.deepcopy(schema)
         self.fired: set[str] = set()
-        self.disabled = disabled
+        self.declined: set[str] = set()
+        self.approximate = approximate
+        inexact = frozenset[str]() if approximate else APPROXIMATE_RULES
+        self.disabled: frozenset[str] = disabled | inexact
 
-    def run(self) -> tuple[object, list[str]]:
+    def run(self) -> Normalised:
         if as_schema(self.root) is None:
-            return self.root, []
+            return Normalised(self.root, [], [])
         for _ in range(20):
             before = json.dumps(self.root, sort_keys=True, default=str)
             self.root_rules()
             self.root = self.walk(self.root)
             if json.dumps(self.root, sort_keys=True, default=str) == before:
                 break
-        return self.root, sorted(self.fired)
+        return Normalised(
+            self.root, sorted(self.fired), [DECLINED[r] for r in sorted(self.declined)]
+        )
 
     # --- rules on the whole document ----------------------------------------------------
 
@@ -229,6 +267,8 @@ class _Normaliser:
         for rule_id, rule in self.local_rules:
             if rule_id not in self.disabled:
                 schema = rule(schema)
+        if not self.approximate and _single_pattern(schema) in MATCH_ALL_APPROXIMATE:
+            self.declined.add("anchored-match-all-pattern-properties")
         return schema
 
     @property
@@ -239,6 +279,7 @@ class _Normaliser:
             ("drop-unrecognised-format", self.drop_unrecognised_format),
             ("draft7-tuple", self.draft7_tuple),
             ("match-all-pattern-properties", self.match_all_pattern_properties),
+            ("anchored-match-all-pattern-properties", self.anchored_match_all),
             ("empty-additional-properties", self.empty_additional_properties),
             ("explicit-open-object", self.explicit_open_object),
             ("allof-single", self.allof_single),
@@ -276,20 +317,20 @@ class _Normaliser:
         return out
 
     def match_all_pattern_properties(self, schema: Schema) -> Schema:
-        patterns = schema.get("patternProperties")
-        if (
-            not isinstance(patterns, dict)
-            or len(cast("Schema", patterns)) != 1
-            or "properties" in schema
-            or "additionalProperties" in schema
-        ):
+        return self.pattern_map(schema, MATCH_ALL_EXACT, "match-all-pattern-properties")
+
+    def anchored_match_all(self, schema: Schema) -> Schema:
+        rule = "anchored-match-all-pattern-properties"
+        return self.pattern_map(schema, MATCH_ALL_APPROXIMATE, rule)
+
+    def pattern_map(self, schema: Schema, patterns: frozenset[str], rule: str) -> Schema:
+        pattern = _single_pattern(schema)
+        if pattern is None or pattern not in patterns:
             return schema
-        ((pattern, value),) = cast("Schema", patterns).items()
-        if pattern not in MATCH_ALL_EXACT | MATCH_ALL_APPROXIMATE:
-            return schema
+        value = cast("Schema", schema["patternProperties"])[pattern]
         out = {k: v for k, v in schema.items() if k != "patternProperties"}
         out["additionalProperties"] = value
-        self.fired.add("match-all-pattern-properties")
+        self.fired.add(rule)
         return out
 
     def empty_additional_properties(self, schema: Schema) -> Schema:
@@ -476,6 +517,19 @@ class _Normaliser:
         return schema
 
 
+def _single_pattern(schema: Schema) -> str | None:
+    """The one pattern of patternProperties when nothing else constrains the members."""
+    patterns = as_schema(schema.get("patternProperties"))
+    if (
+        patterns is None
+        or len(patterns) != 1
+        or "properties" in schema
+        or "additionalProperties" in schema
+    ):
+        return None
+    return next(iter(patterns))
+
+
 def _contains(values: list[object], value: object) -> bool:
     """Whether a list holds the value, compared as JSON (true is not 1; 1 is 1.0)."""
     return any(json_equal(value, v) for v in values)
@@ -512,20 +566,34 @@ def _admitted(body: Schema) -> list[object] | None:
     return _distinct(candidates)
 
 
-def normalise(schema: object, disabled: frozenset[str] = frozenset()) -> tuple[object, list[str]]:
-    """The schema rewritten into the profile as far as the rules allow, and the rules used.
+def normalise_in_full(
+    schema: object, disabled: frozenset[str] = frozenset(), *, approximate: bool = False
+) -> Normalised:
+    """The schema rewritten into the profile as far as the rules allow, the rules used, and
+    why constructs an approximate rule would rewrite were left as they are.
 
     `disabled` names rules not to apply; the corpus report uses it to find which rule
-    removes which construct.
+    removes which construct. The approximate rules apply only with `approximate`.
     """
-    return _Normaliser(schema, disabled).run()
+    return _Normaliser(schema, disabled, approximate=approximate).run()
+
+
+def normalise(
+    schema: object, disabled: frozenset[str] = frozenset(), *, approximate: bool = False
+) -> tuple[object, list[str]]:
+    """The schema rewritten into the profile as far as the rules allow, and the rules used."""
+    result = normalise_in_full(schema, disabled, approximate=approximate)
+    return result.schema, result.fired
 
 
 def main(argv: list[str]) -> int:
-    schema = load_json(Path(argv[1]))
-    result, fired = normalise(schema)
-    sys.stdout.write(dumps(result))
-    sys.stderr.write(f"rules: {', '.join(fired) or 'none'}\n")
+    approximate = "--approximate" in argv[1:]
+    paths = [a for a in argv[1:] if a != "--approximate"]
+    result = normalise_in_full(load_json(Path(paths[0])), approximate=approximate)
+    sys.stdout.write(dumps(result.schema))
+    sys.stderr.write(f"rules: {', '.join(result.fired) or 'none'}\n")
+    for reason in result.declined:
+        sys.stderr.write(f"not rewritten: {reason}\n")
     return 0
 
 

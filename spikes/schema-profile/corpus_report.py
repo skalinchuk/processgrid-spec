@@ -13,7 +13,7 @@ from pathlib import Path
 
 import profile_lint
 from canonical import load_json
-from normalise import REJECTIONS, RULES, normalise
+from normalise import REJECTIONS, RULES, normalise, normalise_in_full
 from shapes import EMITTERS, HERE, shape_ids
 
 TITLES = {"pydantic": "Pydantic", "zod": "Zod", "typebox": "TypeBox"}
@@ -108,6 +108,16 @@ class Outcome:
     reason: str = ""
     # construct -> the rules without which it would remain
     handled: dict[str, set[str]] = field(default_factory=dict[str, set[str]])
+    # why constructs an approximate rule would rewrite were left as they are
+    declined: list[str] = field(default_factory=list[str])
+    # the rules that fire when approximate rules are asked for, and whether the result is
+    # then in the profile
+    approximate_rules: list[str] = field(default_factory=list[str])
+    approximate_usable: bool = False
+
+    @property
+    def usable(self) -> bool:
+        return self.status in ("raw", "normalised")
 
 
 def construct(violation: profile_lint.Violation) -> str:
@@ -130,11 +140,14 @@ def assess(emitter: str, shape: str, inexpressible: dict[str, str]) -> Outcome:
     raw = profile_lint.lint(schema)
     constructs = sorted({construct(v) for v in explain(raw)})
     if not raw:
-        return Outcome(emitter, shape, "raw")
-    result, fired = normalise(schema)
-    after = profile_lint.lint(result)
+        return Outcome(emitter, shape, "raw", approximate_usable=True)
+    normalised = normalise_in_full(schema)
+    fired = normalised.fired
+    after = profile_lint.lint(normalised.schema)
     outcome = Outcome(emitter, shape, "normalised" if not after else "rejected", fired,
-                      constructs, explain(after))  # fmt: skip
+                      constructs, explain(after), declined=normalised.declined)  # fmt: skip
+    approximate, outcome.approximate_rules = normalise(schema, approximate=True)
+    outcome.approximate_usable = profile_lint.in_profile(approximate)
     remaining = {construct(v) for v in outcome.violations}
     for rule in fired:
         ablated, _ = normalise(schema, frozenset({rule}))
@@ -149,10 +162,12 @@ def cell(outcome: Outcome) -> str:
     if outcome.status == "raw":
         return "in profile"
     if outcome.status == "normalised":
-        approximate = [r for r in outcome.rules if not RULES[r].exact]
-        mark = " (approximate)" if approximate else ""
-        return f"normalised{mark}: " + ", ".join(outcome.rules)
-    return "**rejected**: " + ", ".join(sorted({construct(v) for v in outcome.violations}))
+        return "normalised: " + ", ".join(outcome.rules)
+    text = "**rejected**: " + ", ".join(sorted({construct(v) for v in outcome.violations}))
+    if outcome.approximate_usable:
+        inexact = [f"`{r}`" for r in outcome.approximate_rules if not RULES[r].exact]
+        text += " (in the profile only with the approximate " + ", ".join(inexact) + ")"
+    return text
 
 
 def percent(part: int, whole: int) -> str:
@@ -180,7 +195,10 @@ def render() -> str:
         "(**normalised**, with the rules that fired), or not even then (**rejected**, with "
         "the construct). Membership is decided by [`profile_lint.py`](profile_lint.py): the "
         "meta-schema [`json-schema-profile.schema.json`]"
-        "(../../profiles/json-schema-profile.schema.json) and the rules it cannot express.",
+        "(../../profiles/json-schema-profile.schema.json) and the rules it cannot express. "
+        "Normalisation applies the exact rules only, whose result accepts the same instances "
+        "as the emitted schema; the approximate rules change which instances are accepted, "
+        "so a schema that is in the profile only with them is counted apart.",
         "",
         "## Summary",
         "",
@@ -188,29 +206,33 @@ def render() -> str:
         "in the profile, as emitted or after normalisation, divided by all shapes; shapes a "
         "library cannot express count as not usable.",
         "",
-        "| Library | Emitted | Inexpressible | In profile as emitted | After normalisation "
-        "| Rejected | Usable as emitted | Usable after normalisation |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Library | Emitted | Inexpressible | In profile as emitted | After exact normalisation "
+        "| Rejected | Usable as emitted | Usable after exact normalisation "
+        "| Usable with approximate rules too |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for emitter in EMITTERS:
         counts = Counter(o.status for o in outcomes[emitter].values())
         emitted = len(ids) - counts["inexpressible"]
         usable = counts["raw"] + counts["normalised"]
+        loose = sum(o.approximate_usable for o in outcomes[emitter].values())
         lines.append(
             f"| {TITLES[emitter]} | {emitted} | {counts['inexpressible']} | {counts['raw']} "
             f"| {usable} | {counts['rejected']} | {counts['raw']}/{len(ids)} = "
             f"{percent(counts['raw'], len(ids))} | {usable}/{len(ids)} = "
-            f"{percent(usable, len(ids))} |"
+            f"{percent(usable, len(ids))} | {loose}/{len(ids)} = {percent(loose, len(ids))} |"
         )
     approximate = [
         o for e in EMITTERS for o in outcomes[e].values()
-        if o.status == "normalised" and any(not RULES[r].exact for r in o.rules)
+        if not o.usable and o.approximate_usable
     ]  # fmt: skip
     lines += [
         "",
-        f"{len(approximate)} of the normalised schemas rely on the approximate rule "
-        "`match-all-pattern-properties` (see its caveat below); without it they would be "
-        "rejected: " + ", ".join(f"{TITLES[o.emitter]} `{o.shape}`" for o in approximate) + ".",
+        f"{len(approximate)} rejected schemas would be in the profile with the approximate "
+        "rules (see their caveats below), which are off by default because they change which "
+        "instances are accepted: "
+        + (", ".join(f"{TITLES[o.emitter]} `{o.shape}`" for o in approximate) or "none")
+        + ".",
         "",
         "## Per shape",
         "",
@@ -238,9 +260,12 @@ def render() -> str:
             lines.append("")
             for violation in outcome.violations:
                 lines.append(f"- `#{violation.pointer}` [{violation.rule}] {violation.message}")
-            reasons = sorted({v.rule for v in outcome.violations} & set(REJECTIONS))
-            for rule in reasons:
-                lines.append(f"- Why it is not rewritten: {REJECTIONS[rule]}")
+            for reason in outcome.declined:
+                lines.append(f"- Why it is not rewritten: {reason}")
+            if not outcome.declined:
+                reasons = sorted({v.rule for v in outcome.violations} & set(REJECTIONS))
+                for rule in reasons:
+                    lines.append(f"- Why it is not rewritten: {REJECTIONS[rule]}")
             lines.append("")
 
     lines += [
@@ -290,15 +315,21 @@ def render() -> str:
         "",
         "## Normalisation rules",
         "",
+        "Schemas counts the schemas a rule rewrites: in normalisation for an exact rule, and "
+        "when the approximate rules are asked for, for an approximate one.",
+        "",
         "| Rule | Exact | What it does | Schemas |",
         "| --- | --- | --- | --- |",
     ]
     fired = Counter(r for e in EMITTERS for o in outcomes[e].values() for r in o.rules)
+    loosely = Counter(
+        r for e in EMITTERS for o in outcomes[e].values() for r in o.approximate_rules
+    )
     for rule_id, entry in RULES.items():
         text = entry.description + (f" Caveat: {entry.caveat}" if entry.caveat else "")
-        lines.append(
-            f"| `{rule_id}` | {'yes' if entry.exact else 'no'} | {text} | {fired[rule_id]} |"
-        )
+        exact = "yes" if entry.exact else "no, off by default"
+        count = fired[rule_id] if entry.exact else loosely[rule_id]
+        lines.append(f"| `{rule_id}` | {exact} | {text} | {count} |")
     lines += [
         "",
         "## What the emitted schemas do not say",
