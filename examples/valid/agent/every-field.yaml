@@ -1,0 +1,48 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: sample-triage
+  version: 1.0.0
+  description: Triage of the samples that arrive at the reception desk.
+spec:
+  description: Decides which analyses a received sample needs, books the instruments and returns the plan.
+  model:
+    connection: assistant-model
+    parameters:
+      temperature: 0.2
+      maxOutputTokens: 2048
+  instructions:
+    file: prompts/sample-triage.md
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      note:
+        type: string
+    required:
+      - sampleId
+      - note
+    additionalProperties: false
+  output:
+    $ref: types/triage.schema.json#/$defs/TriagePlan
+  skills:
+    - classify-sample@^2.0.0-rc.1
+    - weigh-sample@~1.2
+    - book-centrifuge@>=1.0.0 <2
+    - start-centrifuge-run@1.4.0
+  policy:
+    maxTurns: 12
+    budget:
+      cost:
+        amount: 150
+        currency: EUR
+      tokens: 200000
+    approvals:
+      - effect: lab-instruments/centrifuge.start
+      - effect: money.move
+    guardrails:
+      - uses: screen-personal-data@^1
+        check: input
+      - uses: check-triage-plan@^1.1
+        check: output

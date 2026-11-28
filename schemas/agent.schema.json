@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/agent.schema.json",
+  "title": "Agent",
+  "description": "An `Agent` manifest: an AI model with instructions, typed input and output, an allowlist of the skills it may call and a policy that bounds its turns and its budget, requires a person's approval for skills with given effects and checks its input and output with guardrails. An agent is a versioned kind. Explained in docs/manifests/agent.md.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "$ref": "common/envelope.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "description": "The kind of the manifest, always `Agent` here.",
+      "type": "string",
+      "const": "Agent"
+    },
+    "metadata": {
+      "$ref": "common/versioned-metadata.schema.json"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "spec": {
+      "description": "The content of an agent.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the agent does and what it returns, written for the person or the model that decides whether to call it, as for a skill.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "model": {
+          "description": "The model the agent runs on; `model.connection` is the local name of a connection of the type `model-provider`.",
+          "$ref": "common/model.schema.json"
+        },
+        "instructions": {
+          "description": "What the model is told to do, as literal text: written inline, or kept in a file of the package. `${` in it is not an expression.",
+          "anyOf": [
+            {
+              "description": "The instructions, written inline.",
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "$ref": "common/file-reference.schema.json"
+            }
+          ]
+        },
+        "input": {
+          "description": "The type of the input of the agent. When it is left out, the agent takes no input, which is the same as the type of the empty, closed object.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "output": {
+          "description": "The type of the output the agent returns when it finishes. Every agent has one.",
+          "$ref": "common/type-reference.schema.json"
+        },
+        "skills": {
+          "description": "The skills the model may call, by name and version range, each at most once. No other skill can be called. An agent or a process may stand in the place of a skill.",
+          "type": "array",
+          "items": {
+            "$ref": "common/manifest-reference.schema.json"
+          },
+          "uniqueItems": true
+        },
+        "policy": {
+          "$ref": "#/$defs/policy"
+        }
+      },
+      "required": [
+        "description",
+        "model",
+        "instructions",
+        "output",
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "description": "The limits and checks the engine applies to every run of the agent. The agent and its model cannot change or skip them.",
+      "type": "object",
+      "properties": {
+        "maxTurns": {
+          "description": "The largest number of turns, calls of the model, in one run of the agent.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "approvals": {
+          "description": "The effects for which a person must approve each call of a skill that has the effect, before the call is made.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/approval"
+          },
+          "uniqueItems": true
+        },
+        "guardrails": {
+          "description": "Skills that check the input of the agent before its first turn, or its output before it is returned.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/guardrail"
+          }
+        }
+      },
+      "required": [
+        "maxTurns"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "description": "Limits on what one run of the agent may consume. A limit that is left out does not apply.",
+      "type": "object",
+      "properties": {
+        "cost": {
+          "description": "The largest cost of the model calls of one run.",
+          "$ref": "common/money.schema.json"
+        },
+        "tokens": {
+          "description": "The largest number of tokens of one run: the input and the output tokens of every model call, added up.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "approval": {
+      "description": "A requirement for a person's approval of every call of a skill that has an effect.",
+      "type": "object",
+      "properties": {
+        "effect": {
+          "description": "The effect. A call of a skill that declares it, or that has it as an agent or a process, waits for a person's approval.",
+          "$ref": "common/effect.schema.json"
+        }
+      },
+      "required": [
+        "effect"
+      ],
+      "additionalProperties": false
+    },
+    "guardrail": {
+      "description": "A skill that checks a value of the agent and returns a verdict.",
+      "type": "object",
+      "properties": {
+        "uses": {
+          "description": "The skill that checks, by name and version range.",
+          "$ref": "common/manifest-reference.schema.json"
+        },
+        "check": {
+          "description": "What the guardrail checks: `input`, the input of the agent before its first turn, or `output`, the output of the agent before it is returned.",
+          "type": "string",
+          "enum": [
+            "input",
+            "output"
+          ]
+        }
+      },
+      "required": [
+        "uses",
+        "check"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

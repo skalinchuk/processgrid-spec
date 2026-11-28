@@ -8,9 +8,11 @@ Two parts are normative. The conventions are rules for how the repository is wri
 
 - [Conventions](conventions.md) — normative language, versioning and breaking changes, the rules for writing schemas, naming in manifests, the diagnostic format and its codes, and how a change travels through the repository.
 
-- [Shared definitions of manifests](manifests/common.md) — how a manifest is read; the envelope and metadata; names, versions, version ranges and references to manifests; types; expressions, templates and plain paths; effects; durations; secret references and file references.
+- [Shared definitions of manifests](manifests/common.md) — how a manifest is read; the envelope and metadata; names, versions, version ranges and references to manifests; types; expressions, templates and plain paths; effects; durations; amounts of money; secret references and file references.
 
 - [Skill](manifests/skill.md) — the `Skill` kind: input and output types, effects, connections, the four implementations `code`, `composite`, `prompt` and `remote`, the form in which a model is named, and its static rules.
+
+- [Agent](manifests/agent.md) — the `Agent` kind: model and instructions, input and output types, the allowlist of skills, and the policy of turns, budget, approvals by effect and guardrails, with its static rules.
 
 - [Process](manifests/process.md) — the `Process` kind: input, output and state types, typed failures, the graph of steps, the scopes of expressions, the step policy (`retry`, `timeout`, `onError`), the ten step kinds and the static rules of a process.
 

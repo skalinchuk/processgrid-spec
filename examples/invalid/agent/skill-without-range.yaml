@@ -1,0 +1,24 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: sample-triage
+  version: 1.0.0
+spec:
+  description: Decides which analyses a received sample needs.
+  model:
+    connection: assistant-model
+  instructions: Plan the analyses of the sample.
+  output:
+    type: object
+    properties:
+      analyses:
+        type: array
+        items:
+          type: string
+    required:
+      - analyses
+    additionalProperties: false
+  skills:
+    - classify-sample
+  policy:
+    maxTurns: 8

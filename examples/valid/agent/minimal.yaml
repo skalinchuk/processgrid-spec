@@ -1,0 +1,20 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: label-reader
+  version: 0.1.0
+spec:
+  description: Reads the handwritten label of a sample tube and returns the text on it.
+  model:
+    connection: reader-model
+  instructions: Read the label in the photograph and return its text exactly as written.
+  output:
+    type: object
+    properties:
+      text:
+        type: string
+    required:
+      - text
+    additionalProperties: false
+  policy:
+    maxTurns: 1

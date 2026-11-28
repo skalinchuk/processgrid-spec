@@ -1,6 +1,6 @@
 # Shared definitions of manifests
 
-This chapter defines what every manifest kind has in common: how a manifest is read, its envelope and metadata, and the values that several kinds use — names, versions, version ranges, references to other manifests, types, expressions, effects, durations, secret references and file references. Each definition has a schema in [`schemas/common/`](../../schemas/common/README.md); the schemas of the kinds refer to them with `$ref` and do not repeat them.
+This chapter defines what every manifest kind has in common: how a manifest is read, its envelope and metadata, and the values that several kinds use — names, versions, version ranges, references to other manifests, types, expressions, effects, durations, amounts of money, secret references and file references. Each definition has a schema in [`schemas/common/`](../../schemas/common/README.md); the schemas of the kinds refer to them with `$ref` and do not repeat them.
 
 The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals.
 
@@ -21,6 +21,7 @@ The examples of this chapter come from one laboratory that receives, weighs and 
 - [Expressions, templates and plain paths](#expressions-templates-and-plain-paths)
 - [Effects](#effects)
 - [Durations](#durations)
+- [Amounts of money](#amounts-of-money)
 - [Secret references](#secret-references)
 - [File references](#file-references)
 - [The schemas at a glance](#the-schemas-at-a-glance)
@@ -292,6 +293,22 @@ number   = "0" / ( %x31-39 *DIGIT )
 
 A duration is at most 64 characters long. An engine MUST compute with the exact value of a duration, in milliseconds.
 
+## Amounts of money
+
+An amount of money is an object with two members, and no other ([schema](../../schemas/common/money.schema.json)):
+
+```yaml
+cost:
+  amount: 250
+  currency: EUR
+```
+
+- `currency` is the alphabetic code of a currency in ISO 4217, three upper-case letters: `EUR`, `USD`, `JPY`.
+- `amount` is an integer number of the minor units of that currency, as ISO 4217 defines them: 250 with `EUR` is 2.50 euros, and 250 with `JPY`, which has no minor unit, is 250 yen. An amount is never a fraction, so that no amount depends on how a binary floating-point number rounds.
+- An amount is non-negative: every amount the kinds use so far is a limit or a price.
+
+That the code is one that ISO 4217 assigns is not checked by the schema; where it matters, the chapter of the kind says so.
+
 ## Secret references
 
 A secret — a password, a token, a key — is never written in a manifest. A manifest names it, and an environment supplies its value from its secret store when it is needed. The schema is [`secret-reference.schema.json`](../../schemas/common/secret-reference.schema.json).
@@ -344,6 +361,7 @@ The schemas of the kinds refer to these definitions by the relative paths below,
 | `effect` | [`effect.schema.json`](../../schemas/common/effect.schema.json) | the form of an effect name |
 | `effect-declarations` | [`effect-declarations.schema.json`](../../schemas/common/effect-declarations.schema.json) | a map of effect names to definitions |
 | `duration` | [`duration.schema.json`](../../schemas/common/duration.schema.json) | the grammar of a duration |
+| `money` | [`money.schema.json`](../../schemas/common/money.schema.json) | an integer amount of minor units and a currency code |
 | `secret-reference` | [`secret-reference.schema.json`](../../schemas/common/secret-reference.schema.json) | an object that names a secret |
 | `file-reference` | [`file-reference.schema.json`](../../schemas/common/file-reference.schema.json) | the form of a relative path |
 

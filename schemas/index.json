@@ -42,5 +42,7 @@
   "trigger-type-declarations": "schemas/common/trigger-type-declarations.schema.json",
   "skill": "schemas/skill.schema.json",
   "connection-type": "schemas/common/connection-type.schema.json",
-  "model": "schemas/common/model.schema.json"
+  "model": "schemas/common/model.schema.json",
+  "agent": "schemas/agent.schema.json",
+  "money": "schemas/common/money.schema.json"
 }

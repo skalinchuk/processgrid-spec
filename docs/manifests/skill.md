@@ -146,7 +146,7 @@ implementation:
 
 ### Prompt
 
-One call of an AI model, whose answer is the structured output of the skill. The model is given a prompt made from a template, and is asked for a value of the output type of the skill; there is no loop and the model calls no skills. An [agent](#agents-and-processes-as-skills) is for a model that uses tools.
+One call of an AI model, whose answer is the structured output of the skill. The model is given a prompt made from a template, and is asked for a value of the output type of the skill; there is no loop and the model calls no skills. An [agent](agent.md) is for a model that uses tools.
 
 ```yaml
 connections:
@@ -206,7 +206,7 @@ The adapter is given the input of the skill and returns its output. `configurati
 
 ## Models
 
-A prompt skill and an agent name the model they call in the same form ([schema](../../schemas/common/model.schema.json)):
+A prompt skill and an [agent](agent.md) name the model they call in the same form ([schema](../../schemas/common/model.schema.json)):
 
 | Member | Required | Meaning |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ A parameter that is left out takes the default of the provider. The bounds that 
 
 ## Agents and processes as skills
 
-Wherever a manifest calls a skill — an element of a composite skill, a skill an agent may use, a guardrail, a step of a process that calls a skill — the reference MAY resolve to a `Skill`, an `Agent` or a `Process`. Which one it resolves to is decided statically, by the [static rules](#static-rules) below, never at run time. An agent or a process called in this way behaves as a skill whose input type and output type are its own, whose connections are those it needs, and whose effects are derived from what it calls; the chapters of those kinds say how.
+Wherever a manifest calls a skill — an element of a composite skill, a skill an agent may use, a guardrail, a step of a process that calls a skill — the reference MAY resolve to a `Skill`, an `Agent` or a `Process`. Which one it resolves to is decided statically, by the [static rules](#static-rules) below, never at run time. An agent or a process called in this way behaves as a skill whose input type and output type are its own, whose connections are those it needs, and whose effects are derived from what it calls; the chapters of those kinds say how ([an agent as a skill](agent.md#an-agent-as-a-skill)).
 
 ## Static rules
 

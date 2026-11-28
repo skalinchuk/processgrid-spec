@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/money.schema.json",
+  "title": "Amount of money",
+  "description": "A non-negative amount of money: an integer number of the minor units of a currency, with the currency named beside it, so that no amount is ever a binary fraction. `{\"amount\": 250, \"currency\": \"EUR\"}` is 2.50 euros. Explained in docs/manifests/common.md.",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "description": "The amount in minor units of the currency, as ISO 4217 defines them: cents for `EUR` and `USD`, yen for `JPY`, which has no minor unit.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "description": "The alphabetic code of the currency of ISO 4217, such as `EUR`.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    }
+  },
+  "required": [
+    "amount",
+    "currency"
+  ],
+  "additionalProperties": false
+}
