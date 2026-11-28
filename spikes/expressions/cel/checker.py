@@ -350,12 +350,15 @@ class Checker:
                     actual=js([key for key, _ in variants]),
                     fix=f"Write {owner}.{base.tag} == '{first}' ? {self.src(node)} : <default>.",
                 )
-            joined: Type | None = None
-            required = True
-            for _, found in having:
-                assert found is not None
-                joined = found.type if joined is None else t.join(joined, found.type)
-                required = required and found.required
+            # The first variant gives the type; each further one must join with it. A failed
+            # join ends the loop, so that a later variant cannot hide it.
+            fields = [found for _, found in having if found is not None]
+            joined: Type | None = fields[0].type if fields else None
+            for found in fields[1:]:
+                if joined is None:
+                    break
+                joined = t.join(joined, found.type)
+            required = all(found.required for found in fields)
             if joined is None:
                 return self.report(
                     "PGX208",
