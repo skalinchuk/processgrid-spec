@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from expressions.cel import api
-from expressions.cel.nodes import Binary, Cond, is_plain_path, path_of
+from expressions.cel.nodes import Binary, Cond, is_plain_path, path_of, path_text
 from expressions.cel.parser import MAX_DEPTH, MAX_LENGTH, ParseError, parse
 from expressions.common.diagnostics import Json
 from expressions.common.embedding import EmbeddingError, split
@@ -70,8 +70,18 @@ def test_conditional_followed_by_a_fraction_is_not_optional_chaining() -> None:
 
 
 def test_paths() -> None:
-    assert path_of(parse("input.items[0].sku").node) == "input.items[0].sku"
-    assert path_of(parse("state.rates['EUR']").node) == "state.rates.EUR"
+    items = path_of(parse("input.items[0].sku").node)
+    assert items == ("input", (("field", "items"), ("index", 0), ("field", "sku")))
+    assert items is not None
+    assert path_text(items) == "input.items[0].sku"
+    assert path_of(parse("state.rates['EUR']").node) == path_of(parse("state.rates.EUR").node)
+    dotted = path_of(parse("input['a.b']").node)
+    assert dotted == ("input", (("field", "a.b"),))
+    assert dotted is not None
+    assert dotted != path_of(parse("input.a.b").node)
+    assert path_text(dotted) == "input['a.b']"
+    assert path_of(parse("input['items[0]']").node) != path_of(parse("input.items[0]").node)
+    assert path_text(("x", (("field", "it's"),))) == "x['it\\'s']"
     assert path_of(parse("f(x).y").node) is None
     assert is_plain_path(parse("steps['check-stock'].output").node)
     assert not is_plain_path(parse("input.items[i]").node)

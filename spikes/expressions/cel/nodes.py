@@ -6,7 +6,9 @@ Macros are kept as calls; the checker and the evaluator give them their meaning.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from typing import Literal as Kind
 
 type Scalar = bool | int | float | str | None
 
@@ -129,20 +131,44 @@ type Node = (
 )
 
 
-def path_of(node: Node) -> str | None:
-    """Return the path a node reads, `input.order.items[0]`, or None if it is not a path."""
+# A path is the name of a variable followed by segments: a field, selected by name with `.f` or
+# `['f']`, or a list element, selected by position with `[0]`. Keeping the segments apart, rather
+# than joining them into one string, keeps `a.b` (two fields) apart from `['a.b']` (one field).
+type Segment = tuple[Kind["field"], str] | tuple[Kind["index"], int]
+type Path = tuple[str, tuple[Segment, ...]]
+
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def path_of(node: Node) -> Path | None:
+    """Return the path a node reads, such as `input.order.items[0]`, or None if it is not one."""
     if isinstance(node, Ident):
-        return node.name
+        return (node.name, ())
     if isinstance(node, Select):
         base = path_of(node.operand)
-        return None if base is None else f"{base}.{node.field}"
+        return None if base is None else (base[0], (*base[1], ("field", node.field)))
     if isinstance(node, Index) and isinstance(node.index, Literal):
         base = path_of(node.operand)
         key = node.index.value
         if base is None or isinstance(key, bool) or not isinstance(key, int | str):
             return None
-        return f"{base}.{key}" if isinstance(key, str) else f"{base}[{key}]"
+        segment: Segment = ("field", key) if isinstance(key, str) else ("index", key)
+        return (base[0], (*base[1], segment))
     return None
+
+
+def path_text(path: Path) -> str:
+    """The path as an expression would read it: `input.items[0]`, `input['a.b']`."""
+    out = [path[0]]
+    for kind, key in path[1]:
+        if kind == "index":
+            out.append(f"[{key}]")
+        elif isinstance(key, str) and _IDENTIFIER.fullmatch(key):
+            out.append(f".{key}")
+        else:
+            escaped = str(key).replace("\\", "\\\\").replace("'", "\\'")
+            out.append(f"['{escaped}']")
+    return "".join(out)
 
 
 def is_plain_path(node: Node) -> bool:

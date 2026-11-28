@@ -241,7 +241,7 @@ The checker assigns a type to every subexpression, from the types of the scopes 
 
 ### Narrowing
 
-A **path** is an identifier followed by zero or more field selections, `input.order.coupon`. A condition can establish facts about paths, which hold where the condition is known to be true or known to be false:
+A **path** is an identifier followed by zero or more field selections and indexes with literal keys, `input.order.coupon`. A path is a sequence of segments, each either a field, named by `.f` or by `['f']`, or an element of a list, at the position given by `[i]`: `input.order['coupon']` is the same path as `input.order.coupon`, and `input['order.coupon']`, one field whose name contains a dot, is a different path. A condition can establish facts about paths, which hold where the condition is known to be true or known to be false:
 
 | Condition | When true | When false |
 | --- | --- | --- |

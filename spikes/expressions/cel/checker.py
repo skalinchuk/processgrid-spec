@@ -24,9 +24,11 @@ from expressions.cel.nodes import (
     Literal,
     MapLit,
     Node,
+    Path,
     Select,
     Unary,
     path_of,
+    path_text,
 )
 from expressions.cel.values import Duration, Timestamp, ValueRangeError
 from expressions.common.diagnostics import (
@@ -88,9 +90,9 @@ FOREIGN_METHODS: dict[str, str] = {
 class Facts:
     """What a condition establishes about paths where it is known to be true or false."""
 
-    present: frozenset[str] = frozenset()
-    nonnull: frozenset[str] = frozenset()
-    variants: tuple[tuple[str, frozenset[str]], ...] = ()
+    present: frozenset[Path] = frozenset()
+    nonnull: frozenset[Path] = frozenset()
+    variants: tuple[tuple[Path, frozenset[str]], ...] = ()
 
     def union(self, other: Facts) -> Facts:
         """Both sets of facts at once."""
@@ -103,7 +105,7 @@ class Facts:
             tuple(sorted(variants.items())),
         )
 
-    def variants_of(self, path: str | None) -> frozenset[str] | None:
+    def variants_of(self, path: Path | None) -> frozenset[str] | None:
         """The tags a union at `path` may still have, or None when nothing is known."""
         for candidate, tags in self.variants:
             if candidate == path:
@@ -321,7 +323,7 @@ class Checker:
                     f"The field '{name}' of {owner} is optional and may be absent; "
                     "test it with has() before reading it.",
                     node,
-                    actual=path,
+                    actual=None if path is None else path_text(path),
                     fix=f"Write has({self.src(node)}) ? {self.src(node)} : <default>.",
                 )
             if isinstance(found.type, t.Untyped):
@@ -371,7 +373,7 @@ class Checker:
                     f"The field '{name}' of {owner} is optional and may be absent; "
                     "test it with has() before reading it.",
                     node,
-                    actual=path,
+                    actual=None if path is None else path_text(path),
                     fix=f"Write has({self.src(node)}) ? {self.src(node)} : <default>.",
                 )
             return joined
