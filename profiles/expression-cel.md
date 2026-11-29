@@ -1,6 +1,6 @@
 # Expression profile: restricted CEL
 
-**Status: draft.** This profile is a proposal under evaluation. Nothing in it is stable, and it may be replaced by another language. It is normative in form so that it can be implemented and tested as written; until it is accepted, no engine is required to implement it. The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in [the conventions](../docs/conventions.md#normative-language).
+This profile is the normative expression language of manifests: it binds manifests and engines. The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in [the conventions](../docs/conventions.md#normative-language). How expressions are used in each kind of manifest is explained in [Expressions in manifests](../docs/expressions.md).
 
 This profile defines the language of the expressions that a manifest holds inside `${ … }`: in step inputs, branch conditions, outputs, trigger input mappings and wait conditions. It is a restricted subset of the Common Expression Language (CEL), chosen so that an expression:
 
@@ -27,11 +27,10 @@ The language identifier of this profile, for the `given.language` of an [express
 - [Mistakes carried over from other languages](#mistakes-carried-over-from-other-languages)
 - [Limits](#limits)
 - [Idioms](#idioms)
-- [Open questions](#open-questions)
 
 ## Base definition
 
-The base of this profile is the CEL language definition, `doc/langdef.md` of the cel-spec repository, at tag `v0.26.0`, commit `21ec6f4e52e8d694687ff9ed7408d3eccbb955d7`, read on 2026-11-26: <https://github.com/cel-expr/cel-spec/blob/21ec6f4e52e8d694687ff9ed7408d3eccbb955d7/doc/langdef.md>. Quotations of it in this profile are marked as such. "CEL" below means that definition; "standard CEL" means CEL with its standard definitions and macros and without extension libraries.
+The base of this profile is the CEL language definition, `doc/langdef.md` of the cel-spec repository, at tag `v0.26.0`, commit `21ec6f4e52e8d694687ff9ed7408d3eccbb955d7`, read on 2026-11-26: <https://github.com/cel-expr/cel-spec/blob/21ec6f4e52e8d694687ff9ed7408d3eccbb955d7/doc/langdef.md>. Quotations of it in this profile are marked as such. "CEL" below means that definition; "standard CEL" means CEL with its standard definitions and macros and without extension libraries; "the extensions" means the functions of the standard extension libraries of CEL that this profile adopts, [`lowerAscii`, `upperAscii`, `slice`, `distinct`, `math.greatest` and `math.least`](#functions-of-the-extension-libraries), as the cel-go repository defines them in its packages `ext` (strings, lists and math), at tag `v0.26.0`.
 
 Where this profile does not say otherwise, an expression means what it means in CEL.
 
@@ -39,8 +38,10 @@ Where this profile does not say otherwise, an expression means what it means in 
 
 The profile is a subset of CEL in this precise sense:
 
-- Every expression that this profile accepts is a syntactically valid CEL expression.
-- Evaluating an accepted expression under this profile yields the same value as evaluating it with a runtime that conforms to CEL, with the values of the scopes mapped to CEL values as described in [Types](#types), or the same error. The one exception is a call of `matches` whose pattern uses `.` or `\s`, whose meaning the profile takes from the type profile and not from RE2; see [Patterns](#patterns).
+- Every expression that this profile accepts is a valid CEL expression, with the extensions.
+- Evaluating an accepted expression under this profile yields the same value as evaluating it with a runtime that conforms to CEL and implements the extensions, with the values of the scopes mapped to CEL values as described in [Types](#types), or the same error.
+
+There are exactly two deliberate deviations from CEL, both below: the checker allows comparing an `int` with a `double`, which the CEL checker rejects (the value is the one CEL's runtime defines; arithmetic still does not mix them, `PGX115`), and `matches` follows the meaning of the type profile's regular expressions, which differs from RE2's for `.` and `\s` ([Patterns](#patterns)).
 
 The type checker of this profile is stricter than the CEL type checker, and in one respect more permissive:
 
@@ -63,7 +64,7 @@ The grammar is in [Syntax](#embedding). The rules:
 - The expression of an embedded `${ … }` ends at the first `}` that is outside a string literal and is not the closing brace of a `{` opened inside the expression. `"${ {'a': 1}.a }"` is one whole value. A `${` without its closing `}` is a syntax error (`PGX007`).
 - `$${` stands for the literal text `${` and does not begin an expression. No other escape exists; a `$` that is not followed by `{` is ordinary text.
 - Whitespace inside `${ … }` around the expression is insignificant. Whitespace outside it is text: `" ${ input.n }"` is a template, not a whole value.
-- In a template, each embedded expression MUST have one of the types `string`, `int`, `double`, `bool` or a string [enumeration](#types). A value of type `int` or `bool` is converted as by `string(x)`, a `double` as described in [`string(double)`](#conversions). An embedded expression of any other type is a type error (`PGX216`): objects, lists, `null`, timestamps and durations are converted explicitly with `string(…)` where a conversion exists.
+- In a template, each embedded expression MUST have one of the types `string`, `int`, `double`, `bool` or a string [enumeration](#types). A value of type `int` or `bool` is converted as by `string(x)`, a `double` as described in [`string(double)`](#conversions), in the number form of ECMAScript and RFC 8785. An embedded expression of any other type is a type error (`PGX216`): objects and lists are never interpolated, and `null`, timestamps and durations are converted explicitly with `string(…)` where a conversion exists.
 - A field whose schema requires a type other than string, such as a boolean condition `when`, MUST hold a whole value. Whether a manifest field may hold an expression at all is defined by the schema of its kind, not by this profile.
 
 ### Plain paths
@@ -74,6 +75,7 @@ A plain path is an ordinary expression and is checked and evaluated like any oth
 
 - The type of a plain path that is a whole value is the JSON Schema of the location it addresses, taken unchanged from the schema of the scope, keywords such as `enum`, `format`, `minimum` and `description` included; this is the type that a verifier compares with the schema of the field that receives the value. The type of any other expression is the JSON Schema that corresponds to its CEL type, as given in [Types](#types).
 - An engine MAY evaluate a plain path without a CEL implementation, by following the path through the data. It MUST report the same diagnostics as for any other expression.
+- **Absent values.** A plain path that is a whole value and is the value of a member of an object in a manifest MAY read a field that may be absent without a presence test: the exception to [`PGX205`](#names-fields-and-indexes). When a field on the path is absent, the value is **absent**, and the member that holds the whole value is left out of the object, as if it had not been written. Everywhere else — a plain path that is the whole of a position, an item of a list, a part of a larger expression — reading a field that may be absent requires a presence test (`PGX205`). A nullable field is not absent when it is `null`: its value is `null`.
 
 ## Syntax
 
@@ -214,14 +216,15 @@ An expression reads the values of four scopes. Each is a variable whose type is 
 
 | Scope | Value | Type |
 | --- | --- | --- |
-| `input` | The input of the run of the process. | The input schema of the process. |
+| `input` | The input of the run of the process, or of the skill. | The input schema of the process or skill. |
 | `state` | The state of the run. | The state schema of the process. |
-| `steps` | The results of the steps that have completed before the expression is evaluated. | An object with one required field per such step, named by the step's identifier, whose value is an object with the required field `output` of the step's output schema. |
+| `steps` | The results of the steps that are certain to have ended at the place of the expression. | An object with one required field per such step, named by the step's identifier, whose value is an object with the required field `output`, of the step's output schema, for a step that completed, or `error`, a typed failure with `type`, `message` and `payload`, for a step through whose `onError` the run arrived. |
 | `trigger` | The context of the trigger that started the run. | The context schema of the kind of the trigger. |
+| the name in `as` of a `map` step, `item` by default | Inside the body of the map, the current item. | The schema of the items of the list. |
 
-Which scopes, and for `steps` which steps, are visible at a given place in a manifest is defined by the semantics of each kind, not by this profile. A scope that is not visible is an unknown variable (`PGX201`).
+Which of these variables exist at a given place in a manifest, and for `steps` which steps, is defined by the function [`scope`](../docs/validation.md#scope-introspection) of static validation, not by this profile. A variable that does not exist at a place is an unknown variable (`PGX201`). `math` is the namespace of two functions and never a variable: an iteration variable or the name in `as` MUST NOT be `math` (`PGX211`, [PGV028](../docs/validation.md#pgv028)).
 
-Field selection with `.` requires the field name to be an identifier. A step identifier or a property name that is not an identifier, such as `check-stock`, can only be read with an index, `steps['check-stock']`; naming rules elsewhere in the specification SHOULD make step identifiers and property names identifiers, so that this never arises.
+Field selection with `.` requires the field name to be an identifier. Step identifiers and the identifiers of the elements of a composite skill are lower camelCase identifiers ([Steps and their identifiers](../docs/manifests/process.md#steps-and-their-identifiers)), so `steps.<id>` always parses. A property name that is not an identifier, such as `lot-number`, is read with an index, `input['lot-number']`. A hyphenated name written after `steps.`, such as `steps.check-stock`, reads as a subtraction; `PGX119` names the step meant.
 
 Inside a comprehension macro the iteration variable is an additional variable; see [Macros](#macros).
 
@@ -315,6 +318,21 @@ Each function is listed with the call styles that are allowed; both styles of `s
 | `timestamp` | `timestamp(string) -> timestamp` | The string MUST be an RFC 3339 date-time with an upper-case `T` and either `Z` or a numeric offset; otherwise `PGX308`. A literal argument is checked statically. |
 | `duration` | `duration(string) -> duration` | The string MUST be a sequence of decimal numbers, each with a unit `h`, `m`, `s`, `ms`, `us` or `ns`, with an optional leading `-`, as in CEL: `"1h30m"`, `"90s"`, `"-1.5h"`; otherwise `PGX308`. A literal argument is checked statically. |
 
+#### Functions of the extension libraries
+
+These six functions of the standard extension libraries of CEL are part of the profile, with the meaning the extensions give them. Each is listed with its signatures, the rule by which the checker types a call, its evaluation and its errors. No other function of an extension library is part of the profile ([What is removed from CEL](#what-is-removed-from-cel)).
+
+| Function | Signatures | Type rule | Evaluation | Errors |
+| --- | --- | --- | --- | --- |
+| `lowerAscii` | `string.lowerAscii() -> string` | The receiver MUST be a `string` or a string enumeration; the result is a `string`. | Each code point from `A` to `Z` is replaced by the one from `a` to `z`; every other code point is kept. | None. |
+| `upperAscii` | `string.upperAscii() -> string` | As for `lowerAscii`. | Each code point from `a` to `z` is replaced by the one from `A` to `Z`; every other code point is kept. | None. |
+| `slice` | `list(A).slice(int, int) -> list(A)` | The receiver MUST be a list and both arguments `int`; the result has the type of the receiver. | The elements from the index of the first argument, included, to that of the second, excluded, in order: `[10, 20, 30].slice(0, 2)` is `[10, 20]`. | An index below 0 or greater than the size of the list is `PGX303`; a first argument greater than the second is `PGX310`. |
+| `distinct` | `list(A).distinct() -> list(A)` | The receiver MUST be a list; the result has its type. | The elements of the list without those equal, by the equality of `==`, to an element before them, in order: `[2, 1, 2].distinct()` is `[2, 1]`. | None. |
+| `math.greatest` | `math.greatest(int, …) -> int`, `math.greatest(double, …) -> double`, `math.greatest(list(int)) -> int`, `math.greatest(list(double)) -> double` | One or more arguments that are all `int` or all `double`, or one list of them; mixing `int` and `double` is `PGX115`, any other argument `PGX204`. | The greatest of the arguments, or of the elements of the list. | A list without elements is `PGX310`. |
+| `math.least` | as for `math.greatest` | As for `math.greatest`. | The least of the arguments, or of the elements of the list. | As for `math.greatest`. |
+
+`math.greatest` and `math.least` are written with their namespace, as in CEL: `math.greatest(input.grossGrams, input.netGrams)`.
+
 #### Conversions
 
 - `string(int)` writes the decimal digits, with `-` for a negative number.
@@ -339,7 +357,7 @@ The meaning of the subset differs from that of RE2, which CEL uses, in two place
 | `filter` | `list(A).filter(x, bool) -> list(A)`, `map(A).filter(k, bool) -> list(string)` | The elements, or keys, for which the predicate holds, in order. |
 | `map` | `list(A).map(x, B) -> list(B)`, `map(A).map(k, B) -> list(B)` | The transform applied to each element, or key, in order. |
 
-The first argument of a comprehension macro is the **iteration variable**: an identifier that is bound to each element of a list or each key of a map (of type `string`) in the second argument. It MUST NOT be the name of a scope or of an iteration variable of an enclosing macro (`PGX211`). The predicate of `all`, `exists` and `filter` MUST be of type `bool` (`PGX117`). The keys of a map are visited in ascending code-point order, so that `filter` and `map` over a map are deterministic.
+The first argument of a comprehension macro is the **iteration variable**: an identifier that is bound to each element of a list or each key of a map (of type `string`) in the second argument. It MUST NOT be the name of a scope or of an iteration variable of an enclosing macro (`PGX211`). The predicate of `all`, `exists` and `filter` MUST be of type `bool` (`PGX117`). Every macro over a map visits its keys in ascending order of their Unicode code points, so that `all`, `exists`, `filter` and `map` over a map are deterministic, and so is the first error they report.
 
 Comprehension macros are not available on objects; a field of an object is read by name.
 
@@ -363,15 +381,15 @@ Each feature of CEL that the profile does not keep, with the reason. An expressi
 | Chained relations `a < b < c` | Legal syntax in CEL but never what was meant; rejected with a precise diagnostic instead of a confusing type error. |
 | Triple-quoted strings, octal and `\x`/`\U` escapes, `\a \b \f \v \? \``, hexadecimal integer literals | Expressions are written inside YAML strings, where multi-line literals are not needed; every lexical form dropped is one fewer to implement identically in every engine. |
 | Comments `//` | A manifest is YAML and has its own comments. |
-| Every extension library: strings (`lowerAscii`, `upperAscii`, `replace`, `split`, `join`, `trim`, `indexOf`, `substring`, `charAt`, `format`, `quote`), lists (`slice`, `flatten`, `distinct`, `sort`, `range`, `reverse`), math (`greatest`, `least`, `abs`, `ceil`, `floor`, `round`), optional types (`e.?f`, `?.`, `optional.of`, `orValue`), bindings (`cel.bind`), sets, encoders, regular-expression extraction | They are not part of the core definition, and the libraries implement different subsets of them. String formatting with `format` brings a printf-like mini-language with its own errors. Candidates for addition, decided by the authoring benchmark: `lowerAscii`, `upperAscii`, `math.greatest`, `math.least`, list `slice`, `distinct` and a sum; see [Open questions](#open-questions). |
+| The functions of the extension libraries other than the [six adopted](#functions-of-the-extension-libraries): strings (`replace`, `split`, `join`, `trim`, `indexOf`, `substring`, `charAt`, `format`, `quote`), lists (`flatten`, `sort`, `range`, `reverse`), math (`abs`, `ceil`, `floor`, `round` and the rest), optional types (`e.?f`, `?.`, `optional.of`, `orValue`), bindings (`cel.bind`), sets, encoders, regular-expression extraction | The libraries implement different subsets of them, and each one adopted is one more to implement identically on every engine. String formatting with `format` brings a printf-like mini-language with its own errors. |
 
 ## Evaluation
 
 Evaluation is a pure function of the expression and the values of the scopes. It reads no clock, no environment, no random source and nothing outside the scopes, and it always ends: the language has no loops and no recursion, and the macros visit each element of a finite list once. An engine MUST NOT add functions to the profile that break these properties.
 
-An engine MUST type-check an expression before it evaluates it, and MUST NOT evaluate an expression that has an error. A well-typed expression can still fail at run time, for reasons that depend on the values. Those are **evaluation errors**, with the codes `PGX301` to `PGX309`. A type error is a property of the expression and the schemas; it is reported once, before the manifest is deployed. An evaluation error is a property of a run.
+An engine MUST type-check an expression before it evaluates it, and MUST NOT evaluate an expression that has an error. A well-typed expression can still fail at run time, for reasons that depend on the values. Those are **evaluation errors**, with the codes `PGX301` to `PGX310`. A type error is a property of the expression and the schemas; it is reported once, before the manifest is deployed. An evaluation error is a property of a run.
 
-Checking guarantees that evaluation never fails because a field is missing from an object, because a value is unexpectedly null, because an operator has no overload, or because a union has the wrong variant. The evaluation errors that remain are: an integer division or remainder by zero, an integer or a timestamp out of range, an index outside a list, a key missing from a map, a conversion of a string that does not parse, a value of a scope that does not match its schema, a result that cannot be represented in JSON, and the [limits](#limits).
+Checking guarantees that evaluation never fails because a field is missing from an object, because a value is unexpectedly null, because an operator has no overload, or because a union has the wrong variant. The evaluation errors that remain are: an integer division or remainder by zero, an integer or a timestamp out of range, an index outside a list, a key missing from a map, a conversion of a string that does not parse, an argument outside the domain of an extension function, a value of a scope that does not match its schema, a result that cannot be represented in JSON, and the [limits](#limits).
 
 ### Logical operators and errors
 
@@ -385,14 +403,14 @@ A JSON Schema `integer` is an `int` and a `number` is a `double`; CEL has no dec
 - A value of `type: number` SHOULD NOT be used where exact decimal arithmetic matters. Comparing a computed `double` with a decimal constant for equality is unreliable.
 - Arithmetic does not convert between `int` and `double`. `input.quantity * input.unitPrice` with an `integer` quantity and a `number` price is `PGX115`; it is written `double(input.quantity) * input.unitPrice`, or, better, with the price in minor units, so that both are `int`.
 
-A decimal type, or decimal strings with a few functions, is an [open question](#open-questions).
+The profile has no decimal type and no functions on decimal strings: exact decimal arithmetic is not expressible ([Not expressible in this profile](#not-expressible-in-this-profile)). Money is an integer number of minor units with its currency beside it ([Amounts of money](../docs/manifests/common.md#amounts-of-money)).
 
 ## Diagnostics
 
 Every error and warning of this profile is a diagnostic in [the format of the specification](../docs/conventions.md#diagnostics), with a code of the area `X`.
 
 - **`pointer`** is the JSON pointer of the manifest string that holds the expression, such as `/spec/steps/2/when`. For an expression given on its own, as in an expression case, it is the empty string.
-- **Position.** The diagnostic format has no member for a position inside a string. The message of an `X` diagnostic SHOULD name the position as a zero-based offset in Unicode code points from the start of the manifest string, so that a reader can find it; a program MUST NOT parse it. A member for positions is an [open question](#open-questions).
+- **`span`.** A diagnostic of a mistake in a part of the expression MUST carry [`span`](../docs/conventions.md#fields), the start and the end of that part in Unicode code points from the start of the manifest string, `${` and the text of a template included: the token that is wrong, or the empty place where something is missing. For an expression given on its own, the positions count from the start of the expression.
 - **`expected` and `actual`.** For the type errors, both are type names written as in [the table of types](#the-types-of-the-profile), or, for an unknown name, `expected` is the list of known names and `actual` the name found. For the other codes the table below says what they hold.
 - **`fix`.** When a correction can be named, `fix.description` says it. When the correction is the one a careful author would most probably make, `fix.replacement` gives the corrected manifest string as a whole: its `pointer` is the `pointer` of the diagnostic and its `value` the full string with the correction applied.
 
@@ -403,7 +421,11 @@ An example, for the expression `steps.checkout.output.stauts == 'active'` in the
   "code": "PGX202",
   "severity": "error",
   "pointer": "/spec/steps/1/when",
-  "message": "The field 'stauts' does not exist on steps.checkout.output (at offset 25); did you mean 'status'?",
+  "span": {
+    "start": 25,
+    "end": 31
+  },
+  "message": "The field 'stauts' does not exist on steps.checkout.output; did you mean 'status'?",
   "expected": ["lateFee", "status"],
   "actual": "stauts",
   "fix": {
@@ -459,6 +481,7 @@ Codes are allocated in hundreds: `PGX0nn` syntax, `PGX1nn` mistakes carried over
 | `PGX307` | evaluation | A result that cannot be represented in JSON, such as an infinity. | — |
 | `PGX308` | evaluation | A timestamp or duration that does not parse or is out of range. | — / the value |
 | `PGX309` | evaluation | A [cost limit](#limits) is exceeded. | the limit / — |
+| `PGX310` | evaluation | An argument outside the domain of an extension function: a `slice` whose start is after its end, the greatest or least of an empty list. | — / the arguments |
 
 ## Mistakes carried over from other languages
 
@@ -484,7 +507,7 @@ Authors, and AI models in particular, write CEL with the habits of JavaScript an
 | `PGX116` | `0 < input.score < 10` | message: "Comparisons do not chain; combine them with '&&'." fix: "Write 0 < input.score && input.score < 10.", replacement `"${ 0 < input.score && input.score < 10 }"` |
 | `PGX117` | `input.items ? 'some' : 'none'` | message: "A condition must be a bool; input.items is a list(object), and there is no truthiness in CEL." fix: "Write size(input.items) > 0.", replacement `"${ size(input.items) > 0 ? 'some' : 'none' }"`. For a string the fix is `size(x) > 0`, for an optional field `has(x)`, for a nullable value `x != null`. |
 | `PGX118` | `typeof input.code === 'string'` | message: "'typeof' does not exist in CEL; types are checked before the expression runs." fix: "Remove the test: the checker already knows that input.code is a string." No replacement. |
-| `PGX119` | `steps.check-stock.output.available` | message: "'check-stock' is read as 'check' minus 'stock'; a name with a hyphen is selected with an index." fix: "Write steps['check-stock'].output.available.", replacement accordingly. Reported when the subtraction's operands are an unknown field and an unknown variable whose names, joined by `-`, name a known field. |
+| `PGX119` | `steps.check-stock.output.available` | message: "'check-stock' is read as 'check' minus 'stock'; step identifiers are lower camelCase." fix: "Write steps.checkStock.output.available.", replacement accordingly. Reported when the subtraction's operands are an unknown field and an unknown variable whose names, joined by `-`, name a known field, or, after `steps.`, whose names joined in lower camelCase (`check-stock` as `checkStock`) name a step in the scope. For a known field of another object, the fix is an index: `input['lot-number']`. |
 
 The parser recognises `===`, `!==`, `?.`, `??`, `=>`, the backtick, a single `=`, single `&` and `|`, chained relations, and the words `and`, `or`, `not` and `typeof` in operator position. The checker recognises the rest. Where the mistake is a wrong operator whose correction is certain (`PGX101`, `PGX102`, `PGX106`, `PGX109`, `PGX110`, `PGX116`), the parser reports it and continues as if the correction had been written, so that the checker can report the other mistakes of the same expression; `??` is handed to the checker, which chooses the fix by the type of its left operand. Every other syntax error ends parsing with one diagnostic.
 
@@ -492,7 +515,7 @@ The parser recognises `===`, `!==`, `?.`, `??`, `=>`, the backtick, a single `=`
 
 An engine MUST reject an expression longer than 4,096 code points, or with operators, calls, selections, indexes and literals nested more than 32 deep, with `PGX005`. These numbers are fixed, not minimums, so that every engine accepts the same expressions. They are well above the minimums that CEL requires an implementation to support.
 
-An engine MAY stop an evaluation that has visited more than 100,000 elements in comprehension macros, summed over the whole evaluation, with `PGX309`; the number is a placeholder until the cost model is decided.
+An engine MAY stop an evaluation that has visited more than 100,000 elements in comprehension macros, summed over the whole evaluation, with `PGX309`.
 
 ## Idioms
 
@@ -538,23 +561,10 @@ A type mismatch is reported before the expression runs, never as a value: `input
 
 ### Not expressible in this profile
 
-These common needs have no expression in this profile. The first three would be closed by functions of the standard extension libraries of CEL, which the profile leaves out ([What is removed from CEL](#what-is-removed-from-cel)); the other three have no counterpart in any standard library of CEL. Whether to add any of them is an [open question](#open-questions).
+These common needs have no expression in this profile, by decision: none has a function in the standard definitions or the adopted [extensions](#functions-of-the-extension-libraries), and each would add a construct that engines must implement identically.
 
 | Need | Why | What an author does instead |
 | --- | --- | --- |
-| Lower case before comparing | No case conversion; `lowerAscii` is in the strings extension of CEL. | Compare with each expected spelling, or convert in a step. |
-| The first n items of a list | No slice; `slice` is in the lists extension of CEL. | For a small fixed n, `[l[0], l[1]]` guarded by `size(l)`; otherwise slice in a step. |
-| Remove duplicates from a list | No duplicate removal; `distinct` is in the lists extension of CEL. | Remove them in a step. |
+| Exact decimal arithmetic | Numbers are binary doubles and there is no decimal type ([Numbers, decimals and money](#numbers-decimals-and-money)). | Model amounts of money as integer minor units with the currency beside it, so that the arithmetic is `int` and exact. |
 | Sum a field over a list | No sum and no fold macro. | Compute the sum in a step. |
 | Merge two objects | A map literal cannot take the members of another map, and no function merges maps. | Write the object out field by field, with `has()` and defaults, or merge in a step. |
-| Exact decimal arithmetic | Numbers are binary doubles and there is no decimal type ([Numbers, decimals and money](#numbers-decimals-and-money)). | Model amounts in integer minor units. |
-
-## Open questions
-
-- **Positions in diagnostics.** The diagnostic format has no member for an offset inside a string. A member such as `span` with an offset and a length, in code points, would let a program point at the mistake; it is a change of the common diagnostic schema, not of this profile.
-- **Decimals.** Whether to add a decimal type, or a small set of functions on decimal strings, for amounts that are not modelled in minor units.
-- **Extensions.** Which of the candidate functions to add: lower- and upper-case conversion, the greatest and least of a list, a sum, a slice, duplicate removal and merging of objects. The authoring benchmark is meant to show which are missed and which cause mistakes.
-- **Absent values.** Whether a whole-value plain path that reads an optional field may yield "absent", so that an optional input of a step stays absent when its source is, instead of requiring a presence test and a default.
-- **Cost.** Whether the cost of evaluation needs a model of its own beyond the limit on visited elements.
-- **Step identifiers.** Whether step identifiers are required to be identifiers, so that `steps.<id>` always works.
-- **Regular expressions.** Whether the portable subset of patterns is the right one, and whether a shared test corpus for it is needed.

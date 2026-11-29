@@ -230,7 +230,7 @@ Areas in use:
 | --- | --- | --- | --- |
 | `S` | `PGS001`–`PGS021`, `PGS099` | [`schemas/common/schema-diagnostics.json`](../schemas/common/schema-diagnostics.json) | A document that violates its schema. One code for each kind of violation. |
 | `V` | `PGV001`–`PGV117` | [`docs/validation.md`](validation.md#the-catalogue) | A set of manifests that breaks a static rule beyond the schemas: references, types of edges, scopes, graphs, connections, secrets, effects, versions. |
-| `X` | `PGX001`–`PGX009`, `PGX101`–`PGX119`, `PGX201`–`PGX218`, `PGX301`–`PGX309` | [`profiles/expression-cel.md`](../profiles/expression-cel.md#codes) | An expression: syntax errors, type errors and errors of evaluation. |
+| `X` | `PGX001`–`PGX009`, `PGX101`–`PGX119`, `PGX201`–`PGX218`, `PGX301`–`PGX310` | [`profiles/expression-cel.md`](../profiles/expression-cel.md#codes) | An expression: syntax errors, type errors and errors of evaluation. |
 | `T` | `PGT001`–`PGT003` | [`tools/README.md`](../tools/README.md#finding-codes) | The environment of the checker. |
 | `D` | `PGD001`–`PGD005` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that cannot be read or parsed as JSON data. |
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |

@@ -1202,6 +1202,12 @@
       "reportedBy": "engine",
       "definedIn": "profiles/expression-cel.md#codes"
     },
+    "PGX310": {
+      "title": "An argument outside the domain of an extension function",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
     "PGT001": {
       "title": "The files of the repository cannot be listed (not a git work tree, or no git)",
       "severity": "error",

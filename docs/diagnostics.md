@@ -21,7 +21,7 @@ A code is `PG`, a letter for the area and three digits. The areas, and where eac
 
 The areas `R` (errors at run time) and `Z` (synthetic codes of examples and self-tests) are reserved ([Codes](conventions.md#codes)).
 
-The codes of `S`, `V` and `X` are what an engine reports. A `V` or `X` diagnostic of severity `error` is found before anything runs, except the evaluation errors of the expression profile (`PGX301` to `PGX309`), which a run reports as the core error type [`expression-error`](../semantics/events.md#errors) with the code in its payload.
+The codes of `S`, `V` and `X` are what an engine reports. A `V` or `X` diagnostic of severity `error` is found before anything runs, except the evaluation errors of the expression profile (`PGX301` to `PGX310`), which a run reports as the core error type [`expression-error`](../semantics/events.md#errors) with the code in its payload.
 
 ## The registry
 

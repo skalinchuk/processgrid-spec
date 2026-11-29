@@ -110,6 +110,15 @@ def test_no_required_behaviour_is_a_gap() -> None:
     assert not REQUIRED & set(CEL_GAPS)
 
 
+# Gaps of this prototype that the profile closed after the spike, by adopting a function of
+# the CEL extension libraries that the prototype does not implement: behaviour -> function.
+CLOSED_BY_THE_PROFILE: dict[int, str] = {
+    25: "slice",
+    30: "distinct",
+    40: "lowerAscii",
+}
+
+
 def test_the_profile_lists_the_same_gaps() -> None:
     profile = (INTENTS[0].path.parents[3] / "profiles" / "expression-cel.md").read_text(
         encoding="utf-8"
@@ -117,7 +126,12 @@ def test_the_profile_lists_the_same_gaps() -> None:
     section = profile.split("### Not expressible in this profile", 1)[1].split("\n#", 1)[0]
     rows = re.findall(r"^\| ([^|]+?) \|", section, flags=re.MULTILINE)
     listed = {row for row in rows if row not in ("Need", "---")}
-    assert listed == {need for need, _ in CEL_GAPS.values()}
+    open_gaps = {b: gap for b, gap in CEL_GAPS.items() if b not in CLOSED_BY_THE_PROFILE}
+    assert set(CLOSED_BY_THE_PROFILE) <= set(CEL_GAPS)
+    assert listed == {need for need, _ in open_gaps.values()}
+    adopted = profile.split("#### Functions of the extension libraries", 1)[1].split("\n## ", 1)[0]
+    for function in CLOSED_BY_THE_PROFILE.values():
+        assert f"| `{function}` |" in adopted, function
 
 
 # The CEL expressions of the intents, cross-checked against the two CEL libraries for Python.
