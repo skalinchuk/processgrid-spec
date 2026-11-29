@@ -2,7 +2,7 @@
 
 The conformance suite: the test cases that every engine must pass, the format the cases are written in, and the format of the result an engine reports. This directory is normative and uses the BCP 14 key words as described in [the conventions](../docs/conventions.md#normative-language).
 
-The case format and the result format are defined. The suite itself has no cases yet.
+The case format and the result format are defined, and the suite holds its first cases.
 
 ## Contents
 
@@ -10,7 +10,7 @@ The case format and the result format are defined. The suite itself has no cases
 | --- | --- |
 | [`case.schema.json`](case.schema.json) | The schema of a conformance case. |
 | [`result.schema.json`](result.schema.json) | The schema of the result file that the runner of an engine writes. |
-| `cases/<type>/<id>.yaml` | The suite: the cases an engine runs. There are none yet. |
+| `cases/<type>/<id>.yaml` | The suite: the cases an engine runs. |
 | [`selftest/`](selftest) | Cases that test the case format itself. They are [not part of the suite](#self-tests). |
 
 Examples of cases and results that the schemas accept and reject are in [`examples/`](../examples/README.md), under `conformance-case` and `conformance-result`.

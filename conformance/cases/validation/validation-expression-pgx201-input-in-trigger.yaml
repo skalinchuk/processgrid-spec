@@ -1,0 +1,67 @@
+formatVersion: 1
+id: validation-expression-pgx201-input-in-trigger
+type: validation
+title: "PGX201: a trigger expression that reads input"
+description: "`trigger` is the only scope visible in a trigger, so `input` is an unknown variable there."
+tags:
+  - expressions
+  - scope
+rules:
+  - PGX201
+given:
+  manifests:
+    triggers/reading-received.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: reading-received
+      spec:
+        type: event
+        target:
+          process: log-reading
+          channel: stable
+        topic: lab.readings
+        payload:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        input:
+          ph: "${ input.ph }"
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGX201
+      pointer: "/spec/input/ph"
+      source: triggers/reading-received.yaml
+      severity: error

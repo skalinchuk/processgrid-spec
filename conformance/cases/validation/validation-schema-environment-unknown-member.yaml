@@ -1,0 +1,25 @@
+formatVersion: 1
+id: validation-schema-environment-unknown-member
+type: validation
+title: An environment with a member it does not have
+description: "The spec of an environment is closed: `PGS005` at `region`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: bench
+        region: hall-b
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/region"
+      severity: error

@@ -1,0 +1,89 @@
+formatVersion: 1
+id: validation-trigger-channel-config-invalid
+type: validation
+title: A channel trigger whose config lacks a member of its declaration
+description: "The declaration of `lab-bench/bell` requires `bench` in the config; the config is empty: reported at `config`."
+tags:
+  - triggers
+rules:
+  - PGV103
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        triggerTypes:
+          lab-bench/bell:
+            description: "The bell at the bench, rung by a technician."
+            config:
+              type: object
+              properties:
+                bench:
+                  type: string
+              required:
+                - bench
+              additionalProperties: false
+            context:
+              type: object
+              properties:
+                payload:
+                  type: object
+                  properties:
+                    ringer:
+                      type: string
+                  required:
+                    - ringer
+                  additionalProperties: false
+              required:
+                - payload
+              additionalProperties: false
+    lab-bench/triggers/bench-bell.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: bench-bell
+      spec:
+        type: channel
+        target:
+          process: log-reading
+          channel: stable
+        channel: lab-bench/bell
+        config: {}
+    lab-bench/processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV103
+      pointer: "/spec/config"
+      source: lab-bench/triggers/bench-bell.yaml
+      severity: error

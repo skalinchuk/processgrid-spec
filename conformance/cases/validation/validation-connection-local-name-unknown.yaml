@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-connection-local-name-unknown
+type: validation
+title: A prompt that calls its model through a connection the skill does not name
+description: "`model.connection` is `reader`, and the skill's `connections` has only `analyser`: reported at it."
+tags:
+  - connections
+rules:
+  - PGV043
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: reader
+          template: Measure the pH of the vial.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV043
+      pointer: "/spec/implementation/model/connection"
+      severity: error

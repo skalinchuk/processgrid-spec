@@ -1,0 +1,59 @@
+formatVersion: 1
+id: validation-schema-process-error-type-upper-case
+type: validation
+title: An error type with capital letters
+description: "The names of `errors` are kebab-case names: `PGS006` at `/spec/errors`, the object whose property name is not allowed."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: seal-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        errors:
+          Vial-Lost:
+            description: The vial could not be found on the rack.
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            onError: lost
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+          lost:
+            kind: end
+            fail:
+              error: vial-lost
+              message: The vial could not be measured.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS006
+      pointer: "/spec/errors"
+      severity: error

@@ -1,0 +1,54 @@
+formatVersion: 1
+id: validation-type-lengths-admit-nothing
+type: validation
+title: Lengths of a string that admit no value
+description: "`minLength: 8` and `maxLength: 6` admit no string: reported at the schema that holds them."
+tags:
+  - type-profile
+rules:
+  - PGV010
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            lot:
+              type: string
+              minLength: 8
+              maxLength: 6
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV010
+      pointer: "/spec/input/properties/lot"
+      severity: error

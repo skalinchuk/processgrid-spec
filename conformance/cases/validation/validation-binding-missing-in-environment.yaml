@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-binding-missing-in-environment
+type: validation
+title: An agent of a channel whose model connection is not bound
+description: "The environment points a channel to the agent, which calls its model through the local name `reader`; the environment binds no `reader`: reported at its `/spec/connections`."
+tags:
+  - connections
+  - environment
+rules:
+  - PGV047
+given:
+  manifests:
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections: {}
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment:
+    name: bench
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV047
+      pointer: "/spec/connections"
+      source: environments/bench.yaml
+      severity: error

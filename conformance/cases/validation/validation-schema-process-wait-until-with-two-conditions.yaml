@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-schema-process-wait-until-with-two-conditions
+type: validation
+title: A wait step that waits for a duration and a signal
+description: "`until` is a union told apart by `type`; the branch `duration` is selected and is closed, so `signal` is not allowed in it: `PGS005` at `signal`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: settle-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: settle
+        steps:
+          settle:
+            kind: wait
+            until:
+              type: duration
+              duration: "10m"
+              signal: vial-settled
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/steps/settle/until/signal"
+      severity: error

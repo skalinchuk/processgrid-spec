@@ -321,7 +321,7 @@ def empty_spec(checkout: Checkout) -> None:
 
 
 def spec_without_cases(checkout: Checkout) -> None:
-    checkout.remove("conformance/selftest/**/*.yaml")
+    checkout.remove("conformance/selftest/**/*.yaml", "conformance/cases/**/*.yaml")
 
 
 def spec_without_invalid_examples(checkout: Checkout) -> None:

@@ -1,0 +1,23 @@
+formatVersion: 1
+id: validation-schema-package-without-version
+type: validation
+title: A package without a version
+description: "`Package` is a versioned kind: `PGS001` at `/metadata`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+      spec:
+        dependencies:
+          lab-core: "^1.2"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/metadata"
+      severity: error

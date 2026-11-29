@@ -1,0 +1,60 @@
+formatVersion: 1
+id: validation-expression-assignee-not-a-string
+type: validation
+title: An assignee computed as an int
+description: "An assignee that is an expression must be a `string`; `input.rack` is an `int`: reported at the assignee."
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: confirm-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            rack:
+              type: integer
+          required:
+            - rack
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: confirm
+        steps:
+          confirm:
+            kind: human
+            title: Confirm the vial
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - "${ input.rack }"
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: "${ steps.confirm.output.confirmed }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: "/spec/steps/confirm/assignees/0"
+      severity: error

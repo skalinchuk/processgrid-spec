@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-schema-process-step-identifier-hyphenated
+type: validation
+title: A step identifier with a hyphen
+description: "A step identifier is lower camelCase, so that `steps.<id>` is a field selection. `measure-vial` is not: `PGS006` at `/spec/steps`, the object whose property name is not allowed."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure-vial:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS006
+      pointer: "/spec/steps"
+      severity: error

@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-package-depends-on-itself
+type: validation
+title: A package that depends on itself
+description: "`lab-bench` lists itself among its dependencies: reported at that entry."
+tags:
+  - packages
+rules:
+  - PGV067
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-bench: "^1"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV067
+      pointer: "/spec/dependencies/lab-bench"
+      severity: error

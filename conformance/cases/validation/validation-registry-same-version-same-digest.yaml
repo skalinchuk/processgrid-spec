@@ -1,0 +1,83 @@
+formatVersion: 1
+id: validation-registry-same-version-same-digest
+type: validation
+title: A manifest applied again unchanged
+description: "The registry holds the same manifest under the same version; applying it again changes nothing and succeeds: no diagnostic."
+tags:
+  - registry
+  - valid
+rules:
+  - PGV059
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "1.0.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+              required:
+                - vialId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: "Answer for the vial: measure ph."
+        state: released
+expect:
+  outcome: valid

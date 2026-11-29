@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-schema-envelope-wrong-api-version
+type: validation
+title: An apiVersion other than processgrid/v1alpha1
+description: "`processgrid/v1alpha1` is the only API version; the schema of the kind fixes it with `const`: `PGS004` at `/apiVersion`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS004
+      pointer: "/apiVersion"
+      severity: error

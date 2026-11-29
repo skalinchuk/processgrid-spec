@@ -1,0 +1,70 @@
+formatVersion: 1
+id: validation-trigger-manual-principal-unknown
+type: validation
+title: A manual trigger allowed to a group the environment lacks
+description: "Checked for `bench`, whose principals are `group:lab-technicians` and `user:robin.lab`, the group `group:night-shift` does not exist: reported at the entry."
+tags:
+  - triggers
+  - environment
+rules:
+  - PGV105
+given:
+  manifests:
+    triggers/manual-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: manual-check
+      spec:
+        type: manual
+        target:
+          process: log-reading
+          channel: stable
+        allowed:
+          - "group:lab-technicians"
+          - "group:night-shift"
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  environment:
+    name: bench
+    principals:
+      - "group:lab-technicians"
+      - "user:robin.lab"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV105
+      pointer: "/spec/allowed/1"
+      source: triggers/manual-check.yaml
+      severity: error

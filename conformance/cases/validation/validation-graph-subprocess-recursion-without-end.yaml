@@ -1,0 +1,52 @@
+formatVersion: 1
+id: validation-graph-subprocess-recursion-without-end
+type: validation
+title: A process that calls itself on every path
+description: "`check-vial` runs itself as a subprocess before it can end, on every path: the recursion can never end. Reported at the `uses` of the subprocess step that closes the cycle."
+tags:
+  - graphs
+rules:
+  - PGV035
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: again
+        steps:
+          again:
+            kind: subprocess
+            uses: check-vial@^1
+            with:
+              vialId: "${ input.vialId }"
+            mode: sync
+            next: done
+          done:
+            kind: end
+            output: "${ steps.again.output }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV035
+      pointer: "/spec/steps/again/uses"
+      severity: error

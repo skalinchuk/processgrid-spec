@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-version-number-not-exact-in-canonical-json
+type: validation
+title: A number that canonical JSON cannot write exactly
+description: "`9007199254740993` is not an IEEE 754 double; canonical JSON would write it as `9007199254740992`, so the manifest has no digest: reported at the number."
+tags:
+  - versions
+rules:
+  - PGV058
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            count:
+              type: integer
+              maximum: 9007199254740993
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV058
+      pointer: "/spec/input/properties/count/maximum"
+      severity: error

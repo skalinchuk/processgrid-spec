@@ -1,0 +1,59 @@
+formatVersion: 1
+id: validation-trigger-time-zone-unknown
+type: validation
+title: A schedule in a time zone that does not exist
+description: "`Mars/Olympus_Mons` has the form of a zone and is no zone of the IANA time zone database: reported at `timeZone`."
+tags:
+  - triggers
+rules:
+  - PGV097
+given:
+  manifests:
+    triggers/nightly-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-check
+      spec:
+        type: schedule
+        target:
+          process: log-reading
+          channel: stable
+        schedule:
+          type: cron
+          cron: "0 2 * * *"
+        timeZone: Mars/Olympus_Mons
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV097
+      pointer: "/spec/timeZone"
+      source: triggers/nightly-check.yaml
+      severity: error

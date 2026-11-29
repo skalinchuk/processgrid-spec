@@ -1,0 +1,29 @@
+formatVersion: 1
+id: validation-effect-allowed-and-denied
+type: validation
+title: An environment that allows and denies one effect
+description: "`model.invoke` is both in `allow` and in `deny`: reported at the entry of `deny`."
+tags:
+  - effects
+rules:
+  - PGV053
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        effects:
+          allow:
+            - model.invoke
+            - network.read
+          deny:
+            - model.invoke
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV053
+      pointer: "/spec/effects/deny/0"
+      severity: error

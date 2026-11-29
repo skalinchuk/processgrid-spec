@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-schema-package-export-unknown-kind
+type: validation
+title: A package that exports triggers
+description: "A package exports skills, agents, processes, connections and eval suites; `triggers` is not among them: `PGS005` at `triggers`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-core: "^1.2"
+        exports:
+          triggers:
+            - nightly-check
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/exports/triggers"
+      severity: error

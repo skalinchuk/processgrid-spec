@@ -1,0 +1,88 @@
+formatVersion: 1
+id: validation-edge-end-output-unbounded-into-bounded
+type: validation
+title: An output that may lie outside the bounds of the output type
+description: "`steps.measure.output.ph` has the skill's type, `{type: number}`, with no bounds, and the output type of the process admits only 0 to 14: reported at the `output`."
+tags:
+  - edges
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+              minimum: 0
+              maximum: 14
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: "/spec/steps/done/output"
+      source: processes/check-vial.yaml
+      severity: error

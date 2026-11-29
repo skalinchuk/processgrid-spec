@@ -1,0 +1,33 @@
+formatVersion: 1
+id: validation-package-descriptor-misplaced
+type: validation
+title: A Package manifest that is not the descriptor
+description: "`lab-bench/extra/package.yaml` is a `Package` manifest inside the package `lab-bench`, and only `processgrid.yaml` at the root is a descriptor: reported at its root."
+tags:
+  - packages
+rules:
+  - PGV065
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+    lab-bench/extra/package.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-extra
+        version: "1.0.0"
+      spec: {}
+  files: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV065
+      pointer: ""
+      source: lab-bench/extra/package.yaml
+      severity: error

@@ -1,0 +1,37 @@
+formatVersion: 1
+id: validation-trigger-type-context-not-a-record
+type: validation
+title: A declared trigger type whose context is a string
+description: "The context of a trigger type is the scope `trigger`, a record; `{type: string}` is not: reported at `context`."
+tags:
+  - triggers
+rules:
+  - PGV104
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        triggerTypes:
+          lab-bench/bell:
+            description: "The bell at the bench, rung by a technician."
+            config:
+              type: object
+              properties:
+                bench:
+                  type: string
+              required:
+                - bench
+              additionalProperties: false
+            context:
+              type: string
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV104
+      pointer: "/spec/triggerTypes/lab-bench~1bell/context"
+      severity: error

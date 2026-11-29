@@ -1,0 +1,25 @@
+formatVersion: 1
+id: validation-schema-trigger-target-without-channel
+type: validation
+title: A trigger whose target names no channel
+description: "A trigger targets a process through a channel, never a version: `PGS001` at `/spec/target`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: vial-api
+      spec:
+        type: api
+        target:
+          process: log-reading
+        mode: async
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/target"
+      severity: error

@@ -1,0 +1,118 @@
+formatVersion: 1
+id: validation-package-two-dependencies-export-one-skill
+type: validation
+title: Two dependencies that export a skill of the same name
+description: "`lab-bench` depends on `vendor-a` and `vendor-b`, and both export the skill `measure-ph`: reported at both entries of `dependencies`."
+tags:
+  - packages
+rules:
+  - PGV070
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          vendor-a: "^1"
+          vendor-b: "^1"
+    vendor-a/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: vendor-a
+        version: "1.0.0"
+      spec:
+        exports:
+          skills:
+            - measure-ph
+    vendor-a/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+    vendor-b/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: vendor-b
+        version: "1.0.0"
+      spec:
+        exports:
+          skills:
+            - measure-ph
+    vendor-b/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV070
+      pointer: "/spec/dependencies/vendor-a"
+      source: lab-bench/processgrid.yaml
+      severity: error
+    - code: PGV070
+      pointer: "/spec/dependencies/vendor-b"
+      source: lab-bench/processgrid.yaml
+      severity: error

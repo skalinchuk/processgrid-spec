@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-type-reference-to-missing-definition
+type: validation
+title: A reference to a definition that does not exist
+description: "`#/$defs/Reading` names a definition of the root of the type, which has none of that name. The case gives the files of the package, none, so that the rule, which also covers references to schema files, is checked: reported at the `$ref`."
+tags:
+  - type-profile
+rules:
+  - PGV006
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            reading:
+              "$ref": "#/$defs/Reading"
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  files: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV006
+      pointer: "/spec/input/properties/reading/$ref"
+      severity: error

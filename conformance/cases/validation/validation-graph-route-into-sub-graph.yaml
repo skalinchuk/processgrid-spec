@@ -1,0 +1,70 @@
+formatVersion: 1
+id: validation-graph-route-into-sub-graph
+type: validation
+title: A branch that routes into the body of a map
+description: "A sub-graph is entered only through its start. The case of `route` routes to `measured`, a step of the body of `eachVial`: reported at the case's `next`."
+tags:
+  - graphs
+rules:
+  - PGV031
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialId
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: "${ size(input.vialIds) == 0 }"
+                next: measured
+            default: eachVial
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 2
+            body:
+              start: measured
+              steps:
+                measured:
+                  kind: end
+                  output:
+                    ok: true
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV031
+      pointer: "/spec/steps/route/cases/0/next"
+      severity: error

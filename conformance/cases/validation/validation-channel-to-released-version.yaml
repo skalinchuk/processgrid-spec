@@ -1,0 +1,84 @@
+formatVersion: 1
+id: validation-channel-to-released-version
+type: validation
+title: A channel that points to a released version
+description: "The version the channel points to is `released`, and no policy applies to the environment: no diagnostic."
+tags:
+  - registry
+  - channels
+  - valid
+rules:
+  - PGV063
+given:
+  manifests:
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            log-reading:
+              stable: "1.0.0"
+  environment:
+    name: bench
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: log-reading
+            version: "1.0.0"
+          spec:
+            input:
+              type: object
+              properties:
+                ph:
+                  type: number
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                logged:
+                  type: boolean
+              required:
+                - logged
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  logged: true
+        state: released
+expect:
+  outcome: valid

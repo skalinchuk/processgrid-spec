@@ -1,0 +1,56 @@
+formatVersion: 1
+id: validation-expression-branch-condition-an-int
+type: validation
+title: A branch condition that is an int
+description: "The `when` of a case must be a `bool`; `size(input.vialId)` is an `int`. It is a whole value of a position that requires a type, reported as such and not as a mistake of a condition inside an expression."
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: route-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: "${ size(input.vialId) }"
+                next: accept
+            default: reject
+          accept:
+            kind: end
+            output:
+              accepted: true
+          reject:
+            kind: end
+            output:
+              accepted: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: "/spec/steps/route/cases/0/when"
+      severity: error

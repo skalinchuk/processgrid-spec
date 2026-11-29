@@ -1,0 +1,114 @@
+formatVersion: 1
+id: validation-scope-error-read-after-completion
+type: validation
+title: "A read of a step's failure where the step completed"
+description: "`done` is reached only after `measure` completed, so its failure is not known there: reading `steps.measure.error` is reported, and it is read in `failed`, the step its `onError` routes to."
+tags:
+  - scope
+rules:
+  - PGV026
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+            fault:
+              type: string
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: route
+            onError: failed
+          route:
+            kind: branch
+            cases:
+              - when: "${ steps.measure.output.ph > 7.0 }"
+                next: confirm
+            default: done
+          confirm:
+            kind: human
+            title: Confirm the alkaline vial
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - "group:lab-technicians"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+              fault: "${ steps.measure.error.type }"
+          failed:
+            kind: end
+            output:
+              ph: 7
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV026
+      pointer: "/spec/steps/done/output/fault"
+      source: processes/check-vial.yaml
+      severity: error

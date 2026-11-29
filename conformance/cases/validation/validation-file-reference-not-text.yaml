@@ -1,0 +1,63 @@
+formatVersion: 1
+id: validation-file-reference-not-text
+type: validation
+title: A prompt template that is not UTF-8 text
+description: "A template is UTF-8 text; the bytes of the file begin with `0xFF 0xFE`, which is not UTF-8: reported at `file`."
+tags:
+  - files
+rules:
+  - PGV020
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+    lab-bench/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template:
+            file: "../prompts/ph.md"
+  files:
+    lab-bench/prompts/ph.md:
+      type: bytes
+      base64: "//5NAGUAYQBzAHUAcgBlAA=="
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV020
+      pointer: "/spec/implementation/template/file"
+      source: lab-bench/skills/measure-ph.yaml
+      severity: error

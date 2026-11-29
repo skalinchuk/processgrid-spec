@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-prompt-placeholder-and-variable
+type: validation
+title: A placeholder and the variable it names
+description: "The template names `{{ vial }}`, and `vial` is a variable of type string: no diagnostic."
+tags:
+  - skills
+  - valid
+rules:
+  - PGV088
+  - PGV089
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Measure the pH of {{ vial }}."
+          variables:
+            vial: "${ input.vialId }"
+  files: {}
+expect:
+  outcome: valid

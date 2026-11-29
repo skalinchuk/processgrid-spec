@@ -1,0 +1,103 @@
+formatVersion: 1
+id: validation-process-assign-value-of-wrong-type
+type: validation
+title: A set step that assigns a string to an integer field
+description: "The value of `assign` is checked against the field of the state type: `{const: 'twice'}` is not an integer."
+tags:
+  - process
+  - edges
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            rechecks:
+              type: integer
+              minimum: 0
+          required:
+            - rechecks
+          additionalProperties: false
+        initialState:
+          rechecks: 0
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: count
+          count:
+            kind: set
+            assign:
+              rechecks: twice
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: "/spec/steps/count/assign/rechecks"
+      source: processes/check-vial.yaml
+      severity: error

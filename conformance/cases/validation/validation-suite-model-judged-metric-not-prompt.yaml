@@ -1,0 +1,115 @@
+formatVersion: 1
+id: validation-suite-model-judged-metric-not-prompt
+type: validation
+title: A model-judged metric whose skill is a composite
+description: "The skill of a model-judged metric is a prompt skill, so that the judge connection replaces the connection of its model; `judge-reading` is a composite skill: reported at the metric's `uses`."
+tags:
+  - suites
+rules:
+  - PGV111
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: "1.0.0"
+      spec:
+        description: Judges a reading through a prompt skill.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: composite
+          steps:
+            - id: judge
+              uses: score-reading@^1
+              with: "${ input }"
+          result: "${ steps.judge.output }"
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to score reading.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: score reading."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV111
+      pointer: "/spec/metrics/reading-plausible/uses"
+      source: evals/ph-accuracy.yaml
+      severity: error

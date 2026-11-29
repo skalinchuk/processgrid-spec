@@ -1,0 +1,103 @@
+formatVersion: 1
+id: validation-reference-ambiguous-in-agent-skills
+type: validation
+title: "An entry of an agent's skills that names a skill and an agent"
+description: "The skills of an agent may be skills or agents. The set holds a skill and an agent named `read-label`, so `read-label@^1` resolves to two manifests: reported at the entry."
+tags:
+  - references
+rules:
+  - PGV017
+given:
+  manifests:
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        skills:
+          - read-label@^1
+        policy:
+          maxTurns: 2
+    skills/read-label.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: read-label
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to read label.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            text:
+              type: string
+          required:
+            - text
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: read label."
+    agents/read-label.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: read-label
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            text:
+              type: string
+          required:
+            - text
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV017
+      pointer: "/spec/skills/0"
+      source: agents/ph-reader.yaml
+      severity: error

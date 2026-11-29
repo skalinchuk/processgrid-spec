@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-package-effect-without-description
+type: validation
+title: A declared effect without a description
+description: "Every effect a package declares is defined by its `description`: `PGS001` at the declaration."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-core: "^1.2"
+        effects:
+          lab-units/scale.tare: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/effects/lab-units~1scale.tare"
+      severity: error

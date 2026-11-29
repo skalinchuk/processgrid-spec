@@ -1,0 +1,115 @@
+formatVersion: 1
+id: validation-policy-drift-without-full-payloads
+type: validation
+title: A drift gate for an environment that keeps only digests
+description: "Checked for `bench`, to which a policy with a drift gate applies, the environment keeps outputs as digests, and the drift gate compares them in full: reported at `/spec/payloadCapture` of the environment."
+tags:
+  - policies
+  - environment
+rules:
+  - PGV106
+given:
+  manifests:
+    policies/bench-promotion.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          evaluation:
+            suites:
+              - ph-accuracy
+          drift:
+            suite: ph-accuracy
+            metrics:
+              - reading-plausible
+            window: "3d"
+            maxDrift: 0.05
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to judge reading.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: judge reading."
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        payloadCapture:
+          inputs: full
+          outputs: digest
+  environment:
+    name: bench
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV106
+      pointer: "/spec/payloadCapture"
+      source: environments/bench.yaml
+      severity: error

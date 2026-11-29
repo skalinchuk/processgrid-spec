@@ -1,0 +1,94 @@
+formatVersion: 1
+id: validation-process-retry-on-error-it-cannot-fail-with
+type: validation
+title: A skill step that retries on an error of the process
+description: "A skill step fails with core error types; `vial-lost` is an error type of the process, with which the step cannot fail: reported at the entry of `retryOn`."
+tags:
+  - process
+rules:
+  - PGV082
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        errors:
+          vial-lost:
+            description: The vial could not be found on the rack.
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            retry:
+              maxAttempts: 3
+              retryOn:
+                - unavailable
+                - vial-lost
+          done:
+            kind: end
+            output:
+              ph: 7
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV082
+      pointer: "/spec/steps/measure/retry/retryOn/1"
+      source: processes/check-vial.yaml
+      severity: error

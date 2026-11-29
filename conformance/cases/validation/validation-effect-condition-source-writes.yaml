@@ -1,0 +1,95 @@
+formatVersion: 1
+id: validation-effect-condition-source-writes
+type: validation
+title: A condition trigger that polls a skill that writes
+description: "The source of a condition trigger is polled and may not change anything outside the engine; `read-freezer` declares `database.write`: reported at the source's `uses`."
+tags:
+  - effects
+rules:
+  - PGV056
+given:
+  manifests:
+    triggers/freezer-warm.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: freezer-warm
+      spec:
+        type: condition
+        target:
+          process: log-reading
+          channel: stable
+        source:
+          uses: read-freezer@^1
+          with:
+            unit: f-03
+        interval: "1m"
+        condition: "${ trigger.value.celsius > -70.0 }"
+    skills/read-freezer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: read-freezer
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to read freezer.
+        input:
+          type: object
+          properties:
+            unit:
+              type: string
+          required:
+            - unit
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            celsius:
+              type: number
+          required:
+            - celsius
+          additionalProperties: false
+        effects:
+          - model.invoke
+          - database.write
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: read freezer."
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV056
+      pointer: "/spec/source/uses"
+      source: triggers/freezer-warm.yaml
+      severity: error

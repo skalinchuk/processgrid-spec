@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-reading-two-documents
+type: validation
+title: A file of manifests that holds two YAML documents
+description: "A file holds exactly one manifest, as one YAML document. The file is given as text so that it is read by the rules of reading; it holds two documents separated by `---`, so it is reported at its root and takes part in no other rule. Without a package descriptor every YAML file of the case is a file of manifests."
+tags:
+  - reading
+rules:
+  - PGV001
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    environments/cold-room.yaml: "apiVersion: processgrid/v1alpha1\nkind: Environment\nmetadata:\n  name: cold-room\nspec: {}\n---\napiVersion: processgrid/v1alpha1\nkind: Environment\nmetadata:\n  name: warm-room\nspec: {}\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV001
+      pointer: ""
+      source: environments/cold-room.yaml
+      severity: error

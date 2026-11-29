@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-schema-process-branch-case-without-when
+type: validation
+title: A case of a branch without a condition
+description: "Every case of a branch has `when` and `next`: `PGS001` at the case."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: route-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - next: alkaline
+            default: acidic
+          alkaline:
+            kind: end
+            output:
+              accepted: true
+          acidic:
+            kind: end
+            output:
+              accepted: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/steps/route/cases/0"
+      severity: error

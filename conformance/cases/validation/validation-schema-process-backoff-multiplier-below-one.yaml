@@ -1,0 +1,55 @@
+formatVersion: 1
+id: validation-schema-process-backoff-multiplier-below-one
+type: validation
+title: A backoff whose multiplier shrinks the delay
+description: "The multiplier of a backoff is at least 1: `PGS016` at `multiplier`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            retry:
+              maxAttempts: 3
+              backoff:
+                delay: "1s"
+                multiplier: 0.5
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS016
+      pointer: "/spec/steps/measure/retry/backoff/multiplier"
+      severity: error

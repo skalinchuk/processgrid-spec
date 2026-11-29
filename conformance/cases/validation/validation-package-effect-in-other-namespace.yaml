@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-package-effect-in-other-namespace
+type: validation
+title: A package that declares an effect in the namespace of another
+description: "`lab-storage` declares `lab-bench/freezer.open`, which is in the namespace of another package: reported at the name."
+tags:
+  - packages
+rules:
+  - PGV071
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        effects:
+          lab-bench/freezer.open:
+            description: Open the door of a freezer.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV071
+      pointer: "/spec/effects/lab-bench~1freezer.open"
+      severity: error

@@ -1,0 +1,59 @@
+formatVersion: 1
+id: validation-effect-declared-by-package
+type: validation
+title: A skill with an effect its package declares
+description: "The package `lab-storage` declares `lab-storage/freezer.open`, and the skill in it uses it: no diagnostic."
+tags:
+  - effects
+  - valid
+rules:
+  - PGV050
+  - PGV071
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        effects:
+          lab-storage/freezer.open:
+            description: Open the door of a freezer of the laboratory.
+    lab-storage/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+          - lab-storage/freezer.open
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: valid

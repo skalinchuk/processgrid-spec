@@ -1,0 +1,29 @@
+formatVersion: 1
+id: validation-connection-type-undeclared
+type: validation
+title: A connection of a type that no package declares
+description: "`lab-storage/freezer` is neither the built-in type nor declared by a package available to the connection: reported at `type`. The configuration of a type that does not resolve is not checked."
+tags:
+  - connections
+rules:
+  - PGV037
+given:
+  manifests:
+    connections/freezer-a.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: freezer-a
+      spec:
+        type: lab-storage/freezer
+        configuration:
+          unit: f-03
+        secrets:
+          pin:
+            secret: freezer/pin
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV037
+      pointer: "/spec/type"
+      severity: error

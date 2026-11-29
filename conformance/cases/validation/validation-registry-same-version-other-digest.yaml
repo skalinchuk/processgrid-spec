@@ -1,0 +1,86 @@
+formatVersion: 1
+id: validation-registry-same-version-other-digest
+type: validation
+title: A changed manifest applied under a version already in the registry
+description: "The registry holds `measure-ph` 1.0.0 with another template, so another digest; applying a different manifest under the same version is rejected at `/metadata/version`."
+tags:
+  - registry
+rules:
+  - PGV059
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "1.0.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+              required:
+                - vialId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: Measure the acidity of the vial.
+        state: draft
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV059
+      pointer: "/metadata/version"
+      severity: error

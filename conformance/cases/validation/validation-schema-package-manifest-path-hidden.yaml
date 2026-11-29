@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-package-manifest-path-hidden
+type: validation
+title: A path of manifests that names a hidden directory
+description: "Every segment of a path of manifests begins with a letter, a digit or `_`, so that it cannot name a hidden file or climb out of the package: `PGS014` at the path."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-core: "^1.2"
+        manifests:
+          - ".manifests"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/manifests/0"
+      severity: error

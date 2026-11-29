@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-trigger-state-unknown-event
+type: validation
+title: A state trigger on an event that does not exist
+description: "The lifecycle events of a state trigger are an enumeration; `run-paused` is not one of them: `PGS003` at the event."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: after-check
+      spec:
+        type: state
+        target:
+          process: log-reading
+          channel: stable
+        process: check-vial
+        events:
+          - run-paused
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/events/0"
+      severity: error

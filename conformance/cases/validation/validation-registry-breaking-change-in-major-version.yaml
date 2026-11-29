@@ -1,0 +1,128 @@
+formatVersion: 1
+id: validation-registry-breaking-change-in-major-version
+type: validation
+title: A breaking change released as a major version
+description: "The same change released as 2.0.0 does not satisfy `^1.0.0`: no diagnostic."
+tags:
+  - registry
+  - valid
+rules:
+  - PGV062
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "2.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            operator:
+              type: string
+          required:
+            - vialId
+            - operator
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "1.0.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+              required:
+                - vialId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: "Answer for the vial: measure ph."
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "2.0.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+                operator:
+                  type: string
+              required:
+                - vialId
+                - operator
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: "Answer for the vial: measure ph."
+        state: verified
+    transition:
+      kind: Skill
+      name: measure-ph
+      version: "2.0.0"
+      to: released
+expect:
+  outcome: valid

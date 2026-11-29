@@ -1,0 +1,39 @@
+formatVersion: 1
+id: validation-connection-type-configuration-open
+type: validation
+title: A declared connection type whose configuration is an open record
+description: "The configuration schema of a declared connection type is a closed record: reported at `configuration`."
+tags:
+  - connections
+rules:
+  - PGV048
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        connectionTypes:
+          lab-storage/freezer:
+            description: "A freezer of the laboratory, opened with a keypad."
+            configuration:
+              type: object
+              properties:
+                unit:
+                  type: string
+              required:
+                - unit
+              additionalProperties: true
+            secrets:
+              pin:
+                description: The code of the keypad.
+                required: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV048
+      pointer: "/spec/connectionTypes/lab-storage~1freezer/configuration"
+      severity: error

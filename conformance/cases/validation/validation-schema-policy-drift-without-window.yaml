@@ -1,0 +1,30 @@
+formatVersion: 1
+id: validation-schema-policy-drift-without-window
+type: validation
+title: A drift gate without a window
+description: "A drift gate compares the runs of a `window`, which it requires: `PGS001` at the gate."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          static: {}
+          drift:
+            suite: ph-accuracy
+            metrics:
+              - reading-plausible
+            maxDrift: 0.05
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/gates/drift"
+      severity: error

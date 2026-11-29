@@ -1,0 +1,54 @@
+formatVersion: 1
+id: validation-type-union-not-disjoint
+type: validation
+title: A union of number and integer
+description: "The type sets of `{type: number}` and `{type: integer}` both hold the integers, so the branches are not disjoint and the union is outside the profile: reported at `anyOf`."
+tags:
+  - type-profile
+rules:
+  - PGV005
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            reading:
+              anyOf:
+                - type: number
+                - type: integer
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV005
+      pointer: "/spec/input/properties/reading/anyOf"
+      severity: error

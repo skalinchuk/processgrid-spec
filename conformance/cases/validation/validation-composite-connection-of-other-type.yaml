@@ -1,0 +1,110 @@
+formatVersion: 1
+id: validation-composite-connection-of-other-type
+type: validation
+title: An element bound to a connection of another type
+description: "The element maps `analyser` to `store`, a connection of the composite skill of the type `lab-storage/freezer`, where `model-provider` is needed: reported at the element."
+tags:
+  - connections
+rules:
+  - PGV046
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        connectionTypes:
+          lab-storage/freezer:
+            description: "A freezer of the laboratory, opened with a keypad."
+            configuration:
+              type: object
+              properties:
+                unit:
+                  type: string
+              required:
+                - unit
+              additionalProperties: false
+            secrets:
+              pin:
+                description: The code of the keypad.
+                required: true
+    lab-storage/skills/prepare-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: prepare-vial
+        version: "1.0.0"
+      spec:
+        description: Prepares a vial and measures it.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          store: lab-storage/freezer
+        implementation:
+          kind: composite
+          steps:
+            - id: measure
+              uses: measure-ph@^1
+              with: "${ input }"
+              connections:
+                analyser: store
+          result: "${ steps.measure.output }"
+    lab-storage/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV046
+      pointer: "/spec/implementation/steps/0"
+      source: lab-storage/skills/prepare-vial.yaml
+      severity: error

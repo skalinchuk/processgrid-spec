@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-schema-process-human-assignee-without-prefix
+type: validation
+title: A human step assigned to a bare group name
+description: "An assignee is `user:<id>`, `group:<id>` or an expression; `lab-technicians` alone matches none: `PGS014` at the assignee."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: confirm-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: confirm
+        steps:
+          confirm:
+            kind: human
+            title: "Confirm vial ${ input.vialId }"
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - lab-technicians
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: "${ steps.confirm.output.confirmed }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/steps/confirm/assignees/0"
+      severity: error

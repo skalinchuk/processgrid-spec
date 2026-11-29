@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-policy-unknown-gate
+type: validation
+title: A policy with a gate that does not exist
+description: "The gates are `static`, `unit`, `simulation`, `evaluation`, `security`, `performance` and `drift`; a policy that names any other gate is rejected: `PGS005` at `lint`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          static: {}
+          lint: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/gates/lint"
+      severity: error

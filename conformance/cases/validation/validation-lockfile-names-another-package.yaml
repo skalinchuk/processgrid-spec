@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-lockfile-names-another-package
+type: validation
+title: A lockfile whose package is not the package at its root
+description: "The lockfile at the root of `lab-bench` names the package `lab-units`: reported at `/package`."
+tags:
+  - packages
+  - lockfile
+rules:
+  - PGV073
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+  files:
+    lab-bench/processgrid.lock: "lockfileVersion: 1\npackage: lab-units\npackages: {}\nreferences: []\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV073
+      pointer: "/package"
+      source: lab-bench/processgrid.lock
+      severity: error

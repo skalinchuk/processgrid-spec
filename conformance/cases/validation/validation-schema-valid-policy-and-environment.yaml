@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-valid-policy-and-environment
+type: validation
+title: A policy with a static gate for an environment
+description: "The policy names an environment of the set and one gate: no diagnostic."
+tags:
+  - schema
+  - valid
+given:
+  manifests:
+    policies/bench-promotion.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          static: {}
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+expect:
+  outcome: valid

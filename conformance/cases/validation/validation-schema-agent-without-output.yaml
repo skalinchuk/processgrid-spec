@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-agent-without-output
+type: validation
+title: An agent without an output type
+description: "An agent returns a structured value and requires `output`: `PGS001` at `/spec`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        policy:
+          maxTurns: 2
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec"
+      severity: error

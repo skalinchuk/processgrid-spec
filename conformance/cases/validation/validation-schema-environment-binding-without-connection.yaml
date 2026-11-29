@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-environment-binding-without-connection
+type: validation
+title: A binding that names no connection
+description: "A binding maps a local name to a `Connection` manifest in `connection`: `PGS001` at the binding."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: bench
+        connections:
+          freezer-store: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/connections/freezer-store"
+      severity: error

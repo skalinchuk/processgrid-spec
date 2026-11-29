@@ -1,0 +1,34 @@
+formatVersion: 1
+id: validation-schema-suite-aggregate-unknown
+type: validation
+title: A metric aggregated by an unknown function
+description: "Scores are aggregated by `mean`, `median` or `min`: `PGS003` at `aggregate`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+            aggregate: max
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/metrics/reading-plausible/aggregate"
+      severity: error

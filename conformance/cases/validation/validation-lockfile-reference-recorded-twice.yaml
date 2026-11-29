@@ -1,0 +1,76 @@
+formatVersion: 1
+id: validation-lockfile-reference-recorded-twice
+type: validation
+title: A lockfile that records one reference twice
+description: "The two entries of `references` have the same `from`, `kind` and `reference`: reported at the second."
+tags:
+  - packages
+  - lockfile
+rules:
+  - PGV074
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-units: "^1"
+    lab-bench/processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+    lab-units/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec:
+        exports:
+          skills:
+            - measure-ph
+  files:
+    lab-units/skills/measure-ph.yaml: "apiVersion: processgrid/v1alpha1\nkind: Skill\nmetadata:\n  name: measure-ph\n  version: \"1.0.0\"\nspec:\n  description: Asks the laboratory model to measure ph.\n  input:\n    type: object\n    properties:\n      vialId:\n        type: string\n    required:\n      - vialId\n    additionalProperties: false\n  output:\n    type: object\n    properties:\n      ph:\n        type: number\n    required:\n      - ph\n    additionalProperties: false\n  effects:\n    - model.invoke\n  connections:\n    analyser: model-provider\n  implementation:\n    kind: prompt\n    model:\n      connection: analyser\n    template: \"Answer for the vial: measure ph.\"\n"
+    lab-bench/processgrid.lock: "lockfileVersion: 1\npackage: lab-bench\npackages:\n  lab-units:\n    version: \"1.0.0\"\n    digest: \"sha256:3773b02867dda16aa778f81926d8dc0b846b3ad0370c13b3dd017f07bfbe8585\"\nreferences:\n  - from: lab-bench\n    kind: Skill\n    reference: measure-ph@^1\n    package: lab-units\n    version: \"1.0.0\"\n    digest: \"sha256:fc48b13395c68eae744ba19a2cd25543885ef2876b61a4e68d55cb7699528640\"\n  - from: lab-bench\n    kind: Skill\n    reference: measure-ph@^1\n    package: lab-units\n    version: \"1.0.0\"\n    digest: \"sha256:fc48b13395c68eae744ba19a2cd25543885ef2876b61a4e68d55cb7699528640\"\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV074
+      pointer: "/references/1"
+      source: lab-bench/processgrid.lock
+      severity: error

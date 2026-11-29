@@ -1,0 +1,25 @@
+formatVersion: 1
+id: validation-schema-trigger-api-without-mode
+type: validation
+title: An api trigger without a mode
+description: "An api trigger is `sync`, `async` or `streaming`, and states which: `PGS001` at `/spec`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: vial-api
+      spec:
+        type: api
+        target:
+          process: log-reading
+          channel: stable
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec"
+      severity: error

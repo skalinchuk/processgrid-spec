@@ -1,0 +1,57 @@
+formatVersion: 1
+id: validation-graph-loop-without-exit
+type: validation
+title: A loop from which no end step can be reached
+description: "`poll` waits and `check` routes back to `poll` in every case; the process has no end step that either can reach. Both are reported; the loop passes through a wait, so the rule of loops without waiting holds."
+tags:
+  - graphs
+rules:
+  - PGV033
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: poll
+        steps:
+          poll:
+            kind: wait
+            until:
+              type: duration
+              duration: "1m"
+            next: check
+          check:
+            kind: branch
+            cases:
+              - when: "${ input.vialId == 'V-1' }"
+                next: poll
+            default: poll
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV033
+      pointer: "/spec/steps/check"
+      severity: error
+    - code: PGV033
+      pointer: "/spec/steps/poll"
+      severity: error

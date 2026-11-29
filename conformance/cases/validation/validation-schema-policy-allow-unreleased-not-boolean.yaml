@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-policy-allow-unreleased-not-boolean
+type: validation
+title: allowUnreleased written as a string
+description: "`allowUnreleased` is a boolean; in the YAML 1.2 core schema `yes` is a string: `PGS002` at `allowUnreleased`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          static: {}
+        allowUnreleased: yes
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS002
+      pointer: "/spec/allowUnreleased"
+      severity: error

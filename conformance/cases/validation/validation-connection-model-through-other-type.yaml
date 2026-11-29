@@ -1,0 +1,73 @@
+formatVersion: 1
+id: validation-connection-model-through-other-type
+type: validation
+title: A prompt that calls its model through a freezer connection
+description: "The model of a prompt is called through a connection of the type `model-provider`; `store` is of the type `lab-storage/freezer`: reported at `model.connection`."
+tags:
+  - connections
+rules:
+  - PGV044
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        connectionTypes:
+          lab-storage/freezer:
+            description: "A freezer of the laboratory, opened with a keypad."
+            configuration:
+              type: object
+              properties:
+                unit:
+                  type: string
+              required:
+                - unit
+              additionalProperties: false
+            secrets:
+              pin:
+                description: The code of the keypad.
+                required: true
+    lab-storage/skills/read-freezer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: read-freezer
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to read freezer.
+        input:
+          type: object
+          properties:
+            unit:
+              type: string
+          required:
+            - unit
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            celsius:
+              type: number
+          required:
+            - celsius
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          store: lab-storage/freezer
+        implementation:
+          kind: prompt
+          model:
+            connection: store
+          template: "Answer for the vial: read freezer."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV044
+      pointer: "/spec/implementation/model/connection"
+      source: lab-storage/skills/read-freezer.yaml
+      severity: error

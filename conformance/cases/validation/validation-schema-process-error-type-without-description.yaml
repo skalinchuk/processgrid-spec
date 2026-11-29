@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-schema-process-error-type-without-description
+type: validation
+title: An error type without a description
+description: "Every declared error type has a `description`: `PGS001` at the declaration."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: seal-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        errors:
+          vial-lost: {}
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            onError: lost
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+          lost:
+            kind: end
+            fail:
+              error: vial-lost
+              message: The vial could not be measured.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/errors/vial-lost"
+      severity: error

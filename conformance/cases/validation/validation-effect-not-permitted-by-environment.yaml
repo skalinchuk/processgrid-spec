@@ -1,0 +1,107 @@
+formatVersion: 1
+id: validation-effect-not-permitted-by-environment
+type: validation
+title: A channel to a process whose skill has a denied effect
+description: "The environment points `stable` of `check-vial` to 1.0.0 and denies `model.invoke`, which `measure-ph`, called by the process, declares: reported at the channel pointer. The environment binds no connection either, so the local name `analyser` that the skill needs is reported as unbound."
+tags:
+  - effects
+  - environment
+rules:
+  - PGV047
+  - PGV054
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            check-vial:
+              stable: "1.0.0"
+        effects:
+          deny:
+            - model.invoke
+  environment:
+    name: bench
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV054
+      pointer: "/spec/channels/processes/check-vial/stable"
+      source: environments/bench.yaml
+      severity: error
+    - code: PGV047
+      pointer: "/spec/connections"
+      source: environments/bench.yaml
+      severity: error

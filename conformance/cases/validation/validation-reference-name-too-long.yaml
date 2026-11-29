@@ -1,0 +1,56 @@
+formatVersion: 1
+id: validation-reference-name-too-long
+type: validation
+title: A reference whose name has 64 characters
+description: "The name in a reference is at most 63 characters long, which its pattern does not bound. A name that is too long can name no manifest, and no rule suppresses resolution for it, so the reference is reported as too long and as unresolved; its output is not read, and the edge of its `with` is not checked because the reference contributes no type."
+tags:
+  - references
+rules:
+  - PGV013
+  - PGV015
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-the-acidity-of-the-vial-on-the-bench-with-the-ph-meter-b@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV013
+      pointer: "/spec/steps/measure/uses"
+      severity: error
+    - code: PGV015
+      pointer: "/spec/steps/measure/uses"
+      severity: error

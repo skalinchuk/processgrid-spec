@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-trigger-once-without-offset
+type: validation
+title: A one-off schedule at a time without an offset
+description: "The time of a `once` schedule is an RFC 3339 date and time with an offset; without one it does not name an instant: `PGS014` at `at`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-check
+      spec:
+        type: schedule
+        target:
+          process: log-reading
+          channel: stable
+        schedule:
+          type: once
+          at: "2026-12-01T08:00:00"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/schedule/at"
+      severity: error

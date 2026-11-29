@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-reading-duplicate-key
+type: validation
+title: A mapping with the same key twice
+description: "The metadata of the manifest names `name` twice. A duplicate key is an error, reported at the mapping that holds it, `/metadata`; the file takes part in no other rule."
+tags:
+  - reading
+rules:
+  - PGV002
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    environments/cold-room.yaml: "apiVersion: processgrid/v1alpha1\nkind: Environment\nmetadata:\n  name: cold-room\n  name: warm-room\nspec: {}\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV002
+      pointer: "/metadata"
+      source: environments/cold-room.yaml
+      severity: error

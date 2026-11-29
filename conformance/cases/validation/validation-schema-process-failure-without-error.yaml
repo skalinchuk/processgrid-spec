@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-schema-process-failure-without-error
+type: validation
+title: A failure that names no error type
+description: "A typed failure names its error type in `error`: `PGS001` at `fail`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: seal-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        errors:
+          vial-lost:
+            description: The vial could not be found on the rack.
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            onError: lost
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+          lost:
+            kind: end
+            fail:
+              message: The vial could not be measured.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/steps/lost/fail"
+      severity: error

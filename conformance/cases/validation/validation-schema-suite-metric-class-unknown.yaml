@@ -1,0 +1,33 @@
+formatVersion: 1
+id: validation-schema-suite-metric-class-unknown
+type: validation
+title: A metric of an unknown class
+description: "A metric is `deterministic` or `model-judged`: `PGS003` at `class`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: heuristic
+            uses: judge-reading@^1
+            threshold: 0.8
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/metrics/reading-plausible/class"
+      severity: error

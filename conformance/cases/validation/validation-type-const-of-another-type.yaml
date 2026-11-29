@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-type-const-of-another-type
+type: validation
+title: A const that is not of the declared type
+description: "The schema declares `type: integer` and fixes the value to `2.5`, which is not an integer, so the schema admits no value: reported at `const`."
+tags:
+  - type-profile
+rules:
+  - PGV009
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            rack:
+              type: integer
+              const: 2.5
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV009
+      pointer: "/spec/input/properties/rack/const"
+      severity: error

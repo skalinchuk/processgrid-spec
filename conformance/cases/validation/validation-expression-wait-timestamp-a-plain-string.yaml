@@ -1,0 +1,52 @@
+formatVersion: 1
+id: validation-expression-wait-timestamp-a-plain-string
+type: validation
+title: A wait until a string that is not a date-time
+description: "A wait `timestamp` that is an expression must be a `timestamp`, or a `string` of the format `date-time`; `input.vialId` is a string without a format: reported at `timestamp`."
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: settle-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: settle
+        steps:
+          settle:
+            kind: wait
+            until:
+              type: timestamp
+              timestamp: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: "/spec/steps/settle/until/timestamp"
+      severity: error

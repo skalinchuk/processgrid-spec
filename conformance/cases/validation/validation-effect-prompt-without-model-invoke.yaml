@@ -1,0 +1,49 @@
+formatVersion: 1
+id: validation-effect-prompt-without-model-invoke
+type: validation
+title: A prompt skill that does not declare model.invoke
+description: "A prompt skill calls a model, so it declares `model.invoke`: reported at `/spec/effects`."
+tags:
+  - effects
+rules:
+  - PGV051
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects: []
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV051
+      pointer: "/spec/effects"
+      severity: error

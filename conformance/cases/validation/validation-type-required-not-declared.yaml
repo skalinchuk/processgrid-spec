@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-type-required-not-declared
+type: validation
+title: A required property that is not declared
+description: "`operator` is required but not declared in `properties`: reported at its item of `required`."
+tags:
+  - type-profile
+rules:
+  - PGV008
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+            - operator
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV008
+      pointer: "/spec/input/required/1"
+      severity: error

@@ -1,0 +1,18 @@
+formatVersion: 1
+id: validation-schema-valid-environment-empty
+type: validation
+title: An environment with an empty spec
+description: "Every member of the spec of an environment is optional, and an environment that binds, points to and allows nothing breaks no rule: no diagnostic."
+tags:
+  - schema
+  - valid
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+expect:
+  outcome: valid

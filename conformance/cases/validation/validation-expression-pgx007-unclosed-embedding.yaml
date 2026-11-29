@@ -1,0 +1,46 @@
+formatVersion: 1
+id: validation-expression-pgx007-unclosed-embedding
+type: validation
+title: "PGX007: a template whose ${ is never closed"
+description: "The string holds `${` without a closing `}`: a syntax error of the embedding, reported at the string."
+tags:
+  - expressions
+rules:
+  - PGX007
+given:
+  manifests:
+    processes/label-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: label-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            label:
+              type: string
+          required:
+            - label
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              label: "Vial ${ input.vialId"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGX007
+      pointer: "/spec/steps/done/output/label"
+      severity: error

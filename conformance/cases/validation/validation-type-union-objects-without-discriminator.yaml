@@ -1,0 +1,66 @@
+formatVersion: 1
+id: validation-type-union-objects-without-discriminator
+type: validation
+title: A union of two records without a discriminator
+description: "Two branches admit objects, and no property is required by both and fixed by `const` to distinct values: reported at `anyOf`."
+tags:
+  - type-profile
+rules:
+  - PGV005
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            reading:
+              anyOf:
+                - type: object
+                  properties:
+                    ph:
+                      type: number
+                  required:
+                    - ph
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    colour:
+                      type: string
+                  required:
+                    - colour
+                  additionalProperties: false
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV005
+      pointer: "/spec/input/properties/reading/anyOf"
+      severity: error

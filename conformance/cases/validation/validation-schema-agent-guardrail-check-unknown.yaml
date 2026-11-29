@@ -1,0 +1,39 @@
+formatVersion: 1
+id: validation-schema-agent-guardrail-check-unknown
+type: validation
+title: A guardrail that checks both input and output
+description: "A guardrail checks `input` or `output`: `PGS003` at `check`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+          guardrails:
+            - uses: screen-reading@^1
+              check: both
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/policy/guardrails/0/check"
+      severity: error

@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-connection-configuration-left-out
+type: validation
+title: A connection without the configuration its type requires
+description: "A configuration that is left out is `{}`, which the type's configuration schema rejects: reported at `/spec`."
+tags:
+  - connections
+rules:
+  - PGV038
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        connectionTypes:
+          lab-storage/freezer:
+            description: "A freezer of the laboratory, opened with a keypad."
+            configuration:
+              type: object
+              properties:
+                unit:
+                  type: string
+              required:
+                - unit
+              additionalProperties: false
+            secrets:
+              pin:
+                description: The code of the keypad.
+                required: true
+    lab-storage/connections/freezer-a.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: freezer-a
+      spec:
+        type: lab-storage/freezer
+        secrets:
+          pin:
+            secret: freezer/pin
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV038
+      pointer: "/spec"
+      source: lab-storage/connections/freezer-a.yaml
+      severity: error

@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-schema-process-subprocess-unknown-mode
+type: validation
+title: A subprocess step with an unknown mode
+description: "A subprocess step runs `sync` or `detached`: `PGS003` at `mode`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: recheck-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: again
+        steps:
+          again:
+            kind: subprocess
+            uses: check-vial@^1
+            with:
+              vialId: "${ input.vialId }"
+            mode: async
+            next: done
+          done:
+            kind: end
+            output: "${ steps.again.output }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/steps/again/mode"
+      severity: error

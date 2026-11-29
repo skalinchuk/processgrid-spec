@@ -1,0 +1,71 @@
+formatVersion: 1
+id: validation-edge-sub-graph-without-result-type
+type: validation
+title: A map body whose end steps give unrelated records
+description: "The two end steps of the body give closed records with different members and no discriminating property, so their types form no union of the profile; the result of the body has no type. That is a warning at the map step, and nothing reads the result."
+tags:
+  - edges
+rules:
+  - PGV024
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sort-vials
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: sort
+        steps:
+          sort:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 2
+            body:
+              start: route
+              steps:
+                route:
+                  kind: branch
+                  cases:
+                    - when: "${ vialId.startsWith('A') }"
+                      next: weighed
+                  default: labelled
+                weighed:
+                  kind: end
+                  output:
+                    grams: 1
+                labelled:
+                  kind: end
+                  output:
+                    label: unknown
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: valid
+  diagnostics:
+    - code: PGV024
+      pointer: "/spec/steps/sort"
+      severity: warning

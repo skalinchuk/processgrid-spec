@@ -1,0 +1,61 @@
+formatVersion: 1
+id: validation-scope-item-named-input
+type: validation
+title: A map item named input
+description: "The name in `as` must not be `input`, the name of a scope; the body reads nothing, so only the name is reported."
+tags:
+  - scope
+rules:
+  - PGV028
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: input
+            concurrency: 2
+            body:
+              start: measured
+              steps:
+                measured:
+                  kind: end
+                  output:
+                    ok: true
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV028
+      pointer: "/spec/steps/eachVial/as"
+      severity: error

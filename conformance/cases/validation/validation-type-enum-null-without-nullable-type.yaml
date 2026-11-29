@@ -1,0 +1,55 @@
+formatVersion: 1
+id: validation-type-enum-null-without-nullable-type
+type: validation
+title: An enum with null in a schema that is not nullable
+description: "`null` is a value of an enumeration only where the type is nullable; `type: string` is not: reported at the value."
+tags:
+  - type-profile
+rules:
+  - PGV009
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            shade:
+              type: string
+              enum:
+                - clear
+                - null
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV009
+      pointer: "/spec/input/properties/shade/enum/1"
+      severity: error

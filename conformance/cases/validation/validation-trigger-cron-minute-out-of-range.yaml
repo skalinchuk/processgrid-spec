@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-trigger-cron-minute-out-of-range
+type: validation
+title: A cron expression with minute 61
+description: "The minute field of a cron expression is within 0 to 59: reported at `cron`."
+tags:
+  - triggers
+rules:
+  - PGV098
+given:
+  manifests:
+    triggers/nightly-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-check
+      spec:
+        type: schedule
+        target:
+          process: log-reading
+          channel: stable
+        schedule:
+          type: cron
+          cron: "61 2 * * *"
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV098
+      pointer: "/spec/schedule/cron"
+      source: triggers/nightly-check.yaml
+      severity: error

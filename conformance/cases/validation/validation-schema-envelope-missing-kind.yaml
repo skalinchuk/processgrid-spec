@@ -1,0 +1,20 @@
+formatVersion: 1
+id: validation-schema-envelope-missing-kind
+type: validation
+title: A manifest without a kind
+description: "Without `kind` the manifest is validated against the envelope, which requires it: `PGS001` at the root, the object that lacks it."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      metadata:
+        name: vial-flow
+      spec: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: ""
+      severity: error

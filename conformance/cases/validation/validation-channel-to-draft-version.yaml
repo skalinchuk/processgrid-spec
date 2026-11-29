@@ -1,0 +1,88 @@
+formatVersion: 1
+id: validation-channel-to-draft-version
+type: validation
+title: A channel that points to a draft version
+description: "The channel `stable` of `log-reading` points to 1.0.0, which is `draft` in the registry; a channel points only to a released or deprecated version here: reported at the pointer."
+tags:
+  - registry
+  - channels
+rules:
+  - PGV063
+given:
+  manifests:
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            log-reading:
+              stable: "1.0.0"
+  environment:
+    name: bench
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: log-reading
+            version: "1.0.0"
+          spec:
+            input:
+              type: object
+              properties:
+                ph:
+                  type: number
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                logged:
+                  type: boolean
+              required:
+                - logged
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  logged: true
+        state: draft
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV063
+      pointer: "/spec/channels/processes/log-reading/stable"
+      source: environments/bench.yaml
+      severity: error

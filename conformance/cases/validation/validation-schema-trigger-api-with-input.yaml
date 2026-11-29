@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-trigger-api-with-input
+type: validation
+title: An api trigger with an input mapping
+description: "The caller of an api trigger gives the input of the run directly, so the type has no `input`: `PGS005` at `/spec/input`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: vial-api
+      spec:
+        type: api
+        target:
+          process: log-reading
+          channel: stable
+        mode: async
+        input:
+          ph: 7
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/input"
+      severity: error

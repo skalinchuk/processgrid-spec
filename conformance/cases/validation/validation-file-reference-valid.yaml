@@ -1,0 +1,59 @@
+formatVersion: 1
+id: validation-file-reference-valid
+type: validation
+title: A prompt template in a file of the package
+description: "The template is a UTF-8 file of the package, and it has no placeholders and the skill no variables: no diagnostic."
+tags:
+  - files
+  - valid
+rules:
+  - PGV018
+  - PGV019
+  - PGV020
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+    lab-bench/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template:
+            file: "../prompts/ph.md"
+  files:
+    lab-bench/prompts/ph.md: "Measure the pH of the vial and report it.\n"
+expect:
+  outcome: valid

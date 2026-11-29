@@ -1,0 +1,48 @@
+formatVersion: 1
+id: validation-expression-pgx216-list-in-template
+type: validation
+title: "PGX216: a list embedded in a template"
+description: "An embedded expression of a template must be a string, a number, a bool or a string enumeration; `input.tags` is a list, and lists are never interpolated. The type of a template is a string whatever it embeds, so the output is still assignable."
+tags:
+  - expressions
+rules:
+  - PGX216
+given:
+  manifests:
+    processes/label-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: label-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            tags:
+              type: array
+              items:
+                type: string
+          required:
+            - tags
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            label:
+              type: string
+          required:
+            - label
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              label: "Vial ${ input.tags }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGX216
+      pointer: "/spec/steps/done/output/label"
+      severity: error

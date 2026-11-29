@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-process-parallel-one-branch
+type: validation
+title: A parallel step with one branch
+description: "A parallel step has at least two branches: reported at `branches`."
+tags:
+  - process
+rules:
+  - PGV076
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: split
+        steps:
+          split:
+            kind: parallel
+            branches:
+              only:
+                start: onlyDone
+                steps:
+                  onlyDone:
+                    kind: end
+                    output:
+                      ok: true
+            join: all
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV076
+      pointer: "/spec/steps/split/branches"
+      severity: error

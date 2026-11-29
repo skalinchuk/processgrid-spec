@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-trigger-unknown-type
+type: validation
+title: A trigger of an unknown type
+description: "The eight trigger types are told apart by `type`; `cron` selects none of them: `PGS019` at `/spec`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: vial-api
+      spec:
+        type: cron
+        target:
+          process: log-reading
+          channel: stable
+        mode: async
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS019
+      pointer: "/spec"
+      severity: error

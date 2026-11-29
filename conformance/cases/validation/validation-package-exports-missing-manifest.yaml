@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-package-exports-missing-manifest
+type: validation
+title: A package that exports a process it does not hold
+description: "`check-vial` is not a process of the package: reported at the name."
+tags:
+  - packages
+rules:
+  - PGV069
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        exports:
+          processes:
+            - check-vial
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV069
+      pointer: "/spec/exports/processes/0"
+      severity: error

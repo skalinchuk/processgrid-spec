@@ -1,0 +1,76 @@
+formatVersion: 1
+id: validation-scope-item-shadows-enclosing-item
+type: validation
+title: A nested map whose item has the name of the enclosing item
+description: "The inner map names its item `vials`, the name in `as` of the map that encloses it: reported at the inner `as`."
+tags:
+  - scope
+rules:
+  - PGV028
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            racks:
+              type: array
+              items:
+                type: array
+                items:
+                  type: string
+          required:
+            - racks
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: eachRack
+        steps:
+          eachRack:
+            kind: map
+            items: "${ input.racks }"
+            as: vials
+            concurrency: 2
+            body:
+              start: eachVial
+              steps:
+                eachVial:
+                  kind: map
+                  items: "${ vials }"
+                  as: vials
+                  concurrency: 2
+                  body:
+                    start: seen
+                    steps:
+                      seen:
+                        kind: end
+                        output:
+                          ok: true
+                  next: rackDone
+                rackDone:
+                  kind: end
+                  output:
+                    ok: true
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV028
+      pointer: "/spec/steps/eachRack/body/steps/eachVial/as"
+      severity: error

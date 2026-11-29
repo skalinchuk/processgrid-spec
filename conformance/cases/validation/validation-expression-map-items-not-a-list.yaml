@@ -1,0 +1,59 @@
+formatVersion: 1
+id: validation-expression-map-items-not-a-list
+type: validation
+title: A map step whose items are a string
+description: "The `items` of a map must be a list; `input.rack` is a `string`: reported at `items`."
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            rack:
+              type: string
+          required:
+            - rack
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.rack }"
+            as: vialId
+            concurrency: 2
+            body:
+              start: measured
+              steps:
+                measured:
+                  kind: end
+                  output:
+                    ok: true
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: "/spec/steps/eachVial/items"
+      severity: error

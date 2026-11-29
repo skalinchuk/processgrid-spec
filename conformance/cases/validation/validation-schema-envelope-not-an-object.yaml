@@ -1,0 +1,18 @@
+formatVersion: 1
+id: validation-schema-envelope-not-an-object
+type: validation
+title: "A manifest that is a list, not an object"
+description: "A manifest is an object. A document that is a list names no kind, so it is validated against the envelope, whose root requires an object: `PGS002` at the root."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      - apiVersion
+      - kind
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS002
+      pointer: ""
+      severity: error

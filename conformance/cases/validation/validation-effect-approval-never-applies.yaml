@@ -1,0 +1,76 @@
+formatVersion: 1
+id: validation-effect-approval-never-applies
+type: validation
+title: An agent approval for an effect none of its skills has
+description: "The agent may call `measure-ph`, whose only effect is `model.invoke`, and requires an approval for `network.write`, which then never applies: a warning at the effect."
+tags:
+  - effects
+rules:
+  - PGV055
+given:
+  manifests:
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        skills:
+          - measure-ph@^1
+        policy:
+          maxTurns: 2
+          approvals:
+            - effect: network.write
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: valid
+  diagnostics:
+    - code: PGV055
+      pointer: "/spec/policy/approvals/0/effect"
+      source: agents/ph-reader.yaml
+      severity: warning

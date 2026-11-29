@@ -1,0 +1,48 @@
+formatVersion: 1
+id: validation-graph-agent-reaches-itself
+type: validation
+title: An agent that lists itself among its skills
+description: "An agent is not reachable from itself through what it calls; `ph-reader` lists `ph-reader`: reported at the entry."
+tags:
+  - graphs
+rules:
+  - PGV036
+given:
+  manifests:
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        skills:
+          - ph-reader@^1
+        policy:
+          maxTurns: 2
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV036
+      pointer: "/spec/skills/0"
+      severity: error

@@ -1,0 +1,85 @@
+formatVersion: 1
+id: validation-effect-composite-missing-element-effect
+type: validation
+title: "A composite skill that does not declare its element's effect"
+description: "The element calls `measure-ph`, which declares `model.invoke`; the composite skill declares no effect: reported at `/spec/effects`."
+tags:
+  - effects
+rules:
+  - PGV052
+given:
+  manifests:
+    skills/prepare-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: prepare-vial
+        version: "1.0.0"
+      spec:
+        description: Prepares a vial and measures it.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects: []
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: composite
+          steps:
+            - id: measure
+              uses: measure-ph@^1
+              with: "${ input }"
+          result: "${ steps.measure.output }"
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV052
+      pointer: "/spec/effects"
+      source: skills/prepare-vial.yaml
+      severity: error

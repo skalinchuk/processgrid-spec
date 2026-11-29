@@ -1,0 +1,49 @@
+formatVersion: 1
+id: validation-schema-process-wait-until-unknown-type
+type: validation
+title: A wait step that waits for an unknown type
+description: "`until.type` selects what a wait waits for; `forever` selects no branch of the union, so the union is reported: `PGS019` at `until`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: settle-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: settle
+        steps:
+          settle:
+            kind: wait
+            until:
+              type: forever
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS019
+      pointer: "/spec/steps/settle/until"
+      severity: error

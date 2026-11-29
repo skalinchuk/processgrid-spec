@@ -1,0 +1,40 @@
+formatVersion: 1
+id: validation-schema-agent-cost-negative
+type: validation
+title: A budget with a negative amount
+description: "An amount of money is an integer of minor units of at least 0: `PGS016` at `amount`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+          budget:
+            cost:
+              amount: -1
+              currency: EUR
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS016
+      pointer: "/spec/policy/budget/cost/amount"
+      severity: error

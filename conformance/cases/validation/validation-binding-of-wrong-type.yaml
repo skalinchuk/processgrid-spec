@@ -1,0 +1,94 @@
+formatVersion: 1
+id: validation-binding-of-wrong-type
+type: validation
+title: A model connection bound to a freezer
+description: "The environment binds `reader` to `freezer-a`, a connection of the type `lab-storage/freezer`, where the agent's model needs `model-provider`: reported at the binding."
+tags:
+  - connections
+  - environment
+rules:
+  - PGV047
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        connectionTypes:
+          lab-storage/freezer:
+            description: "A freezer of the laboratory, opened with a keypad."
+            configuration:
+              type: object
+              properties:
+                unit:
+                  type: string
+              required:
+                - unit
+              additionalProperties: false
+            secrets:
+              pin:
+                description: The code of the keypad.
+                required: true
+    lab-storage/connections/freezer-a.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: freezer-a
+      spec:
+        type: lab-storage/freezer
+        configuration:
+          unit: f-03
+        secrets:
+          pin:
+            secret: freezer/pin
+    lab-storage/agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    lab-storage/environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: freezer-a
+        secretStore:
+          store: lab-vault
+          prefix: bench
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment:
+    name: bench
+    secrets:
+      - bench/freezer/pin
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV047
+      pointer: "/spec/connections/reader"
+      source: lab-storage/environments/bench.yaml
+      severity: error

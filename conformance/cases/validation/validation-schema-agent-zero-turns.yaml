@@ -1,0 +1,36 @@
+formatVersion: 1
+id: validation-schema-agent-zero-turns
+type: validation
+title: An agent allowed zero turns
+description: "`maxTurns` is at least 1: `PGS016` at `maxTurns`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 0
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS016
+      pointer: "/spec/policy/maxTurns"
+      severity: error

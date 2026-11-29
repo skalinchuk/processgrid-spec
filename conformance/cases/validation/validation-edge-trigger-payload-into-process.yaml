@@ -1,0 +1,64 @@
+formatVersion: 1
+id: validation-edge-trigger-payload-into-process
+type: validation
+title: A trigger without input whose payload does not fit the process
+description: "Without `input`, the input of the run is the `payload` of the context, of the payload type the trigger declares: a record that requires `vial`, which the closed input of the process does not declare. The edge is reported at `/spec`."
+tags:
+  - edges
+rules:
+  - PGV021
+given:
+  manifests:
+    triggers/reading-received.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: reading-received
+      spec:
+        type: event
+        target:
+          process: log-reading
+          channel: stable
+        topic: lab.readings
+        payload:
+          type: object
+          properties:
+            vial:
+              type: string
+          required:
+            - vial
+          additionalProperties: false
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: "/spec"
+      source: triggers/reading-received.yaml
+      severity: error

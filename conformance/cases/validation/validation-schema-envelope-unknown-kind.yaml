@@ -1,0 +1,21 @@
+formatVersion: 1
+id: validation-schema-envelope-unknown-kind
+type: validation
+title: A kind that is not one of the nine kinds
+description: "`Workflow` is not a kind. The manifest is validated against the envelope, whose `kind` is an enumeration of the nine kinds: `PGS003` at `/kind`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Workflow
+      metadata:
+        name: vial-flow
+      spec: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/kind"
+      severity: error

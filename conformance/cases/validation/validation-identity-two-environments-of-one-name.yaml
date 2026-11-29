@@ -1,0 +1,36 @@
+formatVersion: 1
+id: validation-identity-two-environments-of-one-name
+type: validation
+title: Two environments with the same name
+description: "No two manifests of the same kind have the same name. Both manifests are reported, each at its `/metadata`."
+tags:
+  - identity
+rules:
+  - PGV012
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+    environments/bench-copy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        payloadCapture:
+          inputs: none
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV012
+      pointer: "/metadata"
+      source: environments/bench.yaml
+      severity: error
+    - code: PGV012
+      pointer: "/metadata"
+      source: environments/bench-copy.yaml
+      severity: error

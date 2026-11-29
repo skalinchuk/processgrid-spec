@@ -1,0 +1,21 @@
+formatVersion: 1
+id: validation-schema-envelope-missing-spec
+type: validation
+title: A skill without spec
+description: "Every manifest has `spec`: `PGS001` at the root, the object that lacks it."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: ""
+      severity: error

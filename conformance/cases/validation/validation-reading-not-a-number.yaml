@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-reading-not-a-number
+type: validation
+title: A number written as .nan
+description: "`.nan` is a float of YAML that JSON cannot hold: reported at the value. The manifest is otherwise a valid skill."
+tags:
+  - reading
+rules:
+  - PGV003
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    skills/measure-ph.yaml: "apiVersion: processgrid/v1alpha1\nkind: Skill\nmetadata:\n  name: measure-ph\n  version: \"1.0.0\"\nspec:\n  description: Asks the laboratory model to measure ph.\n  input:\n    type: object\n    properties:\n      vialId:\n        type: string\n    required:\n      - vialId\n    additionalProperties: false\n  output:\n    type: object\n    properties:\n      ph:\n        type: number\n    required:\n      - ph\n    additionalProperties: false\n  effects:\n    - model.invoke\n  connections:\n    analyser: model-provider\n  implementation:\n    kind: prompt\n    model:\n      connection: analyser\n      parameters:\n        temperature: .nan\n    template: \"Answer for the vial: measure ph.\"\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV003
+      pointer: "/spec/implementation/model/parameters/temperature"
+      source: skills/measure-ph.yaml
+      severity: error

@@ -1,0 +1,45 @@
+formatVersion: 1
+id: validation-schema-skill-input-object-without-closure
+type: validation
+title: An input type that leaves additionalProperties out
+description: "A type position holds a schema of the type profile, in which an object schema states `additionalProperties`. The input is checked against the meta-schema of the profile, a union of the kinds of schemas, and none of them accepts it."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS019
+      pointer: "/spec/input"
+      severity: error

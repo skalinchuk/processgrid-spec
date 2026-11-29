@@ -1,0 +1,56 @@
+formatVersion: 1
+id: validation-reference-trigger-target-unresolved
+type: validation
+title: A trigger whose target process does not exist
+description: "The `process` of a trigger's target is a name that must resolve to a process: reported at it."
+tags:
+  - references
+rules:
+  - PGV015
+given:
+  manifests:
+    triggers/vial-api.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: vial-api
+      spec:
+        type: api
+        target:
+          process: log-readings
+          channel: stable
+        mode: async
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV015
+      pointer: "/spec/target/process"
+      source: triggers/vial-api.yaml
+      severity: error

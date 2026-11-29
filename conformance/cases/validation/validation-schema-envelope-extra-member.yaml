@@ -1,0 +1,52 @@
+formatVersion: 1
+id: validation-schema-envelope-extra-member
+type: validation
+title: A member beside the four members of the envelope
+description: "The envelope has `apiVersion`, `kind`, `metadata` and `spec` and no other member: `PGS005` at the member that is not allowed."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+      status:
+        phase: ready
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/status"
+      severity: error

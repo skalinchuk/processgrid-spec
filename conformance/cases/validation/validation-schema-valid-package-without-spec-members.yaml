@@ -1,0 +1,19 @@
+formatVersion: 1
+id: validation-schema-valid-package-without-spec-members
+type: validation
+title: A package descriptor with an empty spec
+description: "Every member of the spec of a package is optional: no diagnostic."
+tags:
+  - schema
+  - valid
+given:
+  manifests:
+    lab-units/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec: {}
+expect:
+  outcome: valid

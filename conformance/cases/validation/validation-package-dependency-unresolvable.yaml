@@ -1,0 +1,35 @@
+formatVersion: 1
+id: validation-package-dependency-unresolvable
+type: validation
+title: A dependency that no available version satisfies
+description: "`lab-bench` depends on `lab-units@^2`, and the only `lab-units` is 1.0.0: reported at the entry."
+tags:
+  - packages
+rules:
+  - PGV068
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-units: "^2"
+    lab-units/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec: {}
+  files: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV068
+      pointer: "/spec/dependencies/lab-units"
+      source: lab-bench/processgrid.yaml
+      severity: error

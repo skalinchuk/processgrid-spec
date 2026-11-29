@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-prompt-placeholder-without-variable
+type: validation
+title: A placeholder that names no variable
+description: "The template names `{{ vial }}`, and the skill has no variables: reported at the template. The case gives the files of the package, none, so that the rule is checked."
+tags:
+  - skills
+rules:
+  - PGV088
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Measure the pH of {{ vial }}."
+  files: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV088
+      pointer: "/spec/implementation/template"
+      severity: error

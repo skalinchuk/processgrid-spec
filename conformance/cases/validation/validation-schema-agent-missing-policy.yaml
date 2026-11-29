@@ -1,0 +1,34 @@
+formatVersion: 1
+id: validation-schema-agent-missing-policy
+type: validation
+title: An agent without a policy
+description: "An agent has a `policy` with at least `maxTurns`, so that no agent runs without a bound: `PGS001` at `/spec`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec"
+      severity: error

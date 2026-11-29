@@ -1,0 +1,94 @@
+formatVersion: 1
+id: validation-suite-dataset-identifier-repeated
+type: validation
+title: A dataset with two records of one identifier
+description: "Both records have the identifier `r1`: reported at `/spec/dataset`."
+tags:
+  - suites
+rules:
+  - PGV109
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+    lab-bench/evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+    lab-bench/agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    lab-bench/skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to judge reading.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: judge reading."
+  files:
+    lab-bench/evals/evals/readings.jsonl: "{\"id\": \"r1\", \"input\": {}}\n{\"id\": \"r1\", \"input\": {}}\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV109
+      pointer: "/spec/dataset"
+      source: lab-bench/evals/ph-accuracy.yaml
+      severity: error

@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-reading-custom-tag
+type: validation
+title: A value with a tag outside the core schema
+description: "A label is written with the tag `!lab/date`, which is not a tag of the YAML 1.2 core schema, so the data is not JSON data: reported at the value."
+tags:
+  - reading
+rules:
+  - PGV003
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    environments/cold-room.yaml: "apiVersion: processgrid/v1alpha1\nkind: Environment\nmetadata:\n  name: cold-room\n  labels:\n    calibrated: !lab/date 2026-03-01\nspec: {}\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV003
+      pointer: "/metadata/labels/calibrated"
+      source: environments/cold-room.yaml
+      severity: error

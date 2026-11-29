@@ -1,0 +1,135 @@
+formatVersion: 1
+id: validation-registry-breaking-change-in-minor-version
+type: validation
+title: A breaking change released as a minor version
+description: "1.1.0 requires the input member `operator`, which 1.0.0 did not: the input type of 1.0.0 is not assignable to the new one, a breaking change, and 1.1.0 satisfies `^1.0.0`. Releasing it is reported by the rule of compatibility, and by the rule of transitions, whose condition for `verified` to `released` is that compatibility."
+tags:
+  - registry
+rules:
+  - PGV061
+  - PGV062
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.1.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            operator:
+              type: string
+          required:
+            - vialId
+            - operator
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "1.0.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+              required:
+                - vialId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: "Answer for the vial: measure ph."
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "1.1.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+                operator:
+                  type: string
+              required:
+                - vialId
+                - operator
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: "Answer for the vial: measure ph."
+        state: verified
+    transition:
+      kind: Skill
+      name: measure-ph
+      version: "1.1.0"
+      to: released
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV062
+      pointer: "/metadata/version"
+      severity: error
+    - code: PGV061
+      pointer: "/metadata/version"
+      severity: error

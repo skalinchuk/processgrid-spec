@@ -1,0 +1,75 @@
+formatVersion: 1
+id: validation-agent-skill-listed-twice
+type: validation
+title: An agent that lists one skill twice
+description: "A name appears in at most one entry of `skills`, whatever the ranges: the second entry is reported."
+tags:
+  - agents
+rules:
+  - PGV094
+given:
+  manifests:
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        skills:
+          - measure-ph@^1
+          - measure-ph@>=1.0.0
+        policy:
+          maxTurns: 2
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV094
+      pointer: "/spec/skills/1"
+      source: agents/ph-reader.yaml
+      severity: error

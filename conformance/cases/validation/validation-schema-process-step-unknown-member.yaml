@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-schema-process-step-unknown-member
+type: validation
+title: A skill step with a member of another kind
+description: "A skill step is a closed object; `items` belongs to the map step: `PGS005` at `items`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            items: "${ input.vialId }"
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/steps/measure/items"
+      severity: error

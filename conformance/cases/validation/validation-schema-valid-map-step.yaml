@@ -1,0 +1,102 @@
+formatVersion: 1
+id: validation-schema-valid-map-step
+type: validation
+title: A process with a map step and a skill in its body
+description: "The body of the map reads the item under the name in `as` and ends with the output of its skill; the map's output is a list of those outputs: no diagnostic."
+tags:
+  - schema
+  - valid
+given:
+  manifests:
+    processes/check-rack.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            readings:
+              type: array
+              items:
+                type: object
+                properties:
+                  ph:
+                    type: number
+                required:
+                  - ph
+                additionalProperties: false
+          required:
+            - readings
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 4
+            body:
+              start: measure
+              steps:
+                measure:
+                  kind: skill
+                  uses: measure-ph@^1
+                  with:
+                    vialId: "${ vialId }"
+                  next: measured
+                measured:
+                  kind: end
+                  output: "${ steps.measure.output }"
+            next: done
+          done:
+            kind: end
+            output:
+              readings: "${ steps.eachVial.output }"
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: valid

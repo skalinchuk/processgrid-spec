@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-trigger-channel-type-undeclared
+type: validation
+title: A channel trigger of a type no package declares
+description: "No package available to the trigger declares `lab-bench/bell`: reported at `channel`."
+tags:
+  - triggers
+rules:
+  - PGV102
+given:
+  manifests:
+    triggers/bench-bell.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: bench-bell
+      spec:
+        type: channel
+        target:
+          process: log-reading
+          channel: stable
+        channel: lab-bench/bell
+        config:
+          bench: b-12
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV102
+      pointer: "/spec/channel"
+      source: triggers/bench-bell.yaml
+      severity: error

@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-type-items-false-without-prefix
+type: validation
+title: items false without prefixItems
+description: "`items: false` without `prefixItems` admits only the empty array, which is written `maxItems: 0`: reported at `items`."
+tags:
+  - type-profile
+rules:
+  - PGV011
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            marks:
+              type: array
+              items: false
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV011
+      pointer: "/spec/input/properties/marks/items"
+      severity: error

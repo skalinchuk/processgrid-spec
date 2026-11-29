@@ -1,0 +1,54 @@
+formatVersion: 1
+id: validation-schema-process-end-unknown-member
+type: validation
+title: An end step with a member it does not have
+description: "An end step has `output` or `fail`; `result` is not a member: `PGS005` at `result`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: route-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: "${ input.ph > 7.0 }"
+                next: alkaline
+            default: acidic
+          alkaline:
+            kind: end
+            output:
+              accepted: true
+          acidic:
+            kind: end
+            result:
+              accepted: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/spec/steps/acidic/result"
+      severity: error

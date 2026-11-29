@@ -1,0 +1,62 @@
+formatVersion: 1
+id: validation-expression-pgx201-item-outside-body
+type: validation
+title: "PGX201: the item of a map read after the map"
+description: "The name in `as` exists only inside the body of the map; `done` is after it."
+tags:
+  - expressions
+  - scope
+rules:
+  - PGX201
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 2
+            body:
+              start: measured
+              steps:
+                measured:
+                  kind: end
+                  output:
+                    ok: true
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: "${ vialId == 'V-1' }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGX201
+      pointer: "/spec/steps/done/output/accepted"
+      severity: error

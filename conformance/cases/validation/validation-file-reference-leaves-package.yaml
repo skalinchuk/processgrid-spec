@@ -1,0 +1,61 @@
+formatVersion: 1
+id: validation-file-reference-leaves-package
+type: validation
+title: A prompt template that lies outside the package
+description: "The template is `../../shared/ph.md`, which climbs out of the root of the package `lab-bench`: reported at `file`. The file exists, so nothing else is reported."
+tags:
+  - files
+rules:
+  - PGV018
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+    lab-bench/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template:
+            file: "../../shared/ph.md"
+  files:
+    shared/ph.md: "Measure the pH of the vial.\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV018
+      pointer: "/spec/implementation/template/file"
+      source: lab-bench/skills/measure-ph.yaml
+      severity: error

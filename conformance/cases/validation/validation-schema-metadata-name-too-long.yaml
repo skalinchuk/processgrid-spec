@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-schema-metadata-name-too-long
+type: validation
+title: A name of 64 characters
+description: "A name is at most 63 characters long. A name of 64 lower-case letters matches the pattern and is too long: `PGS013` at `/metadata/name`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+      spec:
+        type: lab-storage/freezer
+        configuration:
+          unit: f-03
+        secrets:
+          pin:
+            secret: freezer/pin
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS013
+      pointer: "/metadata/name"
+      severity: error

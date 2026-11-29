@@ -1,0 +1,98 @@
+formatVersion: 1
+id: validation-graph-subprocess-recursion-with-end
+type: validation
+title: A process that calls itself on one path only
+description: "`check-vial` calls itself only when the pH is above 7; the default ends without a call, so the recursion can end: no diagnostic."
+tags:
+  - graphs
+  - valid
+rules:
+  - PGV035
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: route
+          route:
+            kind: branch
+            cases:
+              - when: "${ steps.measure.output.ph > 7.0 }"
+                next: again
+            default: done
+          again:
+            kind: subprocess
+            uses: check-vial@^1
+            with:
+              vialId: "${ input.vialId }"
+            mode: sync
+            next: recheckDone
+          recheckDone:
+            kind: end
+            output: "${ steps.again.output }"
+          done:
+            kind: end
+            output:
+              ph: "${ steps.measure.output.ph }"
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: valid

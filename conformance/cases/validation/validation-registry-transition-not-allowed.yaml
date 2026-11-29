@@ -1,0 +1,91 @@
+formatVersion: 1
+id: validation-registry-transition-not-allowed
+type: validation
+title: A released version moved back to verified
+description: "From `released` a version moves only to `deprecated`; the transition to `verified` is rejected at `/metadata/version` of the version."
+tags:
+  - registry
+rules:
+  - PGV061
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: measure-ph
+            version: "1.0.0"
+          spec:
+            description: Asks the laboratory model to measure ph.
+            input:
+              type: object
+              properties:
+                vialId:
+                  type: string
+              required:
+                - vialId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                ph:
+                  type: number
+              required:
+                - ph
+              additionalProperties: false
+            effects:
+              - model.invoke
+            connections:
+              analyser: model-provider
+            implementation:
+              kind: prompt
+              model:
+                connection: analyser
+              template: "Answer for the vial: measure ph."
+        state: released
+    transition:
+      kind: Skill
+      name: measure-ph
+      version: "1.0.0"
+      to: verified
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV061
+      pointer: "/metadata/version"
+      severity: error

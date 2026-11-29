@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-schema-skill-composite-without-result
+type: validation
+title: A composite skill without a result
+description: "A composite skill computes its output in `result`, which is required: `PGS001` at `/spec/implementation`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: prepare-vial
+        version: "1.0.0"
+      spec:
+        description: Measures a vial and returns its reading.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: composite
+          steps:
+            - id: measure
+              uses: measure-ph@^1
+              with:
+                vialId: "${ input.vialId }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/implementation"
+      severity: error

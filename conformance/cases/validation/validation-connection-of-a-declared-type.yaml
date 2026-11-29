@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-connection-of-a-declared-type
+type: validation
+title: A connection of a type its package declares
+description: "The package `lab-storage` declares `lab-storage/freezer`, and the connection in it has a valid configuration and the one secret the type requires: no diagnostic. A case with a descriptor places each manifest in the package whose root is the nearest directory above it."
+tags:
+  - connections
+  - valid
+rules:
+  - PGV037
+  - PGV038
+  - PGV039
+  - PGV040
+given:
+  manifests:
+    lab-storage/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-storage
+        version: "1.0.0"
+      spec:
+        connectionTypes:
+          lab-storage/freezer:
+            description: "A freezer of the laboratory, opened with a keypad."
+            configuration:
+              type: object
+              properties:
+                unit:
+                  type: string
+              required:
+                - unit
+              additionalProperties: false
+            secrets:
+              pin:
+                description: The code of the keypad.
+                required: true
+    lab-storage/connections/freezer-a.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: freezer-a
+      spec:
+        type: lab-storage/freezer
+        configuration:
+          unit: f-03
+        secrets:
+          pin:
+            secret: freezer/pin
+expect:
+  outcome: valid

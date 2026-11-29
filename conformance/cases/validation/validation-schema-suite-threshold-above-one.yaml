@@ -1,0 +1,33 @@
+formatVersion: 1
+id: validation-schema-suite-threshold-above-one
+type: validation
+title: A metric threshold above 1
+description: "Scores lie between 0 and 1, and so does a threshold: `PGS016` at `threshold`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 1.5
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS016
+      pointer: "/spec/metrics/reading-plausible/threshold"
+      severity: error

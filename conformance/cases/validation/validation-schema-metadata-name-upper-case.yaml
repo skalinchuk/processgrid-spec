@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-schema-metadata-name-upper-case
+type: validation
+title: A name with upper-case letters
+description: "A name is kebab-case: lower-case letters, digits and single hyphens. `Freezer-A` does not match the pattern: `PGS014` at `/metadata/name`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: Freezer-A
+      spec:
+        type: lab-storage/freezer
+        configuration:
+          unit: f-03
+        secrets:
+          pin:
+            secret: freezer/pin
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/metadata/name"
+      severity: error

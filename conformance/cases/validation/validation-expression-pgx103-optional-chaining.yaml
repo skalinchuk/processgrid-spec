@@ -1,0 +1,113 @@
+formatVersion: 1
+id: validation-expression-pgx103-optional-chaining
+type: validation
+title: "PGX103: input.reading?.kind == 'ph'"
+description: "Optional chaining does not exist in CEL. The expression is the whole value of the `when` of a case of a branch; the input of the process declares every field it reads."
+tags:
+  - expressions
+rules:
+  - PGX103
+given:
+  manifests:
+    processes/triage-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: triage-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            ph:
+              type: number
+            count:
+              type: integer
+            tags:
+              type: array
+              items:
+                type: string
+            note:
+              type: string
+            closedAt:
+              type:
+                - string
+                - "null"
+            status:
+              type: string
+              enum:
+                - open
+                - sealed
+            reading:
+              anyOf:
+                - type: object
+                  properties:
+                    kind:
+                      const: ph
+                    value:
+                      type: number
+                  required:
+                    - kind
+                    - value
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      const: colour
+                    shade:
+                      type: string
+                  required:
+                    - kind
+                    - shade
+                  additionalProperties: false
+            extra: {}
+            lot-number:
+              type: string
+            rates:
+              type: object
+              additionalProperties:
+                type: number
+          required:
+            - vialId
+            - ph
+            - count
+            - tags
+            - closedAt
+            - status
+            - reading
+            - extra
+            - lot-number
+            - rates
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: "${ input.reading?.kind == 'ph' }"
+                next: accept
+            default: reject
+          accept:
+            kind: end
+            output:
+              accepted: true
+          reject:
+            kind: end
+            output:
+              accepted: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGX103
+      pointer: "/spec/steps/route/cases/0/when"
+      severity: error

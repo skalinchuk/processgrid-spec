@@ -1,0 +1,26 @@
+formatVersion: 1
+id: validation-schema-environment-payload-capture-unknown
+type: validation
+title: A payload capture of an unknown mode
+description: "Inputs and outputs are kept `full`, as a `digest` or `none`: `PGS003` at `inputs`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: bench
+        payloadCapture:
+          inputs: partial
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/payloadCapture/inputs"
+      severity: error

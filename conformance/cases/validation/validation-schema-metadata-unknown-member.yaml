@@ -1,0 +1,25 @@
+formatVersion: 1
+id: validation-schema-metadata-unknown-member
+type: validation
+title: A member of metadata that is not defined
+description: "Metadata has `name`, `version`, `description` and `labels` only: `PGS005` at the member that is not allowed."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+        owner: bench-team
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: bench
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS005
+      pointer: "/metadata/owner"
+      severity: error

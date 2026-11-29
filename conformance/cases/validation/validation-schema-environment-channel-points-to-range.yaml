@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-environment-channel-points-to-range
+type: validation
+title: A channel that points to a range
+description: "A channel pointer is an exact version, never a range: `PGS014` at the pointer."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: bench
+        channels:
+          processes:
+            check-vial:
+              stable: "^1.0"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/channels/processes/check-vial/stable"
+      severity: error

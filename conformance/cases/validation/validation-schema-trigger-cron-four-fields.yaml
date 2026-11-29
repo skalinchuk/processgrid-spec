@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-schema-trigger-cron-four-fields
+type: validation
+title: A cron expression with four fields
+description: "A cron expression has five fields separated by single spaces: `PGS014` at `cron`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-check
+      spec:
+        type: schedule
+        target:
+          process: log-reading
+          channel: stable
+        schedule:
+          type: cron
+          cron: "0 2 * *"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/schedule/cron"
+      severity: error

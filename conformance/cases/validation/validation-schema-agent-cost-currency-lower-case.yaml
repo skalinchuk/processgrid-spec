@@ -1,0 +1,40 @@
+formatVersion: 1
+id: validation-schema-agent-cost-currency-lower-case
+type: validation
+title: A budget in a currency written in lower case
+description: "A currency is three upper-case letters: `PGS014` at `currency`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+          budget:
+            cost:
+              amount: 40
+              currency: eur
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/policy/budget/cost/currency"
+      severity: error

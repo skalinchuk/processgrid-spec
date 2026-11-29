@@ -1,0 +1,55 @@
+formatVersion: 1
+id: validation-trigger-once-in-the-future
+type: validation
+title: A one-off schedule whose time is to come
+description: "Checked at 07:00, the firing at 08:00 is in the future: no diagnostic."
+tags:
+  - triggers
+  - valid
+rules:
+  - PGV099
+given:
+  manifests:
+    triggers/nightly-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-check
+      spec:
+        type: schedule
+        target:
+          process: log-reading
+          channel: stable
+        schedule:
+          type: once
+          at: "2026-12-01T08:00:00Z"
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+  now: "2026-12-01T07:00:00Z"
+expect:
+  outcome: valid

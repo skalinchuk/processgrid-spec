@@ -1,0 +1,66 @@
+formatVersion: 1
+id: validation-edge-trigger-input-into-process
+type: validation
+title: A trigger whose input does not fit the input of its process
+description: "The event trigger maps the payload to the input of the process; the type of its `input` has `ph` of type string, from the payload, where the process requires a number: reported at the `input`."
+tags:
+  - edges
+rules:
+  - PGV021
+given:
+  manifests:
+    triggers/reading-received.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: reading-received
+      spec:
+        type: event
+        target:
+          process: log-reading
+          channel: stable
+        topic: lab.readings
+        payload:
+          type: object
+          properties:
+            ph:
+              type: string
+          required:
+            - ph
+          additionalProperties: false
+        input:
+          ph: "${ trigger.payload.ph }"
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: "/spec/input"
+      source: triggers/reading-received.yaml
+      severity: error

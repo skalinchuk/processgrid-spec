@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-trigger-state-starts-itself
+type: validation
+title: A state trigger that starts the process it watches on every run
+description: "The trigger starts `log-reading` whenever a run of `log-reading` starts, which every run does: a warning at `/spec/target`."
+tags:
+  - triggers
+rules:
+  - PGV101
+given:
+  manifests:
+    triggers/after-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: after-check
+      spec:
+        type: state
+        target:
+          process: log-reading
+          channel: stable
+        process: log-reading
+        events:
+          - run-started
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: valid
+  diagnostics:
+    - code: PGV101
+      pointer: "/spec/target"
+      source: triggers/after-check.yaml
+      severity: warning

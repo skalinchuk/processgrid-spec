@@ -1,0 +1,72 @@
+formatVersion: 1
+id: validation-schema-process-map-concurrency-zero
+type: validation
+title: A map step with a concurrency of zero
+description: "`concurrency` is an integer of at least 1 or the literal `unbounded`. The integer 0 fails the minimum of the integer branch and the constant of the literal branch; neither failure is one of type, so no branch is ruled out and the union is reported: `PGS019` at `concurrency`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            readings:
+              type: array
+              items:
+                type: object
+                properties:
+                  ph:
+                    type: number
+                required:
+                  - ph
+                additionalProperties: false
+          required:
+            - readings
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 0
+            body:
+              start: measure
+              steps:
+                measure:
+                  kind: skill
+                  uses: measure-ph@^1
+                  with:
+                    vialId: "${ vialId }"
+                  next: measured
+                measured:
+                  kind: end
+                  output: "${ steps.measure.output }"
+            next: done
+          done:
+            kind: end
+            output:
+              readings: "${ steps.eachVial.output }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS019
+      pointer: "/spec/steps/eachVial/concurrency"
+      severity: error

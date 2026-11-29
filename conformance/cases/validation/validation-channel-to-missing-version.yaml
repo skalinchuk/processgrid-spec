@@ -1,0 +1,60 @@
+formatVersion: 1
+id: validation-channel-to-missing-version
+type: validation
+title: A channel that points to a version the registry does not have
+description: "The channel points to 1.0.0 of `log-reading`, and the registry holds none of its versions: reported at the pointer."
+tags:
+  - registry
+  - channels
+rules:
+  - PGV063
+given:
+  manifests:
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            log-reading:
+              stable: "1.0.0"
+  environment:
+    name: bench
+  registry:
+    versions: []
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV063
+      pointer: "/spec/channels/processes/log-reading/stable"
+      source: environments/bench.yaml
+      severity: error

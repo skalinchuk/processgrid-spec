@@ -1,0 +1,31 @@
+formatVersion: 1
+id: validation-schema-suite-without-dataset
+type: validation
+title: An eval suite without a dataset
+description: "A suite runs its target on the records of its `dataset`: `PGS001` at `/spec`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec"
+      severity: error

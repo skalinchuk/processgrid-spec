@@ -1,0 +1,108 @@
+formatVersion: 1
+id: validation-expression-host-valid
+type: validation
+title: "The process that the expression cases change, unchanged"
+description: "The input type declares a string, a number, an integer, a list, an optional field, a nullable field, an enumeration, a tagged union, a field without a type, a field whose name is not an identifier and a map; the condition `input.ph > 7.0` reads only the number. No diagnostic: every expression case changes nothing but the condition."
+tags:
+  - expressions
+  - valid
+given:
+  manifests:
+    processes/triage-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: triage-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            ph:
+              type: number
+            count:
+              type: integer
+            tags:
+              type: array
+              items:
+                type: string
+            note:
+              type: string
+            closedAt:
+              type:
+                - string
+                - "null"
+            status:
+              type: string
+              enum:
+                - open
+                - sealed
+            reading:
+              anyOf:
+                - type: object
+                  properties:
+                    kind:
+                      const: ph
+                    value:
+                      type: number
+                  required:
+                    - kind
+                    - value
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      const: colour
+                    shade:
+                      type: string
+                  required:
+                    - kind
+                    - shade
+                  additionalProperties: false
+            extra: {}
+            lot-number:
+              type: string
+            rates:
+              type: object
+              additionalProperties:
+                type: number
+          required:
+            - vialId
+            - ph
+            - count
+            - tags
+            - closedAt
+            - status
+            - reading
+            - extra
+            - lot-number
+            - rates
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: "${ input.ph > 7.0 }"
+                next: accept
+            default: reject
+          accept:
+            kind: end
+            output:
+              accepted: true
+          reject:
+            kind: end
+            output:
+              accepted: false
+expect:
+  outcome: valid

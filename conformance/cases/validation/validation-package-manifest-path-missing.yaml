@@ -1,0 +1,62 @@
+formatVersion: 1
+id: validation-package-manifest-path-missing
+type: validation
+title: A path of manifests that does not exist
+description: "The descriptor lists `skills` and `processes`, and the package has no `processes`: reported at the path."
+tags:
+  - packages
+rules:
+  - PGV066
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        manifests:
+          - skills
+          - processes
+    lab-bench/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  files: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV066
+      pointer: "/spec/manifests/1"
+      source: lab-bench/processgrid.yaml
+      severity: error

@@ -1,0 +1,114 @@
+formatVersion: 1
+id: validation-graph-step-identifier-repeated-in-body
+type: validation
+title: A step identifier used in the process and in a map body
+description: "Step identifiers are unique across the whole process, sub-graphs included. `weigh` is a step of the process and of the body of `eachVial`; each graph routes only to its own steps, and both steps are reported."
+tags:
+  - graphs
+rules:
+  - PGV029
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialId
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 2
+            body:
+              start: weigh
+              steps:
+                weigh:
+                  kind: skill
+                  uses: measure-ph@^1
+                  with:
+                    vialId: "${ vialId }"
+                  next: weighed
+                weighed:
+                  kind: end
+                  output:
+                    ok: true
+            next: weigh
+          weigh:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV029
+      pointer: "/spec/steps/eachVial/body/steps/weigh"
+      source: processes/check-vial.yaml
+      severity: error
+    - code: PGV029
+      pointer: "/spec/steps/weigh"
+      source: processes/check-vial.yaml
+      severity: error

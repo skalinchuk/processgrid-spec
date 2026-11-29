@@ -1,0 +1,56 @@
+formatVersion: 1
+id: validation-type-recursion-not-guarded
+type: validation
+title: A definition that is nothing but a reference to itself
+description: "`Loop` is `{$ref: '#/$defs/Loop'}`: the cycle of references passes through no `properties`, `items`, `prefixItems` or map, so it never names a schema. Reported at the `$ref` that closes the cycle, the one inside the definition."
+tags:
+  - type-profile
+rules:
+  - PGV007
+given:
+  manifests:
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          "$defs":
+            Loop:
+              "$ref": "#/$defs/Loop"
+          type: object
+          properties:
+            vialId:
+              type: string
+            loop:
+              "$ref": "#/$defs/Loop"
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+  files: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV007
+      pointer: "/spec/input/$defs/Loop/$ref"
+      severity: error

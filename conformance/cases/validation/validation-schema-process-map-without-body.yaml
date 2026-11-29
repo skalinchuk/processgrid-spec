@@ -1,0 +1,60 @@
+formatVersion: 1
+id: validation-schema-process-map-without-body
+type: validation
+title: A map step without a body
+description: "A map step runs its `body` for each item and requires it: `PGS001` at the step."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-rack
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialIds:
+              type: array
+              items:
+                type: string
+          required:
+            - vialIds
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            readings:
+              type: array
+              items:
+                type: object
+                properties:
+                  ph:
+                    type: number
+                required:
+                  - ph
+                additionalProperties: false
+          required:
+            - readings
+          additionalProperties: false
+        start: eachVial
+        steps:
+          eachVial:
+            kind: map
+            items: "${ input.vialIds }"
+            as: vialId
+            concurrency: 4
+            next: done
+          done:
+            kind: end
+            output:
+              readings: "${ steps.eachVial.output }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/steps/eachVial"
+      severity: error

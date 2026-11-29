@@ -1,0 +1,95 @@
+formatVersion: 1
+id: validation-process-failure-undeclared-error
+type: validation
+title: A failure that names an error type the process does not declare
+description: "The failure names `vial-missing`, and the process declares only `vial-lost`: reported at `error`."
+tags:
+  - process
+rules:
+  - PGV083
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        errors:
+          vial-lost:
+            description: The vial could not be found on the rack.
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+            onError: lost
+          done:
+            kind: end
+            output:
+              ph: 7
+          lost:
+            kind: end
+            fail:
+              error: vial-missing
+              message: The vial was not found.
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV083
+      pointer: "/spec/steps/lost/fail/error"
+      source: processes/check-vial.yaml
+      severity: error

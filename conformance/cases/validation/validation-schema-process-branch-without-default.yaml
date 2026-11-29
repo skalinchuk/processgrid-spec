@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-schema-process-branch-without-default
+type: validation
+title: A branch step without a default
+description: "A branch step always has a `default`, so that a run never stops at a branch: `PGS001` at the step."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: route-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: "${ input.ph > 7.0 }"
+                next: alkaline
+          alkaline:
+            kind: end
+            output:
+              accepted: true
+          acidic:
+            kind: end
+            output:
+              accepted: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS001
+      pointer: "/spec/steps/route"
+      severity: error

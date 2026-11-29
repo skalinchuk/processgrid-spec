@@ -1,0 +1,24 @@
+formatVersion: 1
+id: validation-schema-package-dependency-range-invalid
+type: validation
+title: A dependency on the range latest
+description: "A dependency is a package name with a version range; `latest` is not a range: `PGS014` at the dependency."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-units
+        version: "1.0.0"
+      spec:
+        dependencies:
+          lab-core: latest
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/dependencies/lab-core"
+      severity: error

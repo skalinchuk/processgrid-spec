@@ -1,0 +1,48 @@
+formatVersion: 1
+id: validation-policy-two-for-one-environment
+type: validation
+title: Two policies that name one environment
+description: "At most one policy applies to an environment; both name `bench`, and both are reported at the name."
+tags:
+  - policies
+rules:
+  - PGV114
+given:
+  manifests:
+    policies/first.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: first
+      spec:
+        environments:
+          - bench
+        gates:
+          static: {}
+    policies/second.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: second
+      spec:
+        environments:
+          - bench
+        gates:
+          unit: {}
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV114
+      pointer: "/spec/environments/0"
+      source: policies/first.yaml
+      severity: error
+    - code: PGV114
+      pointer: "/spec/environments/0"
+      source: policies/second.yaml
+      severity: error

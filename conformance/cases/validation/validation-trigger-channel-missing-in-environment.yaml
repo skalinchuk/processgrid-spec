@@ -1,0 +1,69 @@
+formatVersion: 1
+id: validation-trigger-channel-missing-in-environment
+type: validation
+title: A trigger whose channel the environment lacks
+description: "Checked for `bench`, which has the channel `stable` of `log-reading` only, the trigger's channel `canary` does not exist: reported at `channel`."
+tags:
+  - triggers
+  - environment
+rules:
+  - PGV096
+given:
+  manifests:
+    triggers/vial-api.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: vial-api
+      spec:
+        type: api
+        target:
+          process: log-reading
+          channel: canary
+        mode: async
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            log-reading:
+              stable: "1.0.0"
+  environment:
+    name: bench
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV096
+      pointer: "/spec/target/channel"
+      source: triggers/vial-api.yaml
+      severity: error

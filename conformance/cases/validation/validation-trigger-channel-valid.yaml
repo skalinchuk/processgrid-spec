@@ -1,0 +1,89 @@
+formatVersion: 1
+id: validation-trigger-channel-valid
+type: validation
+title: A channel trigger of a type its package declares
+description: "The config is valid for the declaration, and without `input` the input of the run is the `payload` of the context, `{ringer: string}`; the process's closed input does not declare `ringer`, so the trigger maps an input instead: no diagnostic."
+tags:
+  - triggers
+  - valid
+rules:
+  - PGV102
+  - PGV103
+  - PGV104
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        triggerTypes:
+          lab-bench/bell:
+            description: "The bell at the bench, rung by a technician."
+            config:
+              type: object
+              properties:
+                bench:
+                  type: string
+              required:
+                - bench
+              additionalProperties: false
+            context:
+              type: object
+              properties:
+                payload:
+                  type: object
+                  properties:
+                    ringer:
+                      type: string
+                  required:
+                    - ringer
+                  additionalProperties: false
+              required:
+                - payload
+              additionalProperties: false
+    lab-bench/triggers/bench-bell.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: bench-bell
+      spec:
+        type: channel
+        target:
+          process: log-reading
+          channel: stable
+        channel: lab-bench/bell
+        config:
+          bench: b-12
+        input: {}
+    lab-bench/processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+expect:
+  outcome: valid

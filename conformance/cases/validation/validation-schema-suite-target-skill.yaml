@@ -1,0 +1,33 @@
+formatVersion: 1
+id: validation-schema-suite-target-skill
+type: validation
+title: An eval suite that targets a skill
+description: "A suite targets an `agent` or a `process`: `PGS003` at `kind`."
+tags:
+  - schema
+given:
+  manifests:
+    manifests/vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: skill
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS003
+      pointer: "/spec/target/kind"
+      severity: error

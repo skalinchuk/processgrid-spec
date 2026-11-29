@@ -1,0 +1,61 @@
+formatVersion: 1
+id: validation-file-reference-missing
+type: validation
+title: A prompt template file that does not exist
+description: "The case gives every file of the package, and `prompts/ph.md` is not among them: reported at `file`."
+tags:
+  - files
+rules:
+  - PGV019
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+    lab-bench/skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template:
+            file: "../prompts/ph.md"
+  files:
+    lab-bench/prompts/acidity.md: "Measure the pH of the vial.\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV019
+      pointer: "/spec/implementation/template/file"
+      source: lab-bench/skills/measure-ph.yaml
+      severity: error
