@@ -1,0 +1,56 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: reply-writer
+  version: 1.0.0
+  description: Writes the answer of the reception to an accepted request.
+spec:
+  description: Writes the answer to the submitter of a request, from the samples accepted, the methods and the estimated price, and returns its subject and body.
+  model:
+    connection: lab-model
+    parameters:
+      temperature: 0.3
+      maxOutputTokens: 1500
+  instructions:
+    file: ../prompts/reply-writer.md
+  input:
+    type: object
+    properties:
+      request:
+        $ref: ../types/request.schema.json#/$defs/Request
+      requestNumber:
+        type: string
+      urgent:
+        type: boolean
+      acceptance:
+        type: array
+        items:
+          $ref: ../types/request.schema.json#/$defs/Acceptance
+      methods:
+        type: array
+        items:
+          $ref: ../types/request.schema.json#/$defs/Method
+      quote:
+        $ref: ../types/request.schema.json#/$defs/Quote
+    required:
+      - request
+      - requestNumber
+      - urgent
+      - acceptance
+      - methods
+      - quote
+    additionalProperties: false
+  output:
+    $ref: ../types/request.schema.json#/$defs/Reply
+  skills:
+    - lookup-methods@^1.1
+  policy:
+    maxTurns: 6
+    budget:
+      cost:
+        amount: 40
+        currency: EUR
+      tokens: 60000
+    guardrails:
+      - uses: check-reply@^1
+        check: output

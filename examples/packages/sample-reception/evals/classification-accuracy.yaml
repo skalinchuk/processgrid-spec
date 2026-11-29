@@ -1,0 +1,33 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: classification-accuracy
+  description: Whether the classifier sorts requests as the reception staff did, and gives sound reasons.
+spec:
+  target:
+    kind: agent
+    uses: request-classifier@^1
+  dataset:
+    file: classification.jsonl
+  judge:
+    connection: judge-model
+  metrics:
+    category-match:
+      class: deterministic
+      uses: match-category@^1
+      threshold: 0.9
+    reason-sound:
+      class: model-judged
+      uses: judge-reason@^1
+      aggregate: median
+      threshold: 0.75
+  budgets:
+    latency:
+      p50: 3s
+      p95: 10s
+    costPerCase:
+      amount: 2
+      currency: EUR
+  baseline:
+    channel: stable
+    maxRegression: 0.02

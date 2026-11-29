@@ -235,7 +235,7 @@ Areas in use:
 | `D` | `PGD001`–`PGD005` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that cannot be read or parsed as JSON data. |
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |
 | `M` | `PGM001`–`PGM008` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
-| `E` | `PGE001`–`PGE009` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index. |
+| `E` | `PGE001`–`PGE012` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index, and the packages of the examples. |
 | `C` | `PGC001`–`PGC005` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
 
 The codes of the areas `S`, `V` and `X` are part of the specification: they are the diagnostics of a document that violates its schema, of manifests that break a static rule, and of expressions. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them.

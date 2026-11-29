@@ -1,0 +1,200 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: sample-request
+  version: 1.0.0
+  description: The handling of a request for analysis, from its arrival at the reception to the answer to its submitter.
+spec:
+  input:
+    $ref: ../types/request.schema.json#/$defs/Request
+  output:
+    type: object
+    properties:
+      requestNumber:
+        type: string
+      category:
+        $ref: ../types/request.schema.json#/$defs/Category
+      urgent:
+        type: boolean
+      reply:
+        $ref: ../types/request.schema.json#/$defs/Reply
+    required:
+      - requestNumber
+      - category
+      - urgent
+      - reply
+    additionalProperties: false
+  state:
+    type: object
+    properties:
+      priority:
+        type: string
+        enum:
+          - routine
+          - urgent
+    required:
+      - priority
+    additionalProperties: false
+  initialState:
+    priority: routine
+  errors:
+    request-out-of-scope:
+      description: The laboratory does not analyse what the request asks for.
+      payload:
+        type: object
+        properties:
+          reason:
+            type: string
+        required:
+          - reason
+        additionalProperties: false
+    reply-not-written:
+      description: No reply could be written that passed its check; the request needs a person at the reception.
+  start: register
+  steps:
+    register:
+      kind: skill
+      description: Open the record of the request in the laboratory records.
+      uses: register-request@^1
+      with: ${ input }
+      retry:
+        maxAttempts: 3
+        backoff:
+          delay: 5s
+          multiplier: 2
+          maxDelay: 1m
+      timeout: 5m
+      next: assess
+    assess:
+      kind: agent
+      description: Decide whether the request is routine, urgent or out of scope.
+      uses: request-classifier@^1
+      with: ${ input }
+      timeout: 2m
+      next: route
+    route:
+      kind: branch
+      description: Follow the category the classifier gave.
+      cases:
+        - when: ${ steps.assess.output.category == 'out-of-scope' }
+          next: outOfScope
+        - when: ${ steps.assess.output.category == 'urgent-analysis' }
+          next: approveUrgent
+      default: checkSamples
+    approveUrgent:
+      kind: human
+      description: Urgent work displaces planned work, so a manager approves it.
+      title: Urgent analysis requested for ${ input.requestId }
+      instructions: "The classifier gave this reason: ${ steps.assess.output.reason } Approve to handle the request as urgent; decline to handle it as routine."
+      form:
+        type: object
+        properties:
+          approved:
+            type: boolean
+          comment:
+            type: string
+        required:
+          - approved
+          - comment
+        additionalProperties: false
+      assignees:
+        - group:lab-managers
+      dueIn: 1h
+      timeout: 4h
+      onTimeout:
+        action: complete
+        answer:
+          approved: false
+          comment: No decision within four hours; handled as routine.
+      next: afterApproval
+    afterApproval:
+      kind: branch
+      cases:
+        - when: ${ steps.approveUrgent.output.approved }
+          next: markUrgent
+      default: checkSamples
+    markUrgent:
+      kind: set
+      assign:
+        priority: urgent
+      next: checkSamples
+    checkSamples:
+      kind: map
+      description: Check every sample as it arrived.
+      items: ${ input.samples }
+      as: sample
+      concurrency: 4
+      body:
+        start: check
+        steps:
+          check:
+            kind: skill
+            uses: check-sample-acceptance@^1
+            with: ${ sample }
+            next: checked
+          checked:
+            kind: end
+            output: ${ steps.check.output }
+      timeout: 10m
+      next: prepare
+    prepare:
+      kind: parallel
+      description: Price the request and find its methods at the same time.
+      branches:
+        quote:
+          start: price
+          steps:
+            price:
+              kind: skill
+              uses: estimate-quote@^1
+              with:
+                samples: ${ input.samples }
+                urgent: ${ state.priority == 'urgent' }
+              next: priced
+            priced:
+              kind: end
+              output: ${ steps.price.output }
+        methods:
+          start: lookup
+          steps:
+            lookup:
+              kind: skill
+              uses: lookup-methods@^1.1
+              with:
+                matrices: ${ input.samples.map(s, s.matrix) }
+              next: listed
+            listed:
+              kind: end
+              output: ${ steps.lookup.output.methods }
+      timeout: 5m
+      next: answer
+    answer:
+      kind: agent
+      description: Write the answer to the submitter.
+      uses: reply-writer@^1
+      with:
+        request: ${ input }
+        requestNumber: ${ steps.register.output.requestNumber }
+        urgent: ${ state.priority == 'urgent' }
+        acceptance: ${ steps.checkSamples.output }
+        methods: ${ steps.prepare.output.methods }
+        quote: ${ steps.prepare.output.quote }
+      timeout: 10m
+      onError:
+        error: reply-not-written
+        message: No reply to ${ input.requestId } passed its check.
+      next: done
+    done:
+      kind: end
+      output:
+        requestNumber: ${ steps.register.output.requestNumber }
+        category: ${ steps.assess.output.category }
+        urgent: ${ state.priority == 'urgent' }
+        reply: ${ steps.answer.output }
+    outOfScope:
+      kind: end
+      fail:
+        error: request-out-of-scope
+        message: Request ${ input.requestId } asks for nothing the laboratory analyses.
+        payload:
+          reason: ${ steps.assess.output.reason }

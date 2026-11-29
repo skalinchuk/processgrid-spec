@@ -1,0 +1,14 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: reception-model
+  description: The model the agents and prompt skills of the reception call.
+spec:
+  type: model-provider
+  configuration:
+    provider: example
+    model: example-large-2026-01-15
+    endpoint: https://models.example.com/v1
+  secrets:
+    credentials:
+      secret: model-provider/api-key

@@ -1,0 +1,17 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: match-category
+  version: 1.0.0
+  description: A deterministic metric of the classification suite.
+spec:
+  description: Scores a case 1 when the classifier gave the category the case expects, and 0 otherwise, including when the run failed.
+  input:
+    $ref: ../types/evaluation.schema.json#/$defs/MetricInput
+  output:
+    $ref: ../types/evaluation.schema.json#/$defs/Score
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    entrypoint: src/metrics.js:matchCategory

@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: judge-reason
+  version: 1.0.0
+  description: A model-judged metric of the classification suite.
+spec:
+  description: Asks a model whether the reason the classifier gave follows from the text of the request and supports the category, and returns a score from 0 to 1. It needs no expected output.
+  input:
+    $ref: ../types/evaluation.schema.json#/$defs/MetricInput
+  output:
+    $ref: ../types/evaluation.schema.json#/$defs/Score
+  effects:
+    - model.invoke
+  connections:
+    lab-model: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: lab-model
+      parameters:
+        temperature: 0
+    template:
+      file: ../prompts/judge-reason.md
+    variables:
+      request: ${ input.case.input.text }
+      category: "${ has(input.observation.output) ? input.observation.output.category : 'none' }"
+      reason: "${ has(input.observation.output) ? input.observation.output.reason : 'The run failed.' }"

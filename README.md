@@ -59,10 +59,14 @@ These one-line descriptions are informative. The schema and the semantics of eac
 | [`semantics/`](semantics/README.md) | Execution semantics: events, commands and the interpreter's contract. |
 | [`conformance/`](conformance/README.md) | Data-only conformance cases and the format they are written in. |
 | [`benchmarks/`](benchmarks/README.md) | Authoring benchmarks for AI models. |
-| [`examples/`](examples/README.md) | Valid and invalid example manifests for each schema. |
+| [`examples/`](examples/README.md) | Valid and invalid example manifests for each schema, and a complete worked package in [`examples/packages/`](examples/packages/sample-reception/README.md). |
 | [`rfcs/`](rfcs/README.md) | Proposals for changes to the specification. |
 | [`docs/`](docs/README.md) | Conventions and explanatory chapters. |
 | [`tools/`](tools/README.md), [`scripts/`](scripts/README.md) | The checking tool (`pgspec`) and the scripts that run it. |
+
+## Reading order
+
+[`docs/README.md`](docs/README.md) is the index of the specification: it links every chapter and every schema, and gives a reading order for an author of manifests and one for an implementer of an engine. A first reader can start with the [worked example](examples/packages/sample-reception/README.md), a complete package that uses every manifest kind, and then read the [shared definitions of manifests](docs/manifests/common.md) and the chapter of each kind the example uses.
 
 ## Validating
 

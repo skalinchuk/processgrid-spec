@@ -1,0 +1,25 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: sample-reception
+  version: 1.0.0
+  description: The reception of a testing laboratory, which receives requests for analysis, classifies them and answers their submitters.
+spec:
+  manifests:
+    - skills
+    - agents
+    - processes
+    - connections
+    - triggers
+    - environments
+    - evals
+    - policies
+  dependencies:
+    lab-records: ^1.2
+  exports:
+    processes:
+      - sample-request
+    agents:
+      - request-classifier
+    skills:
+      - check-sample-acceptance

@@ -7,9 +7,10 @@ from pathlib import Path
 from pgspec.config import DATA_SUFFIXES
 from pgspec.diagnostics import DiagnosticTable, TableError, load_table
 from pgspec.documents import JsonValue
-from pgspec.examples import Outcome, check_cases, check_examples
+from pgspec.examples import Outcome, check_cases, check_examples, load_index
 from pgspec.findings import Code, Finding
 from pgspec.formatting import check_file, format_file
+from pgspec.packages import check_packages
 from pgspec.repo import RepositoryError, list_files
 from pgspec.schemas import load_schemas
 
@@ -43,7 +44,8 @@ class Report:
             f"{self.count('valid-example')} valid examples, "
             f"{self.count('invalid-example')} invalid examples, "
             f"{self.count('case')} cases, "
-            f"{self.formatted_files} formatted files"
+            f"{self.formatted_files} formatted files, "
+            f"{self.count('package-file')} package files"
         )
 
     def records(self) -> list[dict[str, JsonValue]]:
@@ -90,6 +92,8 @@ def run_check(root: Path) -> Report:
     report.outcomes, findings = check_examples(root, files, schemas, table)
     report.findings.extend(findings)
     report.outcomes.extend(check_cases(root, files, schemas, table))
+    index, _ = load_index(root, schemas)
+    report.outcomes.extend(check_packages(root, files, schemas, index, table))
     for outcome in report.outcomes:
         report.findings.extend(outcome.findings)
     # The table is only needed once there is something to diagnose; a table that exists

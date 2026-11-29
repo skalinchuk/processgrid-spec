@@ -76,6 +76,7 @@ The examples, of whole manifests and of their parts, and of events and commands,
 examples/
   valid/<schema-name>/      documents that the schema accepts
   invalid/<schema-name>/    documents that the schema rejects
+  packages/<package>/       complete packages, each with its descriptor processgrid.yaml
 ```
 
 `<schema-name>` is a name listed in `schemas/index.json`, by convention the schema file's name without `.schema.json`.
@@ -84,6 +85,7 @@ examples/
 
 - **Valid examples** in `valid/<schema-name>/`: complete documents that are accepted. They are small and each shows one feature or one typical use.
 - **Invalid examples** in `invalid/<schema-name>/`: documents that are rejected, each wrong in exactly one way.
+- **Packages** in `packages/<package>/`: complete packages, checked as a whole — every manifest against the schema of its kind, and every reference against the package ([the rules](../tools/README.md#packages)). [`sample-reception`](packages/sample-reception/README.md) is the worked example of the specification; [`lab-records`](packages/lab-records/README.md) is the package it depends on.
 - **A sidecar for every invalid example.** The sidecar is a file next to the example, named after the example file with the suffix `.expected.json`. It lists every diagnostic the example must produce: the diagnostic `code` and the JSON `pointer` ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) to the place in the document where it is reported. The checker compares both, as a set: a missing or an extra diagnostic is a failure.
 
 ```text

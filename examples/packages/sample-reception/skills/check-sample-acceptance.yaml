@@ -1,0 +1,16 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: check-sample-acceptance
+  version: 1.0.0
+spec:
+  description: Decides whether one sample can be analysed as it arrived, from its matrix and its declared mass. It only computes and changes nothing.
+  input:
+    $ref: ../types/request.schema.json#/$defs/Sample
+  output:
+    $ref: ../types/request.schema.json#/$defs/Acceptance
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    entrypoint: src/reception.js:checkSampleAcceptance

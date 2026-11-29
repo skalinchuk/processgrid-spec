@@ -1,0 +1,23 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: request-classifier
+  version: 1.0.0
+  description: The first reader of every request that reaches the reception.
+spec:
+  description: Classifies a request for analysis as routine, urgent or out of scope, and says why.
+  model:
+    connection: lab-model
+    parameters:
+      temperature: 0
+      maxOutputTokens: 400
+  instructions:
+    file: ../prompts/request-classifier.md
+  input:
+    $ref: ../types/request.schema.json#/$defs/Request
+  output:
+    $ref: ../types/request.schema.json#/$defs/Classification
+  policy:
+    maxTurns: 2
+    budget:
+      tokens: 20000

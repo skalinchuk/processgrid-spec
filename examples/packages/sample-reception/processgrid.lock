@@ -1,0 +1,7 @@
+lockfileVersion: 1
+package: sample-reception
+packages:
+  lab-records:
+    version: 1.2.0
+    digest: sha256:32da20524e18f7437039c46ae715784970242f60cf627176801719ab5733d3fa
+references: []

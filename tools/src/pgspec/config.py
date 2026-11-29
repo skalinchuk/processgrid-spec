@@ -29,3 +29,20 @@ DATA_SUFFIXES = (".json", ".yaml", ".yml")
 YAML_SUFFIXES = (".yaml", ".yml")
 
 DIAGNOSTIC_CODE_PATTERN = r"^PG[A-Z][0-9]{3}$"
+
+# Packages: directories with a descriptor, below this directory.
+PACKAGES_ROOT = "examples/packages"
+DESCRIPTOR_NAME = "processgrid.yaml"
+LOCKFILE_NAME = "processgrid.lock"
+# The kinds a manifest of a package has; the descriptor is the one `Package`.
+MANIFEST_KINDS = (
+    "Skill",
+    "Agent",
+    "Process",
+    "Trigger",
+    "Connection",
+    "Environment",
+    "Package",
+    "EvalSuite",
+    "Policy",
+)

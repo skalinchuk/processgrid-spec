@@ -1,0 +1,21 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: portal-submission
+  description: Starts the handling of every request that the submission portal of the laboratory posts.
+spec:
+  type: webhook
+  target:
+    process: sample-request
+    channel: stable
+  signature:
+    scheme: hmac
+    algorithm: sha256
+    header: X-Portal-Signature
+    encoding: hex
+    prefix: sha256=
+    secret:
+      secret: portal/webhook-key
+  payload:
+    $ref: ../types/request.schema.json#/$defs/Request
+  input: ${ trigger.payload }

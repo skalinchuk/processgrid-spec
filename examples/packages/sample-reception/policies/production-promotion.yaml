@@ -1,0 +1,23 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: production-promotion
+  description: What a version of the reception must have passed before a channel of production points to it.
+spec:
+  environments:
+    - prod
+  gates:
+    static:
+      failOnWarnings: true
+    evaluation:
+      suites:
+        - classification-accuracy
+    security:
+      maxSeverity: low
+    drift:
+      suite: classification-accuracy
+      metrics:
+        - reason-sound
+      window: 7d
+      minRuns: 50
+      maxDrift: 0.05

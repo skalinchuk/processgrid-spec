@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evaluation of the classifier",
+  "description": "The input and the output of the metrics that score the request classifier, by the metric contract of an evaluation suite.",
+  "$defs": {
+    "MetricInput": {
+      "description": "One case of the dataset and what happened when the classifier ran for it.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "$ref": "#/$defs/Case"
+        },
+        "observation": {
+          "$ref": "#/$defs/Observation"
+        }
+      },
+      "required": [
+        "case",
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "Case": {
+      "description": "A record of the dataset, as it is in the file.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The identifier of the case.",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "request.schema.json#/$defs/Request"
+        },
+        "expected": {
+          "$ref": "request.schema.json#/$defs/Classification"
+        },
+        "metadata": {
+          "description": "Further data about the case.",
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "Observation": {
+      "description": "What happened when the classifier ran for the case.",
+      "type": "object",
+      "properties": {
+        "output": {
+          "$ref": "request.schema.json#/$defs/Classification"
+        },
+        "error": {
+          "description": "The typed failure of the run, when it failed.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "The error type.",
+              "type": "string"
+            },
+            "message": {
+              "description": "The message for a human reader.",
+              "type": "string"
+            },
+            "payload": {
+              "description": "The payload of the failure."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "path": {
+          "description": "Empty for an agent.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "toolCalls": {
+          "description": "The calls of skills the agent made; the classifier makes none.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "latency": {
+          "description": "The time the run took, in milliseconds.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "description": "The tokens of the model calls of the run.",
+          "type": "object",
+          "properties": {
+            "input": {
+              "description": "The input tokens.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "output": {
+              "description": "The output tokens.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "input",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        "cost": {
+          "$ref": "request.schema.json#/$defs/Quote"
+        }
+      },
+      "required": [
+        "path",
+        "toolCalls",
+        "latency",
+        "tokens",
+        "cost"
+      ],
+      "additionalProperties": false
+    },
+    "Score": {
+      "description": "The score of one case, from 0 to 1, where 1 is the best.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "description": "The score.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "explanation": {
+          "description": "Why the case got its score; recorded, not interpreted.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

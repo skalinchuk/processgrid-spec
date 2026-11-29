@@ -1,0 +1,37 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: lookup-methods
+  version: 1.1.0
+spec:
+  description: Lists the accredited methods of the laboratory that can analyse samples of the given matrices. Use it to tell a submitter which analyses are possible and how long they take.
+  input:
+    type: object
+    properties:
+      matrices:
+        type: array
+        items:
+          $ref: ../types/request.schema.json#/$defs/Matrix
+        minItems: 1
+    required:
+      - matrices
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      methods:
+        type: array
+        items:
+          $ref: ../types/request.schema.json#/$defs/Method
+    required:
+      - methods
+    additionalProperties: false
+  effects:
+    - database.read
+    - network.read
+  connections:
+    lims: lab-records/lims
+  implementation:
+    kind: code
+    runtime: typescript
+    entrypoint: src/reception.js:lookupMethods

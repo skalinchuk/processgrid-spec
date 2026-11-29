@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: prod
+  description: The reception of the laboratory in production.
+spec:
+  connections:
+    lims:
+      connection: lims-reception
+    lab-model:
+      connection: reception-model
+    judge-model:
+      connection: judge-model
+  secretStore:
+    store: lab-vault
+    prefix: reception/prod
+  channels:
+    processes:
+      sample-request:
+        stable: 1.0.0
+    agents:
+      request-classifier:
+        stable: 1.0.0
+      reply-writer:
+        stable: 1.0.0
+  effects:
+    allow:
+      - database.read
+      - database.write
+      - network.read
+      - network.write
+      - model.invoke
+      - lab-records/request.register
+  payloadCapture:
+    inputs: full
+    outputs: full

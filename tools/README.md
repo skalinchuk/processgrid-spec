@@ -25,7 +25,7 @@ One line per finding, then one summary line:
 
 ```text
 path[:line|#/json/pointer]: CODE message
-pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files
+pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files, 0 package files
 ```
 
 A location is a path relative to the repository root, refined by a 1-based line
@@ -55,8 +55,8 @@ case:
 }
 ```
 
-`kind` is `valid-example`, `invalid-example` or `case`; `findings` lists the codes of the
-findings about that file. `verdict` is one of:
+`kind` is `valid-example`, `invalid-example`, `case` or `package-file`; `findings` lists
+the codes of the findings about that file. `verdict` is one of:
 
 - `pass`: the file was compared with its schema and, for an invalid example, with its
   sidecar, and there is no finding about it;
@@ -245,6 +245,61 @@ check: when the case schema is missing or not valid, every case is a finding (`P
 is counted in the summary and has the verdict `unevaluated`. A tree without any case
 needs no case schema.
 
+### Packages
+
+A *package* is a directory under `examples/packages/` with a descriptor
+`processgrid.yaml` ([docs/manifests/package.md](../docs/manifests/package.md)). Its
+manifests are the files that the descriptor's `manifests` selects — a listed file, or every
+`.yaml` and `.yml` file under a listed directory — or, without `manifests`, every such file
+of the package except the descriptor. Every package is checked as a whole:
+
+- the descriptor is a `Package` manifest and no other manifest of the package is one; no
+  package lies inside another (`PGE012`);
+- every manifest is validated against the schema of its kind: the `kind` of the envelope
+  selects the schema through `schemas/index.json`, by its name in kebab-case, so that
+  `EvalSuite` is checked against the entry `eval-suite`. A kind that is not a manifest kind,
+  or has no entry, is a finding (`PGE010`), and so is every schema diagnostic, reported
+  as `PGE010` followed by the `PGS` code;
+- the lockfile `processgrid.lock`, required when the package has dependencies, is validated
+  against the entry `lockfile` (`PGE010`); it names the package of its descriptor, pins
+  exactly the packages of the dependency graph, each at a version in the range of every
+  direct dependency (`PGE012`), and every package it pins is a package under
+  `examples/packages/` of that version (`PGE011`). That the digests are those of the
+  content is checked by a test, `tests/test_package_digests.py`, which recomputes them by
+  the digest rule of [docs/versioning.md](../docs/versioning.md);
+- the dataset of every `EvalSuite` is JSON Lines with at least one record, each record valid
+  against the entry `eval-record` (`PGE010`, at the line) and with an `id` that no earlier
+  record has (`PGE012`).
+
+Every reference of the package resolves inside it (`PGE011`, at the reference):
+
+- every `name@range` — of the steps of a process, sub-graphs included, of the elements of a
+  composite skill, of the skills and guardrails of an agent, of the source of a condition
+  trigger, and of the target and metrics of a suite — names a manifest of the package of a
+  kind the position allows and of a version in the range, by the grammar and meaning of
+  ranges in [docs/manifests/common.md](../docs/manifests/common.md#version-ranges); a
+  reference that matches manifests of more than one kind is ambiguous;
+- every `$ref` in a type position names a schema file of the package, resolved against the
+  directory of the manifest, and the definition its fragment names; the references inside
+  that file are followed in the same way. A reference `#/$defs/<name>` names a definition
+  of the type it is written in;
+- every file reference `{file: …}` names a file of the package, and the module of a
+  `typescript` entrypoint is a file of the package, relative to its root;
+- the `model.connection` and the endpoint connection of a skill are keys of its
+  `connections`;
+- every environment binds each connection to a `Connection` of the package, binds every
+  local name that a skill, an agent or the judge of a suite of the package uses, to a
+  connection of the type it needs, and points each channel at a version of a process or an
+  agent that the package holds;
+- the target of a trigger, and the process a `state` trigger watches, is a process of the
+  package, and the channel of the target and of the baseline of a suite is one that an
+  environment of the package has;
+- the environments, suites and drift metrics a policy names, and the names the descriptor
+  exports, are manifests of the package.
+
+The check is the part of the static rules that needs no type of an expression and no
+engine. The other static rules of the chapters are not checked here.
+
 ### Formatting
 
 Every JSON and YAML file must be in canonical form; see below.
@@ -408,6 +463,9 @@ still parse.
 | `PGE007` | expected diagnostic was not produced |
 | `PGE008` | produced diagnostic is not in the sidecar |
 | `PGE009` | sidecar without an example |
+| `PGE010` | file of a package violates the schema of its kind, or its kind selects no schema |
+| `PGE011` | reference of a package does not resolve inside the package |
+| `PGE012` | package is malformed: descriptor, manifest list, lockfile or dataset |
 | `PGC001` | conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid |
 | `PGC002` | conformance case has the `id` of another case |
 | `PGC003` | case of the suite does not lie at `cases/<type>/<id>.yaml` |

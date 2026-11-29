@@ -1,0 +1,22 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: lab-records
+  version: 1.2.0
+  description: The records database of the laboratory, as a connection type and the effect of registering a request.
+spec:
+  effects:
+    lab-records/request.register:
+      description: Create the record of a request and its samples in the records database of the laboratory, which gives the request its number. A record once created is kept, and is corrected only by a later entry.
+  connectionTypes:
+    lab-records/lims:
+      description: The laboratory information management system, a relational database of requests, samples, methods and prices.
+      configuration:
+        $ref: types/lims-configuration.schema.json
+      secrets:
+        user:
+          description: The name of the database user.
+          required: true
+        password:
+          description: The password of the database user.
+          required: true

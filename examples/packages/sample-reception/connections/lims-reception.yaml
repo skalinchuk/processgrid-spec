@@ -1,0 +1,16 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: lims-reception
+  description: The records database of the laboratory, as the reception reaches it.
+spec:
+  type: lab-records/lims
+  configuration:
+    host: lims.lab.example
+    port: 5432
+    database: reception
+  secrets:
+    user:
+      secret: lims/user
+    password:
+      secret: lims/password

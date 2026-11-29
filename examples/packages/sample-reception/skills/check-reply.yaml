@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: check-reply
+  version: 1.0.0
+  description: The output guardrail of the reply writer.
+spec:
+  description: Checks a drafted reply before it leaves the laboratory, and fails it when it promises a result, a date or a price that the request does not support.
+  input:
+    $ref: ../types/request.schema.json#/$defs/Reply
+  output:
+    $ref: ../types/request.schema.json#/$defs/Verdict
+  effects:
+    - model.invoke
+  connections:
+    lab-model: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: lab-model
+      parameters:
+        temperature: 0
+        maxOutputTokens: 300
+    template:
+      file: ../prompts/check-reply.md
+    variables:
+      subject: ${ input.subject }
+      body: ${ input.body }
