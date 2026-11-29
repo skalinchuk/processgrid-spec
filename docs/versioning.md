@@ -225,7 +225,7 @@ When a version is released, it is compared with the version before it, and a cha
 
 **The interface.** A version is compared with its previous version on:
 
-- its **input type**: a change is breaking unless the input type of the previous version is [assignable](../profiles/json-schema-profile.md#assignability) to the new one, so that every input a caller could give is still accepted;
+- its **input type**: a change is breaking unless the input type of the previous version is [assignable](../profiles/assignability.md) to the new one, so that every input a caller could give is still accepted;
 - its **output type**: a change is breaking unless the new output type is assignable to the output type of the previous version, so that a caller receives nothing it was not told about;
 - its **effects**: a change is breaking when the new version has an effect the previous one did not have, because an environment may deny it or an agent may need an approval for it. Removing an effect is not breaking. The effects of a skill are those it declares; the effects of an agent or a process are those of every skill it can call, directly or through agents and processes, as its lockfile resolves them;
 - its **error types**: a change is breaking when the new version can fail with an error type the previous one could not fail with, or when the payload type of an error type both have is not assignable from the new version to the previous one.

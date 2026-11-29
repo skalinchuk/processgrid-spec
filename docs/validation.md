@@ -61,7 +61,7 @@ The order in which an engine applies the rules is otherwise free: the outcome is
 
 ## The type of a value
 
-Many positions hold a **value** that is JSON data in which strings may be [expressions](manifests/common.md#expressions-templates-and-plain-paths): the `with` of a step, the `output` of an `end`, `initialState`, the `input` of a trigger. A position that receives such a value has a type, and the [edge rule](#type-check-of-every-edge) compares the type of the value with it by [assignability](../profiles/json-schema-profile.md#assignability). The **type of a value** is a schema of the type profile, computed from the value without evaluating it:
+Many positions hold a **value** that is JSON data in which strings may be [expressions](manifests/common.md#expressions-templates-and-plain-paths): the `with` of a step, the `output` of an `end`, `initialState`, the `input` of a trigger. A position that receives such a value has a type, and the [edge rule](#type-check-of-every-edge) compares the type of the value with it by [assignability](../profiles/assignability.md). The **type of a value** is a schema of the type profile, computed from the value without evaluating it:
 
 | The value is | Its type |
 | --- | --- |
@@ -277,7 +277,7 @@ What a reference is and among which manifests it resolves are defined by [Refere
 
 ### Type-check of every edge
 
-An **edge** is a place where a value produced by one part of the manifests is received by a position that has a type: the producer's output, or the [type of the value](#the-type-of-a-value) written at the position, is the source, and the consumer's input type is the target. Every edge MUST be assignable by the [assignability algorithm](../profiles/json-schema-profile.md#assignability) of the type profile; "not assignable" includes every case in which that algorithm answers so, the conservative ones too. The edges are:
+An **edge** is a place where a value produced by one part of the manifests is received by a position that has a type: the producer's output, or the [type of the value](#the-type-of-a-value) written at the position, is the source, and the consumer's input type is the target. Every edge MUST be assignable by the [assignability algorithm](../profiles/assignability.md) of the type profile; "not assignable" includes every case in which that algorithm answers so, the conservative ones too. The edges are:
 
 | Source | Target | At |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # JSON Schema profile
 
-**Status: draft.** This profile is under development; every part of it may change before it is first released.
+This profile is normative: it binds every schema written in a manifest and every engine. Its assignability relation is defined in [`assignability.md`](assignability.md), which is part of the profile.
 
 The ProcessGrid profile of JSON Schema is the subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) in which every type of ProcessGrid is written: the inputs, outputs and state of a process, the parameters of a skill, the data a connection carries. The subset is restricted so that a verifier can decide, for any two schemas in it, whether every value that one accepts is accepted by the other. That decision is what lets a process be checked before it runs: the output type of each step must be assignable to the input type of the step it feeds.
 
@@ -52,6 +52,8 @@ An assertion keyword MUST NOT appear without `type`, except `const` and `enum` i
 
 A number is an integer when its fractional part is zero, however it is written: `1.0` is an integer.
 
+**Integers are mathematical.** `type: integer` has no implicit bound: it admits every integer, however large, and so does `type: number` every number. An engine MUST represent, validate and compare integers and numbers of any size exactly, and MUST NOT bound them to the range of a machine integer or round them to a binary floating-point number. A bound that is meant, such as the safe integers of a language, is written with `minimum` and `maximum`.
+
 ### Literals
 
 The values of `const` and `enum` MUST be scalars: strings, numbers, booleans or `null`. `enum` MUST be a non-empty array of distinct values; numbers are distinct when they differ mathematically, so `1` and `1.0` are the same value. When the schema declares `type`, every value MUST be of a declared type. When a schema has both `const` and `enum`, the value of `const` MUST be one of the values of `enum`: otherwise the schema admits no value. Values are compared as JSON data: `true` is not `1`, and `1` is `1.0`.
@@ -81,6 +83,8 @@ The bounds of a schema MUST admit at least one value; so MUST `minLength` with `
 | `ipv6` | IPv6 address of [RFC 4291](https://www.rfc-editor.org/rfc/rfc4291#section-2.2) |
 | `hostname` | host name of [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) |
 
+A format is an opaque predicate for [assignability](assignability.md#strings): a string schema with a format is assignable only to one with the same format, and a format is never taken to prove a length or a pattern.
+
 ### Arrays
 
 `items` is a schema. `prefixItems` is a non-empty array of schemas, one for each leading item; `items` beside it gives the schema of every further item, or is `false` when there are none. `items: false` MUST NOT appear without `prefixItems`. A tuple of two items is `{"type": "array", "prefixItems": [A, B], "items": false, "minItems": 2}`.
@@ -92,7 +96,9 @@ The bounds of a schema MUST admit at least one value; so MUST `minLength` with `
 An object schema MUST state `additionalProperties`. The profile is closed by default in the sense that nothing is left to the default of JSON Schema, in which a missing `additionalProperties` means that any further member is allowed.
 
 - A **record** has named members. `additionalProperties: false` closes it: a member not in `properties` makes the value invalid. `additionalProperties: true` opens it: further members of any value are allowed. Every name in `required` MUST be declared in `properties`. Manifest schemas SHOULD be closed; the rules for them are in [`docs/conventions.md`](../docs/conventions.md#closed-objects).
-- A **map** has keys chosen by the author. `additionalProperties` is the schema of every value, and the map MUST NOT have `properties` or `required`. `propertyNames`, when present, constrains the keys, and MAY contain only `type: "string"`, `minLength`, `maxLength`, `pattern` and annotations.
+- A **map** has keys chosen by the author. `additionalProperties` is the schema of every value, and the map MUST NOT have `properties` or `required`. `propertyNames`, when present, constrains the keys, and MAY contain only `type: "string"`, `minLength`, `maxLength`, `pattern` and annotations. A map without `propertyNames` accepts every key.
+
+**A key pattern `^.*$` is not every key.** `.` does not match a line terminator, so `pattern: "^.*$"` rejects a key that contains U+000A, U+000D, U+2028 or U+2029. A schema emitted with `patternProperties: {"^.*$": S}` and no `additionalProperties` therefore leaves those keys unconstrained, and has no exact rewrite into the profile: neither a map whose `propertyNames` has that pattern, which rejects those keys, nor a map without `propertyNames`, which constrains them by *S*, accepts the same objects. Such a schema is outside the profile; an engine that derives it from a native type MUST NOT rewrite it as though the pattern meant every key.
 
 `patternProperties`, `minProperties`, `maxProperties`, `dependentRequired`, `dependentSchemas` and `unevaluatedProperties` are not in the profile.
 
@@ -232,4 +238,4 @@ The meta-schema closes every kind of schema, fixes where each keyword may stand 
 
 ## Assignability
 
-A schema *S* is **assignable** to a schema *T* when every instance valid against *S* is valid against *T*. This is the relation a verifier decides for every edge of a process: the output type of a step is the source, the input type it feeds is the target. The algorithm, and the cases in which a verifier answers that a schema is not assignable although it is, will be fixed in a later draft of this profile.
+A schema *S* is **assignable** to a schema *T* when the algorithm of [`assignability.md`](assignability.md) answers so: every instance valid against *S* is then valid against *T*. This is the relation a verifier decides for every edge of a process: the output type of a step is the source, the input type it feeds is the target. The algorithm, the conservative cases in which it answers "not assignable" although the inclusion holds, and the rule that an engine answers exactly as it does, are in that document.
