@@ -1,0 +1,81 @@
+formatVersion: 1
+id: validation-assignability-arrays-distinct-tuple-into-unique
+type: validation
+title: "Assignability, arrays: distinct-tuple-into-unique"
+description: "The assignability pair `distinct-tuple-into-unique` (arrays) on one edge of type to type: the input type of the agent is the source, and the input type of its input guardrail the target. Every value of the source is valid against the target, but this is a conservative case of the algorithm: it answers that the source is not assignable, and assignability is what the algorithm answers, so the edge is reported. The two items are different constants, so the arrays are always unique, but uniqueness is only taken from uniqueItems on the source."
+tags:
+  - assignability
+  - arrays
+  - conservative
+rules:
+  - PGV021
+given:
+  manifests:
+    agents/check-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: check-value
+        version: "1.0.0"
+      spec:
+        description: "Reads a value of the source type; its guardrail screens the value first."
+        model:
+          connection: reader
+        instructions: Say whether the value is complete.
+        input:
+          type: array
+          prefixItems:
+            - const: a
+            - const: b
+          items: false
+          minItems: 2
+        output:
+          type: object
+          properties:
+            complete:
+              type: boolean
+          required:
+            - complete
+          additionalProperties: false
+        policy:
+          maxTurns: 1
+          guardrails:
+            - uses: screen-value@^1
+              check: input
+    skills/screen-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: screen-value
+        version: "1.0.0"
+      spec:
+        description: Screens a value of the target type before the agent reads it.
+        input:
+          type: array
+          uniqueItems: true
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          screener: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: screener
+          template: Decide whether the value may be given to the laboratory assistant.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: "/spec/policy/guardrails/0/uses"
+      source: agents/check-value.yaml
+      severity: error

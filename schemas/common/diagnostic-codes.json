@@ -1441,6 +1441,12 @@
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC006": {
+      "title": "Schema-level validation case is not met by schema validation",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
     }
   }
 }

@@ -234,6 +234,22 @@ def seed_out_of_profile(checkout: Checkout) -> None:
     )
 
 
+SCHEMA_LEVEL_CASE = "conformance/cases/validation/validation-schema-envelope-extra-member.yaml"
+SCHEMA_LEVEL_RESULTS = "conformance/results/schema-level.json"
+
+
+def seed_wrong_expected_code(checkout: Checkout) -> None:
+    # The right pointer with the wrong code: the case is executed by the checker and fails.
+    case = (checkout.root / SCHEMA_LEVEL_CASE).read_text(encoding="utf-8")
+    assert '    - code: PGS005\n      pointer: "/status"\n' in case
+    checkout.write(SCHEMA_LEVEL_CASE, case.replace("code: PGS005", "code: PGS001"))
+
+
+def seed_stale_result_file(checkout: Checkout) -> None:
+    results = (checkout.root / SCHEMA_LEVEL_RESULTS).read_text(encoding="utf-8")
+    checkout.write(SCHEMA_LEVEL_RESULTS, results.replace('"version": "', '"version": "0', 1))
+
+
 def seed_shell(checkout: Checkout) -> None:
     checkout.write("scripts/seeded.sh", "#!/usr/bin/env bash\necho $1\n")
 
@@ -253,6 +269,12 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("tests", seed_tests, "1 failed"),
     ("spec", seed_spec, "pgspec check: 4 findings"),
     ("spec", seed_out_of_profile, "pgspec check: 1 findings"),
+    ("spec", seed_wrong_expected_code, "pgspec check: 2 findings"),
+    (
+        "spec",
+        seed_stale_result_file,
+        "generated files are out of date: pgspec generate --check: 1 differences",
+    ),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),

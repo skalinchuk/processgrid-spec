@@ -2,7 +2,7 @@
 
 The conformance suite: the test cases that every engine must pass, the format the cases are written in, and the format of the result an engine reports. This directory is normative and uses the BCP 14 key words as described in [the conventions](../docs/conventions.md#normative-language).
 
-The case format and the result format are defined, and the suite holds its first cases.
+The case format and the result format are defined, and the suite holds its first cases. [`COVERAGE.md`](COVERAGE.md) says which codes and rules they cover.
 
 ## Contents
 
@@ -11,6 +11,8 @@ The case format and the result format are defined, and the suite holds its first
 | [`case.schema.json`](case.schema.json) | The schema of a conformance case. |
 | [`result.schema.json`](result.schema.json) | The schema of the result file that the runner of an engine writes. |
 | `cases/<type>/<id>.yaml` | The suite: the cases an engine runs. |
+| [`COVERAGE.md`](COVERAGE.md) | The codes and rules the cases cover, and which validation cases the checker of this repository executes. Generated. |
+| [`results/schema-level.json`](results/schema-level.json) | The result of the checker of this repository on the suite, in the result format. Generated. |
 | [`selftest/`](selftest) | Cases that test the case format itself. They are [not part of the suite](#self-tests). |
 
 Examples of cases and results that the schemas accept and reject are in [`examples/`](../examples/README.md), under `conformance-case` and `conformance-result`.
@@ -143,7 +145,7 @@ In these rules the `code` and the `pointer` are compared as strings. A reported 
 
 #### Context beyond the manifests
 
-Some static rules need more than the manifests: the files of a package, the environment the manifests are checked for, the registry they are applied to, or the time. The [catalogue](../docs/validation.md#the-catalogue) names, for each rule, the contexts it needs. A validation case gives a context by one optional member of `given` each, as data. **A context that a case leaves out is not given**, and an engine MUST NOT check the rules that need it for that case; a context that a case gives is the whole of that context. The context **N**, what an engine itself supports, cannot be given: rules that depend on it are engine-specific and have no case.
+Some static rules need more than the manifests: the files of a package, the environment the manifests are checked for, the registry they are applied to, or the time. The [catalogue](../docs/validation.md#the-catalogue) names, for each rule, the contexts it needs. A validation case gives a context by one optional member of `given` each, as data. **A context that a case leaves out is not given**, and an engine MUST NOT check the rules that need it for that case; a context that a case gives is the whole of that context. The context **N**, what an engine itself supports, cannot be given: rules that depend on it have no case, and [`COVERAGE.md`](COVERAGE.md) lists them as engine-specific.
 
 **Packages in a case.** The names of the manifests and of the files are paths, and they say which package each belongs to. A manifest of the kind `Package` whose name is `processgrid.yaml`, or ends in `/processgrid.yaml`, is the descriptor of a package whose root is the directory of that name. Every other manifest and file belongs to the package at the nearest root above it and is a file of that package at its name relative to the root; an embedded manifest is, for every rule about packages and files, a file of its package. The packages of a case are its descriptors: a dependency resolves among them by name and range, and they are the packages available to it. A case without a descriptor has no package: its manifests form one set in which every manifest sees every other, and there are no declarations of packages.
 
@@ -275,6 +277,14 @@ Two more case types are reserved. They are **not yet active**:
 The names `eval` and `http`, and the `id` prefixes `eval-` and `http-`, are reserved for these types. A case of either type will have the envelope above; its `given` and `expect` are not defined.
 
 A case of a reserved type is rejected by the schema: `type` accepts the three active types only. The alternative, accepting such a case and marking it inactive, was not chosen, because a marked case is still a file in the suite whose `given` and `expect` nobody has specified: it would pass every check while meaning nothing, and each runner would have to know to leave it out. With rejection, nobody can add a case of an inactive type by accident. Activating a type means changing the schema, which is a change to the case format and needs [an RFC](../rfcs/README.md#when-an-rfc-is-required). [`examples/invalid/conformance-case/`](../examples/invalid/conformance-case) holds a case of each reserved type, with the diagnostics it is rejected with.
+
+### Generated cases
+
+The cases whose `id` begins with `validation-assignability-` are generated, by the tools of this repository, from the pairs of schemas that the [assignability](../profiles/assignability.md#test-pairs) algorithm was built against. Each puts one pair on an edge whose two sides are types and nothing else — the input type of an agent and the input type of its input guardrail — and expects no diagnostic when the algorithm answers "assignable" and `PGV021` otherwise. They are cases of the suite like any other; the prefix is reserved for them, and they are changed by changing the pairs and generating them again.
+
+### Cases the checker of this repository executes
+
+The checker of this repository is not an engine, but it validates documents against their schemas. It executes every validation case of the suite that gives only manifests and expects no diagnostic beyond the codes of the area `S`, schema-level for short: it validates each manifest against the schema of its `kind`, or against the [envelope](../schemas/common/envelope.schema.json) when the document is not an object or names no kind, and compares what it reports with the expectation by the rules above. A case that expects validity is executed as far as schemas decide it: the checker confirms that no manifest violates its schema, and leaves the rest to an engine. Every other case awaits an engine. The checker writes its result to [`results/schema-level.json`](results/schema-level.json), in the result format, with every other case as `skip` and its reason; the file is not a claim of conformance.
 
 ## Self-tests
 

@@ -1,0 +1,199 @@
+formatVersion: 1
+id: validation-assignability-references-short-string-into-chain-of-64-references
+type: validation
+title: "Assignability, references: short-string-into-chain-of-64-references"
+description: "The assignability pair `short-string-into-chain-of-64-references` (references) on one edge of type to type: the input type of the agent is the source, and the input type of its input guardrail the target. The algorithm answers that the source is assignable to the target, so the edge holds and no diagnostic is reported."
+tags:
+  - assignability
+  - references
+rules:
+  - PGV021
+given:
+  manifests:
+    agents/check-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: check-value
+        version: "1.0.0"
+      spec:
+        description: "Reads a value of the source type; its guardrail screens the value first."
+        model:
+          connection: reader
+        instructions: Say whether the value is complete.
+        input:
+          type: string
+          maxLength: 3
+        output:
+          type: object
+          properties:
+            complete:
+              type: boolean
+          required:
+            - complete
+          additionalProperties: false
+        policy:
+          maxTurns: 1
+          guardrails:
+            - uses: screen-value@^1
+              check: input
+    skills/screen-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: screen-value
+        version: "1.0.0"
+      spec:
+        description: Screens a value of the target type before the agent reads it.
+        input:
+          "$ref": "#/$defs/N0"
+          "$defs":
+            N0:
+              "$ref": "#/$defs/N1"
+            N1:
+              "$ref": "#/$defs/N2"
+            N2:
+              "$ref": "#/$defs/N3"
+            N3:
+              "$ref": "#/$defs/N4"
+            N4:
+              "$ref": "#/$defs/N5"
+            N5:
+              "$ref": "#/$defs/N6"
+            N6:
+              "$ref": "#/$defs/N7"
+            N7:
+              "$ref": "#/$defs/N8"
+            N8:
+              "$ref": "#/$defs/N9"
+            N9:
+              "$ref": "#/$defs/N10"
+            N10:
+              "$ref": "#/$defs/N11"
+            N11:
+              "$ref": "#/$defs/N12"
+            N12:
+              "$ref": "#/$defs/N13"
+            N13:
+              "$ref": "#/$defs/N14"
+            N14:
+              "$ref": "#/$defs/N15"
+            N15:
+              "$ref": "#/$defs/N16"
+            N16:
+              "$ref": "#/$defs/N17"
+            N17:
+              "$ref": "#/$defs/N18"
+            N18:
+              "$ref": "#/$defs/N19"
+            N19:
+              "$ref": "#/$defs/N20"
+            N20:
+              "$ref": "#/$defs/N21"
+            N21:
+              "$ref": "#/$defs/N22"
+            N22:
+              "$ref": "#/$defs/N23"
+            N23:
+              "$ref": "#/$defs/N24"
+            N24:
+              "$ref": "#/$defs/N25"
+            N25:
+              "$ref": "#/$defs/N26"
+            N26:
+              "$ref": "#/$defs/N27"
+            N27:
+              "$ref": "#/$defs/N28"
+            N28:
+              "$ref": "#/$defs/N29"
+            N29:
+              "$ref": "#/$defs/N30"
+            N30:
+              "$ref": "#/$defs/N31"
+            N31:
+              "$ref": "#/$defs/N32"
+            N32:
+              "$ref": "#/$defs/N33"
+            N33:
+              "$ref": "#/$defs/N34"
+            N34:
+              "$ref": "#/$defs/N35"
+            N35:
+              "$ref": "#/$defs/N36"
+            N36:
+              "$ref": "#/$defs/N37"
+            N37:
+              "$ref": "#/$defs/N38"
+            N38:
+              "$ref": "#/$defs/N39"
+            N39:
+              "$ref": "#/$defs/N40"
+            N40:
+              "$ref": "#/$defs/N41"
+            N41:
+              "$ref": "#/$defs/N42"
+            N42:
+              "$ref": "#/$defs/N43"
+            N43:
+              "$ref": "#/$defs/N44"
+            N44:
+              "$ref": "#/$defs/N45"
+            N45:
+              "$ref": "#/$defs/N46"
+            N46:
+              "$ref": "#/$defs/N47"
+            N47:
+              "$ref": "#/$defs/N48"
+            N48:
+              "$ref": "#/$defs/N49"
+            N49:
+              "$ref": "#/$defs/N50"
+            N50:
+              "$ref": "#/$defs/N51"
+            N51:
+              "$ref": "#/$defs/N52"
+            N52:
+              "$ref": "#/$defs/N53"
+            N53:
+              "$ref": "#/$defs/N54"
+            N54:
+              "$ref": "#/$defs/N55"
+            N55:
+              "$ref": "#/$defs/N56"
+            N56:
+              "$ref": "#/$defs/N57"
+            N57:
+              "$ref": "#/$defs/N58"
+            N58:
+              "$ref": "#/$defs/N59"
+            N59:
+              "$ref": "#/$defs/N60"
+            N60:
+              "$ref": "#/$defs/N61"
+            N61:
+              "$ref": "#/$defs/N62"
+            N62:
+              "$ref": "#/$defs/N63"
+            N63:
+              type: string
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          screener: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: screener
+          template: Decide whether the value may be given to the laboratory assistant.
+expect:
+  outcome: valid

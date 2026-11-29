@@ -1,0 +1,219 @@
+"""Running the schema-level validation cases of the suite, as a runner of an engine would.
+
+The checker of this repository is not an engine: it validates documents against their
+schemas and nothing more. It therefore executes exactly the validation cases whose result
+schema validation alone decides — those that give only manifests and expect no diagnostic
+beyond the schema-level codes of the area `S` — and compares what it produces with the
+expectation by the rules of the case format. Every other case awaits an engine.
+"""
+
+import re
+from dataclasses import dataclass
+
+from pgspec.config import MANIFEST_KINDS, SCHEMA_DIAGNOSTIC_AREA
+from pgspec.diagnostics import DiagnosticTable
+from pgspec.documents import JsonValue
+from pgspec.schemas import SchemaSet
+
+# The schema each kind selects, and the envelope for a document that names no kind.
+KIND_SCHEMAS = {
+    kind: f"schemas/{re.sub(r'(?<!^)(?=[A-Z])', '-', kind).lower()}.schema.json"
+    for kind in MANIFEST_KINDS
+}
+ENVELOPE_SCHEMA = "schemas/common/envelope.schema.json"
+
+# The members of `given` beside the manifests: context that only an engine can apply.
+CONTEXT_MEMBERS = ("files", "environment", "registry", "now")
+
+ENGINE_NAME = "pgspec"
+
+
+def schema_of(manifest: JsonValue) -> str:
+    """Return the schema a manifest is validated against: that of its kind, or the envelope.
+
+    A document that is not an object, or whose `kind` is not one of the kinds, has no
+    schema of its own; the envelope, which every manifest has, reports what is wrong.
+    """
+    kind = manifest.get("kind") if isinstance(manifest, dict) else None
+    if isinstance(kind, str) and kind in KIND_SCHEMAS:
+        return KIND_SCHEMAS[kind]
+    return ENVELOPE_SCHEMA
+
+
+def _expected(case: dict[str, JsonValue]) -> list[dict[str, JsonValue]]:
+    expect = case.get("expect")
+    diagnostics = expect.get("diagnostics") if isinstance(expect, dict) else None
+    if not isinstance(diagnostics, list):
+        return []
+    return [item for item in diagnostics if isinstance(item, dict)]
+
+
+def expected_codes(case: dict[str, JsonValue]) -> list[str]:
+    """Return the distinct codes a case expects, sorted: diagnostics, or an expression's code."""
+    codes: set[str] = set()
+    for item in _expected(case):
+        code = item.get("code")
+        if isinstance(code, str):
+            codes.add(code)
+    expect = case.get("expect")
+    code = expect.get("code") if isinstance(expect, dict) else None
+    if isinstance(code, str):
+        codes.add(code)
+    return sorted(codes)
+
+
+def context_of(case: dict[str, JsonValue]) -> list[str]:
+    """Return the members of context that a case gives beside its manifests."""
+    given = case.get("given")
+    if not isinstance(given, dict):
+        return []
+    return [member for member in CONTEXT_MEMBERS if member in given]
+
+
+def awaiting(case: dict[str, JsonValue]) -> str | None:
+    """Return why the checker cannot execute ``case``, or ``None`` when it can."""
+    kind = case.get("type")
+    if kind != "validation":
+        return (
+            f"a case of the type `{kind}`: only an engine evaluates expressions and "
+            "decides commands"
+        )
+    context = context_of(case)
+    if context:
+        return "gives context beyond the manifests, which only an engine applies: " + ", ".join(
+            f"`{member}`" for member in context
+        )
+    beyond = [code for code in expected_codes(case) if code[2] != SCHEMA_DIAGNOSTIC_AREA]
+    if beyond:
+        return "expects diagnostics beyond schema validity: " + ", ".join(beyond)
+    return None
+
+
+@dataclass(frozen=True)
+class Reported:
+    """A diagnostic the checker reports for one manifest of a case."""
+
+    source: str
+    pointer: str
+    code: str
+    message: str
+
+    def as_record(self) -> dict[str, JsonValue]:
+        """Return the diagnostic in the format of the specification, with its source."""
+        return {
+            "code": self.code,
+            "severity": "error",
+            "message": self.message or "the value violates its schema",
+            "pointer": self.pointer,
+            "source": self.source,
+        }
+
+
+@dataclass(frozen=True)
+class Execution:
+    """The outcome of a case the checker executed."""
+
+    passed: bool
+    reported: tuple[Reported, ...]
+    differences: tuple[str, ...]
+
+    def actual(self) -> dict[str, JsonValue]:
+        """Return what was produced, in the shape of the `expect` of a validation case."""
+        diagnostics: list[JsonValue] = [item.as_record() for item in self.reported]
+        outcome = "invalid" if self.reported else "valid"
+        return {"outcome": outcome, "diagnostics": diagnostics}
+
+
+def execute(case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable) -> Execution:
+    """Validate every manifest of ``case`` against its schema and compare with the expectation.
+
+    The comparison follows the rules of the case format: the outcome, every expected
+    diagnostic matched by code, pointer, source and, where given, severity, and with
+    additional diagnostics forbidden no reported error or warning that is not expected.
+    Every diagnostic of a schema violation has the severity `error`.
+    """
+    given = case.get("given")
+    manifests = given.get("manifests") if isinstance(given, dict) else None
+    manifests = manifests if isinstance(manifests, dict) else {}
+    reported: set[Reported] = set()
+    for name, manifest in manifests.items():
+        for diagnostic in schemas.diagnose(schema_of(manifest), manifest, table):
+            reported.add(Reported(name, diagnostic.pointer, diagnostic.code, diagnostic.message))
+    ordered = tuple(sorted(reported, key=lambda r: (r.source, r.pointer, r.code)))
+    only = next(iter(manifests)) if len(manifests) == 1 else None
+    expect = case.get("expect")
+    expect = expect if isinstance(expect, dict) else {}
+    differences: list[str] = []
+    outcome = expect.get("outcome")
+    if outcome == "valid" and ordered:
+        differences.append("the outcome is `valid`, but errors are reported")
+    if outcome == "invalid" and not ordered:
+        differences.append("the outcome is `invalid`, but no error is reported")
+    keys = {(r.source, r.pointer, r.code) for r in ordered}
+    matched: set[tuple[str, str, str]] = set()
+    for item in _expected(case):
+        source = item.get("source", only)
+        key = (str(source), str(item.get("pointer")), str(item.get("code")))
+        if key in keys and item.get("severity", "error") == "error":
+            matched.add(key)
+        else:
+            differences.append(f"expected {key[2]} at {key[1]!r} of {key[0]} is not reported")
+    if expect.get("additionalDiagnostics", "forbidden") == "forbidden":
+        differences.extend(
+            f"{r.code} at {r.pointer!r} of {r.source} is reported but not expected"
+            for r in ordered
+            if (r.source, r.pointer, r.code) not in matched
+        )
+    return Execution(not differences, ordered, tuple(differences))
+
+
+@dataclass(frozen=True)
+class Entry:
+    """The entry of one case of the suite in the result file."""
+
+    identifier: str
+    outcome: str
+    detail: JsonValue = None
+    message: str | None = None
+
+    def as_record(self) -> dict[str, JsonValue]:
+        """Return the entry in the conformance result format."""
+        record: dict[str, JsonValue] = {"id": self.identifier, "outcome": self.outcome}
+        if self.outcome == "fail":
+            record["actual"] = self.detail
+            if self.message:
+                record["message"] = self.message
+        elif self.outcome == "skip":
+            record["reason"] = self.detail
+        elif self.outcome == "error":
+            record["message"] = self.message or "the case cannot be read"
+        return record
+
+
+def entry_for(
+    identifier: str, case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
+) -> Entry:
+    """Run or skip one case of the suite and return its entry."""
+    reason = awaiting(case)
+    if reason is not None:
+        return Entry(identifier, "skip", f"awaits an engine: {reason}")
+    execution = execute(case, schemas, table)
+    if execution.passed:
+        return Entry(identifier, "pass")
+    return Entry(identifier, "fail", execution.actual(), "; ".join(execution.differences))
+
+
+def result_document(entries: list[Entry], spec_version: str, version: str) -> JsonValue:
+    """Return the result file: one entry per case of the suite, in the order of the ids."""
+    ordered = sorted(entries, key=lambda entry: entry.identifier)
+    totals: dict[str, JsonValue] = {"cases": len(ordered)}
+    for outcome in ("pass", "fail", "skip", "error"):
+        totals[outcome] = sum(1 for entry in ordered if entry.outcome == outcome)
+    cases: list[JsonValue] = [entry.as_record() for entry in ordered]
+    return {
+        "formatVersion": 1,
+        "engine": {"name": ENGINE_NAME, "version": version},
+        "specVersion": spec_version,
+        "cases": cases,
+        "totals": totals,
+    }

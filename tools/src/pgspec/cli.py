@@ -8,6 +8,8 @@ from pathlib import Path
 from pgspec import __version__
 from pgspec.check import Report, run_check, run_format, write_results
 from pgspec.findings import Code, Finding
+from pgspec.generate import GenerationError, differences, generate, write
+from pgspec.pairs import PairError
 from pgspec.repo import RepositoryError, find_root
 
 EXIT_OK = 0
@@ -35,6 +37,19 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--results", type=Path, metavar="FILE", help="write one JSON record per example and case"
     )
+    generate = commands.add_parser(
+        "generate",
+        parents=[common],
+        help="write the generated cases, the result file and the coverage report",
+    )
+    generate.add_argument(
+        "--check",
+        action="store_true",
+        help="change nothing; report every generated file that differs from the committed one",
+    )
+    generate.add_argument(
+        "--out", type=Path, metavar="DIR", help="write into DIR instead of the repository"
+    )
     fmt = commands.add_parser(
         "fmt", parents=[common], help="rewrite JSON and YAML files into canonical form"
     )
@@ -50,7 +65,31 @@ def _emit(report: Report, label: str, summary: str) -> int:
     return EXIT_FINDINGS if findings else EXIT_OK
 
 
+def _generate(arguments: argparse.Namespace, root: Path) -> int:
+    try:
+        generated = generate(root)
+    except (GenerationError, PairError) as error:
+        print(f"pgspec generate: {error}", file=sys.stderr)  # noqa: T201 - the error is the output
+        return EXIT_FINDINGS
+    if arguments.check:
+        differing = differences(generated, root)
+        for line in differing:
+            print(line)  # noqa: T201 - the differences are the output of this program
+        count = len(generated.files)
+        # The lines of a diff are indented; every other line is one file that differs.
+        files = sum(1 for line in differing if not line.startswith(" "))
+        print(f"pgspec generate --check: {files} differences; {count} generated files")  # noqa: T201
+        return EXIT_FINDINGS if differing else EXIT_OK
+    out: Path | None = arguments.out
+    target = root if out is None else out
+    for path in write(generated, target, remove_stale=out is None):
+        print(f"wrote {path}")  # noqa: T201 - progress is the output of this program
+    return EXIT_OK
+
+
 def _run(arguments: argparse.Namespace, root: Path) -> int:
+    if arguments.command == "generate":
+        return _generate(arguments, root)
     if arguments.command == "check":
         report = run_check(root)
         results: Path | None = arguments.results

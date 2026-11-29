@@ -1,0 +1,2595 @@
+{
+  "formatVersion": 1,
+  "engine": {
+    "name": "pgspec",
+    "version": "0.1.0"
+  },
+  "specVersion": "0.1.0",
+  "cases": [
+    {
+      "id": "validation-agent-skill-listed-twice",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV094"
+    },
+    {
+      "id": "validation-assignability-arrays-any-array-into-typed-array",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-into-any-array",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-arrays-array-items-contravariant-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-items-covariant",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-arrays-array-length-into-narrower",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-length-into-wider",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-arrays-array-min-items-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-distinct-tuple-into-unique",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-empty-array-into-anything-array",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-arrays-nested-array",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-arrays-nested-array-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-plain-into-unique",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-single-item-into-unique",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-arrays-unique-into-plain",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-date-enum-into-date",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date-time",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date-with-pattern",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-date-time-into-zulu-date-time",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-with-pattern-into-date",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-duration-into-string-with-p",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-email-into-uri",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-hostname-into-hostname",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-invalid-date-enum-into-date",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-ipv4-into-ipv6",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-string-into-date",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-time-into-time",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-formats-uuid-into-length",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-zulu-date-time-into-date-time",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-finite-key-map-into-closed-record",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-key-pattern-into-wider-key-pattern",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-key-pattern-with-length-into-key-pattern",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-map",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-map-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-open-record",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-open-record-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-required-record",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-key-pattern-into-plain-map",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-map-of-objects-into-map-of-open-objects",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-map-with-excluded-key-into-open-record",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-open-record-into-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-plain-map-into-key-pattern",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map-wrong-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map-wrong-value",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-null-into-nullable",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-array",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-enum",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-enum-into-non-nullable",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-into-nullable-narrower",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-into-nullable-wider",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-object-into-optional-member",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-string-into-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-type-array-into-union",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-required-member-into-nullable-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-string-into-nullable-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-nullable-union-into-nullable-type-array",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-integer-into-enum",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-integer-into-smaller-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-into-unbounded",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-decimal-multiple-of",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-decimal-multiple-of-reverse",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-empty-range-is-assignable-to-anything-numeric",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-exact-decimal-bounds",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-exact-decimal-bounds-reverse",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-exclusive-into-inclusive-same-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-exclusive-max-into-inclusive-max",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-half-steps-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-inclusive-into-exclusive-same-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-inclusive-max-into-exclusive-max",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-int32-into-int64",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-exclusive-into-inclusive-shifted",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-inclusive-into-exclusive-shifted",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-into-multiple-of-fraction",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-just-outside",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-range-into-narrower",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-range-into-wider",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integers-into-integer-branch",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integral-number-into-integer",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-multiple-of-into-divisor",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-multiple-of-into-non-divisor",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-number-into-multiple-of",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-number-split-across-integer-and-fraction-branches",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-number-with-integral-step-into-integer-range",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-point-above-one-into-maximum-one",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-above-one-into-minimum-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-point-below-one-into-maximum-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-point-below-one-into-minimum-one",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-above-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-below-one",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-above-one",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-below-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-safe-integer-into-unbounded",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-single-point-into-multiple-of",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-small-lattice-enumerated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-small-lattice-misses-one",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-unbounded-into-bounded",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-unbounded-into-safe-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-any-object-into-closed",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-closed-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-closed-into-target-with-extra-optional",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-defaulted-optional-into-required",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-depth-subtyping",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-depth-subtyping-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-empty-closed-into-empty-open",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-missing-into-required",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-nested-object-depth",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-nested-object-depth-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-open-into-closed",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-open-into-open",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-open-into-open-with-typed-optional",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-optional-into-required",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-required-into-optional",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-typed-member-into-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-objects-unknown-member-into-typed",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-width-subtyping-into-closed",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-width-subtyping-into-open",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-alternation-into-class",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-alternation-into-one-option",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-anchored-into-unanchored",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-bounded-repeat-into-plus",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-currency-code-into-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-digit-escape-into-class",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-dot-excludes-newline",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-kebab-case-into-lower-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-length-into-pattern",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-lower-case-into-kebab-case",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-negated-class",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-negated-class-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-and-length-together",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-length",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-narrower-class",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-plain-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-shorter-length",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-wider-class",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-plain-string-into-pattern",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-plus-into-bounded-repeat",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-space-escape-is-ascii",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-string-into-dot-star",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-string-into-unanchored-dot-star",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-unanchored-into-anchored",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-unanchored-into-unanchored",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-unicode-literal",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-patterns-word-escape-into-class",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-annotations-are-ignored",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-anything",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-union-of-every-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-boolean-into-boolean",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-boolean-into-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-integer-into-number",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-null-into-null",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-null-into-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-number-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-anything",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-finite-unrolling-into-recursive",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-inline-into-ref",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-non-nullable-next",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-optional-next",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-mutual-recursion",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-recursive-into-finite-unrolling",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-ref-chain",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-ref-into-inline",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-deep-mismatch",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-narrower-tree",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-wider-tree",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-63-references-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-63-references-into-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-64-references-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-64-references-into-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-65-references-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-65-references-into-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-67-references-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-67-references-into-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-63-references",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-64-references",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-65-references",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-67-references",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-63-references",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-64-references",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-65-references",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-67-references",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-const-into-enum",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-const-into-other-const",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-length",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-length-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-string-with-pattern",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-string-with-pattern-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-finite-pattern-into-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-length-counts-code-points",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-length-into-narrower",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-length-into-wider",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-min-length-into-plain",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-mixed-literals-into-union",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-mixed-literals-into-union-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-string-enum-subset",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-strings-string-enum-superset",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-string-into-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-unbounded-into-min-length",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-zero-length-into-enum",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-array-into-tuple",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-bounded-array-into-tuple",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-closed-tuple-into-open-tuple",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-emitter-tuple-without-items-false",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-open-tuple-into-closed-tuple",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-optional-second-item",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-array",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-array-of-other",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-wider-items",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-wrong-items",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-longer-prefix",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-rest",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-string-rest",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-anyof-into-oneof",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-discriminated-union",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-discriminated-union-wrong-member",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-union",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-open-object",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-subset",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-integer-tag",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-nullable-discriminated-union",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-object-and-null-union-into-same",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-oneof-discriminated-into-wider-branches",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-oneof-into-anyof",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-oneof-into-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-optional-tag-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-string-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-enum-split-into-branches",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-tag-enum-split-misses-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-one-into-union-with-tags-true-and-one",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-true-into-union-with-tags-true-and-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-undiscriminated-object-target",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-unfixed-tag-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-branch-constraints",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-union-branch-constraints-fail",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-into-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-into-narrower-union",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-into-wider-union",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-unions-unknown-tag-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-binding-missing-in-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-binding-of-wrong-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-channel-to-deprecated-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-to-draft-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-to-missing-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-to-released-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-composite-connection-of-other-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV046"
+    },
+    {
+      "id": "validation-composite-connection-unbound",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV046"
+    },
+    {
+      "id": "validation-composite-connections-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-composite-maps-unknown-connection",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV045"
+    },
+    {
+      "id": "validation-connection-configuration-invalid",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV038"
+    },
+    {
+      "id": "validation-connection-configuration-left-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV038"
+    },
+    {
+      "id": "validation-connection-local-name-unknown",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV043"
+    },
+    {
+      "id": "validation-connection-model-through-other-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV044"
+    },
+    {
+      "id": "validation-connection-of-a-declared-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-connection-required-secret-missing",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV040"
+    },
+    {
+      "id": "validation-connection-secret-undeclared",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV039"
+    },
+    {
+      "id": "validation-connection-type-configuration-open",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV048"
+    },
+    {
+      "id": "validation-connection-type-secret-in-configuration",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV049"
+    },
+    {
+      "id": "validation-connection-type-undeclared",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV037"
+    },
+    {
+      "id": "validation-edge-composite-result",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-end-output-of-wrong-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-end-output-unbounded-into-bounded",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-guardrail-output-not-a-verdict",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-initial-state-out-of-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-output-not-a-score",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-sub-graph-without-result-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV024"
+    },
+    {
+      "id": "validation-edge-trigger-input-into-process",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-trigger-payload-into-process",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-with-left-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-with-literal-of-wrong-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-with-member-the-target-does-not-declare",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-effect-allowed-and-denied",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV053"
+    },
+    {
+      "id": "validation-effect-approval-never-applies",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV055"
+    },
+    {
+      "id": "validation-effect-composite-missing-element-effect",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV052"
+    },
+    {
+      "id": "validation-effect-condition-source-writes",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV056"
+    },
+    {
+      "id": "validation-effect-declared-by-package",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-effect-deterministic-metric-calls-model",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV057"
+    },
+    {
+      "id": "validation-effect-not-permitted-by-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-effect-prompt-without-model-invoke",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV051"
+    },
+    {
+      "id": "validation-effect-undeclared",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV050"
+    },
+    {
+      "id": "validation-expression-assignee-not-a-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-expression-branch-condition-an-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-expression-host-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-expression-map-items-not-a-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-expression-pgx001-unexpected-token",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX001"
+    },
+    {
+      "id": "validation-expression-pgx002-unterminated-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX002"
+    },
+    {
+      "id": "validation-expression-pgx003-ends-early",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX003"
+    },
+    {
+      "id": "validation-expression-pgx004-reserved-word",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX004"
+    },
+    {
+      "id": "validation-expression-pgx005-too-long",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX005"
+    },
+    {
+      "id": "validation-expression-pgx006-unsigned-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX006"
+    },
+    {
+      "id": "validation-expression-pgx007-unclosed-embedding",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX007"
+    },
+    {
+      "id": "validation-expression-pgx008-escape",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX008"
+    },
+    {
+      "id": "validation-expression-pgx009-integer-literal-too-large",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX009"
+    },
+    {
+      "id": "validation-expression-pgx101-triple-equals",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX101"
+    },
+    {
+      "id": "validation-expression-pgx102-not-double-equals",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX102"
+    },
+    {
+      "id": "validation-expression-pgx103-optional-chaining",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX103"
+    },
+    {
+      "id": "validation-expression-pgx104-nullish-coalescing",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX104"
+    },
+    {
+      "id": "validation-expression-pgx105-length",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX105"
+    },
+    {
+      "id": "validation-expression-pgx106-arrow-function",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX106"
+    },
+    {
+      "id": "validation-expression-pgx107-backtick",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX107"
+    },
+    {
+      "id": "validation-expression-pgx108-undefined",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX108"
+    },
+    {
+      "id": "validation-expression-pgx109-single-equals",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX109"
+    },
+    {
+      "id": "validation-expression-pgx110-and-word",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX110"
+    },
+    {
+      "id": "validation-expression-pgx111-includes",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX111"
+    },
+    {
+      "id": "validation-expression-pgx112-string-plus-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX112"
+    },
+    {
+      "id": "validation-expression-pgx113-parse-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX113"
+    },
+    {
+      "id": "validation-expression-pgx114-optional-compared-with-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX114"
+    },
+    {
+      "id": "validation-expression-pgx115-double-times-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX115"
+    },
+    {
+      "id": "validation-expression-pgx116-chained-comparison",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX116"
+    },
+    {
+      "id": "validation-expression-pgx117-list-as-condition",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX117"
+    },
+    {
+      "id": "validation-expression-pgx118-typeof",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX118"
+    },
+    {
+      "id": "validation-expression-pgx119-hyphenated-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX119"
+    },
+    {
+      "id": "validation-expression-pgx119-hyphenated-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX119"
+    },
+    {
+      "id": "validation-expression-pgx201-input-in-trigger",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx201-item-outside-body",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx201-state-without-state-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx201-unknown-variable",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx202-unknown-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX202"
+    },
+    {
+      "id": "validation-expression-pgx203-no-overload",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX203"
+    },
+    {
+      "id": "validation-expression-pgx204-method-of-another-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX204"
+    },
+    {
+      "id": "validation-expression-pgx205-optional-without-presence-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX205"
+    },
+    {
+      "id": "validation-expression-pgx206-nullable-without-null-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX206"
+    },
+    {
+      "id": "validation-expression-pgx207-literal-not-in-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX207"
+    },
+    {
+      "id": "validation-expression-pgx208-branches-without-common-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX208"
+    },
+    {
+      "id": "validation-expression-pgx209-field-of-one-variant",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX209"
+    },
+    {
+      "id": "validation-expression-pgx210-has-of-a-scope",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX210"
+    },
+    {
+      "id": "validation-expression-pgx211-iteration-variable-shadows-scope",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX211"
+    },
+    {
+      "id": "validation-expression-pgx212-pattern-not-a-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX212"
+    },
+    {
+      "id": "validation-expression-pgx213-list-indexed-by-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX213"
+    },
+    {
+      "id": "validation-expression-pgx214-in-a-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX214"
+    },
+    {
+      "id": "validation-expression-pgx215-required-compared-with-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX215"
+    },
+    {
+      "id": "validation-expression-pgx216-list-in-template",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX216"
+    },
+    {
+      "id": "validation-expression-pgx217-field-without-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX217"
+    },
+    {
+      "id": "validation-expression-pgx218-timestamp-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGX218"
+    },
+    {
+      "id": "validation-expression-trigger-filter-not-a-bool",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-expression-wait-timestamp-a-plain-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-file-reference-directory",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-file-reference-leaves-package",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-file-reference-missing",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-file-reference-not-text",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-file-reference-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-graph-agent-reaches-itself",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV036"
+    },
+    {
+      "id": "validation-graph-composite-calls-itself",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV036"
+    },
+    {
+      "id": "validation-graph-loop-through-skill",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-graph-loop-without-exit",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV033"
+    },
+    {
+      "id": "validation-graph-loop-without-wait",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV034"
+    },
+    {
+      "id": "validation-graph-next-names-no-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV030"
+    },
+    {
+      "id": "validation-graph-route-into-sub-graph",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV031"
+    },
+    {
+      "id": "validation-graph-step-identifier-repeated-in-body",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV029"
+    },
+    {
+      "id": "validation-graph-step-unreachable",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV032"
+    },
+    {
+      "id": "validation-graph-subprocess-recursion-with-end",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-graph-subprocess-recursion-without-end",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV035"
+    },
+    {
+      "id": "validation-identity-same-skill-version-twice",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV012"
+    },
+    {
+      "id": "validation-identity-two-environments-of-one-name",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV012"
+    },
+    {
+      "id": "validation-identity-two-versions-are-distinct",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-lockfile-matches",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-lockfile-names-another-package",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-lockfile-package-digest-wrong",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-lockfile-reference-recorded-twice",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-package-dependency-unresolvable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-package-depends-on-itself",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV067"
+    },
+    {
+      "id": "validation-package-descriptor-misplaced",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-package-effect-in-other-namespace",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV071"
+    },
+    {
+      "id": "validation-package-exports-missing-manifest",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV069"
+    },
+    {
+      "id": "validation-package-manifest-path-missing",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-package-symbolic-link",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-package-two-dependencies-export-one-skill",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV070"
+    },
+    {
+      "id": "validation-policy-drift-metric-unknown",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV115"
+    },
+    {
+      "id": "validation-policy-drift-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-policy-drift-without-evaluation",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV117"
+    },
+    {
+      "id": "validation-policy-drift-without-full-payloads",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-policy-performance-without-threshold",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV116"
+    },
+    {
+      "id": "validation-policy-two-for-one-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV114"
+    },
+    {
+      "id": "validation-process-assign-unknown-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV081"
+    },
+    {
+      "id": "validation-process-assign-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-process-assign-value-of-wrong-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-process-declares-core-error-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV084"
+    },
+    {
+      "id": "validation-process-end-with-output-and-fail",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV077"
+    },
+    {
+      "id": "validation-process-end-without-output-or-fail",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV077"
+    },
+    {
+      "id": "validation-process-failure-undeclared-error",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV083"
+    },
+    {
+      "id": "validation-process-initial-state-without-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV079"
+    },
+    {
+      "id": "validation-process-max-delay-below-delay",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV086"
+    },
+    {
+      "id": "validation-process-parallel-one-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV076"
+    },
+    {
+      "id": "validation-process-retry-on-error-it-cannot-fail-with",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV082"
+    },
+    {
+      "id": "validation-process-set-without-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV079"
+    },
+    {
+      "id": "validation-process-state-open-record",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV080"
+    },
+    {
+      "id": "validation-process-state-without-initial-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV078"
+    },
+    {
+      "id": "validation-process-zero-timeout",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV085"
+    },
+    {
+      "id": "validation-prompt-placeholder-and-variable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-prompt-placeholder-without-variable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-prompt-variable-without-placeholder",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-custom-tag",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-duplicate-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-not-a-number",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-two-documents",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reference-ambiguous-in-agent-skills",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV017"
+    },
+    {
+      "id": "validation-reference-name-too-long",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV013, PGV015"
+    },
+    {
+      "id": "validation-reference-no-version-in-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV015"
+    },
+    {
+      "id": "validation-reference-pre-release-not-admitted",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV015"
+    },
+    {
+      "id": "validation-reference-range-admits-nothing",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV014, PGV015"
+    },
+    {
+      "id": "validation-reference-to-another-kind",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV016"
+    },
+    {
+      "id": "validation-reference-trigger-target-unresolved",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV015"
+    },
+    {
+      "id": "validation-reference-unresolved",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV015"
+    },
+    {
+      "id": "validation-registry-breaking-change-in-major-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-registry-breaking-change-in-minor-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-registry-build-metadata-only",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-registry-same-version-other-digest",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-registry-same-version-same-digest",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-registry-transition-not-allowed",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-registry-transition-retire-deprecated",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-schema-agent-approval-without-effect",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-cost-currency-lower-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-cost-negative",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-guardrail-check-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-missing-policy",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-without-output",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-zero-turns",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-connection-literal-secret",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-connection-missing-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-connection-secret-name-hyphenated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-extra-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-missing-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-missing-spec",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-not-an-object",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-wrong-api-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-binding-without-connection",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-channel-points-to-range",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-payload-capture-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-secret-store-without-store",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-name-too-long",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-name-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-version-leading-zero",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-version-not-semver",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-versioned-kind-without-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-dependency-range-invalid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-effect-without-description",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-export-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-manifest-path-hidden",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-without-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-allow-unreleased-not-boolean",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-drift-without-window",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-security-severity-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-unknown-gate",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-without-environments",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-backoff-multiplier-below-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-branch-case-without-when",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-branch-without-cases",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-branch-without-default",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-end-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-error-type-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-error-type-without-description",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-failure-without-error",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-human-assignee-without-prefix",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-human-escalation-without-timeout",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-map-concurrency-zero",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-map-item-name-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-map-without-body",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-missing-start",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-parallel-unknown-join",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-retry-zero-attempts",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-skill-step-uses-without-range",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-skill-step-without-next",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-step-identifier-hyphenated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-step-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-step-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-subprocess-unknown-mode",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-timeout-not-a-duration",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-wait-until-unknown-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-wait-until-with-two-conditions",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-composite-element-identifier-hyphenated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-composite-without-result",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-connection-type-with-spaces",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-effect-listed-twice",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-effect-without-domain",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-implementation-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-input-object-without-closure",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-missing-effects",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-model-temperature-negative",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-prompt-with-member-of-code",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-prompt-without-model",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-aggregate-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-metric-class-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-target-skill",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-threshold-above-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-without-dataset",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-api-with-input",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-api-without-mode",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-cron-four-fields",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-once-without-offset",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-schedule-catch-up-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-state-unknown-event",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-target-without-channel",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-unknown-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-unsigned-webhook-with-secret",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-agent-without-skills",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-api-trigger",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-environment-empty",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-eval-suite",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-map-step",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-package-without-spec-members",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-policy-and-environment",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-process-and-skill",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-scope-error-read-after-completion",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV026"
+    },
+    {
+      "id": "validation-scope-error-read-in-handler",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-scope-item-named-input",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV028"
+    },
+    {
+      "id": "validation-scope-item-named-reserved-word",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV028"
+    },
+    {
+      "id": "validation-scope-item-shadows-enclosing-item",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV028"
+    },
+    {
+      "id": "validation-scope-output-read-after-failure",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV025"
+    },
+    {
+      "id": "validation-scope-step-named-true",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV027"
+    },
+    {
+      "id": "validation-scope-step-not-certain",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV025"
+    },
+    {
+      "id": "validation-scope-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-secret-missing-in-store",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-secret-present-in-store",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-secret-store-absent",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-skill-element-identifier-repeated",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV087"
+    },
+    {
+      "id": "validation-suite-currency-not-assigned",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV113"
+    },
+    {
+      "id": "validation-suite-dataset-empty",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-suite-dataset-identifier-repeated",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-suite-dataset-input-invalid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-suite-dataset-not-a-record",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-suite-dataset-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-suite-model-judged-metric-not-prompt",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV111"
+    },
+    {
+      "id": "validation-suite-without-judge",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV112"
+    },
+    {
+      "id": "validation-trigger-channel-config-invalid",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV103"
+    },
+    {
+      "id": "validation-trigger-channel-missing-in-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-trigger-channel-type-undeclared",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV102"
+    },
+    {
+      "id": "validation-trigger-channel-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-trigger-cron-minute-out-of-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV098"
+    },
+    {
+      "id": "validation-trigger-cron-range-reversed",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV098"
+    },
+    {
+      "id": "validation-trigger-manual-principal-unknown",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-trigger-once-in-the-future",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `now`"
+    },
+    {
+      "id": "validation-trigger-once-in-the-past",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `now`"
+    },
+    {
+      "id": "validation-trigger-state-starts-itself",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV101"
+    },
+    {
+      "id": "validation-trigger-state-step-unknown",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV100"
+    },
+    {
+      "id": "validation-trigger-state-task-of-non-human-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV100"
+    },
+    {
+      "id": "validation-trigger-time-zone-unknown",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV097"
+    },
+    {
+      "id": "validation-trigger-type-context-not-a-record",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV104"
+    },
+    {
+      "id": "validation-type-bounds-admit-nothing",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV010"
+    },
+    {
+      "id": "validation-type-const-of-another-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV009"
+    },
+    {
+      "id": "validation-type-enum-null-without-nullable-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV009"
+    },
+    {
+      "id": "validation-type-items-false-without-prefix",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV011"
+    },
+    {
+      "id": "validation-type-lengths-admit-nothing",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV010"
+    },
+    {
+      "id": "validation-type-pattern-unbalanced-group",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV004"
+    },
+    {
+      "id": "validation-type-recursion-not-guarded",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-reference-to-missing-definition",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-reference-to-missing-file",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-required-not-declared",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV008"
+    },
+    {
+      "id": "validation-type-union-not-disjoint",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV005"
+    },
+    {
+      "id": "validation-type-union-objects-without-discriminator",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV005"
+    },
+    {
+      "id": "validation-version-number-not-exact-in-canonical-json",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV058"
+    }
+  ],
+  "totals": {
+    "cases": 564,
+    "pass": 242,
+    "fail": 0,
+    "skip": 322,
+    "error": 0
+  }
+}

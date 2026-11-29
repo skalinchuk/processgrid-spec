@@ -94,6 +94,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Conformance](../conformance/README.md) — the format of a case, the types `validation`, `expression` and `decide`, running the suite and claiming conformance.
 - [`case.schema.json`](../conformance/case.schema.json) — the schema of a conformance case.
 - [`result.schema.json`](../conformance/result.schema.json) — the schema of the result file of a run of the suite.
+- [`COVERAGE.md`](../conformance/COVERAGE.md) — which codes and which rules of the semantics the cases cover, and which validation cases the checker of this repository executes (generated).
 
 ## Schemas
 

@@ -33,7 +33,8 @@ Checks (all of them when none is named):
   lint       ruff check and ruff format --check
   types      pyright and mypy
   tests      pytest
-  spec       pgspec check: schemas, examples, conformance cases, formatting
+  spec       pgspec check: schemas, examples, conformance cases, formatting;
+             pgspec generate --check: the generated files are what the generator writes
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml
   spikes     the verify.sh of every spike under spikes/, each in its own directory
@@ -141,6 +142,17 @@ check_spec() {
     SUMMARY="nothing to check: ${joined%, } (${SUMMARY})"
     return 1
   fi
+  # The generated files — the assignability cases, the result file of the schema-level
+  # cases and the coverage report — are written again and compared with the committed ones.
+  local generated
+  status=0
+  generated="$(in_tools pgspec --root "$ROOT" generate --check 2>&1)" || status=$?
+  printf '%s\n' "$generated"
+  if ((status != 0)); then
+    SUMMARY="generated files are out of date: $(printf '%s\n' "$generated" | tail -n 1)"
+    return 1
+  fi
+  SUMMARY+="; $(printf '%s\n' "$generated" | tail -n 1 | sed 's/^pgspec generate --check: //')"
 }
 
 check_shell() {

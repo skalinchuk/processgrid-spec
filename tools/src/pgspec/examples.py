@@ -18,6 +18,7 @@ from pgspec.config import (
     SCHEMA_SUFFIX,
     SIDECAR_SUFFIX,
 )
+from pgspec.conformance import awaiting, execute
 from pgspec.diagnostics import Diagnostic, DiagnosticTable
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
@@ -327,6 +328,29 @@ def _without_manifests(path: str, case: dict[str, JsonValue]) -> list[Finding]:
     return [Finding(path, Code.CASE_WITHOUT_MANIFESTS, message, pointer="/given/manifests")]
 
 
+def is_suite_case(path: str) -> bool:
+    """Whether ``path`` is a case of the suite, as opposed to a self-test."""
+    return path.startswith(CASE_SUITE_ROOT + "/") and _is_case(path)
+
+
+def _unmet(
+    path: str, case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
+) -> list[Finding]:
+    """Execute a schema-level validation case of the suite; report it when it is not met."""
+    if awaiting(case) is not None:
+        return []
+    execution = execute(case, schemas, table)
+    return [
+        Finding(
+            path,
+            Code.CASE_NOT_MET,
+            f"schema validation does not meet the case: {difference}",
+            pointer="/expect",
+        )
+        for difference in execution.differences
+    ]
+
+
 def _duplicate_ids(owners: dict[str, list[Outcome]]) -> None:
     """Report every case whose ``id`` another case has too, naming the others."""
     for identifier, outcomes in owners.items():
@@ -381,5 +405,7 @@ def check_cases(
         elif document is not None:
             outcome.actual = schemas.diagnose(CASE_SCHEMA_PATH, document[0], table)
             _reject(outcome, Code.CASE_INVALID)
+            if not outcome.findings and isinstance(case, dict) and is_suite_case(path):
+                outcome.findings.extend(_unmet(path, case, schemas, table))
     _duplicate_ids(owners)
     return outcomes

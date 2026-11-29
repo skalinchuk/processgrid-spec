@@ -57,6 +57,7 @@ class Code(StrEnum):
     CASE_MISPLACED = "PGC003"
     CASE_SOURCE_UNKNOWN = "PGC004"
     CASE_WITHOUT_MANIFESTS = "PGC005"
+    CASE_NOT_MET = "PGC006"
 
 
 @dataclass(frozen=True, order=True)

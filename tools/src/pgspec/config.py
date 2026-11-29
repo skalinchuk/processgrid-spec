@@ -46,3 +46,11 @@ MANIFEST_KINDS = (
     "EvalSuite",
     "Policy",
 )
+
+# The area of the diagnostics of a schema violation: the only ones the checker reports
+# when it runs conformance cases.
+SCHEMA_DIAGNOSTIC_AREA = "S"
+# The version of the specification whose suite the checker runs, as its result file says.
+SPEC_VERSION = "0.1.0"
+CASE_RESULTS_PATH = "conformance/results/schema-level.json"
+COVERAGE_PATH = "conformance/COVERAGE.md"

@@ -1,0 +1,337 @@
+"""The coverage report of the conformance suite, `conformance/COVERAGE.md`.
+
+The report is generated from what the repository holds — the cases of the suite, the
+registry of diagnostic codes and the rule identifiers of the semantics — and is never
+edited by hand. It says, for every validation case, whether the checker of this
+repository executes it; for every code, which cases expect it; and for every numbered
+rule of the semantics, which decide cases cite it.
+"""
+
+import re
+from dataclasses import dataclass
+
+from pgspec.conformance import Entry, awaiting, expected_codes
+from pgspec.documents import JsonValue
+from pgspec.pairs import ID_PREFIX
+
+# Codes that no case can exercise portably, each with the reason. They depend on the
+# engine itself — its resources, or what it supports — and no data given to a case
+# decides them the same way on every engine.
+ENGINE_SPECIFIC = {
+    "PGV022": (
+        "a limit of the resources of an engine, which differs from engine to engine; the "
+        "algorithm itself never answers with it"
+    ),
+    "PGV042": "which providers of models an engine recognises is up to the engine",
+    "PGV090": (
+        "the form of an entrypoint depends on the runtime, and the runtimes an engine supports "
+        "are up to the engine"
+    ),
+    "PGV091": "which runtimes of code an engine supports is up to the engine",
+    "PGV092": (
+        "which adapters are supplied, and by whom, is up to the engine: no manifest declares an "
+        "adapter"
+    ),
+    "PGV093": (
+        "the configuration schema of an adapter belongs to the adapter, which the engine supplies"
+    ),
+    "PGV095": "the currencies an engine can account cost in are up to the engine",
+    "PGX309": (
+        "the cost limit of an evaluation is a permission of an engine (MAY), not a requirement "
+        "every engine meets at the same point"
+    ),
+}
+
+CHECKER_REASON = (
+    "a finding of the checker of this repository about its own files; an engine never reports it,"
+    " and the tests of the checker cover it"
+)
+
+_RULE = re.compile(r"^\*\*([ECI]-[A-Z]+-[0-9]+)\.", re.MULTILINE)
+_AREA_ORDER = {"S": 0, "V": 1, "X": 2}
+# Keywords whose value maps names to schemas: the names are not keywords.
+_NAME_MAPS = ("properties", "$defs", "patternProperties", "dependentSchemas")
+_GENERATED_LABEL = f"generated assignability cases (`{ID_PREFIX}*`)"
+
+
+@dataclass(frozen=True)
+class SuiteCase:
+    """A case of the suite as the report needs it."""
+
+    identifier: str
+    path: str
+    document: dict[str, JsonValue]
+
+    @property
+    def kind(self) -> str:
+        """Return the type of the case."""
+        return str(self.document.get("type"))
+
+    @property
+    def rules(self) -> list[str]:
+        """Return the rule identifiers the case cites."""
+        rules = self.document.get("rules")
+        return [rule for rule in rules if isinstance(rule, str)] if isinstance(rules, list) else []
+
+
+def rule_identifiers(chapters: dict[str, str]) -> dict[str, str]:
+    """Return every numbered rule of the semantics, by identifier, with the chapter it is in."""
+    found: dict[str, str] = {}
+    for path in sorted(chapters):
+        for identifier in _RULE.findall(chapters[path]):
+            found.setdefault(identifier, path)
+    return found
+
+
+def _rule_order(identifier: str) -> tuple[str, str, int]:
+    chapter, area, number = identifier.split("-")
+    return chapter, area, int(number)
+
+
+def _ids(cases: list[str]) -> str:
+    """Return a list of case ids, with the generated cases counted, not listed."""
+    generated = [case for case in cases if case.startswith(ID_PREFIX)]
+    named = [f"`{case}`" for case in sorted(cases) if not case.startswith(ID_PREFIX)]
+    if generated:
+        named.append(f"{len(generated)} {_GENERATED_LABEL}")
+    return ", ".join(named)
+
+
+def _percent(part: int, whole: int) -> str:
+    if whole == 0:
+        return "none"
+    return f"{part} of {whole} ({100 * part / whole:.1f} %)"
+
+
+def _summary(cases: list[SuiteCase], entries: dict[str, Entry]) -> list[str]:
+    lines = [
+        "## Summary",
+        "",
+        "| Type | Cases | Executed by the checker of this repository | Await an engine |",
+        "| --- | --- | --- | --- |",
+    ]
+    for kind in ("validation", "expression", "decide"):
+        of_kind = [case for case in cases if case.kind == kind]
+        executed = sum(1 for case in of_kind if entries[case.identifier].outcome != "skip")
+        lines.append(f"| {kind} | {len(of_kind)} | {executed} | {len(of_kind) - executed} |")
+    generated = sum(1 for case in cases if case.identifier.startswith(ID_PREFIX))
+    lines += [
+        "",
+        f"Of the validation cases, {generated} are generated from the assignability pairs "
+        "of the type profile by `tools/src/pgspec/pairs.py`.",
+        "",
+    ]
+    return lines
+
+
+def _validation(cases: list[SuiteCase], entries: dict[str, Entry]) -> list[str]:
+    lines = [
+        "## Validation cases",
+        "",
+        "Whether the checker of this repository executes each validation case. It executes a "
+        "case whose result schema validation alone decides: one that gives only manifests "
+        "and expects no diagnostic beyond the codes of the area `S`. Every other case awaits "
+        "an engine, for the reason given.",
+        "",
+        "| Case | Expects | Executed |",
+        "| --- | --- | --- |",
+    ]
+    for case in cases:
+        if case.kind != "validation":
+            continue
+        codes = ", ".join(f"`{code}`" for code in expected_codes(case.document)) or "nothing"
+        entry = entries[case.identifier]
+        if entry.outcome == "skip":
+            executed = "awaits an engine: " + str(awaiting(case.document))
+        else:
+            executed = f"by the checker ({entry.outcome})"
+        lines.append(f"| `{case.identifier}` | {codes} | {executed} |")
+    lines.append("")
+    return lines
+
+
+def unreachable_schema_codes(
+    keywords: dict[str, str], fallback: str, manifest_schemas: list[JsonValue]
+) -> dict[str, str]:
+    """Return the codes of the area `S` that no manifest can be given, each with the reason.
+
+    A code is reported for a violation of one of its keywords; when no schema that a manifest
+    is validated against uses any of them, no manifest violates them. `items` counts only
+    as `items: false`, since a failure inside an item schema is reported at the item. The
+    fallback code is reported only for a schema that is `false` elsewhere.
+    """
+    used: set[str] = set()
+    false_elsewhere = False
+
+    def walk(node: JsonValue, keyword: str | None) -> None:
+        nonlocal false_elsewhere
+        if node is False and keyword not in (None, "additionalProperties", "items"):
+            false_elsewhere = True
+        if isinstance(node, list):
+            for item in node:
+                walk(item, keyword)
+        if not isinstance(node, dict):
+            return
+        for name, value in node.items():
+            if keyword in _NAME_MAPS:
+                walk(value, None)
+                continue
+            if name == "items" and value is False:
+                used.add("items")
+            elif name not in {"items", "unevaluatedItems"}:
+                used.add(name)
+            walk(value, name)
+
+    for schema in manifest_schemas:
+        walk(schema, None)
+    reasons: dict[str, str] = {}
+    by_code: dict[str, list[str]] = {}
+    for keyword, code in keywords.items():
+        by_code.setdefault(code, []).append(keyword)
+    for code, names in sorted(by_code.items()):
+        if "$ref" in names:
+            reasons[code] = (
+                "every reference of the schemas of the manifests resolves, which the checker "
+                "of this repository checks (`PGM006`)"
+            )
+        elif not used.intersection(names):
+            listed = ", ".join(
+                "`items: false`" if name == "items" else f"`{name}`" for name in sorted(names)
+            )
+            reasons[code] = f"no schema of a manifest uses {listed}, so no manifest can violate it"
+    if not false_elsewhere:
+        reasons[fallback] = (
+            "no schema of a manifest has a `false` subschema beyond `additionalProperties` "
+            "and `items`, so no violation falls to the fallback code"
+        )
+    return reasons
+
+
+def _codes(
+    cases: list[SuiteCase],
+    registry: dict[str, dict[str, JsonValue]],
+    unreachable: dict[str, str],
+) -> list[str]:
+    covering: dict[str, list[str]] = {}
+    for case in cases:
+        for code in expected_codes(case.document):
+            covering.setdefault(code, []).append(case.identifier)
+    engine = sorted(
+        (code for code, entry in registry.items() if entry.get("reportedBy") == "engine"),
+        key=lambda code: (_AREA_ORDER.get(code[2], 9), code),
+    )
+    checker = sorted(
+        code for code, entry in registry.items() if entry.get("reportedBy") != "engine"
+    )
+    covered = [code for code in engine if code in covering]
+    lines = [
+        "## Diagnostic codes",
+        "",
+        "Every code of [the registry](../schemas/common/diagnostic-codes.json) that an engine "
+        "reports, with the cases that expect it: a validation case that lists it among its "
+        "diagnostics, or an expression case whose expected error has it. "
+        f"Covered: {_percent(len(covered), len(engine))}.",
+        "",
+        "| Code | Title | Cases |",
+        "| --- | --- | --- |",
+    ]
+    for code in engine:
+        title = str(registry[code].get("title", "")).replace("|", "\\|")
+        cited = covering.get(code, [])
+        listed = _ids(cited) if cited else "none"
+        lines.append(f"| `{code}` | {title} | {listed} |")
+    uncovered = [code for code in engine if code not in covering]
+    lines += ["", "### Codes without a case", ""]
+    if not uncovered:
+        lines.append("Every code that an engine reports has a case.")
+    else:
+        lines += ["| Code | Why |", "| --- | --- |"]
+        for code in uncovered:
+            if code in ENGINE_SPECIFIC:
+                why = f"engine-specific: {ENGINE_SPECIFIC[code]}"
+            elif code in unreachable:
+                why = f"not reachable: {unreachable[code]}"
+            else:
+                why = "not covered yet"
+            lines.append(f"| `{code}` | {why} |")
+    lines += [
+        "",
+        "### Codes of the checker",
+        "",
+        f"{len(checker)} codes are not covered by cases: each is {CHECKER_REASON}. "
+        + ", ".join(f"`{code}`" for code in checker)
+        + ".",
+        "",
+    ]
+    return lines
+
+
+def _rules(cases: list[SuiteCase], rules: dict[str, str]) -> list[str]:
+    citing: dict[str, list[str]] = {}
+    for case in cases:
+        if case.kind != "decide":
+            continue
+        for rule in case.rules:
+            citing.setdefault(rule, []).append(case.identifier)
+    ordered = sorted(rules, key=_rule_order)
+    covered = [rule for rule in ordered if rule in citing]
+    lines = [
+        "## Interpreter rules",
+        "",
+        "Every numbered rule of [the semantics](../semantics/README.md#rule-identifiers), "
+        "with the decide cases that cite it in their `rules`. "
+        f"Cited: {_percent(len(covered), len(ordered))}.",
+        "",
+        "| Rule | Defined in | Decide cases |",
+        "| --- | --- | --- |",
+    ]
+    for rule in ordered:
+        listed = _ids(citing[rule]) if rule in citing else "none"
+        lines.append(f"| `{rule}` | [{rules[rule]}](../{rules[rule]}) | {listed} |")
+    uncited = [rule for rule in ordered if rule not in citing]
+    lines += ["", "### Rules without a case", ""]
+    lines.append(
+        ", ".join(f"`{rule}`" for rule in uncited) + "."
+        if uncited
+        else "Every numbered rule is cited by a decide case."
+    )
+    unknown = sorted(
+        {
+            rule
+            for rule in citing
+            if rule not in rules and re.fullmatch(r"[ECI]-[A-Z]+-[0-9]+", rule)
+        }
+    )
+    if unknown:
+        lines += [
+            "",
+            "Cited by a decide case but defined nowhere: "
+            + ", ".join(f"`{rule}`" for rule in unknown)
+            + ".",
+        ]
+    lines.append("")
+    return lines
+
+
+def coverage_report(
+    cases: list[SuiteCase],
+    entries: dict[str, Entry],
+    registry: dict[str, dict[str, JsonValue]],
+    rules: dict[str, str],
+    unreachable: dict[str, str],
+) -> str:
+    """Return the text of the coverage report."""
+    ordered = sorted(cases, key=lambda case: case.identifier)
+    lines = [
+        "# Coverage of the conformance suite",
+        "",
+        "Generated by `pgspec generate` from the cases of the suite, the registry of "
+        "diagnostic codes and the semantics; do not edit by hand. `scripts/verify.sh` fails "
+        "when this file is not what the generator writes.",
+        "",
+        *_summary(ordered, entries),
+        *_codes(ordered, registry, unreachable),
+        *_rules(ordered, rules),
+        *_validation(ordered, entries),
+    ]
+    return "\n".join(lines).rstrip("\n") + "\n"

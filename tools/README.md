@@ -232,13 +232,22 @@ express:
   `.yaml` (`PGC003`). Cases elsewhere under `conformance/`, such as the self-tests, may
   lie anywhere;
 - in a validation case, the `source` of an expected diagnostic is the name of one of the
-  given manifests, and is present when the case gives more than one manifest (`PGC004`);
+  given manifests or files, and is present when the case gives more than one of them
+  together (`PGC004`);
 - a case that gives `manifests` gives at least one: the map is not empty (`PGC005`). The
   type profile has no keyword that bounds the size of a map, so the case schema cannot
   say it.
 
 These rules are checked on every case that can be read, whether or not it can be
 validated against the case schema.
+
+A validation case of the suite that is valid against the case schema and is
+*schema-level* — it gives only manifests, and every code it expects is of the area `S` —
+is executed: each manifest is validated against the schema of its `kind`
+(`schemas/<kind>.schema.json`), or against `schemas/common/envelope.schema.json` when it
+is not an object or names no kind, and the diagnostics are compared with the expectation
+by the rules of the case format, `source` and severity included. Every difference is a
+finding `PGC006` at `/expect`. The code is in `src/pgspec/conformance.py`.
 
 The cases are found before anything else is looked at, so a case never drops out of the
 check: when the case schema is missing or not valid, every case is a finding (`PGC001`),
@@ -303,6 +312,32 @@ engine. The other static rules of the chapters are not checked here.
 ### Formatting
 
 Every JSON and YAML file must be in canonical form; see below.
+
+### Generated files
+
+`pgspec generate` writes three kinds of files, each from files of the repository alone and
+in a fixed order, so that the same tree always gives the same text:
+
+- `conformance/cases/validation/validation-assignability-*.yaml`, one validation case for
+  every pair of `spikes/schema-profile/pairs/*.yaml` (`src/pgspec/pairs.py`); a committed
+  case of that prefix that no pair gives any more is removed. A tree without the directory of pairs keeps the
+  committed cases of that prefix as they are;
+- `conformance/results/schema-level.json`, the result of running the suite, in the
+  conformance result format: `pass` or `fail` for every schema-level validation case, and
+  `skip` with the reason for every other case;
+- `conformance/COVERAGE.md`, the coverage report (`src/pgspec/coverage.py`). It discovers
+  the cases of every type and the rule identifiers of `semantics/`; nothing in it is
+  listed by hand except the reasons why an engine-specific code has no case.
+
+```sh
+uv run --project tools pgspec generate               # write them into the repository
+uv run --project tools pgspec generate --check       # report every file that differs
+uv run --project tools pgspec generate --out DIR     # write them under DIR instead
+```
+
+`--check` prints one line per file that is missing, differs (with the start of a unified
+diff) or is stale, then a summary line, and exits with status `1` when there is any.
+`scripts/verify.sh spec` runs it after `pgspec check`.
 
 ## Numbers
 
@@ -471,6 +506,7 @@ still parse.
 | `PGC003` | case of the suite does not lie at `cases/<type>/<id>.yaml` |
 | `PGC004` | expected diagnostic of a validation case does not name a manifest of the case |
 | `PGC005` | conformance case gives an empty map of manifests |
+| `PGC006` | schema-level validation case of the suite is not met by schema validation |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

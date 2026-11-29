@@ -1,0 +1,73 @@
+formatVersion: 1
+id: validation-assignability-patterns-currency-code-into-upper-case
+type: validation
+title: "Assignability, patterns: currency-code-into-upper-case"
+description: "The assignability pair `currency-code-into-upper-case` (patterns) on one edge of type to type: the input type of the agent is the source, and the input type of its input guardrail the target. The algorithm answers that the source is assignable to the target, so the edge holds and no diagnostic is reported."
+tags:
+  - assignability
+  - patterns
+rules:
+  - PGV021
+given:
+  manifests:
+    agents/check-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: check-value
+        version: "1.0.0"
+      spec:
+        description: "Reads a value of the source type; its guardrail screens the value first."
+        model:
+          connection: reader
+        instructions: Say whether the value is complete.
+        input:
+          type: string
+          pattern: "^[A-Z]{3}$"
+        output:
+          type: object
+          properties:
+            complete:
+              type: boolean
+          required:
+            - complete
+          additionalProperties: false
+        policy:
+          maxTurns: 1
+          guardrails:
+            - uses: screen-value@^1
+              check: input
+    skills/screen-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: screen-value
+        version: "1.0.0"
+      spec:
+        description: Screens a value of the target type before the agent reads it.
+        input:
+          type: string
+          pattern: "^[A-Z]+$"
+          minLength: 3
+          maxLength: 3
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          screener: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: screener
+          template: Decide whether the value may be given to the laboratory assistant.
+expect:
+  outcome: valid

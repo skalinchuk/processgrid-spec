@@ -1,0 +1,85 @@
+formatVersion: 1
+id: validation-assignability-maps-finite-key-map-into-closed-record
+type: validation
+title: "Assignability, maps: finite-key-map-into-closed-record"
+description: "The assignability pair `finite-key-map-into-closed-record` (maps) on one edge of type to type: the input type of the agent is the source, and the input type of its input guardrail the target. Every value of the source is valid against the target, but this is a conservative case of the algorithm: it answers that the source is not assignable, and assignability is what the algorithm answers, so the edge is reported. The keys can only be a or b, but a map is never compared with a closed record key by key."
+tags:
+  - assignability
+  - maps
+  - conservative
+rules:
+  - PGV021
+given:
+  manifests:
+    agents/check-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: check-value
+        version: "1.0.0"
+      spec:
+        description: "Reads a value of the source type; its guardrail screens the value first."
+        model:
+          connection: reader
+        instructions: Say whether the value is complete.
+        input:
+          type: object
+          propertyNames:
+            pattern: "^(a|b)$"
+          additionalProperties:
+            type: integer
+        output:
+          type: object
+          properties:
+            complete:
+              type: boolean
+          required:
+            - complete
+          additionalProperties: false
+        policy:
+          maxTurns: 1
+          guardrails:
+            - uses: screen-value@^1
+              check: input
+    skills/screen-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: screen-value
+        version: "1.0.0"
+      spec:
+        description: Screens a value of the target type before the agent reads it.
+        input:
+          type: object
+          properties:
+            a:
+              type: integer
+            b:
+              type: integer
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          screener: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: screener
+          template: Decide whether the value may be given to the laboratory assistant.
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: "/spec/policy/guardrails/0/uses"
+      source: agents/check-value.yaml
+      severity: error
