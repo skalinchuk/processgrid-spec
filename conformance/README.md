@@ -123,6 +123,10 @@ expect:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `given.manifests` | yes | The manifests, at least one. They are validated together, as one set. |
+| `given.files` | no | The files of the packages, by name: the context **P** of [static validation](../docs/validation.md#what-is-checked-and-against-what). See [Context beyond the manifests](#context-beyond-the-manifests). |
+| `given.environment` | no | The environment the manifests are checked for, the context **E**. |
+| `given.registry` | no | The registry the manifests are applied to, the context **R**. |
+| `given.now` | no | The time of the check. |
 | `expect.outcome` | yes | `valid` or `invalid`. |
 | `expect.diagnostics` | when the outcome is `invalid` | The diagnostics that must be reported, in any order. Which diagnostics the list can hold depends on the outcome; see [Expectations that cannot be met](#expectations-that-cannot-be-met). |
 | `expect.additionalDiagnostics` | no | `forbidden` (the default) or `allowed`. |
@@ -136,6 +140,20 @@ The engine validates the given manifests statically, without executing anything.
 3. **No others.** With `additionalDiagnostics: forbidden`, every reported diagnostic of severity `error` or `warning` is matched by an expected diagnostic in the sense of rule 2. With `allowed`, this rule does not apply.
 
 In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; a runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `expected`, `actual` and `fix` of a diagnostic are never compared. Diagnostics of severity `info` are never a reason for a case to fail.
+
+#### Context beyond the manifests
+
+Some static rules need more than the manifests: the files of a package, the environment the manifests are checked for, the registry they are applied to, or the time. The [catalogue](../docs/validation.md#the-catalogue) names, for each rule, the contexts it needs. A validation case gives a context by one optional member of `given` each, as data. **A context that a case leaves out is not given**, and an engine MUST NOT check the rules that need it for that case; a context that a case gives is the whole of that context. The context **N**, what an engine itself supports, cannot be given: rules that depend on it are engine-specific and have no case.
+
+**Packages in a case.** The names of the manifests and of the files are paths, and they say which package each belongs to. A manifest of the kind `Package` whose name is `processgrid.yaml`, or ends in `/processgrid.yaml`, is the descriptor of a package whose root is the directory of that name. Every other manifest and file belongs to the package at the nearest root above it and is a file of that package at its name relative to the root; an embedded manifest is, for every rule about packages and files, a file of its package. The packages of a case are its descriptors: a dependency resolves among them by name and range, and they are the packages available to it. A case without a descriptor has no package: its manifests form one set in which every manifest sees every other, and there are no declarations of packages.
+
+**`files`** gives the files of the packages other than the embedded manifests, as a map from the name of each file to its content: a string is a text file, written in UTF-8; `{type: bytes, base64: …}` is a file of the bytes the base64 text encodes; `{type: link, target: …}` is a symbolic link to the path written in `target`. With `files`, the case gives the context **P**: every file of every package is in the map or is an embedded manifest, and a file that is in neither does not exist. A file whose name ends in `.yaml` or `.yml` and that lies where manifests are looked for — the paths of `manifests` of its descriptor, or anywhere in its package or in a case without a descriptor — is a file of manifests and is read by the rules of [Reading a manifest](../docs/manifests/common.md#reading-a-manifest), so that a case can give a manifest that cannot be read as JSON data at all. A name in `files` is never also the name of an embedded manifest. An expected diagnostic MAY name a file of `files` in its `source`; `source` is required when the case gives more than one manifest and file together.
+
+**`environment`** gives the context **E**: `name` is the `metadata.name` of an `Environment` manifest of the case, the one the manifests are checked for; `secrets` lists the full names of the secrets its secret store holds, the prefix included; `principals` lists the users and groups that exist in it, as `user:<id>` and `group:<id>`. A list that is left out is empty.
+
+**`registry`** gives the context **R**: `versions` are the versions applied before, each with its `manifest`, as JSON data, and its `state`. The embedded manifests of a versioned kind are being applied to this registry, and the rules about applying versions are checked for them. `transition`, when given, requests a change of the state of one version, named by `kind`, `name` and `version`, to `to`, after the manifests are applied. The digest of a version is the digest of its manifest by [the digest rule](../docs/versioning.md#the-digest-rule).
+
+**`now`** is the instant of the check, an RFC 3339 date and time with an offset. Only a rule that says it reads the time of the deployment reads it.
 
 #### Expectations that cannot be met
 
@@ -260,7 +278,7 @@ A case of a reserved type is rejected by the schema: `type` accepts the three ac
 
 ## Self-tests
 
-[`selftest/`](selftest) holds two cases for each active type. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
+[`selftest/`](selftest) holds two cases for each active type, and one for the context a validation case can give. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
 
 - Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
 - Their expectations are arbitrary. No engine could produce them, and none is asked to.

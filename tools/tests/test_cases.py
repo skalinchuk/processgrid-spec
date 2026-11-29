@@ -217,9 +217,9 @@ def test_expected_diagnostic_must_name_a_manifest_of_its_case(repo: Repo) -> Non
     suite(repo).write(path, case("validation-a", extra=SOURCES))
     assert repo.codes() == [
         f"{path}#/expect/diagnostics/1/source: PGC004 'three.yaml' is not the name of a manifest "
-        "of the case",
+        "or a file of the case",
         f"{path}#/expect/diagnostics/2: PGC004 `source` is required: the case gives more than "
-        "one manifest",
+        "one manifest or file",
     ]
 
 
@@ -229,7 +229,7 @@ def test_expected_diagnostic_of_a_single_manifest_needs_no_source(repo: Repo) ->
     suite(repo).write(path, case("validation-a", extra=single))
     assert repo.codes() == [
         f"{path}#/expect/diagnostics/1/source: PGC004 'three.yaml' is not the name of a manifest "
-        "of the case"
+        "or a file of the case"
     ]
     # The rule belongs to validation cases; other types and other shapes are not looked at.
     repo.write(path, case("validation-a", extra="given: 1\nexpect:\n  diagnostics: {}\n"))

@@ -121,11 +121,23 @@
       "additionalProperties": false
     },
     "validationGiven": {
-      "description": "The input of a validation case.",
+      "description": "The input of a validation case: the manifests, and the context beyond them that some rules need. A context that is left out is not given, and the rules that need it are not checked; see conformance/README.md.",
       "type": "object",
       "properties": {
         "manifests": {
           "$ref": "#/$defs/manifests"
+        },
+        "files": {
+          "$ref": "#/$defs/files"
+        },
+        "environment": {
+          "$ref": "#/$defs/environment"
+        },
+        "registry": {
+          "$ref": "#/$defs/registry"
+        },
+        "now": {
+          "$ref": "#/$defs/now"
         }
       },
       "required": [
@@ -594,6 +606,204 @@
         "order"
       ],
       "additionalProperties": false
+    },
+    "files": {
+      "description": "The files of the packages of the case other than the embedded manifests, by name: schema files, prompts, datasets, lockfiles, and manifests given as YAML text so that the rules of reading them apply. Given, it is every such file: a file that is not listed does not exist. The map is open because its keys are names; a name has the form of `manifestName` and is not also the name of an embedded manifest.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of a file, of the form of `manifestName`.",
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+        "maxLength": 200
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "file": {
+      "description": "The content of one file: a string is a text file, encoded in UTF-8; an object is a file of arbitrary bytes or a symbolic link.",
+      "anyOf": [
+        {
+          "description": "The text of a file, which is written in UTF-8.",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/bytesFile"
+        },
+        {
+          "$ref": "#/$defs/linkFile"
+        }
+      ]
+    },
+    "bytesFile": {
+      "description": "A file given by its bytes, for content that is not UTF-8 text.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "`bytes`: the file is the bytes that `base64` encodes.",
+          "const": "bytes"
+        },
+        "base64": {
+          "description": "The bytes of the file in the base64 encoding of RFC 4648, section 4, with padding.",
+          "type": "string",
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        }
+      },
+      "required": [
+        "type",
+        "base64"
+      ],
+      "additionalProperties": false
+    },
+    "linkFile": {
+      "description": "A symbolic link.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "`link`: the file is a symbolic link.",
+          "const": "link"
+        },
+        "target": {
+          "description": "The path the link points to, as it is written in the link: relative to the directory of the link, and possibly leading out of the package.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "environment": {
+      "description": "The environment the manifests are checked for: which of the embedded `Environment` manifests it is, and what exists in it beyond the manifests.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The `metadata.name` of an `Environment` manifest of the case.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63
+        },
+        "secrets": {
+          "description": "The names of the secrets that exist in the secret store of the environment, each as the store knows it, with the prefix of the environment. Left out, the store holds no secret.",
+          "type": "array",
+          "items": {
+            "description": "The full name of one secret in the store.",
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "principals": {
+          "description": "The users and groups that exist in the environment, each written `user:<id>` or `group:<id>`. Left out, there are none.",
+          "type": "array",
+          "items": {
+            "description": "One user or group.",
+            "type": "string",
+            "pattern": "^(user|group):[^\\s]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "registry": {
+      "description": "The registry the manifests are applied to: the versions applied before, each with its state, and optionally a change of state that is requested. The embedded manifests are the ones being applied.",
+      "type": "object",
+      "properties": {
+        "versions": {
+          "description": "The versions in the registry before the manifests of the case are applied. The digest of each is the digest of its manifest.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/registeredVersion"
+          }
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        }
+      },
+      "required": [
+        "versions"
+      ],
+      "additionalProperties": false
+    },
+    "registeredVersion": {
+      "description": "One version in the registry.",
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "description": "The manifest of the version as it was applied, as JSON data. It is a valid manifest of a versioned kind."
+        },
+        "state": {
+          "description": "The state of the version in its lifecycle.",
+          "enum": [
+            "draft",
+            "validated",
+            "verified",
+            "released",
+            "deprecated",
+            "retired"
+          ]
+        }
+      },
+      "required": [
+        "manifest",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "transition": {
+      "description": "A change of state that is requested for one version, after the manifests of the case have been applied.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of the version.",
+          "enum": [
+            "Skill",
+            "Agent",
+            "Process",
+            "Package"
+          ]
+        },
+        "name": {
+          "description": "The name of the version's manifest.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63
+        },
+        "version": {
+          "description": "The version whose state is to change.",
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "description": "The state requested.",
+          "enum": [
+            "draft",
+            "validated",
+            "verified",
+            "released",
+            "deprecated",
+            "retired"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "version",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "now": {
+      "description": "The instant at which the manifests are checked, as an RFC 3339 date and time with an offset. Only a rule that says it reads the time of the check reads it; left out, such a rule is not checked.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
     }
   }
 }

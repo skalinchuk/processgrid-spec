@@ -282,27 +282,32 @@ def _misplaced(path: str, case: dict[str, JsonValue]) -> list[Finding]:
 def _unknown_sources(path: str, case: dict[str, JsonValue]) -> list[Finding]:
     """Check the ``source`` of the expected diagnostics of a validation case.
 
-    It names one of the manifests the case gives, and may be left out only when the case
-    gives exactly one. The schema cannot express either rule.
+    It names one of the manifests or files the case gives, and may be left out only when
+    the case gives exactly one of them. The schema cannot express either rule.
     """
     given, expect = case.get("given"), case.get("expect")
     manifests = given.get("manifests") if isinstance(given, dict) else None
+    files = given.get("files") if isinstance(given, dict) else None
     diagnostics = expect.get("diagnostics") if isinstance(expect, dict) else None
     if case.get("type") != "validation" or not isinstance(manifests, dict):
         return []
+    # A diagnostic is about an embedded manifest or, when the case gives them, a file.
+    sources: set[str] = {str(name) for name in manifests}
+    if isinstance(files, dict):
+        sources.update(str(name) for name in files)
     findings: list[Finding] = []
     for position, diagnostic in enumerate(diagnostics if isinstance(diagnostics, list) else []):
         if not isinstance(diagnostic, dict):
             continue
         where: list[str | int] = ["expect", "diagnostics", position]
         source = diagnostic.get("source")
-        if "source" not in diagnostic and len(manifests) > 1:
-            message = "`source` is required: the case gives more than one manifest"
+        if "source" not in diagnostic and len(sources) > 1:
+            message = "`source` is required: the case gives more than one manifest or file"
             findings.append(
                 Finding(path, Code.CASE_SOURCE_UNKNOWN, message, pointer=pointer_of(where))
             )
-        elif isinstance(source, str) and source not in manifests:
-            message = f"{source!r} is not the name of a manifest of the case"
+        elif isinstance(source, str) and source not in sources:
+            message = f"{source!r} is not the name of a manifest or a file of the case"
             pointer = pointer_of([*where, "source"])
             findings.append(Finding(path, Code.CASE_SOURCE_UNKNOWN, message, pointer=pointer))
     return findings

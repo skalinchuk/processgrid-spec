@@ -1,0 +1,48 @@
+formatVersion: 1
+id: validation-selftest-context
+type: validation
+title: "Self-test: a validation case that gives every kind of context"
+description: >-
+  Exercises the case format only: files as text, as bytes and as a symbolic link, an
+  environment with secrets and principals, a registry with a version and a transition, and
+  the time of the check. An expected diagnostic names a file. The documents are not
+  manifests, and the codes are synthetic codes of the area Z.
+tags:
+  - selftest
+  - context
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  files:
+    selftest/notes.md: "A synthetic text file.\n"
+    selftest/blob.bin:
+      type: bytes
+      base64: AAEC/w==
+    selftest/alias.md:
+      type: link
+      target: notes.md
+  environment:
+    name: selftest-environment
+    secrets:
+      - selftest/fictional-secret
+    principals:
+      - user:fictional
+      - group:fictional
+  registry:
+    versions:
+      - manifest:
+          selftestDocument: true
+        state: released
+    transition:
+      kind: Skill
+      name: fictional
+      version: 1.0.0
+      to: deprecated
+  now: "2026-12-01T09:00:00Z"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ001
+      pointer: ""
+      source: selftest/notes.md
