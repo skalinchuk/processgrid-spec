@@ -476,7 +476,8 @@
           "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "../common/run.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause",
+          "description": "Present exactly when a command recorded the event; an executor that reports the result records it without `cause` (E-HIST-5)."
         },
         "redacted": {
           "$ref": "../common/run.schema.json#/$defs/redacted"
@@ -508,7 +509,6 @@
         "type",
         "sequence",
         "time",
-        "cause",
         "activation",
         "attempt"
       ],
@@ -529,7 +529,8 @@
           "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "../common/run.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause",
+          "description": "Present exactly when a command recorded the event; an executor that reports the result records it without `cause` (E-HIST-5)."
         },
         "redacted": {
           "$ref": "../common/run.schema.json#/$defs/redacted"
@@ -551,7 +552,6 @@
         "type",
         "sequence",
         "time",
-        "cause",
         "activation",
         "attempt",
         "error"
@@ -1357,7 +1357,8 @@
           "$ref": "../common/run.schema.json#/$defs/time"
         },
         "cause": {
-          "$ref": "../common/run.schema.json#/$defs/cause"
+          "$ref": "../common/run.schema.json#/$defs/cause",
+          "description": "Present exactly when a command recorded the event; an executor that reports the result records it without `cause` (E-HIST-5)."
         },
         "redacted": {
           "$ref": "../common/run.schema.json#/$defs/redacted"
@@ -1383,7 +1384,6 @@
         "type",
         "sequence",
         "time",
-        "cause",
         "activation",
         "turn",
         "index",

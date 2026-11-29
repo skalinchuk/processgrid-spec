@@ -53,6 +53,8 @@ Events come from two sources. Most are produced by **commands**: the interpreter
 | `agent.approval-granted`, `agent.approval-denied` | A person decides on an approval. |
 | `subprocess.completed`, `subprocess.failed` | The child run of a synchronous subprocess step ends, or cannot be created. |
 
+`step.completed`, `step.failed` and `agent.tool-call-failed` are also recorded by commands (for example a step whose input cannot be evaluated, or a tool call the agent may not make); an event of these types carries `cause` exactly when a command recorded it.
+
 **E-HIST-7.** An external event MUST be about something the history asked for and that is still outstanding, and a result MUST be recorded at most once:
 
 | External event | Only for |
@@ -99,7 +101,7 @@ A history is therefore a series of segments, each an external event followed by 
 
 **E-ID-2. Child runs.** A run that a subprocess step starts is a **child run**. Its identifier is the identifier of its parent, `~`, and the number of `subprocess.started` events in the history of the parent up to and including the one that records it: the first child of `run-5b2e9c` is `run-5b2e9c~1`, the first child of that child `run-5b2e9c~1~1`. The interpreter computes it, so that the parent records it without asking the engine.
 
-An identifier of a run is at most 128 characters long. A run that would get a longer identifier fails to start: the parent records `subprocess.failed` with the error type `input-invalid`.
+An identifier of a run is at most 128 characters long. A child run that would get a longer identifier is never started: the subprocess step fails instead, as [I-SUB-1](steps/subprocess.md) says.
 
 **E-ID-3. Scope instances.** A **scope instance** is one execution of a graph of steps: the graph of the process, once per run; the sub-graph of a map step, once per item of one of its activations; the sub-graph of a branch of a parallel step, once per activation of that step. Each step belongs to the graph that declares it, and is entered only in scope instances of that graph.
 
