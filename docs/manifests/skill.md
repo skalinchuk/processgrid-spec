@@ -230,23 +230,28 @@ Wherever a manifest calls a skill — an element of a composite skill, a skill a
 
 ## Static rules
 
-These rules are beyond what the schema checks. They are checked before anything runs, and a violation is a diagnostic of the area `V`; the codes are assigned by the chapter on static validation.
+The static rules of a skill — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a skill are:
 
-- Every effect in `effects` MUST be a core effect or an effect declared by a package available to the skill ([Effects](common.md#effects)).
-- A skill whose implementation is `prompt` MUST declare the effect `model.invoke`.
-- A composite skill MUST declare every effect that any of its elements declares or, for an agent or a process, has.
-- Every connection type in `connections` MUST be the built-in type `model-provider` or a type declared by a package available to the skill.
-- The `model.connection` of a prompt implementation MUST be a key of `connections`, and its connection type MUST be `model-provider`.
-- The connection of an `endpoint` of a remote implementation MUST be a key of `connections`.
-- In an element of a composite skill, every key of `connections` MUST be a local name of a connection the called skill needs, and every value MUST be a key of the `connections` of the composite skill.
-- Every connection that the called skill of an element needs MUST be bound, as [Composite](#composite) says, to a connection of the composite skill of the same connection type.
-- The `id` of every element of a composite skill MUST be unique in the chain.
-- Every `uses` of an element MUST resolve, as a [reference](common.md#references-to-manifests), to exactly one manifest that is a `Skill`, an `Agent` or a `Process`. When manifests of more than one of these kinds have the name and a version that satisfies the range, the reference is ambiguous and is an error.
-- A composite skill MUST NOT call itself, directly or through the skills, agents and processes it calls.
-- The expressions of an element MUST use only `input` and the outputs of the elements listed before it; the expression of `result` only `input` and the outputs of the elements.
-- The input that `with` makes, `{}` when it is left out, MUST be assignable to the input type of the called skill, and the type of `result` MUST be assignable to the output type of the composite skill, by the [assignability](../../profiles/json-schema-profile.md#assignability) of the type profile.
-- The expressions of the variables of a prompt implementation MUST use only the scope `input`.
-- Every placeholder of a prompt template MUST name a variable of `variables`. A variable that no placeholder names is a warning.
-- A template given as a file reference MUST refer to a file that is UTF-8 text, by the rules of [File references](common.md#file-references).
-- The `entrypoint` of a code implementation MUST have the form its runtime requires ([Code](#code)) and MUST name a function in the code of the package. An engine that does not support the `runtime` of a skill MUST report the skill as one it cannot run, and MUST NOT accept it.
-- The `adapter` of a remote implementation MUST be supplied by a package available to the skill, and `configuration`, `{}` when it is left out, MUST be valid against the schema of the configuration of that adapter.
+- [PGV050](../validation.md#pgv050) — Effect is not declared.
+- [PGV051](../validation.md#pgv051) — Prompt skill does not declare model.invoke.
+- [PGV052](../validation.md#pgv052) — Composite skill does not declare the effects of its elements.
+- [PGV037](../validation.md#pgv037) — Connection type is not declared.
+- [PGV043](../validation.md#pgv043) — Local connection name is not a connection of the skill.
+- [PGV044](../validation.md#pgv044) — Model connection is not of the type model-provider.
+- [PGV045](../validation.md#pgv045) — Element binds a connection the called skill does not need.
+- [PGV046](../validation.md#pgv046) — Connection of the called skill is not bound.
+- [PGV087](../validation.md#pgv087) — Element identifier is not unique.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV016](../validation.md#pgv016) — Reference names a manifest of another kind.
+- [PGV017](../validation.md#pgv017) — Reference is ambiguous.
+- [PGV036](../validation.md#pgv036) — Skill or agent calls itself.
+- [PGV025](../validation.md#pgv025) — Expression reads a step not certain to have completed.
+- [PGV027](../validation.md#pgv027) — Step identifier is a keyword of the expression language.
+- [PGV021](../validation.md#pgv021) — Value is not assignable to the type that receives it.
+- [PGV088](../validation.md#pgv088) — Placeholder names no variable.
+- [PGV089](../validation.md#pgv089) — Variable is named by no placeholder (warning).
+- [PGV020](../validation.md#pgv020) — Referenced file is not UTF-8 text.
+- [PGV090](../validation.md#pgv090) — Entrypoint does not name a function.
+- [PGV091](../validation.md#pgv091) — Runtime is not supported by the engine.
+- [PGV092](../validation.md#pgv092) — Adapter is not supplied by an available package.
+- [PGV093](../validation.md#pgv093) — Configuration is not valid for its adapter.

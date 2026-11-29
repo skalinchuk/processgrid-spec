@@ -4,7 +4,7 @@ This chapter defines what every manifest kind has in common: how a manifest is r
 
 The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals.
 
-A schema checks the form of a value. Where a rule depends on more than the value itself — on other manifests, on the files of a package, on an environment — the schema cannot check it, and the rule is a **static rule**: an engine checks it before anything runs, and reports a violation as a diagnostic of the area `V` ([Codes](../conventions.md#codes)). Each section says which part of its rules the schema checks. The codes of the static rules are assigned by the chapter on static validation; until then, the rules are stated here without codes.
+A schema checks the form of a value. Where a rule depends on more than the value itself — on other manifests, on the files of a package, on an environment — the schema cannot check it, and the rule is a **static rule**: an engine checks it before anything runs, and reports a violation as a diagnostic of the area `V` ([Codes](../conventions.md#codes)). Each section says which part of its rules the schema checks. Each static rule is stated once, with its code, in the catalogue of [static validation](../validation.md#the-catalogue), and this chapter links to it.
 
 The examples of this chapter come from one laboratory that receives, weighs and analyses samples.
 
@@ -90,7 +90,7 @@ A versioned kind refers to `versioned-metadata.schema.json`, any other kind to `
 | `description` | no | What the manifest is for, for a human reader: a non-empty string of at most 4096 characters. |
 | `labels` | no | A map from a label key to a label value, for selecting and grouping manifests. |
 
-`name` and, in a versioned kind, `version` identify a manifest. Two manifests of the same kind MUST NOT have the same name and the same version, and two manifests of the same kind that is not versioned MUST NOT have the same name. These are static rules, among the manifests that are checked together.
+`name` and, in a versioned kind, `version` identify a manifest. Among the manifests that are checked together, no two of the same kind may have the same name and the same version, nor two of the same kind that is not versioned the same name: [PGV012](../validation.md#pgv012).
 
 `description` and `labels` have no effect on validation or on execution.
 
@@ -159,19 +159,16 @@ So `^1.2` is `>=1.2.0 <2.0.0`, `^0.3.1` is `>=0.3.1 <0.4.0`, `^0.0.3` is `>=0.0.
 
 ### What the schema checks
 
-The schema checks the grammar above, and that a range is at most 256 characters long. These are static rules:
+The schema checks the grammar above, and that a range is at most 256 characters long. Beyond it:
 
-- A range MUST admit at least one version: `>=2.0.0 <1.0.0` is an error.
+- A range that admits no version, such as `>=2.0.0 <1.0.0`, is an error: [PGV014](../validation.md#pgv014).
 - Where a range is used to select one version among those available, which version is selected is defined with packages and the lockfile.
 
 ## References to manifests
 
 A manifest refers to another manifest by its name and a version range, `name@range`: `sample-intake@^1.2`, `centrifuge-run@>=2.1.0 <3`, `assay-report@0.4.1`. The schema [`manifest-reference.schema.json`](../../schemas/common/manifest-reference.schema.json) checks that the reference is a [name](#names), `@` and a [range](#version-ranges), with nothing around `@`; a reference without a range, `sample-intake`, is rejected. Where a kind refers to a manifest without a range, such as a trigger that targets a process through a channel, its schema says so and does not use this definition.
 
-The schema cannot check the length of the name inside the reference, nor what the reference resolves to. Static rules:
-
-- The name in a reference MUST be at most 63 characters long.
-- A reference MUST resolve: among the manifests checked together, together with those of the packages they depend on, there MUST be a manifest of the kind the position requires, with that name and a version that satisfies the range.
+The schema cannot check the length of the name inside the reference, nor what the reference resolves to. Both are static rules: the name is at most 63 characters long ([PGV013](../validation.md#pgv013)), and the reference resolves, among the manifests checked together and those of the packages they depend on, to a manifest of the kind the position requires, with that name and a version that satisfies the range ([PGV015](../validation.md#pgv015)–[PGV017](../validation.md#pgv017)).
 
 ## Types
 
@@ -200,7 +197,7 @@ output:
 
 So that the profile applies to a type wherever it is written, an inline type is delimited by the member that holds it and nothing else: there is no wrapper object and no marker. That is why the reference to a file is not a separate form of value but a schema of the profile's reference kind.
 
-`type-reference.schema.json` validates the value against the [meta-schema of the profile](../../profiles/json-schema-profile.schema.json), which rejects every keyword outside the profile, an object schema without `additionalProperties`, a `$ref` that is not of the allowed forms and a `format` the profile does not recognise. The rules of the profile that its meta-schema cannot express ([the list](../../profiles/json-schema-profile.md#the-rules-the-meta-schema-cannot-express)) are static rules, and so is the resolution of a reference to a file: the file MUST exist inside the package, and the definition MUST exist in it.
+`type-reference.schema.json` validates the value against the [meta-schema of the profile](../../profiles/json-schema-profile.schema.json), which rejects every keyword outside the profile, an object schema without `additionalProperties`, a `$ref` that is not of the allowed forms and a `format` the profile does not recognise. The rules of the profile that its meta-schema cannot express ([the list](../../profiles/json-schema-profile.md#the-rules-the-meta-schema-cannot-express)) are static rules, and so is the resolution of a reference to a file, which exists inside the package and has the definition named: [PGV004](../validation.md#pgv004)–[PGV011](../validation.md#pgv011).
 
 ## Expressions, templates and plain paths
 
@@ -254,13 +251,13 @@ The specification defines these effects. Their definitions are also in the machi
 
 - Effects are independent of each other; none implies another. A skill MUST declare every effect whose definition covers something it can do. A skill that sends an e-mail through a remote mail service declares both `message.send` and `network.write`, so that an environment that denies `network.write` also stops it.
 - Reading the files of the skill's own package, and computing, are not effects.
-- A skill MUST NOT declare an effect that is neither a core effect nor declared by a package that is available to it. That is a static rule.
+- An effect that a skill declares is a core effect or one declared by a package that is available to it: [PGV050](../validation.md#pgv050).
 
 ### Effects of packages
 
 A package MAY declare effects of its own, for what the core effects do not name precisely enough, such as starting an instrument:
 
-- The name of an effect a package declares MUST have the form `<package>/<domain>.<action>`, where `<package>` is the name of the package that declares it: `lab-instruments/centrifuge.start`. The schema checks the form; that `<package>` is the name of the declaring package is a static rule.
+- The name of an effect a package declares MUST have the form `<package>/<domain>.<action>`, where `<package>` is the name of the package that declares it: `lab-instruments/centrifuge.start`. The schema checks the form; that `<package>` is the name of the declaring package is a static rule: [PGV071](../validation.md#pgv071).
 - A package MUST declare its effects in its `Package` manifest, as a map in the form of [`effect-declarations.schema.json`](../../schemas/common/effect-declarations.schema.json): each name with a `description` that defines it as precisely as a core effect is defined. Where in the `Package` manifest the map lies is defined by the schema of that kind.
 - A package MUST NOT declare a name without a namespace: those names belong to the core effects, so a package can neither redefine a core effect nor add one. A package MUST NOT declare an effect in the namespace of another package.
 - An effect of a package is used by its full name. A skill of any package that depends on the declaring package MAY declare it.
@@ -320,7 +317,7 @@ password:
 
 - A secret reference is an object with the single member `secret`, the name of the secret: kebab-case names separated by `/`, at most 253 characters.
 - Every member of a manifest that holds a secret MUST be a secret reference. Because a secret reference is an object, a string written where a secret is expected — `password: S3cr3t!` — is rejected by the schema, and so is an object with any other member.
-- The name of a secret is not secret. Whether the secret exists in the store of an environment is a static rule, checked against that environment.
+- The name of a secret is not secret. Whether the secret exists in the store of an environment is a static rule, checked against that environment: [PGV041](../validation.md#pgv041).
 - An engine MUST NOT write the value of a secret into a diagnostic, a log, the history of a run or anything else it records.
 
 ## File references
@@ -335,11 +332,7 @@ instructions:
 - A file reference is an object with the single member `file`, a relative path with `/` as separator, at most 1024 characters long. It is resolved against the directory that holds the manifest.
 - A segment of the path consists of letters, digits, `.`, `_` and `-` and begins with a letter, a digit or `_`. The path MUST NOT be absolute, MUST NOT have an empty segment, a trailing `/` or a backslash, and MUST NOT have a `.` segment or a `..` segment, except `../` segments at its start, which climb out of the directory of the manifest. A URL is not a path.
 
-The schema checks these rules of form. Static rules:
-
-- The resolved path MUST lie inside the package: a path that climbs out of the package, through `..` segments or through a symbolic link, is an error.
-- The file MUST exist and MUST be a regular file.
-- What the content of the file must be is defined by the member that refers to it.
+The schema checks these rules of form. Beyond it, the resolved path lies inside the package, through no `..` segment and no symbolic link that leaves it ([PGV018](../validation.md#pgv018)), and the file exists and is a regular file ([PGV019](../validation.md#pgv019)). What the content of the file must be is defined by the member that refers to it.
 
 ## The schemas at a glance
 

@@ -76,7 +76,7 @@ make verify
 
 ## Status
 
-Early draft. The specification is at version 0.x: nothing is stable yet, any part may change without notice between versions. The nine manifest kinds have schemas and chapters ([docs/README.md](docs/README.md)), and the execution semantics are written as numbered rules ([semantics/](semantics/README.md)); the static rules beyond schema validity and the conformance cases are still to come. The manifest API version is `processgrid/v1alpha1`.
+Early draft. The specification is at version 0.x: nothing is stable yet, any part may change without notice between versions. The nine manifest kinds have schemas and chapters ([docs/README.md](docs/README.md)), and the execution semantics are written as numbered rules ([semantics/](semantics/README.md)); the static rules beyond schema validity are catalogued with their diagnostic codes ([docs/validation.md](docs/validation.md)); the conformance cases are still to come. The manifest API version is `processgrid/v1alpha1`.
 
 ## Contributing
 

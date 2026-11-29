@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/diagnostic-codes.schema.json",
+  "title": "Registry of diagnostic codes",
+  "description": "The machine-readable list of every diagnostic code of the specification and of the repository's checker: the areas, and for each code its title, its severity, who reports it and the chapter that defines it. The registry diagnostic-codes.json beside this schema has this form. Explained in docs/diagnostics.md; the chapter that defines a code decides where the two differ.",
+  "type": "object",
+  "properties": {
+    "areas": {
+      "description": "The areas in use, from the letter of the area to what the area is. The map is open because its keys are letters.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The letter of the area: the third character of its codes.",
+        "type": "string",
+        "pattern": "^[A-Z]$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/area"
+      }
+    },
+    "codes": {
+      "description": "Every code that is assigned, from the code to its entry. The map is open because its keys are codes.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A diagnostic code: PG, the letter of its area and three digits.",
+        "type": "string",
+        "pattern": "^PG[A-Z][0-9]{3}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/code"
+      }
+    }
+  },
+  "required": [
+    "areas",
+    "codes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "area": {
+      "description": "One area of codes.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "What the codes of the area report, for a human reader.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "definedIn": {
+          "$ref": "#/$defs/location"
+        }
+      },
+      "required": [
+        "title",
+        "definedIn"
+      ],
+      "additionalProperties": false
+    },
+    "code": {
+      "description": "The entry of one code.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "What the code reports, in a few words, for a human reader. It is not the message of a diagnostic.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "severity": {
+          "description": "The severity the code is reported with, which is part of its definition. The codes of the checker are reported as failures of the check, written here as error.",
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "reportedBy": {
+          "description": "Who reports the code: engine for a code of the specification, which an engine reports and the checker may report as well; checker for a finding of the repository's checker, which an engine never reports.",
+          "type": "string",
+          "enum": [
+            "engine",
+            "checker"
+          ]
+        },
+        "definedIn": {
+          "$ref": "#/$defs/location"
+        }
+      },
+      "required": [
+        "title",
+        "severity",
+        "reportedBy",
+        "definedIn"
+      ],
+      "additionalProperties": false
+    },
+    "location": {
+      "description": "The file of the repository that defines the area or the code, as a path from the root of the repository, optionally followed by # and the anchor of the section or table.",
+      "type": "string",
+      "pattern": "^[a-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*(#[a-z0-9-]+)?$",
+      "maxLength": 300
+    }
+  }
+}

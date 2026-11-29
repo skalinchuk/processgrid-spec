@@ -229,6 +229,8 @@ Areas in use:
 | Area | Codes | Defined in | Reported about |
 | --- | --- | --- | --- |
 | `S` | `PGS001`–`PGS021`, `PGS099` | [`schemas/common/schema-diagnostics.json`](../schemas/common/schema-diagnostics.json) | A document that violates its schema. One code for each kind of violation. |
+| `V` | `PGV001`–`PGV117` | [`docs/validation.md`](validation.md#the-catalogue) | A set of manifests that breaks a static rule beyond the schemas: references, types of edges, scopes, graphs, connections, secrets, effects, versions. |
+| `X` | `PGX001`–`PGX009`, `PGX101`–`PGX119`, `PGX201`–`PGX218`, `PGX301`–`PGX309` | [`profiles/expression-cel.md`](../profiles/expression-cel.md#codes) | An expression: syntax errors, type errors and errors of evaluation. |
 | `T` | `PGT001`–`PGT003` | [`tools/README.md`](../tools/README.md#finding-codes) | The environment of the checker. |
 | `D` | `PGD001`–`PGD005` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that cannot be read or parsed as JSON data. |
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |
@@ -236,16 +238,16 @@ Areas in use:
 | `E` | `PGE001`–`PGE009` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index. |
 | `C` | `PGC001`–`PGC005` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
 
-The codes of the area `S` are part of the specification: they are the diagnostics of a document that violates its schema. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them.
+The codes of the areas `S`, `V` and `X` are part of the specification: they are the diagnostics of a document that violates its schema, of manifests that break a static rule, and of expressions. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them.
 
 Reserved areas, in which no code is assigned yet:
 
 | Area | Reserved for |
 | --- | --- |
-| `V` | Static validation of manifests beyond their schemas: references between manifests, types that do not fit, graphs that are not well-formed. |
-| `X` | Expressions: syntax errors, type errors and errors of evaluation. |
 | `R` | Run time: errors that an engine reports while a run executes. |
 | `Z` | Synthetic codes for examples and for the self-tests of formats. A code of this area means nothing, is never defined and is never reported by an engine. |
+
+Every code of every area is listed, with its title, its severity and the chapter that defines it, in the registry [`schemas/common/diagnostic-codes.json`](../schemas/common/diagnostic-codes.json); [Diagnostics](diagnostics.md) explains how the parts fit together.
 
 Every other letter is unassigned. A new area is introduced by the change that assigns its first code.
 

@@ -1,0 +1,11 @@
+{
+  "areas": {},
+  "codes": {
+    "PGV1": {
+      "title": "Reference or name resolves to no manifest",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv015"
+    }
+  }
+}

@@ -296,12 +296,12 @@ A **channel** is a named pointer from a process or an agent to one of its versio
 
 ## Static rules
 
-Beyond the schemas, these rules hold. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation; the rules that compare a version with others in a registry are checked when a version is applied or changes its state.
+The static rules of versions are stated once, with their codes, in the catalogue of [static validation](validation.md#versions-packages-and-the-lockfile); the rules that compare a version with others in a registry are checked when a version is applied or changes its state:
 
-- Every number of a manifest survives the round trip of canonical JSON.
-- A manifest applied under the kind, name and version of an existing version has that version's digest.
-- No two versions of the same kind and name in a registry differ only in build metadata.
-- A version changes its state only by an allowed transition, and only when its condition holds.
-- A released version whose change from its previous version is breaking does not satisfy `^P` of that previous version.
-- A channel points to a version that exists, is `released` or `deprecated` — or `verified`, where the policy of the environment allows unreleased versions — and satisfies the policy of the environment; a deprecated target is reported as a warning.
-- A version that a channel points to is not retired.
+- [PGV058](validation.md#pgv058) — Number does not survive canonical JSON.
+- [PGV059](validation.md#pgv059) — Applied version has another digest.
+- [PGV060](validation.md#pgv060) — Versions differ only in build metadata.
+- [PGV061](validation.md#pgv061) — Transition of state is not allowed.
+- [PGV062](validation.md#pgv062) — Breaking change within the caret range of the previous version.
+- [PGV063](validation.md#pgv063) — Channel points to a version it may not point to.
+- [PGV064](validation.md#pgv064) — Channel points to a deprecated version (warning).

@@ -125,14 +125,14 @@ The history of a run records the inputs and outputs of the run, of its steps and
 
 ## Static rules
 
-Beyond the schema, an environment MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+The static rules of an environment — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern an environment are:
 
-- Every `connection` of a binding names a `Connection` manifest that is available to the environment.
-- Every local connection name that a manifest running in the environment uses is bound in `connections`, to a connection of the type the manifest requires.
-- Every secret that a manifest running in the environment, or a connection it binds, refers to exists in the secret store, under the prefix; an environment without `secretStore` is used by no manifest that refers to a secret.
-- Every key under `channels.processes` names a `Process`, and every key under `channels.agents` names an `Agent`.
-- Every channel points to a version of that manifest that exists, and the version satisfies the conditions of [Channels](../versioning.md#channels).
-- Every effect in `allow` and `deny` is a core effect or is declared by a package available to the environment.
-- No effect is both in `allow` and in `deny`.
-- Every skill that a process or agent pointed to by a channel can invoke declares only effects that the environment permits.
-- When a policy of the environment requires the drift gate, `payloadCapture` keeps inputs and outputs in full.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV047](../validation.md#pgv047) — Connection is not bound in the environment.
+- [PGV041](../validation.md#pgv041) — Secret does not exist in the secret store.
+- [PGV063](../validation.md#pgv063) — Channel points to a version it may not point to.
+- [PGV064](../validation.md#pgv064) — Channel points to a deprecated version (warning).
+- [PGV050](../validation.md#pgv050) — Effect is not declared.
+- [PGV053](../validation.md#pgv053) — Effect is both allowed and denied.
+- [PGV054](../validation.md#pgv054) — Effect is not permitted by the environment.
+- [PGV106](../validation.md#pgv106) — Drift gate without payloads kept in full.

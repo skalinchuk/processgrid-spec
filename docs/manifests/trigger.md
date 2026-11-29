@@ -227,18 +227,21 @@ lab-chat/mention:
 
 ## Static rules
 
-Beyond the schemas, a trigger MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+The static rules of a trigger and of a declaration of a trigger type — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a trigger are:
 
-- `target.process` names a `Process` among the manifests checked together or their dependencies, and in an environment the channel `target.channel` exists for that process.
-- The input of a run is assignable to the input type of the process: the type of `input`, or, without it, the payload type of the context or the empty object; for `api` and `manual` there is nothing to check.
-- Every expression is well-typed over the scope `trigger` with the context of the type, reads no other scope, and every `filter` and the `condition` of a `condition` trigger have the type `bool`.
-- `timeZone` names a zone of the IANA time zone database.
-- Every field of a `cron` expression is within its range, every range has its lower end first, and every step is greater than zero.
-- An `interval` of a schedule, the `interval` of a condition trigger and a `timeout` of an `api` trigger are greater than zero.
-- An `at` of a `once` schedule lies in the future when the trigger is deployed; a trigger whose only firing has passed is reported as a warning.
-- The `source.uses` of a condition trigger resolves to a `Skill`, its `with` is assignable to the input type of the skill, and the skill declares no effect that changes anything outside the engine.
-- The `process` of a `state` trigger names a `Process`, and every identifier in `steps` names one of its steps, a `human` step for the events of tasks.
-- A `state` trigger whose target is the process it watches, on an event that every run of that process produces, is reported as a warning: it would start runs without end.
-- The `channel` of a `channel` trigger names a trigger type declared by a package available to the trigger, and `config` has the configuration schema of that declaration.
-- A declared trigger type is named in the namespace of the declaring package, and its `config` and `context` schemas are profile schemas; the context schema is a record.
-- Every user and group in `allowed` exists in the environment.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV096](../validation.md#pgv096) — Channel does not exist in the environment.
+- [PGV021](../validation.md#pgv021) — Value is not assignable to the type that receives it.
+- [PGV023](../validation.md#pgv023) — Expression does not have the type its position requires.
+- [PGV097](../validation.md#pgv097) — Time zone is not in the IANA database.
+- [PGV098](../validation.md#pgv098) — Cron expression has a field out of range.
+- [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
+- [PGV099](../validation.md#pgv099) — One-off schedule lies in the past (warning).
+- [PGV056](../validation.md#pgv056) — Skill that may not change anything declares a changing effect.
+- [PGV100](../validation.md#pgv100) — State trigger names a step its process does not have.
+- [PGV101](../validation.md#pgv101) — State trigger starts runs without end (warning).
+- [PGV102](../validation.md#pgv102) — Trigger type is not declared.
+- [PGV103](../validation.md#pgv103) — Configuration is not valid for its trigger type.
+- [PGV071](../validation.md#pgv071) — Declared name is outside the namespace of its package.
+- [PGV104](../validation.md#pgv104) — Context of a trigger type is not a record.
+- [PGV105](../validation.md#pgv105) — User or group does not exist in the environment.

@@ -131,16 +131,18 @@ Every entry of `packages` and of `references` MUST have a digest; an entry witho
 
 ## Static rules
 
-Beyond the schemas, a package MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+The static rules of a package and its lockfile — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a package are:
 
-- The descriptor is the file `processgrid.yaml` at the root of the package, and no other file of the package is a `Package` manifest.
-- Every path in `manifests` exists in the package, and every file it selects holds one manifest.
-- A package does not depend on itself, directly or through other packages.
-- The dependencies can be resolved: for every package of the graph, a version satisfies every range on it.
-- Every name in `exports` names a manifest of that kind in the package.
-- No two packages visible to a manifest export a manifest of the same kind and name.
-- Every name declared in `effects`, `triggerTypes` and `connectionTypes` has the name of the package as its namespace.
-- The package has no symbolic link, and every file a manifest refers to lies inside it.
-- The lockfile, when present, names the package in `package`; lists every package of the dependency graph and no other; records for each the version selected, which satisfies every range on it; and lists every reference to a manifest of another package, with the version that reference resolves to.
-- No two entries of `references` have the same `from`, `kind` and `reference`.
-- Every digest in the lockfile is the digest of the content it names: a package whose content does not match is rejected.
+- [PGV065](../validation.md#pgv065) — Package descriptor is misplaced.
+- [PGV066](../validation.md#pgv066) — Path of manifests does not exist.
+- [PGV001](../validation.md#pgv001) — File is not one YAML document.
+- [PGV067](../validation.md#pgv067) — Package depends on itself.
+- [PGV068](../validation.md#pgv068) — Dependencies cannot be resolved.
+- [PGV069](../validation.md#pgv069) — Export names no manifest of the package.
+- [PGV070](../validation.md#pgv070) — Two packages export the same manifest.
+- [PGV071](../validation.md#pgv071) — Declared name is outside the namespace of its package.
+- [PGV072](../validation.md#pgv072) — Package contains a symbolic link.
+- [PGV018](../validation.md#pgv018) — File reference leads outside the package.
+- [PGV073](../validation.md#pgv073) — Lockfile does not match the package.
+- [PGV074](../validation.md#pgv074) — Reference is recorded twice in the lockfile.
+- [PGV075](../validation.md#pgv075) — Digest in the lockfile does not match the content.

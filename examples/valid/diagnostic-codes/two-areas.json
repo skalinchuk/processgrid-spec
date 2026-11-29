@@ -1,0 +1,26 @@
+{
+  "areas": {
+    "S": {
+      "title": "A document that violates its schema",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "V": {
+      "title": "Static validation of manifests beyond their schemas",
+      "definedIn": "docs/validation.md#the-catalogue"
+    }
+  },
+  "codes": {
+    "PGS001": {
+      "title": "Required property is missing",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGV089": {
+      "title": "Variable is named by no placeholder",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv089"
+    }
+  }
+}

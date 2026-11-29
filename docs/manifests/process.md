@@ -65,11 +65,11 @@ A step **completes** with an output, which later steps read as `steps.<id>.outpu
 
 ## Scopes of expressions
 
-Members that may hold expressions are listed with each kind. The [scopes](../../profiles/expression-cel.md#scopes) visible in an expression of a step are:
+Members that may hold expressions are listed with each kind. The variables an expression of a step can read, and their types, are given by the function [`scope`](../validation.md#scope-introspection) of static validation, which is their one definition. In short:
 
-- `input`, everywhere in the process.
-- `state`, everywhere in a process that has a state type, as it is when the expression is evaluated.
-- `steps`, holding every step that has completed with an output on every path from the `start` of the graph to the expression, and, inside a sub-graph, every such step of the graphs that enclose it, up to the step that holds the sub-graph. A step that is not certain to have completed is not visible. A step that the run reached through `onError` reads the failure of the step that failed in `steps.<id>.error`, an object with the members `type`, `message` and `payload`.
+- `input`, everywhere in the process;
+- `state`, everywhere in a process that has a state type, as it is when the expression is evaluated;
+- `steps`, with `steps.<id>.output` for every step certain to have completed with an output on every path to the expression, the steps of enclosing graphs included, and `steps.<id>.error`, the failure of a step, where the run is certain to have arrived through that step's `onError`;
 - inside the body of a `map`, the current item, under the name given in `as`, by default `item`.
 
 The scope `trigger` is not visible in a process: a trigger passes what a run needs as the input.
@@ -220,27 +220,36 @@ Changes the state of the run, without a side effect. `assign` maps the name of a
 
 ### `end`
 
-Ends its graph. With `output`, the graph completes with that value, which may hold expressions: the run, when the step is in the graph of the process, or the iteration or branch, when it is in a sub-graph. With `fail`, a typed failure, the graph fails. An `end` step has exactly one of `output` and `fail`; the schema accepts either or neither, and the choice is a static rule. Schema: [`steps/end.schema.json`](../../schemas/steps/end.schema.json).
+Ends its graph. With `output`, the graph completes with that value, which may hold expressions: the run, when the step is in the graph of the process, or the iteration or branch, when it is in a sub-graph. With `fail`, a typed failure, the graph fails. An `end` step has exactly one of `output` and `fail`; the schema accepts either or neither, and the choice is a static rule ([PGV077](../validation.md#pgv077)). Schema: [`steps/end.schema.json`](../../schemas/steps/end.schema.json).
 
 ## Static rules
 
-Beyond the schemas, a process MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+The static rules of a process — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a process are:
 
-- The step identifiers of a process are unique across the whole process, sub-graphs included, so that `steps.<id>` names one step.
-- A step identifier and the name in `as` are not `true`, `false`, `null` or `in`, the keywords of the expression profile, and `as` is not `input`, `state`, `steps` or `trigger`.
-- `start` and every `next`, `default`, case `next` and routing `onError` name a step of the graph they are written in.
-- Every step of a graph is reachable from its `start`.
-- From every step of a graph an `end` step of that graph is reachable: every run can terminate.
-- A cycle in a graph passes through a step that can leave it — a `branch` with a case or default outside the cycle, or a step whose `onError` routes outside it — and through a step that waits or does work outside the graph, so that no cycle spins without a limit.
-- A `parallel` step has at least two branches.
-- An `end` step has exactly one of `output` and `fail`.
-- Every `uses` resolves to a manifest of the right kind: `Skill` for `skill`, `Agent` for `agent`, `Process` for `subprocess`.
-- The type of every value a step passes on is assignable to the type of the position that receives it: `with` to the input type of the callee, `output` of an `end` to the output type of its graph, `assign` to the fields of the state type, `initialState` to the state type, the `answer` of `onTimeout` to the form type, a failure's `payload` to the payload type of its error type.
-- A process with a `state` type has an `initialState`; a process without one has no `set` step and no expression that reads `state`.
-- The state type is a closed record, and every key of `assign` is one of its fields.
-- Every expression is well-typed in the scopes visible at its place, and reads only steps that are certain to have completed there.
-- The `items` of a `map` has a list type; the `when` of a case and a wait `condition` have the type `bool`; a wait `timestamp` that is an expression has the type `timestamp`; an assignee that is an expression has the type `string`.
-- Every error type in `retryOn` is one the step can fail with, and every failure in an `end` or an `onError` names an error type the process declares in `errors`.
-- No name of `errors` is the name of a [core error type](../../semantics/events.md#errors).
-- A `timeout`, a `backoff` `delay`, a `maxDelay` and an escalation `timeout` are greater than zero, and `maxDelay` is not less than `delay`.
-- A `subprocess` does not, directly or through other processes, call the process it is in without a condition that can end the recursion.
+- [PGV029](../validation.md#pgv029) — Step identifier is not unique.
+- [PGV027](../validation.md#pgv027) — Step identifier is a keyword of the expression language.
+- [PGV028](../validation.md#pgv028) — Name of the map item cannot be used.
+- [PGV030](../validation.md#pgv030) — Route names no step.
+- [PGV031](../validation.md#pgv031) — Route names a step of another graph.
+- [PGV032](../validation.md#pgv032) — Step is not reachable.
+- [PGV033](../validation.md#pgv033) — No end step is reachable.
+- [PGV034](../validation.md#pgv034) — Loop in which nothing waits.
+- [PGV035](../validation.md#pgv035) — Recursion of processes cannot end.
+- [PGV076](../validation.md#pgv076) — Parallel step has fewer than two branches.
+- [PGV077](../validation.md#pgv077) — End step does not have exactly one of output and fail.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV016](../validation.md#pgv016) — Reference names a manifest of another kind.
+- [PGV021](../validation.md#pgv021) — Value is not assignable to the type that receives it.
+- [PGV023](../validation.md#pgv023) — Expression does not have the type its position requires.
+- [PGV024](../validation.md#pgv024) — Outputs of a sub-graph form no union (warning).
+- [PGV078](../validation.md#pgv078) — State type without initialState.
+- [PGV079](../validation.md#pgv079) — initialState or set step without a state type.
+- [PGV080](../validation.md#pgv080) — State type is not a closed record.
+- [PGV081](../validation.md#pgv081) — Assignment to a field the state does not have.
+- [PGV025](../validation.md#pgv025) — Expression reads a step not certain to have completed.
+- [PGV026](../validation.md#pgv026) — Expression reads a failure not known at its place.
+- [PGV082](../validation.md#pgv082) — retryOn names an error the step cannot fail with.
+- [PGV083](../validation.md#pgv083) — Failure names an undeclared error type.
+- [PGV084](../validation.md#pgv084) — Declared error type is a core error type.
+- [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
+- [PGV086](../validation.md#pgv086) — maxDelay is less than delay.

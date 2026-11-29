@@ -1,0 +1,16 @@
+{
+  "areas": {
+    "F": {
+      "title": "A file that is not in canonical form",
+      "definedIn": "tools/README.md#finding-codes"
+    }
+  },
+  "codes": {
+    "PGF002": {
+      "title": "Trailing whitespace",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    }
+  }
+}

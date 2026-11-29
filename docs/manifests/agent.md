@@ -147,13 +147,16 @@ Where a reference to a skill resolves to an agent, the agent is called as a skil
 
 ## Static rules
 
-These rules are beyond what the schema checks. They are checked before anything runs, and a violation is a diagnostic of the area `V`; the codes are assigned by the chapter on static validation.
+The static rules of an agent — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern an agent are:
 
-- The connection bound to `model.connection` MUST be of the type `model-provider`.
-- Every reference in `skills` MUST resolve to exactly one manifest that is a `Skill`, an `Agent` or a `Process`, by the rule for skills ([Static rules of skills](skill.md#static-rules)).
-- A name MUST NOT appear in more than one entry of `skills`, whatever the ranges.
-- An agent MUST NOT be reachable from itself: not among its own skills or guardrails, nor through the skills, agents and processes they call.
-- Every effect named in `approvals` MUST be a core effect or an effect declared by a package available to the agent ([Effects](common.md#effects)). An effect that none of the skills in `skills` has is a warning.
-- Every guardrail MUST resolve as a reference to a skill does. The input type of a guardrail with `check: input` MUST accept the input type of the agent, and that of a guardrail with `check: output` the output type of the agent, by the [assignability](../../profiles/json-schema-profile.md#assignability) of the type profile; the output type of every guardrail MUST be assignable to the verdict type.
-- An engine that cannot account cost in the currency of `budget.cost` MUST reject the agent before it runs.
-- Instructions given as a file reference MUST refer to a file that is UTF-8 text, by the rules of [File references](common.md#file-references).
+- [PGV044](../validation.md#pgv044) — Model connection is not of the type model-provider.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV016](../validation.md#pgv016) — Reference names a manifest of another kind.
+- [PGV017](../validation.md#pgv017) — Reference is ambiguous.
+- [PGV094](../validation.md#pgv094) — Skill is listed more than once.
+- [PGV036](../validation.md#pgv036) — Skill or agent calls itself.
+- [PGV050](../validation.md#pgv050) — Effect is not declared.
+- [PGV055](../validation.md#pgv055) — Approval names an effect that no skill has (warning).
+- [PGV021](../validation.md#pgv021) — Value is not assignable to the type that receives it.
+- [PGV095](../validation.md#pgv095) — Engine cannot account cost in the currency.
+- [PGV020](../validation.md#pgv020) — Referenced file is not UTF-8 text.

@@ -86,12 +86,12 @@ That a channel points only to a version that satisfies the policy of its environ
 
 ## Static rules
 
-Beyond the schema, a policy MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+The static rules of a policy — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a policy are:
 
-- Every name in `environments` names an `Environment`.
-- At most one policy applies to an environment.
-- Every suite named by the `evaluation`, `performance` and `drift` gates names an `EvalSuite`.
-- The `metrics` of the `drift` gate name metrics of its suite.
-- A `performance` gate has at least one threshold: `latency` or `maxErrorRate`.
-- A `drift` gate has a `window` greater than zero, and every environment of the policy keeps the inputs and outputs of runs in full ([Payload capture](environment.md#payload-capture)).
-- A policy with a `drift` gate has an `evaluation` gate that lists the suite of the drift gate.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV114](../validation.md#pgv114) — More than one policy applies to an environment.
+- [PGV116](../validation.md#pgv116) — Performance gate has no threshold.
+- [PGV115](../validation.md#pgv115) — Drift gate names a metric its suite does not have.
+- [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
+- [PGV106](../validation.md#pgv106) — Drift gate without payloads kept in full.
+- [PGV117](../validation.md#pgv117) — Drift gate's suite is not in an evaluation gate.

@@ -171,15 +171,20 @@ A result records the digests of the suite and of the target version, the version
 
 ## Static rules
 
-Beyond the schemas, a suite MUST satisfy these rules. They are reported as diagnostics of the area `V`, with codes assigned by the chapter on static validation.
+The static rules of a suite — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a suite are:
 
-- `target.uses` resolves to a manifest of the kind `target.kind` names: an `Agent` for `agent`, a `Process` for `process`.
-- The dataset file is in JSON Lines, holds at least one record, and every record is valid under the record schema.
-- The identifiers of the records of the dataset are unique.
-- The `input` of every record has the input type of the target, and its `expected`, when present, has the output type of the target.
-- Every `uses` of a metric resolves to a `Skill`; the input type of the skill accepts the object of `case` and `observation`, and its output type is a record whose `score` is a number from 0 to 1.
-- The skill of a deterministic metric declares no effect.
-- The skill of a model-judged metric is a prompt skill that declares `model.invoke` and no effect that changes anything outside the engine.
-- A suite with a model-judged metric has a `judge`, and its connection is bound in the environment the suite runs in.
-- The `currency` of `costPerCase` is a code of ISO 4217.
-- The channel of a `baseline` exists for the target in the environment the suite runs in.
+- [PGV015](../validation.md#pgv015) — Reference or name resolves to no manifest.
+- [PGV016](../validation.md#pgv016) — Reference names a manifest of another kind.
+- [PGV107](../validation.md#pgv107) — Dataset is not JSON Lines with a record.
+- [PGV108](../validation.md#pgv108) — Record of the dataset is not valid.
+- [PGV109](../validation.md#pgv109) — Record identifier is not unique.
+- [PGV110](../validation.md#pgv110) — Record does not have the types of the target.
+- [PGV021](../validation.md#pgv021) — Value is not assignable to the type that receives it.
+- [PGV057](../validation.md#pgv057) — Deterministic metric has an effect.
+- [PGV111](../validation.md#pgv111) — Model-judged metric is not a prompt skill.
+- [PGV056](../validation.md#pgv056) — Skill that may not change anything declares a changing effect.
+- [PGV051](../validation.md#pgv051) — Prompt skill does not declare model.invoke.
+- [PGV112](../validation.md#pgv112) — Model-judged metric without a judge.
+- [PGV047](../validation.md#pgv047) — Connection is not bound in the environment.
+- [PGV113](../validation.md#pgv113) — Currency is not an ISO 4217 code.
+- [PGV096](../validation.md#pgv096) — Channel does not exist in the environment.

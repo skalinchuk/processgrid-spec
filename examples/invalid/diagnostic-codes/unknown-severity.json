@@ -1,0 +1,11 @@
+{
+  "areas": {},
+  "codes": {
+    "PGV032": {
+      "title": "Step is not reachable",
+      "severity": "fatal",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv032"
+    }
+  }
+}

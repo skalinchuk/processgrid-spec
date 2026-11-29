@@ -1,0 +1,1422 @@
+{
+  "areas": {
+    "S": {
+      "title": "A document that violates its schema",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "V": {
+      "title": "Static validation of manifests beyond their schemas",
+      "definedIn": "docs/validation.md#the-catalogue"
+    },
+    "X": {
+      "title": "Expressions: syntax, types and evaluation",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "T": {
+      "title": "The environment of the checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "D": {
+      "title": "A file that cannot be read or parsed as JSON data",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "F": {
+      "title": "A file that is not in canonical form",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "M": {
+      "title": "A schema file that breaks a rule for schemas",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "E": {
+      "title": "An example, its sidecar or the index",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "C": {
+      "title": "A conformance case that violates the case format or its rules",
+      "definedIn": "tools/README.md#finding-codes"
+    }
+  },
+  "codes": {
+    "PGS001": {
+      "title": "Required property is missing",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS002": {
+      "title": "Value has the wrong type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS003": {
+      "title": "Value is not one of the allowed values",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS004": {
+      "title": "Value is not the required constant",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS005": {
+      "title": "Object has a property that is not allowed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS006": {
+      "title": "Property name is not allowed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS007": {
+      "title": "Object has too few or too many properties",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS008": {
+      "title": "Property requires other properties that are missing",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS009": {
+      "title": "Array has an item that is not allowed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS010": {
+      "title": "Array has too few or too many items",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS011": {
+      "title": "Array items are not unique",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS012": {
+      "title": "Array does not contain the required items",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS013": {
+      "title": "String is too short or too long",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS014": {
+      "title": "String does not match the required pattern",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS015": {
+      "title": "String does not have the required format",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS016": {
+      "title": "Number is out of range",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS017": {
+      "title": "Number is not a multiple of the required step",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS018": {
+      "title": "Value does not match exactly one of the alternatives",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS019": {
+      "title": "Value does not match any of the alternatives",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS020": {
+      "title": "Value matches a schema it must not match",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS021": {
+      "title": "Schema reference could not be resolved",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGS099": {
+      "title": "Value violates the schema",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "schemas/common/schema-diagnostics.json"
+    },
+    "PGV001": {
+      "title": "File is not one YAML document",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv001"
+    },
+    "PGV002": {
+      "title": "Mapping has a duplicate key",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv002"
+    },
+    "PGV003": {
+      "title": "Data is not JSON data",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv003"
+    },
+    "PGV004": {
+      "title": "Pattern of a type is outside the portable subset",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv004"
+    },
+    "PGV005": {
+      "title": "Union of a type is not discriminated",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv005"
+    },
+    "PGV006": {
+      "title": "Reference of a type does not resolve",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv006"
+    },
+    "PGV007": {
+      "title": "Recursion of a type is not guarded",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv007"
+    },
+    "PGV008": {
+      "title": "Required property is not declared",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv008"
+    },
+    "PGV009": {
+      "title": "Literal value does not have the declared type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv009"
+    },
+    "PGV010": {
+      "title": "Bounds of a schema admit no value",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv010"
+    },
+    "PGV011": {
+      "title": "items false without prefixItems",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv011"
+    },
+    "PGV012": {
+      "title": "Two manifests have the same identity",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv012"
+    },
+    "PGV013": {
+      "title": "Name in a reference is too long",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv013"
+    },
+    "PGV014": {
+      "title": "Version range admits no version",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv014"
+    },
+    "PGV015": {
+      "title": "Reference or name resolves to no manifest",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv015"
+    },
+    "PGV016": {
+      "title": "Reference names a manifest of another kind",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv016"
+    },
+    "PGV017": {
+      "title": "Reference is ambiguous",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv017"
+    },
+    "PGV018": {
+      "title": "File reference leads outside the package",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv018"
+    },
+    "PGV019": {
+      "title": "Referenced file does not exist",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv019"
+    },
+    "PGV020": {
+      "title": "Referenced file is not UTF-8 text",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv020"
+    },
+    "PGV021": {
+      "title": "Value is not assignable to the type that receives it",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv021"
+    },
+    "PGV022": {
+      "title": "Assignability not decided within the engine's resources",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv022"
+    },
+    "PGV023": {
+      "title": "Expression does not have the type its position requires",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv023"
+    },
+    "PGV024": {
+      "title": "Outputs of a sub-graph form no union",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv024"
+    },
+    "PGV025": {
+      "title": "Expression reads a step not certain to have completed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv025"
+    },
+    "PGV026": {
+      "title": "Expression reads a failure not known at its place",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv026"
+    },
+    "PGV027": {
+      "title": "Step identifier is a keyword of the expression language",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv027"
+    },
+    "PGV028": {
+      "title": "Name of the map item cannot be used",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv028"
+    },
+    "PGV029": {
+      "title": "Step identifier is not unique",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv029"
+    },
+    "PGV030": {
+      "title": "Route names no step",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv030"
+    },
+    "PGV031": {
+      "title": "Route names a step of another graph",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv031"
+    },
+    "PGV032": {
+      "title": "Step is not reachable",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv032"
+    },
+    "PGV033": {
+      "title": "No end step is reachable",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv033"
+    },
+    "PGV034": {
+      "title": "Loop in which nothing waits",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv034"
+    },
+    "PGV035": {
+      "title": "Recursion of processes cannot end",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv035"
+    },
+    "PGV036": {
+      "title": "Skill or agent calls itself",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv036"
+    },
+    "PGV037": {
+      "title": "Connection type is not declared",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv037"
+    },
+    "PGV038": {
+      "title": "Configuration is not valid for its connection type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv038"
+    },
+    "PGV039": {
+      "title": "Secret is not declared by the connection type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv039"
+    },
+    "PGV040": {
+      "title": "Required secret is not given",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv040"
+    },
+    "PGV041": {
+      "title": "Secret does not exist in the secret store",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv041"
+    },
+    "PGV042": {
+      "title": "Model provider is not known to the engine",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv042"
+    },
+    "PGV043": {
+      "title": "Local connection name is not a connection of the skill",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv043"
+    },
+    "PGV044": {
+      "title": "Model connection is not of the type model-provider",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv044"
+    },
+    "PGV045": {
+      "title": "Element binds a connection the called skill does not need",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv045"
+    },
+    "PGV046": {
+      "title": "Connection of the called skill is not bound",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv046"
+    },
+    "PGV047": {
+      "title": "Connection is not bound in the environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv047"
+    },
+    "PGV048": {
+      "title": "Configuration of a connection type is not a closed record",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv048"
+    },
+    "PGV049": {
+      "title": "Configuration of a connection type declares a secret",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv049"
+    },
+    "PGV050": {
+      "title": "Effect is not declared",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv050"
+    },
+    "PGV051": {
+      "title": "Prompt skill does not declare model.invoke",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv051"
+    },
+    "PGV052": {
+      "title": "Composite skill does not declare the effects of its elements",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv052"
+    },
+    "PGV053": {
+      "title": "Effect is both allowed and denied",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv053"
+    },
+    "PGV054": {
+      "title": "Effect is not permitted by the environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv054"
+    },
+    "PGV055": {
+      "title": "Approval names an effect that no skill has",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv055"
+    },
+    "PGV056": {
+      "title": "Skill that may not change anything declares a changing effect",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv056"
+    },
+    "PGV057": {
+      "title": "Deterministic metric has an effect",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv057"
+    },
+    "PGV058": {
+      "title": "Number does not survive canonical JSON",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv058"
+    },
+    "PGV059": {
+      "title": "Applied version has another digest",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv059"
+    },
+    "PGV060": {
+      "title": "Versions differ only in build metadata",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv060"
+    },
+    "PGV061": {
+      "title": "Transition of state is not allowed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv061"
+    },
+    "PGV062": {
+      "title": "Breaking change within the caret range of the previous version",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv062"
+    },
+    "PGV063": {
+      "title": "Channel points to a version it may not point to",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv063"
+    },
+    "PGV064": {
+      "title": "Channel points to a deprecated version",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv064"
+    },
+    "PGV065": {
+      "title": "Package descriptor is misplaced",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv065"
+    },
+    "PGV066": {
+      "title": "Path of manifests does not exist",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv066"
+    },
+    "PGV067": {
+      "title": "Package depends on itself",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv067"
+    },
+    "PGV068": {
+      "title": "Dependencies cannot be resolved",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv068"
+    },
+    "PGV069": {
+      "title": "Export names no manifest of the package",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv069"
+    },
+    "PGV070": {
+      "title": "Two packages export the same manifest",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv070"
+    },
+    "PGV071": {
+      "title": "Declared name is outside the namespace of its package",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv071"
+    },
+    "PGV072": {
+      "title": "Package contains a symbolic link",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv072"
+    },
+    "PGV073": {
+      "title": "Lockfile does not match the package",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv073"
+    },
+    "PGV074": {
+      "title": "Reference is recorded twice in the lockfile",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv074"
+    },
+    "PGV075": {
+      "title": "Digest in the lockfile does not match the content",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv075"
+    },
+    "PGV076": {
+      "title": "Parallel step has fewer than two branches",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv076"
+    },
+    "PGV077": {
+      "title": "End step does not have exactly one of output and fail",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv077"
+    },
+    "PGV078": {
+      "title": "State type without initialState",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv078"
+    },
+    "PGV079": {
+      "title": "initialState or set step without a state type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv079"
+    },
+    "PGV080": {
+      "title": "State type is not a closed record",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv080"
+    },
+    "PGV081": {
+      "title": "Assignment to a field the state does not have",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv081"
+    },
+    "PGV082": {
+      "title": "retryOn names an error the step cannot fail with",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv082"
+    },
+    "PGV083": {
+      "title": "Failure names an undeclared error type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv083"
+    },
+    "PGV084": {
+      "title": "Declared error type is a core error type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv084"
+    },
+    "PGV085": {
+      "title": "Duration must be greater than zero",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv085"
+    },
+    "PGV086": {
+      "title": "maxDelay is less than delay",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv086"
+    },
+    "PGV087": {
+      "title": "Element identifier is not unique",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv087"
+    },
+    "PGV088": {
+      "title": "Placeholder names no variable",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv088"
+    },
+    "PGV089": {
+      "title": "Variable is named by no placeholder",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv089"
+    },
+    "PGV090": {
+      "title": "Entrypoint does not name a function",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv090"
+    },
+    "PGV091": {
+      "title": "Runtime is not supported by the engine",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv091"
+    },
+    "PGV092": {
+      "title": "Adapter is not supplied by an available package",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv092"
+    },
+    "PGV093": {
+      "title": "Configuration is not valid for its adapter",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv093"
+    },
+    "PGV094": {
+      "title": "Skill is listed more than once",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv094"
+    },
+    "PGV095": {
+      "title": "Engine cannot account cost in the currency",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv095"
+    },
+    "PGV096": {
+      "title": "Channel does not exist in the environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv096"
+    },
+    "PGV097": {
+      "title": "Time zone is not in the IANA database",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv097"
+    },
+    "PGV098": {
+      "title": "Cron expression has a field out of range",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv098"
+    },
+    "PGV099": {
+      "title": "One-off schedule lies in the past",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv099"
+    },
+    "PGV100": {
+      "title": "State trigger names a step its process does not have",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv100"
+    },
+    "PGV101": {
+      "title": "State trigger starts runs without end",
+      "severity": "warning",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv101"
+    },
+    "PGV102": {
+      "title": "Trigger type is not declared",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv102"
+    },
+    "PGV103": {
+      "title": "Configuration is not valid for its trigger type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv103"
+    },
+    "PGV104": {
+      "title": "Context of a trigger type is not a record",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv104"
+    },
+    "PGV105": {
+      "title": "User or group does not exist in the environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv105"
+    },
+    "PGV106": {
+      "title": "Drift gate without payloads kept in full",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv106"
+    },
+    "PGV107": {
+      "title": "Dataset is not JSON Lines with a record",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv107"
+    },
+    "PGV108": {
+      "title": "Record of the dataset is not valid",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv108"
+    },
+    "PGV109": {
+      "title": "Record identifier is not unique",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv109"
+    },
+    "PGV110": {
+      "title": "Record does not have the types of the target",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv110"
+    },
+    "PGV111": {
+      "title": "Model-judged metric is not a prompt skill",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv111"
+    },
+    "PGV112": {
+      "title": "Model-judged metric without a judge",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv112"
+    },
+    "PGV113": {
+      "title": "Currency is not an ISO 4217 code",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv113"
+    },
+    "PGV114": {
+      "title": "More than one policy applies to an environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv114"
+    },
+    "PGV115": {
+      "title": "Drift gate names a metric its suite does not have",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv115"
+    },
+    "PGV116": {
+      "title": "Performance gate has no threshold",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv116"
+    },
+    "PGV117": {
+      "title": "Drift gate's suite is not in an evaluation gate",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv117"
+    },
+    "PGX001": {
+      "title": "An unexpected character or token",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX002": {
+      "title": "A string literal is not terminated",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX003": {
+      "title": "The expression ends where more is required",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX004": {
+      "title": "A reserved word or keyword is used as an identifier",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX005": {
+      "title": "A [limit](#limits) of length or nesting is exceeded",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX006": {
+      "title": "A construct of CEL that the profile [removes](#what-is-removed-from-cel)",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX007": {
+      "title": "A ${ in a manifest string has no closing }, or ${ } is empty",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX008": {
+      "title": "An escape sequence that is not allowed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX009": {
+      "title": "An integer literal outside the range of int",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX101": {
+      "title": "'===' written for equality",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX102": {
+      "title": "'!==' written for inequality",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX103": {
+      "title": "Optional chaining '?.'",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX104": {
+      "title": "Nullish coalescing '??'",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX105": {
+      "title": "'.length' of a list or string",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX106": {
+      "title": "Arrow function in a macro",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX107": {
+      "title": "Backtick template literal",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX108": {
+      "title": "'undefined'",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX109": {
+      "title": "Single '=' written for equality",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX110": {
+      "title": "'and', 'or', 'not', '&' or '|' written as logical operator",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX111": {
+      "title": "Method of JavaScript",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX112": {
+      "title": "'+' joins a string with a value that is not a string",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX113": {
+      "title": "Function of another language",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX114": {
+      "title": "Optional field compared with null",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX115": {
+      "title": "Arithmetic mixes double and int",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX116": {
+      "title": "Chained comparison",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX117": {
+      "title": "Condition that is not a bool",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX118": {
+      "title": "'typeof'",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX119": {
+      "title": "Hyphenated name read as a subtraction",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#mistakes-carried-over-from-other-languages"
+    },
+    "PGX201": {
+      "title": "An unknown variable",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX202": {
+      "title": "An unknown field",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX203": {
+      "title": "An operator applied to operands it has no overload for",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX204": {
+      "title": "An unknown function or method, or one called with arguments of the wrong number or types",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX205": {
+      "title": "An optional field read without a presence test",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX206": {
+      "title": "A nullable value used without a null test",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX207": {
+      "title": "A string literal compared with a string enumeration that does not contain it",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX208": {
+      "title": "Branches of ?:, elements of a list literal or values of a map literal without a common type",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX209": {
+      "title": "A field of only some variants of a union read without a test of the tag",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX210": {
+      "title": "The argument of has is not a field selection, or selects from a value without fields",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX211": {
+      "title": "The iteration variable of a macro is not an identifier, or shadows a scope or an enclosing iteration variable; or a macro has the wrong number of arguments",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX212": {
+      "title": "The pattern of matches is not a string literal or not in the portable subset",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX213": {
+      "title": "An index of the wrong type, or on a value that cannot be indexed",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX214": {
+      "title": "The right operand of in is not a list or a map, or the left operand does not fit it",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX215": {
+      "title": "A value that cannot be null compared with null",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX216": {
+      "title": "An embedded expression of a template whose type cannot be put into a string",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX217": {
+      "title": "A value is read whose schema has no type in this profile",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX218": {
+      "title": "A timestamp or duration literal argument that does not parse",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX301": {
+      "title": "Integer division or remainder by zero",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX302": {
+      "title": "Integer overflow",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX303": {
+      "title": "An index outside the list",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX304": {
+      "title": "A key that is not in the map",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX305": {
+      "title": "A conversion of a string or a number that fails",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX306": {
+      "title": "A value of a scope that does not match its schema",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX307": {
+      "title": "A result that cannot be represented in JSON, such as an infinity",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX308": {
+      "title": "A timestamp or duration that does not parse or is out of range",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGX309": {
+      "title": "A [cost limit](#limits) is exceeded",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "profiles/expression-cel.md#codes"
+    },
+    "PGT001": {
+      "title": "The files of the repository cannot be listed (not a git work tree, or no git)",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGT002": {
+      "title": "The diagnostics table is missing or malformed",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGT003": {
+      "title": "Internal error: the checker stopped on an error it does not handle (exit status 3)",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGD001": {
+      "title": "File cannot be read or is not UTF-8",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGD002": {
+      "title": "Invalid JSON",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGD003": {
+      "title": "Invalid YAML",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGD004": {
+      "title": "Duplicate key",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGD005": {
+      "title": "YAML content that is not JSON data",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGF001": {
+      "title": "JSON file not in canonical form",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGF002": {
+      "title": "Trailing whitespace",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGF003": {
+      "title": "Tab character",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGF004": {
+      "title": "Missing or repeated newline at the end of the file",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGF005": {
+      "title": "Indentation is not two spaces",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGF006": {
+      "title": "Carriage return or byte order mark",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM001": {
+      "title": "Schema is not valid under the meta-schema, or holds a regular expression the validator cannot use",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM002": {
+      "title": "$schema is missing or not the 2020-12 dialect",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM003": {
+      "title": "$id is not the base URI plus the file path, is not a URI reference, or an embedded $id repeats another identifier",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM004": {
+      "title": "Title is missing or empty",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM005": {
+      "title": "Description is missing or empty",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM006": {
+      "title": "$ref does not resolve to a valid schema inside the repository, or a dynamic reference keyword is used",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM007": {
+      "title": "Format value the checker does not assert",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM008": {
+      "title": "Schema under schemas/ or conformance/ is outside the type profile",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE001": {
+      "title": "Example is not in a directory listed in the index",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE002": {
+      "title": "The index is malformed or names a missing or invalid schema",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE003": {
+      "title": "Valid example violates its schema",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE004": {
+      "title": "Invalid example is valid",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE005": {
+      "title": "Invalid example has no sidecar",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE006": {
+      "title": "Sidecar is malformed",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE007": {
+      "title": "Expected diagnostic was not produced",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE008": {
+      "title": "Produced diagnostic is not in the sidecar",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE009": {
+      "title": "Sidecar without an example",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC001": {
+      "title": "Conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC002": {
+      "title": "Conformance case has the id of another case",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC003": {
+      "title": "Case of the suite does not lie at cases/<type>/<id>.yaml",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC004": {
+      "title": "Expected diagnostic of a validation case does not name a manifest of the case",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC005": {
+      "title": "Conformance case gives an empty map of manifests",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    }
+  }
+}

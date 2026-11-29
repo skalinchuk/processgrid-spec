@@ -145,18 +145,22 @@ Which providers an engine recognises, and how it speaks to each, is a property o
 
 ## Static rules
 
-These rules are beyond what the schemas check. They are checked before anything runs, and a violation is a diagnostic of the area `V`; the codes are assigned by the chapter on static validation.
+The static rules of a connection and of a declaration of a connection type — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a connection are:
 
-For a connection:
-
-- The `type` MUST be a built-in type or a type declared by a package available to the connection. A connection of a type that no such package declares is valid against the schema and is an error of this rule.
-- The `configuration`, `{}` when it is left out, MUST be valid against the configuration schema of the type.
-- Every key of `secrets` MUST be the name of a secret the type declares, and every secret the type declares with `required: true` MUST be given.
-- Every secret reference MUST name a secret that exists in the secret store of the environment the connection is used in ([Secret references](common.md#secret-references)).
-- For the type `model-provider`, `provider` MUST be a provider that the engine recognises.
-
-For a declaration of a connection type:
-
-- The name of a declared type MUST be `<package>/<name>`, where `<package>` is the name of the declaring package.
-- The configuration schema MUST be a type of the type profile, by the rules of [Types](common.md#types), and its root MUST be a closed record.
-- The configuration schema MUST NOT declare a member with the name of a secret of the type.
+- [PGV037](../validation.md#pgv037) — Connection type is not declared.
+- [PGV038](../validation.md#pgv038) — Configuration is not valid for its connection type.
+- [PGV039](../validation.md#pgv039) — Secret is not declared by the connection type.
+- [PGV040](../validation.md#pgv040) — Required secret is not given.
+- [PGV041](../validation.md#pgv041) — Secret does not exist in the secret store.
+- [PGV042](../validation.md#pgv042) — Model provider is not known to the engine.
+- [PGV071](../validation.md#pgv071) — Declared name is outside the namespace of its package.
+- [PGV004](../validation.md#pgv004) — Pattern of a type is outside the portable subset.
+- [PGV005](../validation.md#pgv005) — Union of a type is not discriminated.
+- [PGV006](../validation.md#pgv006) — Reference of a type does not resolve.
+- [PGV007](../validation.md#pgv007) — Recursion of a type is not guarded.
+- [PGV008](../validation.md#pgv008) — Required property is not declared.
+- [PGV009](../validation.md#pgv009) — Literal value does not have the declared type.
+- [PGV010](../validation.md#pgv010) — Bounds of a schema admit no value.
+- [PGV011](../validation.md#pgv011) — items false without prefixItems.
+- [PGV048](../validation.md#pgv048) — Configuration of a connection type is not a closed record.
+- [PGV049](../validation.md#pgv049) — Configuration of a connection type declares a secret.

@@ -1,0 +1,9 @@
+{
+  "areas": {
+    "V": {
+      "title": "Static validation of manifests beyond their schemas",
+      "definedIn": "/docs/validation.md"
+    }
+  },
+  "codes": {}
+}

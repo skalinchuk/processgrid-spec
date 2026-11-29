@@ -418,7 +418,7 @@ An example, for the expression `steps.checkout.output.stauts == 'active'` in the
 
 ### Codes
 
-Codes are allocated in ranges: `PGX001`–`PGX099` syntax, `PGX101`–`PGX199` mistakes carried over from other languages, `PGX201`–`PGX299` type errors, `PGX301`–`PGX399` evaluation errors. All are reported with severity `error`.
+Codes are allocated in hundreds: `PGX0nn` syntax, `PGX1nn` mistakes carried over from other languages, `PGX2nn` type errors, `PGX3nn` evaluation errors. All are reported with severity `error`.
 
 | Code | Stage | Meaning | `expected` / `actual` |
 | --- | --- | --- | --- |
