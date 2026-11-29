@@ -1,0 +1,256 @@
+formatVersion: 1
+id: decide-subprocess-detached-then-sync
+type: decide
+title: A detached subprocess completes at once; a sync one starts its child and waits
+description: 'The detached step `archive` starts its child run `run-7c41a2~1`, whose identifier the interpreter computes, and completes at once with `{runId}`; it starts no timer and its retry and timeout have nothing to act on. The sync step `report` is then entered in the same reaction: its child is `run-7c41a2~2`, one more than the number of subprocess.started events in the current state, which already holds the first. A subprocess attempt has no idempotency key and no invocation.'
+tags:
+  - subprocess
+  - detached
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-2
+  - E-KEY-4
+  - E-RED-4
+  - C-APPLY-9
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-REACT-3
+  - I-RUN-3
+  - I-ENTER-2
+  - I-ENTER-3
+  - I-ROUTE-1
+  - I-TIMEOUT-1
+  - I-SUB-1
+  - I-SUB-6
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: archive
+        steps:
+          archive:
+            kind: subprocess
+            uses: archive-sample@^1
+            with:
+              sampleId: ${ input.sampleId }
+            mode: detached
+            next: report
+          report:
+            kind: subprocess
+            uses: assay-report@~0.4
+            with:
+              sampleId: ${ input.sampleId }
+              grams: 1.5
+            mode: sync
+            retry:
+              maxAttempts: 2
+              backoff:
+                delay: 10s
+            timeout: 1h
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    processs/archive-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: archive-sample
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            archived:
+              type: boolean
+          required:
+            - archived
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              archived: true
+    processs/assay-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: assay-report
+        version: 0.4.2
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reportId:
+              type: string
+          required:
+            - reportId
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reportId: ${ 'R-' + input.sampleId }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: archive-sample@^1
+          kind: Process
+          name: archive-sample
+          version: 1.0.0
+          digest: sha256:1fa8592f51155376d3dd427d6e83bb440d96e2695804e65cc1f226c19ea5cfbb
+        - reference: assay-report@~0.4
+          kind: Process
+          name: assay-report
+          version: 0.4.2
+          digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: archive#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        name: archive-sample
+        version: 1.0.0
+        digest: sha256:1fa8592f51155376d3dd427d6e83bb440d96e2695804e65cc1f226c19ea5cfbb
+      input:
+        sampleId: S-004211
+    - type: start-subprocess
+      cause: 1
+      activation: archive#1
+      attempt: 1
+      process:
+        kind: Process
+        name: archive-sample
+        version: 1.0.0
+        digest: sha256:1fa8592f51155376d3dd427d6e83bb440d96e2695804e65cc1f226c19ea5cfbb
+      mode: detached
+      runId: run-7c41a2~1
+      input:
+        sampleId: S-004211
+    - type: complete-step
+      cause: 1
+      activation: archive#1
+      attempt: 1
+      output:
+        runId: run-7c41a2~1
+    - type: schedule-step
+      cause: 4
+      activation: report#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: start-timer
+      cause: 4
+      timer: report#1/timeout
+      duration: 3600000
+    - type: start-subprocess
+      cause: 4
+      activation: report#1
+      attempt: 1
+      process:
+        kind: Process
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      mode: sync
+      runId: run-7c41a2~2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+  order: ordered

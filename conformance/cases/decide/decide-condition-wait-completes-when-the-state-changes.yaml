@@ -1,0 +1,323 @@
+formatVersion: 1
+id: decide-condition-wait-completes-when-the-state-changes
+type: decide
+title: A condition wait completes when another branch changes the state
+description: 'The skill of the loader branch completes, and the set step after it sets `centrifugeFree`. On the step.completed with `state` (sequence 9) routing applies first, entering the end step of the loader branch, and then the condition of every active condition wait is evaluated with the current state: it is now true, and `waitFree` completes. The reaction continues through the queue in order: the loader branch completes (I-PARALLEL-2 with `all` waits for bench), the wait is routed, cancelling its timeout timer, the bench branch completes, every branch has completed, and the join and the completion of the parallel step follow, then the end of the run. The branches share the state of the run.'
+tags:
+  - parallel
+  - wait
+  - condition
+  - state
+  - set
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-REACT-3
+  - I-STATE-3
+  - I-STATE-8
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-FINAL-1
+  - I-END-3
+  - I-PARALLEL-2
+  - I-PARALLEL-4
+  - I-PARALLEL-6
+  - I-SET-1
+  - I-SET-3
+  - I-WAIT-8
+  - I-WAIT-10
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            centrifugeFree:
+              type: boolean
+          required:
+            - centrifugeFree
+          additionalProperties: false
+        initialState:
+          centrifugeFree: false
+        start: prepare
+        steps:
+          prepare:
+            kind: parallel
+            branches:
+              loader:
+                start: load
+                steps:
+                  load:
+                    kind: skill
+                    uses: prepare-aliquot@^2
+                    with:
+                      aliquotId: ${ input.sampleId + '-A' }
+                    next: markFree
+                  markFree:
+                    kind: set
+                    assign:
+                      centrifugeFree: true
+                    next: loaderDone
+                  loaderDone:
+                    kind: end
+                    output:
+                      loaded: ${ steps.load.output.volumeMl }
+              bench:
+                start: waitFree
+                steps:
+                  waitFree:
+                    kind: wait
+                    until:
+                      type: condition
+                      condition: ${ state.centrifugeFree }
+                    timeout: 2h
+                    next: benchDone
+                  benchDone:
+                    kind: end
+                    output:
+                      waited: true
+            join: all
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/prepare-aliquot.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: prepare-aliquot
+        version: 2.0.1
+      spec:
+        description: Prepares one aliquot of a sample.
+        input:
+          type: object
+          properties:
+            aliquotId:
+              type: string
+          required:
+            - aliquotId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            aliquotId:
+              type: string
+            volumeMl:
+              type: number
+          required:
+            - aliquotId
+            - volumeMl
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.prepare_aliquot:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: prepare-aliquot@^2
+          kind: Skill
+          name: prepare-aliquot
+          version: 2.0.1
+          digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: prepare#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: prepare#1
+      branches:
+        - bench
+        - loader
+    - type: step.scheduled
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: prepare#1.bench/waitFree#1
+      attempt: 1
+      kind: wait
+    - type: timer.started
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: prepare#1.bench/waitFree#1/timeout
+      duration: 7200000
+      fireAt: '2026-03-02T11:15:00Z'
+    - type: step.scheduled
+      sequence: 6
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: prepare#1.loader/load#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
+      input:
+        aliquotId: S-004211-A
+      invocation:
+        idempotencyKey: run-7c41a2/prepare#1.loader/load#1
+    - type: step.completed
+      sequence: 7
+      time: '2026-03-02T09:15:01Z'
+      activation: prepare#1.loader/load#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-A
+        volumeMl: 1.5
+expect:
+  commands:
+    - type: schedule-step
+      cause: 7
+      activation: prepare#1.loader/markFree#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 7
+      activation: prepare#1.loader/markFree#1
+      attempt: 1
+      state:
+        centrifugeFree: true
+    - type: schedule-step
+      cause: 9
+      activation: prepare#1.loader/loaderDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 9
+      activation: prepare#1.loader/loaderDone#1
+      attempt: 1
+      output:
+        loaded: 1.5
+    - type: complete-step
+      cause: 9
+      activation: prepare#1.bench/waitFree#1
+      attempt: 1
+      output: {}
+    - type: cancel-timer
+      cause: 12
+      timer: prepare#1.bench/waitFree#1/timeout
+    - type: schedule-step
+      cause: 12
+      activation: prepare#1.bench/benchDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 12
+      activation: prepare#1.bench/benchDone#1
+      attempt: 1
+      output:
+        waited: true
+    - type: join-parallel
+      cause: 15
+      activation: prepare#1
+      join: all
+      completed:
+        - bench
+        - loader
+      failed: []
+      cancelled: []
+    - type: complete-step
+      cause: 15
+      activation: prepare#1
+      attempt: 1
+      output:
+        bench:
+          waited: true
+        loader:
+          loaded: 1.5
+    - type: schedule-step
+      cause: 17
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 17
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 19
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

@@ -1,0 +1,299 @@
+formatVersion: 1
+id: decide-cancellation-cancels-every-activation-depth-first
+type: decide
+title: Cancelling a run cancels the activations inside a parallel step first
+description: 'The only active activation of the root is the parallel step `checks`. Cancelling it first cancels the active activations of its branches, in the order of their first step.scheduled: the subprocess step, whose running child is asked to cancel, and then the human step, whose timers are cancelled in the order they were started and whose open task is withdrawn. Then the parallel step''s own timeout timer is cancelled and the step itself; then the run is cancelled with the reason of the request. Every command reacts to the request, sequence 11.'
+tags:
+  - cancellation
+  - parallel
+  - human
+  - subprocess
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - C-APPLY-11
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-4
+  - I-STATE-5
+  - I-STATE-6
+  - I-STATE-7
+  - I-CANCEL-1
+  - I-CANCEL-2
+  - I-FINAL-1
+  - I-HUMAN-1
+  - I-HUMAN-5
+  - I-PARALLEL-1
+  - I-SUB-1
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: checks
+        steps:
+          checks:
+            kind: parallel
+            branches:
+              review:
+                start: confirm
+                steps:
+                  confirm:
+                    kind: human
+                    title: Confirm sample ${ input.sampleId }
+                    form:
+                      type: object
+                      properties:
+                        confirmed:
+                          type: boolean
+                      required:
+                        - confirmed
+                      additionalProperties: false
+                    assignees:
+                      - group:lab-technicians
+                    dueIn: 4h
+                    timeout: 1d
+                    next: reviewDone
+                  reviewDone:
+                    kind: end
+                    output: ${ steps.confirm.output }
+              report:
+                start: file
+                steps:
+                  file:
+                    kind: subprocess
+                    uses: assay-report@~0.4
+                    with:
+                      sampleId: ${ input.sampleId }
+                      grams: 1.5
+                    next: reportDone
+                  reportDone:
+                    kind: end
+                    output: ${ steps.file.output }
+            timeout: 1d
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    processs/assay-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: assay-report
+        version: 0.4.2
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reportId:
+              type: string
+          required:
+            - reportId
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reportId: ${ 'R-' + input.sampleId }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: assay-report@~0.4
+          kind: Process
+          name: assay-report
+          version: 0.4.2
+          digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: checks#1
+      attempt: 1
+      kind: parallel
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: checks#1/timeout
+      duration: 86400000
+      fireAt: '2026-03-03T09:15:00Z'
+    - type: parallel.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: checks#1
+      branches:
+        - report
+        - review
+    - type: step.scheduled
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: checks#1.report/file#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 6
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: checks#1.report/file#1
+      attempt: 1
+      process:
+        kind: Process
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      mode: sync
+      runId: run-7c41a2~1
+    - type: step.scheduled
+      sequence: 7
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: checks#1.review/confirm#1
+      attempt: 1
+      kind: human
+    - type: human-task.created
+      sequence: 8
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: checks#1.review/confirm#1
+      title: Confirm sample S-004211
+      assignees:
+        - group:lab-technicians
+    - type: timer.started
+      sequence: 9
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: checks#1.review/confirm#1/due
+      duration: 14400000
+      fireAt: '2026-03-02T13:15:00Z'
+    - type: timer.started
+      sequence: 10
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: checks#1.review/confirm#1/deadline-0
+      duration: 86400000
+      fireAt: '2026-03-03T09:15:00Z'
+    - type: run.cancel-requested
+      sequence: 11
+      time: '2026-03-02T09:45:00Z'
+      reason: The submitter withdrew the sample.
+      by: user:avery.lab
+expect:
+  commands:
+    - type: cancel-subprocess
+      cause: 11
+      activation: checks#1.report/file#1
+      attempt: 1
+      runId: run-7c41a2~1
+    - type: cancel-step
+      cause: 11
+      activation: checks#1.report/file#1
+      reason: run-cancelled
+    - type: cancel-timer
+      cause: 11
+      timer: checks#1.review/confirm#1/due
+    - type: cancel-timer
+      cause: 11
+      timer: checks#1.review/confirm#1/deadline-0
+    - type: cancel-human-task
+      cause: 11
+      activation: checks#1.review/confirm#1
+    - type: cancel-step
+      cause: 11
+      activation: checks#1.review/confirm#1
+      reason: run-cancelled
+    - type: cancel-timer
+      cause: 11
+      timer: checks#1/timeout
+    - type: cancel-step
+      cause: 11
+      activation: checks#1
+      reason: run-cancelled
+    - type: cancel-run
+      cause: 11
+      reason: The submitter withdrew the sample.
+  order: ordered

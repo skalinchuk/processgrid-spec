@@ -1,0 +1,167 @@
+formatVersion: 1
+id: decide-entry-input-evaluation-fails
+type: decide
+title: An input that cannot be evaluated fails the step at its entry, unretried
+description: '`double(''12,5'')` fails with PGX305. The entry is schedule-step without `input` and without `invocation`, so nothing is delivered, then fail-step with expression-error and the code as payload. No timeout timer is started, because the entry fails the step at once. The failure is not retried although the step has a retry: the attempt was not delivered, and a second attempt would have the same input.'
+tags:
+  - entry
+  - failure
+  - retry
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - E-ERR-1
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ENTER-2
+  - I-ENTER-3
+  - I-SCOPE-2
+  - I-ERROR-1
+  - I-RETRY-2
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            reading:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - reading
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: analyse
+        steps:
+          analyse:
+            kind: skill
+            uses: analyse-sample@^3
+            with:
+              sampleId: ${ input.sampleId }
+              grams: ${ double(input.reading) }
+            retry:
+              maxAttempts: 3
+            timeout: 5m
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/analyse-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: analyse-sample
+        version: 3.1.0
+      spec:
+        description: Analyses a weighed sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            result:
+              type: string
+          required:
+            - result
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.analyse_sample:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+        reading: 12,5
+      pins:
+        - reference: analyse-sample@^3
+          kind: Skill
+          name: analyse-sample
+          version: 3.1.0
+          digest: sha256:dcd7e80cc8b2b2bb84cf43495d198df6eb022f9ffc3086b624fe243c7e003792
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: analyse#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: analyse-sample
+        version: 3.1.0
+        digest: sha256:dcd7e80cc8b2b2bb84cf43495d198df6eb022f9ffc3086b624fe243c7e003792
+    - type: fail-step
+      cause: 1
+      activation: analyse#1
+      attempt: 1
+      error:
+        type: expression-error
+        payload:
+          code: PGX305
+    - type: fail-run
+      cause: 3
+      error:
+        type: expression-error
+        payload:
+          code: PGX305
+  order: ordered

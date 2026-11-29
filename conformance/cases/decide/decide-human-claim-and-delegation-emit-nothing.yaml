@@ -1,0 +1,231 @@
+formatVersion: 1
+id: decide-human-claim-and-delegation-emit-nothing
+type: decide
+title: Claiming and delegating a task emit nothing
+description: A claim and a delegation change who may answer, which the engine checks; they change no part of the state that a rule reads, and the interpreter emits nothing.
+tags:
+  - human
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-HIST-9
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-4
+  - I-HUMAN-4
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - submittedBy
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          sample-rejected:
+            description: The technician rejected the sample after review.
+            payload:
+              type: object
+              properties:
+                reason:
+                  type: string
+              required:
+                - reason
+              additionalProperties: false
+        start: review
+        steps:
+          review:
+            kind: human
+            title: Review sample ${ input.sampleId }
+            instructions: Check the hazard classification and accept or reject the sample.
+            form:
+              type: object
+              properties:
+                accept:
+                  type: boolean
+                reason:
+                  type: string
+              required:
+                - accept
+                - reason
+              additionalProperties: false
+            assignees:
+              - group:lab-technicians
+              - ${ input.submittedBy }
+            dueIn: 4h
+            timeout: 1d
+            onTimeout:
+              action: escalate
+              assignees:
+                - group:lab-managers
+              timeout: 4h
+            onError: notifyManager
+            next: decide
+          decide:
+            kind: branch
+            cases:
+              - when: ${ steps.review.output.accept }
+                next: accept
+            default: reject
+          reject:
+            kind: end
+            fail:
+              error: sample-rejected
+              payload:
+                reason: ${ steps.review.output.reason }
+          notifyManager:
+            kind: skill
+            uses: notify-submitter@^1
+            with:
+              sampleId: ${ input.sampleId }
+              message: 'Review of ${ input.sampleId } did not finish: ${ steps.review.error.type }'
+            next: closeOut
+          closeOut:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: false
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/notify-submitter.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: notify-submitter
+        version: 1.0.0
+      spec:
+        description: Sends a message to the person who submitted a sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            message:
+              type: string
+          required:
+            - sampleId
+            - message
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sent:
+              type: boolean
+          required:
+            - sent
+          additionalProperties: false
+        effects:
+          - message.send
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.notify_submitter:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+        submittedBy: user:avery.lab
+      pins:
+        - reference: notify-submitter@^1
+          kind: Skill
+          name: notify-submitter
+          version: 1.0.0
+          digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: review#1
+      attempt: 1
+      kind: human
+    - type: human-task.created
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: review#1
+      title: Review sample S-004211
+      instructions: Check the hazard classification and accept or reject the sample.
+      assignees:
+        - group:lab-technicians
+        - user:avery.lab
+    - type: timer.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: review#1/due
+      duration: 14400000
+      fireAt: '2026-03-02T13:15:00Z'
+    - type: timer.started
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: review#1/deadline-0
+      duration: 86400000
+      fireAt: '2026-03-03T09:15:00Z'
+    - type: human-task.claimed
+      sequence: 6
+      time: '2026-03-02T09:25:00Z'
+      activation: review#1
+      by: user:avery.lab
+    - type: human-task.delegated
+      sequence: 7
+      time: '2026-03-02T09:26:00Z'
+      activation: review#1
+      by: user:avery.lab
+      to: user:jordan.lab
+expect:
+  commands: []
+  order: ordered

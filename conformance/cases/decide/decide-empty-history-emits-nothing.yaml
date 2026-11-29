@@ -1,0 +1,104 @@
+formatVersion: 1
+id: decide-empty-history-emits-nothing
+type: decide
+title: An empty history emits nothing
+description: When the history is empty there is no trigger, and the interpreter returns the empty list.
+tags:
+  - reaction
+rules:
+  - I-DECIDE-1
+  - I-REACT-1
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: weigh
+        steps:
+          weigh:
+            kind: skill
+            uses: weigh-sample@^1.2
+            with:
+              sampleId: ${ input.sampleId }
+            timeout: 2m
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: 1.2.3
+      spec:
+        description: Weighs a received sample on the bench balance.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            grams:
+              type: number
+              minimum: 0
+          required:
+            - grams
+          additionalProperties: false
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.weigh_sample:run
+  history: []
+expect:
+  commands: []
+  order: ordered

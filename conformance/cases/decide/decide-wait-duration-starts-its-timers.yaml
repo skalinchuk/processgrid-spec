@@ -1,0 +1,118 @@
+formatVersion: 1
+id: decide-wait-duration-starts-its-timers
+type: decide
+title: A wait for a duration starts its timeout and its wait timer
+description: 'The entry of a wait for 15 minutes: schedule-step, the timeout timer of 1 hour, then the timer `settle#1/wait` with the duration in milliseconds. The run is then suspended until a timer fires.'
+tags:
+  - wait
+  - timer
+  - suspension
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-7
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ENTER-1
+  - I-TIMEOUT-1
+  - I-SUSPEND-1
+  - I-WAIT-1
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: settle
+        steps:
+          settle:
+            kind: wait
+            until:
+              type: duration
+              duration: 15m
+            timeout: 1h
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: settle#1
+      attempt: 1
+      kind: wait
+    - type: start-timer
+      cause: 1
+      timer: settle#1/timeout
+      duration: 3600000
+    - type: start-timer
+      cause: 1
+      timer: settle#1/wait
+      duration: 900000
+  order: ordered

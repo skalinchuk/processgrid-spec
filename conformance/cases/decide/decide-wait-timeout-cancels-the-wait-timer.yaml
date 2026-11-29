@@ -1,0 +1,147 @@
+formatVersion: 1
+id: decide-wait-timeout-cancels-the-wait-timer
+type: decide
+title: The timeout of a wait cancels its wait timer and fails the step
+description: 'The timeout of 2 hours fires before the wait of a day: the wait timer, still running, is cancelled, and the step fails with timeout. The failure is final; onError is a typed failure without message and payload, so the root scope instance fails with an error of that type alone.'
+tags:
+  - wait
+  - timeout
+  - on-error
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-SCOPE-2
+  - I-ERROR-1
+  - I-TIMEOUT-2
+  - I-WAIT-9
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          incubation-interrupted:
+            description: The incubation was interrupted.
+        start: incubate
+        steps:
+          incubate:
+            kind: wait
+            until:
+              type: duration
+              duration: 1d
+            timeout: 2h
+            onError:
+              error: incubation-interrupted
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: incubate#1
+      attempt: 1
+      kind: wait
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: incubate#1/timeout
+      duration: 7200000
+      fireAt: '2026-03-02T11:15:00Z'
+    - type: timer.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: incubate#1/wait
+      duration: 86400000
+      fireAt: '2026-03-03T09:15:00Z'
+    - type: timer.fired
+      sequence: 5
+      time: '2026-03-02T11:15:00Z'
+      timer: incubate#1/timeout
+expect:
+  commands:
+    - type: cancel-timer
+      cause: 5
+      timer: incubate#1/wait
+    - type: fail-step
+      cause: 5
+      activation: incubate#1
+      attempt: 1
+      error:
+        type: timeout
+    - type: fail-run
+      cause: 7
+      error:
+        type: incubation-interrupted
+  order: ordered

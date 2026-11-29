@@ -1,0 +1,252 @@
+formatVersion: 1
+id: decide-signal-completes-the-waiting-step
+type: decide
+title: A signal of the right name and payload completes the waiting step
+description: 'The active wait step is the one to which the new signal is available: it completes with the payload and the signal''s sequence, routing cancels its timeout timer and the run completes. The earlier signal with the wrong payload and the signal of another name end nothing.'
+tags:
+  - wait
+  - signal
+  - resumption
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-4
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-SUSPEND-2
+  - I-END-3
+  - I-WAIT-5
+  - I-WAIT-6
+  - I-WAIT-10
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: weigh
+        steps:
+          weigh:
+            kind: skill
+            uses: weigh-sample@^1.2
+            with:
+              sampleId: ${ input.sampleId }
+            timeout: 2m
+            next: awaitDelivery
+          awaitDelivery:
+            kind: wait
+            until:
+              type: signal
+              signal: batch-delivered
+              payload:
+                type: object
+                properties:
+                  receivedBy:
+                    type: string
+                required:
+                  - receivedBy
+                additionalProperties: false
+            timeout: 3d
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: 1.2.3
+      spec:
+        description: Weighs a received sample on the bench balance.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            grams:
+              type: number
+              minimum: 0
+          required:
+            - grams
+          additionalProperties: false
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.weigh_sample:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: weigh-sample@^1.2
+          kind: Skill
+          name: weigh-sample
+          version: 1.2.3
+          digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: weigh#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: weigh-sample
+        version: 1.2.3
+        digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+      input:
+        sampleId: S-004211
+      invocation:
+        idempotencyKey: run-7c41a2/weigh#1
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: weigh#1/timeout
+      duration: 120000
+      fireAt: '2026-03-02T09:17:00Z'
+    - type: step.completed
+      sequence: 4
+      time: '2026-03-02T09:15:01Z'
+      activation: weigh#1
+      attempt: 1
+      output:
+        grams: 12.5
+    - type: timer.cancelled
+      sequence: 5
+      time: '2026-03-02T09:15:01Z'
+      cause: 4
+      timer: weigh#1/timeout
+    - type: step.scheduled
+      sequence: 6
+      time: '2026-03-02T09:15:01Z'
+      cause: 4
+      activation: awaitDelivery#1
+      attempt: 1
+      kind: wait
+    - type: timer.started
+      sequence: 7
+      time: '2026-03-02T09:15:01Z'
+      cause: 4
+      timer: awaitDelivery#1/timeout
+      duration: 259200000
+      fireAt: '2026-03-05T09:15:01Z'
+    - type: signal.received
+      sequence: 8
+      time: '2026-03-02T10:15:01Z'
+      name: batch-delivered
+      payload:
+        receivedBy: 42
+    - type: signal.received
+      sequence: 9
+      time: '2026-03-02T10:16:01Z'
+      name: sample-withdrawn
+    - type: signal.received
+      sequence: 10
+      time: '2026-03-02T10:17:01Z'
+      name: batch-delivered
+      payload:
+        receivedBy: user:avery.lab
+expect:
+  commands:
+    - type: complete-step
+      cause: 10
+      activation: awaitDelivery#1
+      attempt: 1
+      output:
+        receivedBy: user:avery.lab
+      signal: 10
+    - type: cancel-timer
+      cause: 11
+      timer: awaitDelivery#1/timeout
+    - type: schedule-step
+      cause: 11
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 11
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 14
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

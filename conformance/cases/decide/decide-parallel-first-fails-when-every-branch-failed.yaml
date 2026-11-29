@@ -1,0 +1,288 @@
+formatVersion: 1
+id: decide-parallel-first-fails-when-every-branch-failed
+type: decide
+title: With join first, the step fails with the failure of the last branch
+description: 'When the chromatography branch fails, every branch has failed: join-parallel lists both, in code-point order, and the step fails with the failure of this last branch.'
+tags:
+  - parallel
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-SCOPE-2
+  - I-PARALLEL-3
+  - I-PARALLEL-4
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: assays
+        steps:
+          assays:
+            kind: parallel
+            branches:
+              spectrometry:
+                start: spectro
+                steps:
+                  spectro:
+                    kind: skill
+                    uses: run-spectrometry@^3
+                    with:
+                      sampleId: ${ input.sampleId }
+                    next: spectroDone
+                  spectroDone:
+                    kind: end
+                    output: ${ steps.spectro.output }
+              chromatography:
+                start: chroma
+                steps:
+                  chroma:
+                    kind: skill
+                    uses: run-chromatography@^2
+                    with:
+                      sampleId: ${ input.sampleId }
+                    next: chromaDone
+                  chromaDone:
+                    kind: end
+                    output: ${ steps.chroma.output }
+            join: first
+            timeout: 6h
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/run-spectrometry.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: run-spectrometry
+        version: 3.1.0
+      spec:
+        description: Runs the spectrometer on a sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            peak:
+              type: number
+          required:
+            - peak
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.run_spectrometry:run
+    skills/run-chromatography.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: run-chromatography
+        version: 2.2.0
+      spec:
+        description: Runs the chromatograph on a sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            peak:
+              type: number
+          required:
+            - peak
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.run_chromatography:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: run-spectrometry@^3
+          kind: Skill
+          name: run-spectrometry
+          version: 3.1.0
+          digest: sha256:bc64325df38730ad125ee378b671836acd859d698a1b12663dfe10b9ac70b737
+        - reference: run-chromatography@^2
+          kind: Skill
+          name: run-chromatography
+          version: 2.2.0
+          digest: sha256:94c7d9aa982f68cebda247ee4288c1647b246cbba24f2f0e6114c37e50aa359c
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assays#1
+      attempt: 1
+      kind: parallel
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: assays#1/timeout
+      duration: 21600000
+      fireAt: '2026-03-02T15:15:00Z'
+    - type: parallel.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assays#1
+      branches:
+        - chromatography
+        - spectrometry
+    - type: step.scheduled
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assays#1.chromatography/chroma#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: run-chromatography
+        version: 2.2.0
+        digest: sha256:94c7d9aa982f68cebda247ee4288c1647b246cbba24f2f0e6114c37e50aa359c
+      input:
+        sampleId: S-004211
+      invocation:
+        idempotencyKey: run-7c41a2/assays#1.chromatography/chroma#1
+    - type: step.scheduled
+      sequence: 6
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assays#1.spectrometry/spectro#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: run-spectrometry
+        version: 3.1.0
+        digest: sha256:bc64325df38730ad125ee378b671836acd859d698a1b12663dfe10b9ac70b737
+      input:
+        sampleId: S-004211
+      invocation:
+        idempotencyKey: run-7c41a2/assays#1.spectrometry/spectro#1
+    - type: step.failed
+      sequence: 7
+      time: '2026-03-02T09:15:01Z'
+      activation: assays#1.spectrometry/spectro#1
+      attempt: 1
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 8
+      time: '2026-03-02T09:15:02Z'
+      activation: assays#1.chromatography/chroma#1
+      attempt: 1
+      error:
+        type: execution-failed
+        message: The column is blocked.
+expect:
+  commands:
+    - type: join-parallel
+      cause: 8
+      activation: assays#1
+      join: first
+      completed: []
+      failed:
+        - chromatography
+        - spectrometry
+      cancelled: []
+    - type: fail-step
+      cause: 8
+      activation: assays#1
+      attempt: 1
+      error:
+        type: execution-failed
+        message: The column is blocked.
+    - type: cancel-timer
+      cause: 10
+      timer: assays#1/timeout
+    - type: fail-run
+      cause: 10
+      error:
+        type: execution-failed
+        message: The column is blocked.
+  order: ordered

@@ -1,0 +1,160 @@
+formatVersion: 1
+id: decide-wait-timer-fires-and-the-run-completes
+type: decide
+title: A run resumes when its wait timer fires
+description: The run resumes with the reaction to timer.fired, computed from the history alone. The wait completes with the output {}; routing cancels its timeout timer, which still runs, and enters `accept`, whose completion completes the run.
+tags:
+  - wait
+  - timer
+  - resumption
+  - completion
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-5
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-SUSPEND-2
+  - I-FINAL-1
+  - I-END-1
+  - I-END-3
+  - I-WAIT-3
+  - I-WAIT-10
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: settle
+        steps:
+          settle:
+            kind: wait
+            until:
+              type: duration
+              duration: 15m
+            timeout: 1h
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: settle#1
+      attempt: 1
+      kind: wait
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: settle#1/timeout
+      duration: 3600000
+      fireAt: '2026-03-02T10:15:00Z'
+    - type: timer.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: settle#1/wait
+      duration: 900000
+      fireAt: '2026-03-02T09:30:00Z'
+    - type: timer.fired
+      sequence: 5
+      time: '2026-03-02T09:30:00Z'
+      timer: settle#1/wait
+expect:
+  commands:
+    - type: complete-step
+      cause: 5
+      activation: settle#1
+      attempt: 1
+      output: {}
+    - type: cancel-timer
+      cause: 6
+      timer: settle#1/timeout
+    - type: schedule-step
+      cause: 6
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 6
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 9
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

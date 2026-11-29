@@ -1,0 +1,164 @@
+formatVersion: 1
+id: decide-run-start-initial-state-set-and-end
+type: decide
+title: The initial state, a set step and the end of the run in one reaction
+description: 'On run.started the initial state is computed from `initialState` with the scope `input` alone: {sampleId: S-004211, grams: 0}. The start step `label` is a set step: both assignments read the state before the step and are applied together, `grams` replaced and `label` added, and the step completes in the reaction in which it is entered, with the new state and without output. The interpreter reacts to its own decisions in the same call: the event of that complete-step (sequence 3) is routed to the end step `accept`, whose output reads the new state; the event of its complete-step (sequence 5) completes the root scope instance, whose output is valid against the output type, so the run completes. Each command carries as cause the sequence of the event whose reaction emitted it.'
+tags:
+  - run-start
+  - state
+  - set
+  - end
+  - completion
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - C-APPLY-1
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-4
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-REACT-3
+  - I-STATE-1
+  - I-STATE-3
+  - I-STATE-8
+  - I-RUN-4
+  - I-RUN-5
+  - I-ENTER-1
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-FINAL-1
+  - I-END-1
+  - I-END-3
+  - I-SET-1
+  - I-SET-3
+  - I-WAIT-8
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+            label:
+              type: string
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        initialState:
+          sampleId: ${ input.sampleId }
+          grams: 0
+        start: label
+        steps:
+          label:
+            kind: set
+            assign:
+              grams: ${ state.grams + 0.5 }
+              label: ${ state.sampleId + '/' + input.matrix }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ state.sampleId }
+              accepted: ${ state.grams > 0.0 }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: label#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 1
+      activation: label#1
+      attempt: 1
+      state:
+        sampleId: S-004211
+        grams: 0.5
+        label: S-004211/soil
+    - type: schedule-step
+      cause: 3
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 3
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 5
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

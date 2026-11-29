@@ -1,0 +1,198 @@
+formatVersion: 1
+id: decide-on-error-typed-failure-fails-the-scope
+type: decide
+title: onError as a typed failure fails the scope instance with its error
+description: 'The step has no retry, so the failure is final. onError is a typed failure: its message and payload are evaluated with `steps.weigh.error` set to the error of the step, and the root scope instance fails with the error whose type is the failure''s `error`. That fails the run; no fail-step is emitted for the scope.'
+tags:
+  - on-error
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - E-ERR-1
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-8
+  - I-SCOPE-2
+  - I-ERROR-1
+  - I-FINAL-1
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          weighing-failed:
+            description: The sample could not be weighed.
+            payload:
+              type: object
+              properties:
+                cause:
+                  type: string
+              required:
+                - cause
+              additionalProperties: false
+        start: weigh
+        steps:
+          weigh:
+            kind: skill
+            uses: weigh-sample@^1.2
+            with:
+              sampleId: ${ input.sampleId }
+            timeout: 2m
+            next: accept
+            onError:
+              error: weighing-failed
+              message: 'Could not weigh ${ input.sampleId }: ${ steps.weigh.error.type }'
+              payload:
+                cause: ${ steps.weigh.error.type }
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: 1.2.3
+      spec:
+        description: Weighs a received sample on the bench balance.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            grams:
+              type: number
+              minimum: 0
+          required:
+            - grams
+          additionalProperties: false
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.weigh_sample:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: weigh-sample@^1.2
+          kind: Skill
+          name: weigh-sample
+          version: 1.2.3
+          digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: weigh#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: weigh-sample
+        version: 1.2.3
+        digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+      input:
+        sampleId: S-004211
+      invocation:
+        idempotencyKey: run-7c41a2/weigh#1
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: weigh#1/timeout
+      duration: 120000
+      fireAt: '2026-03-02T09:17:00Z'
+    - type: step.failed
+      sequence: 4
+      time: '2026-03-02T09:15:01Z'
+      activation: weigh#1
+      attempt: 1
+      error:
+        type: unavailable
+        message: The balance does not answer.
+expect:
+  commands:
+    - type: cancel-timer
+      cause: 4
+      timer: weigh#1/timeout
+    - type: fail-run
+      cause: 4
+      error:
+        type: weighing-failed
+        message: 'Could not weigh S-004211: unavailable'
+        payload:
+          cause: unavailable
+  order: ordered

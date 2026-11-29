@@ -1,0 +1,374 @@
+formatVersion: 1
+id: decide-agent-input-guardrail-passes-and-turn-one-begins
+type: decide
+title: A passing last input guardrail begins the first turn
+description: 'The verdict passes and there is no further input guardrail, so turn 1 begins: 1 is not greater than maxTurns 3 and no usage has been recorded against the budget of 5000 tokens, so the model is called for turn 1, attempt 1, with the key `…/model-1`.'
+tags:
+  - agent
+  - guardrail
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-KEY-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-4
+  - I-AGENT-13
+  - I-AGENT-15
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: classify
+        steps:
+          classify:
+            kind: agent
+            uses: sample-classifier@^2
+            with:
+              sampleId: ${ input.sampleId }
+              matrix: ${ input.matrix }
+            timeout: 10m
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    agents/sample-classifier.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: sample-classifier
+        version: 2.0.4
+      spec:
+        description: Classifies the hazard of a received sample.
+        model:
+          connection: assistant-model
+        instructions: Classify the hazard of the sample. Look up the reference spectrum of its matrix when you need it.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            hazard:
+              type: string
+              enum:
+                - none
+                - low
+                - high
+          required:
+            - hazard
+          additionalProperties: false
+        skills:
+          - lookup-reference-spectrum@^1
+          - notify-submitter@^1
+        policy:
+          maxTurns: 3
+          budget:
+            tokens: 5000
+          approvals:
+            - effect: message.send
+          guardrails:
+            - uses: screen-personal-data@^1
+              check: input
+            - uses: check-classification@^1
+              check: output
+    skills/lookup-reference-spectrum.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: lookup-reference-spectrum
+        version: 1.3.0
+      spec:
+        description: Looks up the reference spectrum of a matrix.
+        input:
+          type: object
+          properties:
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reference:
+              type: string
+          required:
+            - reference
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.lookup_reference_spectrum:run
+    skills/notify-submitter.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: notify-submitter
+        version: 1.0.0
+      spec:
+        description: Sends a message to the person who submitted a sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            message:
+              type: string
+          required:
+            - sampleId
+            - message
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sent:
+              type: boolean
+          required:
+            - sent
+          additionalProperties: false
+        effects:
+          - message.send
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.notify_submitter:run
+    skills/screen-personal-data.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: screen-personal-data
+        version: 1.0.2
+      spec:
+        description: Checks that the input of an agent holds no personal data.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - model.invoke
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.screen_personal_data:run
+    skills/check-classification.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: check-classification
+        version: 1.1.0
+      spec:
+        description: Checks a hazard classification against the register.
+        input:
+          type: object
+          properties:
+            hazard:
+              type: string
+              enum:
+                - none
+                - low
+                - high
+          required:
+            - hazard
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.check_classification:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: sample-classifier@^2
+          kind: Agent
+          name: sample-classifier
+          version: 2.0.4
+          digest: sha256:6c181f8b468479c78d982142d96e57dde22d46fdfac6f96a9c67b3f889fa50e1
+        - reference: lookup-reference-spectrum@^1
+          kind: Skill
+          name: lookup-reference-spectrum
+          version: 1.3.0
+          digest: sha256:bb2700a0d9c64368c2ff1555be39566a1c5777f6a782c8f6d7071bcc926fd1fa
+        - reference: notify-submitter@^1
+          kind: Skill
+          name: notify-submitter
+          version: 1.0.0
+          digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+        - reference: screen-personal-data@^1
+          kind: Skill
+          name: screen-personal-data
+          version: 1.0.2
+          digest: sha256:4dd65879beb4a41ac061cebcba1b61a286159e7690c95916689818631d6f4b03
+        - reference: check-classification@^1
+          kind: Skill
+          name: check-classification
+          version: 1.1.0
+          digest: sha256:9ea2f9c6ef265f0b60bf0e9c242d4cc35a6e316dbac61466da1387e401905aca
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: classify#1
+      attempt: 1
+      kind: agent
+      uses:
+        kind: Agent
+        name: sample-classifier
+        version: 2.0.4
+        digest: sha256:6c181f8b468479c78d982142d96e57dde22d46fdfac6f96a9c67b3f889fa50e1
+      input:
+        sampleId: S-004211
+        matrix: soil
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: classify#1/timeout
+      duration: 600000
+      fireAt: '2026-03-02T09:25:00Z'
+    - type: agent.guardrail-requested
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: classify#1
+      guardrail:
+        check: input
+        index: 0
+      skill:
+        kind: Skill
+        name: screen-personal-data
+        version: 1.0.2
+        digest: sha256:4dd65879beb4a41ac061cebcba1b61a286159e7690c95916689818631d6f4b03
+      value:
+        sampleId: S-004211
+        matrix: soil
+      idempotencyKey: run-7c41a2/classify#1/guardrail-input-0
+    - type: agent.guardrail-completed
+      sequence: 5
+      time: '2026-03-02T09:15:01Z'
+      activation: classify#1
+      guardrail:
+        check: input
+        index: 0
+      verdict:
+        pass: true
+expect:
+  commands:
+    - type: call-model
+      cause: 5
+      activation: classify#1
+      turn: 1
+      attempt: 1
+      idempotencyKey: run-7c41a2/classify#1/model-1
+  order: ordered

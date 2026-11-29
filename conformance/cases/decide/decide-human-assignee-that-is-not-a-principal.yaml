@@ -1,0 +1,218 @@
+formatVersion: 1
+id: decide-human-assignee-that-is-not-a-principal
+type: decide
+title: An assignee that is not a principal fails the step at its entry
+description: '`Avery Lab` is not of the form `user:<id>` or `group:<id>`. The step fails at its entry with input-invalid, creating no task and starting no timer, and its onError enters `notifyManager`.'
+tags:
+  - human
+  - failure
+  - on-error
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-9
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ERROR-1
+  - I-HUMAN-1
+  - I-HUMAN-6
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - submittedBy
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          sample-rejected:
+            description: The technician rejected the sample after review.
+            payload:
+              type: object
+              properties:
+                reason:
+                  type: string
+              required:
+                - reason
+              additionalProperties: false
+        start: review
+        steps:
+          review:
+            kind: human
+            title: Review sample ${ input.sampleId }
+            instructions: Check the hazard classification and accept or reject the sample.
+            form:
+              type: object
+              properties:
+                accept:
+                  type: boolean
+                reason:
+                  type: string
+              required:
+                - accept
+                - reason
+              additionalProperties: false
+            assignees:
+              - group:lab-technicians
+              - ${ input.submittedBy }
+            dueIn: 4h
+            timeout: 1d
+            onTimeout:
+              action: escalate
+              assignees:
+                - group:lab-managers
+              timeout: 4h
+            onError: notifyManager
+            next: decide
+          decide:
+            kind: branch
+            cases:
+              - when: ${ steps.review.output.accept }
+                next: accept
+            default: reject
+          reject:
+            kind: end
+            fail:
+              error: sample-rejected
+              payload:
+                reason: ${ steps.review.output.reason }
+          notifyManager:
+            kind: skill
+            uses: notify-submitter@^1
+            with:
+              sampleId: ${ input.sampleId }
+              message: 'Review of ${ input.sampleId } did not finish: ${ steps.review.error.type }'
+            next: closeOut
+          closeOut:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: false
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/notify-submitter.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: notify-submitter
+        version: 1.0.0
+      spec:
+        description: Sends a message to the person who submitted a sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            message:
+              type: string
+          required:
+            - sampleId
+            - message
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sent:
+              type: boolean
+          required:
+            - sent
+          additionalProperties: false
+        effects:
+          - message.send
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_skills.notify_submitter:run
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+        submittedBy: Avery Lab
+      pins:
+        - reference: notify-submitter@^1
+          kind: Skill
+          name: notify-submitter
+          version: 1.0.0
+          digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: review#1
+      attempt: 1
+      kind: human
+    - type: fail-step
+      cause: 1
+      activation: review#1
+      attempt: 1
+      error:
+        type: input-invalid
+    - type: schedule-step
+      cause: 3
+      activation: notifyManager#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        name: notify-submitter
+        version: 1.0.0
+        digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+      input:
+        sampleId: S-004211
+        message: 'Review of S-004211 did not finish: input-invalid'
+      invocation:
+        idempotencyKey: run-7c41a2/notifyManager#1
+  order: ordered

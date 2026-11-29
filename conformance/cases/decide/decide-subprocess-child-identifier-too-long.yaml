@@ -1,0 +1,162 @@
+formatVersion: 1
+id: decide-subprocess-child-identifier-too-long
+type: decide
+title: A child identifier longer than 128 characters fails the step
+description: The run identifier has 127 characters, so the first child's, with `~1`, would have 129. The step fails at its entry with execution-failed, without starting the child; mode defaults to sync.
+tags:
+  - subprocess
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-2
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ERROR-1
+  - I-SUB-1
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: report
+        steps:
+          report:
+            kind: subprocess
+            uses: assay-report@~0.4
+            with:
+              sampleId: ${ input.sampleId }
+              grams: 1.5
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    processs/assay-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: assay-report
+        version: 0.4.2
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reportId:
+              type: string
+          required:
+            - reportId
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reportId: ${ 'R-' + input.sampleId }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2abc
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - reference: assay-report@~0.4
+          kind: Process
+          name: assay-report
+          version: 0.4.2
+          digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: report#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: fail-step
+      cause: 1
+      activation: report#1
+      attempt: 1
+      error:
+        type: execution-failed
+    - type: fail-run
+      cause: 3
+      error:
+        type: execution-failed
+  order: ordered

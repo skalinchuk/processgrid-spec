@@ -1,0 +1,119 @@
+formatVersion: 1
+id: decide-branch-condition-evaluation-fails
+type: decide
+title: A branch condition that cannot be evaluated fails the step
+description: The first `when` converts the shelf `top` to an int, which fails with PGX305; the later case is not evaluated, although it would hold. The branch step fails with expression-error, and, since a branch step has no onError, its scope instance, the root, fails and with it the run.
+tags:
+  - branch
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - E-ERR-1
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-SCOPE-2
+  - I-ERROR-1
+  - I-FINAL-1
+  - I-BRANCH-2
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            shelf:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - shelf
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: route
+        steps:
+          route:
+            kind: branch
+            cases:
+              - when: ${ int(input.shelf) > 3 }
+                next: accept
+              - when: ${ input.matrix == 'soil' }
+                next: accept
+            default: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+        shelf: top
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: route#1
+      attempt: 1
+      kind: branch
+    - type: fail-step
+      cause: 1
+      activation: route#1
+      attempt: 1
+      error:
+        type: expression-error
+        payload:
+          code: PGX305
+    - type: fail-run
+      cause: 3
+      error:
+        type: expression-error
+        payload:
+          code: PGX305
+  order: ordered
