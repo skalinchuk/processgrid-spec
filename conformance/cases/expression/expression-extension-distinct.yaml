@@ -1,0 +1,22 @@
+formatVersion: 1
+id: expression-extension-distinct
+type: expression
+title: distinct keeps the first of equal elements
+description: Elements equal to an earlier one are dropped, and the order is kept.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: '[2, 1, 2, 3, 1].distinct()'
+expect:
+  outcome: value
+  value:
+    - 2
+    - 1
+    - 3
+  type:
+    type: array
+    items:
+      type: integer

@@ -1,0 +1,53 @@
+formatVersion: 1
+id: expression-intent-discriminated-union-field
+type: expression
+title: Branch on the tag of a discriminated union and read a field that exists only for that tag
+description: 'From the equivalent expression set: branch on the tag of a discriminated union and read a field that exists only for that tag.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: 'input.payment.method == ''card'' ? ''card ending '' + input.payment.last4 : ''bank '' + input.payment.iban'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          payment:
+            oneOf:
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: card
+                  last4:
+                    type: string
+                required:
+                  - method
+                  - last4
+                additionalProperties: false
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: bank
+                  iban:
+                    type: string
+                required:
+                  - method
+                  - iban
+                additionalProperties: false
+        required:
+          - payment
+        additionalProperties: false
+      value:
+        payment:
+          method: card
+          last4: '4242'
+expect:
+  outcome: value
+  value: card ending 4242
+  type:
+    type: string

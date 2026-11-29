@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-operator-negate-duration
+type: expression
+title: Negation of a duration
+description: '`-duration -> duration`; one hour is 3600 seconds.'
+tags:
+  - operators
+  - time
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: -duration('1h')
+expect:
+  outcome: value
+  value: -3600s
+  type:
+    type: string

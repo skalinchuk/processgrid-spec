@@ -1,0 +1,50 @@
+formatVersion: 1
+id: expression-intent-type-error-misspelt-field
+type: expression
+title: 'Detect before running: a field name that does not exist'
+description: 'From the equivalent expression set: detect before running: a field name that does not exist.'
+tags:
+  - intent
+  - type-error
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: steps.checkout.output.stauts == 'active'
+  variables:
+    steps:
+      type:
+        type: object
+        properties:
+          checkout:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - active
+                      - overdue
+                      - returned
+                  lateFee:
+                    type: number
+                required:
+                  - status
+                  - lateFee
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+        required:
+          - checkout
+        additionalProperties: false
+      value:
+        checkout:
+          output:
+            status: active
+            lateFee: 0.92
+expect:
+  outcome: type-error
+  code: PGX202

@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-no-overload-remainder-double
+type: expression
+title: 'Type error: a remainder of doubles, which has no overload'
+description: 'Rejected from the declared types alone, before any value is looked at: a remainder of doubles, which has no overload (PGX203).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: 2.5 % 2.0
+expect:
+  outcome: type-error
+  code: PGX203

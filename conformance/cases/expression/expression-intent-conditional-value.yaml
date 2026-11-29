@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-conditional-value
+type: expression
+title: Choose between two values by a condition
+description: 'From the equivalent expression set: choose between two values by a condition.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: 'input.totalCents > 100000 ? ''manual'' : ''auto'''
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          totalCents:
+            type: integer
+        required:
+          - totalCents
+        additionalProperties: false
+      value:
+        totalCents: 250000
+expect:
+  outcome: value
+  value: manual
+  type:
+    type: string

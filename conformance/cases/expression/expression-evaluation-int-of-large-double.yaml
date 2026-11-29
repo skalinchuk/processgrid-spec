@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-int-of-large-double
+type: expression
+title: 'Evaluation error: int of a double outside the range of int'
+description: 'The expression is well-typed, and evaluating it with these values fails: int of a double outside the range of int (PGX305).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: int(1e19)
+expect:
+  outcome: evaluation-error
+  code: PGX305

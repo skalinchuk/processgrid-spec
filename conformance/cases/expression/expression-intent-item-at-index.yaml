@@ -1,0 +1,77 @@
+formatVersion: 1
+id: expression-intent-item-at-index
+type: expression
+title: Take the item at an index of a list
+description: 'From the equivalent expression set: take the item at an index of a list.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.items[2]
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+                priceCents:
+                  type: integer
+                backordered:
+                  type: boolean
+              required:
+                - sku
+                - quantity
+                - priceCents
+                - backordered
+              additionalProperties: false
+        required:
+          - items
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+            priceCents: 1250
+            backordered: false
+          - sku: B-2
+            quantity: 1
+            priceCents: 400
+            backordered: true
+          - sku: C-3
+            quantity: 5
+            priceCents: 90
+            backordered: false
+expect:
+  outcome: value
+  value:
+    sku: C-3
+    quantity: 5
+    priceCents: 90
+    backordered: false
+  type:
+    type: object
+    properties:
+      sku:
+        type: string
+      quantity:
+        type: integer
+      priceCents:
+        type: integer
+      backordered:
+        type: boolean
+    required:
+      - sku
+      - quantity
+      - priceCents
+      - backordered
+    additionalProperties: false

@@ -1,0 +1,46 @@
+formatVersion: 1
+id: expression-intent-list-is-empty
+type: expression
+title: Test whether a list is empty
+description: 'From the equivalent expression set: test whether a list is empty.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: size(input.items) == 0
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+                priceCents:
+                  type: integer
+                backordered:
+                  type: boolean
+              required:
+                - sku
+                - quantity
+                - priceCents
+                - backordered
+              additionalProperties: false
+        required:
+          - items
+        additionalProperties: false
+      value:
+        items: []
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

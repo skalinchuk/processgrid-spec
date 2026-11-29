@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-extension-least-doubles
+type: expression
+title: math.least of double arguments
+description: The least of one or more double arguments.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: math.least(2.5, -0.5)
+expect:
+  outcome: value
+  value: -0.5
+  type:
+    type: number

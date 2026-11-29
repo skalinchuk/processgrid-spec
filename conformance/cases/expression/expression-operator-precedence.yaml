@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-precedence
+type: expression
+title: Multiplication binds tighter than addition
+description: '`*` has a higher precedence than `+`, as in CEL, so the value is 1 + 6.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#grammar
+given:
+  language: cel
+  expression: 1 + 2 * 3
+expect:
+  outcome: value
+  value: 7
+  type:
+    type: integer

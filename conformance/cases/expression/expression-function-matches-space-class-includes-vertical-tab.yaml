@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-function-matches-space-class-includes-vertical-tab
+type: expression
+title: \s matches a vertical tab
+description: The profile's `\s` matches U+000B, which RE2's `\s` does not.
+tags:
+  - functions
+  - patterns
+rules:
+  - profiles/expression-cel.md#patterns
+given:
+  language: cel
+  expression: '''a\u000bb''.matches(r''^a\sb$'')'
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

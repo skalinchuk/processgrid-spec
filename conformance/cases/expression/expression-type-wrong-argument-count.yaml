@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-wrong-argument-count
+type: expression
+title: 'Type error: size called with an int'
+description: 'Rejected from the declared types alone, before any value is looked at: size called with an int (PGX204).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: size(1)
+expect:
+  outcome: type-error
+  code: PGX204

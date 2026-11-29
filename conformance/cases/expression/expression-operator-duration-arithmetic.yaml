@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-operator-duration-arithmetic
+type: expression
+title: Addition and subtraction of durations
+description: '`duration + duration` and `duration - duration`: 1.5 s + 0.5 s - 1 s is one second.'
+tags:
+  - operators
+  - time
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: duration('1.5s') + duration('500ms') - duration('1s')
+expect:
+  outcome: value
+  value: 1s
+  type:
+    type: string

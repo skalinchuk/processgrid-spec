@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-compare-number-with-integer-threshold
+type: expression
+title: Compare a number (a double) with an integer literal threshold
+description: 'From the equivalent expression set: compare a number (a double) with an integer literal threshold.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.temperature > 30
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          temperature:
+            type: number
+        required:
+          - temperature
+        additionalProperties: false
+      value:
+        temperature: 30.5
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

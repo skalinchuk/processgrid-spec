@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-infinite-result
+type: expression
+title: 'Evaluation error: a double division by zero, whose infinity cannot be converted to JSON'
+description: 'The expression is well-typed, and evaluating it with these values fails: a double division by zero, whose infinity cannot be converted to JSON (PGX307).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: 1.0 / 0.0
+expect:
+  outcome: evaluation-error
+  code: PGX307

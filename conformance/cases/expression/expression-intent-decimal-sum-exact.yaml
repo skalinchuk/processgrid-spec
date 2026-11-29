@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-decimal-sum-exact
+type: expression
+title: Add two amounts given as decimals and compare the sum with 0.3 without binary rounding error
+description: 'From the equivalent expression set: add two amounts given as decimals and compare the sum with 0.3 without binary rounding error. Exact decimal arithmetic is not expressible in the profile; the case records what the natural expression gives: `number` is a binary double, so the sum is not 0.3 and the comparison is false.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.a + input.b == 0.3
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          a:
+            type: number
+          b:
+            type: number
+        required:
+          - a
+          - b
+        additionalProperties: false
+      value:
+        a: 0.1
+        b: 0.2
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

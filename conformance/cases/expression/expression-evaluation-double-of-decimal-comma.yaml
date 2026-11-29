@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-double-of-decimal-comma
+type: expression
+title: 'Evaluation error: double of a string that does not have the syntax of a JSON number'
+description: 'The expression is well-typed, and evaluating it with these values fails: double of a string that does not have the syntax of a JSON number (PGX305).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: double('1,5')
+expect:
+  outcome: evaluation-error
+  code: PGX305

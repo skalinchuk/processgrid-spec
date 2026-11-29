@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-extension-greatest-single
+type: expression
+title: math.greatest of one argument
+description: One argument is allowed, and is the result.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: math.greatest(5)
+expect:
+  outcome: value
+  value: 5
+  type:
+    type: integer

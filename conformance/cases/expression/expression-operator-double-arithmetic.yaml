@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-double-arithmetic
+type: expression
+title: Arithmetic on doubles
+description: '`double * double` and `double + double`; the exponent literal 1e3 is a double.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: 1e3 + 0.5 * 2.0
+expect:
+  outcome: value
+  value: 1001.0
+  type:
+    type: number

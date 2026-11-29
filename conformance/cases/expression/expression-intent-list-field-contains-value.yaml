@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-list-field-contains-value
+type: expression
+title: Test whether a list field contains a given value
+description: 'From the equivalent expression set: test whether a list field contains a given value.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: '''urgent'' in input.tags'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          tags:
+            type: array
+            items:
+              type: string
+        required:
+          - tags
+        additionalProperties: false
+      value:
+        tags:
+          - billing
+          - urgent
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

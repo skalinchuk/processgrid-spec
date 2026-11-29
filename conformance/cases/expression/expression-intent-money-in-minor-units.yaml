@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-money-in-minor-units
+type: expression
+title: Add monetary amounts held as integer cents and compare exactly
+description: 'From the equivalent expression set: add monetary amounts held as integer cents and compare exactly.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.subtotalCents + input.taxCents == 1030
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          subtotalCents:
+            type: integer
+          taxCents:
+            type: integer
+        required:
+          - subtotalCents
+          - taxCents
+        additionalProperties: false
+      value:
+        subtotalCents: 1000
+        taxCents: 30
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

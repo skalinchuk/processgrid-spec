@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-equality-objects
+type: expression
+title: Objects are equal key by key
+description: Equality compares maps and objects key by key, whatever the order in which the keys are written.
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: '{''a'': 1, ''b'': ''x''} == {''b'': ''x'', ''a'': 1}'
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

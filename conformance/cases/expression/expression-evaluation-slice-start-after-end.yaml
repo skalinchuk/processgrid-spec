@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-slice-start-after-end
+type: expression
+title: 'Evaluation error: a slice whose start is after its end, both within the list'
+description: 'The expression is well-typed, and evaluating it with these values fails: a slice whose start is after its end, both within the list (PGX310).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: '[3, 1].slice(2, 1)'
+expect:
+  outcome: evaluation-error
+  code: PGX310

@@ -1,0 +1,66 @@
+formatVersion: 1
+id: expression-intent-filter-by-another-field
+type: expression
+title: Select the items whose price reaches a threshold held in another field
+description: 'From the equivalent expression set: select the items whose price reaches a threshold held in another field.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.items.filter(i, i.priceCents >= input.minPriceCents).map(i, i.sku)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          minPriceCents:
+            type: integer
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+                priceCents:
+                  type: integer
+                backordered:
+                  type: boolean
+              required:
+                - sku
+                - quantity
+                - priceCents
+                - backordered
+              additionalProperties: false
+        required:
+          - minPriceCents
+          - items
+        additionalProperties: false
+      value:
+        minPriceCents: 400
+        items:
+          - sku: A-1
+            quantity: 2
+            priceCents: 1250
+            backordered: false
+          - sku: B-2
+            quantity: 1
+            priceCents: 400
+            backordered: true
+          - sku: C-3
+            quantity: 5
+            priceCents: 90
+            backordered: false
+expect:
+  outcome: value
+  value:
+    - A-1
+    - B-2
+  type:
+    type: array
+    items:
+      type: string

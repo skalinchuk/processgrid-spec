@@ -1,0 +1,21 @@
+formatVersion: 1
+id: expression-extension-slice
+type: expression
+title: slice takes a half-open range
+description: The elements from the first index, included, to the second, excluded.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: '[10, 20, 30].slice(0, 2)'
+expect:
+  outcome: value
+  value:
+    - 10
+    - 20
+  type:
+    type: array
+    items:
+      type: integer

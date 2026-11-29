@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-overflow-subtraction
+type: expression
+title: 'Evaluation error: an int subtraction below the smallest int'
+description: 'The expression is well-typed, and evaluating it with these values fails: an int subtraction below the smallest int (PGX302).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: -9223372036854775808 - 1
+expect:
+  outcome: evaluation-error
+  code: PGX302

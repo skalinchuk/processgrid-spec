@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-literal-escapes
+type: expression
+title: Escape sequences of a string literal
+description: '`\''`, `\t` and `\"` are among the escapes the profile keeps.'
+tags:
+  - lexis
+rules:
+  - profiles/expression-cel.md#lexis
+given:
+  language: cel
+  expression: '''it\''s'' + ''\t'' + "\""'
+expect:
+  outcome: value
+  value: "it's\t\""
+  type:
+    type: string

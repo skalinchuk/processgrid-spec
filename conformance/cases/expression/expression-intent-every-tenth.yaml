@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-every-tenth
+type: expression
+title: Test whether a sequence number is a multiple of ten
+description: 'From the equivalent expression set: test whether a sequence number is a multiple of ten.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.sequence % 10 == 0
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sequence:
+            type: integer
+        required:
+          - sequence
+        additionalProperties: false
+      value:
+        sequence: 120
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

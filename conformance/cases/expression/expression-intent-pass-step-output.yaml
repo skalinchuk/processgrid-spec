@@ -1,0 +1,58 @@
+formatVersion: 1
+id: expression-intent-pass-step-output
+type: expression
+title: Pass the output of an earlier step on
+description: 'From the equivalent expression set: pass the output of an earlier step on.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: steps.renew.output
+  variables:
+    steps:
+      type:
+        type: object
+        properties:
+          renew:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  notice:
+                    type: string
+                  extended:
+                    type: boolean
+                required:
+                  - notice
+                  - extended
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+        required:
+          - renew
+        additionalProperties: false
+      value:
+        renew:
+          output:
+            notice: Due back in three weeks.
+            extended: true
+expect:
+  outcome: value
+  value:
+    notice: Due back in three weeks.
+    extended: true
+  type:
+    type: object
+    properties:
+      notice:
+        type: string
+      extended:
+        type: boolean
+    required:
+      - notice
+      - extended
+    additionalProperties: false

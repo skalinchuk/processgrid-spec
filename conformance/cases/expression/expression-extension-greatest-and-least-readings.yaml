@@ -1,0 +1,58 @@
+formatVersion: 1
+id: expression-extension-greatest-and-least-readings
+type: expression
+title: math.greatest and math.least over a list of doubles
+description: The largest and the smallest value of a numeric field over a list, with the adopted functions math.greatest and math.least; the equivalent expression set writes it without them.
+tags:
+  - extension-functions
+  - intent
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: '{''max'': math.greatest(input.readings.map(r, r.value)), ''min'': math.least(input.readings.map(r, r.value))}'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          readings:
+            type: array
+            items:
+              type: object
+              properties:
+                sensor:
+                  type: string
+                value:
+                  type: number
+              required:
+                - sensor
+                - value
+              additionalProperties: false
+        required:
+          - readings
+        additionalProperties: false
+      value:
+        readings:
+          - sensor: t1
+            value: 21.5
+          - sensor: t2
+            value: 31.5
+          - sensor: t3
+            value: 18.0
+expect:
+  outcome: value
+  value:
+    max: 31.5
+    min: 18.0
+  type:
+    type: object
+    properties:
+      max:
+        type: number
+      min:
+        type: number
+    required:
+      - max
+      - min
+    additionalProperties: false

@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-value-in-literal-list
+type: expression
+title: Test whether a value is one of a literal list of values
+description: 'From the equivalent expression set: test whether a value is one of a literal list of values.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.status in ['open', 'pending']
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          status:
+            type: string
+            enum:
+              - open
+              - pending
+              - closed
+        required:
+          - status
+        additionalProperties: false
+      value:
+        status: pending
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

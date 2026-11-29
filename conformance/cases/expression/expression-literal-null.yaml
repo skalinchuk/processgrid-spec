@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-literal-null
+type: expression
+title: The null literal
+description: '`null` has the type `null_type`, whose schema is the type null.'
+tags:
+  - lexis
+  - types
+rules:
+  - profiles/expression-cel.md#types
+given:
+  language: cel
+  expression: 'null'
+expect:
+  outcome: value
+  value: null
+  type:
+    type: 'null'

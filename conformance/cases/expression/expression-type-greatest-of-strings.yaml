@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-greatest-of-strings
+type: expression
+title: 'Type error: math.greatest of strings'
+description: 'Rejected from the declared types alone, before any value is looked at: math.greatest of strings (PGX204).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: math.greatest('a', 'b')
+expect:
+  outcome: type-error
+  code: PGX204

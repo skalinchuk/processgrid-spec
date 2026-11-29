@@ -1,0 +1,35 @@
+formatVersion: 1
+id: expression-evaluation-missing-map-key
+type: expression
+title: 'Evaluation error: a key that is not in the map'
+description: 'The expression is well-typed, and evaluating it with these values fails: a key that is not in the map (PGX304).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: state.rates['USD']
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: evaluation-error
+  code: PGX304

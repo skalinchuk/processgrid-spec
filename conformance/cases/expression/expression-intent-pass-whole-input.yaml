@@ -1,0 +1,44 @@
+formatVersion: 1
+id: expression-intent-pass-whole-input
+type: expression
+title: Pass the whole input object on
+description: 'From the equivalent expression set: pass the whole input object on.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          title:
+            type: string
+          memberId:
+            type: string
+        required:
+          - title
+          - memberId
+        additionalProperties: false
+      value:
+        title: The Dispossessed
+        memberId: M-1042
+expect:
+  outcome: value
+  value:
+    title: The Dispossessed
+    memberId: M-1042
+  type:
+    type: object
+    properties:
+      title:
+        type: string
+      memberId:
+        type: string
+    required:
+      - title
+      - memberId
+    additionalProperties: false

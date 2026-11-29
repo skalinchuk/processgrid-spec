@@ -7,6 +7,1371 @@
   "specVersion": "0.1.0",
   "cases": [
     {
+      "id": "expression-evaluation-division-by-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-division-by-zero-in-filter",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-division-by-zero-in-macro",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-double-of-decimal-comma",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-duration-of-bad-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-greatest-of-empty-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-index-outside-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-infinite-result",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-int-of-large-double",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-int-of-non-number",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-missing-map-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-missing-map-key-by-selection",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-negative-index",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-overflow-addition",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-overflow-division",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-overflow-negation",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-overflow-subtraction",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-remainder-by-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-slice-beyond-end",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-slice-negative-start",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-slice-start-after-end",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-timestamp-of-bad-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-evaluation-timestamp-out-of-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-distinct",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-distinct-objects",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-greatest-and-least-of-lists",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-greatest-and-least-readings",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-greatest-ints",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-greatest-single",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-least-doubles",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-lower-ascii",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-lower-ascii-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-slice",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-slice-empty",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-extension-upper-ascii",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-double-conversions",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-int-conversions",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-matches-both-styles",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-matches-dollar-is-end-of-input",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-matches-dot-excludes-carriage-return",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-matches-space-class-includes-vertical-tab",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-size-forms",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-string-of-duration",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-string-of-int-and-bool",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-string-of-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-string-of-timestamp-with-fraction",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-function-string-tests",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-absent-path-with-default",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-add-duration",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-any-item-matches",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-arithmetic-line-total",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-build-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-combine-conditions",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-compare-integer-with-threshold",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-compare-number-with-integer-threshold",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-compare-step-output-with-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-compare-two-fields",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-concatenate-lists",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-concatenate-strings",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-conditional-value",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-count-above-state-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-count-matching-items",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-decimal-sum-exact",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-deep-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-default-for-absent-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-default-for-absent-field-2",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-default-for-absent-field-3",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-discriminated-union-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-distinct-strings",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-every-item-matches",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-every-tenth",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-field-is-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-filter-by-another-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-filter-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-first-item",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-interpolate-field-into-text",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-interpolate-number-into-text",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-item-at-index",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-key-in-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-largest-and-smallest",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-list-field-contains-value",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-list-is-empty",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-lookup-map-by-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-lower-case-compare",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-money-in-minor-units",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-nested-quantifiers",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-nullable-with-default",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-number-to-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-optional-field-absent",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-optional-field-present",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-pass-input-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-pass-step-output",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-pass-whole-input",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-project-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-read-trigger-context",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-regex-match",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-slice-first-n",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-starts-ends-contains",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-string-length-above",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-string-to-number",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-timestamp-before",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-type-error-function-on-wrong-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-type-error-misspelt-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-type-error-number-against-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-type-error-optional-read-without-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-type-error-value-outside-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-type-error-variant-field-without-tag-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-intent-value-in-literal-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-limit-length-at-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-limit-length-over-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-limit-nesting-lists",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-limit-nesting-over-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-limit-nesting-within-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-literal-escapes",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-literal-map-with-computed-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-literal-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-literal-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-literal-raw-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-literal-unicode-escape-size",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-all-false-absorbs-error",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-all-over-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-empty-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-exists-absorbs-error",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-exists-and-all",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-filter-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-filter-map-keys",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-map-arithmetic",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-map-key-order",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-map-key-order-case",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-nested",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-macro-on-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-arrow-function",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-backtick-template",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-chained-comparison",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-double-times-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-hyphenated-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-includes",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-length-call",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-length-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-list-as-condition",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-nullish-coalescing",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-optional-chaining",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-optional-compared-with-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-parse-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-predicate-not-bool",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-python-len",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-single-ampersand",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-single-equals",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-string-plus-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-to-lower-case",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-triple-equals",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-triple-not-equals",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-typeof",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-undefined",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-mistake-word-and",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-has-and",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-has-default",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-has-map-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-has-present-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-nested-absent",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-not-has-or",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-null-test-and",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-null-test-default",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-narrowing-null-test-or",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-number-format-binary-rounding",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-number-format-large-exponent",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-number-format-negative",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-number-format-small-exponent",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-number-format-small-fixed",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-number-format-whole-double",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-and-absorbs-error-on-right",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-compare-double-with-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-compare-durations",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-compare-strings",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-compare-timestamps-across-offsets",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-conditional",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-conditional-nullable",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-double-arithmetic",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-duration-arithmetic",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-empty-list-concatenation",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-equality-int-double",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-equality-lists",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-equality-objects",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-in-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-in-list-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-in-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-index-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-index-map-by-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-index-object-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-int-division-truncates",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-list-concatenation",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-negate-duration",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-not-equal-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-not-repeated",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-or-absorbs-error",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-precedence",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-remainder-sign",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-smallest-int-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-string-concatenation",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-timestamp-minus-duration",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-timestamp-minus-timestamp",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-timestamp-plus-duration",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-operator-unary-minus-repeated",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-plain-path-index-by-literal-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-plain-path-keeps-schema",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-plain-path-nullable-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-plain-path-step-output",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-bytes-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-comment",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-conditional-without-else",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-hex-escape",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-hexadecimal-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-int-literal-out-of-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-keyword-as-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-leading-dot-name",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-message-construction",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-reserved-word",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-surrogate-escape",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-triple-quoted-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-two-operands",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-unexpected-character",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-unexpected-end",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-unsigned-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-syntax-unterminated-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-branches-without-common-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-duration-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-facts-left-to-right",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-greatest-mixed",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-greatest-of-strings",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-has-on-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-has-without-selection",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-in-not-a-collection",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-in-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-index-on-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-index-type-on-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-index-type-on-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-iteration-variable-math",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-iteration-variable-not-identifier",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-iteration-variable-shadows-scope",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-list-without-common-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-lower-ascii-on-int",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-macro-argument-count",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-map-values-without-common-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-no-overload-bool-ordering",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-no-overload-int-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-no-overload-remainder-double",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-no-overload-timestamp-duration",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-non-nullable-compared-with-null",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-nullable-operand",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-nullable-without-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-optional-object-without-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-optional-without-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-pattern-backreference",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-pattern-inline-flag",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-pattern-not-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-removed-extension-function",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-removed-macro",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-schema-without-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-slice-double-argument",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-timestamp-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-unknown-field-on-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-unknown-method",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-unknown-variable",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-value-outside-enum",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-value-outside-enum-in-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-variant-field-without-tag-test",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-variant-field-wrong-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-wrong-argument-count",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-union-narrow-by-negated-tag",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-union-narrow-by-tag",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-union-narrow-by-tag-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-union-other-variant-false",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-union-tag-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "validation-agent-skill-listed-twice",
       "outcome": "skip",
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV094"
@@ -2586,10 +3951,10 @@
     }
   ],
   "totals": {
-    "cases": 564,
+    "cases": 837,
     "pass": 242,
     "fail": 0,
-    "skip": 322,
+    "skip": 595,
     "error": 0
   }
 }

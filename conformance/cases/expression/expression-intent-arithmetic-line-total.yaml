@@ -1,0 +1,37 @@
+formatVersion: 1
+id: expression-intent-arithmetic-line-total
+type: expression
+title: Multiply quantity by unit price and subtract a discount
+description: 'From the equivalent expression set: multiply quantity by unit price and subtract a discount.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.quantity * input.unitPriceCents - input.discountCents
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          quantity:
+            type: integer
+          unitPriceCents:
+            type: integer
+          discountCents:
+            type: integer
+        required:
+          - quantity
+          - unitPriceCents
+          - discountCents
+        additionalProperties: false
+      value:
+        quantity: 3
+        unitPriceCents: 1250
+        discountCents: 500
+expect:
+  outcome: value
+  value: 3250
+  type:
+    type: integer

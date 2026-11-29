@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-list-without-common-type
+type: expression
+title: 'Type error: elements of a list literal without a common type'
+description: 'Rejected from the declared types alone, before any value is looked at: elements of a list literal without a common type (PGX208).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: '[1, ''a'']'
+expect:
+  outcome: type-error
+  code: PGX208

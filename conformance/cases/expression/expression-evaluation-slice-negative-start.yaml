@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-slice-negative-start
+type: expression
+title: 'Evaluation error: a slice whose start is below 0'
+description: 'The expression is well-typed, and evaluating it with these values fails: a slice whose start is below 0 (PGX303).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: '[10, 20, 30].slice(-1, 2)'
+expect:
+  outcome: evaluation-error
+  code: PGX303

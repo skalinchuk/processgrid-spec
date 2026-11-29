@@ -1,0 +1,75 @@
+formatVersion: 1
+id: expression-plain-path-step-output
+type: expression
+title: A plain path to the output of a step
+description: The output of an earlier step is passed on whole, with the schema of the output.
+tags:
+  - plain-path
+rules:
+  - profiles/expression-cel.md#plain-paths
+given:
+  language: cel
+  expression: steps.checkStock.output
+  variables:
+    steps:
+      type:
+        type: object
+        properties:
+          checkout:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - active
+                      - overdue
+                  lateFee:
+                    type: number
+                required:
+                  - status
+                  - lateFee
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+          checkStock:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  available:
+                    type: boolean
+                required:
+                  - available
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+        required:
+          - checkout
+          - checkStock
+        additionalProperties: false
+      value:
+        checkout:
+          output:
+            status: active
+            lateFee: 0.92
+        checkStock:
+          output:
+            available: true
+expect:
+  outcome: value
+  value:
+    available: true
+  type:
+    type: object
+    properties:
+      available:
+        type: boolean
+    required:
+      - available
+    additionalProperties: false

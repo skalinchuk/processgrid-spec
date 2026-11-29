@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-operator-and-absorbs-error-on-right
+type: expression
+title: False on the right absorbs an error on the left
+description: '`&&` is false when either operand is false, even if the other is an error, whichever side it is on.'
+tags:
+  - operators
+  - errors
+rules:
+  - profiles/expression-cel.md#logical-operators-and-errors
+given:
+  language: cel
+  expression: 1 / 0 == 1 && false
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

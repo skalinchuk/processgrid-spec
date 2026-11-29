@@ -1,0 +1,32 @@
+formatVersion: 1
+id: expression-intent-type-error-value-outside-enum
+type: expression
+title: 'Detect before running: a comparison with a value the enumeration does not allow'
+description: 'From the equivalent expression set: detect before running: a comparison with a value the enumeration does not allow.'
+tags:
+  - intent
+  - type-error
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.status == 'clsoed'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          status:
+            type: string
+            enum:
+              - open
+              - pending
+              - closed
+        required:
+          - status
+        additionalProperties: false
+      value:
+        status: open
+expect:
+  outcome: type-error
+  code: PGX207

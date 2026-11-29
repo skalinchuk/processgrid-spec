@@ -1,0 +1,42 @@
+formatVersion: 1
+id: expression-macro-map-key-order
+type: expression
+title: Macros over a map visit the keys in code-point order
+description: The value lists GBP before EUR; the macro visits the keys in ascending code-point order, so EUR comes first.
+tags:
+  - macros
+  - determinism
+rules:
+  - profiles/expression-cel.md#macros
+given:
+  language: cel
+  expression: state.rates.map(k, k)
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: value
+  value:
+    - EUR
+    - GBP
+  type:
+    type: array
+    items:
+      type: string

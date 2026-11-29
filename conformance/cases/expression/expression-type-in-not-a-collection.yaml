@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-in-not-a-collection
+type: expression
+title: 'Type error: the right operand of in is not a list or a map'
+description: 'Rejected from the declared types alone, before any value is looked at: the right operand of in is not a list or a map (PGX214).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: 1 in 2
+expect:
+  outcome: type-error
+  code: PGX214

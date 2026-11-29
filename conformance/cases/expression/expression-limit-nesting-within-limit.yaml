@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-limit-nesting-within-limit
+type: expression
+title: Additions nested ten deep are accepted
+description: 'Nesting well below the limit of 32 is accepted and evaluated: one plus ten ones.'
+tags:
+  - limits
+rules:
+  - profiles/expression-cel.md#limits
+given:
+  language: cel
+  expression: ((((((((((1 + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1)
+expect:
+  outcome: value
+  value: 11
+  type:
+    type: integer

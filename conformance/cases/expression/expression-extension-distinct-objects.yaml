@@ -1,0 +1,27 @@
+formatVersion: 1
+id: expression-extension-distinct-objects
+type: expression
+title: distinct compares by the equality of ==
+description: 'Objects are compared key by key and numbers on one number line, so {a: 1} and {a: 1.0} are equal.'
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: '[{''a'': 1}, {''a'': 1.0}, {''a'': 2}].distinct()'
+expect:
+  outcome: value
+  value:
+    - a: 1
+    - a: 2
+  type:
+    type: array
+    items:
+      type: object
+      properties:
+        a:
+          type: integer
+      required:
+        - a
+      additionalProperties: false

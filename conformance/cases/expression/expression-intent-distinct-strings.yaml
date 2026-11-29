@@ -1,0 +1,38 @@
+formatVersion: 1
+id: expression-intent-distinct-strings
+type: expression
+title: Remove duplicates from a list of strings
+description: 'From the equivalent expression set: remove duplicates from a list of strings. The profile adopts the extension function `distinct`, so the intent is expressible.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.tags.distinct()
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          tags:
+            type: array
+            items:
+              type: string
+        required:
+          - tags
+        additionalProperties: false
+      value:
+        tags:
+          - billing
+          - urgent
+          - billing
+expect:
+  outcome: value
+  value:
+    - billing
+    - urgent
+  type:
+    type: array
+    items:
+      type: string

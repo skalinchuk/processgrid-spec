@@ -1,0 +1,183 @@
+formatVersion: 1
+id: expression-type-schema-without-type
+type: expression
+title: 'Type error: a value whose schema has no type in the profile'
+description: The schema of `anything` has no `type`, so it matches no rule of the mapping from JSON Schema to profile types; reading it is PGX217, and the profile never falls back to an untyped value.
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#from-json-schema-to-profile-types
+given:
+  language: cel
+  expression: input.anything
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          id:
+            type: string
+          status:
+            type: string
+            enum:
+              - open
+              - pending
+              - shipped
+              - closed
+          totalCents:
+            type: integer
+          weight:
+            type: number
+          vip:
+            type: boolean
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+                priceCents:
+                  type: integer
+                backordered:
+                  type: boolean
+              required:
+                - sku
+                - quantity
+                - priceCents
+                - backordered
+              additionalProperties: false
+          tags:
+            type: array
+            items:
+              type: string
+          note:
+            type: string
+          closedAt:
+            type:
+              - string
+              - 'null'
+          createdAt:
+            type: string
+          code:
+            type: string
+          customer:
+            type: object
+            properties:
+              name:
+                type: string
+              email:
+                type: string
+              address:
+                type: object
+                properties:
+                  city:
+                    type: string
+                  postcode:
+                    type: string
+                required:
+                  - city
+                additionalProperties: false
+            required:
+              - name
+              - email
+            additionalProperties: false
+          payment:
+            anyOf:
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: card
+                  last4:
+                    type: string
+                required:
+                  - method
+                  - last4
+                additionalProperties: false
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: bank
+                  iban:
+                    type: string
+                required:
+                  - method
+                  - iban
+                additionalProperties: false
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: voucher
+                  last4:
+                    type: string
+                  code:
+                    type: string
+                required:
+                  - method
+                  - code
+                additionalProperties: false
+          attributes:
+            type: object
+            additionalProperties:
+              type: string
+          anything:
+            description: A value whose schema has no type.
+        required:
+          - id
+          - status
+          - totalCents
+          - weight
+          - vip
+          - items
+          - tags
+          - closedAt
+          - createdAt
+          - code
+          - customer
+          - payment
+          - attributes
+          - anything
+        additionalProperties: false
+      value:
+        id: O-17
+        status: open
+        totalCents: 12500
+        weight: 2.5
+        vip: true
+        items:
+          - sku: A-1
+            quantity: 2
+            priceCents: 1250
+            backordered: false
+          - sku: B-2
+            quantity: 1
+            priceCents: 400
+            backordered: true
+        tags:
+          - urgent
+          - billing
+        note: Leave at the door.
+        closedAt: null
+        createdAt: '2026-03-01T09:30:00Z'
+        code: '42'
+        customer:
+          name: Ann
+          email: ann@example.org
+          address:
+            city: Leeds
+        payment:
+          method: card
+          last4: '4242'
+        attributes:
+          colour: red
+        anything:
+          - 1
+          - two
+expect:
+  outcome: type-error
+  code: PGX217

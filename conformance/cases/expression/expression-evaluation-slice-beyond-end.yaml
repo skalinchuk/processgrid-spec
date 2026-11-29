@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-slice-beyond-end
+type: expression
+title: 'Evaluation error: a slice whose end is greater than the size of the list'
+description: 'The expression is well-typed, and evaluating it with these values fails: a slice whose end is greater than the size of the list (PGX303).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: '[10, 20, 30].slice(1, 4)'
+expect:
+  outcome: evaluation-error
+  code: PGX303

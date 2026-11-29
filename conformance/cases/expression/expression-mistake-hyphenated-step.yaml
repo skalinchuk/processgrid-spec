@@ -1,0 +1,67 @@
+formatVersion: 1
+id: expression-mistake-hyphenated-step
+type: expression
+title: 'Mistake from another language: a hyphenated step identifier, which reads as a subtraction'
+description: The profile recognises a hyphenated step identifier, which reads as a subtraction and reports it with its own code (PGX119), whose message and fix name the correction in CEL.
+tags:
+  - mistake
+  - type-error
+rules:
+  - profiles/expression-cel.md#mistakes-carried-over-from-other-languages
+given:
+  language: cel
+  expression: steps.check-stock.output.available
+  variables:
+    steps:
+      type:
+        type: object
+        properties:
+          checkout:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - active
+                      - overdue
+                  lateFee:
+                    type: number
+                required:
+                  - status
+                  - lateFee
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+          checkStock:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  available:
+                    type: boolean
+                required:
+                  - available
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+        required:
+          - checkout
+          - checkStock
+        additionalProperties: false
+      value:
+        checkout:
+          output:
+            status: active
+            lateFee: 0.92
+        checkStock:
+          output:
+            available: true
+expect:
+  outcome: type-error
+  code: PGX119

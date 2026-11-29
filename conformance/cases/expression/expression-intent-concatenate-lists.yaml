@@ -1,0 +1,45 @@
+formatVersion: 1
+id: expression-intent-concatenate-lists
+type: expression
+title: Concatenate two lists
+description: 'From the equivalent expression set: concatenate two lists.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.tags + input.extraTags
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          tags:
+            type: array
+            items:
+              type: string
+          extraTags:
+            type: array
+            items:
+              type: string
+        required:
+          - tags
+          - extraTags
+        additionalProperties: false
+      value:
+        tags:
+          - billing
+        extraTags:
+          - urgent
+          - vip
+expect:
+  outcome: value
+  value:
+    - billing
+    - urgent
+    - vip
+  type:
+    type: array
+    items:
+      type: string

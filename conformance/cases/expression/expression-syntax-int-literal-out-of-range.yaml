@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-syntax-int-literal-out-of-range
+type: expression
+title: 'Syntax error: an int literal above the largest int, not after a unary minus'
+description: 'The expression is rejected before any value is looked at: an int literal above the largest int, not after a unary minus (PGX009). A syntax error is static, so the outcome is a type error in the sense of the case format.'
+tags:
+  - syntax
+  - type-error
+rules:
+  - profiles/expression-cel.md#codes
+given:
+  language: cel
+  expression: '9223372036854775808'
+expect:
+  outcome: type-error
+  code: PGX009

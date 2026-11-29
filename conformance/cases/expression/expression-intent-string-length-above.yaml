@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-string-length-above
+type: expression
+title: Compare the length of a string with a number
+description: 'From the equivalent expression set: compare the length of a string with a number.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.comment.size() > 20
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          comment:
+            type: string
+        required:
+          - comment
+        additionalProperties: false
+      value:
+        comment: The courier left it in the rain.
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

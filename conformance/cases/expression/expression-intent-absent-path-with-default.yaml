@@ -1,0 +1,48 @@
+formatVersion: 1
+id: expression-intent-absent-path-with-default
+type: expression
+title: Navigate a path that may be absent without failing, yielding a default
+description: 'From the equivalent expression set: navigate a path that may be absent without failing, yielding a default.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: 'has(input.order.shipping) && has(input.order.shipping.trackingId) ? input.order.shipping.trackingId : ''untracked'''
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          order:
+            type: object
+            properties:
+              id:
+                type: string
+              shipping:
+                type: object
+                properties:
+                  carrier:
+                    type: string
+                  trackingId:
+                    type: string
+                required:
+                  - carrier
+                additionalProperties: false
+            required:
+              - id
+            additionalProperties: false
+        required:
+          - order
+        additionalProperties: false
+      value:
+        order:
+          id: O-8
+          shipping:
+            carrier: DPD
+expect:
+  outcome: value
+  value: untracked
+  type:
+    type: string

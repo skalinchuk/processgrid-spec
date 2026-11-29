@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-duration-literal
+type: expression
+title: 'Type error: a duration literal that does not parse'
+description: 'Rejected from the declared types alone, before any value is looked at: a duration literal that does not parse (PGX218).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: duration('2 days')
+expect:
+  outcome: type-error
+  code: PGX218

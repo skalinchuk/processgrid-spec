@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-type-slice-double-argument
+type: expression
+title: 'Type error: slice with a double argument; both must be int'
+description: 'Rejected from the declared types alone, before any value is looked at: slice with a double argument; both must be int (PGX204).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: '[1, 2, 3].slice(0, 1.0)'
+expect:
+  outcome: type-error
+  code: PGX204

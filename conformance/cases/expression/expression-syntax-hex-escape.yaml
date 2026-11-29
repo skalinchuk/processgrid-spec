@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-syntax-hex-escape
+type: expression
+title: 'Syntax error: the escape \x is not allowed'
+description: 'The expression is rejected before any value is looked at: the escape \x is not allowed (PGX008). A syntax error is static, so the outcome is a type error in the sense of the case format.'
+tags:
+  - syntax
+  - type-error
+rules:
+  - profiles/expression-cel.md#codes
+given:
+  language: cel
+  expression: '''\x41'''
+expect:
+  outcome: type-error
+  code: PGX008

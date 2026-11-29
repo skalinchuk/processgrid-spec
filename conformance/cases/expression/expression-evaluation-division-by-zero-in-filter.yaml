@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-division-by-zero-in-filter
+type: expression
+title: 'Evaluation error: a division by zero in a predicate of filter, which fails when any predicate fails'
+description: 'The expression is well-typed, and evaluating it with these values fails: a division by zero in a predicate of filter, which fails when any predicate fails (PGX301).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: '[0, 1].filter(x, 1 / x == 1)'
+expect:
+  outcome: evaluation-error
+  code: PGX301

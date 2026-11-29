@@ -1,0 +1,31 @@
+formatVersion: 1
+id: expression-intent-default-for-absent-field
+type: expression
+title: Use a default when an optional field is absent
+description: 'From the equivalent expression set: use a default when an optional field is absent.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: 'has(input.note) ? input.note : ''none'''
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          ticketId:
+            type: string
+          note:
+            type: string
+        required:
+          - ticketId
+        additionalProperties: false
+      value:
+        ticketId: T-3
+expect:
+  outcome: value
+  value: none
+  type:
+    type: string

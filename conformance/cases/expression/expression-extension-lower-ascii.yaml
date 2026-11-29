@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-extension-lower-ascii
+type: expression
+title: lowerAscii changes only ASCII letters
+description: A to Z become a to z; every other code point, É included, is kept.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: '''Ab-Z ÉTÉ''.lowerAscii()'
+expect:
+  outcome: value
+  value: ab-z ÉTÉ
+  type:
+    type: string

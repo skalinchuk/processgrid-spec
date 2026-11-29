@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-number-format-small-exponent
+type: expression
+title: 'Number formatting: below 1e-6 the exponent form'
+description: 'string(double) uses the notation of ECMAScript Number::toString and RFC 8785: below 1e-6 the exponent form. Templates interpolate a double the same way.'
+tags:
+  - conversions
+  - number-format
+rules:
+  - profiles/expression-cel.md#conversions
+given:
+  language: cel
+  expression: string(0.0000001)
+expect:
+  outcome: value
+  value: 1e-7
+  type:
+    type: string

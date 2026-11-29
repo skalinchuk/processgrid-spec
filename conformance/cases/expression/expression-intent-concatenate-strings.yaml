@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-concatenate-strings
+type: expression
+title: Concatenate strings
+description: 'From the equivalent expression set: concatenate strings.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.firstName + ' ' + input.lastName
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          firstName:
+            type: string
+          lastName:
+            type: string
+        required:
+          - firstName
+          - lastName
+        additionalProperties: false
+      value:
+        firstName: Ann
+        lastName: Lee
+expect:
+  outcome: value
+  value: Ann Lee
+  type:
+    type: string

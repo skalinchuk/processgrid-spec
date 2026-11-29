@@ -1,0 +1,37 @@
+formatVersion: 1
+id: expression-intent-combine-conditions
+type: expression
+title: Combine conditions with and, or and not
+description: 'From the equivalent expression set: combine conditions with and, or and not.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.vip && (input.totalCents > 10000 || !input.firstOrder)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          vip:
+            type: boolean
+          firstOrder:
+            type: boolean
+          totalCents:
+            type: integer
+        required:
+          - vip
+          - firstOrder
+          - totalCents
+        additionalProperties: false
+      value:
+        vip: true
+        firstOrder: false
+        totalCents: 5000
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

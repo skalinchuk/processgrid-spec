@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-literal-unicode-escape-size
+type: expression
+title: A unicode escape is one code point
+description: '`\u00e9` denotes one code point, and size counts code points: the string has three.'
+tags:
+  - lexis
+  - functions
+rules:
+  - profiles/expression-cel.md#lexis
+given:
+  language: cel
+  expression: '''\u00e9t\u00e9''.size()'
+expect:
+  outcome: value
+  value: 3
+  type:
+    type: integer

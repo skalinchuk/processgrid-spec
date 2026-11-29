@@ -1,0 +1,30 @@
+formatVersion: 1
+id: expression-intent-type-error-optional-read-without-test
+type: expression
+title: 'Detect before running: an optional field read without a presence test'
+description: 'From the equivalent expression set: detect before running: an optional field read without a presence test.'
+tags:
+  - intent
+  - type-error
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.note.size() > 0
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          ticketId:
+            type: string
+          note:
+            type: string
+        required:
+          - ticketId
+        additionalProperties: false
+      value:
+        ticketId: T-4
+expect:
+  outcome: type-error
+  code: PGX205

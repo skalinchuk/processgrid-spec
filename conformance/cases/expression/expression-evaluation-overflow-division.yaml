@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-overflow-division
+type: expression
+title: 'Evaluation error: the one int division that overflows'
+description: 'The expression is well-typed, and evaluating it with these values fails: the one int division that overflows (PGX302).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: -9223372036854775808 / -1
+expect:
+  outcome: evaluation-error
+  code: PGX302

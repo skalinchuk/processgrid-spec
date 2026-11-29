@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-index-object-literal
+type: expression
+title: Index an object by a string literal
+description: An object is indexed by a string literal that names one of its fields, with the type of that field.
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#names-fields-and-indexes
+given:
+  language: cel
+  expression: '{''a'': 1, ''b'': ''x''}[''b'']'
+expect:
+  outcome: value
+  value: x
+  type:
+    type: string

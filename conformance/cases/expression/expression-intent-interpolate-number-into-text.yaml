@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-interpolate-number-into-text
+type: expression
+title: Build a string from text, a string field and an integer field
+description: 'From the equivalent expression set: build a string from text, a string field and an integer field. The set writes this intent as a manifest template; an expression case cannot hold a template, so the case gives the concatenation that the template stands for, which has the same value.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: '''Order '' + input.orderId + '' totals '' + string(input.totalCents) + '' cents'''
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          orderId:
+            type: string
+          totalCents:
+            type: integer
+        required:
+          - orderId
+          - totalCents
+        additionalProperties: false
+      value:
+        orderId: O-77
+        totalCents: 4250
+expect:
+  outcome: value
+  value: Order O-77 totals 4250 cents
+  type:
+    type: string

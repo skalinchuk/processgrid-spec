@@ -1,0 +1,37 @@
+formatVersion: 1
+id: expression-macro-all-over-map
+type: expression
+title: all over the keys of a map
+description: The iteration variable of a macro over a map is a key, of type string.
+tags:
+  - macros
+rules:
+  - profiles/expression-cel.md#macros
+given:
+  language: cel
+  expression: state.rates.all(k, k.size() == 3)
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

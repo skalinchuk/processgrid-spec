@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-number-to-string
+type: expression
+title: Convert a number to a string
+description: 'From the equivalent expression set: convert a number to a string.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: string(input.totalCents)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          totalCents:
+            type: integer
+        required:
+          - totalCents
+        additionalProperties: false
+      value:
+        totalCents: 1250
+expect:
+  outcome: value
+  value: '1250'
+  type:
+    type: string

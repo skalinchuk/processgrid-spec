@@ -1,0 +1,21 @@
+formatVersion: 1
+id: expression-macro-empty-list
+type: expression
+title: exists and all over an empty list
+description: exists over no elements is false and all is true.
+tags:
+  - macros
+rules:
+  - profiles/expression-cel.md#macros
+given:
+  language: cel
+  expression: '[[].exists(x, x > 0), [].all(x, x > 0)]'
+expect:
+  outcome: value
+  value:
+    - false
+    - true
+  type:
+    type: array
+    items:
+      type: boolean

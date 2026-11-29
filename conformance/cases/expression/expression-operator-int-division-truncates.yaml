@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-int-division-truncates
+type: expression
+title: Integer division truncates toward zero
+description: '`int / int` truncates toward zero: -3.5 becomes -3, not -4.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: -7 / 2
+expect:
+  outcome: value
+  value: -3
+  type:
+    type: integer

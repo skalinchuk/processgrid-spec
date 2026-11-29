@@ -1,0 +1,37 @@
+formatVersion: 1
+id: expression-intent-read-trigger-context
+type: expression
+title: 'Read a field of the trigger''s context: the previous fire time'
+description: 'From the equivalent expression set: read a field of the trigger''s context: the previous fire time.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: trigger.previousFireTime
+  variables:
+    trigger:
+      type:
+        type: object
+        properties:
+          previousFireTime:
+            type:
+              - string
+              - 'null'
+          firedAt:
+            type: string
+        required:
+          - previousFireTime
+          - firedAt
+        additionalProperties: false
+      value:
+        previousFireTime: '2026-11-25T06:00:00Z'
+        firedAt: '2026-11-26T06:00:00Z'
+expect:
+  outcome: value
+  value: '2026-11-25T06:00:00Z'
+  type:
+    type:
+      - string
+      - 'null'

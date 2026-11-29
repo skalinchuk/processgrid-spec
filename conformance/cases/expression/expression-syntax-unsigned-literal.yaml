@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-syntax-unsigned-literal
+type: expression
+title: 'Syntax error: the suffix u of unsigned integers is removed'
+description: 'The expression is rejected before any value is looked at: the suffix u of unsigned integers is removed (PGX006). A syntax error is static, so the outcome is a type error in the sense of the case format.'
+tags:
+  - syntax
+  - type-error
+rules:
+  - profiles/expression-cel.md#codes
+given:
+  language: cel
+  expression: 1u
+expect:
+  outcome: type-error
+  code: PGX006

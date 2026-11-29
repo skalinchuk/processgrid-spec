@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-compare-two-fields
+type: expression
+title: Compare two fields of the input with each other
+description: 'From the equivalent expression set: compare two fields of the input with each other.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.paidCents >= input.dueCents
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          paidCents:
+            type: integer
+          dueCents:
+            type: integer
+        required:
+          - paidCents
+          - dueCents
+        additionalProperties: false
+      value:
+        paidCents: 5000
+        dueCents: 4999
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

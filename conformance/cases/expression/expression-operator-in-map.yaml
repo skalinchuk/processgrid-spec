@@ -1,0 +1,37 @@
+formatVersion: 1
+id: expression-operator-in-map
+type: expression
+title: A key in a map
+description: '`string in map(A)` tests whether the key is present.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: '''EUR'' in state.rates'
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

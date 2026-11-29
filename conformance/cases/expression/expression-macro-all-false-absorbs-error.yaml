@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-macro-all-false-absorbs-error
+type: expression
+title: all is false despite a guarded division
+description: For 0 the guard is false, so && does not evaluate the division; all is then false.
+tags:
+  - macros
+  - errors
+rules:
+  - profiles/expression-cel.md#logical-operators-and-errors
+given:
+  language: cel
+  expression: '[0, 1].all(x, x > 0 && 1 / x == 1)'
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-syntax-unexpected-end
+type: expression
+title: 'Syntax error: the expression ends before the closing parenthesis'
+description: 'The expression is rejected before any value is looked at: the expression ends before the closing parenthesis (PGX003). A syntax error is static, so the outcome is a type error in the sense of the case format.'
+tags:
+  - syntax
+  - type-error
+rules:
+  - profiles/expression-cel.md#codes
+given:
+  language: cel
+  expression: (1 + 2
+expect:
+  outcome: type-error
+  code: PGX003

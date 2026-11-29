@@ -1,0 +1,63 @@
+formatVersion: 1
+id: expression-intent-project-field
+type: expression
+title: Take one field from every item of a list
+description: 'From the equivalent expression set: take one field from every item of a list.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.items.map(i, i.sku)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+                priceCents:
+                  type: integer
+                backordered:
+                  type: boolean
+              required:
+                - sku
+                - quantity
+                - priceCents
+                - backordered
+              additionalProperties: false
+        required:
+          - items
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+            priceCents: 1250
+            backordered: false
+          - sku: B-2
+            quantity: 1
+            priceCents: 400
+            backordered: true
+          - sku: C-3
+            quantity: 5
+            priceCents: 90
+            backordered: false
+expect:
+  outcome: value
+  value:
+    - A-1
+    - B-2
+    - C-3
+  type:
+    type: array
+    items:
+      type: string

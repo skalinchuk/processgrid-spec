@@ -1,0 +1,51 @@
+formatVersion: 1
+id: expression-intent-compare-step-output-with-literal
+type: expression
+title: Compare a string field of an earlier step's output with a string literal
+description: 'From the equivalent expression set: compare a string field of an earlier step''s output with a string literal.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: steps.checkout.output.status == 'active'
+  variables:
+    steps:
+      type:
+        type: object
+        properties:
+          checkout:
+            type: object
+            properties:
+              output:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - active
+                      - overdue
+                      - returned
+                  lateFee:
+                    type: number
+                required:
+                  - status
+                  - lateFee
+                additionalProperties: false
+            required:
+              - output
+            additionalProperties: false
+        required:
+          - checkout
+        additionalProperties: false
+      value:
+        checkout:
+          output:
+            status: active
+            lateFee: 0.92
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

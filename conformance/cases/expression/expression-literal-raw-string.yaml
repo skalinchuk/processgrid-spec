@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-literal-raw-string
+type: expression
+title: A raw string interprets no escape
+description: With the prefix r the backslash is kept as written.
+tags:
+  - lexis
+rules:
+  - profiles/expression-cel.md#lexis
+given:
+  language: cel
+  expression: r'\d+'
+expect:
+  outcome: value
+  value: \d+
+  type:
+    type: string

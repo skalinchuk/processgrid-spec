@@ -1,0 +1,19 @@
+formatVersion: 1
+id: expression-function-string-of-duration
+type: expression
+title: string of a duration in seconds
+description: A duration is written as a number of seconds with the suffix s.
+tags:
+  - functions
+  - conversions
+  - time
+rules:
+  - profiles/expression-cel.md#conversions
+given:
+  language: cel
+  expression: string(duration('90m'))
+expect:
+  outcome: value
+  value: 5400s
+  type:
+    type: string

@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-syntax-surrogate-escape
+type: expression
+title: 'Syntax error: a \u escape must not denote a surrogate code point'
+description: 'The expression is rejected before any value is looked at: a \u escape must not denote a surrogate code point (PGX008). A syntax error is static, so the outcome is a type error in the sense of the case format.'
+tags:
+  - syntax
+  - type-error
+rules:
+  - profiles/expression-cel.md#codes
+given:
+  language: cel
+  expression: '''\ud800'''
+expect:
+  outcome: type-error
+  code: PGX008

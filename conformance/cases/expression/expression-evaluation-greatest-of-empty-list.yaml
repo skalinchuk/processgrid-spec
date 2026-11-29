@@ -1,0 +1,39 @@
+formatVersion: 1
+id: expression-evaluation-greatest-of-empty-list
+type: expression
+title: 'Evaluation error: math.greatest of an empty list'
+description: 'The expression is well-typed, a list of doubles, and its value is empty: the greatest of an empty list is outside the domain of the function (PGX310).'
+tags:
+  - evaluation-error
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: math.greatest(input.readings.map(r, r.value))
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          readings:
+            type: array
+            items:
+              type: object
+              properties:
+                sensor:
+                  type: string
+                value:
+                  type: number
+              required:
+                - sensor
+                - value
+              additionalProperties: false
+        required:
+          - readings
+        additionalProperties: false
+      value:
+        readings: []
+expect:
+  outcome: evaluation-error
+  code: PGX310

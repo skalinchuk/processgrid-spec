@@ -1,0 +1,40 @@
+formatVersion: 1
+id: expression-macro-filter-map-keys
+type: expression
+title: filter over a map yields keys
+description: filter over a map iterates its keys and gives the list of keys for which the predicate holds.
+tags:
+  - macros
+rules:
+  - profiles/expression-cel.md#macros
+given:
+  language: cel
+  expression: state.rates.filter(k, state.rates[k] > 1.0)
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: value
+  value:
+    - EUR
+  type:
+    type: array
+    items:
+      type: string

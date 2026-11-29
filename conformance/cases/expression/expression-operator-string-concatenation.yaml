@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-string-concatenation
+type: expression
+title: Concatenation of strings in both quote styles
+description: '`string + string`; single and double quotes delimit strings alike.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: '''a'' + "b"'
+expect:
+  outcome: value
+  value: ab
+  type:
+    type: string

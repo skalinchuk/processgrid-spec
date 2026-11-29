@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-syntax-reserved-word
+type: expression
+title: 'Syntax error: `if` is a reserved word and cannot be an identifier'
+description: 'The expression is rejected before any value is looked at: `if` is a reserved word and cannot be an identifier (PGX004). A syntax error is static, so the outcome is a type error in the sense of the case format.'
+tags:
+  - syntax
+  - type-error
+rules:
+  - profiles/expression-cel.md#codes
+given:
+  language: cel
+  expression: if
+expect:
+  outcome: type-error
+  code: PGX004

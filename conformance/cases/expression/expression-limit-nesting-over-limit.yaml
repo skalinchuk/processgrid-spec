@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-limit-nesting-over-limit
+type: expression
+title: Unary operators nested 40 deep are rejected
+description: 'Forty unary minus operators, each applied to the next, nest operators more than 32 deep: PGX005, whether or not the parentheses are counted.'
+tags:
+  - limits
+  - type-error
+rules:
+  - profiles/expression-cel.md#limits
+given:
+  language: cel
+  expression: -(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(-(1))))))))))))))))))))))))))))))))))))))))
+expect:
+  outcome: type-error
+  code: PGX005

@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-limit-nesting-lists
+type: expression
+title: List literals nested 40 deep are rejected
+description: 'Forty nested list literals exceed the nesting limit of 32: PGX005.'
+tags:
+  - limits
+  - type-error
+rules:
+  - profiles/expression-cel.md#limits
+given:
+  language: cel
+  expression: '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]'
+expect:
+  outcome: type-error
+  code: PGX005

@@ -1,0 +1,35 @@
+formatVersion: 1
+id: expression-type-index-type-on-map
+type: expression
+title: 'Type error: a map indexed by an int'
+description: 'Rejected from the declared types alone, before any value is looked at: a map indexed by an int (PGX213).'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#typing-rules
+given:
+  language: cel
+  expression: state.rates[1]
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: type-error
+  code: PGX213

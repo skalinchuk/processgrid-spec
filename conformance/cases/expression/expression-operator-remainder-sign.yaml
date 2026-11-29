@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-remainder-sign
+type: expression
+title: The remainder has the sign of the dividend
+description: 'As in CEL, `-7 % 3` is -1: the result has the sign of the dividend.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: -7 % 3
+expect:
+  outcome: value
+  value: -1
+  type:
+    type: integer

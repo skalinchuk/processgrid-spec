@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-macro-on-object
+type: expression
+title: Comprehension macros are not available on objects
+description: 'A map literal with literal keys is an object, not a map, and a field of an object is read by name: the macro has no overload (PGX204).'
+tags:
+  - macros
+  - type-error
+rules:
+  - profiles/expression-cel.md#macros
+given:
+  language: cel
+  expression: '{''b'': 1, ''a'': 2}.filter(k, true)'
+expect:
+  outcome: type-error
+  code: PGX204

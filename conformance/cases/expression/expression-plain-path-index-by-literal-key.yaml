@@ -1,0 +1,37 @@
+formatVersion: 1
+id: expression-plain-path-index-by-literal-key
+type: expression
+title: A plain path with an index by a literal key
+description: Indexing with a string literal is part of a plain path; the type is the schema of the map's values.
+tags:
+  - plain-path
+rules:
+  - profiles/expression-cel.md#plain-paths
+given:
+  language: cel
+  expression: state.rates['GBP']
+  variables:
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+          limit:
+            type: integer
+        required:
+          - rates
+          - limit
+        additionalProperties: false
+      value:
+        rates:
+          GBP: 0.86
+          EUR: 1.08
+        limit: 3
+expect:
+  outcome: value
+  value: 0.86
+  type:
+    type: number

@@ -1,0 +1,35 @@
+formatVersion: 1
+id: expression-intent-nullable-with-default
+type: expression
+title: Use a default when a nullable field is null
+description: 'From the equivalent expression set: use a default when a nullable field is null.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: 'input.closedAt != null ? input.closedAt : ''open'''
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          ticketId:
+            type: string
+          closedAt:
+            type:
+              - string
+              - 'null'
+        required:
+          - ticketId
+          - closedAt
+        additionalProperties: false
+      value:
+        ticketId: T-9
+        closedAt: null
+expect:
+  outcome: value
+  value: open
+  type:
+    type: string

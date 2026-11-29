@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-function-matches-dot-excludes-carriage-return
+type: expression
+title: The dot does not match a carriage return
+description: 'The profile''s `.` does not match U+000D, which RE2''s `.` matches: one of the two deliberate deviations from CEL.'
+tags:
+  - functions
+  - patterns
+rules:
+  - profiles/expression-cel.md#patterns
+given:
+  language: cel
+  expression: '''a\rb''.matches(''^a.b$'')'
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

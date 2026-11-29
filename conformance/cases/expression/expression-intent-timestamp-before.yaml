@@ -1,0 +1,40 @@
+formatVersion: 1
+id: expression-intent-timestamp-before
+type: expression
+title: Compare a timestamp with another, given with different offsets
+description: 'From the equivalent expression set: compare a timestamp with another, given with different offsets.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: timestamp(input.dueAt) < timestamp(trigger.firedAt)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          dueAt:
+            type: string
+        required:
+          - dueAt
+        additionalProperties: false
+      value:
+        dueAt: '2026-03-01T10:00:00+02:00'
+    trigger:
+      type:
+        type: object
+        properties:
+          firedAt:
+            type: string
+        required:
+          - firedAt
+        additionalProperties: false
+      value:
+        firedAt: '2026-03-01T09:00:00Z'
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

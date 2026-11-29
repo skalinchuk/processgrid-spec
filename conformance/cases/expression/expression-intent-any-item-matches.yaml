@@ -1,0 +1,58 @@
+formatVersion: 1
+id: expression-intent-any-item-matches
+type: expression
+title: Test whether any item of a list satisfies a condition
+description: 'From the equivalent expression set: test whether any item of a list satisfies a condition.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.items.exists(i, i.backordered)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+                priceCents:
+                  type: integer
+                backordered:
+                  type: boolean
+              required:
+                - sku
+                - quantity
+                - priceCents
+                - backordered
+              additionalProperties: false
+        required:
+          - items
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+            priceCents: 1250
+            backordered: false
+          - sku: B-2
+            quantity: 1
+            priceCents: 400
+            backordered: true
+          - sku: C-3
+            quantity: 5
+            priceCents: 90
+            backordered: false
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

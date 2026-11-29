@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-overflow-addition
+type: expression
+title: 'Evaluation error: an int addition beyond the largest int'
+description: 'The expression is well-typed, and evaluating it with these values fails: an int addition beyond the largest int (PGX302).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: 9223372036854775807 + 1
+expect:
+  outcome: evaluation-error
+  code: PGX302

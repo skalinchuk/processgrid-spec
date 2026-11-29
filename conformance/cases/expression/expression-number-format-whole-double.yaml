@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-number-format-whole-double
+type: expression
+title: 'Number formatting: a double with an integral value is written without a fraction'
+description: 'string(double) uses the notation of ECMAScript Number::toString and RFC 8785: a double with an integral value is written without a fraction. Templates interpolate a double the same way.'
+tags:
+  - conversions
+  - number-format
+rules:
+  - profiles/expression-cel.md#conversions
+given:
+  language: cel
+  expression: string(100.0)
+expect:
+  outcome: value
+  value: '100'
+  type:
+    type: string

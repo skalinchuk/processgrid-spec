@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-extension-upper-ascii
+type: expression
+title: upperAscii changes only ASCII letters
+description: a to z become A to Z; ß is not ASCII and is kept.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: '''straße 7b''.upperAscii()'
+expect:
+  outcome: value
+  value: STRAßE 7B
+  type:
+    type: string

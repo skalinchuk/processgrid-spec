@@ -1,0 +1,35 @@
+formatVersion: 1
+id: expression-intent-field-is-null
+type: expression
+title: Test whether a field is null
+description: 'From the equivalent expression set: test whether a field is null.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.closedAt == null
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          ticketId:
+            type: string
+          closedAt:
+            type:
+              - string
+              - 'null'
+        required:
+          - ticketId
+          - closedAt
+        additionalProperties: false
+      value:
+        ticketId: T-9
+        closedAt: null
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

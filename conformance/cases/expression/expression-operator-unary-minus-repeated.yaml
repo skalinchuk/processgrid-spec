@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-unary-minus-repeated
+type: expression
+title: Repeated unary minus
+description: The grammar allows a chain of unary minus signs; two negations give the operand back.
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#grammar
+given:
+  language: cel
+  expression: --3
+expect:
+  outcome: value
+  value: 3
+  type:
+    type: integer

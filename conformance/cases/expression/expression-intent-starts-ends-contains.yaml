@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-starts-ends-contains
+type: expression
+title: Test whether a string starts with, ends with or contains a substring
+description: 'From the equivalent expression set: test whether a string starts with, ends with or contains a substring.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.email.endsWith('@example.org') && input.subject.startsWith('RE:') && input.subject.contains('renewal')
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          email:
+            type: string
+          subject:
+            type: string
+        required:
+          - email
+          - subject
+        additionalProperties: false
+      value:
+        email: ann@example.org
+        subject: 'RE: renewal of loan L-5'
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

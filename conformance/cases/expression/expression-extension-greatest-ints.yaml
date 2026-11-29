@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-extension-greatest-ints
+type: expression
+title: math.greatest of int arguments
+description: The greatest of one or more int arguments.
+tags:
+  - extension-functions
+rules:
+  - profiles/expression-cel.md#functions-of-the-extension-libraries
+given:
+  language: cel
+  expression: math.greatest(3, 17, -4)
+expect:
+  outcome: value
+  value: 17
+  type:
+    type: integer

@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-macro-exists-absorbs-error
+type: expression
+title: exists absorbs an error when another element decides
+description: 'exists combines its predicates as || does: the true predicate for 1 decides the result over the error for 0.'
+tags:
+  - macros
+  - errors
+rules:
+  - profiles/expression-cel.md#logical-operators-and-errors
+given:
+  language: cel
+  expression: '[0, 1].exists(x, 1 / x == 1)'
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

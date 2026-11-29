@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-number-format-large-exponent
+type: expression
+title: 'Number formatting: from 1e21 on, the exponent form with an explicit plus sign'
+description: 'string(double) uses the notation of ECMAScript Number::toString and RFC 8785: from 1e21 on, the exponent form with an explicit plus sign. Templates interpolate a double the same way.'
+tags:
+  - conversions
+  - number-format
+rules:
+  - profiles/expression-cel.md#conversions
+given:
+  language: cel
+  expression: string(1e21)
+expect:
+  outcome: value
+  value: 1e+21
+  type:
+    type: string

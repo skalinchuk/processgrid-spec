@@ -1,0 +1,33 @@
+formatVersion: 1
+id: expression-intent-pass-input-field
+type: expression
+title: Pass a field of the input on unchanged
+description: 'From the equivalent expression set: pass a field of the input on unchanged.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.title
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          title:
+            type: string
+          memberId:
+            type: string
+        required:
+          - title
+          - memberId
+        additionalProperties: false
+      value:
+        title: The Dispossessed
+        memberId: M-1042
+expect:
+  outcome: value
+  value: The Dispossessed
+  type:
+    type: string

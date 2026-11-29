@@ -1,0 +1,40 @@
+formatVersion: 1
+id: expression-intent-optional-field-absent
+type: expression
+title: Test whether an optional field is present, when it is absent
+description: 'From the equivalent expression set: test whether an optional field is present, when it is absent.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: has(input.coupon)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          orderId:
+            type: string
+          coupon:
+            type: object
+            properties:
+              code:
+                type: string
+              percent:
+                type: integer
+            required:
+              - code
+              - percent
+            additionalProperties: false
+        required:
+          - orderId
+        additionalProperties: false
+      value:
+        orderId: O-2
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

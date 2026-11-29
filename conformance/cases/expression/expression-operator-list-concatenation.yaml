@@ -1,0 +1,22 @@
+formatVersion: 1
+id: expression-operator-list-concatenation
+type: expression
+title: Concatenation of lists
+description: '`list(A) + list(A)` joins the lists in order.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: '[1, 2] + [3]'
+expect:
+  outcome: value
+  value:
+    - 1
+    - 2
+    - 3
+  type:
+    type: array
+    items:
+      type: integer

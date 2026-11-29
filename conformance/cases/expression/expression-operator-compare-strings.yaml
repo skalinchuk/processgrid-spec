@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-operator-compare-strings
+type: expression
+title: Strings are ordered by code point
+description: '`string < string` orders by Unicode code point.'
+tags:
+  - operators
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: '''abc'' < ''abd'''
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-operator-compare-durations
+type: expression
+title: Durations are ordered
+description: '`duration < duration -> bool`.'
+tags:
+  - operators
+  - time
+rules:
+  - profiles/expression-cel.md#operators
+given:
+  language: cel
+  expression: duration('1ms') < duration('1s')
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

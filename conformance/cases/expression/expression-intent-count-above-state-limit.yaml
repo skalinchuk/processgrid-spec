@@ -1,0 +1,57 @@
+formatVersion: 1
+id: expression-intent-count-above-state-limit
+type: expression
+title: Count the readings above a limit held in the state
+description: 'From the equivalent expression set: count the readings above a limit held in the state.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.readings.filter(r, r.value > state.limit).size()
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          readings:
+            type: array
+            items:
+              type: object
+              properties:
+                sensor:
+                  type: string
+                value:
+                  type: number
+              required:
+                - sensor
+                - value
+              additionalProperties: false
+        required:
+          - readings
+        additionalProperties: false
+      value:
+        readings:
+          - sensor: t1
+            value: 21.5
+          - sensor: t2
+            value: 31.5
+          - sensor: t3
+            value: 18.0
+    state:
+      type:
+        type: object
+        properties:
+          limit:
+            type: number
+        required:
+          - limit
+        additionalProperties: false
+      value:
+        limit: 20.0
+expect:
+  outcome: value
+  value: 2
+  type:
+    type: integer

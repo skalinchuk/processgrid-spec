@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-lower-case-compare
+type: expression
+title: Convert a string to lower case before comparing
+description: 'From the equivalent expression set: convert a string to lower case before comparing. The profile adopts the extension function `lowerAscii`, so the intent is expressible.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.email.lowerAscii() == 'ann@example.org'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          email:
+            type: string
+        required:
+          - email
+        additionalProperties: false
+      value:
+        email: Ann@Example.ORG
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

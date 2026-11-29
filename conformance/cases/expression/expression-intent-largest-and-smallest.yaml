@@ -1,0 +1,57 @@
+formatVersion: 1
+id: expression-intent-largest-and-smallest
+type: expression
+title: The largest and the smallest value of a numeric field over a list
+description: 'From the equivalent expression set: the largest and the smallest value of a numeric field over a list. Written without math.greatest and math.least, by a filter that keeps the values no other value exceeds.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: '{''max'': input.readings.map(r, r.value).filter(v, input.readings.all(r, r.value <= v))[0], ''min'': input.readings.map(r, r.value).filter(v, input.readings.all(r, r.value >= v))[0]}'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          readings:
+            type: array
+            items:
+              type: object
+              properties:
+                sensor:
+                  type: string
+                value:
+                  type: number
+              required:
+                - sensor
+                - value
+              additionalProperties: false
+        required:
+          - readings
+        additionalProperties: false
+      value:
+        readings:
+          - sensor: t1
+            value: 21.5
+          - sensor: t2
+            value: 31.5
+          - sensor: t3
+            value: 18.0
+expect:
+  outcome: value
+  value:
+    max: 31.5
+    min: 18.0
+  type:
+    type: object
+    properties:
+      max:
+        type: number
+      min:
+        type: number
+    required:
+      - max
+      - min
+    additionalProperties: false

@@ -1,0 +1,19 @@
+formatVersion: 1
+id: expression-function-string-of-timestamp-with-fraction
+type: expression
+title: string of a timestamp keeps the needed fractional digits
+description: 'Fractional seconds are written with 3, 6 or 9 digits as needed: 0.120 s keeps three.'
+tags:
+  - functions
+  - conversions
+  - time
+rules:
+  - profiles/expression-cel.md#conversions
+given:
+  language: cel
+  expression: string(timestamp('2026-03-01T09:30:00.120Z'))
+expect:
+  outcome: value
+  value: '2026-03-01T09:30:00.120Z'
+  type:
+    type: string

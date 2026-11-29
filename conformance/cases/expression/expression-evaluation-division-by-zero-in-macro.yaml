@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-division-by-zero-in-macro
+type: expression
+title: 'Evaluation error: a division by zero in the only predicate of exists, which no other element absorbs'
+description: 'The expression is well-typed, and evaluating it with these values fails: a division by zero in the only predicate of exists, which no other element absorbs (PGX301).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: '[0].exists(x, 1 / x == 1)'
+expect:
+  outcome: evaluation-error
+  code: PGX301

@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-function-matches-dollar-is-end-of-input
+type: expression
+title: $ does not match before a final newline
+description: In the portable subset `$` is the end of the input and nowhere else, unlike in Python.
+tags:
+  - functions
+  - patterns
+rules:
+  - profiles/expression-cel.md#patterns
+given:
+  language: cel
+  expression: '''O-17\n''.matches(''^O-17$'')'
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

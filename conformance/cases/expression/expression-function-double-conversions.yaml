@@ -1,0 +1,24 @@
+formatVersion: 1
+id: expression-function-double-conversions
+type: expression
+title: double of a string, an int and a double
+description: double accepts a string with the syntax of a JSON number.
+tags:
+  - functions
+  - conversions
+rules:
+  - profiles/expression-cel.md#functions
+given:
+  language: cel
+  expression: '[double(''1.25''), double(3), double(0.5), double(''-2e3'')]'
+expect:
+  outcome: value
+  value:
+    - 1.25
+    - 3.0
+    - 0.5
+    - -2000.0
+  type:
+    type: array
+    items:
+      type: number

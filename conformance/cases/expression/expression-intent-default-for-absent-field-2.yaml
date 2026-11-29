@@ -1,0 +1,32 @@
+formatVersion: 1
+id: expression-intent-default-for-absent-field-2
+type: expression
+title: Use a default when an optional field is absent (case 2)
+description: 'From the equivalent expression set: use a default when an optional field is absent. Further input case 2 of the intent.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: 'has(input.note) ? input.note : ''none'''
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          ticketId:
+            type: string
+          note:
+            type: string
+        required:
+          - ticketId
+        additionalProperties: false
+      value:
+        ticketId: T-3
+        note: Leave at the door.
+expect:
+  outcome: value
+  value: Leave at the door.
+  type:
+    type: string

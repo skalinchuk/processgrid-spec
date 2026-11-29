@@ -1,0 +1,44 @@
+formatVersion: 1
+id: expression-intent-key-in-map
+type: expression
+title: Test whether a key is in a map
+description: 'From the equivalent expression set: test whether a key is in a map.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.currency in state.rates
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          currency:
+            type: string
+        required:
+          - currency
+        additionalProperties: false
+      value:
+        currency: JPY
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+        required:
+          - rates
+        additionalProperties: false
+      value:
+        rates:
+          EUR: 1.08
+          GBP: 0.86
+expect:
+  outcome: value
+  value: false
+  type:
+    type: boolean

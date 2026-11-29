@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-operator-smallest-int-literal
+type: expression
+title: The smallest int literal after a unary minus
+description: 9223372036854775808 is allowed directly after a unary minus, so the smallest int can be written.
+tags:
+  - operators
+  - lexis
+rules:
+  - profiles/expression-cel.md#lexis
+given:
+  language: cel
+  expression: '-9223372036854775808'
+expect:
+  outcome: value
+  value: -9223372036854775808
+  type:
+    type: integer

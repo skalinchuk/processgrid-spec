@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-function-string-of-int-and-bool
+type: expression
+title: string of an int and of a bool
+description: string(int) writes the decimal digits with a minus sign; string(bool) writes true or false.
+tags:
+  - functions
+  - conversions
+rules:
+  - profiles/expression-cel.md#conversions
+given:
+  language: cel
+  expression: string(-42) + ' ' + string(true)
+expect:
+  outcome: value
+  value: -42 true
+  type:
+    type: string

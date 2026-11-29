@@ -1,0 +1,52 @@
+formatVersion: 1
+id: expression-intent-type-error-variant-field-without-tag-test
+type: expression
+title: 'Detect before running: a field read from a union without testing the tag'
+description: 'From the equivalent expression set: detect before running: a field read from a union without testing the tag.'
+tags:
+  - intent
+  - type-error
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: '''card ending '' + input.payment.last4'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          payment:
+            oneOf:
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: card
+                  last4:
+                    type: string
+                required:
+                  - method
+                  - last4
+                additionalProperties: false
+              - type: object
+                properties:
+                  method:
+                    type: string
+                    const: bank
+                  iban:
+                    type: string
+                required:
+                  - method
+                  - iban
+                additionalProperties: false
+        required:
+          - payment
+        additionalProperties: false
+      value:
+        payment:
+          method: bank
+          iban: GB33BUKB20201555555555
+expect:
+  outcome: type-error
+  code: PGX209

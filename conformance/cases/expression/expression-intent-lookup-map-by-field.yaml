@@ -1,0 +1,44 @@
+formatVersion: 1
+id: expression-intent-lookup-map-by-field
+type: expression
+title: Look up a value in a map by a key that is itself a field value
+description: 'From the equivalent expression set: look up a value in a map by a key that is itself a field value.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: state.rates[input.currency]
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          currency:
+            type: string
+        required:
+          - currency
+        additionalProperties: false
+      value:
+        currency: EUR
+    state:
+      type:
+        type: object
+        properties:
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+        required:
+          - rates
+        additionalProperties: false
+      value:
+        rates:
+          EUR: 1.08
+          GBP: 0.86
+expect:
+  outcome: value
+  value: 1.08
+  type:
+    type: number

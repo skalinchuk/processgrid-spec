@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-string-to-number
+type: expression
+title: Convert a numeric string to a number
+description: 'From the equivalent expression set: convert a numeric string to a number.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: int(input.quantityText)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          quantityText:
+            type: string
+        required:
+          - quantityText
+        additionalProperties: false
+      value:
+        quantityText: '3'
+expect:
+  outcome: value
+  value: 3
+  type:
+    type: integer

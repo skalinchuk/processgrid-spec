@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-operator-or-absorbs-error
+type: expression
+title: An operand that decides the result absorbs an error
+description: As in CEL, `||` is true when either operand is true, even if the other is an error; the division by zero does not surface.
+tags:
+  - operators
+  - errors
+rules:
+  - profiles/expression-cel.md#logical-operators-and-errors
+given:
+  language: cel
+  expression: 1 / 0 == 1 || true
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean

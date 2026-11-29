@@ -1,0 +1,15 @@
+formatVersion: 1
+id: expression-evaluation-division-by-zero
+type: expression
+title: 'Evaluation error: an integer division by zero'
+description: 'The expression is well-typed, and evaluating it with these values fails: an integer division by zero (PGX301).'
+tags:
+  - evaluation-error
+rules:
+  - profiles/expression-cel.md#evaluation
+given:
+  language: cel
+  expression: 1 / 0
+expect:
+  outcome: evaluation-error
+  code: PGX301

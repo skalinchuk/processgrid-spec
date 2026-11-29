@@ -1,0 +1,29 @@
+formatVersion: 1
+id: expression-intent-regex-match
+type: expression
+title: Test whether a string matches a regular expression
+description: 'From the equivalent expression set: test whether a string matches a regular expression.'
+tags:
+  - intent
+rules:
+  - profiles/expression-cel.md#idioms
+given:
+  language: cel
+  expression: input.sku.matches('^[A-Z]{3}-[0-9]+$')
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sku:
+            type: string
+        required:
+          - sku
+        additionalProperties: false
+      value:
+        sku: ABC-1234
+expect:
+  outcome: value
+  value: true
+  type:
+    type: boolean
