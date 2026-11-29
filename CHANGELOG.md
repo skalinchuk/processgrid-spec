@@ -4,6 +4,10 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [Unreleased]
 
+## [0.1.0] — in preparation
+
+The first version of the specification: the nine manifest kinds, the type and expression profiles, the execution semantics, the static rules and the first conformance cases. It is not released yet; its date and the digest of its release artefact are added when it is.
+
 ### Added
 
 - The context beyond the manifests that a validation case can give, as data ([conformance/README.md](conformance/README.md#context-beyond-the-manifests)): the files of the packages (`files`, as text, bytes or symbolic links), the environment the manifests are checked for (`environment`, with the secrets of its store and its principals), the registry they are applied to (`registry`, with the states of its versions and a requested transition) and the time of the check (`now`). A context that is left out is not given, and the rules that need it are not checked. How the names of the manifests and files of a case place them in packages.
