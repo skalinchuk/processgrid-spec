@@ -1394,6 +1394,24 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGE010": {
+      "title": "File of a package violates the schema of its kind, or its kind selects no schema",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE011": {
+      "title": "Reference of a package does not resolve inside the package",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE012": {
+      "title": "Package is malformed: descriptor, manifest list, lockfile or dataset",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGC001": {
       "title": "Conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid",
       "severity": "error",

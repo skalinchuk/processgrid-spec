@@ -37,14 +37,18 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 1. [Conventions](conventions.md) — the normative language, the diagnostic format and its codes, and what counts as a breaking change.
 2. [Shared definitions of manifests](manifests/common.md) and the chapters of the nine kinds under [Manifests](#manifests) — what an engine reads and the static rules it checks before anything runs.
 3. [The type profile](../profiles/json-schema-profile.md) and [the expression profile](../profiles/expression-cel.md) — the types an engine validates and compares, and the expressions it checks and evaluates.
-4. [Versions of manifests](versioning.md) — digests, immutability, compatibility, the lifecycle and channels.
-5. [Semantics](../semantics/README.md): [events](../semantics/events.md), [commands](../semantics/commands.md), [the interpreter](../semantics/interpreter.md) and the [step kinds](#semantics) — what running a process means, rule by rule.
-6. [Conformance](../conformance/README.md) — the case format, how a run of the suite is reported, and how conformance is claimed.
-7. [The worked example](../examples/packages/sample-reception/README.md) — a package an engine should load, verify and run.
+4. [Static validation](validation.md) and [assignability](../profiles/assignability.md) — every rule checked before a run, with its code, and how types are compared on an edge.
+5. [Versions of manifests](versioning.md) — digests, immutability, compatibility, the lifecycle and channels.
+6. [Semantics](../semantics/README.md): [events](../semantics/events.md), [commands](../semantics/commands.md), [the interpreter](../semantics/interpreter.md) and the [step kinds](#semantics) — what running a process means, rule by rule.
+7. [Conformance](../conformance/README.md) — the case format, how a run of the suite is reported, and how conformance is claimed.
+8. [The worked example](../examples/packages/sample-reception/README.md) — a package an engine should load, verify and run.
 
 ## Conventions and versions
 
 - [Conventions](conventions.md) — normative language, versioning and breaking changes, the rules for writing schemas, naming in manifests, the diagnostic format and its codes, and how a change travels through the repository.
+- [Static validation](validation.md) — normative: the catalogue of static rules `PGV001`–`PGV117` beyond schema validity, how they are applied, and scope introspection.
+- [Diagnostics](diagnostics.md) — how diagnostics are used across the specification: the format, the codes by area, the registry, message and fix templates, positions inside expressions.
+- [Expressions in manifests](expressions.md) — where expressions appear in each kind, which scopes each position sees, whole values, templates and plain paths, spans and limits.
 - [Versions of manifests](versioning.md) — identity by version and digest, the digest rule with worked examples, immutability, compatibility, the lifecycle of a version and channels.
 
 ## Manifests
@@ -82,6 +86,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Profiles](../profiles/README.md) — what a profile is and which ones the specification has.
 - [The type profile](../profiles/json-schema-profile.md) — the subset of JSON Schema 2020-12 in which every type is written, its portable regular expressions, and assignability.
 - [The expression profile](../profiles/expression-cel.md) — the restricted CEL of expressions: grammar, types, scopes, functions, evaluation and diagnostics.
+- [Assignability](../profiles/assignability.md) — normative: the algorithm that decides whether one type is assignable to another, its conservative cases and its limits.
 - [`json-schema-profile.schema.json`](../profiles/json-schema-profile.schema.json) — the meta-schema of the type profile.
 
 ## Conformance
@@ -167,6 +172,8 @@ The shared definitions, in [`schemas/common/`](../schemas/common/README.md):
 - [`run.schema.json`](../schemas/common/run.schema.json) — the identifiers and values that events and commands share.
 - [`diagnostic.schema.json`](../schemas/common/diagnostic.schema.json) — a diagnostic.
 - [`schema-diagnostics.json`](../schemas/common/schema-diagnostics.json) — the codes of the area `S`, by the keyword that was violated.
+- [`diagnostic-codes.json`](../schemas/common/diagnostic-codes.json) — the registry of every diagnostic code of the specification, with its title, severity and defining chapter.
+- [`diagnostic-codes.schema.json`](../schemas/common/diagnostic-codes.schema.json) — the schema of that registry.
 
 ## The worked example
 
