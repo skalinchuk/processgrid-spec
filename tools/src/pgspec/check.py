@@ -4,12 +4,11 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from pgspec.config import DATA_SUFFIXES
 from pgspec.diagnostics import DiagnosticTable, TableError, load_table
 from pgspec.documents import JsonValue
 from pgspec.examples import Outcome, check_cases, check_examples, load_index
 from pgspec.findings import Code, Finding
-from pgspec.formatting import check_file, format_file
+from pgspec.formatting import check_file, format_file, is_data
 from pgspec.packages import check_packages
 from pgspec.repo import RepositoryError, list_files
 from pgspec.schemas import load_schemas
@@ -66,7 +65,7 @@ def run_format(root: Path, *, rewrite: bool) -> Report:
     report = Report()
     files = _files(root, report)
     for path in files or []:
-        if not path.endswith(DATA_SUFFIXES):
+        if not is_data(path):
             continue
         if rewrite and format_file(root, path):
             report.rewritten.append(path)

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from pgspec.config import YAML_SUFFIXES
+from pgspec.config import DATA_SUFFIXES, LOCKFILE_NAME, YAML_SUFFIXES
 from pgspec.documents import (
     DocumentError,
     JsonNumber,
@@ -28,6 +28,16 @@ from pgspec.findings import Code, Finding
 
 _INDENT = 2
 _LOCKFILE = re.compile(r"(^|[-._])lock\.(json|ya?ml)$")
+
+
+def is_yaml(path: str) -> bool:
+    """Tell whether ``path`` is a YAML file: by its suffix, or the lockfile of a package."""
+    return path.endswith(YAML_SUFFIXES) or path.rsplit("/", 1)[-1] == LOCKFILE_NAME
+
+
+def is_data(path: str) -> bool:
+    """Tell whether ``path`` is a JSON or YAML file, which has a canonical form."""
+    return path.endswith(DATA_SUFFIXES) or is_yaml(path)
 
 
 def is_exempt(path: str) -> bool:
@@ -196,7 +206,7 @@ def check_file(root: Path, path: str) -> list[Finding]:
     """Return the parse and canonical-form findings of one JSON or YAML file."""
     try:
         text = read_text(root / path)
-        if path.endswith(YAML_SUFFIXES):
+        if is_yaml(path):
             problems = _yaml_problems(text)
             if is_exempt(path):
                 return []
@@ -221,7 +231,7 @@ def format_file(root: Path, path: str) -> bool:
         return False
     try:
         text = read_text(root / path)
-        if path.endswith(YAML_SUFFIXES):
+        if is_yaml(path):
             fixable = any(problem.fixable for problem in _yaml_problems(text))
             rewritten = _fix_yaml(text) if fixable else text
         else:

@@ -459,9 +459,10 @@ an error (`PGD005`) and not a conversion: `!!null` takes the empty scalar, `~`, 
 `!!int` takes a decimal, `0o` octal or `0x` hexadecimal integer; `!!float` takes a decimal
 number with or without a fraction or an exponent; `!!str` takes anything.
 
-**Exempt files.** Lockfiles (`*-lock.json`, `*.lock.json`, `*-lock.yaml`, …) and files
-under `.github/` are neither checked for canonical form nor rewritten, but they must
-still parse.
+**Exempt files.** Lockfiles of other tools (`*-lock.json`, `*.lock.json`, `*-lock.yaml`, …)
+and files under `.github/` are neither checked for canonical form nor rewritten, but they
+must still parse. The lockfile `processgrid.lock` of a package is not exempt: it is YAML,
+and is checked and rewritten as every other YAML file is.
 
 ## Finding codes
 
