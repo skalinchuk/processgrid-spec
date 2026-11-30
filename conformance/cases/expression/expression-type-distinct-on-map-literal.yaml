@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-type-distinct-on-map-literal
+type: expression
+title: "Type error: distinct on an object"
+description: "The receiver of `distinct` must be a list (PGX204); a map literal with literal keys is an object."
+tags:
+  - extension-functions
+  - type-error
+rules:
+  - "profiles/expression-cel.md#functions-of-the-extension-libraries"
+given:
+  language: cel
+  expression: "{'a': 1, 'b': 1}.distinct()"
+  variables: {}
+expect:
+  outcome: type-error
+  code: PGX204

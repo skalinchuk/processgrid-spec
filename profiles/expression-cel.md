@@ -334,10 +334,10 @@ These six functions of the standard extension libraries of CEL are part of the p
 
 | Function | Signatures | Type rule | Evaluation | Errors |
 | --- | --- | --- | --- | --- |
-| `lowerAscii` | `string.lowerAscii() -> string` | The receiver MUST be a `string` or a string enumeration; the result is a `string`. | Each code point from `A` to `Z` is replaced by the one from `a` to `z`; every other code point is kept. | None. |
+| `lowerAscii` | `string.lowerAscii() -> string` | The receiver MUST be a `string` or a string enumeration (`PGX204`); the result is a `string`. | Each code point from `A` to `Z` is replaced by the one from `a` to `z`; every other code point is kept. | None. |
 | `upperAscii` | `string.upperAscii() -> string` | As for `lowerAscii`. | Each code point from `a` to `z` is replaced by the one from `A` to `Z`; every other code point is kept. | None. |
-| `slice` | `list(A).slice(int, int) -> list(A)` | The receiver MUST be a list and both arguments `int`; the result has the type of the receiver. | The elements from the index of the first argument, included, to that of the second, excluded, in order: `[10, 20, 30].slice(0, 2)` is `[10, 20]`. | An index below 0 or greater than the size of the list is `PGX303`; a first argument greater than the second is `PGX310`. |
-| `distinct` | `list(A).distinct() -> list(A)` | The receiver MUST be a list; the result has its type. | The elements of the list without those equal, by the equality of `==`, to an element before them, in order: `[2, 1, 2].distinct()` is `[2, 1]`. | None. |
+| `slice` | `list(A).slice(int, int) -> list(A)` | The receiver MUST be a list and both arguments `int` (`PGX204`; an argument of type `double`, such as `1.0`, is not converted); the result has the type of the receiver. | The elements from the index of the first argument, included, to that of the second, excluded, in order: `[10, 20, 30].slice(0, 2)` is `[10, 20]`. | An index below 0 or greater than the size of the list is `PGX303`; a first argument greater than the second is `PGX310`. |
+| `distinct` | `list(A).distinct() -> list(A)` | The receiver MUST be a list (`PGX204`); the result has its type. | The elements of the list without those equal, by the equality of `==`, to an element before them, in order: `[2, 1, 2].distinct()` is `[2, 1]`. | None. |
 | `math.greatest` | `math.greatest(int, …) -> int`, `math.greatest(double, …) -> double`, `math.greatest(list(int)) -> int`, `math.greatest(list(double)) -> double` | One or more arguments that are all `int` or all `double`, or one list of them; mixing `int` and `double` is `PGX115`, any other argument `PGX204`. | The greatest of the arguments, or of the elements of the list. | A list without elements is `PGX310`. |
 | `math.least` | as for `math.greatest` | As for `math.greatest`. | The least of the arguments, or of the elements of the list. | As for `math.greatest`. |
 
@@ -369,7 +369,7 @@ The meaning of the subset differs from that of RE2, which CEL uses, in two place
 
 The first argument of a comprehension macro is the **iteration variable**: an identifier that is bound to each element of a list or each key of a map (of type `string`) in the second argument. It MUST NOT be the name of a scope or of an iteration variable of an enclosing macro (`PGX211`). The predicate of `all`, `exists` and `filter` MUST be of type `bool` (`PGX117`). Every macro over a map visits its keys in ascending order of their Unicode code points, so that `all`, `exists`, `filter` and `map` over a map are deterministic, and so is the first error they report.
 
-Comprehension macros are not available on objects; a field of an object is read by name.
+Comprehension macros are not available on objects; a field of an object is read by name. A comprehension macro whose receiver is not a list or a map — an object, a map literal whose keys are all string literals and which is therefore an object, a union, a string — is an unknown method of that receiver, `PGX204`, as for any other method that does not exist on it. A macro with the wrong number of arguments, or whose first argument is not an identifier, is `PGX211`.
 
 ## What is removed from CEL
 
@@ -467,7 +467,7 @@ Codes are allocated in hundreds: `PGX0nn` syntax, `PGX1nn` mistakes carried over
 | `PGX201` | type | An unknown variable. | the known names / the name |
 | `PGX202` | type | An unknown field. | the fields of the type / the name |
 | `PGX203` | type | An operator applied to operands it has no overload for. | the operand types allowed / the operand types found |
-| `PGX204` | type | An unknown function or method, or one called with arguments of the wrong number or types. | the signatures / the argument types |
+| `PGX204` | type | An unknown function or method, or one called with arguments of the wrong number or types: a receiver of the wrong type included, such as a comprehension macro on an object or `lowerAscii` on an `int`, and an argument of the wrong type, such as `slice` with a `double`. | the signatures / the argument types |
 | `PGX205` | type | An optional field read without a presence test. | — / the path |
 | `PGX206` | type | A nullable value used without a null test. | the type / the nullable type |
 | `PGX207` | type | A string literal compared with a string enumeration that does not contain it. | the strings of the enumeration / the literal |

@@ -1637,6 +1637,11 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "expression-type-distinct-on-map-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "expression-type-duration-literal",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
@@ -1723,6 +1728,16 @@
     },
     {
       "id": "expression-type-macro-argument-count",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-macro-on-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-macro-on-union",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
@@ -1828,6 +1843,11 @@
     },
     {
       "id": "expression-type-unknown-variable",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-type-upper-ascii-on-list",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
@@ -4461,10 +4481,10 @@
     }
   ],
   "totals": {
-    "cases": 939,
+    "cases": 943,
     "pass": 242,
     "fail": 0,
-    "skip": 697,
+    "skip": 701,
     "error": 0
   }
 }
