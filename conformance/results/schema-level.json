@@ -192,6 +192,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-identifier-at-its-bound-is-emitted",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-identifier-over-its-bound-fails-the-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-last-event-with-cause-emits-nothing",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -352,6 +362,26 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-scalar-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-signal-without-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-delivers-a-scalar-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-without-payload-at-arrival",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-signal-with-a-wrong-payload-ends-no-wait",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -373,6 +403,16 @@
     },
     {
       "id": "decide-subprocess-child-identifier-too-long",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-subprocess-child-uses-the-resolution-of-its-package",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-subprocess-children-resolve-a-private-name-apart",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -1795,6 +1835,16 @@
       "id": "expression-union-tag-field",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "validation-adapter-configuration-open",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV121"
+    },
+    {
+      "id": "validation-adapter-in-other-namespace",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV071"
     },
     {
       "id": "validation-agent-skill-listed-twice",
@@ -3577,6 +3627,11 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV036"
     },
     {
+      "id": "validation-graph-loop-of-set-and-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV034"
+    },
+    {
       "id": "validation-graph-loop-through-skill",
       "outcome": "skip",
       "reason": "awaits an engine: a manifest valid under its schema takes part in the static rules, which only an engine checks: `processes/check-vial.yaml`, `skills/measure-ph.yaml`"
@@ -3620,6 +3675,21 @@
       "id": "validation-graph-subprocess-recursion-without-end",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV035"
+    },
+    {
+      "id": "validation-human-assignee-known-only-to-the-host",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-human-assignee-listed-by-the-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-human-assignee-not-a-principal",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
     },
     {
       "id": "validation-identity-same-skill-version-twice",
@@ -3725,6 +3795,11 @@
       "id": "validation-policy-two-for-one-environment",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV114"
+    },
+    {
+      "id": "validation-process-activation-over-its-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV118"
     },
     {
       "id": "validation-process-assign-unknown-field",
@@ -3910,6 +3985,26 @@
       "id": "validation-registry-transition-retire-deprecated",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
+    },
+    {
+      "id": "validation-remote-adapter-declared",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV092"
+    },
+    {
+      "id": "validation-remote-adapter-undeclared",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV092"
+    },
+    {
+      "id": "validation-remote-configuration-invalid",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV093"
+    },
+    {
+      "id": "validation-remote-configuration-left-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV093"
     },
     {
       "id": "validation-schema-agent-approval-without-effect",
@@ -4360,9 +4455,49 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
     },
     {
+      "id": "validation-skill-artifact-module-for-java",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV120"
+    },
+    {
+      "id": "validation-skill-artifact-without-module",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV120"
+    },
+    {
+      "id": "validation-skill-code-include-missing",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-skill-code-source-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-skill-code-with-source-and-artifact",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-skill-code-without-source-or-artifact",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV119"
+    },
+    {
       "id": "validation-skill-element-identifier-repeated",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV087"
+    },
+    {
+      "id": "validation-skill-function-not-of-the-runtime",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV090"
+    },
+    {
+      "id": "validation-skill-function-of-python-with-plus",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV090"
     },
     {
       "id": "validation-suite-currency-not-assigned",
@@ -4541,10 +4676,10 @@
     }
   ],
   "totals": {
-    "cases": 924,
+    "cases": 951,
     "pass": 87,
     "fail": 0,
-    "skip": 837,
+    "skip": 864,
     "error": 0
   }
 }
