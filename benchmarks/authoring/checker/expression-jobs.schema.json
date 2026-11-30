@@ -68,12 +68,16 @@
             "template"
           ]
         },
+        "value": {
+          "description": "The whole manifest string that holds the expression, verbatim.",
+          "type": "string"
+        },
         "text": {
-          "description": "The source of the expression: the text between `${` and its closing `}`, whitespace included.",
+          "description": "The source of the expression, verbatim: the text between `${` and its closing `}`, whitespace included.",
           "type": "string"
         },
         "offset": {
-          "description": "The position, in code points from zero, of `text` in the manifest string, so that a span inside the expression can be given in the string.",
+          "description": "The position, in code points from zero, of `text` in `value`, so that a span inside the expression can be given in the manifest string.",
           "type": "integer",
           "minimum": 2
         },
@@ -106,6 +110,7 @@
         "file",
         "pointer",
         "form",
+        "value",
         "text",
         "offset",
         "absentAllowed",

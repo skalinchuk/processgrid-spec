@@ -12,7 +12,7 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import cast
 
-from authoring_checker.check import check_files
+from authoring_checker.check import check_files, given_scopes
 from authoring_checker.expressions.common.embedding import Embedded
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import LANGUAGES, language, split_string
@@ -45,7 +45,9 @@ def task_jobs(task: Task, language_name: str, solution: str, spec_root: Path) ->
     if not files:
         return []
     expectation = task.wrong_expectation(CONTROL).get("field") if solution == CONTROL else None
-    validity = check_files({**task.start_files(), **files}, language_name, spec_root)
+    validity = check_files(
+        {**task.start_files(), **files}, language_name, spec_root, given_scopes(task)
+    )
     jobs: list[Job] = []
     for (source, pointer), site in sorted(validity.static.sites.items()):
         if source not in task.outputs:
@@ -63,6 +65,7 @@ def task_jobs(task: Task, language_name: str, solution: str, spec_root: Path) ->
                     "file": source,
                     "pointer": pointer,
                     "form": "whole" if whole else "template",
+                    "value": site.value,
                     "text": part.expression,
                     "offset": part.offset,
                     "absentAllowed": site.member and whole,

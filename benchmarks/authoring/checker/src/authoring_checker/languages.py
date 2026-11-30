@@ -13,6 +13,7 @@ import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
+from authoring_checker import celext, jsonataext
 from authoring_checker.expressions.cel import api as cel
 from authoring_checker.expressions.cel import celtypes as t
 from authoring_checker.expressions.cel.nodes import Node, is_plain_path
@@ -29,6 +30,9 @@ from authoring_checker.expressions.common.embedding import (
 from authoring_checker.expressions.jmespath import adapter as jmespath
 from authoring_checker.expressions.jsonata import adapter as jsonata
 from authoring_checker.jsondata import Json
+
+# The functions of the extension libraries the profile adopts, on top of the prototype.
+celext.install()
 
 LANGUAGES = ("cel", "jsonata", "jmespath")
 
@@ -227,7 +231,7 @@ def _interpolate(value: Json) -> str:
 
 LANGUAGE_BY_NAME: dict[str, Language] = {
     "cel": Cel(),
-    "jsonata": _Library("jsonata", jsonata.check_names, jsonata.evaluate, jsonata.JsonataError),
+    "jsonata": _Library("jsonata", jsonataext.check_names, jsonata.evaluate, jsonata.JsonataError),
     "jmespath": _Library(
         "jmespath", jmespath.check_names, jmespath.evaluate, jmespath.JmespathError
     ),

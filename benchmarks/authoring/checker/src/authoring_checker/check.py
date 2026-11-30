@@ -55,7 +55,21 @@ class Validity:
     static: StaticResult = field(default_factory=StaticResult)
 
 
-def check_files(files: Mapping[str, str], language_name: str, spec_root: Path) -> Validity:
+def given_scopes(task: Task) -> dict[str, dict[str, Json]]:
+    """The scopes the behaviour entries of a task give, by file, merged."""
+    out: dict[str, dict[str, Json]] = {}
+    for entry in task.behaviour:
+        if entry.types:
+            out.setdefault(entry.file, {}).update(entry.types)
+    return out
+
+
+def check_files(
+    files: Mapping[str, str],
+    language_name: str,
+    spec_root: Path,
+    scopes: Mapping[str, Mapping[str, Json]] | None = None,
+) -> Validity:
     """Read, schema-validate and statically check the files of a package."""
     out = Validity()
     manifests = {p: text for p, text in files.items() if p.endswith(MANIFEST_SUFFIXES)}
@@ -85,6 +99,7 @@ def check_files(files: Mapping[str, str], language_name: str, spec_root: Path) -
         spec_root,
         files=others,
         unchecked_names=frozenset(unchecked),
+        given_scopes=scopes,
     )
     out.diagnostics.extend(out.static.diagnostics)
     return out
@@ -160,7 +175,7 @@ class _Checker:
             for path in task.outputs
             if path not in files
         ]
-        validity = check_files(files, self.language_name, self.spec_root)
+        validity = check_files(files, self.language_name, self.spec_root, given_scopes(task))
         validity_diagnostics = sorted([*missing, *validity.diagnostics], key=sort_key)
         valid = not any(d.get("severity") == "error" for d in validity_diagnostics)
         assertion_diagnostics, assertions_ok = self.assertions(validity)
@@ -357,8 +372,6 @@ def _contains(value: Json, wanted: Json) -> bool:
         return any(json_equal(item, wanted) for item in value)
     if isinstance(value, str):
         return isinstance(wanted, str) and wanted in value
-    if isinstance(value, dict) and isinstance(wanted, dict):
-        return all(k in value and json_equal(value[k], v) for k, v in wanted.items())
     return False
 
 

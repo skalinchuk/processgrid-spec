@@ -116,12 +116,15 @@ def check_static(
     *,
     files: Mapping[str, str] | None = None,
     unchecked_names: frozenset[str] = frozenset(),
+    given_scopes: Mapping[str, Mapping[str, Json]] | None = None,
 ) -> StaticResult:
     """Apply the static rules to manifests that are valid under their schemas.
 
     `files` are the other files of the package, such as schema files, by path. A reference to a
     name in `unchecked_names`, the names of manifests that are not valid under their schemas, is
-    neither resolved nor reported.
+    neither resolved nor reported. `given_scopes` gives, by file, the scope of the expressions of
+    a manifest whose scopes the checker does not derive, such as a trigger: those expressions are
+    then checked in it instead of only parsed.
     """
     package = _Package(
         [Manifest(name, data) for name, data in manifests.items() if isinstance(data, dict)],
@@ -132,6 +135,7 @@ def check_static(
     error_type = _error_type(spec_root)
     for manifest in package.manifests:
         context = _Context(package, language, result, manifest, error_type)
+        context.given_scope = (given_scopes or {}).get(manifest.source)
         if manifest.kind == "Process":
             _ProcessAnalysis(context).run()
         elif manifest.kind == "Skill":
@@ -174,6 +178,7 @@ class _Context:
         self.result = result
         self.manifest = manifest
         self.error_type = error_type
+        self.given_scope: Mapping[str, Json] | None = None
 
     @property
     def source(self) -> str:
@@ -381,9 +386,13 @@ class _Context:
         )
 
     def parse_everything(self, value: Json, pointer: str) -> None:
-        """Parse every expression below a value whose scope is not derived."""
-        for where, text, _member in strings(value, pointer):
-            self.check_site(Site(self.source, where, text, None))
+        """Check every expression below a value whose scope is not derived in the given scope.
+
+        Without a given scope the expressions are only parsed.
+        """
+        scope = dict(self.given_scope) if self.given_scope is not None else None
+        for where, text, member in strings(value, pointer):
+            self.check_site(Site(self.source, where, text, scope, member))
 
 
 def mentions(value: str, names: frozenset[str]) -> bool:
@@ -697,6 +706,12 @@ class _ProcessAnalysis:
         self, place: _StepContext, facts: Facts, pointer: str, text: str, member: bool, req: str
     ) -> Site:
         scope, untyped = self._base_scope(facts, place.items)
+        given = self.context.given_scope or {}
+        # A variable whose type is not derived, such as the item of a map over a filtered list
+        # in a language without types, takes the type the task gives it.
+        for name in untyped & given.keys():
+            scope[name] = given[name]
+        untyped = untyped - given.keys()
         return self.context.check_site(
             Site(
                 self.context.source,

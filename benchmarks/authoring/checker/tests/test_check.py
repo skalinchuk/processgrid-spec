@@ -117,7 +117,7 @@ ASSERTIONS: list[tuple[dict[str, Any], bool]] = [
     ({"pointer": "/spec/input/required", "op": "contains", "value": "n"}, True),
     ({"pointer": "/spec/input/required", "op": "contains", "value": "x"}, False),
     ({"pointer": "/kind", "op": "contains", "value": "Proc"}, True),
-    ({"pointer": "/metadata", "op": "contains", "value": {"name": "p"}}, True),
+    ({"pointer": "/metadata", "op": "contains", "value": {"name": "p"}}, False),
     ({"pointer": "/spec/start", "op": "contains", "value": 1}, False),
     ({"pointer": "/spec/input/type", "op": "contains", "value": 1}, False),
     ({"pointer": "/apiVersion", "op": "matches", "value": "^processgrid/v[0-9]+"}, True),

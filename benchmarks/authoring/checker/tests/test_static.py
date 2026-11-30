@@ -467,3 +467,72 @@ def test_libraries_check_names_and_parse(lang: str) -> None:
         ("PGX007", "/spec/steps/done/output/bad"),
         ("PGX202", "/spec/steps/first/cases/0/when"),
     ]
+
+
+EXTENSIONS: list[tuple[str, list[str]]] = [
+    ("${ input.vialId.lowerAscii() + input.vialId.upperAscii() }", []),
+    ("${ [1, 2].slice(0, 1).distinct() }", []),
+    ("${ math.greatest(1, 2) + math.least([3, 4]) }", []),
+    ("${ math.greatest(1.5, input.ph) }", []),
+    ("${ math.greatest(1, 2.5) }", ["PGX115"]),
+    ("${ math.least('a') }", ["PGX204"]),
+    ("${ input.ph.lowerAscii() }", ["PGX204"]),
+    ("${ [1].slice(0, 1.0) }", ["PGX204"]),
+    ("${ math.greatest(input.nothing) }", ["PGX202"]),
+    ("${ input.nothing.distinct() }", ["PGX202"]),
+    ("${ [1].size() }", []),
+]
+
+
+@pytest.mark.parametrize(("expression", "expected"), EXTENSIONS)
+def test_functions_of_the_extension_libraries(expression: str, expected: list[str]) -> None:
+    steps = {"first": end({"v": expression})}
+    found = run({"p.yaml": process(steps)})
+    assert [str(d["code"]) for d in found.diagnostics] == expected
+
+
+def test_given_scope_of_a_manifest_whose_scope_is_not_derived() -> None:
+    trigger: Any = {
+        "kind": "Trigger",
+        "metadata": {"name": "t"},
+        "spec": {"a": "${ trigger.vaule }"},
+    }
+    scope = {"t.yaml": {"trigger": record(value=NUMBER)}}
+    result = check_static({"t.yaml": trigger}, language("cel"), SPEC_ROOT, given_scopes=scope)
+    assert [d["code"] for d in result.diagnostics] == ["PGX202"]
+
+
+def test_jsonata_paths_from_the_root_and_the_context() -> None:
+    steps = {
+        "first": end(
+            {
+                "a": "${ input[$$.input.vialld = 'x'] }",
+                "b": "${ $.input.ph }",
+                "c": "${ $$.input[$.hp > 1] }",
+            }
+        )
+    }
+    found = run({"p.yaml": process(steps)}, "jsonata")
+    assert [(d["code"], d["actual"]) for d in found.diagnostics] == [
+        ("PGX202", "vialld"),
+        ("PGX202", "hp"),
+    ]
+
+
+def test_given_scope_types_an_item_that_is_not_derived() -> None:
+    steps = {
+        "first": {
+            "kind": "map",
+            "items": "${ input.vialId[$ != 'x'] }",
+            "as": "vial",
+            "concurrency": 1,
+            "body": {"start": "inner", "steps": {"inner": end({"v": "${ vial.nmae }"})}},
+            "next": "done",
+        },
+        "done": end({}),
+    }
+    scope = {"p.yaml": {"vial": record(name=STRING)}}
+    result = check_static(
+        {"p.yaml": process(steps)}, language("jsonata"), SPEC_ROOT, given_scopes=scope
+    )
+    assert [d["actual"] for d in result.diagnostics] == ["nmae"]
