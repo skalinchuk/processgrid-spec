@@ -1,0 +1,33 @@
+run of 36 cells, 0.000000 USD already spent, cap 15.00 USD
+change-add-total-volume/anthropic-frontier/jsonata round 0: solved, 6527+507 tokens, 0.072496 USD, 0.072496 USD so far
+change-add-total-volume/anthropic-frontier/jmespath round 0: solved, 6350+495 tokens, 0.070600 USD, 0.143096 USD so far
+change-add-total-volume/anthropic-small/jsonata round 0: solved, 6527+794 tokens, 0.001050 USD, 0.144146 USD so far
+change-add-total-volume/anthropic-small/jmespath round 0: solved, 6350+724 tokens, 0.000997 USD, 0.145143 USD so far
+change-add-total-volume/openai-frontier/jsonata round 0: solved, 4580+254 tokens, 0.046800 USD, 0.191943 USD so far
+change-add-total-volume/openai-frontier/jmespath round 0: solved, 4516+255 tokens, 0.046328 USD, 0.238271 USD so far
+change-add-total-volume/openai-small/jsonata round 0: solved, 4580+337 tokens, 0.000626 USD, 0.238897 USD so far
+change-add-total-volume/openai-small/jmespath round 0: solved, 4516+316 tokens, 0.000610 USD, 0.239507 USD so far
+change-add-total-volume/google-frontier/jsonata round 0: solved, 4798+675 tokens, 0.032692 USD, 0.272199 USD so far
+change-add-total-volume/google-frontier/jmespath round 0: solved, 4726+638 tokens, 0.031664 USD, 0.303863 USD so far
+change-add-total-volume/google-small/jsonata round 0: solved, 4814+280 tokens, 0.002144 USD, 0.306007 USD so far
+change-add-total-volume/google-small/jmespath round 0: solved, 4740+280 tokens, 0.002122 USD, 0.308129 USD so far
+repair-paths-and-edges/anthropic-frontier/cel round 0: solved, 7912+748 tokens, 0.093216 USD, 0.401345 USD so far
+repair-paths-and-edges/anthropic-frontier/jsonata round 0: solved, 7642+688 tokens, 0.088656 USD, 0.490001 USD so far
+repair-paths-and-edges/anthropic-frontier/jmespath round 0: solved, 7465+800 tokens, 0.091720 USD, 0.581721 USD so far
+repair-paths-and-edges/anthropic-small/cel round 0: solved, 7912+1534 tokens, 0.001558 USD, 0.583279 USD so far
+repair-paths-and-edges/anthropic-small/jsonata round 0: solved, 7642+1449 tokens, 0.001489 USD, 0.584768 USD so far
+repair-paths-and-edges/anthropic-small/jmespath round 0: solved, 7465+1381 tokens, 0.001437 USD, 0.586205 USD so far
+repair-paths-and-edges/openai-frontier/cel round 0: solved, 5511+409 tokens, 0.060448 USD, 0.646653 USD so far
+repair-paths-and-edges/openai-frontier/jsonata round 0: solved, 5326+409 tokens, 0.058968 USD, 0.705621 USD so far
+repair-paths-and-edges/openai-frontier/jmespath round 0: solved, 5262+409 tokens, 0.058456 USD, 0.764077 USD so far
+repair-paths-and-edges/openai-small/cel round 0: solved, 5511+513 tokens, 0.000808 USD, 0.764884 USD so far
+repair-paths-and-edges/openai-small/jsonata round 0: solved, 5326+527 tokens, 0.000796 USD, 0.765681 USD so far
+repair-paths-and-edges/openai-small/jmespath round 0: solved, 5262+509 tokens, 0.000781 USD, 0.766461 USD so far
+repair-paths-and-edges/google-frontier/cel round 0: solved, 5873+1000 tokens, 0.043492 USD, 0.809953 USD so far
+repair-paths-and-edges/google-frontier/jsonata round 0: solved, 5661+1081 tokens, 0.044264 USD, 0.854217 USD so far
+repair-paths-and-edges/google-frontier/jmespath round 0: solved, 5589+986 tokens, 0.042076 USD, 0.896293 USD so far
+repair-paths-and-edges/google-small/cel round 0: solved, 5888+455 tokens, 0.002904 USD, 0.899197 USD so far
+repair-paths-and-edges/google-small/jsonata round 0: not solved, 5671+446 tokens, 0.002816 USD, 0.902013 USD so far
+repair-paths-and-edges/google-small/jsonata round 1: solved, 6240+455 tokens, 0.003010 USD, 0.905023 USD so far
+repair-paths-and-edges/google-small/jmespath round 0: solved, 5597+455 tokens, 0.002817 USD, 0.907840 USD so far
+run complete: every cell completed
