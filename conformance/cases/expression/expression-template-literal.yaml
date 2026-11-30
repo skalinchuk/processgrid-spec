@@ -1,0 +1,19 @@
+formatVersion: 1
+id: expression-template-literal
+type: expression
+title: "A manifest string without ${ is a literal"
+description: "A string that contains no `${` is its own value."
+tags:
+  - templates
+rules:
+  - "profiles/expression-cel.md#embedding-in-manifests"
+given:
+  language: cel
+  expression: ready for analysis
+  form: manifest-string
+  variables: {}
+expect:
+  outcome: value
+  value: ready for analysis
+  type:
+    type: string

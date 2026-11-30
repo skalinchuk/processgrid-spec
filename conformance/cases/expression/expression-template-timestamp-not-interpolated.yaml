@@ -1,0 +1,19 @@
+formatVersion: 1
+id: expression-template-timestamp-not-interpolated
+type: expression
+title: "Type error: a timestamp embedded in a template"
+description: "A timestamp is converted explicitly with `string(…)` before it is put into text (PGX216)."
+tags:
+  - templates
+  - type-error
+  - time
+rules:
+  - "profiles/expression-cel.md#embedding-in-manifests"
+given:
+  language: cel
+  expression: "Received ${ timestamp('2026-03-01T09:30:00Z') }"
+  form: manifest-string
+  variables: {}
+expect:
+  outcome: type-error
+  code: PGX216

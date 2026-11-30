@@ -1,0 +1,135 @@
+formatVersion: 1
+id: expression-evaluation-value-outside-type-string-for-number
+type: expression
+title: A string for a number field is an evaluation error
+description: "The value of `grams` is a string although its schema is a number (PGX306)."
+tags:
+  - evaluation-error
+rules:
+  - "profiles/expression-cel.md#from-json-values-to-cel-values"
+given:
+  language: cel
+  expression: input.grams > 1.0
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          stage:
+            type: string
+            const: received
+          status:
+            type: string
+            enum:
+              - received
+              - weighed
+              - analysed
+          retained:
+            type: boolean
+          urgent:
+            type: boolean
+          grams:
+            type: number
+          aliquots:
+            type: integer
+            minimum: 1
+          labels:
+            type: array
+            items:
+              type: string
+          grade:
+            type:
+              - string
+              - "null"
+            enum:
+              - A
+              - B
+          rating:
+            type:
+              - string
+              - "null"
+            enum:
+              - A
+              - B
+              - null
+          collection:
+            anyOf:
+              - type: object
+                properties:
+                  site:
+                    type: string
+                required:
+                  - site
+                additionalProperties: false
+              - type: "null"
+          container:
+            anyOf:
+              - type: object
+                properties:
+                  kind:
+                    type: string
+                    const: tube
+                  volumeMl:
+                    type: number
+                  label:
+                    type: string
+                    maxLength: 20
+                required:
+                  - kind
+                  - volumeMl
+                  - label
+                additionalProperties: false
+              - type: object
+                properties:
+                  kind:
+                    type: string
+                    const: plate
+                  wells:
+                    type: integer
+                  label:
+                    type: string
+                    maxLength: 40
+                required:
+                  - kind
+                  - wells
+                  - label
+                additionalProperties: false
+        required:
+          - sampleId
+          - stage
+          - status
+          - retained
+          - urgent
+          - grams
+          - aliquots
+          - labels
+          - grade
+          - rating
+          - collection
+          - container
+        additionalProperties: false
+      value:
+        sampleId: S-1
+        stage: received
+        status: weighed
+        retained: false
+        urgent: true
+        grams: "2.5"
+        aliquots: 3
+        labels:
+          - frozen
+          - fragile
+        grade: A
+        rating: null
+        collection:
+          site: North wing
+        container:
+          kind: tube
+          volumeMl: 1.5
+          label: S-1 tube
+      valueOutsideType: true
+expect:
+  outcome: evaluation-error
+  code: PGX306

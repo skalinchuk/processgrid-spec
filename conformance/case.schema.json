@@ -361,9 +361,17 @@
           "maxLength": 63
         },
         "expression": {
-          "description": "The text of the expression, without the `${` and `}` that delimit an expression in a manifest. The case format treats it as an opaque string.",
+          "description": "The text of the expression, in the form that `form` names: by default without the `${` and `}` that delimit an expression in a manifest. The case format treats it as an opaque string.",
           "type": "string",
           "minLength": 1
+        },
+        "form": {
+          "description": "What `expression` holds. `expression`, the default when the member is left out: one expression on its own, without `${` and `}`. `manifest-string`: a string as it is written in a manifest, which the expression language divides into a whole value, a template or a literal with its embedded expressions delimited by `${` and `}`, so that a case can test the embedding itself.",
+          "enum": [
+            "expression",
+            "manifest-string"
+          ],
+          "default": "expression"
         },
         "variables": {
           "description": "The variables the expression can refer to: a map from the name of each variable to its type and value. The map is open because its keys are names. Left out, there are no variables.",
@@ -387,7 +395,12 @@
           "$ref": "#/$defs/dataType"
         },
         "value": {
-          "description": "The value of the variable, as JSON data. It is used when the expression is evaluated, not when it is type-checked."
+          "description": "The value of the variable, as JSON data. It is used when the expression is evaluated, not when it is type-checked. It is a value of `type`, unless `valueOutsideType` is true."
+        },
+        "valueOutsideType": {
+          "description": "Whether `value` is deliberately not a value of `type`, so that a case can test how evaluation reports a value of a variable that does not match its type. Left out, false.",
+          "type": "boolean",
+          "default": false
         }
       },
       "required": [

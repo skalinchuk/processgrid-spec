@@ -1,0 +1,19 @@
+formatVersion: 1
+id: expression-template-empty-embedding
+type: expression
+title: "Syntax error: an empty ${ }"
+description: An embedded expression with nothing in it is PGX007.
+tags:
+  - templates
+  - syntax
+  - type-error
+rules:
+  - "profiles/expression-cel.md#embedding-in-manifests"
+given:
+  language: cel
+  expression: "Sample ${ }"
+  form: manifest-string
+  variables: {}
+expect:
+  outcome: type-error
+  code: PGX007

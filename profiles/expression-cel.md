@@ -204,7 +204,7 @@ A schema that matches no rule — no `type`, a `type` list other than one type a
 
 ### From JSON values to CEL values
 
-A value of a scope is converted to a CEL value according to its schema: `integer` to `int`, `number` to `double`, and so on. A JSON number for an `int` that has a fractional part, or that lies outside the range of `int`, and a value that does not match its schema at all are evaluation errors (`PGX306`). A JSON number for a `double` that cannot be represented as a finite binary64 number is the same error. Objects and maps become CEL maps; an absent optional property is an absent key, never `null`. A member of an open object that its schema does not declare is kept as it is, so that the object is passed on whole; it cannot be read (see [Names, fields and indexes](#names-fields-and-indexes)).
+A value of a scope is converted to a CEL value according to its schema: `integer` to `int`, `number` to `double`, and so on. A JSON number for an `int` that has a fractional part, or that lies outside the range of `int`, and a value that does not match its schema at all, such as a string for a `number` or an object without a property that its schema requires, are evaluation errors (`PGX306`). A JSON number for a `double` that cannot be represented as a finite binary64 number is the same error. Objects and maps become CEL maps; an absent optional property is an absent key, never `null`. A member of an open object that its schema does not declare is kept as it is, so that the object is passed on whole; it cannot be read (see [Names, fields and indexes](#names-fields-and-indexes)).
 
 ### From CEL values and types back to JSON
 

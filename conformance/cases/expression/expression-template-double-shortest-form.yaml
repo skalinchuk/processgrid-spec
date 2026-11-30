@@ -1,0 +1,21 @@
+formatVersion: 1
+id: expression-template-double-shortest-form
+type: expression
+title: A double in a template is written in its shortest form
+description: "A computed double is written as `string(double)` writes it, in the number form of ECMAScript and RFC 8785."
+tags:
+  - templates
+  - number-format
+rules:
+  - "profiles/expression-cel.md#embedding-in-manifests"
+  - "profiles/expression-cel.md#conversions"
+given:
+  language: cel
+  expression: "Total ${ 0.1 + 0.2 } g"
+  form: manifest-string
+  variables: {}
+expect:
+  outcome: value
+  value: Total 0.30000000000000004 g
+  type:
+    type: string

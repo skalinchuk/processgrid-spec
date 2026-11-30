@@ -199,14 +199,15 @@ expect:
 | --- | --- | --- |
 | `given.language` | yes | The identifier of the expression language, in kebab-case. |
 | `given.expression` | yes | The text of the expression. |
-| `given.variables` | no | A map from the name of each variable to its `type` and its `value`. |
+| `given.form` | no | `expression`, the default: `given.expression` is one expression without `${` and `}`. `manifest-string`: it is a string as written in a manifest, a whole value, a template or a literal. |
+| `given.variables` | no | A map from the name of each variable to its `type` and its `value`, and `valueOutsideType: true` for a value that is deliberately not of its type. |
 | `expect.outcome` | yes | `value`, `type-error` or `evaluation-error`. |
 | `expect.value`, `expect.type` | with the outcome `value` | The value the expression evaluates to, and the type that type checking assigns to the expression. |
 | `expect.code` | with an error outcome | The code of the diagnostic that reports the error. |
 
-The case format does not define an expression language. The language is a field, and the expression is an opaque string that only an engine that knows the language interprets. The identifiers of languages are assigned by the expression-language profile in [`profiles/`](../profiles/README.md) once it is published. The expression is given without the `${` and `}` that mark an expression inside a manifest: those belong to manifests, not to the language.
+The case format does not define an expression language. The language is a field, and the expression is an opaque string that only an engine that knows the language interprets. The identifiers of languages are assigned by the expression-language profile in [`profiles/`](../profiles/README.md) once it is published. By default the expression is given without the `${` and `}` that mark an expression inside a manifest: those belong to manifests, not to the language. A case that tests the embedding itself — a template, an unclosed `${`, a value interpolated into text — sets `form: manifest-string` and gives the string as a manifest holds it; the profile of the language defines how such a string is divided. Its type and value are those of the manifest field that holds it: the string of a template, the value of a whole value.
 
-A `type`, of a variable or of the expected value, is a JSON Schema within the type profile. The `value` of a variable MUST be a value of its `type`.
+A `type`, of a variable or of the expected value, is a JSON Schema within the type profile. The `value` of a variable MUST be a value of its `type`, unless the variable has `valueOutsideType: true`, in which case it MUST NOT be: such a case tests how evaluation reports a value that does not match its type, and type checking still uses the `type`. The expected `value` MUST be a value of the expected `type`.
 
 The engine first type-checks the expression in an environment in which each variable has its declared type, without looking at any value, and then, if that succeeds, evaluates it with the given values. The case passes when:
 
