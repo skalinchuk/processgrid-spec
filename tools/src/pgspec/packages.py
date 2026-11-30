@@ -10,10 +10,10 @@ against the lockfile schema and every record of a dataset against the record sch
 Beyond the schemas, the references a package makes must resolve: references ``name@range``
 to a manifest of a kind the position allows and a version in the range, among the manifests
 of the package and the exports of the packages it depends on directly; ``$ref`` to schema
-files, and the definitions they name; file references, the ``source``
-of a code skill and the files it includes; the connections an environment binds and the local names of connections that
-skills, agents and suites use; the channels of an environment, a trigger and a baseline;
-the environments, suites and metrics a policy names; and exports.
+files, and the definitions they name; file references, the ``source`` of a code skill and
+the files it includes; the connections an environment binds and the local names of
+connections that skills, agents and suites use; the channels of an environment, a trigger
+and a baseline; the environments, suites and metrics a policy names; and exports.
 
 The lockfile is compared with the graph: it pins the packages of the dependency graph, which
 must be other packages under examples/packages/ of the versions and package digests it
