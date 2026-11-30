@@ -1,0 +1,1662 @@
+{
+  "formatVersion": 1,
+  "ecosystem": "python",
+  "checker": {
+    "name": "authoring-checker",
+    "version": "0.1.0"
+  },
+  "implementations": {
+    "cel": "in-house prototype of the restricted CEL profile: parser, type checker, evaluator",
+    "jsonata": "jsonata-python 0.7.2, with the names-only check against the schemas",
+    "jmespath": "jmespath 1.1.0, with the names-only check against the schemas"
+  },
+  "summary": {
+    "cel": {
+      "pairs": 14,
+      "passed": 14,
+      "allPassed": true
+    },
+    "jsonata": {
+      "pairs": 15,
+      "passed": 15,
+      "allPassed": true
+    },
+    "jmespath": {
+      "pairs": 12,
+      "passed": 12,
+      "allPassed": true
+    }
+  },
+  "tasks": [
+    {
+      "task": "change-add-payment-approval",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 12,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 12,
+            "field": "totalCent",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkLimit/cases/0/when",
+                "source": "processes/reagent-order.yaml",
+                "span": {
+                  "start": 62,
+                  "end": 71
+                },
+                "message": "The field 'totalCent' does not exist on steps.quote.output; did you mean 'totalCents'? (at offset 62)",
+                "expected": [
+                  "currency",
+                  "supplier",
+                  "totalCents"
+                ],
+                "actual": "totalCent",
+                "fix": {
+                  "description": "Replace 'totalCent' with 'totalCents'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkLimit/cases/0/when",
+                    "value": "${ steps.quote.output.currency != 'EUR' || steps.quote.output.totalCents > 50000 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 12,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 12,
+            "field": "totalCent",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkLimit/cases/0/when",
+                "source": "processes/reagent-order.yaml",
+                "span": {
+                  "start": 62,
+                  "end": 71
+                },
+                "message": "The field 'totalCent' does not exist; did you mean 'totalCents'? (at offset 62)",
+                "expected": [
+                  "currency",
+                  "supplier",
+                  "totalCents"
+                ],
+                "actual": "totalCent",
+                "fix": {
+                  "description": "Replace 'totalCent' with 'totalCents'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkLimit/cases/0/when",
+                    "value": "${ steps.quote.output.currency != \"EUR\" or steps.quote.output.totalCents > 50000 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 12,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 12,
+            "field": "totalCent",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkLimit/cases/0/when",
+                "source": "processes/reagent-order.yaml",
+                "span": {
+                  "start": 62,
+                  "end": 71
+                },
+                "message": "The field 'totalCent' does not exist; did you mean 'totalCents'? (at offset 62)",
+                "expected": [
+                  "currency",
+                  "supplier",
+                  "totalCents"
+                ],
+                "actual": "totalCent",
+                "fix": {
+                  "description": "Replace 'totalCent' with 'totalCents'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkLimit/cases/0/when",
+                    "value": "${ steps.quote.output.currency != 'EUR' || steps.quote.output.totalCents > `50000` }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "change-add-qc-summary",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "uper",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/outOfRange",
+                "source": "processes/qc-run.yaml",
+                "span": {
+                  "start": 76,
+                  "end": 80
+                },
+                "message": "The field 'uper' does not exist on r; did you mean 'upper'? (at offset 76)",
+                "expected": [
+                  "analyte",
+                  "lower",
+                  "upper",
+                  "value"
+                ],
+                "actual": "uper",
+                "fix": {
+                  "description": "Replace 'uper' with 'upper'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/outOfRange",
+                    "value": "${ steps.measure.output.readings.filter(r, r.value < r.lower || r.value > r.upper).size() }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "uper",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/outOfRange",
+                "source": "processes/qc-run.yaml",
+                "span": {
+                  "start": 65,
+                  "end": 69
+                },
+                "message": "The field 'uper' does not exist; did you mean 'upper'? (at offset 65)",
+                "expected": [
+                  "analyte",
+                  "lower",
+                  "upper",
+                  "value"
+                ],
+                "actual": "uper",
+                "fix": {
+                  "description": "Replace 'uper' with 'upper'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/outOfRange",
+                    "value": "${ $count(steps.measure.output.readings[value < lower or value > upper]) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "uper",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/outOfRange",
+                "source": "processes/qc-run.yaml",
+                "span": {
+                  "start": 66,
+                  "end": 70
+                },
+                "message": "The field 'uper' does not exist; did you mean 'upper'? (at offset 66)",
+                "expected": [
+                  "analyte",
+                  "lower",
+                  "upper",
+                  "value"
+                ],
+                "actual": "uper",
+                "fix": {
+                  "description": "Replace 'uper' with 'upper'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/outOfRange",
+                    "value": "${ length(steps.measure.output.readings[?value < lower || value > upper]) }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "change-add-storage-lookup-element",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "locaton",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/result",
+                "source": "skills/label-sample.yaml",
+                "span": {
+                  "start": 83,
+                  "end": 90
+                },
+                "message": "The field 'locaton' does not exist on steps.storage.output; did you mean 'location'? (at offset 83)",
+                "expected": [
+                  "location",
+                  "note"
+                ],
+                "actual": "locaton",
+                "fix": {
+                  "description": "Replace 'locaton' with 'location'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/result",
+                    "value": "${ {'labNumber': steps.register.output.labNumber, 'location': steps.storage.output.location, 'storageNote': has(steps.storage.output.note) ? steps.storage.output.note : 'none'} }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "locaton",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/result",
+                "source": "skills/label-sample.yaml",
+                "span": {
+                  "start": 83,
+                  "end": 90
+                },
+                "message": "The field 'locaton' does not exist; did you mean 'location'? (at offset 83)",
+                "expected": [
+                  "location",
+                  "note"
+                ],
+                "actual": "locaton",
+                "fix": {
+                  "description": "Replace 'locaton' with 'location'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/result",
+                    "value": "${ {\"labNumber\": steps.register.output.labNumber, \"location\": steps.storage.output.location, \"storageNote\": $exists(steps.storage.output.note) ? steps.storage.output.note : \"none\"} }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "locaton",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/result",
+                "source": "skills/label-sample.yaml",
+                "span": {
+                  "start": 79,
+                  "end": 86
+                },
+                "message": "The field 'locaton' does not exist; did you mean 'location'? (at offset 79)",
+                "expected": [
+                  "location",
+                  "note"
+                ],
+                "actual": "locaton",
+                "fix": {
+                  "description": "Replace 'locaton' with 'location'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/result",
+                    "value": "${ {labNumber: steps.register.output.labNumber, location: steps.storage.output.location, storageNote: not_null(steps.storage.output.note, 'none')} }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "change-add-total-volume",
+      "languages": {
+        "cel": {
+          "pass": null,
+          "inexpressible": true
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "volumeMicroliters",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/totalVolumeMicrolitres",
+                "source": "processes/pooling.yaml",
+                "span": {
+                  "start": 39,
+                  "end": 56
+                },
+                "message": "The field 'volumeMicroliters' does not exist; did you mean 'volumeMicrolitres'? (at offset 39)",
+                "expected": [
+                  "aliquotId",
+                  "volumeMicrolitres"
+                ],
+                "actual": "volumeMicroliters",
+                "fix": {
+                  "description": "Replace 'volumeMicroliters' with 'volumeMicrolitres'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/totalVolumeMicrolitres",
+                    "value": "${ $sum([steps.collect.output.aliquots.volumeMicrolitres]) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "volumeMicroliters",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/totalVolumeMicrolitres",
+                "source": "processes/pooling.yaml",
+                "span": {
+                  "start": 40,
+                  "end": 57
+                },
+                "message": "The field 'volumeMicroliters' does not exist; did you mean 'volumeMicrolitres'? (at offset 40)",
+                "expected": [
+                  "aliquotId",
+                  "volumeMicrolitres"
+                ],
+                "actual": "volumeMicroliters",
+                "fix": {
+                  "description": "Replace 'volumeMicroliters' with 'volumeMicrolitres'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/totalVolumeMicrolitres",
+                    "value": "${ sum(steps.collect.output.aliquots[*].volumeMicrolitres) }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "change-add-urgent-request-filter",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "priorty",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/input/priority",
+                "source": "triggers/partner-submissions.yaml",
+                "span": {
+                  "start": 23,
+                  "end": 30
+                },
+                "message": "The field 'priorty' does not exist on trigger.payload; did you mean 'priority'? (at offset 23)",
+                "expected": [
+                  "contact",
+                  "priority",
+                  "requestId"
+                ],
+                "actual": "priorty",
+                "fix": {
+                  "description": "Replace 'priorty' with 'priority'.",
+                  "replacement": {
+                    "pointer": "/spec/input/priority",
+                    "value": "${ has(trigger.payload.priority) ? trigger.payload.priority : 'routine' }"
+                  }
+                }
+              },
+              {
+                "code": "PGX205",
+                "severity": "error",
+                "pointer": "/spec/input/priority",
+                "source": "triggers/partner-submissions.yaml",
+                "span": {
+                  "start": 34,
+                  "end": 58
+                },
+                "message": "The field 'priority' of trigger.payload is optional and may be absent; test it with has() before reading it. (at offset 34)",
+                "actual": "trigger.payload.priority",
+                "fix": {
+                  "description": "Write has(trigger.payload.priority) ? trigger.payload.priority : <default>."
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "priorty",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/input/priority",
+                "source": "triggers/partner-submissions.yaml",
+                "span": {
+                  "start": 27,
+                  "end": 34
+                },
+                "message": "The field 'priorty' does not exist; did you mean 'priority'? (at offset 27)",
+                "expected": [
+                  "contact",
+                  "priority",
+                  "requestId"
+                ],
+                "actual": "priorty",
+                "fix": {
+                  "description": "Replace 'priorty' with 'priority'.",
+                  "replacement": {
+                    "pointer": "/spec/input/priority",
+                    "value": "${ $exists(trigger.payload.priority) ? trigger.payload.priority : \"routine\" }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "priorty",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/input/priority",
+                "source": "triggers/partner-submissions.yaml",
+                "span": {
+                  "start": 28,
+                  "end": 35
+                },
+                "message": "The field 'priorty' does not exist; did you mean 'priority'? (at offset 28)",
+                "expected": [
+                  "contact",
+                  "priority",
+                  "requestId"
+                ],
+                "actual": "priorty",
+                "fix": {
+                  "description": "Replace 'priorty' with 'priority'.",
+                  "replacement": {
+                    "pointer": "/spec/input/priority",
+                    "value": "${ not_null(trigger.payload.priority, 'routine') }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "change-filter-map-items",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "minimumGram",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/analyseAll/items",
+                "source": "processes/assay-batch.yaml",
+                "span": {
+                  "start": 65,
+                  "end": 76
+                },
+                "message": "The field 'minimumGram' does not exist on input; did you mean 'minimumGrams'? (at offset 65)",
+                "expected": [
+                  "batchId",
+                  "minimumGrams",
+                  "samples"
+                ],
+                "actual": "minimumGram",
+                "fix": {
+                  "description": "Replace 'minimumGram' with 'minimumGrams'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/analyseAll/items",
+                    "value": "${ input.samples.filter(s, s.matrix != 'air' && s.grams >= input.minimumGrams) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "minimumGram",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/analyseAll/items",
+                "source": "processes/assay-batch.yaml",
+                "span": {
+                  "start": 56,
+                  "end": 67
+                },
+                "message": "The field 'minimumGram' does not exist; did you mean 'minimumGrams'? (at offset 56)",
+                "expected": [
+                  "batchId",
+                  "minimumGrams",
+                  "samples"
+                ],
+                "actual": "minimumGram",
+                "fix": {
+                  "description": "Replace 'minimumGram' with 'minimumGrams'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/analyseAll/items",
+                    "value": "${ [input.samples[matrix != \"air\" and grams >= $$.input.minimumGrams]] }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": null,
+          "inexpressible": true
+        }
+      }
+    },
+    {
+      "task": "change-route-on-instrument-fault",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "faultcode",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkReading/cases/0/when",
+                "source": "processes/titration.yaml",
+                "span": {
+                  "start": 60,
+                  "end": 69
+                },
+                "message": "The field 'faultcode' does not exist on steps.read.output; did you mean 'faultCode'? (at offset 60)",
+                "expected": [
+                  "endpointMl",
+                  "faultCode",
+                  "status"
+                ],
+                "actual": "faultcode",
+                "fix": {
+                  "description": "Replace 'faultcode' with 'faultCode'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkReading/cases/0/when",
+                    "value": "${ steps.read.output.status == 'fault' && steps.read.output.faultCode.startsWith('E9') }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "faultcode",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkReading/cases/0/when",
+                "source": "processes/titration.yaml",
+                "span": {
+                  "start": 71,
+                  "end": 80
+                },
+                "message": "The field 'faultcode' does not exist; did you mean 'faultCode'? (at offset 71)",
+                "expected": [
+                  "endpointMl",
+                  "faultCode",
+                  "status"
+                ],
+                "actual": "faultcode",
+                "fix": {
+                  "description": "Replace 'faultcode' with 'faultCode'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkReading/cases/0/when",
+                    "value": "${ steps.read.output.status = \"fault\" and $substring(steps.read.output.faultCode, 0, 2) = \"E9\" }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "faultcode",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkReading/cases/0/when",
+                "source": "processes/titration.yaml",
+                "span": {
+                  "start": 72,
+                  "end": 81
+                },
+                "message": "The field 'faultcode' does not exist; did you mean 'faultCode'? (at offset 72)",
+                "expected": [
+                  "endpointMl",
+                  "faultCode",
+                  "status"
+                ],
+                "actual": "faultcode",
+                "fix": {
+                  "description": "Replace 'faultcode' with 'faultCode'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkReading/cases/0/when",
+                    "value": "${ steps.read.output.status == 'fault' && starts_with(steps.read.output.faultCode, 'E9') }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "change-wait-for-all-samples",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "receivedSamples",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/receive/branches/watch/steps/awaitComplete/until/condition",
+                "source": "processes/shipment-receipt.yaml",
+                "span": {
+                  "start": 66,
+                  "end": 81
+                },
+                "message": "The field 'receivedSamples' does not exist on state; did you mean 'receivedSampleIds'? (at offset 66)",
+                "expected": [
+                  "cancelled",
+                  "receivedSampleIds"
+                ],
+                "actual": "receivedSamples",
+                "fix": {
+                  "description": "Replace 'receivedSamples' with 'receivedSampleIds'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/receive/branches/watch/steps/awaitComplete/until/condition",
+                    "value": "${ state.cancelled || input.expectedSampleIds.all(id, id in state.receivedSampleIds) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "receivedSamples",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/receive/branches/watch/steps/awaitComplete/until/condition",
+                "source": "processes/shipment-receipt.yaml",
+                "span": {
+                  "start": 72,
+                  "end": 87
+                },
+                "message": "The field 'receivedSamples' does not exist; did you mean 'receivedSampleIds'? (at offset 72)",
+                "expected": [
+                  "cancelled",
+                  "receivedSampleIds"
+                ],
+                "actual": "receivedSamples",
+                "fix": {
+                  "description": "Replace 'receivedSamples' with 'receivedSampleIds'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/receive/branches/watch/steps/awaitComplete/until/condition",
+                    "value": "${ state.cancelled or $count(input.expectedSampleIds[$not($ in $$.state.receivedSampleIds)]) = 0 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": null,
+          "inexpressible": true
+        }
+      }
+    },
+    {
+      "task": "create-aliquot-batch-process",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "sampleID",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/failedSampleIds",
+                "source": "processes/aliquot-batch.yaml",
+                "span": {
+                  "start": 53,
+                  "end": 61
+                },
+                "message": "The field 'sampleID' does not exist on r; did you mean 'sampleId'? (at offset 53)",
+                "expected": [
+                  "aliquotId",
+                  "ok",
+                  "sampleId"
+                ],
+                "actual": "sampleID",
+                "fix": {
+                  "description": "Replace 'sampleID' with 'sampleId'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/failedSampleIds",
+                    "value": "${ steps.prepareAll.output.filter(r, !r.ok).map(r, r.sampleId) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "sampleID",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/failedSampleIds",
+                "source": "processes/aliquot-batch.yaml",
+                "span": {
+                  "start": 40,
+                  "end": 48
+                },
+                "message": "The field 'sampleID' does not exist; did you mean 'sampleId'? (at offset 40)",
+                "expected": [
+                  "aliquotId",
+                  "ok",
+                  "sampleId"
+                ],
+                "actual": "sampleID",
+                "fix": {
+                  "description": "Replace 'sampleID' with 'sampleId'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/failedSampleIds",
+                    "value": "${ [steps.prepareAll.output[ok = false].sampleId] }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "sampleID",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/failedSampleIds",
+                "source": "processes/aliquot-batch.yaml",
+                "span": {
+                  "start": 33,
+                  "end": 41
+                },
+                "message": "The field 'sampleID' does not exist; did you mean 'sampleId'? (at offset 33)",
+                "expected": [
+                  "aliquotId",
+                  "ok",
+                  "sampleId"
+                ],
+                "actual": "sampleID",
+                "fix": {
+                  "description": "Replace 'sampleID' with 'sampleId'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/failedSampleIds",
+                    "value": "${ steps.prepareAll.output[?!ok].sampleId }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "create-dilution-composite-skill",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "facter",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/result",
+                "source": "skills/prepare-dilution.yaml",
+                "span": {
+                  "start": 60,
+                  "end": 66
+                },
+                "message": "The field 'facter' does not exist on steps.plan.output; did you mean 'factor'? (at offset 60)",
+                "expected": [
+                  "factor"
+                ],
+                "actual": "facter",
+                "fix": {
+                  "description": "Replace 'facter' with 'factor'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/result",
+                    "value": "${ {'sampleId': input.sampleId, 'factor': steps.plan.output.factor, 'needsDilution': steps.plan.output.factor > 1} }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "facter",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/result",
+                "source": "skills/prepare-dilution.yaml",
+                "span": {
+                  "start": 60,
+                  "end": 66
+                },
+                "message": "The field 'facter' does not exist; did you mean 'factor'? (at offset 60)",
+                "expected": [
+                  "factor"
+                ],
+                "actual": "facter",
+                "fix": {
+                  "description": "Replace 'facter' with 'factor'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/result",
+                    "value": "${ {\"sampleId\": input.sampleId, \"factor\": steps.plan.output.factor, \"needsDilution\": steps.plan.output.factor > 1} }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "facter",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/result",
+                "source": "skills/prepare-dilution.yaml",
+                "span": {
+                  "start": 56,
+                  "end": 62
+                },
+                "message": "The field 'facter' does not exist; did you mean 'factor'? (at offset 56)",
+                "expected": [
+                  "factor"
+                ],
+                "actual": "facter",
+                "fix": {
+                  "description": "Replace 'facter' with 'factor'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/result",
+                    "value": "${ {sampleId: input.sampleId, factor: steps.plan.output.factor, needsDilution: steps.plan.output.factor > `1`} }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "create-freezer-condition-trigger",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 2,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 2,
+            "field": "doorOpenSecs",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/condition",
+                "source": "triggers/freezer-f12-warm.yaml",
+                "span": {
+                  "start": 50,
+                  "end": 62
+                },
+                "message": "The field 'doorOpenSecs' does not exist on trigger.value. (at offset 50)",
+                "expected": [
+                  "celsius",
+                  "doorOpenSeconds"
+                ],
+                "actual": "doorOpenSecs"
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 2,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 2,
+            "field": "doorOpenSecs",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/condition",
+                "source": "triggers/freezer-f12-warm.yaml",
+                "span": {
+                  "start": 48,
+                  "end": 60
+                },
+                "message": "The field 'doorOpenSecs' does not exist. (at offset 48)",
+                "expected": [
+                  "celsius",
+                  "doorOpenSeconds"
+                ],
+                "actual": "doorOpenSecs"
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 2,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 2,
+            "field": "doorOpenSecs",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/condition",
+                "source": "triggers/freezer-f12-warm.yaml",
+                "span": {
+                  "start": 50,
+                  "end": 62
+                },
+                "message": "The field 'doorOpenSecs' does not exist. (at offset 50)",
+                "expected": [
+                  "celsius",
+                  "doorOpenSeconds"
+                ],
+                "actual": "doorOpenSecs"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "create-instrument-alarm-trigger",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "severty",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/filter",
+                "source": "triggers/instrument-alarms.yaml",
+                "span": {
+                  "start": 20,
+                  "end": 27
+                },
+                "message": "The field 'severty' does not exist on trigger.payload; did you mean 'severity'? (at offset 20)",
+                "expected": [
+                  "acknowledged",
+                  "code",
+                  "instrumentId",
+                  "severity"
+                ],
+                "actual": "severty",
+                "fix": {
+                  "description": "Replace 'severty' with 'severity'.",
+                  "replacement": {
+                    "pointer": "/spec/filter",
+                    "value": "${ (trigger.payload.severity == 'critical' || (trigger.payload.severity == 'warning' && trigger.payload.code.startsWith('TEMP-'))) && !(has(trigger.payload.acknowledged) && trigger.payload.acknowledged) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "severty",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/filter",
+                "source": "triggers/instrument-alarms.yaml",
+                "span": {
+                  "start": 20,
+                  "end": 27
+                },
+                "message": "The field 'severty' does not exist; did you mean 'severity'? (at offset 20)",
+                "expected": [
+                  "acknowledged",
+                  "code",
+                  "instrumentId",
+                  "severity"
+                ],
+                "actual": "severty",
+                "fix": {
+                  "description": "Replace 'severty' with 'severity'.",
+                  "replacement": {
+                    "pointer": "/spec/filter",
+                    "value": "${ (trigger.payload.severity = \"critical\" or (trigger.payload.severity = \"warning\" and $substring(trigger.payload.code, 0, 5) = \"TEMP-\")) and $not($exists(trigger.payload.acknowledged) and trigger.payload.acknowledged) }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "severty",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/filter",
+                "source": "triggers/instrument-alarms.yaml",
+                "span": {
+                  "start": 20,
+                  "end": 27
+                },
+                "message": "The field 'severty' does not exist; did you mean 'severity'? (at offset 20)",
+                "expected": [
+                  "acknowledged",
+                  "code",
+                  "instrumentId",
+                  "severity"
+                ],
+                "actual": "severty",
+                "fix": {
+                  "description": "Replace 'severty' with 'severity'.",
+                  "replacement": {
+                    "pointer": "/spec/filter",
+                    "value": "${ (trigger.payload.severity == 'critical' || (trigger.payload.severity == 'warning' && starts_with(trigger.payload.code, 'TEMP-'))) && trigger.payload.acknowledged != `true` }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "create-sample-intake-process",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "hazardClas",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/screen/cases/0/when",
+                "source": "processes/sample-intake.yaml",
+                "span": {
+                  "start": 47,
+                  "end": 57
+                },
+                "message": "The field 'hazardClas' does not exist on input; did you mean 'hazardClass'? (at offset 47)",
+                "expected": [
+                  "hazardClass",
+                  "matrix",
+                  "sampleId"
+                ],
+                "actual": "hazardClas",
+                "fix": {
+                  "description": "Replace 'hazardClas' with 'hazardClass'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/screen/cases/0/when",
+                    "value": "${ input.matrix in ['blood', 'serum'] || input.hazardClass >= 3 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "hazardClas",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/screen/cases/0/when",
+                "source": "processes/sample-intake.yaml",
+                "span": {
+                  "start": 47,
+                  "end": 57
+                },
+                "message": "The field 'hazardClas' does not exist; did you mean 'hazardClass'? (at offset 47)",
+                "expected": [
+                  "hazardClass",
+                  "matrix",
+                  "sampleId"
+                ],
+                "actual": "hazardClas",
+                "fix": {
+                  "description": "Replace 'hazardClas' with 'hazardClass'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/screen/cases/0/when",
+                    "value": "${ input.matrix in [\"blood\", \"serum\"] or input.hazardClass >= 3 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 7,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 7,
+            "field": "hazardClas",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/screen/cases/0/when",
+                "source": "processes/sample-intake.yaml",
+                "span": {
+                  "start": 55,
+                  "end": 65
+                },
+                "message": "The field 'hazardClas' does not exist; did you mean 'hazardClass'? (at offset 55)",
+                "expected": [
+                  "hazardClass",
+                  "matrix",
+                  "sampleId"
+                ],
+                "actual": "hazardClas",
+                "fix": {
+                  "description": "Replace 'hazardClas' with 'hazardClass'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/screen/cases/0/when",
+                    "value": "${ contains(['blood', 'serum'], input.matrix) || input.hazardClass >= `3` }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "create-stale-sample-check",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 5,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 5,
+            "field": "colectedAt",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkAge/cases/0/when",
+                "source": "processes/sample-logging.yaml",
+                "span": {
+                  "start": 49,
+                  "end": 59
+                },
+                "message": "The field 'colectedAt' does not exist on input; did you mean 'collectedAt'? (at offset 49)",
+                "expected": [
+                  "collectedAt",
+                  "receivedAt",
+                  "sampleId"
+                ],
+                "actual": "colectedAt",
+                "fix": {
+                  "description": "Replace 'colectedAt' with 'collectedAt'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkAge/cases/0/when",
+                    "value": "${ timestamp(input.receivedAt) - timestamp(input.collectedAt) > duration('48h') }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 5,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 5,
+            "field": "colectedAt",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/checkAge/cases/0/when",
+                "source": "processes/sample-logging.yaml",
+                "span": {
+                  "start": 49,
+                  "end": 59
+                },
+                "message": "The field 'colectedAt' does not exist; did you mean 'collectedAt'? (at offset 49)",
+                "expected": [
+                  "collectedAt",
+                  "receivedAt",
+                  "sampleId"
+                ],
+                "actual": "colectedAt",
+                "fix": {
+                  "description": "Replace 'colectedAt' with 'collectedAt'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/checkAge/cases/0/when",
+                    "value": "${ $toMillis(input.receivedAt) - $toMillis(input.collectedAt) > 172800000 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": null,
+          "inexpressible": true
+        }
+      }
+    },
+    {
+      "task": "repair-condition-types",
+      "languages": {
+        "cel": {
+          "pass": true,
+          "reference": {
+            "jobs": 5,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 5,
+            "field": "maxCelcius",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/route/cases/0/when",
+                "source": "processes/shipment-inspection.yaml",
+                "span": {
+                  "start": 70,
+                  "end": 80
+                },
+                "message": "The field 'maxCelcius' does not exist on steps.inspect.output; did you mean 'maxCelsius'? (at offset 70)",
+                "expected": [
+                  "damagedContainers",
+                  "maxCelsius"
+                ],
+                "actual": "maxCelcius",
+                "fix": {
+                  "description": "Replace 'maxCelcius' with 'maxCelsius'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/route/cases/0/when",
+                    "value": "${ steps.inspect.output.damagedContainers > 0 || steps.inspect.output.maxCelsius > 8.0 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "pass": true,
+          "reference": {
+            "jobs": 5,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 5,
+            "field": "maxCelcius",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/route/cases/0/when",
+                "source": "processes/shipment-inspection.yaml",
+                "span": {
+                  "start": 70,
+                  "end": 80
+                },
+                "message": "The field 'maxCelcius' does not exist; did you mean 'maxCelsius'? (at offset 70)",
+                "expected": [
+                  "damagedContainers",
+                  "maxCelsius"
+                ],
+                "actual": "maxCelcius",
+                "fix": {
+                  "description": "Replace 'maxCelcius' with 'maxCelsius'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/route/cases/0/when",
+                    "value": "${ steps.inspect.output.damagedContainers > 0 or steps.inspect.output.maxCelsius > 8 }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "pass": true,
+          "reference": {
+            "jobs": 5,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 5,
+            "field": "maxCelcius",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/route/cases/0/when",
+                "source": "processes/shipment-inspection.yaml",
+                "span": {
+                  "start": 72,
+                  "end": 82
+                },
+                "message": "The field 'maxCelcius' does not exist; did you mean 'maxCelsius'? (at offset 72)",
+                "expected": [
+                  "damagedContainers",
+                  "maxCelsius"
+                ],
+                "actual": "maxCelcius",
+                "fix": {
+                  "description": "Replace 'maxCelcius' with 'maxCelsius'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/route/cases/0/when",
+                    "value": "${ steps.inspect.output.damagedContainers > `0` || steps.inspect.output.maxCelsius > `8` }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

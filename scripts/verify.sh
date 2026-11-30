@@ -267,6 +267,28 @@ in_checker() {
   (cd "$ROOT/$CHECKER" && uv run --locked "$@")
 }
 
+# check_eligibility: the committed expression jobs and both eligibility columns are what the
+# checkers produce now from the task set.
+check_eligibility() {
+  local committed="$ROOT/benchmarks/authoring/results/eligibility" fresh status=0
+  fresh="$(mktemp -d)"
+  in_checker authoring-check expressions --tasks ../tasks --out "$fresh/expression-jobs.json" \
+    >/dev/null || status=1
+  in_checker authoring-check eligibility --jobs "$committed/expression-jobs.json" \
+    --out "$fresh/python.json" >/dev/null || status=1
+  node "$ROOT/benchmarks/authoring/checker-ts/bin/checker-ts.js" eligibility \
+    --jobs "$committed/expression-jobs.json" --out "$fresh/typescript.json" >/dev/null || status=1
+  local name
+  for name in expression-jobs python typescript; do
+    if ! cmp -s "$fresh/$name.json" "$committed/$name.json"; then
+      echo "benchmarks/authoring/results/eligibility/$name.json differs from what the checkers produce"
+      status=1
+    fi
+  done
+  rm -rf "$fresh"
+  return "$status"
+}
+
 check_benchmarks() {
   if [[ ! -f "$ROOT/$CHECKER/pyproject.toml" ]]; then
     echo "$CHECKER/pyproject.toml is missing"
@@ -288,6 +310,15 @@ check_benchmarks() {
   if ((status != 0)) || [[ -z "$passed" ]] || ((passed == 0)); then
     broken+=("pytest")
   fi
+  local runner="$ROOT/benchmarks/authoring/runner"
+  (cd "$runner" && uv run --locked ruff check . && uv run --locked ruff format --check . \
+    && uv run --locked pyright && uv run --locked mypy && uv run --locked pytest -q) \
+    || broken+=("runner")
+  (cd "$ROOT" && uv run --locked --project tools pytest -q -p no:cacheprovider --no-cov \
+    benchmarks/authoring/tests) || broken+=("task set")
+  need node || return 1
+  "$ROOT/benchmarks/authoring/checker-ts/verify.sh" || broken+=("checker-ts")
+  check_eligibility || broken+=("eligibility")
   local conformance
   conformance="$(in_checker authoring-check conformance --check 2>&1)" || broken+=("conformance")
   printf '%s\n' "$conformance"
