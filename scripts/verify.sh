@@ -39,8 +39,10 @@ Checks (all of them when none is named):
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml
   spikes     the verify.sh of every spike under spikes/, each in its own directory
-  benchmarks the reference checker of the authoring benchmark: ruff, pyright, mypy,
-             pytest with its coverage floor, and its conformance result file
+  benchmarks the authoring benchmark: ruff, pyright, mypy and pytest of the reference
+             checker and the runner, the task set's tests, the TypeScript checker, the
+             committed eligibility results and conformance result file, and every
+             committed run re-scored from its recordings
 
 A check that finds nothing to check fails.
 TEXT
@@ -289,6 +291,19 @@ check_eligibility() {
   return "$status"
 }
 
+# check_recorded_runs: every committed run of the benchmark gives, re-scored from its recordings
+# without calling any model, exactly the numbers of its scores.json.
+check_recorded_runs() {
+  local runs="$ROOT/benchmarks/authoring/results" run status=0
+  for run in "$runs"/*/; do
+    [[ -f "$run/run.json" ]] || continue
+    (cd "$ROOT/benchmarks/authoring/runner" \
+      && uv run --quiet --locked authoring-run rescore --check --results "$run" --bench ..) \
+      || status=1
+  done
+  return "$status"
+}
+
 check_benchmarks() {
   if [[ ! -f "$ROOT/$CHECKER/pyproject.toml" ]]; then
     echo "$CHECKER/pyproject.toml is missing"
@@ -319,6 +334,7 @@ check_benchmarks() {
   need node || return 1
   "$ROOT/benchmarks/authoring/checker-ts/verify.sh" || broken+=("checker-ts")
   check_eligibility || broken+=("eligibility")
+  check_recorded_runs || broken+=("recorded runs")
   local conformance
   conformance="$(in_checker authoring-check conformance --check 2>&1)" || broken+=("conformance")
   printf '%s\n' "$conformance"

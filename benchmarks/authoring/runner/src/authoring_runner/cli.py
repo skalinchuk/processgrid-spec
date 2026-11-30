@@ -12,7 +12,7 @@ from typing import TextIO
 
 from .checking import CheckerUnavailableError, CheckFunction, load_reference_checker
 from .config import ConfigError, load_config, readiness_problems
-from .jsonvalue import DataError, JsonObject, as_object
+from .jsonvalue import DataError, JsonObject, as_object, dumps
 from .loop import RunError, rescore, run_benchmark
 from .model import Model
 from .providers import Secrets, Transport
@@ -42,6 +42,11 @@ def _parser() -> argparse.ArgumentParser:
     again.add_argument("--bench", type=Path, required=True, help="benchmark directory")
     again.add_argument(
         "--output", default="rescore.json", help="file name in the results directory"
+    )
+    again.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; exit 1 unless the numbers are those of the recorded scores.json",
     )
     show = commands.add_parser("config", help="check a configuration and say what is missing")
     show.add_argument("--config", type=Path, required=True, help="configuration file")
@@ -98,6 +103,8 @@ def main(
         recorder = Recorder(args.results, secrets, stream=stderr)
         if args.command == "rescore":
             scores = rescore(args.bench, checker, recorder)
+            if args.check:
+                return _check_scores(args.results, scores, stdout)
             path = recorder.write_scores(scores, Path(args.output).name)
             stdout.write(f"wrote {path}\n")
             _summary(scores, stdout)
@@ -125,3 +132,18 @@ def main(
         stderr.write(f"authoring-run: {error}\n")
         return EXIT_USAGE
     return EXIT_OK if outcome.status == "complete" else EXIT_INCOMPLETE
+
+
+def _check_scores(results: Path, scores: JsonObject, stdout: TextIO) -> int:
+    """Compare recomputed numbers with the recorded scores.json, byte for byte."""
+    recorded = results / "scores.json"
+    try:
+        text = recorded.read_text(encoding="utf-8")
+    except OSError as error:
+        stdout.write(f"{recorded}: cannot be read: {error.strerror}\n")
+        return EXIT_INCOMPLETE
+    if text == dumps(scores):
+        stdout.write(f"{recorded}: the recordings give the same numbers\n")
+        return EXIT_OK
+    stdout.write(f"{recorded}: differs from the numbers the recordings give\n")
+    return EXIT_INCOMPLETE

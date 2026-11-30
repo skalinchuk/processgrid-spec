@@ -353,3 +353,35 @@ def test_fake_model_answers(bench: Path) -> None:
         FakeScript.parse({"answers": {"t": {"cel": "x"}}})
     with pytest.raises(ScriptError):
         FakeScript.load(bench / "absent.yaml")
+
+
+def test_rescore_check_detects_tampered_numbers_and_recordings(
+    tmp_path: Path, bench: Path, checker: StubChecker
+) -> None:
+    config = setup_run(tmp_path / "conf")
+    results = tmp_path / "results"
+    args = ("--results", str(results), "--bench", str(bench))
+    run = ("run", "--config", str(config), "--bench", str(bench), "--results", str(results))
+    assert run_cli(*run, check=checker)[0] == 0
+    scores = results / "scores.json"
+    original = scores.read_text(encoding="utf-8")
+
+    code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
+    assert (code, "the same numbers" in out) == (0, True)
+    assert not (results / "rescore.json").exists()
+
+    scores.write_text(original.replace('"solved_first": false', '"solved_first": true', 1))
+    code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
+    assert (code, "differs" in out) == (1, True)
+    scores.write_text(original, encoding="utf-8")
+
+    solved = results / "recordings" / "rename-step" / "big" / "cel" / "round-0.json"
+    recording = as_object(read_json(solved), "round")
+    recording["text"] = "No files here."
+    solved.write_text(json.dumps(recording), encoding="utf-8")
+    code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
+    assert (code, "differs" in out) == (1, True)
+
+    scores.unlink()
+    code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
+    assert (code, "cannot be read" in out) == (1, True)

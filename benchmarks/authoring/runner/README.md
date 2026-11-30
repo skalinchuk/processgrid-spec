@@ -10,11 +10,12 @@ Run from this directory, or pass `--project benchmarks/authoring/runner` to `uv 
 uv run authoring-run config --config ../config.example.yaml      # what is still missing
 uv run authoring-run run --config my-config.yaml --results ../results/<run-name>
 uv run authoring-run rescore --results ../results/<run-name> --bench ..
+uv run authoring-run rescore --results ../results/<run-name> --bench .. --check
 ```
 
 - `config` checks a configuration and lists the placeholders and missing prices that keep it from a measured run. Exit 0 when it is ready, 1 when it is not.
 - `run` runs the benchmark, or continues the run already recorded in `--results`. `--bench` is the benchmark directory (the one with `preamble.md`, `guides/` and `tasks/`); it defaults to the directory of the configuration file. `--task ID` (repeatable) runs only the named tasks. Exit 0 when every cell completed, 1 when the spend cap or a failed call stopped the run, 2 on a usage or configuration error.
-- `rescore` recomputes every number of a recorded run from its recordings, without calling any model, and writes `rescore.json` (or `--output`) beside `scores.json`.
+- `rescore` recomputes every number of a recorded run from its recordings, without calling any model, and writes `rescore.json` (or `--output`) beside `scores.json`. With `--check` it writes nothing and exits 1 unless the recomputed numbers are exactly the recorded `scores.json`, byte for byte.
 
 `run` and `rescore` call `check_solution` of the reference checker (package `authoring_checker`), which must be installed in the runner's environment. Tests inject a stand-in instead.
 
@@ -77,6 +78,17 @@ recordings/<task>/<model>/<language>/round-<n>.json
 ```
 
 A round file holds the conversation sent, the request body and the response body as they went over the wire (headers are never recorded), the answer text, the stop reason, the attempts, the billed tokens and the cost, the extracted files and the checker's verdict and diagnostics. Every file is written through a filter that replaces the value of every key the run read, should a vendor ever echo one. The recordings are enough to re-score without any model call: `rescore` re-extracts the files from each recorded answer, runs the checker again and recomputes the costs from the recorded tokens and the recorded prices. With the same checker it gives the same numbers as the run.
+
+## Committed runs
+
+A measured run is committed under `../results/<run-name>/` with its configuration as `config.yaml` (prices and model identifiers, no key) and a `REPORT.md` beside the files above. The repository's verification re-scores every committed run with `rescore --check`, so a result edited by hand, a recording edited after the run, or a change of the checker that changes a verdict fails it.
+
+When a correction of the checker changes a verdict of a committed run, the run is re-scored, not measured again: the recordings stay as they are, the `scores.json` that `rescore` gives replaces the old one in the same change, and the report says why. Nothing else in a committed run is edited. A run is measured again when:
+
+- the task set, the preamble, a guide or the prompt format changes: the recordings no longer show what a model would be given, so the numbers stand only for the version they were measured on, and a decision that rests on them needs a new run;
+- a configured model is retired or replaced by its vendor.
+
+The manual workflow `benchmark-run` of the repository runs a committed configuration with the vendors' keys from the repository's secrets. Only someone with write access can start it, it never runs on a pull request, and it uploads the results as an artifact to review and commit.
 
 ## The numbers
 
