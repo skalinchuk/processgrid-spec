@@ -41,10 +41,11 @@ jobs:
           cache-dependency-glob: |
             tools/uv.lock
             benchmarks/authoring/checker/uv.lock
-      # The spikes run TypeScript with the type stripping of Node.js 24, and the tests run the
-      # JavaScript code of the worked packages; no other check needs it.
+            benchmarks/authoring/runner/uv.lock
+      # The spikes and the TypeScript checker of the benchmark run TypeScript with the type
+      # stripping of Node.js 24, and the tests run the JavaScript code of the worked packages.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: ${{ matrix.check == 'spikes' || matrix.check == 'tests' }}
+        if: ${{ matrix.check == 'spikes' || matrix.check == 'tests' || matrix.check == 'benchmarks' }}
         with:
           node-version: "24"
       - name: Install tools
