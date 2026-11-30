@@ -136,7 +136,7 @@ report; `3` an internal error, reported as `PGT003`.
 
 ### Schemas
 
-Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
+Every `*.schema.json` under `schemas/`, `profiles/`, `conformance/` and `benchmarks/` must
 
 - be valid under the JSON Schema 2020-12 meta-schema;
 - use, in `pattern` and as the keys of `patternProperties`, only regular expressions the
@@ -153,7 +153,7 @@ Every `*.schema.json` under `schemas/`, `profiles/` and `conformance/` must
 - use `format` only with values the checker asserts: `date`, `email`, `idn-email`,
   `ipv4`, `ipv6`, `regex`, `uuid`. Other values would be ignored silently by the
   validator, so they are reported instead;
-- under `schemas/` and `conformance/`, be a schema of the type profile; see
+- under `schemas/`, `conformance/` and `benchmarks/`, be a schema of the type profile; see
   [The type profile](#the-type-profile).
 
 A schema with a `PGM001` finding is not used for validation, and neither is a schema that
@@ -168,7 +168,8 @@ A reference to anything else is a finding, never a download.
 
 #### The type profile
 
-Every schema under `schemas/` and every `conformance/*.schema.json` must be a *profile
+Every schema under `schemas/`, every `conformance/*.schema.json` and every
+`benchmarks/**/*.schema.json` must be a *profile
 schema*: inside the subset of JSON Schema that
 [`profiles/json-schema-profile.md`](../profiles/json-schema-profile.md) defines. The
 schemas under `profiles/` are not bound: the meta-schema of the profile describes schemas,
@@ -598,7 +599,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGM005` | `description` is missing or empty |
 | `PGM006` | `$ref` does not resolve to a valid schema inside the repository, or a dynamic reference keyword is used |
 | `PGM007` | `format` value the checker does not assert |
-| `PGM008` | schema under `schemas/` or `conformance/` is outside the type profile |
+| `PGM008` | schema under `schemas/`, `conformance/` or `benchmarks/` is outside the type profile |
 | `PGE001` | example is not in a directory listed in the index |
 | `PGE002` | the index is malformed or names a missing or invalid schema |
 | `PGE003` | valid example violates its schema |
