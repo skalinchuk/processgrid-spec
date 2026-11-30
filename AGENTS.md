@@ -43,6 +43,8 @@ The commands that write files, each run from the repository root:
 - `uv run --project tools pgspec pins` sets the pins of every decide case to what its manifests give: the digests, the package of each pin and the resolutions of `run.started`. Run it after adding a decide case or changing a manifest or a file of one; `make verify` fails while a pin does not match.
 - `uv run --project tools pgspec generate` writes the generated cases, the result file and the coverage report. Run it last, after the others.
 
+To validate a manifest or another document against the schemas, run `uv run --project tools pgspec validate FILE...` ([Validating documents](tools/README.md#validating-documents)): it prints a JSON report of the diagnostics and exits non-zero when any file has one. Do not import the modules of the tool for this; the command is the interface.
+
 ## Never weaken a check to pass
 
 When a check fails, fix the content. Do not delete or loosen a check, a conformance case, an invalid example or an expected diagnostic to make a failure disappear, do not mark anything as skipped, and do not bypass commit hooks. If you believe a check is wrong, say so and propose the change to the check as a separate change with its own justification.

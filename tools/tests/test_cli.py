@@ -1,8 +1,10 @@
 """The command line, root discovery and running offline."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -268,3 +270,100 @@ def test_interrupt_is_not_reported_as_an_internal_error(
     monkeypatch.setattr("pgspec.cli.run_check", interrupt)
     with pytest.raises(KeyboardInterrupt):
         main(["--root", str(repo.root), "check"])
+
+
+# ------------------------------------------------------------------ validate
+
+VALID_AGENT = REPOSITORY_ROOT / "examples/valid/agent/minimal.yaml"
+INVALID_AGENT = REPOSITORY_ROOT / "examples/invalid/agent/approval-effect-of-the-wrong-form.yaml"
+CASE = REPOSITORY_ROOT / "examples/valid/conformance-case/decide-example-no-commands.yaml"
+
+
+def validated(capsys: pytest.CaptureFixture[str], *arguments: str) -> tuple[int, Any]:
+    status = main(["--root", str(REPOSITORY_ROOT), "validate", *arguments])
+    output = capsys.readouterr().out
+    return status, json.loads(output) if output.startswith("{") else output
+
+
+def test_validate_reports_the_diagnostics_of_its_sidecar(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    status, report = validated(capsys, str(VALID_AGENT), str(INVALID_AGENT))
+    assert status == 1
+    assert report["formatVersion"] == 1
+    assert report["valid"] is False
+    valid, invalid = report["files"]
+    assert valid == {
+        "path": str(VALID_AGENT),
+        "schema": "schemas/agent.schema.json",
+        "valid": True,
+        "diagnostics": [],
+    }
+    expected = json.loads(Path(f"{INVALID_AGENT}.expected.json").read_text(encoding="utf-8"))
+    assert [{"code": d["code"], "pointer": d["pointer"]} for d in invalid["diagnostics"]] == (
+        expected
+    )
+    assert {d["severity"] for d in invalid["diagnostics"]} == {"error"}
+
+
+def test_validate_exits_zero_when_every_file_is_valid(capsys: pytest.CaptureFixture[str]) -> None:
+    status, report = validated(capsys, str(VALID_AGENT))
+    assert status == 0
+    assert report["valid"] is True
+
+
+def test_validate_takes_a_kind_or_a_schema(capsys: pytest.CaptureFixture[str]) -> None:
+    status, report = validated(capsys, "--kind", "Process", str(VALID_AGENT))
+    assert status == 1
+    assert report["files"][0]["schema"] == "schemas/process.schema.json"
+    schema = "conformance/case.schema.json"
+    status, report = validated(capsys, "--schema", f"./{schema}", str(CASE))
+    assert (status, report["files"][0]["schema"]) == (0, schema)
+
+
+def test_validate_reports_a_file_that_cannot_be_read(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    twice = tmp_path / "twice.yaml"
+    twice.write_text("kind: Agent\nkind: Skill\n", encoding="utf-8")
+    missing = tmp_path / "missing.json"
+    status, report = validated(capsys, str(twice), str(missing))
+    assert status == 1
+    first, second = report["files"]
+    assert first["schema"] is None
+    assert [d["code"] for d in first["diagnostics"]] == ["PGD004"]
+    assert first["diagnostics"][0]["line"] == 2
+    assert [d["code"] for d in second["diagnostics"]] == ["PGD001"]
+
+
+def test_validate_prints_text_on_request(capsys: pytest.CaptureFixture[str]) -> None:
+    status, output = validated(capsys, "--format", "text", str(VALID_AGENT), str(INVALID_AGENT))
+    assert status == 1
+    lines = output.splitlines()
+    assert lines[0].startswith(f"{INVALID_AGENT}#/spec/policy/approvals/0/effect: PGS014 ")
+    assert lines[1] == "pgspec validate: 1 diagnostics; 2 files, 1 invalid"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        (["--kind", "Workflow"], "no manifest kind 'Workflow'"),
+        (["--schema", "schemas/absent.schema.json"], "no schema 'schemas/absent.schema.json'"),
+    ],
+)
+def test_validate_rejects_a_selection_that_names_no_schema(
+    capsys: pytest.CaptureFixture[str], arguments: list[str], message: str
+) -> None:
+    status = main(["--root", str(REPOSITORY_ROOT), "validate", *arguments, str(VALID_AGENT)])
+    assert status == 2
+    assert message in capsys.readouterr().err
+
+
+def test_validate_needs_a_file_and_one_selection(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as raised:
+        main(["validate"])
+    assert raised.value.code == 2
+    with pytest.raises(SystemExit) as both:
+        main(["validate", "--kind", "Agent", "--schema", "x", str(VALID_AGENT)])
+    assert both.value.code == 2
+    del capsys

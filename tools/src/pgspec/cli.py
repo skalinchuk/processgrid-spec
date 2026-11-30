@@ -1,17 +1,28 @@
-"""Command line: ``pgspec check``, ``pgspec generate``, ``pgspec pins`` and ``pgspec fmt``."""
+"""Command line: ``pgspec check``, ``generate``, ``pins``, ``fmt`` and ``validate``."""
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from pgspec import __version__
 from pgspec.check import Report, run_check, run_format, write_results
+from pgspec.diagnostics import load_table
 from pgspec.findings import Code, Finding
 from pgspec.generate import GenerationError, differences, generate, write
 from pgspec.pairs import PairError
 from pgspec.pins import rewrite_pins
 from pgspec.repo import RepositoryError, find_root, list_files
+from pgspec.schemas import load_schemas
+from pgspec.validate import (
+    SelectionError,
+    kind_schema,
+    render_text,
+    report_document,
+    schema_path,
+    validate_file,
+)
 
 EXIT_OK = 0
 EXIT_FINDINGS = 1
@@ -61,6 +72,33 @@ def _parser() -> argparse.ArgumentParser:
         "fmt", parents=[common], help="rewrite JSON and YAML files into canonical form"
     )
     fmt.add_argument("--check", action="store_true", help="report only, change nothing")
+    validate = commands.add_parser(
+        "validate",
+        parents=[common],
+        help="validate manifests or other documents against the schemas",
+        description=(
+            "Validate each FILE, JSON or YAML, against a schema of the specification: that "
+            "of its kind, or the envelope when it names none. Prints a JSON report; exits "
+            "0 when every file is valid, 1 when any file has a diagnostic, 2 on a usage "
+            "error, 3 on an internal error."
+        ),
+    )
+    selection = validate.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--kind", metavar="KIND", help="validate every file as a manifest of this kind"
+    )
+    selection.add_argument(
+        "--schema",
+        metavar="PATH",
+        help="validate every file against this schema, a path in the repository",
+    )
+    validate.add_argument(
+        "--format",
+        choices=("json", "text"),
+        default="json",
+        help="json (default): the report; text: one line per diagnostic",
+    )
+    validate.add_argument("files", nargs="+", type=Path, metavar="FILE")
     return parser
 
 
@@ -104,9 +142,31 @@ def _pins(arguments: argparse.Namespace, root: Path) -> int:
     return EXIT_FINDINGS if check_only and changed else EXIT_OK
 
 
+def _validate(arguments: argparse.Namespace, root: Path) -> int:
+    schemas, _findings, _count = load_schemas(root, list_files(root))
+    table = load_table(root)
+    kind: str | None = arguments.kind
+    named: str | None = arguments.schema
+    try:
+        schema = kind_schema(kind) if kind else schema_path(named, schemas) if named else None
+    except SelectionError as error:
+        print(f"pgspec validate: {error}", file=sys.stderr)  # noqa: T201 - usage error
+        return EXIT_USAGE
+    files = [validate_file(path, schema, schemas, table) for path in arguments.files]
+    if arguments.format == "text":
+        for line in render_text(files):
+            print(line)  # noqa: T201 - the diagnostics are the output of this program
+    else:
+        text = json.dumps(report_document(files), indent=2, ensure_ascii=False)
+        print(text)  # noqa: T201 - the report is the output of this program
+    return EXIT_FINDINGS if any(file.diagnostics for file in files) else EXIT_OK
+
+
 def _run(arguments: argparse.Namespace, root: Path) -> int:
     if arguments.command == "pins":
         return _pins(arguments, root)
+    if arguments.command == "validate":
+        return _validate(arguments, root)
     if arguments.command == "generate":
         return _generate(arguments, root)
     if arguments.command == "check":

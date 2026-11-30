@@ -12,6 +12,7 @@ uv run --project tools pgspec fmt --check
 uv run --project tools pgspec pins      # set the pins of the decide cases from their manifests
 uv run --project tools pgspec pins --check
 uv run --project tools python -m pgspec check --results results.json
+uv run --project tools pgspec validate FILE...  # documents against the schemas
 ```
 
 `--root DIR` selects the repository to check. By default it is the checkout this package
@@ -71,6 +72,65 @@ the codes of the findings about that file. `verdict` is one of:
 
 A record says `pass` only for something that was checked. The exit status is that of the
 findings; a run with an `unevaluated` record always has at least one.
+
+## Validating documents
+
+`pgspec validate` validates documents that need not be files of the repository — the
+manifests of a package, a lockfile, a conformance case — against the schemas of the
+repository, and is the one interface for doing so from outside: a caller gives files and
+reads a report, and needs nothing else of the tool.
+
+```sh
+uv run --project tools pgspec validate FILE...                     # each by its kind
+uv run --project tools pgspec validate --kind Process FILE...      # as manifests of a kind
+uv run --project tools pgspec validate --schema PATH FILE...       # against one schema file
+uv run --project tools pgspec validate --format text FILE...       # one line per diagnostic
+```
+
+Each `FILE`, JSON or YAML by its suffix (`.yaml`, `.yml` are YAML), is read as JSON data
+the way the checker reads the files of the repository: numbers keep their exact value, a
+duplicate key, a tag beyond the core schema or a second document is an error. It is then
+validated against one schema: by default that of the manifest kind its `kind` names, or
+the envelope, `schemas/common/envelope.schema.json`, when it is not an object or names no
+kind; with `--kind KIND`, that of the kind `KIND` (`Process`, `EvalSuite`, …); with
+`--schema PATH`, the schema file at `PATH`, a path in the repository such as
+`schemas/lockfile.schema.json`. Only schema validity is checked, with the codes of
+the area `S` at the locations [below](#diagnostics-of-a-schema-violation); the static
+rules beyond it ([`docs/validation.md`](../docs/validation.md)) are an engine's.
+
+The report, printed to standard output, is one JSON document:
+
+```json
+{
+  "formatVersion": 1,
+  "valid": false,
+  "files": [
+    {
+      "path": "process.yaml",
+      "schema": "schemas/process.schema.json",
+      "valid": false,
+      "diagnostics": [
+        {"code": "PGS001", "severity": "error", "message": "'name' is a required property", "pointer": "/metadata"}
+      ]
+    }
+  ]
+}
+```
+
+`files` holds one entry per `FILE`, in the order given, with `path` as given. Each
+diagnostic has the members of the [diagnostic format](../docs/conventions.md#diagnostics)
+that schema validation fills: `code`, `severity`, always `error`, `message`, whose wording
+is not stable, and `pointer`, a JSON pointer into the document. A file that cannot be read
+as JSON data has `schema: null` and one diagnostic with the [finding
+code](#finding-codes) of the problem — `PGD001` unreadable or missing, `PGD002` and
+`PGD003` invalid JSON or YAML, `PGD004` a duplicate key, `PGD005` not JSON data — with the
+1-based `line` when it is known. `formatVersion` changes when the report changes in a
+way a reader must know of.
+
+Exit status: `0` every file is valid; `1` at least one file has a diagnostic; `2` a usage
+error, such as no `FILE`, both `--kind` and `--schema`, a kind that does not exist or a
+schema file the repository does not hold, with the reason on standard error and no
+report; `3` an internal error, reported as `PGT003`.
 
 ## What is checked
 
