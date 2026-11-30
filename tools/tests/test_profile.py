@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 from pgspec import profile, schemas
-from pgspec.check import run_check
+from pgspec.check import Report
 from pgspec.config import PROFILE_META_SCHEMA_PATH, SPEC_BASE_URI
 from pgspec.documents import JsonValue, load_document
 from pgspec.profile import REFERENCE_FORM, RULES, Documents, Violation, is_integer_value, lint
@@ -48,8 +48,8 @@ def outside(repo: Repo) -> list[str]:
     ]
 
 
-def test_every_schema_of_this_repository_is_in_the_profile() -> None:
-    report = run_check(REPOSITORY_ROOT)
+def test_every_schema_of_this_repository_is_in_the_profile(repository_report: Report) -> None:
+    report = repository_report
     assert [f.render() for f in report.sorted_findings() if f.code.value == "PGM008"] == []
 
 
@@ -131,8 +131,11 @@ def test_meta_schema_stays_binding_where_the_walk_finds_nothing(
         return []
 
     monkeypatch.setattr(schemas, "lint", nothing)
+    # Loading is remembered by the bytes of the files; the walk replaced here changes it.
+    schemas.forget_loaded_schemas()
     profiled.schema(SCHEMA, {"type": "object", "properties": {"a": {"type": "string"}}})
     findings = [f for f in profiled.check().sorted_findings() if f.code.value == "PGM008"]
+    schemas.forget_loaded_schemas()
     assert [(f.pointer, "[meta-schema]" in f.message) for f in findings] == [("", True)]
 
 

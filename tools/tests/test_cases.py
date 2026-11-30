@@ -2,10 +2,10 @@
 
 import pytest
 
-from pgspec.check import run_check
+from pgspec.check import Report
 from pgspec.cli import main
 
-from .conftest import REPOSITORY_ROOT, Repo
+from .conftest import Repo
 
 CASE_SCHEMA = "conformance/case.schema.json"
 CASE_BODY: dict[str, object] = {
@@ -262,8 +262,8 @@ def test_case_that_cannot_be_read_is_counted_and_unevaluated(repo: Repo) -> None
     assert report.count("case") == 1
 
 
-def test_cases_of_this_repository_follow_the_documented_rules() -> None:
-    report = run_check(REPOSITORY_ROOT)
+def test_cases_of_this_repository_follow_the_documented_rules(repository_report: Report) -> None:
+    report = repository_report
     assert [f.render() for f in report.sorted_findings() if f.code.value.startswith("PGC")] == []
 
 

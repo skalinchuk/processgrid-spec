@@ -7,7 +7,8 @@ import pytest
 
 from pgspec.cli import main
 from pgspec.config import JSON_SCHEMA_DIALECT, SPEC_BASE_URI
-from pgspec.schemas import is_schema_path, schema_id
+from pgspec.findings import Code, Finding
+from pgspec.schemas import is_schema_path, load_schemas, schema_id
 
 from .conftest import Repo
 
@@ -445,3 +446,26 @@ def test_identifier_that_is_not_a_uri_is_a_finding_not_a_crash(repo: Repo) -> No
         f"schemas/index.json#/a: PGE002 '{A}' is not a valid schema file of this repository",
     ]
     assert repo.check().schemas == 3
+
+
+def test_loading_the_same_schema_files_again_gives_the_same_outcome(repo: Repo) -> None:
+    repo.schema("schemas/a.schema.json", {"type": "object", "additionalProperties": False})
+    files = ["schemas/a.schema.json"]
+    first, findings, count = load_schemas(repo.root, files)
+    findings.append(Finding("x", Code.INTERNAL_ERROR, "changed by a caller"))
+    again, unchanged, _ = load_schemas(repo.root, files)
+    assert again is first
+    assert (unchanged, count) == ([], 1)
+    repo.schema("schemas/a.schema.json", {"type": "array", "additionalProperties": False})
+    changed, _, _ = load_schemas(repo.root, files)
+    assert changed is not first
+    assert changed.schemas["schemas/a.schema.json"]["type"] == "array"
+    # A file that cannot be read is not remembered: it is a finding each time.
+    missing, problems, _ = load_schemas(repo.root, ["schemas/b.schema.json"])
+    assert missing.schemas == {}
+    assert [f.code for f in problems] == [Code.UNREADABLE]
+    for index in range(10):
+        repo.schema("schemas/a.schema.json", {"title": f"Sample {index}"})
+        assert load_schemas(repo.root, files)[0].schemas["schemas/a.schema.json"]["title"] == (
+            f"Sample {index}"
+        )

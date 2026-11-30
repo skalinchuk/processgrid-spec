@@ -19,6 +19,7 @@ from pgspec.conformance import (
     execute,
     expected_codes,
     result_document,
+    schema_level_execution,
     schema_of,
 )
 from pgspec.coverage import rule_identifiers, unreachable_schema_codes
@@ -342,13 +343,14 @@ def test_at_least_sixty_schema_level_cases_are_executed_and_pass(
     for path in suite_cases():
         case = load_document(path)
         assert isinstance(case, dict)
-        if awaiting(case, schemas, table) is not None:
+        execution = schema_level_execution(case, schemas, table)
+        if execution is None:
             continue
         executed += 1
         expect = case["expect"]
         assert isinstance(expect, dict)
         invalid += expect["outcome"] == "invalid"
-        assert execute(case, schemas, table).passed, path.name
+        assert execution.passed, path.name
     assert invalid >= 60
     assert executed >= invalid
 

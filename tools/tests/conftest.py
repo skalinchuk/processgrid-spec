@@ -37,6 +37,12 @@ def repository_table() -> DiagnosticTable:
     return load_table(REPOSITORY_ROOT)
 
 
+@pytest.fixture(scope="session")
+def repository_report() -> Report:
+    """Return the whole check of this repository, run once for every test that reads it."""
+    return run_check(REPOSITORY_ROOT)
+
+
 class NetworkAccessError(AssertionError):
     """Raised when code under test tries to open a socket."""
 

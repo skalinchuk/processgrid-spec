@@ -537,11 +537,47 @@ def _check_schema(
     return findings
 
 
+# The outcomes of loading, by the paths and bytes of the schema files they were loaded from.
+_LOADED: dict[tuple[tuple[str, bytes], ...], tuple[SchemaSet, list[Finding], int]] = {}
+# How many outcomes are kept; the oldest is dropped first.
+_LOADED_LIMIT = 8
+
+
+def forget_loaded_schemas() -> None:
+    """Drop every remembered outcome of loading, for a caller that changes how schemas load."""
+    _LOADED.clear()
+
+
+def _snapshot(root: Path, files: list[str]) -> tuple[tuple[str, bytes], ...] | None:
+    """Return the paths and bytes of the schema files, or ``None`` when one cannot be read."""
+    try:
+        return tuple((path, (root / path).read_bytes()) for path in files if is_schema_path(path))
+    except OSError:
+        return None
+
+
 def load_schemas(root: Path, files: list[str]) -> tuple[SchemaSet, list[Finding], int]:
     """Load and check every schema file among ``files``.
 
-    Returns the usable schemas, the findings, and the number of schema files seen.
+    Returns the usable schemas, the findings, and the number of schema files seen. The
+    outcome depends only on the paths and the bytes of the schema files, so loading the
+    same files again, here or in a copy of the tree, returns the outcome already computed;
+    the set is never changed by its users.
     """
+    snapshot = _snapshot(root, files)
+    if snapshot is not None and snapshot in _LOADED:
+        schema_set, findings, count = _LOADED[snapshot]
+        return schema_set, list(findings), count
+    loaded = _load_schemas(root, files)
+    if snapshot is not None:
+        if len(_LOADED) >= _LOADED_LIMIT:
+            del _LOADED[next(iter(_LOADED))]
+        _LOADED[snapshot] = loaded
+    schema_set, findings, count = loaded
+    return schema_set, list(findings), count
+
+
+def _load_schemas(root: Path, files: list[str]) -> tuple[SchemaSet, list[Finding], int]:
     findings: list[Finding] = []
     schemas: dict[str, dict[str, JsonValue]] = {}
     paths = [path for path in files if is_schema_path(path)]
