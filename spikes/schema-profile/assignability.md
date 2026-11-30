@@ -14,7 +14,7 @@ The check walks both schemas together. A pair of positions is compared at most o
 4. **The source lists its values** (`const`, `enum`): every value that the source accepts must be valid against the target. This is exact.
 5. **The source accepts everything** and the target does not: false.
 6. **The source has a type**: each of its types (two for a nullable `type: [T, "null"]`) is checked on its own, as the part of the source with that JSON type:
-   1. **Target union.** The profile's union rule means an instance selects its branch by its JSON type and, for an object, by its discriminator. The branch whose type set holds the type is the only candidate; for objects, the source must require the discriminator and fix it by `const` or `enum`, and is split into one narrowed source per value, each compared with the branch that has that value.
+   1. **Target union.** The profile's union rule means an instance selects its branch by its JSON type and, for an object, by its discriminator. When one branch has a type set that holds the type, it is the only candidate and the part is compared with it, objects included; when several object branches do, the source must require the discriminator and fix it by `const` or `enum`, and is split into one narrowed source per value, each compared with the branch that has that value.
    2. **Finite part.** `null`, `boolean`, a bounded integer lattice of at most 1000 values, and a string of `maxLength: 0` are enumerated and validated against the target.
    3. **Finite target.** A target that lists values accepts only a source that lists values or is enumerable (numbers with a small lattice included).
    4. **Types.** `integer` fits `integer` and `number`; `number` fits `integer` only when every number of the source is an integer (an integral `multipleOf`).
@@ -49,7 +49,7 @@ Let *m* and *n* be the numbers of subschemas of the source and the target. The s
 - branch selection in a target union, linear in its branches;
 - pattern inclusion, which is PSPACE-complete in general: the subset construction can be exponential in the size of the patterns. The product is bounded by the budget, and the patterns emitters produce are small: the largest in the corpus, Zod's date pattern, is compared with a date pattern in under 5 ms.
 
-On the pair corpus, all 249 verdicts take 0.03 s together.
+On the pair corpus, all 251 verdicts take 0.03 s together.
 
 ## Conservative cases
 
@@ -78,7 +78,7 @@ In each case below the inclusion holds, the algorithm answers false, and a pair 
 
 ## Results
 
-- 249 pairs in [`pairs/`](pairs), 135 with verdict true and 114 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
+- 251 pairs in [`pairs/`](pairs), 136 with verdict true and 115 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
 - The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 142 pairs that are true or conservative, except for 17 whose sources have fewer instances, which are then all drawn; [`pairs-report.md`](pairs-report.md) gives the draws and the distinct values of each pair. None is rejected by the target.
 - For all 107 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 7 conservative pairs was one found.
 - Across emitters ([`cross-emitter.md`](cross-emitter.md)): of the 314 ordered pairs of libraries over the shapes both of them can use, 258 are assignable. Most of the 56 that are not are real differences between the libraries: Zod bounds integers to the safe range, Zod's `date-time` requires the offset `Z`, Pydantic's `Decimal` also accepts numbers, Zod's `bytes` is a base64 pattern; the rest are the format-and-pattern conservative case above.

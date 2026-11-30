@@ -106,3 +106,11 @@
   source: {type: object, properties: {kind: {const: 1}, x: {type: string}}, required: [kind, x], additionalProperties: false}
   target: {anyOf: [{type: object, properties: {kind: {const: true}, x: {type: string}}, required: [kind, x], additionalProperties: false}, {type: object, properties: {kind: {const: 1}, x: {type: integer}}, required: [kind, x], additionalProperties: false}]}
   expected: false
+- name: record-into-record-or-null
+  source: {type: object, properties: {x: {type: string}}, required: [x], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {x: {type: string}}, required: [x], additionalProperties: false}, {type: "null"}]}
+  expected: true
+- name: record-into-record-or-null-wrong-member
+  source: {type: object, properties: {x: {type: integer}}, required: [x], additionalProperties: false}
+  target: {anyOf: [{type: object, properties: {x: {type: string}}, required: [x], additionalProperties: false}, {type: "null"}]}
+  expected: false
