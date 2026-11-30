@@ -1,0 +1,84 @@
+formatVersion: 1
+id: validation-remote-adapter-undeclared
+type: validation
+title: A remote skill whose adapter no package declares
+description: "`lab-tools/tool-call` is not among the `adapters` of any package available to the skill: reported at `adapter`. The configuration of an adapter that does not resolve is not checked."
+tags:
+  - skills
+  - packages
+rules:
+  - PGV092
+given:
+  manifests:
+    lab-tools/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-tools
+        version: "1.3.0"
+      spec:
+        connectionTypes:
+          lab-tools/tool-server:
+            description: A server of the tool protocol, reached over HTTPS.
+            configuration:
+              type: object
+              properties:
+                url:
+                  type: string
+              required:
+                - url
+              additionalProperties: false
+        adapters:
+          lab-tools/tool-protocol:
+            description: Calls one operation of a server of the tool protocol.
+            configuration:
+              type: object
+              properties:
+                operation:
+                  type: string
+                  minLength: 1
+              required:
+                - operation
+              additionalProperties: false
+    lab-tools/skills/book-slot.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: book-slot
+        version: "1.0.0"
+      spec:
+        description: Books a slot on an instrument of the laboratory.
+        input:
+          type: object
+          properties:
+            instrument:
+              type: string
+          required:
+            - instrument
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            slot:
+              type: string
+          required:
+            - slot
+          additionalProperties: false
+        effects:
+          - network.write
+        connections:
+          scheduler: lab-tools/tool-server
+        implementation:
+          kind: remote
+          adapter: lab-tools/tool-call
+          endpoint:
+            connection: scheduler
+          configuration:
+            operation: book-slot
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV092
+      pointer: "/spec/implementation/adapter"
+      source: lab-tools/skills/book-slot.yaml
+      severity: error

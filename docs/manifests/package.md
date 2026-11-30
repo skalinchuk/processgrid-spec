@@ -51,6 +51,7 @@ spec:
 | `effects` | The effects it declares, in the form of [`effect-declarations.schema.json`](../../schemas/common/effect-declarations.schema.json). |
 | `triggerTypes` | The trigger types it declares, in the form of [`trigger-type-declarations.schema.json`](../../schemas/common/trigger-type-declarations.schema.json). |
 | `connectionTypes` | The connection types it declares, in the form of [`connection-type-declarations.schema.json`](../../schemas/common/connection-type-declarations.schema.json). |
+| `adapters` | The [adapters](#adapters) it declares for `remote` skills. |
 
 The version of a package and the versions of the manifests in it are independent of each other. A package version is immutable like every other version: the [digest of the package](../versioning.md#the-digest-of-a-package) is its identity, and [Immutability](../versioning.md#immutability) applies to it unchanged.
 
@@ -74,6 +75,8 @@ Selection is done when the lockfile is written. Once it exists, the versions it 
 
 `exports` lists, by kind, the names of the manifests that other packages may use: `skills`, `agents`, `processes`, `connections` and `evalSuites`. Every version of an exported manifest that the package holds is exported. A manifest that is not exported is private to its package.
 
+A `Trigger`, an `Environment` and a `Policy` cannot be exported, and the schema has no member for them. Each of them applies to the deployment of its own package — a trigger starts runs of a process, an environment binds what runs there, a policy decides what is promoted into an environment — and no manifest of another package refers to one of them. A package that wants the same trigger, environment or policy as another writes its own.
+
 A manifest of a package can see the manifests of its own package, all of them, and the exported manifests of the packages its package depends on directly; it cannot see a package that is only a dependency of a dependency. A [reference](common.md#references-to-manifests) `name@range` in a position that requires a kind resolves among the manifests of that kind and name that the manifest can see:
 
 - When manifests of that kind and name are visible from more than one package, the reference is ambiguous, and that is an error.
@@ -83,13 +86,44 @@ A reference that resolves to a manifest of another package is recorded in the lo
 
 ## Extension points
 
-A package extends what the core defines in three ways, each declared in its descriptor, each named in the namespace of the package — the name of the package, `/` and a local name — so that two packages never declare the same name and no package can redefine what the core defines:
+A package extends what the core defines in four ways, each declared in its descriptor, each named in the namespace of the package — the name of the package, `/` and a local name — so that two packages never declare the same name and no package can redefine what the core defines:
 
 - **Effects**, in `effects`: the rules are in [Effects of packages](common.md#effects-of-packages).
 - **Trigger types**, in `triggerTypes`: the rules are in [Trigger types of packages](trigger.md#trigger-types-of-packages).
 - **Connection types**, in `connectionTypes`: the rules are in [Declaring a connection type](connection.md#declaring-a-connection-type).
+- **Adapters**, in `adapters`: the rules are in [Adapters](#adapters) below.
 
 A declaration is visible to the manifests of the declaring package and of every package that depends on it directly.
+
+### Adapters
+
+An **adapter** is the part of an engine that calls one kind of external endpoint for a [`remote` skill](skill.md#remote), such as a server of a tool protocol or an HTTP interface described by a document. A package declares its adapters in `adapters`, a map from the name of each adapter, `<package>/<name>`, to its declaration:
+
+```yaml
+adapters:
+  lab-tools/tool-protocol:
+    description: Calls one operation of a server of the tool protocol with the input of the skill as its arguments, and returns the result of the operation as the output.
+    configuration:
+      type: object
+      properties:
+        operation:
+          type: string
+          minLength: 1
+      required:
+        - operation
+      additionalProperties: false
+```
+
+| Member of a declaration | Required | Meaning |
+| --- | --- | --- |
+| `description` | yes | What kind of endpoint the adapter calls, how it maps the input and the output of a skill onto a call, and what its configuration means. |
+| `configuration` | yes | The schema of the `configuration` that a remote skill gives the adapter, a [type](common.md#types): inline, or a reference to a schema file of the package. |
+
+- The name of an adapter MUST be in the namespace of the declaring package ([PGV071](../validation.md#pgv071)).
+- The root of the configuration schema MUST be a closed object, a record with `additionalProperties: false` ([PGV122](../validation.md#pgv122)), so that what a skill writes in its configuration is checked member by member; a configuration never holds a secret, which comes from the connection of the endpoint.
+- The `adapter` of a remote skill resolves to an adapter declared by a package available to the skill — its own package or a package its package depends on directly ([PGV092](../validation.md#pgv092)) — and the skill's `configuration`, `{}` when it is left out, MUST be valid against the configuration schema of that adapter ([PGV093](../validation.md#pgv093)).
+
+The declaration names and describes the adapter; the code that implements it belongs to the engine, or is installed into it, as the engine defines. An engine that has no implementation of an adapter cannot run the skills that use it.
 
 ## The lockfile
 
@@ -144,6 +178,7 @@ The static rules of a package and its lockfile — the rules beyond the schemas,
 - [PGV069](../validation.md#pgv069) — Export names no manifest of the package.
 - [PGV070](../validation.md#pgv070) — Two packages export the same manifest.
 - [PGV071](../validation.md#pgv071) — Declared name is outside the namespace of its package.
+- [PGV122](../validation.md#pgv122) — Configuration of an adapter is not a closed record.
 - [PGV072](../validation.md#pgv072) — Package contains a symbolic link.
 - [PGV018](../validation.md#pgv018) — File reference leads outside the package.
 - [PGV073](../validation.md#pgv073) — Lockfile does not match the package.

@@ -1797,6 +1797,16 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "validation-adapter-configuration-open",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV122"
+    },
+    {
+      "id": "validation-adapter-in-other-namespace",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV071"
+    },
+    {
       "id": "validation-agent-skill-listed-twice",
       "outcome": "skip",
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV094"
@@ -3773,6 +3783,25 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `registry`"
     },
     {
+      "id": "validation-remote-adapter-declared",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-remote-adapter-undeclared",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV092"
+    },
+    {
+      "id": "validation-remote-configuration-invalid",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV093"
+    },
+    {
+      "id": "validation-remote-configuration-left-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV093"
+    },
+    {
       "id": "validation-schema-agent-approval-without-effect",
       "outcome": "pass"
     },
@@ -4431,10 +4460,10 @@
     }
   ],
   "totals": {
-    "cases": 933,
-    "pass": 242,
+    "cases": 939,
+    "pass": 243,
     "fail": 0,
-    "skip": 691,
+    "skip": 696,
     "error": 0
   }
 }

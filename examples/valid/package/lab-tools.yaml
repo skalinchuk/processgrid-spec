@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: lab-tools
+  version: 1.3.0
+  description: Access to the booking tools of the laboratory through a tool protocol.
+spec:
+  connectionTypes:
+    lab-tools/tool-server:
+      description: A server of the tool protocol, reached over HTTPS.
+      configuration:
+        type: object
+        properties:
+          url:
+            type: string
+            format: uri
+        required:
+          - url
+        additionalProperties: false
+      secrets:
+        token:
+          description: The bearer token the server expects.
+          required: true
+  adapters:
+    lab-tools/tool-protocol:
+      description: Calls one operation of a server of the tool protocol with the input of the skill as its arguments, and returns the result of the operation as the output.
+      configuration:
+        type: object
+        properties:
+          operation:
+            type: string
+            minLength: 1
+        required:
+          - operation
+        additionalProperties: false

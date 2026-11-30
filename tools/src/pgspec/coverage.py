@@ -24,13 +24,6 @@ ENGINE_SPECIFIC = {
     ),
     "PGV042": "which providers of models an engine recognises is up to the engine",
     "PGV091": "which runtimes of code an engine supports is up to the engine",
-    "PGV092": (
-        "which adapters are supplied, and by whom, is up to the engine: no manifest declares an "
-        "adapter"
-    ),
-    "PGV093": (
-        "the configuration schema of an adapter belongs to the adapter, which the engine supplies"
-    ),
     "PGV095": "the currencies an engine can account cost in are up to the engine",
     "PGX309": (
         "the cost limit of an evaluation is a permission of an engine (MAY), not a requirement "

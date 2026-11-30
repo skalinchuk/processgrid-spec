@@ -1,0 +1,48 @@
+formatVersion: 1
+id: validation-adapter-in-other-namespace
+type: validation
+title: A package that declares an adapter in the namespace of another
+description: "`lab-tools` declares `lab-bench/tool-protocol`, which is in the namespace of another package: reported at the name."
+tags:
+  - skills
+  - packages
+rules:
+  - PGV071
+given:
+  manifests:
+    lab-tools/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-tools
+        version: "1.3.0"
+      spec:
+        connectionTypes:
+          lab-tools/tool-server:
+            description: A server of the tool protocol, reached over HTTPS.
+            configuration:
+              type: object
+              properties:
+                url:
+                  type: string
+              required:
+                - url
+              additionalProperties: false
+        adapters:
+          lab-bench/tool-protocol:
+            description: Calls one operation of a server of the tool protocol.
+            configuration:
+              type: object
+              properties:
+                operation:
+                  type: string
+                  minLength: 1
+              required:
+                - operation
+              additionalProperties: false
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV071
+      pointer: "/spec/adapters/lab-bench~1tool-protocol"
+      severity: error

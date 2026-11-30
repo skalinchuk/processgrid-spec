@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/schemas/package.schema.json",
   "title": "Package",
-  "description": "A `Package` manifest, the descriptor of a package, kept in the file `processgrid.yaml` at the root of the package. It names and versions the package, lists the packages it depends on with a version range each, says which of its manifests other packages may use, and declares the extension points the package adds: effects and trigger types. `Package` is a versioned kind. Explained in docs/manifests/package.md.",
+  "description": "A `Package` manifest, the descriptor of a package, kept in the file `processgrid.yaml` at the root of the package. It names and versions the package, lists the packages it depends on with a version range each, says which of its manifests other packages may use, and declares the extension points the package adds: effects, trigger types, connection types and adapters. `Package` is a versioned kind. Explained in docs/manifests/package.md.",
   "type": "object",
   "properties": {
     "apiVersion": {
@@ -53,6 +53,9 @@
         "connectionTypes": {
           "description": "The connection types the package declares, each named in the namespace of the package.",
           "$ref": "common/connection-type-declarations.schema.json"
+        },
+        "adapters": {
+          "$ref": "#/$defs/adapters"
         }
       },
       "additionalProperties": false
@@ -87,7 +90,7 @@
       }
     },
     "exports": {
-      "description": "The manifests of the package that the packages depending on it may use, listed by kind and name. Every version of an exported manifest that the package holds is exported. A manifest that is not listed is private to the package.",
+      "description": "The manifests of the package that the packages depending on it may use, listed by kind and name: skills, agents, processes, connections and suites, the kinds another package can refer to. Every version of an exported manifest that the package holds is exported. A manifest that is not listed is private to the package; a `Trigger`, an `Environment` and a `Policy` are always private, because they apply to the deployment of their own package and no manifest of another package refers to them.",
       "type": "object",
       "properties": {
         "skills": {
@@ -116,6 +119,39 @@
       },
       "minItems": 1,
       "uniqueItems": true
+    },
+    "adapters": {
+      "description": "The adapters the package declares, each named in the namespace of the package, such as `lab-tools/tool-protocol`: a map from the name of each adapter to its declaration. A `remote` skill names one in its `adapter`. The map is open because its keys are names.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of the adapter: the name of the declaring package, `/` and a local name.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 127
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/adapter"
+      }
+    },
+    "adapter": {
+      "description": "The declaration of one adapter: what kind of endpoint it calls and the schema of the configuration that a remote skill gives it.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What kind of endpoint the adapter calls, how it maps the input and the output of a skill onto a call, and what its configuration means.",
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration": {
+          "description": "The schema of the `configuration` of a remote skill that uses the adapter, a type of the type profile: inline, or a reference to a schema file of the package. Its root is a closed object.",
+          "$ref": "common/type-reference.schema.json"
+        }
+      },
+      "required": [
+        "description",
+        "configuration"
+      ],
+      "additionalProperties": false
     }
   }
 }

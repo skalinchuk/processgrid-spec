@@ -717,7 +717,7 @@
       "definedIn": "docs/validation.md#pgv091"
     },
     "PGV092": {
-      "title": "Adapter is not supplied by an available package",
+      "title": "Adapter is not declared by an available package",
       "severity": "error",
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv092"
@@ -889,6 +889,12 @@
       "severity": "error",
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv121"
+    },
+    "PGV122": {
+      "title": "Configuration of an adapter is not a closed record",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv122"
     },
     "PGV123": {
       "title": "Assignee does not exist in the environment",
