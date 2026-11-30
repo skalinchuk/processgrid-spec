@@ -1,0 +1,2795 @@
+{
+  "description": "Paired controls in the format of the expression jobs: the reference and the misspelt-field expressions of seven tasks, in the languages each task is written in.",
+  "jobs": [
+    {
+      "task": "create-intake-route",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " input.volumeMl > 5.0 && input.status == 'received' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "create-intake-route",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " input.volumMl > 5.0 && input.status == 'received' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "volumMl"
+    },
+    {
+      "task": "create-intake-route",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " input.volumeMl > 5 and input.status = 'received' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "create-intake-route",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " input.volumMl > 5 and input.status = 'received' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "volumMl"
+    },
+    {
+      "task": "create-intake-route",
+      "language": "jmespath",
+      "solution": "reference",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " input.volumeMl > `5` && input.status == 'received' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "create-intake-route",
+      "language": "jmespath",
+      "solution": "misspelt-field",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " input.volumMl > `5` && input.status == 'received' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "volumMl"
+    },
+    {
+      "task": "change-qc-summary",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/qc.yaml",
+      "pointer": "/spec/steps/2/input/count",
+      "form": "whole",
+      "text": " steps.measure.output.readings.filter(r, r.value > 0.0).size() ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "operator": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "readings",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "change-qc-summary",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/qc.yaml",
+      "pointer": "/spec/steps/2/input/count",
+      "form": "whole",
+      "text": " steps.measure.output.readings.filter(r, r.valeu > 0.0).size() ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "operator": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "readings",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "valeu"
+    },
+    {
+      "task": "change-qc-summary",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/qc.yaml",
+      "pointer": "/spec/steps/2/input/count",
+      "form": "whole",
+      "text": " $count(steps.measure.output.readings[value > 0]) ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "operator": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "readings",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "change-qc-summary",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/qc.yaml",
+      "pointer": "/spec/steps/2/input/count",
+      "form": "whole",
+      "text": " $count(steps.measure.output.readings[valeu > 0]) ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "operator": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "readings",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "valeu"
+    },
+    {
+      "task": "change-qc-summary",
+      "language": "jmespath",
+      "solution": "reference",
+      "file": "processes/qc.yaml",
+      "pointer": "/spec/steps/2/input/count",
+      "form": "whole",
+      "text": " length(steps.measure.output.readings[?value > `0`]) ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "operator": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "readings",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "change-qc-summary",
+      "language": "jmespath",
+      "solution": "misspelt-field",
+      "file": "processes/qc.yaml",
+      "pointer": "/spec/steps/2/input/count",
+      "form": "whole",
+      "text": " length(steps.measure.output.readings[?valeu > `0`]) ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "operator": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "readings",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "valeu"
+    },
+    {
+      "task": "change-add-payment-approval",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/payment.yaml",
+      "pointer": "/spec/steps/0/input/reference",
+      "form": "whole",
+      "text": " input.payment.method == 'card' ? input.payment.last4 : input.payment.iban ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "payment": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "card"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "last4"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "bank"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "iban"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "payment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "change-add-payment-approval",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/payment.yaml",
+      "pointer": "/spec/steps/0/input/reference",
+      "form": "whole",
+      "text": " input.payment.method == 'card' ? input.payment.last4 : input.payment.ibna ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "payment": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "card"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "last4"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "bank"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "iban"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "payment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "ibna"
+    },
+    {
+      "task": "change-add-payment-approval",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/payment.yaml",
+      "pointer": "/spec/steps/0/input/reference",
+      "form": "whole",
+      "text": " input.payment.method = 'card' ? input.payment.last4 : input.payment.iban ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "payment": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "card"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "last4"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "bank"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "iban"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "payment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "change-add-payment-approval",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/payment.yaml",
+      "pointer": "/spec/steps/0/input/reference",
+      "form": "whole",
+      "text": " input.payment.method = 'card' ? input.payment.last4 : input.payment.ibna ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "payment": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "card"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "last4"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "bank"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "iban"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "payment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "ibna"
+    },
+    {
+      "task": "change-add-payment-approval",
+      "language": "jmespath",
+      "solution": "reference",
+      "file": "processes/payment.yaml",
+      "pointer": "/spec/steps/0/input/reference",
+      "form": "whole",
+      "text": " input.payment.last4 || input.payment.iban ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "payment": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "card"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "last4"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "bank"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "iban"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "payment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "change-add-payment-approval",
+      "language": "jmespath",
+      "solution": "misspelt-field",
+      "file": "processes/payment.yaml",
+      "pointer": "/spec/steps/0/input/reference",
+      "form": "whole",
+      "text": " input.payment.last4 || input.payment.ibna ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "payment": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "card"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "last4"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "const": "bank"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "iban"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "payment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "ibna"
+    },
+    {
+      "task": "create-label-template",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/label.yaml",
+      "pointer": "/spec/steps/0/input/label",
+      "form": "template",
+      "text": " input.sampleId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null,
+      "value": "Sample ${ input.sampleId } received",
+      "offset": 9
+    },
+    {
+      "task": "create-label-template",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/label.yaml",
+      "pointer": "/spec/steps/0/input/label",
+      "form": "template",
+      "text": " input.sampelId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "sampelId",
+      "value": "Sample ${ input.sampelId } received",
+      "offset": 9
+    },
+    {
+      "task": "create-label-template",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/label.yaml",
+      "pointer": "/spec/steps/0/input/label",
+      "form": "template",
+      "text": " input.sampleId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null,
+      "value": "Sample ${ input.sampleId } received",
+      "offset": 9
+    },
+    {
+      "task": "create-label-template",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/label.yaml",
+      "pointer": "/spec/steps/0/input/label",
+      "form": "template",
+      "text": " input.sampelId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "sampelId",
+      "value": "Sample ${ input.sampelId } received",
+      "offset": 9
+    },
+    {
+      "task": "create-label-template",
+      "language": "jmespath",
+      "solution": "reference",
+      "file": "processes/label.yaml",
+      "pointer": "/spec/steps/0/input/label",
+      "form": "template",
+      "text": " input.sampleId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null,
+      "value": "Sample ${ input.sampleId } received",
+      "offset": 9
+    },
+    {
+      "task": "create-label-template",
+      "language": "jmespath",
+      "solution": "misspelt-field",
+      "file": "processes/label.yaml",
+      "pointer": "/spec/steps/0/input/label",
+      "form": "template",
+      "text": " input.sampelId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "sampelId",
+      "value": "Sample ${ input.sampelId } received",
+      "offset": 9
+    },
+    {
+      "task": "repair-optional-note",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/notes.yaml",
+      "pointer": "/spec/steps/3/input/note",
+      "form": "whole",
+      "text": " has(input.note) ? input.note : 'none' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "repair-optional-note",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/notes.yaml",
+      "pointer": "/spec/steps/3/input/note",
+      "form": "whole",
+      "text": " has(input.noet) ? input.note : 'none' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "noet"
+    },
+    {
+      "task": "repair-optional-note",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/notes.yaml",
+      "pointer": "/spec/steps/3/input/note",
+      "form": "whole",
+      "text": " $exists(input.note) ? input.note : 'none' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "repair-optional-note",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/notes.yaml",
+      "pointer": "/spec/steps/3/input/note",
+      "form": "whole",
+      "text": " $exists(input.noet) ? input.note : 'none' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "noet"
+    },
+    {
+      "task": "repair-optional-note",
+      "language": "jmespath",
+      "solution": "reference",
+      "file": "processes/notes.yaml",
+      "pointer": "/spec/steps/3/input/note",
+      "form": "whole",
+      "text": " input.note || 'none' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "repair-optional-note",
+      "language": "jmespath",
+      "solution": "misspelt-field",
+      "file": "processes/notes.yaml",
+      "pointer": "/spec/steps/3/input/note",
+      "form": "whole",
+      "text": " input.noet || 'none' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "noet"
+    },
+    {
+      "task": "repair-nullable-close",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/close.yaml",
+      "pointer": "/spec/outputs/closed",
+      "form": "whole",
+      "text": " input.closedAt != null ? input.closedAt : 'open' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "repair-nullable-close",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/close.yaml",
+      "pointer": "/spec/outputs/closed",
+      "form": "whole",
+      "text": " input.closedAd != null ? input.closedAt : 'open' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "closedAd"
+    },
+    {
+      "task": "repair-nullable-close",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/close.yaml",
+      "pointer": "/spec/outputs/closed",
+      "form": "whole",
+      "text": " input.closedAt ? input.closedAt : 'open' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "repair-nullable-close",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/close.yaml",
+      "pointer": "/spec/outputs/closed",
+      "form": "whole",
+      "text": " input.closedAd ? input.closedAt : 'open' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "closedAd"
+    },
+    {
+      "task": "repair-nullable-close",
+      "language": "jmespath",
+      "solution": "reference",
+      "file": "processes/close.yaml",
+      "pointer": "/spec/outputs/closed",
+      "form": "whole",
+      "text": " input.closedAt || 'open' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "repair-nullable-close",
+      "language": "jmespath",
+      "solution": "misspelt-field",
+      "file": "processes/close.yaml",
+      "pointer": "/spec/outputs/closed",
+      "form": "whole",
+      "text": " input.closedAd || 'open' ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "closedAd"
+    },
+    {
+      "task": "create-tag-filter",
+      "language": "cel",
+      "solution": "reference",
+      "file": "processes/tags.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " 'urgent' in input.tags && input.tags.distinct().size() > 1 ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "create-tag-filter",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/tags.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " 'urgent' in input.tgas && input.tags.distinct().size() > 1 ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "tgas"
+    },
+    {
+      "task": "create-tag-filter",
+      "language": "jsonata",
+      "solution": "reference",
+      "file": "processes/tags.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " 'urgent' in input.tags ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": null
+    },
+    {
+      "task": "create-tag-filter",
+      "language": "jsonata",
+      "solution": "misspelt-field",
+      "file": "processes/tags.yaml",
+      "pointer": "/spec/steps/1/when",
+      "form": "whole",
+      "text": " 'urgent' in input.tgas ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "tgas"
+    },
+    {
+      "task": "create-intake-route",
+      "language": "cel",
+      "solution": "misspelt-field",
+      "file": "processes/intake.yaml",
+      "pointer": "/spec/steps/0/input/id",
+      "form": "whole",
+      "text": " input.sampleId ",
+      "scope": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "sampleId": {
+              "type": "string"
+            },
+            "volumeMl": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "received",
+                "stored",
+                "discarded"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null",
+                  "description": "Not closed yet."
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sampleId",
+            "volumeMl",
+            "status",
+            "closedAt",
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expectMisspelt": "volumMl"
+    }
+  ]
+}
