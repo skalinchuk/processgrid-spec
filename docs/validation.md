@@ -118,8 +118,10 @@ So a step reads `steps.<d>.output` where, on every path from the start of the pr
 | `subprocess` | With `mode: sync`, the output type of the process its `uses` resolves to; with `detached`, `{"type": "object", "properties": {"runId": R}, "required": ["runId"], "additionalProperties": false}`, with *R* the schema [`runId`](../schemas/common/run.schema.json) of the shared values of runs. |
 | `map` | `{"type": "array", "items": B}`, with *B* the result type of its `body`. |
 | `parallel` | With `join: all`, a closed record with one required property for each branch, named after it, whose schema is the result type of the branch. With `join: first`, `anyOf` of one closed record for each branch, with the required properties `branch`, `{"const": <name>}`, and `output`, the result type of the branch. |
-| `wait` | For `until.type: signal`, the payload type of the signal, or `{"type": "object", "additionalProperties": false}` when it declares none; otherwise `{"type": "object", "additionalProperties": false}`. |
+| `wait` | For `until.type: signal`, the payload type of the signal, or the unconstrained type `{}` when it declares none, because the step then completes with whatever the signal carries, of any JSON type, or with `{}` for a signal without a payload ([I-WAIT-4](../semantics/steps/wait.md#a-signal)); otherwise `{"type": "object", "additionalProperties": false}`, the type of the empty object it completes with. |
 | `human` | The form type. |
+
+A wait on a signal without a payload type therefore gives `steps.<id>.output` a type that only a position of the unconstrained type receives: passing it in the `with` of a skill whose input type is an object is [not assignable](../profiles/assignability.md#the-algorithm) and is reported by [PGV021](#pgv021), as an output of 7 would not be valid there. Declaring the `payload` type of the signal gives the output that type, and the wait then consumes only signals whose payload has it.
 
 The **result type** of a sub-graph is the type of the `output` of its `end` steps: the type of the one value when they all have values of the same type, compared as JSON data, and otherwise `anyOf` of the distinct types, in the order of the step identifiers by code point. When that union is not a profile schema, the result type is `{}`, and [PGV024](#pgv024) warns about it.
 

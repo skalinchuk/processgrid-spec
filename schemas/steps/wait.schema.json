@@ -105,7 +105,7 @@
           "maxLength": 63
         },
         "payload": {
-          "description": "The type of the payload of the signal. A signal whose payload does not have it is rejected and does not end the wait. Without it the signal carries no payload.",
+          "description": "The type of the payload of the signal. A signal whose payload does not have it is rejected and does not end the wait. Without it, the wait accepts a signal with any payload, or with none, and its output has the unconstrained type `{}`.",
           "$ref": "../common/type-reference.schema.json"
         }
       },

@@ -16,7 +16,7 @@ This chapter is normative and uses the BCP 14 key words as described in [the int
 
 **I-WAIT-4.** To enter a step whose `until` has the type `signal`: when a signal is available to it (I-WAIT-5), emit `schedule-step` for attempt 1 with the kind `wait`, then `complete-step` for attempt 1 with the signal's `payload`, or `{}` when it has none, as the output, and its `sequence` as `signal`. Otherwise emit `schedule-step`, then, when the step has a timeout, `start-timer` for `<A>/timeout`.
 
-**I-WAIT-5.** A signal is **available** to a wait step when it is a `signal.received` whose `name` is the step's `signal`, it is effective, no `step.completed` in the current state names its sequence as `signal`, and, when the step gives a `payload` type, its payload is valid against that type. The available signal is the one with the lowest sequence. A signal that no wait step consumes stays available for as long as the run is running; a signal whose payload does not have a step's payload type ends no wait of that step.
+**I-WAIT-5.** A signal is **available** to a wait step when it is a `signal.received` whose `name` is the step's `signal`, it is effective, no `step.completed` in the current state names its sequence as `signal`, and, when the step gives a `payload` type, its payload, or `{}` when it has none, is valid against that type. A step that gives no `payload` type accepts every payload, of any JSON type, and a signal without one. The available signal is the one with the lowest sequence. A signal that no wait step consumes stays available for as long as the run is running; a signal whose payload does not have a step's payload type ends no wait of that step.
 
 **I-WAIT-6.** On an effective `signal.received`: among the active wait steps on a signal of that name that have not completed and to which the signal is available, take the one whose first `step.scheduled` has the lowest sequence, and emit `complete-step` for it as in I-WAIT-4. When there is none, emit nothing: the signal stays available.
 
@@ -34,4 +34,4 @@ This chapter is normative and uses the BCP 14 key words as described in [the int
 
 ## Output
 
-The output of a wait step on a signal is the payload of the signal it consumed, or `{}` when the signal has none; that of every other wait step is `{}`.
+The output of a wait step on a signal is the payload of the signal it consumed, as it is, or `{}` when the signal has none; that of every other wait step is `{}`. The static output type that [scope introspection](../../docs/validation.md#the-output-type-of-a-step) gives the step admits every such output: the payload type when the step gives one, which the payload has been checked against (I-WAIT-5), and otherwise the unconstrained type `{}`, since a signal can carry any JSON value.

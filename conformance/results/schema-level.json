@@ -352,6 +352,26 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-scalar-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-signal-without-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-delivers-a-scalar-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-without-payload-at-arrival",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-signal-with-a-wrong-payload-ends-no-wait",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -4376,10 +4396,10 @@
     }
   ],
   "totals": {
-    "cases": 922,
+    "cases": 926,
     "pass": 242,
     "fail": 0,
-    "skip": 680,
+    "skip": 684,
     "error": 0
   }
 }
