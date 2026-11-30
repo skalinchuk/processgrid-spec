@@ -1,0 +1,57 @@
+# Measured run of the authoring benchmark. Identifiers pinned from each vendor's model list and
+# prices from each vendor's pricing page, standard tier, read on 2026-11-30. The cap is US$150
+# less the US$0.91 the pilot of the same day spent, rounded down.
+spend_cap_usd: 149
+languages:
+  - cel
+  - jsonata
+  - jmespath
+correction_rounds: 3
+timeout_s: 600
+retry:
+  attempts: 4
+  initial_delay_s: 2
+  max_delay_s: 60
+models:
+  - name: anthropic-frontier
+    provider: anthropic
+    model: claude-fable-5-2
+    tier: frontier
+    key_env: ANTHROPIC_API_KEY
+    price: {input_per_million: 8, output_per_million: 40}
+    max_output_tokens: 16000
+  - name: anthropic-small
+    provider: anthropic
+    model: claude-haiku-5-5
+    tier: small
+    key_env: ANTHROPIC_API_KEY
+    price: {input_per_million: 0.10, output_per_million: 0.50}
+    max_output_tokens: 16000
+  - name: openai-frontier
+    provider: openai
+    model: gpt-6.2-astra
+    tier: frontier
+    key_env: OPENAI_API_KEY
+    price: {input_per_million: 8, output_per_million: 40}
+    max_output_tokens: 16000
+  - name: openai-small
+    provider: openai
+    model: gpt-6-luna
+    tier: small
+    key_env: OPENAI_API_KEY
+    price: {input_per_million: 0.10, output_per_million: 0.50}
+    max_output_tokens: 16000
+  - name: google-frontier
+    provider: google
+    model: gemini-4-carbon
+    tier: frontier
+    key_env: GEMINI_API_KEY
+    price: {input_per_million: 4, output_per_million: 20}
+    max_output_tokens: 16000
+  - name: google-small
+    provider: google
+    model: gemini-3.5-flash-lite
+    tier: small
+    key_env: GEMINI_API_KEY
+    price: {input_per_million: 0.30, output_per_million: 2.50}
+    max_output_tokens: 16000

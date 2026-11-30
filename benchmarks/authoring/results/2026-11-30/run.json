@@ -1,0 +1,5619 @@
+{
+  "config": {
+    "correction_rounds": 3,
+    "languages": [
+      "cel",
+      "jsonata",
+      "jmespath"
+    ],
+    "models": [
+      {
+        "base_url": null,
+        "key_env": "ANTHROPIC_API_KEY",
+        "max_output_tokens": 16000,
+        "model": "claude-fable-5-2",
+        "name": "anthropic-frontier",
+        "params": {},
+        "price": {
+          "input_per_million": 8.0,
+          "output_per_million": 40.0
+        },
+        "provider": "anthropic",
+        "script": null,
+        "tier": "frontier"
+      },
+      {
+        "base_url": null,
+        "key_env": "ANTHROPIC_API_KEY",
+        "max_output_tokens": 16000,
+        "model": "claude-haiku-5-5",
+        "name": "anthropic-small",
+        "params": {},
+        "price": {
+          "input_per_million": 0.1,
+          "output_per_million": 0.5
+        },
+        "provider": "anthropic",
+        "script": null,
+        "tier": "small"
+      },
+      {
+        "base_url": null,
+        "key_env": "OPENAI_API_KEY",
+        "max_output_tokens": 16000,
+        "model": "gpt-6.2-astra",
+        "name": "openai-frontier",
+        "params": {},
+        "price": {
+          "input_per_million": 8.0,
+          "output_per_million": 40.0
+        },
+        "provider": "openai",
+        "script": null,
+        "tier": "frontier"
+      },
+      {
+        "base_url": null,
+        "key_env": "OPENAI_API_KEY",
+        "max_output_tokens": 16000,
+        "model": "gpt-6-luna",
+        "name": "openai-small",
+        "params": {},
+        "price": {
+          "input_per_million": 0.1,
+          "output_per_million": 0.5
+        },
+        "provider": "openai",
+        "script": null,
+        "tier": "small"
+      },
+      {
+        "base_url": null,
+        "key_env": "GEMINI_API_KEY",
+        "max_output_tokens": 16000,
+        "model": "gemini-4-carbon",
+        "name": "google-frontier",
+        "params": {},
+        "price": {
+          "input_per_million": 4.0,
+          "output_per_million": 20.0
+        },
+        "provider": "google",
+        "script": null,
+        "tier": "frontier"
+      },
+      {
+        "base_url": null,
+        "key_env": "GEMINI_API_KEY",
+        "max_output_tokens": 16000,
+        "model": "gemini-3.5-flash-lite",
+        "name": "google-small",
+        "params": {},
+        "price": {
+          "input_per_million": 0.3,
+          "output_per_million": 2.5
+        },
+        "provider": "google",
+        "script": null,
+        "tier": "small"
+      }
+    ],
+    "spend_cap_usd": 149.0
+  },
+  "finished_at": "2026-11-30T18:43:25+00:00",
+  "format": 1,
+  "message": "every cell completed",
+  "plan": [
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-drift-gate",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-drift-gate",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-payment-approval",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-payment-approval",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-qc-summary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-qc-summary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-retry-and-timeout",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-retry-and-timeout",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-storage-lookup-element",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-storage-lookup-element",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-total-volume",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-total-volume",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-add-urgent-request-filter",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-add-urgent-request-filter",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-filter-map-items",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-filter-map-items",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-promote-canary",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-promote-canary",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-rename-steps",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-rename-steps",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-route-on-instrument-fault",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-route-on-instrument-fault",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-tighten-agent-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-tighten-agent-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "change-wait-for-all-samples",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "change",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "change-wait-for-all-samples",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-aliquot-batch-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-aliquot-batch-process",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-calibration-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-dilution-composite-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-dilution-composite-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-freezer-condition-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-freezer-condition-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-instrument-alarm-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-peak-evaluation-suite",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-peak-evaluation-suite",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-reagent-buyer-agent",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-reagent-buyer-agent",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-release-policy",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-release-policy",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-sample-intake-process",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-sample-intake-process",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-staging-environment",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-staging-environment",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "create-stale-sample-check",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "create",
+      "inexpressible": true,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "create-stale-sample-check",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-agent-and-prompt-skill",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-condition-types",
+      "tier": "frontier"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": true,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-condition-types",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-end-step-and-state",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-end-step-and-state",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-environment-effects",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-environment-effects",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-errors-assign-backoff",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-errors-assign-backoff",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-misnamed-routes",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-misnamed-routes",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-paths-and-edges",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-paths-and-edges",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-policy-gates",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-policy-gates",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-process-schema-errors",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-process-schema-errors",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "anthropic-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "anthropic-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "anthropic-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "openai-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "openai-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "openai-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-frontier",
+      "task": "repair-schedule-trigger",
+      "tier": "frontier"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "cel",
+      "model": "google-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jsonata",
+      "model": "google-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    },
+    {
+      "expressions": false,
+      "family": "repair",
+      "inexpressible": false,
+      "language": "jmespath",
+      "model": "google-small",
+      "task": "repair-schedule-trigger",
+      "tier": "small"
+    }
+  ],
+  "spent_usd": 40.561772,
+  "started_at": "2026-11-30T14:40:26+00:00",
+  "status": "complete"
+}
