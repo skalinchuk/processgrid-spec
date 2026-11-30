@@ -29,6 +29,7 @@ Run it from any directory of the checkout; `make verify` does the same.
 | `shell` | `shellcheck` over `scripts/*.sh` | shellcheck |
 | `workflows` | `actionlint` over `.github/workflows/` | actionlint |
 | `spikes` | the `verify.sh` of every spike in [`spikes/`](../spikes/README.md), one after another, each in its own directory | uv, Node.js and npm, and network access the first time a spike installs its pinned packages |
+| `benchmarks` | the [reference checker of the authoring benchmark](../benchmarks/authoring/checker/README.md): `ruff check`, `ruff format --check`, `pyright`, `mypy`, `pytest` with its coverage floor, and `authoring-check conformance --check`, which runs the validation cases the checker implements and compares the result with `conformance/results/reference-checker.json` | uv |
 
 Each check prints one line, `PASS|FAIL  <name>  <summary>`, and the run ends with a verdict line that names the revision, with `-dirty` when the work tree has changes. The exit status is `0` when every check passed, `1` when a check failed and `2` for an unknown check name. The full output of each check is kept in a log file whose path is printed on failure: under `.verify-logs/` when git ignores that directory, otherwise under `${TMPDIR:-/tmp}`; `VERIFY_LOG_DIR` overrides both.
 
@@ -40,7 +41,8 @@ A check fails when it cannot do its work, and never passes for want of something
 - `spec` fails when the checker counted no schemas, no valid examples, no invalid examples, no cases or no formatted files;
 - `shell` fails when there is no script;
 - `workflows` fails when `.github/workflows/ci.yml` is missing;
-- `spikes` fails when there is no spike, and when a spike has no `verify.sh`.
+- `spikes` fails when there is no spike, and when a spike has no `verify.sh`;
+- `benchmarks` fails when the checker project is missing and when no test passed.
 
 The summary of `spikes` names each spike with `PASS` or `FAIL`, and the check passes only when the `verify.sh` of every spike exited with `0`. A spike that keeps logs of its own is given the directory `spikes-<name>` next to the log of the check, through `VERIFY_LOG_DIR`.
 

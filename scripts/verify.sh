@@ -19,7 +19,8 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
-readonly CHECKS=(lint types tests spec shell workflows spikes)
+readonly CHECKS=(lint types tests spec shell workflows spikes benchmarks)
+readonly CHECKER="benchmarks/authoring/checker"
 readonly CI_WORKFLOW=".github/workflows/ci.yml"
 
 SUMMARY=""
@@ -38,6 +39,8 @@ Checks (all of them when none is named):
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml
   spikes     the verify.sh of every spike under spikes/, each in its own directory
+  benchmarks the reference checker of the authoring benchmark: ruff, pyright, mypy,
+             pytest with its coverage floor, and its conformance result file
 
 A check that finds nothing to check fails.
 TEXT
@@ -257,6 +260,39 @@ check_spikes() {
   joined="$(printf '%s, ' "${results[@]}")"
   SUMMARY="${joined%, }"
   ((failed == 0))
+}
+
+# in_checker COMMAND...: run a command of the locked environment of the benchmark checker.
+in_checker() {
+  (cd "$ROOT/$CHECKER" && uv run --locked "$@")
+}
+
+check_benchmarks() {
+  if [[ ! -f "$ROOT/$CHECKER/pyproject.toml" ]]; then
+    echo "$CHECKER/pyproject.toml is missing"
+    SUMMARY="nothing to check: no $CHECKER"
+    return 1
+  fi
+  need uv || return 1
+  local broken=()
+  in_checker ruff check . || broken+=("ruff check")
+  in_checker ruff format --check . || broken+=("ruff format --check")
+  in_checker pyright || broken+=("pyright")
+  in_checker mypy || broken+=("mypy")
+  local output status=0 result coverage passed
+  output="$(in_checker pytest 2>&1)" || status=$?
+  printf '%s\n' "$output"
+  result="$(printf '%s\n' "$output" | tail -n 1)"
+  coverage="$(printf '%s\n' "$output" | sed -n 's/.*Total coverage: \([0-9.]*%\).*/\1/p' | tail -n 1)"
+  passed="$(printf '%s\n' "$result" | sed -n 's/^\(.*[^0-9]\)\{0,1\}\([0-9][0-9]*\) passed.*/\2/p')"
+  if ((status != 0)) || [[ -z "$passed" ]] || ((passed == 0)); then
+    broken+=("pytest")
+  fi
+  local conformance
+  conformance="$(in_checker authoring-check conformance --check 2>&1)" || broken+=("conformance")
+  printf '%s\n' "$conformance"
+  conclude "${result}${coverage:+; coverage ${coverage}}; $(printf '%s\n' "$conformance" | tail -n 1)" \
+    "${broken[@]}"
 }
 
 log_directory() {

@@ -17,7 +17,8 @@ from .conftest import REPOSITORY_ROOT, Repo, git
 VERIFY = "scripts/verify.sh"
 RENAMED_VERIFY = "scripts/verify"
 FORBIDDEN_TERMS = REPOSITORY_ROOT / "scripts" / "forbidden-terms.sh"
-CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows", "spikes"]
+CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows", "spikes", "benchmarks"]
+CHECKER = "benchmarks/authoring/checker"
 
 # The tests of the verification script run it on a copy of this repository, and one of
 # its checks runs these tests: the marker in the environment stops the recursion there.
@@ -187,8 +188,9 @@ def test_committed_tree_is_green(seeded: Checkout) -> None:
     output = lines(completed)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert [line.split()[:2] for line in output[:-1]] == [["PASS", name] for name in CHECKS]
-    assert output[-2].endswith("  passing PASS")
-    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  7 passed, 0 failed", output[-1])
+    assert output[-3].endswith("  passing PASS")
+    assert "conformance: " in output[-2]
+    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  8 passed, 0 failed", output[-1])
     for name in CHECKS:
         assert (Path(seeded.environment["VERIFY_LOG_DIR"]) / f"{name}.log").is_file()
 
@@ -258,6 +260,13 @@ def seed_workflows(checkout: Checkout) -> None:
     checkout.write(".github/workflows/seeded.yml", "on: push\njobs:\n  broken:\n    steps: []\n")
 
 
+def seed_benchmarks(checkout: Checkout) -> None:
+    checkout.write(
+        f"{CHECKER}/tests/test_seeded.py",
+        '"""Seeded."""\n\n\ndef test_seeded() -> None:\n    assert 1 + 1 == 3\n',
+    )
+
+
 def seed_spikes(checkout: Checkout) -> None:
     checkout.spikes(failing=FAILING_SPIKE, passing=PASSING_SPIKE)
 
@@ -278,6 +287,8 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),
+    ("benchmarks", seed_benchmarks, "failed: pytest"),
+    ("benchmarks", seed_wrong_expected_code, "conformance"),
 ]
 
 
@@ -403,6 +414,10 @@ def empty_required_spike_list(checkout: Checkout) -> None:
     checkout.spikes(required=[], passing=PASSING_SPIKE)
 
 
+def no_checker(checkout: Checkout) -> None:
+    shutil.rmtree(checkout.root / CHECKER)
+
+
 EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("lint", empty_lint, "no Python sources found under tools/src"),
     ("types", empty_lint, "no Python sources found under tools/src"),
@@ -423,6 +438,7 @@ EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("spikes", second_required_spike_missing, "missing: second"),
     ("spikes", no_required_spike_list, "spikes/required.txt is missing"),
     ("spikes", empty_required_spike_list, "nothing to check: spikes/required.txt lists no spikes"),
+    ("benchmarks", no_checker, f"nothing to check: no {CHECKER}"),
 ]
 
 
@@ -453,7 +469,7 @@ def test_check_with_nothing_to_check_fails(
 @pytest.mark.parametrize(
     ("tool", "checks"),
     [
-        ("uv", ["lint", "types", "tests", "spec", "spikes"]),
+        ("uv", ["lint", "types", "tests", "spec", "spikes", "benchmarks"]),
         ("shellcheck", ["shell"]),
         ("actionlint", ["workflows"]),
         ("node", ["spikes"]),
