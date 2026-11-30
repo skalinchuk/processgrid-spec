@@ -1,0 +1,5 @@
+kind: wait
+until:
+  type: timestamp
+  timestamp: 2026-02-31T08:00:00Z
+next: collect
