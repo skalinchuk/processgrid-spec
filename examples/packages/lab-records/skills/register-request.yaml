@@ -1,0 +1,22 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: register-request
+  version: 1.0.0
+  description: Opens the record of a request in the laboratory information management system.
+spec:
+  description: Registers a received request and its samples in the laboratory records and returns the request number under which the laboratory files it. A second delivery of the same invocation returns the number of the first and creates no second record.
+  input:
+    $ref: ../types/registration.schema.json#/$defs/Registration
+  output:
+    $ref: ../types/registration.schema.json#/$defs/Registered
+  effects:
+    - database.write
+    - network.write
+    - lab-records/request.register
+  connections:
+    lims: lab-records/lims
+  implementation:
+    kind: code
+    runtime: typescript
+    entrypoint: src/records.js:registerRequest

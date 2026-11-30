@@ -1,5 +1,5 @@
 """Packages under examples/packages/: every manifest against the schema of its kind, and
-every reference of a package resolved inside the package.
+every reference of a package resolved against what the package can see.
 
 A package is a directory with a descriptor ``processgrid.yaml``. Its manifests are the
 files that the descriptor's ``manifests`` selects, or every YAML file of the package but the
@@ -7,14 +7,19 @@ descriptor. The ``kind`` of each manifest selects its schema through the example
 ``EvalSuite`` is checked against the schema of ``eval-suite``. The lockfile is checked
 against the lockfile schema and every record of a dataset against the record schema.
 
-Beyond the schemas, the references a package makes must resolve inside it: references
-``name@range`` to a manifest of a kind the position allows and a version in the range;
-``$ref`` to schema files, and the definitions they name; file references; the module of a
-TypeScript entrypoint; the connections an environment binds and the local names of
-connections that skills, agents and suites use; the channels of an environment, a trigger
-and a baseline; the environments, suites and metrics a policy names; exports; and the
-packages a lockfile pins, which must be other packages under examples/packages/.
-"""
+Beyond the schemas, the references a package makes must resolve: references ``name@range``
+to a manifest of a kind the position allows and a version in the range, among the manifests
+of the package and the exports of the packages it depends on directly; ``$ref`` to schema
+files, and the definitions they name; file references; the module of a TypeScript
+entrypoint; the connections an environment binds and the local names of connections that
+skills, agents and suites use; the channels of an environment, a trigger and a baseline;
+the environments, suites and metrics a policy names; and exports.
+
+The lockfile is compared with the graph: it pins the packages of the dependency graph, which
+must be other packages under examples/packages/ of the versions and package digests it
+records, and it records every reference that a manifest of a package of the graph makes to
+a manifest of another package, with the kind, package, version and manifest digest that the
+reference resolves to, and nothing else."""
 
 import posixpath
 import re
@@ -30,6 +35,7 @@ from pgspec.config import (
     YAML_SUFFIXES,
 )
 from pgspec.diagnostics import DiagnosticTable
+from pgspec.digests import NoDigestError, document_digest, sha256
 from pgspec.documents import (
     DocumentError,
     JsonValue,
@@ -96,7 +102,7 @@ class Member:
         self.outcome.findings.append(Finding(self.path, code, message, pointer=pointer_of(parts)))
 
     def unresolved(self, message: str, parts: Parts) -> None:
-        """Report a reference that does not resolve inside the package."""
+        """Report a reference that does not resolve to what the package can see."""
         self.report(Code.PACKAGE_REFERENCE_UNRESOLVED, message, parts)
 
 
@@ -121,6 +127,19 @@ class Package:
         """Resolve a relative path against a directory; ``None`` when it leaves the package."""
         joined = posixpath.normpath(posixpath.join(directory, relative))
         return joined if joined.startswith(self.base + "/") else None
+
+    @property
+    def name(self) -> str | None:
+        """Return the name in the descriptor, or ``None`` without a descriptor."""
+        return self.descriptor.name if self.descriptor is not None else None
+
+    def exported(self, member: Member) -> bool:
+        """Tell whether the descriptor exports the manifest to other packages."""
+        if self.descriptor is None:
+            return False
+        group = _EXPORT_GROUPS.get(member.kind)
+        names = _items(_at(self.descriptor.data, ("spec", "exports", group or "")))
+        return group is not None and member.name in names
 
 
 @dataclass
@@ -426,24 +445,108 @@ _USES = {
 }
 
 
-def _check_uses(package: Package, member: Member) -> None:
+@dataclass(frozen=True)
+class Resolved:
+    """A reference from a manifest of one package to a manifest of another, as it resolves.
+
+    ``kind`` is the kind of the manifest the reference resolves to, which is what the lockfile
+    records: a reference in a position that admits several kinds resolves to one of them.
+    """
+
+    source: str
+    kind: str
+    reference: str
+    package: str
+    version: Version
+    digest: str | None
+
+
+def _uses(member: Member) -> Iterator[Use]:
     uses = _USES.get(member.kind)
-    if uses is None:
-        return
-    for parts, reference, kinds in uses(_obj(member.data.get("spec"))):
-        name, _, version_range = reference.partition("@")
-        matching = [
-            m
-            for m in package.of(kinds, name)
-            if m.version is not None and satisfies(m.version, version_range)
-        ]
-        allowed = " or ".join(sorted(kinds))
-        if not matching:
-            message = f"{reference!r} resolves to no {allowed} of the package"
-            member.unresolved(message, parts)
-        elif len({m.kind for m in matching}) > 1:
-            found = ", ".join(sorted({m.kind for m in matching}))
-            member.unresolved(f"{reference!r} is ambiguous: it matches a {found}", parts)
+    if uses is not None:
+        yield from uses(_obj(member.data.get("spec")))
+
+
+def _visible(package: Package, graph: "Graph") -> list[tuple[Package, list[Member]]]:
+    """Return what a manifest of the package sees: its own package, and the exports of the
+    packages it depends on directly."""
+    seen: list[tuple[Package, list[Member]]] = [(package, package.members)]
+    for name in _dependencies(package.descriptor):
+        dependency = graph.packages.get(name)
+        if dependency is not None and dependency is not package:
+            exported = [m for m in dependency.members if dependency.exported(m)]
+            seen.append((dependency, exported))
+    return seen
+
+
+def _private(package: Package, graph: "Graph", name: str, kinds: frozenset[str]) -> str | None:
+    """Return the dependency that holds a manifest of that name it does not export."""
+    for dependency in _dependencies(package.descriptor):
+        found = graph.packages.get(dependency)
+        if found is not None and found is not package and found.of(kinds, name):
+            return dependency
+    return None
+
+
+def _resolve(package: Package, graph: "Graph", member: Member, use: Use) -> Resolved | None:
+    """Resolve one reference among the manifests the member sees; report what fails."""
+    parts, reference, kinds = use
+    name, _, version_range = reference.partition("@")
+    found = [
+        (owner, m)
+        for owner, visible in _visible(package, graph)
+        for m in visible
+        if m.kind in kinds and m.name == name
+    ]
+    matching = [
+        (owner, m)
+        for owner, m in found
+        if m.version is not None and satisfies(m.version, version_range)
+    ]
+    allowed = " or ".join(sorted(kinds))
+    if not matching:
+        private = _private(package, graph, name, kinds) if not found else None
+        if private is not None:
+            message = f"{reference!r} names a manifest that the package {private!r} does not export"
+        else:
+            message = (
+                f"{reference!r} resolves to no {allowed} of the package "
+                "or of the exports of its direct dependencies"
+            )
+        member.unresolved(message, parts)
+        return None
+    matched_kinds = {m.kind for _, m in matching}
+    owners = {owner.base for owner, m in found if m.kind in matched_kinds}
+    if len(matched_kinds) > 1:
+        member.unresolved(
+            f"{reference!r} is ambiguous: it matches a {', '.join(sorted(matched_kinds))}", parts
+        )
+        return None
+    if len(owners) > 1:
+        names = ", ".join(sorted(o.name or o.base for o, _ in found if o.base in owners))
+        member.unresolved(f"{reference!r} is ambiguous: it is visible from {names}", parts)
+        return None
+    owner, target = max(matching, key=lambda pair: pair[1].version.key() if pair[1].version else ())
+    if owner is package or owner.name is None or package.name is None or target.version is None:
+        return None
+    return Resolved(
+        package.name,
+        target.kind,
+        reference,
+        owner.name,
+        target.version,
+        graph.digest(owner, target),
+    )
+
+
+def _check_uses(package: Package, graph: "Graph", member: Member) -> list[Resolved]:
+    """Resolve every reference of a manifest; return those that lead to another package."""
+    found: list[Resolved] = []
+    for use in _uses(member):
+        resolved = _resolve(package, graph, member, use)
+        if resolved is not None:
+            found.append(resolved)
+    return found
 
 
 def _check_entrypoint(package: Package, member: Member) -> None:
@@ -640,6 +743,7 @@ _EXPORTS = {
     "connections": "Connection",
     "evalSuites": "EvalSuite",
 }
+_EXPORT_GROUPS = {kind: group for group, kind in _EXPORTS.items()}
 
 
 def _check_exports(package: Package, descriptor: Member) -> None:
@@ -655,14 +759,6 @@ def _check_exports(package: Package, descriptor: Member) -> None:
 # --------------------------------------------------------------------------- lockfile
 
 
-@dataclass(frozen=True)
-class Sibling:
-    """A package under examples/packages/, as a lockfile can pin it."""
-
-    version: Version | None
-    dependencies: dict[str, str]
-
-
 def _dependencies(descriptor: Member | None) -> dict[str, str]:
     if descriptor is None:
         return {}
@@ -670,21 +766,250 @@ def _dependencies(descriptor: Member | None) -> dict[str, str]:
     return {name: text for name, text in found.items() if isinstance(text, str)}
 
 
-def _graph(siblings: dict[str, Sibling], direct: dict[str, str]) -> set[str]:
-    reached: set[str] = set()
-    waiting = list(direct)
-    while waiting:
-        name = waiting.pop()
-        if name in reached:
+def _file_digest(root: Path, path: str) -> str | None:
+    try:
+        return sha256((root / path).read_bytes())
+    except OSError:
+        return None
+
+
+@dataclass
+class Graph:
+    """Every package under examples/packages/ by name, with the digests of their content."""
+
+    root: Path
+    packages: dict[str, Package] = field(default_factory=dict[str, Package])
+    digests: dict[str, str | None] = field(default_factory=dict[str, str | None])
+
+    def _schema_files(self, package: Package, schemas: _Schemas, start: str) -> set[str]:
+        """Return a schema file of the package and every schema file it refers to in turn."""
+        found: set[str] = set()
+        waiting = [start]
+        while waiting:
+            path = waiting.pop()
+            if path in found:
+                continue
+            found.add(path)
+            for reference in _references_of(schemas.load(path)):
+                relative = reference.partition("#")[0]
+                target = package.inside(posixpath.dirname(path), relative) if relative else None
+                if target is not None and target in package.files:
+                    waiting.append(target)
+        return found
+
+    def _files(self, package: Package, member: Member) -> set[str] | None:
+        """Return the files a manifest refers to, by their paths in the repository."""
+        directory = posixpath.dirname(member.path)
+        found: set[str] = set()
+        for _parts, value in _walk(member.data):
+            relative = (
+                _str(value.get("file")) if isinstance(value, dict) and len(value) == 1 else None
+            )
+            if relative is not None:
+                found.add(package.inside(directory, relative) or "")
+        schemas = _Schemas(package, self.root)
+        spec = _obj(member.data.get("spec"))
+        for position in _type_positions(member):
+            for reference in _references_of(_at(spec, position)):
+                relative = reference.partition("#")[0]
+                if relative:
+                    target = package.inside(directory, relative) or ""
+                    found |= (
+                        self._schema_files(package, schemas, target)
+                        if target in package.files
+                        else {target}
+                    )
+        return None if found - package.files else found
+
+    def digest(self, package: Package, member: Member) -> str | None:
+        """Return the manifest digest of a member, or ``None`` when it has none."""
+        if member.path not in self.digests:
+            self.digests[member.path] = self._digest(package, member)
+        return self.digests[member.path]
+
+    def _digest(self, package: Package, member: Member) -> str | None:
+        files = self._files(package, member)
+        if files is None:
+            return None
+        directory = posixpath.dirname(member.path)
+        digests: dict[str, str] = {}
+        for path in files:
+            digest = _file_digest(self.root, path)
+            if digest is None:
+                return None
+            digests[posixpath.relpath(path, directory)] = digest
+        try:
+            return document_digest(member.data, digests)
+        except NoDigestError:
+            return None
+
+    def package_digest(self, package: Package) -> str | None:
+        """Return the package digest: the descriptor with every other file of the package."""
+        descriptor = package.descriptor
+        if descriptor is None:
+            return None
+        excluded = {f"{package.base}/{DESCRIPTOR_NAME}", f"{package.base}/{LOCKFILE_NAME}"}
+        files: dict[str, str] = {}
+        for path in sorted(package.files - excluded):
+            relative = path.removeprefix(package.base + "/")
+            if any(segment.startswith(".") for segment in relative.split("/")):
+                continue
+            digest = _file_digest(self.root, path)
+            if digest is None:
+                return None
+            files[relative] = digest
+        try:
+            return document_digest(descriptor.data, files)
+        except NoDigestError:
+            return None
+
+    def reach(self, direct: dict[str, str]) -> set[str]:
+        """Return the names of the packages a package depends on, directly or not."""
+        reached: set[str] = set()
+        waiting = list(direct)
+        while waiting:
+            name = waiting.pop()
+            if name in reached:
+                continue
+            reached.add(name)
+            if name in self.packages:
+                waiting.extend(_dependencies(self.packages[name].descriptor))
+        return reached
+
+
+def _report(outcome: Outcome, code: Code, message: str, parts: Parts) -> None:
+    outcome.findings.append(Finding(outcome.path, code, message, pointer=pointer_of(parts)))
+
+
+def _check_locked_packages(
+    outcome: Outcome, graph: Graph, package: Package, locked: dict[str, JsonValue]
+) -> None:
+    direct = _dependencies(package.descriptor)
+    expected = graph.reach(direct)
+    for missing in sorted(expected - set(locked)):
+        message = f"the lockfile pins every package of the graph, and not {missing!r}"
+        _report(outcome, Code.PACKAGE_MALFORMED, message, ("packages",))
+    for extra in sorted(set(locked) - expected):
+        message = f"{extra!r} is not a package of the dependency graph"
+        _report(outcome, Code.PACKAGE_MALFORMED, message, ("packages", extra))
+    for dependency, entry in locked.items():
+        text = _str(_obj(entry).get("version")) or ""
+        version = parse_version(text)
+        pointer = ("packages", dependency, "version")
+        sibling = graph.packages.get(dependency)
+        if sibling is None:
+            message = f"{dependency!r} is not a package under {PACKAGES_ROOT}"
+            _report(outcome, Code.PACKAGE_REFERENCE_UNRESOLVED, message, pointer)
+        elif version is None or sibling.descriptor is None or sibling.descriptor.version != version:
+            message = f"the package {dependency!r} under {PACKAGES_ROOT} is not version {text!r}"
+            _report(outcome, Code.PACKAGE_REFERENCE_UNRESOLVED, message, pointer)
+        else:
+            recorded = _str(_obj(entry).get("digest"))
+            actual = graph.package_digest(sibling)
+            if recorded is not None and actual is not None and recorded != actual:
+                message = f"the content of {dependency!r} has the digest {actual}, not {recorded}"
+                _report(
+                    outcome,
+                    Code.LOCKED_DIGEST_MISMATCH,
+                    message,
+                    ("packages", dependency, "digest"),
+                )
+        if (
+            version is not None
+            and dependency in direct
+            and not satisfies(version, direct[dependency])
+        ):
+            message = f"{text!r} does not satisfy the range {direct[dependency]!r}"
+            _report(outcome, Code.PACKAGE_MALFORMED, message, pointer)
+
+
+type Key = tuple[str, str, str]
+
+
+def _describe(resolved: Resolved) -> str:
+    return (
+        f"{resolved.reference!r} of {resolved.source!r}, which resolves to {resolved.kind} "
+        f"version {_text(resolved.version)} of {resolved.package!r}"
+        + (f" with the digest {resolved.digest}" if resolved.digest else "")
+    )
+
+
+def _text(version: Version) -> str:
+    core = ".".join(str(n) for n in version.core())
+    return core + ("-" + ".".join(version.pre) if version.pre else "")
+
+
+def _check_locked_entry(
+    outcome: Outcome, position: int, entry: dict[str, JsonValue], resolved: Resolved
+) -> None:
+    parts: Parts = ("references", position)
+    if entry.get("package") != resolved.package:
+        message = (
+            f"{resolved.reference!r} of {resolved.source!r} resolves into {resolved.package!r}"
+        )
+        _report(outcome, Code.LOCKED_REFERENCE_MISMATCH, message, (*parts, "package"))
+        return
+    if parse_version(_str(entry.get("version")) or "") != resolved.version:
+        version = _text(resolved.version)
+        message = f"{resolved.reference!r} of {resolved.source!r} resolves to version {version}"
+        _report(outcome, Code.LOCKED_REFERENCE_MISMATCH, message, (*parts, "version"))
+        return
+    recorded = _str(entry.get("digest"))
+    if resolved.digest is not None and recorded is not None and recorded != resolved.digest:
+        message = (
+            f"the content of {resolved.kind} {resolved.reference.partition('@')[0]!r} version "
+            f"{_text(resolved.version)} has the digest {resolved.digest}, not {recorded}"
+        )
+        _report(outcome, Code.LOCKED_DIGEST_MISMATCH, message, (*parts, "digest"))
+
+
+def _check_locked_references(
+    outcome: Outcome, expected: list[Resolved], entries: list[JsonValue]
+) -> None:
+    """Compare the references of a lockfile with those the graph makes, one for one."""
+    wanted: dict[Key, Resolved] = {}
+    for each in expected:
+        wanted.setdefault((each.source, each.kind, each.reference), each)
+    recorded: dict[Key, int] = {}
+    for position, item in enumerate(entries):
+        entry = _obj(item)
+        key = (
+            _str(entry.get("from")) or "",
+            _str(entry.get("kind")) or "",
+            _str(entry.get("reference")) or "",
+        )
+        parts: Parts = ("references", position)
+        if key in recorded:
+            earlier = f"/references/{recorded[key]}"
+            message = f"the reference {key[2]!r} of {key[0]!r} is also recorded at {earlier}"
+            _report(outcome, Code.LOCKED_REFERENCE_MISMATCH, message, parts)
             continue
-        reached.add(name)
-        if name in siblings:
-            waiting.extend(siblings[name].dependencies)
-    return reached
+        recorded[key] = position
+        resolved = wanted.get(key)
+        if resolved is None:
+            others = [r for r in wanted.values() if (r.source, r.reference) == (key[0], key[2])]
+            if others:
+                message = (
+                    f"{key[2]!r} of {key[0]!r} resolves to the kind {others[0].kind}, not {key[1]}"
+                )
+                _report(outcome, Code.LOCKED_REFERENCE_MISMATCH, message, (*parts, "kind"))
+                recorded[(key[0], others[0].kind, key[2])] = position
+            else:
+                message = (
+                    f"no manifest of the graph makes the reference {key[2]!r} "
+                    f"to a {key[1] or 'manifest'} of another package from {key[0]!r}"
+                )
+                _report(outcome, Code.LOCKED_REFERENCE_MISMATCH, message, parts)
+            continue
+        _check_locked_entry(outcome, position, entry, resolved)
+    for key, resolved in sorted(wanted.items()):
+        if key not in recorded:
+            message = f"the lockfile does not record the reference {_describe(resolved)}"
+            _report(outcome, Code.LOCKED_REFERENCE_MISMATCH, message, ("references",))
 
 
 def _check_lockfile(
-    context: Context, package: Package, siblings: dict[str, Sibling]
+    context: Context, graph: Graph, package: Package, references: dict[str, list[Resolved]]
 ) -> Outcome | None:
     descriptor = package.descriptor
     direct = _dependencies(descriptor)
@@ -703,41 +1028,14 @@ def _check_lockfile(
         return outcome
     _validate(context, outcome, lockfile, "lockfile")
     data = _obj(lockfile)
-    name = descriptor.name if descriptor is not None else None
+    name = package.name
     if name is not None and data.get("package") != name:
         message = f"the lockfile names the package {name!r} of its descriptor"
-        outcome.findings.append(Finding(path, Code.PACKAGE_MALFORMED, message, pointer="/package"))
-    locked = _obj(data.get("packages"))
-    expected = _graph(siblings, direct)
-    for missing in sorted(expected - set(locked)):
-        message = f"the lockfile pins every package of the graph, and not {missing!r}"
-        outcome.findings.append(Finding(path, Code.PACKAGE_MALFORMED, message, pointer="/packages"))
-    for extra in sorted(set(locked) - expected):
-        message = f"{extra!r} is not a package of the dependency graph"
-        pointer = pointer_of(["packages", extra])
-        outcome.findings.append(Finding(path, Code.PACKAGE_MALFORMED, message, pointer=pointer))
-    for dependency, entry in locked.items():
-        text = _str(_obj(entry).get("version")) or ""
-        version = parse_version(text)
-        pointer = pointer_of(["packages", dependency, "version"])
-        sibling = siblings.get(dependency)
-        if sibling is None:
-            message = f"{dependency!r} is not a package under {PACKAGES_ROOT}"
-            outcome.findings.append(
-                Finding(path, Code.PACKAGE_REFERENCE_UNRESOLVED, message, pointer=pointer)
-            )
-        elif version is None or sibling.version != version:
-            message = f"the package {dependency!r} under {PACKAGES_ROOT} is not version {text!r}"
-            outcome.findings.append(
-                Finding(path, Code.PACKAGE_REFERENCE_UNRESOLVED, message, pointer=pointer)
-            )
-        if (
-            version is not None
-            and dependency in direct
-            and not satisfies(version, direct[dependency])
-        ):
-            message = f"{text!r} does not satisfy the range {direct[dependency]!r}"
-            outcome.findings.append(Finding(path, Code.PACKAGE_MALFORMED, message, pointer=pointer))
+        _report(outcome, Code.PACKAGE_MALFORMED, message, ("package",))
+    _check_locked_packages(outcome, graph, package, _obj(data.get("packages")))
+    members = {name or "", *graph.reach(direct)}
+    expected = [r for source in sorted(members) for r in references.get(source, [])]
+    _check_locked_references(outcome, expected, _items(data.get("references")))
     return outcome
 
 
@@ -752,13 +1050,15 @@ def _descriptors(files: list[str]) -> list[str]:
     ]
 
 
-def _check_references(package: Package, context: Context) -> None:
+def _check_references(package: Package, context: Context, graph: Graph) -> list[Resolved]:
+    """Check every reference of a package; return those that lead to another package."""
     everything = [*package.members, *([package.descriptor] if package.descriptor else [])]
     schemas = _Schemas(package, context.root)
+    resolved: list[Resolved] = []
     for member in everything:
         _check_files(package, member)
         _check_types(schemas, member)
-        _check_uses(package, member)
+        resolved.extend(_check_uses(package, graph, member))
         _check_entrypoint(package, member)
         if member.kind == "Skill":
             _check_skill_connections(member)
@@ -772,6 +1072,7 @@ def _check_references(package: Package, context: Context) -> None:
             _check_policy(package, member)
     if package.descriptor is not None:
         _check_exports(package, package.descriptor)
+    return resolved
 
 
 def check_packages(
@@ -807,14 +1108,13 @@ def check_packages(
             else:
                 package.members.append(member)
                 outcomes.append(member.outcome)
-    siblings = {
-        p.descriptor.name: Sibling(p.descriptor.version, _dependencies(p.descriptor))
-        for p in packages
-        if p.descriptor is not None
+    graph = Graph(root, {p.name: p for p in packages if p.name is not None})
+    references = {
+        package.name or package.base: _check_references(package, context, graph)
+        for package in packages
     }
     for package in packages:
-        _check_references(package, context)
-        lockfile = _check_lockfile(context, package, siblings)
+        lockfile = _check_lockfile(context, graph, package, references)
         if lockfile is not None:
             outcomes.append(lockfile)
     return outcomes

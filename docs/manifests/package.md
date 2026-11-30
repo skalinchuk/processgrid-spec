@@ -125,6 +125,8 @@ references:
 
 Every entry of `packages` and of `references` MUST have a digest; an entry without one is rejected by the schema.
 
+A lockfile matches its package only when it records the graph as it resolves, and nothing else. Resolving every reference of every manifest of the graph by [Exports and resolution of references](#exports-and-resolution-of-references) gives the references that lead to a manifest of another package; `references` holds exactly one entry for each of them, with the `package`, `version` and digest of the manifest it resolves to. A reference without an entry, an entry that no manifest of the graph makes, and an entry with another package or version are errors ([PGV073](../validation.md#pgv073)); so is an entry recorded twice ([PGV074](../validation.md#pgv074)), and a digest, of a package or of a manifest, that is not the digest of that content ([PGV075](../validation.md#pgv075)). A reference to a private manifest of a dependency, or to a manifest of a package that is only a dependency of a dependency, resolves to nothing, so no entry can record it.
+
 - When a lockfile is present, an engine MUST verify the digest of every package it obtains against the lockfile, and MUST reject a package whose content has another digest.
 - When a run starts, an engine MUST pin every reference of the version it runs to the digest the lockfile records, as [Channels](../versioning.md#channels) requires; a run never resolves a range against what happens to be available at the time.
 - A lockfile is written by tooling and is not edited by hand. Writing it again selects versions anew and is the only way in which the content a package resolves to changes.

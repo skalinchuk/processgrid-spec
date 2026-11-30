@@ -20,11 +20,11 @@ This walk-through is informative. The rules are in the chapters it links to.
 
 ## The descriptor and the lockfile
 
-[`processgrid.yaml`](processgrid.yaml) is the `Package` manifest ([chapter](../../../docs/manifests/package.md)). Its `manifests` lists the directories that hold the other manifests; the files under [`types/`](types/), [`prompts/`](prompts/), [`src/`](src/) and the dataset are not manifests, and are part of the package because manifests refer to them. It depends on one package, [`lab-records`](../lab-records/README.md), with the range `^1.2`, and exports the process, the classifier and one skill.
+[`processgrid.yaml`](processgrid.yaml) is the `Package` manifest ([chapter](../../../docs/manifests/package.md)). Its `manifests` lists the directories that hold the other manifests; the files under [`types/`](types/), [`prompts/`](prompts/), [`src/`](src/) and the dataset are not manifests, and are part of the package because manifests refer to them. It depends on one package, [`lab-records`](../lab-records/README.md), with the range `^1.3`, and exports the process, the classifier and one skill.
 
-`lab-records` holds no manifests. It declares the connection type `lab-records/lims`, the records database of the laboratory, with its configuration schema in a file and its two secrets, and the effect `lab-records/request.register`, which a skill of this package declares. A connection type and an effect of another package are how a package extends the core ([Extension points](../../../docs/manifests/package.md#extension-points)).
+`lab-records` is the package of the records database of the laboratory. It declares the connection type `lab-records/lims`, with its configuration schema in a file and its two secrets, and the effect `lab-records/request.register`. A connection type and an effect of another package are how a package extends the core ([Extension points](../../../docs/manifests/package.md#extension-points)). It also holds and exports the skill `register-request`, which opens the record of a request; the process of this package uses it, and the skills of this package that read the database name the same connection type.
 
-[`processgrid.lock`](processgrid.lock) pins `lab-records` to the version selected, `1.2.0`, and to its [package digest](../../../docs/versioning.md#the-digest-of-a-package): the SHA-256 hash of the canonical JSON of its descriptor with the digests of its other files. The digest is real, and a test of the checker recomputes it, so a change to any file of `lab-records` without a new lockfile fails the checks. `references` is empty, because every reference of this package resolves to a manifest of the package itself.
+[`processgrid.lock`](processgrid.lock) pins `lab-records` to the version selected, `1.3.0`, and to its [package digest](../../../docs/versioning.md#the-digest-of-a-package): the SHA-256 hash of the canonical JSON of its descriptor with the digests of its other files. Its `references` records the one reference of this package that resolves to a manifest of another package: `register-request@^1`, in the step `register`, resolves to version `1.0.0` of the skill in `lab-records`, with its [manifest digest](../../../docs/versioning.md#the-digest-rule). Every other reference resolves to a manifest of this package, which the package digest already covers, and is not recorded. The digests are real: the checker computes them and compares them with the lockfile, so a change to any file of `lab-records`, or a reference added, removed or changed, without a new lockfile fails the checks.
 
 ## The shared types
 
@@ -44,11 +44,11 @@ No skill or agent names these manifests. They name local names, `lims` and `lab-
 
 ## Skills
 
-Seven `Skill` manifests ([chapter](../../../docs/manifests/skill.md)) in [`skills/`](skills/), with two implementations:
+Six `Skill` manifests ([chapter](../../../docs/manifests/skill.md)) in [`skills/`](skills/), with two implementations, and the skill `register-request` of `lab-records`:
 
 | Skill | Implementation | Effects | Used by |
 | --- | --- | --- | --- |
-| [`register-request`](skills/register-request.yaml) | `code` | `database.write`, `network.write`, `lab-records/request.register` | the process |
+| [`register-request`](../lab-records/skills/register-request.yaml), of `lab-records` | `code` | `database.write`, `network.write`, `lab-records/request.register` | the process |
 | [`check-sample-acceptance`](skills/check-sample-acceptance.yaml) | `code` | none | the process, in a `map` |
 | [`estimate-quote`](skills/estimate-quote.yaml) | `code` | `database.read`, `network.read` | the process, in a `parallel` branch |
 | [`lookup-methods`](skills/lookup-methods.yaml) | `code` | `database.read`, `network.read` | the process, and the reply writer as a tool |
@@ -56,7 +56,9 @@ Seven `Skill` manifests ([chapter](../../../docs/manifests/skill.md)) in [`skill
 | [`match-category`](skills/match-category.yaml) | `code` | none | the suite, as a deterministic metric |
 | [`judge-reason`](skills/judge-reason.yaml) | `prompt` | `model.invoke` | the suite, as a model-judged metric |
 
-The `code` skills run on the `typescript` runtime: their `entrypoint` names a module of the package, [`src/reception.js`](src/reception.js) or [`src/metrics.js`](src/metrics.js), and a function in it. How an engine calls such a function is defined by each engine; the modules say what they assume. The `prompt` skills keep their templates in [`prompts/`](prompts/), with `{{ name }}` placeholders bound by `variables` to expressions over `input`; `judge-reason` tests with `has(…)` whether the run it judges produced an output before it reads it.
+The `code` skills run on the `typescript` runtime: their `entrypoint` names a module of their package, [`src/reception.js`](src/reception.js) or [`src/metrics.js`](src/metrics.js) here and [`src/records.js`](../lab-records/src/records.js) in `lab-records`, and a function in it. How an engine calls such a function is defined by each engine; the modules say what they assume.
+
+`register-request` creates a record, and an engine delivers an invocation again when it does not know whether an earlier delivery acted: after a timeout, or when the reply of the executor was lost. Every delivery of one invocation carries the same [idempotency key](../../../semantics/events.md#the-idempotency-key) ([E-KEY-3](../../../semantics/events.md#the-idempotency-key)), so the function registers the request under that key, with an insert that does nothing when a record with the key exists, and then reads the record back. A second delivery therefore creates no second record and returns the number of the first; a test of the checker runs the function twice for one invocation, with the first reply lost, against a fake of the database. The `prompt` skills keep their templates in [`prompts/`](prompts/), with `{{ name }}` placeholders bound by `variables` to expressions over `input`; `judge-reason` tests with `has(…)` whether the run it judges produced an output before it reads it.
 
 ## Agents
 
@@ -81,7 +83,7 @@ register (skill) → assess (agent) → route (branch)
 checkSamples → prepare (parallel: quote | methods) → answer (agent) → done (end)
 ```
 
-- `register` opens the record of the request, with three attempts and a growing backoff.
+- `register` opens the record of the request through the skill of `lab-records`, with three attempts and a growing backoff; its input is the part of the request that the records database keeps. The attempts are safe because the skill acts once for each invocation, however often it is delivered.
 - `assess` runs the classifier; `route` branches on its enum output. The first case that holds wins, and `default` is required.
 - `approveUrgent` is the human approval: a manager of the group `lab-managers` decides whether the request displaces planned work. The task is due in an hour; after four hours without an answer, `onTimeout` completes the step with a stated answer, so that the request is handled as routine rather than left waiting.
 - `markUrgent` changes the state, whose type is declared with its `initialState`; later steps read `state.priority`.

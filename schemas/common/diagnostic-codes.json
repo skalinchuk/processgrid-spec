@@ -1401,13 +1401,25 @@
       "definedIn": "tools/README.md#finding-codes"
     },
     "PGE011": {
-      "title": "Reference of a package does not resolve inside the package",
+      "title": "Reference of a package does not resolve to what the package can see",
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
     "PGE012": {
       "title": "Package is malformed: descriptor, manifest list, lockfile or dataset",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE013": {
+      "title": "Lockfile does not record the references between the packages of its graph as they resolve",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGE014": {
+      "title": "Digest in a lockfile is not the digest of the content it names",
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"

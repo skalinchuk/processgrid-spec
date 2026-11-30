@@ -56,7 +56,10 @@ spec:
       kind: skill
       description: Open the record of the request in the laboratory records.
       uses: register-request@^1
-      with: ${ input }
+      with:
+        portalId: ${ input.requestId }
+        submitter: ${ input.submitter.email }
+        sampleIds: ${ input.samples.map(s, s.sampleId) }
       retry:
         maxAttempts: 3
         backoff:

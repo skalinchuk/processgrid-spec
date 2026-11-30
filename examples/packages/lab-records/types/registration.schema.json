@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Registration of a request",
+  "description": "What the records database of the laboratory needs to open the record of a request, and what it answers.",
+  "$defs": {
+    "Registration": {
+      "description": "A request to be registered: where it came from, who sent it and the labels of its samples.",
+      "type": "object",
+      "properties": {
+        "portalId": {
+          "description": "The identifier the submission portal gave the request.",
+          "type": "string",
+          "minLength": 1
+        },
+        "submitter": {
+          "description": "The address of the submitter, to which the laboratory sends the results.",
+          "type": "string",
+          "format": "email"
+        },
+        "sampleIds": {
+          "description": "The labels on the containers of the samples.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "portalId",
+        "submitter",
+        "sampleIds"
+      ],
+      "additionalProperties": false
+    },
+    "Registered": {
+      "description": "The record that was opened.",
+      "type": "object",
+      "properties": {
+        "requestNumber": {
+          "description": "The number under which the laboratory files the request.",
+          "type": "string",
+          "pattern": "^LR-[0-9]{4}-[0-9]{5}$"
+        }
+      },
+      "required": [
+        "requestNumber"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

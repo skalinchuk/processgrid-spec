@@ -8,15 +8,6 @@
 
 const MINIMUM_GRAMS = { water: 250, soil: 100, food: 50, "air-filter": 0 };
 
-export async function registerRequest(input, { lims }) {
-  const row = await lims.insert("requests", {
-    portalId: input.requestId,
-    submitter: input.submitter.email,
-    samples: input.samples.map((sample) => sample.sampleId),
-  });
-  return { requestNumber: row.number };
-}
-
 export async function checkSampleAcceptance(sample) {
   const minimum = MINIMUM_GRAMS[sample.matrix];
   if (sample.grams < minimum) {

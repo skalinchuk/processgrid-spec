@@ -273,21 +273,35 @@ of the package except the descriptor. Every package is checked as a whole:
   against the entry `lockfile` (`PGE010`); it names the package of its descriptor, pins
   exactly the packages of the dependency graph, each at a version in the range of every
   direct dependency (`PGE012`), and every package it pins is a package under
-  `examples/packages/` of that version (`PGE011`). That the digests are those of the
-  content is checked by a test, `tests/test_package_digests.py`, which recomputes them by
-  the digest rule of [docs/versioning.md](../docs/versioning.md);
+  `examples/packages/` of that version (`PGE011`) whose package digest is the one recorded
+  (`PGE014`);
+- the `references` of the lockfile are exactly the references that the manifests of the
+  packages of the graph, the package itself included, make to a manifest of another
+  package, one entry for each `from`, `kind` and `reference`, where `kind` is the kind of the
+  manifest the reference resolves to: an entry that no manifest makes, an entry recorded
+  twice, a reference without an entry, and an entry with another `kind`, `package` or
+  `version` than the reference resolves to are findings (`PGE013`), and so is a `digest`
+  that is not the manifest digest of that version (`PGE014`). The digests are computed by
+  the digest rule of [docs/versioning.md](../docs/versioning.md); a test,
+  `tests/test_package_digests.py`, recomputes the package digests apart from the checker;
 - the dataset of every `EvalSuite` is JSON Lines with at least one record, each record valid
   against the entry `eval-record` (`PGE010`, at the line) and with an `id` that no earlier
   record has (`PGE012`).
 
-Every reference of the package resolves inside it (`PGE011`, at the reference):
+Every reference of the package resolves (`PGE011`, at the reference):
 
 - every `name@range` — of the steps of a process, sub-graphs included, of the elements of a
   composite skill, of the skills and guardrails of an agent, of the source of a condition
-  trigger, and of the target and metrics of a suite — names a manifest of the package of a
-  kind the position allows and of a version in the range, by the grammar and meaning of
-  ranges in [docs/manifests/common.md](../docs/manifests/common.md#version-ranges); a
-  reference that matches manifests of more than one kind is ambiguous;
+  trigger, and of the target and metrics of a suite — names a manifest that the manifest
+  can see, of a kind the position allows and of a version in the range, by the grammar and
+  meaning of ranges in [docs/manifests/common.md](../docs/manifests/common.md#version-ranges).
+  A manifest sees every manifest of its own package and the exported manifests of the
+  packages under `examples/packages/` that its package depends on directly, as
+  [docs/manifests/package.md](../docs/manifests/package.md#exports-and-resolution-of-references)
+  defines; a name that only a dependency's private manifest has is reported as not
+  exported. A reference that matches manifests of more than one kind, or that manifests of
+  more than one package make visible, is ambiguous; otherwise it resolves to the highest
+  version in the range;
 - every `$ref` in a type position names a schema file of the package, resolved against the
   directory of the manifest, and the definition its fragment names; the references inside
   that file are followed in the same way. A reference `#/$defs/<name>` names a definition
@@ -500,8 +514,10 @@ and is checked and rewritten as every other YAML file is.
 | `PGE008` | produced diagnostic is not in the sidecar |
 | `PGE009` | sidecar without an example |
 | `PGE010` | file of a package violates the schema of its kind, or its kind selects no schema |
-| `PGE011` | reference of a package does not resolve inside the package |
+| `PGE011` | reference of a package does not resolve to what the package can see |
 | `PGE012` | package is malformed: descriptor, manifest list, lockfile or dataset |
+| `PGE013` | lockfile does not record the references between the packages of its graph as they resolve |
+| `PGE014` | digest in a lockfile is not the digest of the content it names |
 | `PGC001` | conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid |
 | `PGC002` | conformance case has the `id` of another case |
 | `PGC003` | case of the suite does not lie at `cases/<type>/<id>.yaml` |
@@ -527,7 +543,7 @@ make help                      # the same through make: verify, lint, test, fmt,
 | --- | --- | --- |
 | `lint` | `ruff check`, `ruff format --check` | uv |
 | `types` | `pyright`, `mypy` | uv |
-| `tests` | `pytest` | uv, and shellcheck and actionlint for the tests of the script itself |
+| `tests` | `pytest` | uv, Node.js for the tests that run the code of the worked packages, and shellcheck and actionlint for the tests of the script itself |
 | `spec` | `pgspec check` | uv |
 | `shell` | `shellcheck scripts/*.sh` | shellcheck |
 | `workflows` | `actionlint` over `.github/workflows/` | actionlint |

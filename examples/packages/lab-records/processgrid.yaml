@@ -2,9 +2,12 @@ apiVersion: processgrid/v1alpha1
 kind: Package
 metadata:
   name: lab-records
-  version: 1.2.0
-  description: The records database of the laboratory, as a connection type and the effect of registering a request.
+  version: 1.3.0
+  description: The records database of the laboratory, as a connection type, the effect of registering a request and the skill that registers one.
 spec:
+  exports:
+    skills:
+      - register-request
   effects:
     lab-records/request.register:
       description: Create the record of a request and its samples in the records database of the laboratory, which gives the request its number. A record once created is kept, and is corrected only by a later entry.
