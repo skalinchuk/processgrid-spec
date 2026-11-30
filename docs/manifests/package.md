@@ -121,7 +121,7 @@ adapters:
 
 - The name of an adapter MUST be in the namespace of the declaring package ([PGV071](../validation.md#pgv071)).
 - The root of the configuration schema MUST be a closed object, a record with `additionalProperties: false` ([PGV122](../validation.md#pgv122)), so that what a skill writes in its configuration is checked member by member; a configuration never holds a secret, which comes from the connection of the endpoint.
-- The `adapter` of a remote skill resolves to an adapter declared by a package available to the skill — its own package or a package its package depends on directly ([PGV092](../validation.md#pgv092)) — and the skill's `configuration`, `{}` when it is left out, MUST be valid against the configuration schema of that adapter ([PGV093](../validation.md#pgv093)).
+- A [remote skill](skill.md#remote) names a declared adapter in its `adapter`, and its `configuration` is checked against the configuration schema of that adapter; the rules are stated there.
 
 The declaration names and describes the adapter; the code that implements it belongs to the engine, or is installed into it, as the engine defines. An engine that has no implementation of an adapter cannot run the skills that use it.
 
