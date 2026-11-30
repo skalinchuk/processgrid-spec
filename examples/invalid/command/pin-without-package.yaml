@@ -1,0 +1,14 @@
+type: schedule-step
+cause: 11
+activation: "weigh#1"
+attempt: 1
+kind: skill
+uses:
+  kind: Skill
+  name: weigh-sample
+  version: "1.2.3"
+  digest: "sha256:8d0b2f4a6c8e0a2c4e6a8c0e2a4c6e8a0c2e4a6c8e0a2c4e6a8c0e2a4c6e8a01"
+input:
+  sampleId: S-004211
+invocation:
+  idempotencyKey: "run-5b2e9c/weigh#1"

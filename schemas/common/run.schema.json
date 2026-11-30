@@ -150,11 +150,15 @@
       ]
     },
     "pin": {
-      "description": "One manifest pinned for the run: its kind, name, version and content digest.",
+      "description": "One manifest pinned for the run: its kind, the package that holds it, and its name, version and content digest.",
       "type": "object",
       "properties": {
         "kind": {
           "$ref": "#/$defs/pinnedKind"
+        },
+        "package": {
+          "description": "The name of the package that holds the manifest. A dependency graph holds one version of each package, so within a run the name identifies the package.",
+          "$ref": "name.schema.json"
         },
         "name": {
           "$ref": "name.schema.json"
@@ -168,6 +172,7 @@
       },
       "required": [
         "kind",
+        "package",
         "name",
         "version",
         "digest"
@@ -175,14 +180,22 @@
       "additionalProperties": false
     },
     "resolution": {
-      "description": "How one reference written in a manifest was resolved when the run started: the reference as written, and the kind, name, version and digest of the manifest it resolved to.",
+      "description": "How one reference written in a manifest was resolved when the run started: the package whose manifest wrote it, the reference as written, and the kind, package, name, version and digest of the manifest it resolved to. A run has one resolution for each package, reference and kind.",
       "type": "object",
       "properties": {
+        "from": {
+          "description": "The name of the package whose manifest wrote the reference. Every manifest of a package that writes the same reference in a position of the same kind shares this resolution.",
+          "$ref": "name.schema.json"
+        },
         "reference": {
           "$ref": "manifest-reference.schema.json"
         },
         "kind": {
           "$ref": "#/$defs/pinnedKind"
+        },
+        "package": {
+          "description": "The name of the package that holds the manifest the reference resolved to: `from` itself for a manifest of the same package. A dependency graph holds one version of each package, so within a run the name identifies the package.",
+          "$ref": "name.schema.json"
         },
         "name": {
           "$ref": "name.schema.json"
@@ -195,8 +208,10 @@
         }
       },
       "required": [
+        "from",
         "reference",
         "kind",
+        "package",
         "name",
         "version",
         "digest"
@@ -379,9 +394,13 @@
       "additionalProperties": false
     },
     "processPin": {
-      "description": "The process a run executes, pinned: its name, version and content digest.",
+      "description": "The process a run executes, pinned: the package that holds it, and its name, version and content digest.",
       "type": "object",
       "properties": {
+        "package": {
+          "description": "The name of the package that holds the process. A dependency graph holds one version of each package, so within a run the name identifies the package.",
+          "$ref": "name.schema.json"
+        },
         "name": {
           "$ref": "name.schema.json"
         },
@@ -393,6 +412,7 @@
         }
       },
       "required": [
+        "package",
         "name",
         "version",
         "digest"

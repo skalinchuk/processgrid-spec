@@ -530,6 +530,28 @@
         "manifests": {
           "$ref": "#/$defs/manifests"
         },
+        "packages": {
+          "description": "The package of each manifest: a map from the name of a package to the names of its manifests. Given, every manifest is in exactly one package. Absent, every manifest is in one package, the package of the process of `run.started`. The map is open because its keys are names.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a package, of the form of a manifest name.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "description": "The names of the manifests of the package, each a key of `manifests`.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/manifestName"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "files": {
+          "$ref": "#/$defs/files"
+        },
         "history": {
           "description": "The events of the run so far, oldest first. The order is significant. An empty history is allowed.",
           "type": "array",

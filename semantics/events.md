@@ -336,8 +336,8 @@ These values are defined in the `$defs` of [`schemas/common/run.schema.json`](..
 | `idempotencyKey` | The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call, at most 1300 characters. It is the same for every attempt of the invocation. |
 | `digest` | The content digest of a manifest: `sha256:` and 64 lower-case hexadecimal digits. |
 | `pinnedKind` | The kind of a pinned manifest. |
-| `pin` | One manifest pinned for the run: its kind, name, version and content digest. |
-| `resolution` | How one reference written in a manifest was resolved when the run started: the reference as written, and the kind, name, version and digest of the manifest it resolved to. |
+| `pin` | One manifest pinned for the run: its kind, the package that holds it, and its name, version and content digest. |
+| `resolution` | How one reference written in a manifest was resolved when the run started: the package whose manifest wrote it, the reference as written, and the kind, package, name, version and digest of the manifest it resolved to. A run has one resolution for each package, reference and kind. |
 | `errorType` | The type of an error, as the process chapter defines error types. The core error types are listed in semantics/events.md. |
 | `error` | A typed error: what went wrong, as a type a process can route on, an optional message for people and an optional payload. It is the value a step that `onError` routes to reads as `steps.<id>.error`. |
 | `principal` | A person or a group of people: `user:` or `group:` followed by an identifier, as a human step names its assignees. |
@@ -353,7 +353,7 @@ These values are defined in the `$defs` of [`schemas/common/run.schema.json`](..
 | `usage` | What a model call consumed, as reported by the engine. |
 | `guardrailCheck` | Which value of an agent a guardrail checks: its `input`, before the first turn, or its `output`, before it is returned. |
 | `guardrail` | One guardrail of an agent: the value it checks and its position among the guardrails of the policy that check that value, counted from 0. |
-| `processPin` | The process a run executes, pinned: its name, version and content digest. |
+| `processPin` | The process a run executes, pinned: the package that holds it, and its name, version and content digest. |
 
 ## The events at a glance
 

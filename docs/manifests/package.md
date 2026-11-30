@@ -129,6 +129,7 @@ A lockfile matches its package only when it records the graph as it resolves, an
 
 - When a lockfile is present, an engine MUST verify the digest of every package it obtains against the lockfile, and MUST reject a package whose content has another digest.
 - When a run starts, an engine MUST pin every reference of the version it runs to the digest the lockfile records, as [Channels](../versioning.md#channels) requires; a run never resolves a range against what happens to be available at the time.
+- A run records each resolution with the same identity as an entry of `references`: the package whose manifest wrote the reference (`from`), the reference, the kind, and the `package`, version and digest it resolved to ([I-RUN-1](../../semantics/interpreter.md#run-start)). A reference inside one package, which the lockfile does not record, is recorded in the run as well, with that package as both `from` and `package`. Because the graph holds one version of each package, the name of a package is enough to identify it, and a name that two packages of the graph both use privately resolves, for each of them, to its own manifest.
 - A lockfile is written by tooling and is not edited by hand. Writing it again selects versions anew and is the only way in which the content a package resolves to changes.
 
 ## Static rules

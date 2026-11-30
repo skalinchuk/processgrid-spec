@@ -55,7 +55,7 @@ Some commands only record a decision: `complete-step` and `join-map`, for instan
 **C-APPLY-9.** When it applies `start-subprocess`, an engine MUST create the child run with the identifier `runId` of the command, and record as its first event a `run.started` with:
 
 - `runId` the identifier of the command, `process` the pinned process of the command without its `kind`, and `input` the input of the command;
-- `pins` the resolutions of the parent run that the child process reaches ([I-RUN-3](interpreter.md#run-start));
+- `pins` the resolutions of the parent run that the process of the command reaches ([I-RUN-3](interpreter.md#run-start)), from the package of that process and by their `from`, `reference` and `kind`, each unchanged and in the order of the parent's `pins`;
 - `environment` the environment of the parent run;
 - `parent` the parent's run identifier, the activation and attempt of the step, and the mode;
 - no `trigger`.
