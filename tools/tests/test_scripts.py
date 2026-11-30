@@ -182,15 +182,20 @@ FAILING_SPIKE = 'echo "==> FAIL  failing spike"\nexit 1'
 
 @outermost
 def test_committed_tree_is_green(seeded: Checkout) -> None:
-    # The real spikes are verified by the spikes check itself; here a fake one stands in.
+    # The benchmark checker compares its promoted copy with the real expression spike, so it
+    # runs before the spikes are replaced by a fake one, which the spikes check verifies.
+    benchmarks = seeded.verify("benchmarks")
+    assert benchmarks.returncode == 0, benchmarks.stdout + benchmarks.stderr
+    assert lines(benchmarks)[0].startswith("PASS  benchmarks  ")
+    assert "conformance: " in lines(benchmarks)[0]
     seeded.spikes(passing=PASSING_SPIKE)
-    completed = seeded.verify()
+    others = [name for name in CHECKS if name != "benchmarks"]
+    completed = seeded.verify(*others)
     output = lines(completed)
     assert completed.returncode == 0, completed.stdout + completed.stderr
-    assert [line.split()[:2] for line in output[:-1]] == [["PASS", name] for name in CHECKS]
-    assert output[-3].endswith("  passing PASS")
-    assert "conformance: " in output[-2]
-    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  8 passed, 0 failed", output[-1])
+    assert [line.split()[:2] for line in output[:-1]] == [["PASS", name] for name in others]
+    assert output[-2].endswith("  passing PASS")
+    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  7 passed, 0 failed", output[-1])
     for name in CHECKS:
         assert (Path(seeded.environment["VERIFY_LOG_DIR"]) / f"{name}.log").is_file()
 

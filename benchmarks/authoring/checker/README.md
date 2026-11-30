@@ -55,7 +55,20 @@ A task's required output that is missing is `PGB001`. The edge rule `PGV021` and
 
 **Behaviour.** Each entry names a string that holds an expression. Every case is evaluated with the scopes it gives, checked against the derived scope — the `types` of the entry replace a derived scope of the same name — with `steps` narrowed to the steps the case gives, and a case's `item` given the name of the map's item. A whole-value plain path that is the value of a member may read an optional field without a test; it is evaluated by following the path, and is absent when a field on it is. A wrong value is `PGB003`, an unexpected error or a missing one `PGB004`; the diagnostic shows the scope and the value found but not the value required, so that a correction round tells the model that its expression is wrong for an input without handing it the answer. An entry that cannot be run (no expression at the location, no scope) is `PGB005`; a language that the task declares inexpressible is `PGB006`.
 
-Every diagnostic is in the format of [`diagnostic.schema.json`](../../../schemas/common/diagnostic.schema.json), with the file in `source` and the location in `pointer`, and a `span` inside the string for a mistake in an expression. The codes of the area `B` are this checker's own and are not codes of the specification.
+Every diagnostic is in the format of [`diagnostic.schema.json`](../../../schemas/common/diagnostic.schema.json), with the file in `source` and the location in `pointer`, and a `span` inside the string for a mistake in an expression.
+
+## Codes
+
+The outcomes of the benchmark's own checks are reported with the codes of the area `B`, registered in [`diagnostic-codes.json`](../../../schemas/common/diagnostic-codes.json) as reported by the benchmark. They are not codes of the specification, and an engine never reports them.
+
+| Code | Severity | Reported when |
+| --- | --- | --- |
+| `PGB001` | error | A file of the task's `outputs` is not in the solution. |
+| `PGB002` | error | A structural assertion does not hold; the message carries its `because`. |
+| `PGB003` | error | An expression gives, for the scope of a case, another value than the task requires. |
+| `PGB004` | error | An expression ends in an error where the case requires a value, or gives a value where it requires an error. |
+| `PGB005` | error | A behaviour entry cannot be run: its location holds no expression, its scope is not known and the task gives no types, or a case does not give a value the expression reads. |
+| `PGB006` | error | The task declares the language of the run inexpressible; the task counts as not solved. |
 
 ## Expression jobs and eligibility
 
