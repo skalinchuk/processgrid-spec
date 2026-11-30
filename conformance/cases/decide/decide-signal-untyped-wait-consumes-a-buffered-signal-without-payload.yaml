@@ -129,18 +129,21 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:b1736b6d63c92cb5906e2cd7e65a44875fb0916aafa7f5ab29b5f959ba548ae9
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: weigh-sample@^1.2
+        - from: lab-analysis
+          reference: weigh-sample@^1.2
           kind: Skill
+          package: lab-analysis
           name: weigh-sample
           version: 1.2.3
-          digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+          digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
       environment: staging
       trigger:
         name: sample-registered
@@ -156,9 +159,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: weigh-sample
         version: 1.2.3
-        digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+        digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
       input:
         sampleId: S-004211
       invocation:
@@ -195,7 +199,7 @@ expect:
       cause: 5
       activation: awaitDelivery#1
       attempt: 1
-      output: &id001 {}
+      output: {}
       signal: 4
     - type: schedule-step
       cause: 8
@@ -208,10 +212,10 @@ expect:
       attempt: 1
       output:
         sampleId: S-004211
-        delivery: *id001
+        delivery: {}
     - type: complete-run
       cause: 10
       output:
         sampleId: S-004211
-        delivery: *id001
+        delivery: {}
   order: ordered

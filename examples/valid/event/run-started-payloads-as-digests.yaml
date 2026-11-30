@@ -12,13 +12,16 @@ redacted:
     length: 34
 runId: run-5b2e9c
 process:
+  package: lab-analysis
   name: sample-analysis
   version: "1.4.0"
   digest: "sha256:3f1c9a7e52b04d6688e1f0a2c4b6d8e0a1c3e5f7092b4d6f8a0c2e4f6a8b0c2d"
 input: null
 pins:
-  - reference: "weigh-sample@^1.2"
+  - from: lab-analysis
+    reference: "weigh-sample@^1.2"
     kind: Skill
+    package: lab-analysis
     name: weigh-sample
     version: "1.2.3"
     digest: "sha256:8d0b2f4a6c8e0a2c4e6a8c0e2a4c6e8a0c2e4a6c8e0a2c4e6a8c0e2a4c6e8a01"

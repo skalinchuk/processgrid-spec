@@ -289,9 +289,10 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:434fa24a38473f7bab1e085033ad293f1be049212b5f7db757b8b5673f791a9f
       input:
         sampleId: S-004211
         matrix: soil
