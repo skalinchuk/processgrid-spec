@@ -273,10 +273,17 @@ BREAKS = [
     ),
     pytest.param(
         REGISTER,
-        "src/records.js:registerRequest",
-        "src/intake.js:registerRequest",
-        f"{REGISTER}#/spec/implementation/entrypoint: {REF}",
-        id="entrypoint-module-missing",
+        "file: ../src/records.js",
+        "file: ../src/intake.js",
+        f"{REGISTER}#/spec/implementation/source/file: {REF}",
+        id="code-source-missing",
+    ),
+    pytest.param(
+        REGISTER,
+        "file: ../src/records.js\n",
+        "file: ../src/records.js\n      include:\n        - file: ../src/intake.js\n",
+        f"{REGISTER}#/spec/implementation/source/include/0/file: {REF}",
+        id="code-include-missing",
     ),
     pytest.param(
         CHECK_REPLY,
@@ -493,7 +500,9 @@ def test_an_ambiguous_reference_and_a_local_definition_are_reported(packages: Pa
         "apiVersion: processgrid/v1alpha1\nkind: Skill\nmetadata:\n  name: tare\n"
         "  version: 1.1.0\nspec:\n  description: Tares.\n  output:\n    type: object\n"
         "    additionalProperties: false\n  effects: []\n  implementation:\n    kind: code\n"
-        "    runtime: python\n    entrypoint: bench.tare:tare\n",
+        "    runtime: python\n    function: tare\n    artifact:\n      digest: sha256:"
+        + "0" * 64
+        + "\n      name: bench\n      version: 1.0.0\n      module: bench.tare\n",
     )
     assert packages.findings() == [
         f"{base}/agent.yaml#/spec/output/$ref: {REF} '#/$defs/Missing' names no definition of "

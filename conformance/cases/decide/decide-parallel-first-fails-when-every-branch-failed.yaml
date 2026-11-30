@@ -130,7 +130,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.run_spectrometry:run
+          function: run
+          artifact:
+            digest: sha256:a41bd2b2358dee0434b9fea2a774324c31ca0a69068daea5af5d7ae11dd7f1dc
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.run_spectrometry
     skills/run-chromatography.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -160,7 +165,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.run_chromatography:run
+          function: run
+          artifact:
+            digest: sha256:dc128cb1ec20806356749180f6dfd457f418d093a8e9979b935c7d7b46f42a7b
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.run_chromatography
   history:
     - type: run.started
       sequence: 1

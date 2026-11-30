@@ -20,4 +20,9 @@ spec:
   implementation:
     kind: code
     runtime: rust
-    entrypoint: lab_skills:weigh_sample
+    function: weigh_sample
+    artifact:
+      digest: sha256:c12f7832adebc5b2105c65f4ca49365a2cce1a40c0dfc9c1ccc2fcf36b933309
+      name: lab-skills
+      version: 1.4.0
+      module: lab_skills

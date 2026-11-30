@@ -14,4 +14,6 @@ spec:
   implementation:
     kind: code
     runtime: typescript
-    entrypoint: src/metrics.js:matchCategory
+    function: matchCategory
+    source:
+      file: ../src/metrics.js

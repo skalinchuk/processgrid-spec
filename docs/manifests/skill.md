@@ -46,7 +46,9 @@ spec:
   implementation:
     kind: code
     runtime: python
-    entrypoint: lab_skills.weighing:weigh_sample
+    function: weigh_sample
+    source:
+      file: ../src/lab_skills/weighing.py
 ```
 
 A skill is a versioned kind: its `metadata` is [versioned metadata](common.md#metadata), and `metadata.name` with `metadata.version` identify it.
@@ -90,21 +92,68 @@ The implementation refers to a connection by its local name. Which `Connection` 
 
 ### Code
 
-A function written in the language of an engine and shipped in the code of the package.
+A function written in the language of an engine. Its code is either files of the package or an artifact outside it, and either way it is part of what the skill is: the [digest](../versioning.md#the-digest-rule) of the skill covers the bytes of the code, so that a run that pins the skill pins its code too.
+
+```yaml
+implementation:
+  kind: code
+  runtime: python
+  function: weigh_sample
+  source:
+    file: ../src/lab_skills/weighing.py
+    include:
+      - file: ../src/lab_skills/__init__.py
+      - file: ../src/lab_skills/units.py
+```
+
+```yaml
+implementation:
+  kind: code
+  runtime: typescript
+  function: readTemperature
+  artifact:
+    digest: sha256:5e0c1b7a9d3f2e4c6a8b0d2f4e6a8c0b2d4f6e8a0c2e4b6d8f0a2c4e6b8d0f2a
+    name: "@lab/cold-room-skills"
+    version: 3.1.0
+    module: "@lab/cold-room-skills/temperature"
+```
 
 | Member | Required | Meaning |
 | --- | --- | --- |
 | `runtime` | yes | `python`, `typescript`, `dotnet` or `java`. |
-| `entrypoint` | yes | The function, `<module>:<symbol>`: no whitespace, one `:`, at most 512 characters. |
+| `function` | yes | The function: names of letters, digits, `_` and `$`, each beginning with a letter, `_` or `$`, separated by `.` or `+`, at most 512 characters. What it names depends on the runtime. |
+| `source` | one of `source` and `artifact` | The code as files of the package. |
+| `artifact` | one of `source` and `artifact` | The code as an artifact outside the package. |
 
-What the two parts of `entrypoint` are depends on the runtime:
+A code implementation MUST have exactly one of `source` and `artifact` ([PGV120](../validation.md#pgv120)).
 
-| Runtime | `<module>` | `<symbol>` | Example |
-| --- | --- | --- | --- |
-| `python` | a dotted module path | a function, or a dotted path to one inside the module | `lab_skills.weighing:weigh_sample` |
-| `typescript` | a path of a JavaScript or TypeScript module, relative to the root of the package | a named export | `src/cold-room.js:readTemperature` |
-| `dotnet` | the full name of a type | a static method of the type | `Lab.Skills.Weighing:WeighSample` |
-| `java` | the binary name of a class | a static method of the class | `example.lab.skills.Weighing:weighSample` |
+**Source.** `source.file` is the **entry module**, the file of the package that holds or exports the function, written as the path of a [file reference](common.md#file-references): relative to the directory of the manifest. `source.include` lists, as file references, every other file of the package that the code loads, such as the modules the entry module imports, each once. The entry module and every included file are files the skill refers to, and enter its digest by their bytes as [the digest rule](../versioning.md#the-digest-document) says. An implementation that loads a file of the package that is neither its entry module nor listed in `include` does not conform to this specification.
+
+**Artifact.** `artifact` names code that is not a file of the package, such as a distribution published to the package registry of the runtime:
+
+| Member of `artifact` | Required | Meaning |
+| --- | --- | --- |
+| `digest` | yes | `sha256:` and the SHA-256 hash, in lower-case hexadecimal, of the exact bytes of the artifact file, which the table below names for each runtime. |
+| `name` | yes | The name of the artifact in the package ecosystem of its runtime. |
+| `version` | yes | The version of the artifact, as its ecosystem writes it. |
+| `module` | for `python` and `typescript` | The entry module inside the artifact; MUST be given for the runtimes that have modules and MUST NOT be given for the others ([PGV121](../validation.md#pgv121)). |
+
+`name` and `version` locate the artifact; where it is fetched from is outside this specification. The digest identifies it: the digest is part of the data of the manifest, so it enters the digest of the skill, and two artifacts with other content can never stand for the same skill.
+
+**What `function` names, and what the code is**, for each runtime:
+
+| Runtime | `function` | Example | `source.file` and `include` | The artifact file that `artifact.digest` covers | `artifact.module` |
+| --- | --- | --- | --- | --- | --- |
+| `python` | The qualified name of a function in the entry module: a function defined at its top level, or a static method of a class written `<class>.<method>`. | `weigh_sample`, `Converter.convert` | Python source files: the entry module and the modules of the package it imports. | The wheel (`.whl`) of the distribution `name` at `version`. | The dotted path of the entry module, `lab_skills.weighing`. |
+| `typescript` | The name of an export of the entry module. The runtime runs JavaScript and TypeScript alike. | `readTemperature` | JavaScript or TypeScript modules: the entry module and the modules of the package it imports. | The package tarball (`.tgz`) of the npm package `name` at `version`, as the registry serves it. | The specifier by which the entry module is imported, `@lab/cold-room-skills/temperature`. |
+| `dotnet` | The full name of a type, `.` and the name of a public static method of the type; a nested type is written with `+`. | `Lab.Skills.Weighing.WeighSample`, `Lab.Skills.Labels+Printer.PrintAliquotLabel` | Assemblies (`.dll`): the one that defines the type and the assemblies of the package it loads. | The NuGet package (`.nupkg`) `name` at `version`. | Not given. |
+| `java` | The binary name of a class, `.` and the name of a public static method of the class; a nested class is written with `$`. | `example.lab.skills.Weighing.weighSample` | JAR files: the one that holds the class and the JAR files of the package it loads. | The JAR file of the Maven artifact `name`, written `<groupId>:<artifactId>`, at `version`. | Not given. |
+
+`function` MUST have the form its runtime requires ([PGV090](../validation.md#pgv090)): for `python` names separated by `.`; for `typescript` one name; for `dotnet` at least a type and a method, separated by `.`, with `+` only between types; for `java` at least a class and a method, separated by `.`. Whether the function exists in the code is not a static rule: it is known only once the code is loaded, and it is checked then, as below.
+
+**What the digest does not cover.** The digest covers the code that `source` or `artifact` names. It does not cover the runtime itself, its standard library, or libraries that the runtime resolves from outside the package and the artifact, such as the dependencies an artifact declares; an author who needs them pinned ships them inside the artifact, or as files of the package listed in `include`.
+
+**Verification before delivery.** Before an executor runs a code skill for an invocation, it MUST verify the code against the pinned skill: for `source`, that the bytes of the entry module and of every included file have the file digests that the digest of the pinned skill covers; for `artifact`, that the bytes of the artifact file it loads have `artifact.digest`. It MUST then find the function that `function` names in the verified code. When a verification fails or the function is not found, the executor MUST NOT run the code, and the attempt fails with the error type `execution-failed`.
 
 How an engine passes the input, the connections and the idempotency key of the call to the function, and how the function returns its output, is defined by each engine for its language; the value of the input and of the output are those of the skill.
 
@@ -198,11 +247,11 @@ implementation:
 
 | Member | Required | Meaning |
 | --- | --- | --- |
-| `adapter` | yes | The adapter, `<package>/<name>`: the package that supplies it and its name there. The specification defines no adapter of its own. |
+| `adapter` | yes | The adapter, `<package>/<name>`: the package that declares it in its [`adapters`](package.md#adapters) and its name there. The specification defines no adapter of its own. |
 | `endpoint` | yes | An absolute URI with a scheme, at most 2048 characters, or `{connection: <local name>}`, a connection of the skill that holds the address and the credentials. |
 | `configuration` | no | The configuration of the adapter for this skill, such as which operation of the endpoint to call. |
 
-The adapter is given the input of the skill and returns its output. `configuration` is open in the schema, because its schema is declared with the adapter; it is literal data, in which `${` is not an expression, and it MUST NOT hold a secret: credentials come from a connection.
+The adapter is given the input of the skill and returns its output. `adapter` MUST name an adapter that a package available to the skill declares — the package of the skill or a package it depends on directly ([PGV092](../validation.md#pgv092)). `configuration` is open in the schema, because its schema is declared with the adapter, and it MUST be valid against that schema, `{}` when it is left out ([PGV093](../validation.md#pgv093)); it is literal data, in which `${` is not an expression, and it MUST NOT hold a secret: credentials come from a connection.
 
 ## Models
 
@@ -251,7 +300,11 @@ The static rules of a skill — the rules beyond the schemas, checked before any
 - [PGV088](../validation.md#pgv088) — Placeholder names no variable.
 - [PGV089](../validation.md#pgv089) — Variable is named by no placeholder (warning).
 - [PGV020](../validation.md#pgv020) — Referenced file is not UTF-8 text.
-- [PGV090](../validation.md#pgv090) — Entrypoint does not name a function.
+- [PGV090](../validation.md#pgv090) — Function does not have the form of its runtime.
+- [PGV120](../validation.md#pgv120) — Code implementation has not exactly one of source and artifact.
+- [PGV121](../validation.md#pgv121) — Module of the artifact does not suit the runtime.
+- [PGV018](../validation.md#pgv018) — File reference leads outside the package.
+- [PGV019](../validation.md#pgv019) — Referenced file does not exist.
 - [PGV091](../validation.md#pgv091) — Runtime is not supported by the engine.
-- [PGV092](../validation.md#pgv092) — Adapter is not supplied by an available package.
+- [PGV092](../validation.md#pgv092) — Adapter is not declared by an available package.
 - [PGV093](../validation.md#pgv093) — Configuration is not valid for its adapter.

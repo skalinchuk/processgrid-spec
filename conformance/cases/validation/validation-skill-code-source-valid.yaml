@@ -1,0 +1,51 @@
+formatVersion: 1
+id: validation-skill-code-source-valid
+type: validation
+title: A python skill whose code is two files of its package
+description: "The entry module and the module it includes are files of the package, and the function has the form of its runtime: no diagnostic."
+tags:
+  - skills
+rules:
+  - PGV120
+given:
+  manifests:
+    lab-bench/skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: Weigher.weigh
+          source:
+            file: ../src/lab_skills/weighing.py
+            include:
+              - file: ../src/lab_skills/units.py
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+  files:
+    lab-bench/src/lab_skills/weighing.py: "from lab_skills.units import GRAM\n\n\nclass Weigher:\n    @staticmethod\n    def weigh(balance):\n        return balance.read(GRAM)\n"
+    lab-bench/src/lab_skills/units.py: "GRAM = \"g\"\n"
+expect:
+  outcome: valid

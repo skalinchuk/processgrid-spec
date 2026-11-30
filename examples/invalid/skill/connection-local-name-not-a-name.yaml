@@ -22,4 +22,9 @@ spec:
   implementation:
     kind: code
     runtime: python
-    entrypoint: lab_skills.weighing:weigh_sample
+    function: weigh_sample
+    artifact:
+      digest: sha256:f3b9d7dd05c2586bbe336981c8a8882f8c16e9175e32679f27f2dd68bc969686
+      name: lab-skills
+      version: 1.4.0
+      module: lab_skills.weighing

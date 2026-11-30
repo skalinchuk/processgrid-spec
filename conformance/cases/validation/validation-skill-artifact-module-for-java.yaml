@@ -1,0 +1,46 @@
+formatVersion: 1
+id: validation-skill-artifact-module-for-java
+type: validation
+title: A java artifact with a module
+description: "For `java` the function names its class, and the artifact has no module: reported at `module`."
+tags:
+  - skills
+rules:
+  - PGV121
+given:
+  manifests:
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: java
+          function: example.lab.skills.Weighing.weighSample
+          artifact:
+            digest: sha256:3b8f0e2d4c6a8e1f3b5d7f9a1c3e5b7d9f2a4c6e8b0d2f4a6c8e1b3d5f7a9c0e
+            name: example.lab:lab-skills
+            version: 1.4.0
+            module: example.lab.skills
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV121
+      pointer: "/spec/implementation/artifact/module"
+      severity: error

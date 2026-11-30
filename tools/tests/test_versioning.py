@@ -18,7 +18,7 @@ from pgspec.documents import JsonValue, load_yaml
 from .conftest import REPOSITORY_ROOT
 
 CHAPTER = REPOSITORY_ROOT / "docs" / "versioning.md"
-EXAMPLES = (1, 2)
+EXAMPLES = (1, 2, 3)
 # A marker and the fenced block that follows it: <!-- digest-example-1 manifest -->.
 BLOCK = re.compile(
     r"<!-- digest-example-(?P<example>[0-9]+) (?P<part>[a-z-]+)(?: (?P<path>\S+))? -->\n"
@@ -28,10 +28,15 @@ BLOCK = re.compile(
 
 
 def blocks() -> dict[tuple[int, str], tuple[str | None, str]]:
-    """Return every marked block of the chapter by example and part, with its path."""
+    """Return every marked block of the chapter by example and part, with its path.
+
+    A part that has a path, a file of the example, is keyed as `file <path>`, so that an
+    example can show several files.
+    """
     found: dict[tuple[int, str], tuple[str | None, str]] = {}
     for match in BLOCK.finditer(CHAPTER.read_text(encoding="utf-8")):
-        key = (int(match["example"]), match["part"])
+        part = match["part"] if match["path"] is None else f"{match['part']} {match['path']}"
+        key = (int(match["example"]), part)
         assert key not in found, f"the chapter marks {key} twice"
         found[key] = (match["path"], match["body"])
     return found
@@ -94,7 +99,9 @@ def referenced_files(value: JsonValue) -> set[str]:
             found |= referenced_files(item)
     elif isinstance(value, dict):
         file = value.get("file")
-        if len(value) == 1 and isinstance(file, str):
+        # A file reference has the one member `file`; the `source` of a code skill has
+        # `include` beside it, whose entries are file references in turn.
+        if isinstance(file, str) and set(value) <= {"file", "include"}:
             found.add(file)
         reference = value.get("$ref")
         if isinstance(reference, str) and not reference.startswith("#"):
@@ -108,7 +115,7 @@ def test_the_chapter_marks_every_part_of_both_examples() -> None:
     parts = set(blocks())
     for example in EXAMPLES:
         assert {(example, "manifest"), (example, "canonical"), (example, "digest")} <= parts
-    assert (2, "file") in parts
+    assert any(example == 2 and part.startswith("file ") for example, part in parts)
     assert (2, "file-digest") in parts
 
 
@@ -119,7 +126,7 @@ def test_a_worked_example_gives_the_digest_the_chapter_shows(example: int) -> No
     contents = {
         path: body.encode("utf-8")
         for (number, part), (path, body) in marked.items()
-        if number == example and part == "file" and path is not None
+        if number == example and part.startswith("file ") and path is not None
     }
     files: dict[str, JsonValue] = {}
     for path in sorted(referenced_files(manifest)):
@@ -132,6 +139,64 @@ def test_a_worked_example_gives_the_digest_the_chapter_shows(example: int) -> No
     text = canonical(document)
     assert text == marked[(example, "canonical")][1].strip()
     assert sha256(text.encode("utf-8")) == marked[(example, "digest")][1].strip()
+
+
+def manifest_digest(manifest: JsonValue, contents: dict[str, bytes]) -> str:
+    """Return the digest of ``manifest`` by the rule, with the bytes of the files it names."""
+    files: dict[str, JsonValue] = {
+        path: sha256(contents[path]) for path in sorted(referenced_files(manifest))
+    }
+    return sha256(canonical({"manifest": manifest, "files": files}).encode("utf-8"))
+
+
+def example_three() -> tuple[JsonValue, dict[str, bytes]]:
+    """Return the code skill of the third worked example with the bytes of its files."""
+    marked = blocks()
+    contents = {
+        path: body.encode("utf-8")
+        for (number, part), (path, body) in marked.items()
+        if number == 3 and part.startswith("file ") and path is not None
+    }
+    return load_yaml(marked[(3, "manifest")][1]), contents
+
+
+def test_every_file_of_the_source_of_a_code_skill_enters_its_digest() -> None:
+    manifest, _ = example_three()
+    assert referenced_files(manifest) == {"../src/bench/tare.py", "../src/bench/units.py"}
+
+
+@pytest.mark.parametrize("path", ["../src/bench/tare.py", "../src/bench/units.py"])
+def test_changing_only_the_bytes_of_the_code_changes_the_digest(path: str) -> None:
+    manifest, contents = example_three()
+    before = manifest_digest(manifest, contents)
+    changed = {**contents, path: contents[path].replace(b'"g"', b'"kg"').replace(b"zero", b"tare")}
+    assert changed[path] != contents[path]
+    assert manifest_digest(manifest, changed) != before
+
+
+def test_changing_only_the_digest_of_the_artifact_changes_the_digest() -> None:
+    manifest, _ = example_three()
+    assert isinstance(manifest, dict)
+    spec = manifest["spec"]
+    assert isinstance(spec, dict)
+
+    def with_artifact(digit: str) -> JsonValue:
+        implementation: JsonValue = {
+            "kind": "code",
+            "runtime": "python",
+            "function": "tare",
+            "artifact": {
+                "digest": "sha256:" + digit * 64,
+                "name": "lab-bench",
+                "version": "1.0.0",
+                "module": "bench.tare",
+            },
+        }
+        return {**manifest, "spec": {**spec, "implementation": implementation}}
+
+    first, second = with_artifact("a"), with_artifact("b")
+    assert referenced_files(first) == set()
+    assert manifest_digest(first, {}) != manifest_digest(second, {})
 
 
 @pytest.mark.parametrize(

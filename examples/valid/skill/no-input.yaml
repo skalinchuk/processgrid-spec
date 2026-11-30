@@ -12,4 +12,6 @@ spec:
   implementation:
     kind: code
     runtime: typescript
-    entrypoint: src/cold-room.js:readTemperature
+    function: readTemperature
+    source:
+      file: ../src/cold-room.js

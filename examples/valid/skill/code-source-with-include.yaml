@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: convert-mass
+  version: 1.0.0
+  description: A python skill shipped as files of its package; the entry module imports a second module of the package.
+spec:
+  description: Converts a mass in grams into the unit the requester asked for.
+  input:
+    type: object
+    properties:
+      grams:
+        type: number
+        minimum: 0
+      unit:
+        type: string
+        enum:
+          - mg
+          - g
+          - kg
+    required:
+      - grams
+      - unit
+    additionalProperties: false
+  output:
+    type: number
+  effects: []
+  implementation:
+    kind: code
+    runtime: python
+    function: Converter.convert
+    source:
+      file: ../src/lab_skills/conversion.py
+      include:
+        - file: ../src/lab_skills/__init__.py
+        - file: ../src/lab_skills/units.py

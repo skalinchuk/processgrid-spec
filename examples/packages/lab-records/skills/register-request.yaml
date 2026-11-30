@@ -19,4 +19,6 @@ spec:
   implementation:
     kind: code
     runtime: typescript
-    entrypoint: src/records.js:registerRequest
+    function: registerRequest
+    source:
+      file: ../src/records.js

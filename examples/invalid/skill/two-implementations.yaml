@@ -25,4 +25,4 @@ spec:
       connection: balance-model
     template: Estimate the mass of the sample {{ sampleId }}.
     runtime: python
-    entrypoint: lab_skills.weighing:weigh_sample
+    function: weigh_sample

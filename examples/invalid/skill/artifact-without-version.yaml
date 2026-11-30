@@ -1,0 +1,26 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: weigh-sample
+  version: 1.2.0
+spec:
+  description: Weighs a sample on the bench balance and returns its mass in grams.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: number
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: java
+    function: example.lab.skills.Weighing.weighSample
+    artifact:
+      digest: sha256:4a1f0c7e2b9d3f6a8c5e1b7d9f2a4c6e8b0d3f5a7c9e1b3d5f7a9c2e4b6d8f0a
+      name: example.lab:lab-skills

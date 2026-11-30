@@ -50,7 +50,7 @@ The digest document of a manifest is a JSON object with exactly two members:
 - The key is the path of the file relative to the directory that holds the manifest, with `/` as separator, in the form a file reference has: `prompts/classify-sample.md`, `../shared/types/sample.schema.json`. A path that a schema file holds is resolved against the directory of that schema file and then written relative to the directory of the manifest. A fragment such as `#/$defs/WeighedSample` is not part of the key.
 - The value is the **file digest**: `sha256:` followed by the SHA-256 hash, in lower-case hexadecimal, of the exact bytes of the file. The bytes are not normalised: a file with other line endings, another encoding or a final newline more is another file.
 
-**Code artifacts.** A kind whose manifests have an implementation that is not itself a manifest, such as the code of a skill, defines in its chapter how the manifest names it. An implementation that is a file of the package is named by a file reference and enters the digest as a file. An implementation that lies outside the package MUST be named by a digest of its content written in the manifest, so that it enters the digest as part of the manifest data.
+**Code artifacts.** A kind whose manifests have an implementation that is not itself a manifest, such as the code of a skill, defines in its chapter how the manifest names it. An implementation that is a file of the package is named by a file reference and enters the digest as a file. An implementation that lies outside the package MUST be named by a digest of its content written in the manifest, so that it enters the digest as part of the manifest data. For a [code skill](manifests/skill.md#code) this means: the entry module in `source.file` and every file in `source.include` are files the manifest refers to, keyed by their paths like those of file references; the `artifact.digest` of an artifact outside the package is a string of the manifest data. Changing a byte of the code, or the digest of the artifact, therefore changes the digest of the skill, and a run that pins the skill pins its code.
 
 **What is not included.** The digest of a manifest does not cover the manifests it refers to with `name@range`: the reference enters as the string it is written as. Which version a reference selects, and that version's digest, are fixed by the lockfile and, for a run, when the run starts. Secrets are named and never written, so only their names enter the digest.
 
@@ -78,7 +78,7 @@ The digest of a package is computed by the same rule, with the descriptor `proce
 
 ## Worked examples
 
-Both examples digest a version of the process `check-sample-mass`, which decides whether a sample is heavy enough to analyse. The examples are checked: a test of the checker reads the manifests and files below, computes their digests by the rule, and compares the results with what is shown.
+The first two examples digest a version of the process `check-sample-mass`, which decides whether a sample is heavy enough to analyse; the third digests a code skill whose code is files of its package. The examples are checked: a test of the checker reads the manifests and files below, computes their digests by the rule, and compares the results with what is shown.
 
 ### A manifest without files
 
@@ -206,6 +206,67 @@ sha256:758e9e62ef4d16ed8c4e4986b6c8c20f257815a274626fcac9654b64014c615f
 ```
 
 A change to the schema file, even one that only re-indents it, changes the file digest and therefore the digest of the manifest, although the manifest itself is unchanged.
+
+### A code skill with files
+
+The skill `tare-balance` is written in Python and shipped as two files of its package: its entry module and a module that the entry module imports. The manifest lies in `skills/`, the code in `src/` beside it:
+
+<!-- digest-example-3 manifest -->
+```yaml
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: tare-balance
+  version: 1.0.0
+spec:
+  description: Tares the bench balance before a sample is weighed.
+  output:
+    type: boolean
+  effects:
+    - lab-instruments/balance.write
+  implementation:
+    kind: code
+    runtime: python
+    function: tare
+    source:
+      file: ../src/bench/tare.py
+      include:
+        - file: ../src/bench/units.py
+```
+
+The entry module `src/bench/tare.py`:
+
+<!-- digest-example-3 file ../src/bench/tare.py -->
+```python
+from bench.units import GRAM
+
+
+def tare(balance):
+    return balance.zero(unit=GRAM)
+```
+
+The module it imports, `src/bench/units.py`:
+
+<!-- digest-example-3 file ../src/bench/units.py -->
+```python
+GRAM = "g"
+```
+
+Both files enter `files` under the paths written in the manifest, each with the digest of its bytes:
+
+<!-- digest-example-3 canonical -->
+```json
+{"files":{"../src/bench/tare.py":"sha256:17634ad2860a4a0d35388ffa54e59d97eda9b4c76842452f4b949ad3352e6362","../src/bench/units.py":"sha256:05214af722108c6a9c3db6ee435cdde3182a6c2aa865be86a3b5c6694db8bc43"},"manifest":{"apiVersion":"processgrid/v1alpha1","kind":"Skill","metadata":{"name":"tare-balance","version":"1.0.0"},"spec":{"description":"Tares the bench balance before a sample is weighed.","effects":["lab-instruments/balance.write"],"implementation":{"function":"tare","kind":"code","runtime":"python","source":{"file":"../src/bench/tare.py","include":[{"file":"../src/bench/units.py"}]}},"output":{"type":"boolean"}}}}
+```
+
+The digest:
+
+<!-- digest-example-3 digest -->
+```text
+sha256:993ab581b2a384bec89f7af32fcc5e3b444958713cb5375f6286eb03100f245a
+```
+
+Changing the body of `tare`, or the value of `GRAM`, changes a file digest and therefore the digest of the skill, though the manifest is unchanged. Had the code been installed from a wheel instead, `artifact.digest` would be part of the manifest data, and another wheel would give another digest in the same way.
 
 ## Immutability
 

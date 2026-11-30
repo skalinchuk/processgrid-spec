@@ -1,0 +1,41 @@
+formatVersion: 1
+id: validation-skill-code-without-source-or-artifact
+type: validation
+title: A code skill that names no code
+description: "With neither `source` nor `artifact` the function is in no code that the digest of the skill covers: reported at the implementation."
+tags:
+  - skills
+rules:
+  - PGV120
+given:
+  manifests:
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: weigh_sample
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV120
+      pointer: "/spec/implementation"
+      severity: error

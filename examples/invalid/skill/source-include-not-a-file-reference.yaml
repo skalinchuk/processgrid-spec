@@ -20,4 +20,8 @@ spec:
   implementation:
     kind: code
     runtime: python
-    entrypoint: lab_skills.weighing.weigh_sample
+    function: weigh_sample
+    source:
+      file: ../src/lab_skills/weighing.py
+      include:
+        - ../src/lab_skills/units.py

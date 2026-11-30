@@ -106,7 +106,7 @@
       ]
     },
     "codeImplementation": {
-      "description": "A function written in the language of an engine, shipped in the code of the package.",
+      "description": "A function written in the language of an engine. Its code is either files of the package, named by `source`, or an artifact outside the package, named by `artifact` with the digest of its content; a code implementation has exactly one of the two, which is a static rule. Either way the code enters the digest of the skill, so that a change of the code is a change of the skill.",
       "type": "object",
       "properties": {
         "kind": {
@@ -124,17 +124,82 @@
             "java"
           ]
         },
-        "entrypoint": {
-          "description": "The function, written `<module>:<symbol>`: the module, or the type for the runtimes that have no modules, and the name of the function in it. What a module and a symbol are for each runtime is defined in docs/manifests/skill.md.",
+        "function": {
+          "description": "The name of the function in the code: for `python` its qualified name in the entry module, for `typescript` the name of an export of the entry module, for `dotnet` and `java` the name of a type or class, `.` and the name of a static method of it. The form each runtime requires is a static rule; both are defined in docs/manifests/skill.md.",
           "type": "string",
-          "pattern": "^[^\\s:]+:[^\\s:]+$",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(?:[.+][A-Za-z_$][A-Za-z0-9_$]*)*$",
           "maxLength": 512
+        },
+        "source": {
+          "$ref": "#/$defs/codeSource"
+        },
+        "artifact": {
+          "$ref": "#/$defs/codeArtifact"
         }
       },
       "required": [
         "kind",
         "runtime",
-        "entrypoint"
+        "function"
+      ],
+      "additionalProperties": false
+    },
+    "codeSource": {
+      "description": "The code of the function as files of the package: the entry module in `file`, which holds or exports the function, and in `include` every other file of the package that the code loads. Every one of them enters the digest of the skill by its bytes, as a file reference does.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The path of the entry module, relative to the directory of the manifest, of the form of the path of a file reference (common/file-reference.schema.json).",
+          "type": "string",
+          "pattern": "^(?:\\.\\./)*[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+          "maxLength": 1024
+        },
+        "include": {
+          "description": "The other files of the package that the code loads, such as the modules the entry module imports, each once. When it is left out, the code loads no other file of the package.",
+          "type": "array",
+          "items": {
+            "$ref": "common/file-reference.schema.json"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "codeArtifact": {
+      "description": "The code of the function as an artifact outside the package, such as a distribution published to the package registry of its runtime: identified by the digest of its content, and located by its name and version.",
+      "type": "object",
+      "properties": {
+        "digest": {
+          "description": "The digest of the artifact: `sha256:` and the SHA-256 hash, in lower-case hexadecimal, of the exact bytes of the artifact file. Which file that is for each runtime is defined in docs/manifests/skill.md.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "name": {
+          "description": "The name of the artifact in the package ecosystem of its runtime, such as `lab-skills`, `@lab/skills`, `Lab.Skills` or `example.lab:lab-skills`. Where the artifact is fetched from is outside this specification.",
+          "type": "string",
+          "pattern": "^\\S+$",
+          "maxLength": 214
+        },
+        "version": {
+          "description": "The version of the artifact in its ecosystem, as that ecosystem writes it.",
+          "type": "string",
+          "pattern": "^\\S+$",
+          "maxLength": 128
+        },
+        "module": {
+          "description": "The entry module of the artifact, for the runtimes that have modules: for `python` a dotted module path, for `typescript` the specifier by which the module is imported. Whether it is required is a static rule.",
+          "type": "string",
+          "pattern": "^\\S+$",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "digest",
+        "name",
+        "version"
       ],
       "additionalProperties": false
     },

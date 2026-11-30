@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: label-aliquot
+  version: 2.0.1
+  description: A .NET skill installed from a NuGet package, identified by the digest of the package file.
+spec:
+  description: Prints the label of an aliquot on the bench printer and returns the printed barcode.
+  input:
+    type: object
+    properties:
+      aliquotId:
+        type: string
+    required:
+      - aliquotId
+    additionalProperties: false
+  output:
+    type: string
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: dotnet
+    function: Lab.Skills.Labels+Printer.PrintAliquotLabel
+    artifact:
+      digest: sha256:8d2e6f1a3c5b7d9e0f2a4c6e8b1d3f5a7c9e2b4d6f8a0c3e5b7d9f1a2c4e6b8d
+      name: Lab.Skills
+      version: 2.0.1

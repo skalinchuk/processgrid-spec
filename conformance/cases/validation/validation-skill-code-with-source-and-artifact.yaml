@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-skill-code-with-source-and-artifact
+type: validation
+title: A code skill that names both files and an artifact
+description: "A code implementation has exactly one of `source` and `artifact`; this one has both: reported at the implementation."
+tags:
+  - skills
+rules:
+  - PGV120
+given:
+  manifests:
+    lab-bench/skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: weigh_sample
+          source:
+            file: ../src/lab_skills/weighing.py
+          artifact:
+            digest: sha256:3b8f0e2d4c6a8e1f3b5d7f9a1c3e5b7d9f2a4c6e8b0d2f4a6c8e1b3d5f7a9c0e
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.weighing
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+  files:
+    lab-bench/src/lab_skills/weighing.py: "def weigh_sample(balance):\n    return balance.read()\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV120
+      pointer: "/spec/implementation"
+      source: lab-bench/skills/weigh-sample.yaml
+      severity: error

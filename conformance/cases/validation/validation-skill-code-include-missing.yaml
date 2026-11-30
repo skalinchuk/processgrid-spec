@@ -1,0 +1,55 @@
+formatVersion: 1
+id: validation-skill-code-include-missing
+type: validation
+title: A code skill that includes a file its package lacks
+description: "Every file in `include` is a file of the package, like every file reference; `src/lab_skills/units.py` is not among the files the case gives: reported at its `file`."
+tags:
+  - skills
+rules:
+  - PGV019
+given:
+  manifests:
+    lab-bench/skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: weigh_sample
+          source:
+            file: ../src/lab_skills/weighing.py
+            include:
+              - file: ../src/lab_skills/units.py
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+  files:
+    lab-bench/src/lab_skills/weighing.py: "def weigh_sample(balance):\n    return balance.read()\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV019
+      pointer: "/spec/implementation/source/include/0/file"
+      source: lab-bench/skills/weigh-sample.yaml
+      severity: error

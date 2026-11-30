@@ -157,7 +157,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.lookup_reference_spectrum:run
+          function: run
+          artifact:
+            digest: sha256:9ce00abc3a7855b00ee5d63f927a28ca44fdf66db7e4320842915a1446b51c79
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.lookup_reference_spectrum
     skills/notify-submitter.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -190,7 +195,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.notify_submitter:run
+          function: run
+          artifact:
+            digest: sha256:fd785e89d2358f9baaadc7471352a41608670a69e2aa23bb762ac61cbd54cd02
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.notify_submitter
   history:
     - type: run.started
       sequence: 1

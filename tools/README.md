@@ -329,8 +329,8 @@ Every reference of the package resolves (`PGE011`, at the reference):
   directory of the manifest, and the definition its fragment names; the references inside
   that file are followed in the same way. A reference `#/$defs/<name>` names a definition
   of the type it is written in;
-- every file reference `{file: …}` names a file of the package, and the module of a
-  `typescript` entrypoint is a file of the package, relative to its root;
+- every file reference `{file: …}` names a file of the package, and so do the `source`
+  of a code skill and every file it includes;
 - the `model.connection` and the endpoint connection of a skill are keys of its
   `connections`;
 - every environment binds each connection to a `Connection` of the package, binds every

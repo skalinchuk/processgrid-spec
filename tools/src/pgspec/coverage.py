@@ -23,10 +23,6 @@ ENGINE_SPECIFIC = {
         "algorithm itself never answers with it"
     ),
     "PGV042": "which providers of models an engine recognises is up to the engine",
-    "PGV090": (
-        "the form of an entrypoint depends on the runtime, and the runtimes an engine supports "
-        "are up to the engine"
-    ),
     "PGV091": "which runtimes of code an engine supports is up to the engine",
     "PGV092": (
         "which adapters are supplied, and by whom, is up to the engine: no manifest declares an "

@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: archive-report
+  version: 1.0.0
+  description: A Java skill whose code is a JAR of the package, with the JAR of a library it loads.
+spec:
+  description: Files a finished report in the archive of the laboratory and returns its archive number.
+  input:
+    type: object
+    properties:
+      reportId:
+        type: string
+    required:
+      - reportId
+    additionalProperties: false
+  output:
+    type: string
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: java
+    function: example.lab.skills.Archive.fileReport
+    source:
+      file: ../lib/lab-archive.jar
+      include:
+        - file: ../lib/lab-archive-client.jar

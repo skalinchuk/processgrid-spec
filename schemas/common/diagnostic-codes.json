@@ -705,7 +705,7 @@
       "definedIn": "docs/validation.md#pgv089"
     },
     "PGV090": {
-      "title": "Entrypoint does not name a function",
+      "title": "Function does not have the form of its runtime",
       "severity": "error",
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv090"
@@ -877,6 +877,18 @@
       "severity": "error",
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv118"
+    },
+    "PGV120": {
+      "title": "Code implementation has not exactly one of source and artifact",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv120"
+    },
+    "PGV121": {
+      "title": "Module of the artifact does not suit the runtime",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv121"
     },
     "PGX001": {
       "title": "An unexpected character or token",

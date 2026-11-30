@@ -167,7 +167,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.lookup_reference_spectrum:run
+          function: run
+          artifact:
+            digest: sha256:9ce00abc3a7855b00ee5d63f927a28ca44fdf66db7e4320842915a1446b51c79
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.lookup_reference_spectrum
     skills/notify-submitter.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -200,7 +205,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.notify_submitter:run
+          function: run
+          artifact:
+            digest: sha256:fd785e89d2358f9baaadc7471352a41608670a69e2aa23bb762ac61cbd54cd02
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.notify_submitter
     skills/screen-personal-data.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -238,7 +248,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.screen_personal_data:run
+          function: run
+          artifact:
+            digest: sha256:7587f59a498091965188f37c669f07cca864e9e1b3aca5fe52eef2deff84e209
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.screen_personal_data
     skills/check-classification.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -274,7 +289,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.check_classification:run
+          function: run
+          artifact:
+            digest: sha256:2c7bf536fd8e6a9c56e1a34334e9bfa1a0d6852a602fb89e733cac7f8caf285c
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.check_classification
   history:
     - type: run.started
       sequence: 1

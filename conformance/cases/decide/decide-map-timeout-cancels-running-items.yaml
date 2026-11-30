@@ -137,7 +137,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.prepare_aliquot:run
+          function: run
+          artifact:
+            digest: sha256:3c9d831ba0ee2c9c5e605e9f360580b9aea8a07fb8afd241927ae85fce2c362a
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.prepare_aliquot
     skills/notify-submitter.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -170,7 +175,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.notify_submitter:run
+          function: run
+          artifact:
+            digest: sha256:fd785e89d2358f9baaadc7471352a41608670a69e2aa23bb762ac61cbd54cd02
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.notify_submitter
   history:
     - type: run.started
       sequence: 1

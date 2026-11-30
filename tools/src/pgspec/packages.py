@@ -10,8 +10,8 @@ against the lockfile schema and every record of a dataset against the record sch
 Beyond the schemas, the references a package makes must resolve: references ``name@range``
 to a manifest of a kind the position allows and a version in the range, among the manifests
 of the package and the exports of the packages it depends on directly; ``$ref`` to schema
-files, and the definitions they name; file references; the module of a TypeScript
-entrypoint; the connections an environment binds and the local names of connections that
+files, and the definitions they name; file references, the ``source``
+of a code skill and the files it includes; the connections an environment binds and the local names of connections that
 skills, agents and suites use; the channels of an environment, a trigger and a baseline;
 the environments, suites and metrics a policy names; and exports.
 
@@ -247,7 +247,9 @@ def _walk(value: JsonValue, parts: Parts = ()) -> Iterator[tuple[Parts, JsonValu
 def _check_files(package: Package, member: Member) -> None:
     directory = posixpath.dirname(member.path)
     for parts, value in _walk(member.data):
-        if not isinstance(value, dict) or set(value) != {"file"}:
+        # A file reference has the one member `file`; the `source` of a code skill adds
+        # `include`, whose entries are file references in turn.
+        if not isinstance(value, dict) or "file" not in value or set(value) - {"file", "include"}:
             continue
         relative = _str(value["file"])
         if relative is None:
@@ -547,18 +549,6 @@ def _check_uses(package: Package, graph: "Graph", member: Member) -> list[Resolv
         if resolved is not None:
             found.append(resolved)
     return found
-
-
-def _check_entrypoint(package: Package, member: Member) -> None:
-    implementation = _obj(_obj(member.data.get("spec")).get("implementation"))
-    entrypoint = _str(implementation.get("entrypoint"))
-    if member.kind != "Skill" or implementation.get("runtime") != "typescript" or not entrypoint:
-        return
-    module = entrypoint.partition(":")[0]
-    target = package.inside(package.base, module)
-    if target is None or target not in package.files:
-        message = f"the module {module!r} of the entrypoint is not a file of the package"
-        member.unresolved(message, ("spec", "implementation", "entrypoint"))
 
 
 def _check_skill_connections(member: Member) -> None:
@@ -1059,7 +1049,6 @@ def _check_references(package: Package, context: Context, graph: Graph) -> list[
         _check_files(package, member)
         _check_types(schemas, member)
         resolved.extend(_check_uses(package, graph, member))
-        _check_entrypoint(package, member)
         if member.kind == "Skill":
             _check_skill_connections(member)
         elif member.kind == "Environment":

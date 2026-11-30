@@ -1,0 +1,45 @@
+formatVersion: 1
+id: validation-skill-artifact-without-module
+type: validation
+title: A python artifact without its entry module
+description: "A wheel holds many modules, and for `python` the artifact names the one that holds the function: reported at `artifact`."
+tags:
+  - skills
+rules:
+  - PGV121
+given:
+  manifests:
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: weigh_sample
+          artifact:
+            digest: sha256:3b8f0e2d4c6a8e1f3b5d7f9a1c3e5b7d9f2a4c6e8b0d2f4a6c8e1b3d5f7a9c0e
+            name: lab-skills
+            version: 1.4.0
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV121
+      pointer: "/spec/implementation/artifact"
+      severity: error

@@ -120,7 +120,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_skills.weigh_sample:run
+          function: run
+          artifact:
+            digest: sha256:a9d51fe5105195df745d76e574b3a260e68a5b31d52c4fcf2a3fdb413702ce0f
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.weigh_sample
   history:
     - type: run.started
       sequence: 1
