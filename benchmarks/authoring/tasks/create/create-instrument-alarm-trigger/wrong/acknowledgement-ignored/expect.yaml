@@ -1,0 +1,2 @@
+check: behaviour
+because: An acknowledged alarm must start no run.

@@ -1,0 +1,61 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: result-review
+  version: 1.2.0
+  description: Summarises the results of an analysis and asks a reviewer to release them.
+spec:
+  input:
+    type: object
+    properties:
+      results:
+        type: array
+        items:
+          type: object
+          properties:
+            analyte: &id001
+              type: string
+            value:
+              type: number
+            unit: *id001
+          required:
+            - analyte
+            - value
+            - unit
+          additionalProperties: false
+    required:
+      - results
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      released: &id002
+        type: boolean
+    required:
+      - released
+    additionalProperties: false
+  start: summarise
+  steps:
+    summarise:
+      kind: agent
+      uses: result-summariser@^2
+      with: ${ input }
+      next: review
+    review:
+      kind: human
+      title: Release the results?
+      instructions: ${ steps.summarise.output.summary }
+      form:
+        type: object
+        properties:
+          release: *id002
+        required:
+          - release
+        additionalProperties: false
+      assignees:
+        - group:lab-reviewers
+      next: done
+    done:
+      kind: end
+      output:
+        released: ${ steps.review.output.release }

@@ -1,0 +1,3 @@
+check: validity
+field: sampleID
+because: The expression reads the field 'sampleID', which its scope does not have.

@@ -1,0 +1,37 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: measure-stability
+  version: 1.0.0
+spec:
+  description: Measures a sample of a stability study and says whether it is stable and whether this was its last attempt.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      attempt:
+        type: integer
+        minimum: 1
+      stable: &id001
+        type: boolean
+      lastAttempt: *id001
+    required:
+      - attempt
+      - stable
+      - lastAttempt
+    additionalProperties: false
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: measureStability
+    source:
+      file: ../src/lab.js

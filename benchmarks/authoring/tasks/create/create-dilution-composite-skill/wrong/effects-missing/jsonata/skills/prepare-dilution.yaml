@@ -1,0 +1,48 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: prepare-dilution
+  version: 1.0.0
+spec:
+  description: Measures the concentration of a sample and plans the dilution that brings it to the target.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      targetMgPerLitre:
+        type: number
+        exclusiveMinimum: 0
+    required:
+      - sampleId
+      - targetMgPerLitre
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      factor:
+        type: integer
+        minimum: 1
+      needsDilution:
+        type: boolean
+    required:
+      - sampleId
+      - factor
+      - needsDilution
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: composite
+    steps:
+      - id: measure
+        uses: measure-concentration@^1
+        with:
+          sampleId: ${ input.sampleId }
+      - id: plan
+        uses: compute-dilution@^1
+        with:
+          mgPerLitre: ${ steps.measure.output.mgPerLitre }
+          targetMgPerLitre: ${ input.targetMgPerLitre }
+    result: '${ {"sampleId": input.sampleId, "factor": steps.plan.output.factor, "needsDilution": steps.plan.output.factor > 1} }'

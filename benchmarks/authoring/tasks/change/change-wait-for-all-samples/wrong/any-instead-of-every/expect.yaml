@@ -1,0 +1,2 @@
+check: behaviour
+because: Every expected sample must have arrived, not only one of them.

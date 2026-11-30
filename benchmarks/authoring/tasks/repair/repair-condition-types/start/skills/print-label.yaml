@@ -1,0 +1,31 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: print-label
+  version: 1.0.0
+spec:
+  description: Prints the label of a container.
+  input:
+    type: object
+    properties:
+      containerId:
+        type: string
+    required:
+      - containerId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      printed:
+        type: boolean
+    required:
+      - printed
+    additionalProperties: false
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: printLabel
+    source:
+      file: ../src/lab.js

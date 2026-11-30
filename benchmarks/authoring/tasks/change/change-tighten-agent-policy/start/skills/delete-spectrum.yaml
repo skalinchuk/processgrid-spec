@@ -1,0 +1,31 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: delete-spectrum
+  version: 1.0.0
+spec:
+  description: Deletes a stored spectrum.
+  input:
+    type: object
+    properties:
+      spectrumId:
+        type: string
+    required:
+      - spectrumId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      deleted:
+        type: boolean
+    required:
+      - deleted
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: deleteSpectrum
+    source:
+      file: ../src/lab.js

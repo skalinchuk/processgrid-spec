@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: read-freezer
+  version: 1.0.0
+spec:
+  description: Reads the temperature of a freezer and how long its door has been open. It changes nothing.
+  input:
+    type: object
+    properties:
+      freezerId:
+        type: string
+    required:
+      - freezerId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      celsius:
+        type: number
+      doorOpenSeconds:
+        type: integer
+        minimum: 0
+    required:
+      - celsius
+      - doorOpenSeconds
+    additionalProperties: false
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: readFreezer
+    source:
+      file: ../src/lab.js

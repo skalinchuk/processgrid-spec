@@ -1,0 +1,41 @@
+id: repair-paths-and-edges
+family: repair
+title: Repair a misspelt field, a step read where it is not certain and a type mismatch
+difficulty: medium
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/mass-check.yaml
+checks:
+  assertions:
+    - file: processes/mass-check.yaml
+      pointer: /spec/input/properties/declaredGrams/type
+      op: equals
+      value: number
+      because: The declared mass is a number.
+    - file: processes/mass-check.yaml
+      pointer: /spec/steps/route/cases/0/when
+      op: matches
+      value: ^\$\{\s*steps\.compare\.output\.withinTolerance\s*\}$
+      because: The field of the output of compare-mass is withinTolerance.
+    - file: processes/mass-check.yaml
+      pointer: /spec/steps/compare/with/declaredGrams
+      op: matches
+      value: ^\$\{\s*input\.declaredGrams\s*\}$
+      because: The declared mass is still passed on.
+    - file: processes/mass-check.yaml
+      pointer: /spec/steps/done/output/comment
+      op: absent
+      because: Without a review there is no comment.
+    - file: processes/mass-check.yaml
+      pointer: /spec/steps/doneReviewed/output/comment
+      op: matches
+      value: ^\$\{\s*steps\.review\.output\.comment\s*\}$
+      because: After a review the comment is in the output.
+    - file: processes/mass-check.yaml
+      pointer: /spec/output/required
+      op: equals
+      value:
+        - withinTolerance
+      because: The comment stays optional in the output.

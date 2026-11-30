@@ -1,0 +1,31 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: inspect-remainder
+  version: 1.0.0
+spec:
+  description: Inspects what is left of an analysed sample.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      worthKeeping:
+        type: boolean
+    required:
+      - worthKeeping
+    additionalProperties: false
+  effects:
+    - database.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: inspectRemainder
+    source:
+      file: ../src/lab.js

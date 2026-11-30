@@ -1,0 +1,38 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: place-order
+  version: 2.1.0
+spec:
+  description: Places an order with a supplier and pays for it.
+  input:
+    type: object
+    properties:
+      supplier: &id001
+        type: string
+      reagent: *id001
+      quantity: &id002
+        type: integer
+    required:
+      - supplier
+      - reagent
+      - quantity
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      orderId: *id001
+      totalCents: *id002
+    required:
+      - orderId
+      - totalCents
+    additionalProperties: false
+  effects:
+    - network.write
+    - money.move
+  implementation:
+    kind: code
+    runtime: typescript
+    function: placeOrder
+    source:
+      file: ../src/lab.js

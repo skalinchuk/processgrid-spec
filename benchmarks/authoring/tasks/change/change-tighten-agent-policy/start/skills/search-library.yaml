@@ -1,0 +1,44 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: search-library
+  version: 2.4.0
+spec:
+  description: Searches the spectral library for compounds with matching peaks, and records the search.
+  input:
+    type: object
+    properties:
+      peaks:
+        type: array
+        items:
+          type: object
+          properties:
+            mz: &id001
+              type: number
+            intensity: *id001
+          required:
+            - mz
+            - intensity
+          additionalProperties: false
+    required:
+      - peaks
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      candidates:
+        type: array
+        items:
+          type: string
+    required:
+      - candidates
+    additionalProperties: false
+  effects:
+    - database.read
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: searchLibrary
+    source:
+      file: ../src/lab.js

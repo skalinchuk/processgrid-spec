@@ -1,0 +1,76 @@
+id: create-reagent-buyer-agent
+family: create
+title: Write an agent that orders reagents, with an approval for payments
+difficulty: medium
+kinds:
+  - Agent
+expressions: false
+outputs:
+  - agents/reagent-buyer.yaml
+checks:
+  assertions:
+    - file: agents/reagent-buyer.yaml
+      pointer: /kind
+      op: equals
+      value: Agent
+      because: The file holds an Agent.
+    - file: agents/reagent-buyer.yaml
+      pointer: /metadata/name
+      op: equals
+      value: reagent-buyer
+      because: The agent is named reagent-buyer.
+    - file: agents/reagent-buyer.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.0.0
+      because: The version asked for is 1.0.0.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/model/connection
+      op: equals
+      value: lab-model
+      because: The model is called through lab-model.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/model/parameters/temperature
+      op: equals
+      value: 0
+      because: At temperature 0.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/instructions/file
+      op: equals
+      value: ../prompts/reagent-buyer.md
+      because: A file reference is resolved against the directory of the manifest, which is agents/.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/skills
+      op: count
+      value: 2
+      because: Exactly two skills are allowed.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/policy/maxTurns
+      op: equals
+      value: 8
+      because: At most 8 turns.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/policy/budget/tokens
+      op: equals
+      value: 50000
+      because: At most 50000 tokens.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/policy/budget/cost
+      op: equals
+      value:
+        amount: 500
+        currency: EUR
+      because: 5 euros are 500 cents.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/policy/approvals
+      op: equals
+      value:
+        - effect: money.move
+      because: Moving money needs an approval.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/policy/guardrails
+      op: equals
+      value:
+        - uses: check-order@^1
+          check: output
+      because: check-order checks the output.

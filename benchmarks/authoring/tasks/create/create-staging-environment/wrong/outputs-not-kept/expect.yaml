@@ -1,0 +1,2 @@
+check: assertions
+because: Outputs are kept as digests, not dropped.

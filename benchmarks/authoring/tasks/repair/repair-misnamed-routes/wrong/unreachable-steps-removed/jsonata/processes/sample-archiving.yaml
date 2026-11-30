@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: sample-archiving
+  version: 1.0.0
+  description: Decides whether a sample that has been analysed is archived or discarded.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      archived:
+        type: boolean
+    required:
+      - archived
+    additionalProperties: false
+  start: inspect
+  steps:
+    inspect:
+      kind: skill
+      uses: inspect-remainder@^1
+      with:
+        sampleId: ${ input.sampleId }
+      next: archived
+    archived:
+      kind: end
+      output:
+        archived: true

@@ -1,0 +1,3 @@
+check: validity
+field: doorOpenSecs
+because: The expression reads the field 'doorOpenSecs', which its scope does not have.

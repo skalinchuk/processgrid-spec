@@ -1,0 +1,75 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: mass-check
+  version: 1.0.0
+  description: Weighs a sample and compares the mass with the mass the submitter declared.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      declaredGrams:
+        type: number
+        minimum: 0
+    required:
+      - sampleId
+      - declaredGrams
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      withinTolerance:
+        type: boolean
+      comment:
+        type: string
+    required:
+      - withinTolerance
+      - comment
+    additionalProperties: false
+  start: weigh
+  steps:
+    weigh:
+      kind: skill
+      uses: weigh-sample@^1
+      with:
+        sampleId: ${ input.sampleId }
+      next: compare
+    compare:
+      kind: skill
+      uses: compare-mass@^1
+      with:
+        measuredGrams: ${ steps.weigh.output.grams }
+        declaredGrams: ${ input.declaredGrams }
+      next: route
+    route:
+      kind: branch
+      cases:
+        - when: ${ steps.compare.output.withinTolerance }
+          next: done
+      default: review
+    review:
+      kind: human
+      title: Mass of ${ input.sampleId } differs from the declared mass
+      form:
+        type: object
+        properties:
+          comment:
+            type: string
+        required:
+          - comment
+        additionalProperties: false
+      assignees:
+        - group:lab-technicians
+      next: doneReviewed
+    doneReviewed:
+      kind: end
+      output:
+        withinTolerance: false
+        comment: ${ steps.review.output.comment }
+    done:
+      kind: end
+      output:
+        withinTolerance: true
+        comment: none

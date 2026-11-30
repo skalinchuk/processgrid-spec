@@ -1,0 +1,38 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: offer-chooser
+  version: 1.0.0
+spec:
+  description: Chooses the best offer for a reagent from the catalogues of the approved suppliers.
+  model:
+    connection: lab-model
+    parameters:
+      temperature: 0
+  instructions: Search the catalogue for the reagent, summarise the offers and choose the best one for the grade asked for.
+  input:
+    type: object
+    properties:
+      reagent: &id001
+        type: string
+      grade: *id001
+    required:
+      - reagent
+      - grade
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      supplier: *id001
+      unitCents:
+        type: integer
+    required:
+      - supplier
+      - unitCents
+    additionalProperties: false
+  skills:
+    - search-catalogue@^1
+    - summarise-offers@^1
+    - search-catalogue@^1.2
+  policy:
+    maxTurns: 5

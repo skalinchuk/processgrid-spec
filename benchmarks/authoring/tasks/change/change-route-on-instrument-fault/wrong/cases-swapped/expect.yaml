@@ -1,0 +1,2 @@
+check: assertions
+because: 'The cases are tried in order: with the general fault first, no hardware fault ever reaches callService.'

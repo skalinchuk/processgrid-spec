@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: assays
+  version: 1.0.0
+  description: Assays of environmental samples.
+spec: {}

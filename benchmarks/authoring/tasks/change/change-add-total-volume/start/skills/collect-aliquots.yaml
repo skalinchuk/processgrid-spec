@@ -1,0 +1,44 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: collect-aliquots
+  version: 1.0.0
+spec:
+  description: Collects the aliquots of a study from the store into one pool and lists them.
+  input:
+    type: object
+    properties:
+      studyId: &id001
+        type: string
+    required:
+      - studyId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      poolId: *id001
+      aliquots:
+        type: array
+        items:
+          type: object
+          properties:
+            aliquotId: *id001
+            volumeMicrolitres:
+              type: integer
+              minimum: 0
+          required:
+            - aliquotId
+            - volumeMicrolitres
+          additionalProperties: false
+    required:
+      - poolId
+      - aliquots
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: collectAliquots
+    source:
+      file: ../src/lab.js

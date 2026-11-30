@@ -1,0 +1,20 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: freezer-f12-warm
+spec:
+  type: condition
+  target:
+    process: freezer-alarm
+    channel: stable
+  source:
+    uses: read-freezer@^1
+    with:
+      freezerId: F-12
+  interval: 1m
+  condition: ${ trigger.value.celsius >= `-70` || trigger.value.doorOpenSeconds >= `120` }
+  debounce: 3m
+  rearm: when-false
+  input:
+    freezerId: F-12
+    celsius: ${ trigger.value.celsius }

@@ -1,0 +1,77 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: aliquot-batch
+  version: 1.0.0
+  description: Prepares one aliquot of every sample of a batch that was not discarded, and reports the failures.
+spec:
+  input:
+    type: object
+    properties:
+      batchId:
+        type: string
+      samples:
+        type: array
+        items:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            volumeMicrolitres:
+              type: integer
+              minimum: 1
+            discarded:
+              type: boolean
+          required:
+            - sampleId
+            - volumeMicrolitres
+            - discarded
+          additionalProperties: false
+    required:
+      - batchId
+      - samples
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      batchId:
+        type: string
+      preparedCount:
+        type: integer
+        minimum: 0
+      failedSampleIds:
+        type: array
+        items:
+          type: string
+    required:
+      - batchId
+      - preparedCount
+      - failedSampleIds
+    additionalProperties: false
+  start: prepareAll
+  steps:
+    prepareAll:
+      kind: map
+      items: ${ input.samples.filter(s, !s.discarded) }
+      as: sample
+      concurrency: 3
+      body:
+        start: prepare
+        steps:
+          prepare:
+            kind: skill
+            uses: prepare-aliquot@^1
+            with:
+              sampleId: ${ sample.sampleId }
+              volumeMicrolitres: ${ sample.volumeMicrolitres }
+            next: prepared
+          prepared:
+            kind: end
+            output: ${ steps.prepare.output }
+      next: done
+    done:
+      kind: end
+      output:
+        batchId: ${ input.batchId }
+        preparedCount: ${ size(steps.prepareAll.output) }
+        failedSampleIds: ${ steps.prepareAll.output.filter(r, !r.ok).map(r, r.sampleId) }

@@ -1,0 +1,2 @@
+check: assertions
+because: The channel of the agent belongs under agents.

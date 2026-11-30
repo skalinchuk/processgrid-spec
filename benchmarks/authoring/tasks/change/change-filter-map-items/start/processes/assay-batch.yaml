@@ -1,0 +1,82 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: assay-batch
+  version: 1.0.0
+  description: Runs the assay on the samples of a batch.
+spec:
+  input:
+    type: object
+    properties:
+      batchId: &id001
+        type: string
+      minimumGrams:
+        type: number
+        minimum: 0
+      samples:
+        type: array
+        items:
+          type: object
+          properties:
+            sampleId: *id001
+            matrix:
+              type: string
+              enum:
+                - water
+                - soil
+                - air
+                - food
+            grams:
+              type: number
+              minimum: 0
+          required:
+            - sampleId
+            - matrix
+            - grams
+          additionalProperties: false
+    required:
+      - batchId
+      - minimumGrams
+      - samples
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      results:
+        type: array
+        items:
+          type: object
+          properties:
+            sampleId: *id001
+            resultId: *id001
+          required:
+            - sampleId
+            - resultId
+          additionalProperties: false
+    required:
+      - results
+    additionalProperties: false
+  start: analyseAll
+  steps:
+    analyseAll:
+      kind: map
+      items: ${ input.samples }
+      as: sample
+      concurrency: 4
+      body:
+        start: analyse
+        steps:
+          analyse:
+            kind: skill
+            uses: run-assay@^1
+            with:
+              sampleId: ${ sample.sampleId }
+            next: analysed
+          analysed:
+            kind: end
+            output: ${ steps.analyse.output }
+      next: done
+    done:
+      kind: end
+      output:
+        results: ${ steps.analyseAll.output }

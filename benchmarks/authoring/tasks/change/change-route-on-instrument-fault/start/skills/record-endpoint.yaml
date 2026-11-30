@@ -1,0 +1,54 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: record-endpoint
+  version: 1.0.0
+spec:
+  description: Records the result of a titration in the laboratory records.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+      reading:
+        anyOf:
+          - type: object
+            properties:
+              status:
+                type: string
+                const: ok
+              endpointMl:
+                type: number
+            required:
+              - status
+              - endpointMl
+            additionalProperties: false
+          - type: object
+            properties:
+              status:
+                type: string
+                const: fault
+              faultCode: *id001
+            required:
+              - status
+              - faultCode
+            additionalProperties: false
+    required:
+      - sampleId
+      - reading
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      recordId: *id001
+    required:
+      - recordId
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: recordEndpoint
+    source:
+      file: ../src/lab.js

@@ -1,0 +1,2 @@
+check: assertions
+because: A sample that runs out of attempts must fail the run, not complete it with stable false.

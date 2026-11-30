@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: check-order
+  version: 1.0.0
+spec:
+  description: Checks that an order names an approved supplier and a plausible total. It only computes.
+  input:
+    type: object
+    properties:
+      orderId: &id001
+        type: string
+      supplier: *id001
+      totalCents:
+        type: integer
+    required:
+      - orderId
+      - supplier
+      - totalCents
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      pass:
+        type: boolean
+      reason: *id001
+    required:
+      - pass
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    function: checkOrder
+    source:
+      file: ../src/lab.js

@@ -1,0 +1,105 @@
+id: create-staging-environment
+family: create
+title: Write a staging environment and the model connection it binds
+difficulty: easy
+kinds:
+  - Environment
+  - Connection
+expressions: false
+outputs:
+  - connections/staging-model.yaml
+  - environments/staging.yaml
+checks:
+  assertions:
+    - file: connections/staging-model.yaml
+      pointer: /kind
+      op: equals
+      value: Connection
+      because: The connection file holds a Connection.
+    - file: connections/staging-model.yaml
+      pointer: /metadata/name
+      op: equals
+      value: staging-model
+      because: The connection is named staging-model.
+    - file: connections/staging-model.yaml
+      pointer: /spec/type
+      op: equals
+      value: model-provider
+      because: It is of the type model-provider.
+    - file: connections/staging-model.yaml
+      pointer: /spec/configuration/model
+      op: equals
+      value: example-small-2026-02-01
+      because: It names the model asked for.
+    - file: connections/staging-model.yaml
+      pointer: /spec/secrets/credentials/secret
+      op: equals
+      value: model-provider/staging-key
+      because: The credentials are the secret asked for.
+    - file: environments/staging.yaml
+      pointer: /kind
+      op: equals
+      value: Environment
+      because: The environment file holds an Environment.
+    - file: environments/staging.yaml
+      pointer: /metadata/name
+      op: equals
+      value: staging
+      because: The environment is named staging.
+    - file: environments/staging.yaml
+      pointer: /spec/connections/lab-model/connection
+      op: equals
+      value: staging-model
+      because: lab-model is bound to staging-model.
+    - file: environments/staging.yaml
+      pointer: /spec/secretStore
+      op: equals
+      value:
+        store: lab-vault
+        prefix: review/staging
+      because: The secret store and prefix asked for.
+    - file: environments/staging.yaml
+      pointer: /spec/principals
+      op: contains
+      value: user:quinn.lab
+      because: quinn.lab is a principal.
+    - file: environments/staging.yaml
+      pointer: /spec/principals
+      op: contains
+      value: group:lab-reviewers
+      because: lab-reviewers is a principal.
+    - file: environments/staging.yaml
+      pointer: /spec/channels/processes/result-review
+      op: equals
+      value:
+        stable: 1.2.0
+        canary: 1.3.0-rc.1
+      because: The channels of the process.
+    - file: environments/staging.yaml
+      pointer: /spec/channels/agents/result-summariser
+      op: equals
+      value:
+        stable: 2.0.1
+      because: The channel of the agent.
+    - file: environments/staging.yaml
+      pointer: /spec/effects/deny
+      op: contains
+      value: money.move
+      because: money.move is denied.
+    - file: environments/staging.yaml
+      pointer: /spec/effects/deny
+      op: contains
+      value: message.send
+      because: message.send is denied.
+    - file: environments/staging.yaml
+      pointer: /spec/effects/allow
+      op: count
+      value: 2
+      because: Exactly two effects are allowed.
+    - file: environments/staging.yaml
+      pointer: /spec/payloadCapture
+      op: equals
+      value:
+        inputs: full
+        outputs: digest
+      because: Inputs in full, outputs as digests.

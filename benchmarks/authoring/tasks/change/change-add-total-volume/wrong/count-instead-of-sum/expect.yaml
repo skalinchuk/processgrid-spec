@@ -1,0 +1,2 @@
+check: behaviour
+because: The total is the sum of the volumes, not the number of aliquots.

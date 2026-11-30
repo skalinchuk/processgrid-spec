@@ -1,0 +1,3 @@
+check: validity
+field: minimumGram
+because: The expression reads the field 'minimumGram', which its scope does not have.

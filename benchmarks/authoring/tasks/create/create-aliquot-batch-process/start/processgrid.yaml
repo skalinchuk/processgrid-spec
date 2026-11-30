@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: aliquoting
+  version: 1.0.0
+  description: The preparation of aliquots for analysis.
+spec: {}

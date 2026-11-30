@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: quality-control
+  version: 1.0.0
+  description: Quality control of the analysers.
+spec: {}

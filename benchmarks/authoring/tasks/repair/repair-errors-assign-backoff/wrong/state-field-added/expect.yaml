@@ -1,0 +1,2 @@
+check: assertions
+because: The state already has a field for the attempts; adding retries to the state type changes it.

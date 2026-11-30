@@ -1,0 +1,31 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: match-peak
+  version: 1.0.0
+spec:
+  description: Scores a case 1 when the compound named is the one the case expects, and 0 otherwise. It only computes.
+  input:
+    description: The case and the observation of the metric contract; the metric reads only some of their members.
+    type: object
+    properties: {}
+    additionalProperties: true
+  output:
+    type: object
+    properties:
+      score:
+        type: number
+        minimum: 0
+        maximum: 1
+      explanation:
+        type: string
+    required:
+      - score
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    function: matchPeak
+    source:
+      file: ../src/metrics.js

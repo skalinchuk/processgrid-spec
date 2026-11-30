@@ -2,7 +2,9 @@
 
 Authoring benchmarks: tasks that measure how reliably an AI model can write correct ProcessGrid manifests. Manifests are designed to be written by models as well as by people, and the benchmarks keep that property measurable as the specification changes.
 
-There are no benchmarks yet.
+## Benchmarks
+
+- [Authoring benchmark](authoring/README.md) — how reliably a model writes valid manifests that do what was asked, measured for each candidate language of the expressions inside `${ … }`: the restricted CEL of the expression profile, JSONata and JMESPath. It holds the task set, with the format of a task and of its checks, the common preamble and one guide per language.
 
 ## What belongs here
 

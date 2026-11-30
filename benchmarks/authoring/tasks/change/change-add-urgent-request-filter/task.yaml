@@ -1,0 +1,161 @@
+id: change-add-urgent-request-filter
+family: change
+title: Let an event trigger start runs only for urgent requests, with a default for a missing priority
+difficulty: medium
+kinds:
+  - Trigger
+expressions: true
+features:
+  - trigger-filter
+  - trigger-mapping
+  - optional-field
+outputs:
+  - triggers/partner-submissions.yaml
+checks:
+  assertions:
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/type
+      op: equals
+      value: event
+      because: The trigger is still an event trigger.
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/topic
+      op: equals
+      value: partners.requests.submitted
+      because: The topic is unchanged.
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/payload
+      op: equals
+      value: &id001
+        type: object
+        properties:
+          requestId: &id002
+            type: string
+          priority:
+            type: string
+            enum:
+              - routine
+              - urgent
+              - stat
+          contact:
+            type:
+              - string
+              - 'null'
+        required:
+          - requestId
+          - contact
+        additionalProperties: false
+      because: The payload type is unchanged.
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/target
+      op: equals
+      value:
+        process: urgent-request
+        channel: stable
+      because: The target is unchanged.
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/input/requestId
+      op: matches
+      value: ^\$\{\s*trigger\.payload\.requestId\s*\}$
+      because: The request identifier is still passed on.
+  behaviour:
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/filter
+      types:
+        trigger: &id003
+          type: object
+          properties:
+            payload: *id001
+            topic: *id002
+            id: *id002
+          required:
+            - payload
+            - topic
+            - id
+          additionalProperties: false
+      cases:
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: false
+          because: A request without a priority is routine.
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+                priority: routine
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: false
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+                priority: urgent
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: true
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+                priority: stat
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: true
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: null
+                priority: stat
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: true
+    - file: triggers/partner-submissions.yaml
+      pointer: /spec/input/priority
+      types:
+        trigger: *id003
+      cases:
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: routine
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+                priority: routine
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: routine
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: ward-4@clinic.example
+                priority: urgent
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: urgent
+        - scope:
+            trigger:
+              payload:
+                requestId: RQ-881
+                contact: null
+                priority: stat
+              topic: partners.requests.submitted
+              id: m-4411
+          expect: stat

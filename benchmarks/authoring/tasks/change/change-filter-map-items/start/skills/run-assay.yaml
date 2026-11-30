@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: run-assay
+  version: 1.0.0
+spec:
+  description: Runs the assay on a sample and returns the identifier of the result.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      sampleId: *id001
+      resultId: *id001
+    required:
+      - sampleId
+      - resultId
+    additionalProperties: false
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: runAssay
+    source:
+      file: ../src/lab.js

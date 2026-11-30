@@ -1,0 +1,2 @@
+check: behaviour
+because: A request that leaves its priority out is routine and starts no run.

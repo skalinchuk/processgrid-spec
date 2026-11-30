@@ -1,0 +1,39 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: schedule-analysis
+  version: 1.0.0
+spec:
+  description: Books the next free slot of the analysis queue for a registered sample.
+  input:
+    type: object
+    properties:
+      labNumber: &id001
+        type: string
+      matrix:
+        type: string
+        enum:
+          - blood
+          - serum
+          - urine
+          - water
+          - soil
+    required:
+      - labNumber
+      - matrix
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      slot: *id001
+    required:
+      - slot
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: scheduleAnalysis
+    source:
+      file: ../src/lab.js

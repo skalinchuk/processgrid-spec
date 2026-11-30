@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: sample-archive
+  version: 1.0.0
+  description: Archiving of analysed samples.
+spec: {}

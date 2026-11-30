@@ -1,0 +1,2 @@
+check: validity
+because: faultCode exists only on the fault variant; reading it without testing status is a type error.

@@ -1,0 +1,32 @@
+id: repair-schedule-trigger
+family: repair
+title: Repair a schedule trigger written with a six-field cron expression
+difficulty: easy
+kinds:
+  - Trigger
+expressions: false
+outputs:
+  - triggers/nightly-inventory.yaml
+checks:
+  assertions:
+    - file: triggers/nightly-inventory.yaml
+      pointer: /spec/schedule/cron
+      op: equals
+      value: 30 3 * * *
+      because: 03:30 every day, in five fields.
+    - file: triggers/nightly-inventory.yaml
+      pointer: /spec/target/channel
+      op: equals
+      value: stable
+      because: The channel stable.
+    - file: triggers/nightly-inventory.yaml
+      pointer: /spec/catchUp
+      op: equals
+      value: one
+      because: One run makes up for missed firings.
+    - file: triggers/nightly-inventory.yaml
+      pointer: /spec/input
+      op: equals
+      value:
+        store: main
+      because: The input is unchanged.

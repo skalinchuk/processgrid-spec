@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: spectrometry
+  version: 1.0.0
+  description: Acquiring and reading mass spectra.
+spec: {}

@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: inspect-shipment
+  version: 1.0.0
+spec:
+  description: 'Inspects an arriving shipment: counts damaged containers and reads the temperature logger.'
+  input:
+    type: object
+    properties:
+      shipmentId:
+        type: string
+    required:
+      - shipmentId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      damagedContainers:
+        type: integer
+        minimum: 0
+      maxCelsius:
+        type: number
+    required:
+      - damagedContainers
+      - maxCelsius
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: inspectShipment
+    source:
+      file: ../src/lab.js

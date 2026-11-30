@@ -1,0 +1,39 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: prepare-aliquot
+  version: 1.0.0
+spec:
+  description: Pipettes one aliquot of a sample on the liquid handler and reports whether it succeeded.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+      volumeMicrolitres:
+        type: integer
+        minimum: 1
+    required:
+      - sampleId
+      - volumeMicrolitres
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      sampleId: *id001
+      aliquotId: *id001
+      ok:
+        type: boolean
+    required:
+      - sampleId
+      - aliquotId
+      - ok
+    additionalProperties: false
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: prepareAliquot
+    source:
+      file: ../src/lab.js

@@ -1,0 +1,54 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: label-sample
+  version: 1.1.0
+spec:
+  description: Registers a sample and returns what its label shows.
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      matrix:
+        type: string
+        enum:
+          - blood
+          - serum
+          - urine
+          - water
+          - soil
+    required:
+      - sampleId
+      - matrix
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labNumber:
+        type: string
+      location:
+        type: string
+      storageNote:
+        type: string
+    required:
+      - labNumber
+      - location
+      - storageNote
+    additionalProperties: false
+  effects:
+    - database.write
+    - database.read
+  implementation:
+    kind: composite
+    steps:
+      - id: register
+        uses: register-sample@^1
+        with:
+          sampleId: ${ input.sampleId }
+          matrix: ${ input.matrix }
+      - id: storage
+        uses: lookup-storage@^1
+        with:
+          matrix: ${ input.matrix }
+    result: '${ {"labNumber": steps.register.output.labNumber, "location": steps.storage.output.location, "storageNote": steps.storage.output.note ? steps.storage.output.note : "none"} }'

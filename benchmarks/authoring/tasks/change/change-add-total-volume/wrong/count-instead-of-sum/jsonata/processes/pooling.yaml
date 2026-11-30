@@ -1,0 +1,40 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: pooling
+  version: 1.1.0
+  description: Collects the aliquots of a study into one pool.
+spec:
+  input:
+    type: object
+    properties:
+      studyId:
+        type: string
+    required:
+      - studyId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      poolId:
+        type: string
+      totalVolumeMicrolitres:
+        type: integer
+        minimum: 0
+    required:
+      - poolId
+      - totalVolumeMicrolitres
+    additionalProperties: false
+  start: collect
+  steps:
+    collect:
+      kind: skill
+      uses: collect-aliquots@^1
+      with:
+        studyId: ${ input.studyId }
+      next: done
+    done:
+      kind: end
+      output:
+        poolId: ${ steps.collect.output.poolId }
+        totalVolumeMicrolitres: ${ $count(steps.collect.output.aliquots) }

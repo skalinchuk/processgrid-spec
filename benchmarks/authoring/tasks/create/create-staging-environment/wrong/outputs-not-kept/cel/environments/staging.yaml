@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: staging
+spec:
+  connections:
+    lab-model:
+      connection: staging-model
+  secretStore:
+    store: lab-vault
+    prefix: review/staging
+  principals:
+    - group:lab-reviewers
+    - user:quinn.lab
+  channels:
+    processes:
+      result-review:
+        stable: 1.2.0
+        canary: 1.3.0-rc.1
+    agents:
+      result-summariser:
+        stable: 2.0.1
+  effects:
+    allow:
+      - database.read
+      - model.invoke
+    deny:
+      - money.move
+      - message.send
+  payloadCapture:
+    inputs: full
+    outputs: none

@@ -1,0 +1,3 @@
+{"id": "caffeine-01", "input": {"spectrumId": "MS-1001", "peaks": [{"mz": 194.08, "intensity": 100}, {"mz": 109.05, "intensity": 42}]}, "expected": {"compound": "caffeine"}}
+{"id": "paracetamol-01", "input": {"spectrumId": "MS-1002", "peaks": [{"mz": 151.06, "intensity": 100}, {"mz": 109.05, "intensity": 63}]}, "expected": {"compound": "paracetamol"}}
+{"id": "ibuprofen-01", "input": {"spectrumId": "MS-1003", "peaks": [{"mz": 206.13, "intensity": 35}, {"mz": 161.13, "intensity": 100}]}, "expected": {"compound": "ibuprofen"}}

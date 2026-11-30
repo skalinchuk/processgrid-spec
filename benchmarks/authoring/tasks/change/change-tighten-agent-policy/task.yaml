@@ -1,0 +1,75 @@
+id: change-tighten-agent-policy
+family: change
+title: Tighten the policy of an agent and take a dangerous skill away from it
+difficulty: easy
+kinds:
+  - Agent
+expressions: false
+outputs:
+  - agents/spectrum-reader.yaml
+checks:
+  assertions:
+    - file: agents/spectrum-reader.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 2.1.0
+      because: The version is raised to 2.1.0.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/skills
+      op: count
+      value: 2
+      because: Two skills remain.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/skills
+      op: contains
+      value: fetch-spectrum@^1
+      because: fetch-spectrum stays.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/skills
+      op: contains
+      value: search-library@^2
+      because: search-library stays.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/policy/maxTurns
+      op: equals
+      value: 6
+      because: At most 6 turns.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/policy/budget/tokens
+      op: equals
+      value: 30000
+      because: At most 30000 tokens.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/policy/budget/cost
+      op: equals
+      value:
+        amount: 300
+        currency: EUR
+      because: 3 euros are 300 cents.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/policy/approvals
+      op: equals
+      value:
+        - effect: database.write
+      because: Writing to a database needs an approval.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/policy/guardrails
+      op: equals
+      value:
+        - uses: screen-personal-data@^1
+          check: input
+      because: screen-personal-data checks the input.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/model
+      op: equals
+      value:
+        connection: lab-model
+        parameters:
+          temperature: 0
+      because: The model is unchanged.
+    - file: agents/spectrum-reader.yaml
+      pointer: /spec/instructions
+      op: equals
+      value:
+        file: ../prompts/spectrum-reader.md
+      because: The instructions are unchanged.

@@ -1,0 +1,31 @@
+id: repair-end-step-and-state
+family: repair
+title: Repair a missing initial state and an end step that both completes and fails
+difficulty: easy
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/stability-study.yaml
+checks:
+  assertions:
+    - file: processes/stability-study.yaml
+      pointer: /spec/initialState
+      op: equals
+      value:
+        attempts: 0
+      because: A study starts with no attempt counted.
+    - file: processes/stability-study.yaml
+      pointer: /spec/steps/rejected/output
+      op: absent
+      because: rejected fails the run; it has no output.
+    - file: processes/stability-study.yaml
+      pointer: /spec/steps/rejected/fail/error
+      op: equals
+      value: sample-rejected
+      because: rejected fails with sample-rejected.
+    - file: processes/stability-study.yaml
+      pointer: /spec/steps
+      op: count
+      value: 6
+      because: No step is added or removed.

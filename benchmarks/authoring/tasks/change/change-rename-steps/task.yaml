@@ -1,0 +1,59 @@
+id: change-rename-steps
+family: change
+title: Rename two steps and every reference to them
+difficulty: easy
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/weighing.yaml
+checks:
+  assertions:
+    - file: processes/weighing.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.0.1
+      because: The version is raised to 1.0.1.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/w1
+      op: absent
+      because: w1 is renamed.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/chk
+      op: absent
+      because: chk is renamed.
+    - file: processes/weighing.yaml
+      pointer: /spec/start
+      op: equals
+      value: weighSample
+      because: The run starts with the renamed step.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/weighSample/next
+      op: equals
+      value: checkTolerance
+      because: The route to the branch follows the rename.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/checkTolerance/cases/0/when
+      op: matches
+      value: ^\$\{\s*steps\.weighSample\.output\.withinTolerance\s*\}$
+      because: The condition reads the renamed step.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/reweigh/title
+      op: matches
+      value: steps\.weighSample\.output\.grams
+      because: The title reads the renamed step.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/reweigh/title
+      op: matches
+      value: ^Weigh \$\{
+      because: The rest of the title is unchanged.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/done/output/grams
+      op: matches
+      value: ^\$\{\s*steps\.weighSample\.output\.grams\s*\}$
+      because: The output reads the renamed step.
+    - file: processes/weighing.yaml
+      pointer: /spec/steps
+      op: count
+      value: 5
+      because: No step is added or removed.

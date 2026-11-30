@@ -1,0 +1,13 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: staging-model
+spec:
+  type: model-provider
+  configuration:
+    provider: example
+    model: example-small-2026-02-01
+    endpoint: https://models.example.com/v1
+  secrets:
+    credentials:
+      secret: model-provider/staging-key

@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: titration
+  version: 1.0.0
+  description: Titration of samples.
+spec: {}

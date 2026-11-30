@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: procurement
+  version: 1.0.0
+  description: Ordering reagents and consumables for the laboratory.
+spec: {}

@@ -1,0 +1,150 @@
+id: create-sample-intake-process
+family: create
+title: Write an intake process that quarantines hazardous samples
+difficulty: medium
+kinds:
+  - Process
+expressions: true
+features:
+  - branch-condition
+  - step-input
+  - output
+outputs:
+  - processes/sample-intake.yaml
+checks:
+  assertions:
+    - file: processes/sample-intake.yaml
+      pointer: /kind
+      op: equals
+      value: Process
+      because: The file holds a Process.
+    - file: processes/sample-intake.yaml
+      pointer: /metadata/name
+      op: equals
+      value: sample-intake
+      because: The process is named sample-intake.
+    - file: processes/sample-intake.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.0.0
+      because: The version asked for is 1.0.0.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/start
+      op: equals
+      value: register
+      because: The run starts with register.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/register/uses
+      op: matches
+      value: ^register-sample@
+      because: register calls register-sample.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/screen/kind
+      op: equals
+      value: branch
+      because: screen is a branch step.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/screen/cases
+      op: count
+      value: 1
+      because: screen has exactly one case.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/screen/cases/0/next
+      op: equals
+      value: quarantine
+      because: The case leads to quarantine.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/screen/default
+      op: equals
+      value: schedule
+      because: Every other sample is scheduled.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/schedule/uses
+      op: matches
+      value: ^schedule-analysis@
+      because: schedule calls schedule-analysis.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/schedule/with/labNumber
+      op: matches
+      value: ^\$\{\s*steps\.register\.output\.labNumber\s*\}$
+      because: schedule passes the lab number of register.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/quarantine/output/quarantined
+      op: equals
+      value: true
+      because: quarantine ends with quarantined true.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/done/output/quarantined
+      op: equals
+      value: false
+      because: done ends with quarantined false.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/done/output/labNumber
+      op: matches
+      value: ^\$\{\s*steps\.register\.output\.labNumber\s*\}$
+      because: done returns the lab number of register.
+  behaviour:
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/screen/cases/0/when
+      types:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - blood
+                - serum
+                - urine
+                - water
+                - soil
+            hazardClass:
+              type: integer
+              minimum: 0
+              maximum: 4
+          required:
+            - sampleId
+            - matrix
+            - hazardClass
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              sampleId: S-000101
+              matrix: blood
+              hazardClass: 0
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000102
+              matrix: serum
+              hazardClass: 1
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000103
+              matrix: water
+              hazardClass: 2
+          expect: false
+        - scope:
+            input:
+              sampleId: S-000104
+              matrix: water
+              hazardClass: 3
+          expect: true
+          because: Class 3 is the first class that quarantines.
+        - scope:
+            input:
+              sampleId: S-000105
+              matrix: soil
+              hazardClass: 4
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000106
+              matrix: urine
+              hazardClass: 0
+          expect: false

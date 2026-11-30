@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: spectrum-reader
+  version: 2.0.0
+spec:
+  description: Identifies the compound a mass spectrum most probably shows, and explains why.
+  model:
+    connection: lab-model
+    parameters:
+      temperature: 0
+  instructions:
+    file: ../prompts/spectrum-reader.md
+  input:
+    type: object
+    properties:
+      spectrumId: &id001
+        type: string
+    required:
+      - spectrumId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      compound: *id001
+      explanation: *id001
+    required:
+      - compound
+      - explanation
+    additionalProperties: false
+  skills:
+    - fetch-spectrum@^1
+    - search-library@^2
+    - delete-spectrum@^1
+  policy:
+    maxTurns: 20

@@ -1,0 +1,99 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: shipment-receipt
+  version: 1.1.0
+  description: Receives the parcels of a shipment of samples until it is complete or cancelled.
+spec:
+  input:
+    type: object
+    properties:
+      shipmentId:
+        type: string
+      expectedSampleIds:
+        type: array
+        items:
+          type: string
+    required:
+      - shipmentId
+      - expectedSampleIds
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      cancelled:
+        type: boolean
+    required:
+      - cancelled
+    additionalProperties: false
+  state:
+    type: object
+    properties:
+      receivedSampleIds:
+        type: array
+        items:
+          type: string
+      cancelled:
+        type: boolean
+    required:
+      - receivedSampleIds
+      - cancelled
+    additionalProperties: false
+  initialState:
+    receivedSampleIds: []
+    cancelled: false
+  start: receive
+  steps:
+    receive:
+      kind: parallel
+      branches:
+        checkIn:
+          start: awaitParcel
+          steps:
+            awaitParcel:
+              kind: wait
+              until:
+                type: signal
+                signal: parcel-arrived
+              next: scanParcel
+            scanParcel:
+              kind: skill
+              uses: scan-parcel@^1
+              with:
+                shipmentId: ${ input.shipmentId }
+              next: record
+            record:
+              kind: set
+              assign:
+                receivedSampleIds: ${ steps.scanParcel.output.receivedSampleIds }
+                cancelled: ${ steps.scanParcel.output.cancelled }
+              next: stillOpen
+            stillOpen:
+              kind: branch
+              cases:
+                - when: ${ state.cancelled }
+                  next: closed
+              default: awaitParcel
+            closed:
+              kind: end
+              output:
+                closed: true
+        watch:
+          start: awaitComplete
+          steps:
+            awaitComplete:
+              kind: wait
+              until:
+                type: condition
+                condition: ${ state.cancelled or $count(input.expectedSampleIds[$not($ in $$.state.receivedSamples)]) = 0 }
+              next: settled
+            settled:
+              kind: end
+              output:
+                closed: true
+      join: first
+      next: done
+    done:
+      kind: end
+      output:
+        cancelled: ${ state.cancelled }

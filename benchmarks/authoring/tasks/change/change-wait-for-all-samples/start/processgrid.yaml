@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: shipments
+  version: 1.0.0
+  description: The receipt of shipments of samples.
+spec: {}

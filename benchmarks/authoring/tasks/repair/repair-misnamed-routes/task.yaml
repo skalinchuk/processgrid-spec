@@ -1,0 +1,31 @@
+id: repair-misnamed-routes
+family: repair
+title: Repair routes that name no step, and the steps they cut off
+difficulty: easy
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/sample-archiving.yaml
+checks:
+  assertions:
+    - file: processes/sample-archiving.yaml
+      pointer: /spec/steps/inspect/next
+      op: equals
+      value: classify
+      because: inspect goes on to classify.
+    - file: processes/sample-archiving.yaml
+      pointer: /spec/steps/classify/default
+      op: equals
+      value: discard
+      because: By default the sample is discarded.
+    - file: processes/sample-archiving.yaml
+      pointer: /spec/steps
+      op: count
+      value: 5
+      because: Every step is kept.
+    - file: processes/sample-archiving.yaml
+      pointer: /spec/steps/classify/cases/0/next
+      op: equals
+      value: archive
+      because: A sample worth keeping is archived.

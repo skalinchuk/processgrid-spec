@@ -1,0 +1,3 @@
+check: validity
+field: faultcode
+because: The expression reads the field 'faultcode', which its scope does not have.

@@ -1,0 +1,142 @@
+id: create-freezer-condition-trigger
+family: create
+title: Write a condition trigger that raises an alarm when a freezer warms up
+difficulty: medium
+kinds:
+  - Trigger
+expressions: true
+features:
+  - trigger-condition
+  - trigger-mapping
+outputs:
+  - triggers/freezer-f12-warm.yaml
+checks:
+  assertions:
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /kind
+      op: equals
+      value: Trigger
+      because: The file holds a Trigger.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /metadata/name
+      op: equals
+      value: freezer-f12-warm
+      because: The trigger is named freezer-f12-warm.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/type
+      op: equals
+      value: condition
+      because: It is a condition trigger.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/target
+      op: equals
+      value:
+        process: freezer-alarm
+        channel: stable
+      because: It starts freezer-alarm through stable.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/source/uses
+      op: matches
+      value: ^read-freezer@
+      because: It polls read-freezer.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/source/with
+      op: equals
+      value:
+        freezerId: F-12
+      because: It reads the freezer F-12.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/interval
+      op: matches
+      value: ^(1m|60s)$
+      because: It polls every minute.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/debounce
+      op: matches
+      value: ^(3m|180s)$
+      because: The condition must hold for 3 minutes.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/rearm
+      op: equals
+      value: when-false
+      because: It fires again only after the condition was false.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/input/freezerId
+      op: equals
+      value: F-12
+      because: The input names F-12.
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/input/celsius
+      op: matches
+      value: ^\$\{\s*trigger\.value\.celsius\s*\}$
+      because: The input carries the temperature read.
+  behaviour:
+    - file: triggers/freezer-f12-warm.yaml
+      pointer: /spec/condition
+      types:
+        trigger:
+          type: object
+          properties:
+            value:
+              type: object
+              properties:
+                celsius:
+                  type: number
+                doorOpenSeconds:
+                  type: integer
+                  minimum: 0
+              required:
+                - celsius
+                - doorOpenSeconds
+              additionalProperties: false
+            observedAt:
+              type: string
+          required:
+            - value
+            - observedAt
+          additionalProperties: false
+      cases:
+        - scope:
+            trigger:
+              value:
+                celsius: -80.0
+                doorOpenSeconds: 0
+              observedAt: '2026-06-01T10:00:00Z'
+          expect: false
+        - scope:
+            trigger:
+              value:
+                celsius: -70.0
+                doorOpenSeconds: 0
+              observedAt: '2026-06-01T10:00:00Z'
+          expect: false
+          because: Exactly -70.0 is not above it.
+        - scope:
+            trigger:
+              value:
+                celsius: -69.9
+                doorOpenSeconds: 0
+              observedAt: '2026-06-01T10:00:00Z'
+          expect: true
+        - scope:
+            trigger:
+              value:
+                celsius: -75.5
+                doorOpenSeconds: 119
+              observedAt: '2026-06-01T10:00:00Z'
+          expect: false
+        - scope:
+            trigger:
+              value:
+                celsius: -75.5
+                doorOpenSeconds: 120
+              observedAt: '2026-06-01T10:00:00Z'
+          expect: true
+          because: 120 seconds is enough.
+        - scope:
+            trigger:
+              value:
+                celsius: -20.0
+                doorOpenSeconds: 600
+              observedAt: '2026-06-01T10:00:00Z'
+          expect: true

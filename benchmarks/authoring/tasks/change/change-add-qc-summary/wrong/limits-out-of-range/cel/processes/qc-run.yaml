@@ -1,0 +1,54 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: qc-run
+  version: 1.1.0
+  description: Measures a quality-control sample and reports the run.
+spec:
+  input:
+    type: object
+    properties:
+      instrumentId:
+        type: string
+      controlLot:
+        type: string
+    required:
+      - instrumentId
+      - controlLot
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      runId:
+        type: string
+      outOfRange:
+        type: integer
+        minimum: 0
+      outOfRangeAnalytes:
+        type: array
+        items:
+          type: string
+      highestValue:
+        type: number
+    required:
+      - runId
+      - outOfRange
+      - outOfRangeAnalytes
+      - highestValue
+    additionalProperties: false
+  start: measure
+  steps:
+    measure:
+      kind: skill
+      uses: measure-control@^1
+      with:
+        instrumentId: ${ input.instrumentId }
+        controlLot: ${ input.controlLot }
+      next: done
+    done:
+      kind: end
+      output:
+        runId: ${ steps.measure.output.runId }
+        outOfRange: ${ steps.measure.output.readings.filter(r, r.value <= r.lower || r.value >= r.upper).size() }
+        outOfRangeAnalytes: ${ steps.measure.output.readings.filter(r, r.value < r.lower || r.value > r.upper).map(r, r.analyte) }
+        highestValue: ${ math.greatest(steps.measure.output.readings.map(r, r.value)) }

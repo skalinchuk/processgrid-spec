@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: offer-choice
+  version: 1.0.0
+  description: Choosing offers for reagents.
+spec: {}

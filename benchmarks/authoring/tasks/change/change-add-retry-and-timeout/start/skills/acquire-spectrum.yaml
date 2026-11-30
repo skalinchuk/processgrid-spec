@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: acquire-spectrum
+  version: 3.2.0
+spec:
+  description: Runs a method on the mass spectrometer for a sample and stores the spectrum.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+      method: *id001
+    required:
+      - sampleId
+      - method
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      spectrumId: *id001
+    required:
+      - spectrumId
+    additionalProperties: false
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: acquireSpectrum
+    source:
+      file: ../src/lab.js

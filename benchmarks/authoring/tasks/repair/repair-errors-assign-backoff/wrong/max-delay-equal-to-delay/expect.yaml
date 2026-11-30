@@ -1,0 +1,2 @@
+check: assertions
+because: The fix of the diagnostic is valid, but the author meant delays of up to 5 minutes.

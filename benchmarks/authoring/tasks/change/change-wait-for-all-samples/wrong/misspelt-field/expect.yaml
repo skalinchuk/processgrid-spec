@@ -1,0 +1,3 @@
+check: validity
+field: receivedSamples
+because: The expression reads the field 'receivedSamples', which its scope does not have.

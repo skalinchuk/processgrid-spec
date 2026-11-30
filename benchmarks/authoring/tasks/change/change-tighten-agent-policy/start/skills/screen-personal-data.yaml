@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: screen-personal-data
+  version: 1.0.0
+spec:
+  description: Fails an input that holds personal data of a patient.
+  input:
+    type: object
+    properties: {}
+    additionalProperties: true
+  output:
+    type: object
+    properties:
+      pass:
+        type: boolean
+      reason:
+        type: string
+    required:
+      - pass
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    function: screenPersonalData
+    source:
+      file: ../src/lab.js

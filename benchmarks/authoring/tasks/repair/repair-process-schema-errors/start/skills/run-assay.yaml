@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: run-assay
+  version: 1.0.0
+spec:
+  description: Runs a panel of an assay on a sample.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+      panel:
+        type: string
+        enum:
+          - metals
+          - anions
+    required:
+      - sampleId
+      - panel
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      resultId: *id001
+    required:
+      - resultId
+    additionalProperties: false
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: runAssay
+    source:
+      file: ../src/lab.js

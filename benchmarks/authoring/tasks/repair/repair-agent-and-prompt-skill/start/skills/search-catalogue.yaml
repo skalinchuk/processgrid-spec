@@ -1,0 +1,43 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: search-catalogue
+  version: 1.4.0
+spec:
+  description: Searches the catalogues of the approved suppliers for offers of a reagent.
+  input:
+    type: object
+    properties:
+      reagent: &id001
+        type: string
+    required:
+      - reagent
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      offers:
+        type: array
+        items:
+          type: object
+          properties:
+            supplier: *id001
+            grade: *id001
+            unitCents:
+              type: integer
+          required:
+            - supplier
+            - grade
+            - unitCents
+          additionalProperties: false
+    required:
+      - offers
+    additionalProperties: false
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: searchCatalogue
+    source:
+      file: ../src/lab.js

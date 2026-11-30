@@ -1,0 +1,218 @@
+id: change-route-on-instrument-fault
+family: change
+title: Route a titration on the variant of the instrument's result
+difficulty: hard
+kinds:
+  - Process
+expressions: true
+features:
+  - branch-condition
+  - union
+outputs:
+  - processes/titration.yaml
+checks:
+  assertions:
+    - file: processes/titration.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.1.0
+      because: The version is raised to 1.1.0.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/read/next
+      op: equals
+      value: checkReading
+      because: read goes on to checkReading.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/kind
+      op: equals
+      value: branch
+      because: checkReading is a branch step.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/cases
+      op: count
+      value: 2
+      because: checkReading has two cases.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/cases/0/next
+      op: equals
+      value: callService
+      because: A hardware fault leads to callService.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/cases/1/next
+      op: equals
+      value: failRun
+      because: Any other fault leads to failRun.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/default
+      op: equals
+      value: record
+      because: An ok result is recorded.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/kind
+      op: equals
+      value: human
+      because: callService is a task for people.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/assignees
+      op: equals
+      value:
+        - group:instrument-service
+      because: The instrument service is asked.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/next
+      op: equals
+      value: failRun
+      because: callService goes on to failRun.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/failRun/fail/error
+      op: equals
+      value: titration-failed
+      because: failRun fails with titration-failed.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/record
+      op: equals
+      value:
+        kind: skill
+        uses: record-endpoint@^1
+        with:
+          sampleId: ${ input.sampleId }
+          reading: ${ steps.read.output }
+        next: done
+      because: record is unchanged.
+  behaviour:
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/cases/0/when
+      types: &id002
+        input:
+          type: object
+          properties:
+            sampleId: &id001
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        steps:
+          type: object
+          properties:
+            read:
+              type: object
+              properties:
+                output:
+                  anyOf:
+                    - type: object
+                      properties:
+                        status:
+                          type: string
+                          const: ok
+                        endpointMl:
+                          type: number
+                      required:
+                        - status
+                        - endpointMl
+                      additionalProperties: false
+                    - type: object
+                      properties:
+                        status:
+                          type: string
+                          const: fault
+                        faultCode: *id001
+                      required:
+                        - status
+                        - faultCode
+                      additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - read
+          additionalProperties: false
+      cases:
+        - scope: &id003
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: ok
+                  endpointMl: 12.4
+          expect: false
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: E901
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: E9
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: E1
+          expect: false
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: e901
+          expect: false
+          because: The prefix is upper case.
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: XE9
+          expect: false
+          because: The code must begin with E9.
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: ''
+          expect: false
+    - file: processes/titration.yaml
+      pointer: /spec/steps/checkReading/cases/1/when
+      types: *id002
+      cases:
+        - scope: *id003
+          expect: false
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: E1
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000701
+            steps:
+              read:
+                output:
+                  status: fault
+                  faultCode: E901
+          expect: true

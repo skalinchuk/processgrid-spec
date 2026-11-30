@@ -1,0 +1,38 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: lookup-storage
+  version: 1.0.0
+spec:
+  description: Looks up where samples of a matrix are stored, and a note on their handling when there is one.
+  input:
+    type: object
+    properties:
+      matrix:
+        type: string
+        enum:
+          - blood
+          - serum
+          - urine
+          - water
+          - soil
+    required:
+      - matrix
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      location: &id001
+        type: string
+      note: *id001
+    required:
+      - location
+    additionalProperties: false
+  effects:
+    - database.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: lookupStorage
+    source:
+      file: ../src/lab.js

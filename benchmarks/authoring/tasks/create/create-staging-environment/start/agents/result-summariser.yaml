@@ -1,0 +1,42 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: result-summariser
+  version: 2.0.1
+spec:
+  description: Summarises the results of an analysis for the reviewer.
+  model:
+    connection: lab-model
+    parameters:
+      temperature: 0
+  instructions: Summarise the results of the analysis in three sentences for the reviewer.
+  input:
+    type: object
+    properties:
+      results:
+        type: array
+        items:
+          type: object
+          properties:
+            analyte: &id001
+              type: string
+            value:
+              type: number
+            unit: *id001
+          required:
+            - analyte
+            - value
+            - unit
+          additionalProperties: false
+    required:
+      - results
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      summary: *id001
+    required:
+      - summary
+    additionalProperties: false
+  policy:
+    maxTurns: 2

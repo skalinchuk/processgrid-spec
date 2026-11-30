@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: scan-parcel
+  version: 1.0.0
+spec:
+  description: Scans the parcel that arrived and returns every sample identifier received for the shipment so far, and whether the shipment was cancelled.
+  input:
+    type: object
+    properties:
+      shipmentId: &id001
+        type: string
+    required:
+      - shipmentId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      receivedSampleIds:
+        type: array
+        items: *id001
+      cancelled:
+        type: boolean
+    required:
+      - receivedSampleIds
+      - cancelled
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: scanParcel
+    source:
+      file: ../src/lab.js

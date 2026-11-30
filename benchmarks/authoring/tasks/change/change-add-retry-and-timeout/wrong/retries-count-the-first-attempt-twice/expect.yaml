@@ -1,0 +1,2 @@
+check: assertions
+because: 'maxAttempts counts the first attempt: 4 attempts in all, not 5.'

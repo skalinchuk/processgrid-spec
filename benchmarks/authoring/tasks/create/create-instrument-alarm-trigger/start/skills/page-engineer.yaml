@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: page-engineer
+  version: 1.0.0
+spec:
+  description: Sends a page about an instrument to the engineer on duty.
+  input:
+    type: object
+    properties:
+      instrumentId: &id001
+        type: string
+      code: *id001
+    required:
+      - instrumentId
+      - code
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      pageId: *id001
+    required:
+      - pageId
+    additionalProperties: false
+  effects:
+    - message.send
+  implementation:
+    kind: code
+    runtime: typescript
+    function: pageEngineer
+    source:
+      file: ../src/lab.js

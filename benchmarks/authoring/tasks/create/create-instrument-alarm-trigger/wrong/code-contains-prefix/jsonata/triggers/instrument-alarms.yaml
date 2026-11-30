@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: instrument-alarms
+spec:
+  type: event
+  target:
+    process: instrument-alarm
+    channel: stable
+  topic: lab.instruments.alarms
+  payload:
+    type: object
+    properties:
+      instrumentId:
+        type: string
+      code:
+        type: string
+      severity:
+        type: string
+        enum:
+          - info
+          - warning
+          - critical
+      acknowledged:
+        type: boolean
+    required:
+      - instrumentId
+      - code
+      - severity
+    additionalProperties: false
+  filter: ${ (trigger.payload.severity = "critical" or (trigger.payload.severity = "warning" and $contains(trigger.payload.code, "TEMP-"))) and $not($exists(trigger.payload.acknowledged) and trigger.payload.acknowledged) }
+  input:
+    instrumentId: ${ trigger.payload.instrumentId }
+    code: ${ trigger.payload.code }
+    severity: ${ trigger.payload.severity }

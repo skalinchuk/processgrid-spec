@@ -1,0 +1,70 @@
+id: change-add-retry-and-timeout
+family: change
+title: Make an instrument step retry, time out and fail with a declared error
+difficulty: easy
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/spectrum-acquisition.yaml
+checks:
+  assertions:
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 2.0.1
+      because: The version is raised to 2.0.1.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/retry/maxAttempts
+      op: equals
+      value: 4
+      because: At most 4 attempts in all.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/retry/backoff/delay
+      op: matches
+      value: ^(10s|10000ms)$
+      because: The first delay is 10 seconds.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/retry/backoff/multiplier
+      op: equals
+      value: 2
+      because: Each delay doubles.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/retry/backoff/maxDelay
+      op: matches
+      value: ^(2m|120s)$
+      because: No delay above 2 minutes.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/retry/retryOn
+      op: equals
+      value:
+        - unavailable
+      because: unavailable is the core error type for a system that could not be reached.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/timeout
+      op: matches
+      value: ^(15m|900s)$
+      because: 15 minutes for the whole step.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/onError
+      op: equals
+      value:
+        error: acquisition-failed
+      because: The run fails with acquisition-failed.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/errors/acquisition-failed/description
+      op: exists
+      because: The error type is declared with a description.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/next
+      op: equals
+      value: done
+      because: acquire still goes on to done.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/done
+      op: equals
+      value:
+        kind: end
+        output:
+          spectrumId: ${ steps.acquire.output.spectrumId }
+      because: done is unchanged.

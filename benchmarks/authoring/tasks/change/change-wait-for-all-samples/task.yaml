@@ -1,0 +1,187 @@
+id: change-wait-for-all-samples
+family: change
+title: Let a wait end when every expected sample of a shipment has been received
+difficulty: medium
+kinds:
+  - Process
+expressions: true
+features:
+  - wait-condition
+  - aggregation
+outputs:
+  - processes/shipment-receipt.yaml
+inexpressible:
+  - jmespath
+checks:
+  assertions:
+    - file: processes/shipment-receipt.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.1.0
+      because: The version is raised to 1.1.0.
+    - file: processes/shipment-receipt.yaml
+      pointer: /spec/steps/receive/branches/watch/steps/awaitComplete/until/type
+      op: equals
+      value: condition
+      because: awaitComplete still waits for a condition.
+    - file: processes/shipment-receipt.yaml
+      pointer: /spec/steps/receive/branches/checkIn
+      op: equals
+      value:
+        start: awaitParcel
+        steps:
+          awaitParcel:
+            kind: wait
+            until:
+              type: signal
+              signal: parcel-arrived
+            next: scanParcel
+          scanParcel:
+            kind: skill
+            uses: scan-parcel@^1
+            with:
+              shipmentId: ${ input.shipmentId }
+            next: record
+          record:
+            kind: set
+            assign:
+              receivedSampleIds: ${ steps.scanParcel.output.receivedSampleIds }
+              cancelled: ${ steps.scanParcel.output.cancelled }
+            next: stillOpen
+          stillOpen:
+            kind: branch
+            cases:
+              - when: ${ state.cancelled }
+                next: closed
+            default: awaitParcel
+          closed:
+            kind: end
+            output:
+              closed: true
+      because: checkIn is unchanged.
+    - file: processes/shipment-receipt.yaml
+      pointer: /spec/steps/receive/join
+      op: equals
+      value: first
+      because: The join is unchanged.
+    - file: processes/shipment-receipt.yaml
+      pointer: /spec/state
+      op: equals
+      value: &id002
+        type: object
+        properties:
+          receivedSampleIds:
+            type: array
+            items: &id001
+              type: string
+          cancelled:
+            type: boolean
+        required:
+          - receivedSampleIds
+          - cancelled
+        additionalProperties: false
+      because: The state type is unchanged.
+  behaviour:
+    - file: processes/shipment-receipt.yaml
+      pointer: /spec/steps/receive/branches/watch/steps/awaitComplete/until/condition
+      types:
+        input:
+          type: object
+          properties:
+            shipmentId: *id001
+            expectedSampleIds:
+              type: array
+              items: *id001
+          required:
+            - shipmentId
+            - expectedSampleIds
+          additionalProperties: false
+        state: *id002
+      cases:
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds:
+                - S-1
+                - S-2
+                - S-3
+            state:
+              receivedSampleIds: []
+              cancelled: false
+          expect: false
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds:
+                - S-1
+                - S-2
+                - S-3
+            state:
+              receivedSampleIds:
+                - S-1
+                - S-3
+              cancelled: false
+          expect: false
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds:
+                - S-1
+                - S-2
+                - S-3
+            state:
+              receivedSampleIds:
+                - S-3
+                - S-1
+                - S-2
+              cancelled: false
+          expect: true
+          because: The order of receipt does not matter.
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds:
+                - S-1
+                - S-2
+            state:
+              receivedSampleIds:
+                - S-1
+                - S-9
+                - S-2
+              cancelled: false
+          expect: true
+          because: Unexpected identifiers do not matter.
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds:
+                - S-1
+                - S-2
+            state:
+              receivedSampleIds:
+                - S-1
+                - S-1
+                - S-9
+              cancelled: false
+          expect: false
+          because: Two identifiers received are not two expected ones.
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds:
+                - S-1
+                - S-2
+            state:
+              receivedSampleIds:
+                - S-1
+              cancelled: true
+          expect: true
+        - scope:
+            input:
+              shipmentId: SH-9
+              expectedSampleIds: []
+            state:
+              receivedSampleIds: []
+              cancelled: false
+          expect: true
+          because: A shipment that expects no sample is complete.

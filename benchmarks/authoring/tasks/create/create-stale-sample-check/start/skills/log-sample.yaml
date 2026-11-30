@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: log-sample
+  version: 1.0.0
+spec:
+  description: Logs a received sample in the laboratory records and returns its lab number.
+  input:
+    type: object
+    properties:
+      sampleId: &id002
+        type: string
+      collectedAt: &id001
+        type: string
+        format: date-time
+      receivedAt: *id001
+    required:
+      - sampleId
+      - collectedAt
+      - receivedAt
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labNumber: *id002
+    required:
+      - labNumber
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: logSample
+    source:
+      file: ../src/lab.js

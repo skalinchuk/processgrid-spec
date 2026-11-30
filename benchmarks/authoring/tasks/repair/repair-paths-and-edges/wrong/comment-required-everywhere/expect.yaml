@@ -1,0 +1,2 @@
+check: assertions
+because: The path without a review has no comment; making it required forces a made-up one.

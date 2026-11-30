@@ -1,0 +1,39 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: register-sample
+  version: 1.0.0
+spec:
+  description: Opens the record of a received sample and returns its lab number.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+      matrix:
+        type: string
+        enum:
+          - blood
+          - serum
+          - urine
+          - water
+          - soil
+    required:
+      - sampleId
+      - matrix
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labNumber: *id001
+    required:
+      - labNumber
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: registerSample
+    source:
+      file: ../src/lab.js

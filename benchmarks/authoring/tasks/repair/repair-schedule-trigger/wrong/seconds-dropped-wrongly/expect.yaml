@@ -1,0 +1,2 @@
+check: assertions
+because: Dropping the last field of a six-field expression leaves the seconds; the minute is 30 and the hour 3.

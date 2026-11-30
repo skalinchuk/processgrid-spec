@@ -1,0 +1,50 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: measure-control
+  version: 1.0.0
+spec:
+  description: Measures a quality-control sample on an analyser and returns its readings with the limits of the control lot.
+  input:
+    type: object
+    properties:
+      instrumentId: &id001
+        type: string
+      controlLot: *id001
+    required:
+      - instrumentId
+      - controlLot
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      runId: *id001
+      readings:
+        type: array
+        items:
+          type: object
+          properties:
+            analyte: *id001
+            value: &id002
+              type: number
+            lower: *id002
+            upper: *id002
+          required:
+            - analyte
+            - value
+            - lower
+            - upper
+          additionalProperties: false
+        minItems: 1
+    required:
+      - runId
+      - readings
+    additionalProperties: false
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: measureControl
+    source:
+      file: ../src/lab.js

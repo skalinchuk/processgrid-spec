@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/benchmarks/authoring/task.schema.json",
+  "title": "Authoring benchmark task",
+  "description": "The file task.yaml of a task of the authoring benchmark: what the task is, which files a model returns, and the checks that decide whether the files solve it. The format is explained in benchmarks/authoring/README.md.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "The identifier of the task, equal to the name of its directory.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 63
+    },
+    "family": {
+      "description": "What the model is asked to do: write new manifests from a description, change existing ones, or repair invalid ones from their diagnostics. Equal to the name of the directory that holds the task.",
+      "type": "string",
+      "enum": [
+        "create",
+        "change",
+        "repair"
+      ]
+    },
+    "title": {
+      "description": "One line that says what the task asks for.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "difficulty": {
+      "description": "How hard the task is judged to be when it is written; used to report results by difficulty, never in scoring.",
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ]
+    },
+    "kinds": {
+      "description": "The manifest kinds of the files the model returns.",
+      "type": "array",
+      "items": {
+        "description": "A manifest kind.",
+        "type": "string",
+        "enum": [
+          "Process",
+          "Skill",
+          "Agent",
+          "Trigger",
+          "Connection",
+          "Environment",
+          "EvalSuite",
+          "Policy",
+          "Package"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "expressions": {
+      "description": "Whether the task turns on expressions: solving it needs expressions written in the language of the arm, beyond plain paths. A task with expressions has behaviour checks and a misspelt-field control for every language it does not declare inexpressible.",
+      "type": "boolean"
+    },
+    "features": {
+      "description": "What the expressions of the task exercise, for reporting results by feature.",
+      "type": "array",
+      "items": {
+        "description": "One feature.",
+        "type": "string",
+        "enum": [
+          "branch-condition",
+          "step-input",
+          "output",
+          "object-construction",
+          "trigger-filter",
+          "trigger-mapping",
+          "trigger-condition",
+          "wait-condition",
+          "map",
+          "filter",
+          "aggregation",
+          "optional-field",
+          "union",
+          "timestamp",
+          "template",
+          "human-step"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "outputs": {
+      "description": "The package-relative paths of the files the model must return, and the only files the checker checks. A missing one is a failure of validity.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "inexpressible": {
+      "description": "The expression languages that cannot express the task. They have no reference solution, and the task counts as not solved for them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/language"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "checks": {
+      "$ref": "#/$defs/checks"
+    }
+  },
+  "required": [
+    "id",
+    "family",
+    "title",
+    "difficulty",
+    "kinds",
+    "expressions",
+    "outputs",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "language": {
+      "description": "An expression language of an arm of the benchmark.",
+      "type": "string",
+      "enum": [
+        "cel",
+        "jsonata",
+        "jmespath"
+      ]
+    },
+    "file": {
+      "description": "A path relative to the root of the package of the task, with / as separator.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+      "maxLength": 1024
+    },
+    "pointer": {
+      "description": "A JSON pointer (RFC 6901) into the file read as JSON data.",
+      "type": "string",
+      "pattern": "^(?:/(?:[^/~]|~[01])*)*$"
+    },
+    "because": {
+      "description": "Why the check holds for a right solution, in one line. It is shown to the model as part of the diagnostic when the check fails.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "checks": {
+      "description": "The checks beyond validity, which is always checked: the files read and validated against the schemas of the specification, references resolved inside the package of the task, and every expression parsed and checked against its scope.",
+      "type": "object",
+      "properties": {
+        "assertions": {
+          "description": "Structural assertions on the files the model returns.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          },
+          "minItems": 1
+        },
+        "behaviour": {
+          "description": "Behavioural tests of expressions. The cases of each cover the declared input domain, including the boundary inputs a shortcut gets wrong.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behaviour"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "assertions"
+      ],
+      "additionalProperties": false
+    },
+    "assertion": {
+      "description": "A structural assertion on one file: the value at a pointer exists, is absent, equals a value, contains a value, matches a pattern, or has a number of items. Values are compared as JSON data: numbers by value, a boolean never equal to a number.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/existsAssertion"
+        },
+        {
+          "$ref": "#/$defs/absentAssertion"
+        },
+        {
+          "$ref": "#/$defs/equalsAssertion"
+        },
+        {
+          "$ref": "#/$defs/containsAssertion"
+        },
+        {
+          "$ref": "#/$defs/matchesAssertion"
+        },
+        {
+          "$ref": "#/$defs/countAssertion"
+        }
+      ]
+    },
+    "existsAssertion": {
+      "description": "An assertion with the operator exists.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The pointer addresses a value.",
+          "type": "string",
+          "const": "exists"
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "absentAssertion": {
+      "description": "An assertion with the operator absent.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The pointer addresses no value.",
+          "type": "string",
+          "const": "absent"
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "equalsAssertion": {
+      "description": "An assertion with the operator equals.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer equals the given value.",
+          "type": "string",
+          "const": "equals"
+        },
+        "value": {
+          "description": "The value expected, any JSON value."
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "containsAssertion": {
+      "description": "An assertion with the operator contains.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is an array with an item equal to the given value, or a string of which the given string is a part.",
+          "type": "string",
+          "const": "contains"
+        },
+        "value": {
+          "description": "The item or the part expected, any JSON value."
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "matchesAssertion": {
+      "description": "An assertion with the operator matches.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is a string that the pattern matches somewhere, as pattern does in the type profile.",
+          "type": "string",
+          "const": "matches"
+        },
+        "value": {
+          "description": "A regular expression of the portable subset of the type profile.",
+          "type": "string"
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "countAssertion": {
+      "description": "An assertion with the operator count.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is an array with this number of items, or an object with this number of members.",
+          "type": "string",
+          "const": "count"
+        },
+        "value": {
+          "description": "The number of items or members.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "behaviour": {
+      "description": "The behavioural test of one manifest string that is a whole value or a template: the string is evaluated, in the language of the arm, with the scopes of each case, and must give the value the case expects.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "types": {
+          "description": "The type of each scope the string reads, a schema of the type profile, by the name of the scope: input, state, steps, trigger, or the name of the item of a map. The values of every case have these types.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "additionalProperties": {
+            "description": "A schema of the type profile."
+          }
+        },
+        "cases": {
+          "description": "The cases, each a set of values of the scopes and the outcome expected.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "cases"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "description": "One case of a behavioural test. It has exactly one of expect and error.",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "description": "The value of each scope, by the name of the scope.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "additionalProperties": {
+            "description": "The value of the scope."
+          }
+        },
+        "expect": {
+          "description": "The value the string must give: any JSON value, compared as JSON data."
+        },
+        "error": {
+          "description": "That evaluating the string must fail.",
+          "type": "boolean",
+          "const": true
+        },
+        "because": {
+          "description": "Why the case is there, when it is a boundary or a trap; shown to the model when the case fails.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

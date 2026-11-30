@@ -1,0 +1,73 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: sample-intake
+  version: 1.0.0
+  description: 'The reception of one sample: registration, a hazard screen and scheduling.'
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+        pattern: ^S-[0-9]{6}$
+      matrix:
+        type: string
+        enum:
+          - blood
+          - serum
+          - urine
+          - water
+          - soil
+      hazardClass:
+        type: integer
+        minimum: 0
+        maximum: 4
+    required:
+      - sampleId
+      - matrix
+      - hazardClass
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labNumber:
+        type: string
+      quarantined:
+        type: boolean
+    required:
+      - labNumber
+      - quarantined
+    additionalProperties: false
+  start: register
+  steps:
+    register:
+      kind: skill
+      uses: register-sample@^1
+      with:
+        sampleId: ${ input.sampleId }
+        matrix: ${ input.matrix }
+      next: screen
+    screen:
+      kind: branch
+      cases:
+        - when: ${ input.matrix = "blood" or input.hazardClass >= 3 }
+          next: quarantine
+      default: schedule
+    schedule:
+      kind: skill
+      uses: schedule-analysis@^1
+      with:
+        labNumber: ${ steps.register.output.labNumber }
+        matrix: ${ input.matrix }
+      next: done
+    quarantine:
+      kind: end
+      output:
+        labNumber: ${ steps.register.output.labNumber }
+        quarantined: true
+    done:
+      kind: end
+      output:
+        labNumber: ${ steps.register.output.labNumber }
+        quarantined: false

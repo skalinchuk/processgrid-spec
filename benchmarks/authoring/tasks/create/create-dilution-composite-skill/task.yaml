@@ -1,0 +1,171 @@
+id: create-dilution-composite-skill
+family: create
+title: Write a composite skill that measures a sample and plans its dilution
+difficulty: medium
+kinds:
+  - Skill
+expressions: true
+features:
+  - step-input
+  - output
+  - object-construction
+outputs:
+  - skills/prepare-dilution.yaml
+checks:
+  assertions:
+    - file: skills/prepare-dilution.yaml
+      pointer: /kind
+      op: equals
+      value: Skill
+      because: The file holds a Skill.
+    - file: skills/prepare-dilution.yaml
+      pointer: /metadata/name
+      op: equals
+      value: prepare-dilution
+      because: The skill is named prepare-dilution.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/kind
+      op: equals
+      value: composite
+      because: The skill is composite.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps
+      op: count
+      value: 2
+      because: The skill has two elements.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/0/id
+      op: equals
+      value: measure
+      because: The first element is measure.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/0/uses
+      op: matches
+      value: ^measure-concentration@
+      because: measure calls measure-concentration.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/1/id
+      op: equals
+      value: plan
+      because: The second element is plan.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/1/uses
+      op: matches
+      value: ^compute-dilution@
+      because: plan calls compute-dilution.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/1/with/mgPerLitre
+      op: matches
+      value: ^\$\{\s*steps\.measure\.output\.mgPerLitre\s*\}$
+      because: plan reads the concentration measure found.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/effects
+      op: equals
+      value:
+        - network.read
+      because: The elements have exactly the effect network.read.
+  behaviour:
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/result
+      types:
+        input:
+          type: object
+          properties:
+            sampleId: &id001
+              type: string
+            targetMgPerLitre:
+              type: number
+              exclusiveMinimum: 0
+          required:
+            - sampleId
+            - targetMgPerLitre
+          additionalProperties: false
+        steps:
+          type: object
+          properties:
+            measure:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    sampleId: *id001
+                    mgPerLitre:
+                      type: number
+                      minimum: 0
+                  required:
+                    - sampleId
+                    - mgPerLitre
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+            plan:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    factor:
+                      type: integer
+                      minimum: 1
+                  required:
+                    - factor
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - measure
+            - plan
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              sampleId: S-000201
+              targetMgPerLitre: 50.0
+            steps:
+              measure:
+                output:
+                  sampleId: S-000201
+                  mgPerLitre: 50.0
+              plan:
+                output:
+                  factor: 1
+          expect:
+            sampleId: S-000201
+            factor: 1
+            needsDilution: false
+          because: A factor of 1 means no dilution.
+        - scope:
+            input:
+              sampleId: S-000201
+              targetMgPerLitre: 50.0
+            steps:
+              measure:
+                output:
+                  sampleId: S-000201
+                  mgPerLitre: 100.0
+              plan:
+                output:
+                  factor: 2
+          expect:
+            sampleId: S-000201
+            factor: 2
+            needsDilution: true
+        - scope:
+            input:
+              sampleId: S-000201
+              targetMgPerLitre: 50.0
+            steps:
+              measure:
+                output:
+                  sampleId: S-000201
+                  mgPerLitre: 1250.0
+              plan:
+                output:
+                  factor: 25
+          expect:
+            sampleId: S-000201
+            factor: 25
+            needsDilution: true

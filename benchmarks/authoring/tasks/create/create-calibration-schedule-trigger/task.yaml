@@ -1,0 +1,66 @@
+id: create-calibration-schedule-trigger
+family: create
+title: Write a schedule that calibrates a balance every weekday morning
+difficulty: easy
+kinds:
+  - Trigger
+expressions: false
+outputs:
+  - triggers/balance-b07-calibration.yaml
+checks:
+  assertions:
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /kind
+      op: equals
+      value: Trigger
+      because: The file holds a Trigger.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /metadata/name
+      op: equals
+      value: balance-b07-calibration
+      because: The trigger is named balance-b07-calibration.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/type
+      op: equals
+      value: schedule
+      because: It is a schedule trigger.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/target
+      op: equals
+      value:
+        process: balance-calibration
+        channel: stable
+      because: It starts balance-calibration through stable.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/schedule
+      op: equals
+      value:
+        type: cron
+        cron: 15 6 * * 1-5
+      because: 06:15, Monday to Friday, as a cron expression.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/timeZone
+      op: equals
+      value: Europe/Berlin
+      because: The time is local time in Berlin.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/jitter
+      op: matches
+      value: ^(2m|120s)$
+      because: The random delay is at most two minutes.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/catchUp
+      op: equals
+      value: one
+      because: One run makes up for missed firings.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/overlap
+      op: equals
+      value: skip
+      because: A firing during a run is dropped.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/input
+      op: equals
+      value:
+        balanceId: B-07
+      because: The input is the balance B-07.

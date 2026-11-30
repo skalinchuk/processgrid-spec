@@ -1,0 +1,88 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: reagent-order
+  version: 1.1.0
+  description: Orders a reagent from the supplier with the best quote and pays for it.
+spec:
+  input:
+    type: object
+    properties:
+      orderId:
+        type: string
+      reagent:
+        type: string
+      quantity:
+        type: integer
+        minimum: 1
+    required:
+      - orderId
+      - reagent
+      - quantity
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      paymentId:
+        type: string
+    required:
+      - paymentId
+    additionalProperties: false
+  start: quote
+  steps:
+    quote:
+      kind: skill
+      uses: request-quote@^1
+      with:
+        reagent: ${ input.reagent }
+        quantity: ${ input.quantity }
+      next: checkLimit
+    checkLimit:
+      kind: branch
+      cases:
+        - when: ${ steps.quote.output.currency != "EUR" or steps.quote.output.totalCents > 500 }
+          next: approvePayment
+      default: pay
+    approvePayment:
+      kind: human
+      title: Approve ${ steps.quote.output.totalCents } minor units of ${ steps.quote.output.currency } for ${ steps.quote.output.supplier }
+      form:
+        type: object
+        properties:
+          approved:
+            type: boolean
+          comment:
+            type: string
+        required:
+          - approved
+        additionalProperties: false
+      assignees:
+        - group:lab-managers
+      timeout: 2d
+      next: afterApproval
+    afterApproval:
+      kind: branch
+      cases:
+        - when: ${ steps.approvePayment.output.approved }
+          next: pay
+      default: declined
+    declined:
+      kind: end
+      fail:
+        error: payment-declined
+    pay:
+      kind: skill
+      uses: pay-supplier@^1
+      with:
+        orderId: ${ input.orderId }
+        supplier: ${ steps.quote.output.supplier }
+        totalCents: ${ steps.quote.output.totalCents }
+        currency: ${ steps.quote.output.currency }
+      next: done
+    done:
+      kind: end
+      output:
+        paymentId: ${ steps.pay.output.paymentId }
+  errors:
+    payment-declined:
+      description: A manager declined the payment.

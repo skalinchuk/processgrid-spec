@@ -1,0 +1,2 @@
+check: assertions
+because: A warning must fail the static gate.

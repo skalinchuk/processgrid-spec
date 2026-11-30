@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: book-instrument
+  version: 2.0.3
+spec:
+  description: Books the next free slot of an instrument and says how many attempts it took.
+  input:
+    type: object
+    properties:
+      instrumentId: &id001
+        type: string
+      sampleId: *id001
+    required:
+      - instrumentId
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      slot: *id001
+      attempts:
+        type: integer
+        minimum: 1
+    required:
+      - slot
+      - attempts
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: bookInstrument
+    source:
+      file: ../src/lab.js

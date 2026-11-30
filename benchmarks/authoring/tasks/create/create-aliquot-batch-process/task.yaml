@@ -1,0 +1,317 @@
+id: create-aliquot-batch-process
+family: create
+title: Write a process that prepares an aliquot of every sample of a batch and reports the failures
+difficulty: hard
+kinds:
+  - Process
+expressions: true
+features:
+  - map
+  - filter
+  - aggregation
+  - output
+outputs:
+  - processes/aliquot-batch.yaml
+checks:
+  assertions:
+    - file: processes/aliquot-batch.yaml
+      pointer: /kind
+      op: equals
+      value: Process
+      because: The file holds a Process.
+    - file: processes/aliquot-batch.yaml
+      pointer: /metadata/name
+      op: equals
+      value: aliquot-batch
+      because: The process is named aliquot-batch.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/start
+      op: equals
+      value: prepareAll
+      because: The run starts with prepareAll.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/kind
+      op: equals
+      value: map
+      because: prepareAll is a map step.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/as
+      op: equals
+      value: sample
+      because: The current sample is called sample.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/concurrency
+      op: equals
+      value: 3
+      because: At most 3 at a time.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/body/start
+      op: equals
+      value: prepare
+      because: The body starts with prepare.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/body/steps/prepare/uses
+      op: matches
+      value: ^prepare-aliquot@
+      because: prepare calls prepare-aliquot.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/body/steps/prepare/with/sampleId
+      op: matches
+      value: ^\$\{\s*sample\.sampleId\s*\}$
+      because: prepare passes the identifier of the current sample.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/body/steps/prepared/output
+      op: matches
+      value: ^\$\{\s*steps\.prepare\.output\s*\}$
+      because: The iteration ends with the output of prepare.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/next
+      op: equals
+      value: done
+      because: prepareAll goes on to done.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/done/output/batchId
+      op: matches
+      value: ^\$\{\s*input\.batchId\s*\}$
+      because: done returns the batch identifier.
+  behaviour:
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/items
+      types:
+        input: &id002
+          type: object
+          properties:
+            batchId: &id001
+              type: string
+            samples:
+              type: array
+              items:
+                type: object
+                properties:
+                  sampleId: *id001
+                  volumeMicrolitres:
+                    type: integer
+                    minimum: 1
+                  discarded: &id003
+                    type: boolean
+                required:
+                  - sampleId
+                  - volumeMicrolitres
+                  - discarded
+                additionalProperties: false
+          required:
+            - batchId
+            - samples
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+                - sampleId: S-000302
+                  volumeMicrolitres: 200
+                  discarded: true
+                - sampleId: S-000303
+                  volumeMicrolitres: 300
+                  discarded: false
+          expect:
+            - sampleId: S-000301
+              volumeMicrolitres: 100
+              discarded: false
+            - sampleId: S-000303
+              volumeMicrolitres: 300
+              discarded: false
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: true
+                - sampleId: S-000302
+                  volumeMicrolitres: 200
+                  discarded: false
+          expect:
+            - sampleId: S-000302
+              volumeMicrolitres: 200
+              discarded: false
+          because: One sample left is still a list of one.
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: true
+          expect: []
+          because: No sample left is the empty list.
+        - scope:
+            input:
+              batchId: B-17
+              samples: []
+          expect: []
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/done/output/preparedCount
+      types:
+        input: *id002
+        steps: &id004
+          type: object
+          properties:
+            prepareAll:
+              type: object
+              properties:
+                output:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sampleId: *id001
+                      aliquotId: *id001
+                      ok: *id003
+                    required:
+                      - sampleId
+                      - aliquotId
+                      - ok
+                    additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - prepareAll
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output:
+                  - sampleId: S-000301
+                    aliquotId: A-000301
+                    ok: true
+                  - sampleId: S-000302
+                    aliquotId: A-000302
+                    ok: false
+                  - sampleId: S-000303
+                    aliquotId: A-000303
+                    ok: true
+          expect: 2
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output:
+                  - sampleId: S-000301
+                    aliquotId: A-000301
+                    ok: false
+          expect: 0
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output:
+                  - sampleId: S-000301
+                    aliquotId: A-000301
+                    ok: true
+          expect: 1
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output: []
+          expect: 0
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/done/output/failedSampleIds
+      types:
+        input: *id002
+        steps: *id004
+      cases:
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output:
+                  - sampleId: S-000301
+                    aliquotId: A-000301
+                    ok: true
+                  - sampleId: S-000302
+                    aliquotId: A-000302
+                    ok: false
+                  - sampleId: S-000303
+                    aliquotId: A-000303
+                    ok: false
+          expect:
+            - S-000302
+            - S-000303
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output:
+                  - sampleId: S-000301
+                    aliquotId: A-000301
+                    ok: true
+                  - sampleId: S-000302
+                    aliquotId: A-000302
+                    ok: false
+          expect:
+            - S-000302
+          because: One failure is still a list of one.
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output:
+                  - sampleId: S-000301
+                    aliquotId: A-000301
+                    ok: true
+          expect: []
+          because: No failure is the empty list.
+        - scope:
+            input:
+              batchId: B-17
+              samples:
+                - sampleId: S-000301
+                  volumeMicrolitres: 100
+                  discarded: false
+            steps:
+              prepareAll:
+                output: []
+          expect: []

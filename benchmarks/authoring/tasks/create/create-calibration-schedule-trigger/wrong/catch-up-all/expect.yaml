@@ -1,0 +1,2 @@
+check: assertions
+because: Missed firings are made up by one run, not by one run each.

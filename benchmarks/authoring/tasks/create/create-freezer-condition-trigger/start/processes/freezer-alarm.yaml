@@ -1,0 +1,45 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: freezer-alarm
+  version: 1.0.0
+  description: Asks the technician on duty to check a freezer that is too warm.
+spec:
+  input:
+    type: object
+    properties:
+      freezerId:
+        type: string
+      celsius:
+        type: number
+    required:
+      - freezerId
+      - celsius
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      checked: &id001
+        type: boolean
+    required:
+      - checked
+    additionalProperties: false
+  start: check
+  steps:
+    check:
+      kind: human
+      title: Check freezer ${ input.freezerId }
+      form:
+        type: object
+        properties:
+          checked: *id001
+        required:
+          - checked
+        additionalProperties: false
+      assignees:
+        - group:sample-store
+      next: done
+    done:
+      kind: end
+      output:
+        checked: ${ steps.check.output.checked }

@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: balance-calibration
+  version: 1.0.0
+  description: Calibrates one analytical balance with its reference weights.
+spec:
+  input:
+    type: object
+    properties:
+      balanceId:
+        type: string
+        pattern: ^B-[0-9]{2}$
+    required:
+      - balanceId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      passed:
+        type: boolean
+    required:
+      - passed
+    additionalProperties: false
+  start: calibrate
+  steps:
+    calibrate:
+      kind: skill
+      uses: calibrate-balance@^1
+      with:
+        balanceId: ${ input.balanceId }
+      next: done
+    done:
+      kind: end
+      output:
+        passed: ${ steps.calibrate.output.passed }

@@ -1,0 +1,36 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: compute-dilution
+  version: 1.0.0
+spec:
+  description: Computes the smallest whole-number dilution factor that brings a concentration to or below the target. It only computes.
+  input:
+    type: object
+    properties:
+      mgPerLitre:
+        type: number
+        minimum: 0
+      targetMgPerLitre:
+        type: number
+        exclusiveMinimum: 0
+    required:
+      - mgPerLitre
+      - targetMgPerLitre
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      factor:
+        type: integer
+        minimum: 1
+    required:
+      - factor
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    function: computeDilution
+    source:
+      file: ../src/lab.js

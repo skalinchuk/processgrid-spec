@@ -1,0 +1,2 @@
+check: behaviour
+because: 'Totals are in cents: 500.00 EUR is 50000, not 500.'

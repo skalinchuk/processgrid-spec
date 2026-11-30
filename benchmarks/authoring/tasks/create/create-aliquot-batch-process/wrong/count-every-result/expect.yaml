@@ -1,0 +1,2 @@
+check: behaviour
+because: preparedCount counts only the results whose ok is true.

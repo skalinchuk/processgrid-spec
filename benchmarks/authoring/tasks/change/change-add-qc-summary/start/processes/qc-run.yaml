@@ -1,0 +1,37 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: qc-run
+  version: 1.0.0
+  description: Measures a quality-control sample and reports the run.
+spec:
+  input:
+    type: object
+    properties:
+      instrumentId: &id001
+        type: string
+      controlLot: *id001
+    required:
+      - instrumentId
+      - controlLot
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      runId: *id001
+    required:
+      - runId
+    additionalProperties: false
+  start: measure
+  steps:
+    measure:
+      kind: skill
+      uses: measure-control@^1
+      with:
+        instrumentId: ${ input.instrumentId }
+        controlLot: ${ input.controlLot }
+      next: done
+    done:
+      kind: end
+      output:
+        runId: ${ steps.measure.output.runId }

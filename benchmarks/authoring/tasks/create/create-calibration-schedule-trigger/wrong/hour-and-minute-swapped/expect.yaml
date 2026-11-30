@@ -1,0 +1,2 @@
+check: assertions
+because: A cron expression starts with the minute; this one fires at 15:06.

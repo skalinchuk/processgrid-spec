@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/benchmarks/authoring/expect.schema.json",
+  "title": "Expectation of a wrong solution",
+  "description": "The file expect.yaml of a wrong solution of a task of the authoring benchmark: which check must reject it. The format is explained in benchmarks/authoring/README.md.",
+  "type": "object",
+  "properties": {
+    "check": {
+      "description": "The check that must reject the wrong solution: validity, the assertions, or the behaviour cases.",
+      "type": "string",
+      "enum": [
+        "validity",
+        "assertions",
+        "behaviour"
+      ]
+    },
+    "field": {
+      "description": "For the paired control misspelt-field: the misspelt field name, which a diagnostic of the static check must name.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "because": {
+      "description": "Why the solution is wrong, in one line.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "check",
+    "because"
+  ],
+  "additionalProperties": false
+}

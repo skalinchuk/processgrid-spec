@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: balance-care
+  version: 1.0.0
+  description: The care of the analytical balances of the laboratory.
+spec: {}

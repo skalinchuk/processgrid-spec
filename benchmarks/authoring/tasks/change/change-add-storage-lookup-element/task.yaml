@@ -1,0 +1,176 @@
+id: change-add-storage-lookup-element
+family: change
+title: Add a storage lookup to a composite skill, with a default for a missing note
+difficulty: hard
+kinds:
+  - Skill
+expressions: true
+features:
+  - step-input
+  - output
+  - optional-field
+  - object-construction
+outputs:
+  - skills/label-sample.yaml
+checks:
+  assertions:
+    - file: skills/label-sample.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.1.0
+      because: The version is raised to 1.1.0.
+    - file: skills/label-sample.yaml
+      pointer: /spec/implementation/steps
+      op: count
+      value: 2
+      because: There are two elements.
+    - file: skills/label-sample.yaml
+      pointer: /spec/implementation/steps/0
+      op: equals
+      value:
+        id: register
+        uses: register-sample@^1
+        with:
+          sampleId: ${ input.sampleId }
+          matrix: ${ input.matrix }
+      because: register is unchanged.
+    - file: skills/label-sample.yaml
+      pointer: /spec/implementation/steps/1/id
+      op: equals
+      value: storage
+      because: The second element is storage.
+    - file: skills/label-sample.yaml
+      pointer: /spec/implementation/steps/1/uses
+      op: matches
+      value: ^lookup-storage@
+      because: storage calls lookup-storage.
+    - file: skills/label-sample.yaml
+      pointer: /spec/implementation/steps/1/with/matrix
+      op: matches
+      value: ^\$\{\s*input\.matrix\s*\}$
+      because: storage is given the matrix of the input.
+    - file: skills/label-sample.yaml
+      pointer: /spec/effects
+      op: contains
+      value: database.read
+      because: lookup-storage reads a database.
+    - file: skills/label-sample.yaml
+      pointer: /spec/effects
+      op: contains
+      value: database.write
+      because: register-sample still writes one.
+    - file: skills/label-sample.yaml
+      pointer: /spec/effects
+      op: count
+      value: 2
+      because: No other effect.
+    - file: skills/label-sample.yaml
+      pointer: /spec/output/required
+      op: count
+      value: 3
+      because: All three members are required.
+  behaviour:
+    - file: skills/label-sample.yaml
+      pointer: /spec/implementation/result
+      types:
+        input:
+          type: object
+          properties:
+            sampleId: &id001
+              type: string
+            matrix:
+              type: string
+              enum:
+                - blood
+                - serum
+                - urine
+                - water
+                - soil
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        steps:
+          type: object
+          properties:
+            register:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    labNumber: *id001
+                  required:
+                    - labNumber
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+            storage:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    location: *id001
+                    note: *id001
+                  required:
+                    - location
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - register
+            - storage
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              sampleId: S-000501
+              matrix: serum
+            steps:
+              register:
+                output:
+                  labNumber: L-2026-0042
+              storage:
+                output:
+                  location: Freezer F-12, rack 3
+          expect:
+            labNumber: L-2026-0042
+            location: Freezer F-12, rack 3
+            storageNote: none
+          because: No note gives the text none.
+        - scope:
+            input:
+              sampleId: S-000501
+              matrix: serum
+            steps:
+              register:
+                output:
+                  labNumber: L-2026-0042
+              storage:
+                output:
+                  location: Freezer F-12, rack 3
+                  note: Keep upright; thaw on ice.
+          expect:
+            labNumber: L-2026-0042
+            location: Freezer F-12, rack 3
+            storageNote: Keep upright; thaw on ice.
+        - scope:
+            input:
+              sampleId: S-000501
+              matrix: serum
+            steps:
+              register:
+                output:
+                  labNumber: L-2026-0042
+              storage:
+                output:
+                  location: Freezer F-12, rack 3
+                  note: ''
+          expect:
+            labNumber: L-2026-0042
+            location: Freezer F-12, rack 3
+            storageNote: ''
+          because: An empty note is kept as it is.

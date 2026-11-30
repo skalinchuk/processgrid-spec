@@ -1,0 +1,72 @@
+id: change-add-drift-gate
+family: change
+title: Add a drift gate and a performance gate to a release policy
+difficulty: medium
+kinds:
+  - Policy
+expressions: false
+outputs:
+  - policies/prod-release.yaml
+checks:
+  assertions:
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/drift/suite
+      op: equals
+      value: peak-identification
+      because: The drift gate uses peak-identification.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/drift/metrics
+      op: equals
+      value:
+        - explanation-sound
+      because: explanation-sound is the model-judged metric.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/drift/window
+      op: matches
+      value: ^(7d|168h)$
+      because: The window is 7 days.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/drift/minRuns
+      op: equals
+      value: 100
+      because: At least 100 runs.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/drift/maxDrift
+      op: equals
+      value: 0.03
+      because: At most 0.03 below.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/performance/suites
+      op: equals
+      value:
+        - peak-identification
+      because: Performance is measured with peak-identification.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/performance/latency/p95
+      op: matches
+      value: ^(10s|10000ms)$
+      because: The 95th percentile within 10 seconds.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/performance/maxErrorRate
+      op: equals
+      value: 0.01
+      because: At most 1% of runs fail.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/static
+      op: equals
+      value:
+        failOnWarnings: true
+      because: The static gate is unchanged.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/evaluation
+      op: equals
+      value:
+        suites:
+          - peak-identification
+      because: The evaluation gate is unchanged.
+    - file: policies/prod-release.yaml
+      pointer: /spec/environments
+      op: equals
+      value:
+        - prod
+      because: The policy still applies to prod.

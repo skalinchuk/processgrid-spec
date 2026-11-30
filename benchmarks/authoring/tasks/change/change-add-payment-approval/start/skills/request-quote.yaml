@@ -1,0 +1,44 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: request-quote
+  version: 1.0.0
+spec:
+  description: Asks the approved suppliers for quotes and returns the best one.
+  input:
+    type: object
+    properties:
+      reagent: &id001
+        type: string
+      quantity:
+        type: integer
+    required:
+      - reagent
+      - quantity
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      supplier: *id001
+      totalCents:
+        type: integer
+        minimum: 0
+      currency:
+        type: string
+        enum:
+          - EUR
+          - USD
+          - GBP
+    required:
+      - supplier
+      - totalCents
+      - currency
+    additionalProperties: false
+  effects:
+    - network.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: requestQuote
+    source:
+      file: ../src/lab.js

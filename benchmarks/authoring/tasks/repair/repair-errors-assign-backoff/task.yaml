@@ -1,0 +1,53 @@
+id: repair-errors-assign-backoff
+family: repair
+title: Repair an undeclared error type, an assignment to a missing field and a backoff bound
+difficulty: medium
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/instrument-booking.yaml
+checks:
+  assertions:
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/steps/book/retry/backoff/maxDelay
+      op: matches
+      value: ^(5m|300s)$
+      because: No delay above 5 minutes.
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/steps/book/retry/backoff/delay
+      op: equals
+      value: 30s
+      because: The first delay is kept.
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/errors/instrument-offline/description
+      op: exists
+      because: The process declares instrument-offline.
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/steps/book/onError
+      op: equals
+      value:
+        error: instrument-offline
+      because: The run still fails with instrument-offline.
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/steps/note/assign/attempts
+      op: matches
+      value: ^\$\{\s*steps\.book\.output\.attempts\s*\}$
+      because: The attempts are recorded in attempts.
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/steps/note/assign/retries
+      op: absent
+      because: The state has no field retries.
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/state
+      op: equals
+      value:
+        type: object
+        properties:
+          attempts:
+            type: integer
+            minimum: 0
+        required:
+          - attempts
+        additionalProperties: false
+      because: The state type is unchanged.

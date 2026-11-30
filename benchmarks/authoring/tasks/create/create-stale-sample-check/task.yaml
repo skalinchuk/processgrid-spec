@@ -1,0 +1,135 @@
+id: create-stale-sample-check
+family: create
+title: Write a process that rejects samples received more than 48 hours after collection
+difficulty: medium
+kinds:
+  - Process
+expressions: true
+features:
+  - branch-condition
+  - timestamp
+outputs:
+  - processes/sample-logging.yaml
+inexpressible:
+  - jmespath
+checks:
+  assertions:
+    - file: processes/sample-logging.yaml
+      pointer: /kind
+      op: equals
+      value: Process
+      because: The file holds a Process.
+    - file: processes/sample-logging.yaml
+      pointer: /metadata/name
+      op: equals
+      value: sample-logging
+      because: The process is named sample-logging.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/errors/sample-too-old
+      op: exists
+      because: The process declares sample-too-old.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/start
+      op: equals
+      value: checkAge
+      because: The run starts with checkAge.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/checkAge/kind
+      op: equals
+      value: branch
+      because: checkAge is a branch step.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/checkAge/cases
+      op: count
+      value: 1
+      because: checkAge has one case.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/checkAge/cases/0/next
+      op: equals
+      value: reject
+      because: The case leads to reject.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/checkAge/default
+      op: equals
+      value: log
+      because: The default leads to log.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/reject/fail/error
+      op: equals
+      value: sample-too-old
+      because: reject fails with sample-too-old.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/log/uses
+      op: matches
+      value: ^log-sample@
+      because: log calls log-sample.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/done/output/labNumber
+      op: matches
+      value: ^\$\{\s*steps\.log\.output\.labNumber\s*\}$
+      because: done returns the lab number.
+  behaviour:
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/checkAge/cases/0/when
+      types:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            collectedAt: &id001
+              type: string
+              format: date-time
+            receivedAt: *id001
+          required:
+            - sampleId
+            - collectedAt
+            - receivedAt
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00Z'
+              receivedAt: '2026-05-02T09:00:00Z'
+          expect: false
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00Z'
+              receivedAt: '2026-05-03T10:00:00Z'
+          expect: false
+          because: Exactly 48 hours is not more.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00Z'
+              receivedAt: '2026-05-03T10:00:01Z'
+          expect: true
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00+02:00'
+              receivedAt: '2026-05-03T09:30:00Z'
+          expect: true
+          because: 08:00 UTC to 09:30 UTC two days later is 49.5 hours.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T23:00:00-03:00'
+              receivedAt: '2026-05-03T12:00:00+00:00'
+          expect: false
+          because: 02:00 UTC to 12:00 UTC the next day is 34 hours.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T12:00:00+05:00'
+              receivedAt: '2026-05-03T08:30:00+01:00'
+          expect: true
+          because: 07:00 UTC to 07:30 UTC two days later is 48.5 hours.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-03T10:00:00Z'
+              receivedAt: '2026-05-01T10:00:00Z'
+          expect: false

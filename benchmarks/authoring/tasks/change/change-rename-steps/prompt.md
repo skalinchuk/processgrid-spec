@@ -1,0 +1,1 @@
+The steps of the process `weighing` (`processes/weighing.yaml`) have names nobody understands. Rename the step `w1` to `weighSample` and the step `chk` to `checkTolerance`, and change every place in the process that refers to them, by route or in an expression, so that the process behaves exactly as before. Raise its version to `1.0.1`. Nothing else changes.

@@ -1,0 +1,160 @@
+id: repair-condition-types
+family: repair
+title: Repair a branch condition and map items that have the wrong types
+difficulty: medium
+kinds:
+  - Process
+expressions: true
+features:
+  - branch-condition
+  - map
+outputs:
+  - processes/shipment-inspection.yaml
+checks:
+  assertions:
+    - file: processes/shipment-inspection.yaml
+      pointer: /spec/steps/labelAll/items
+      op: matches
+      value: ^\$\{\s*input\.shipment\.containers\s*\}$
+      because: The containers of the shipment are labelled.
+    - file: processes/shipment-inspection.yaml
+      pointer: /spec/steps/route/cases/0/next
+      op: equals
+      value: quarantine
+      because: The case still leads to quarantine.
+    - file: processes/shipment-inspection.yaml
+      pointer: /spec/steps/route/default
+      op: equals
+      value: labelAll
+      because: Otherwise the containers are labelled.
+    - file: processes/shipment-inspection.yaml
+      pointer: /spec/steps
+      op: count
+      value: 5
+      because: No step is added or removed.
+  behaviour:
+    - file: processes/shipment-inspection.yaml
+      pointer: /spec/steps/route/cases/0/when
+      types:
+        input:
+          type: object
+          properties:
+            shipment:
+              type: object
+              properties:
+                shipmentId: &id001
+                  type: string
+                containers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      containerId: *id001
+                    required:
+                      - containerId
+                    additionalProperties: false
+              required:
+                - shipmentId
+                - containers
+              additionalProperties: false
+          required:
+            - shipment
+          additionalProperties: false
+        steps:
+          type: object
+          properties:
+            inspect:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    damagedContainers:
+                      type: integer
+                      minimum: 0
+                    maxCelsius:
+                      type: number
+                  required:
+                    - damagedContainers
+                    - maxCelsius
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - inspect
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              shipment:
+                shipmentId: SH-12
+                containers:
+                  - containerId: C-1
+            steps:
+              inspect:
+                output:
+                  damagedContainers: 0
+                  maxCelsius: 5.5
+          expect: false
+        - scope:
+            input:
+              shipment:
+                shipmentId: SH-12
+                containers:
+                  - containerId: C-1
+            steps:
+              inspect:
+                output:
+                  damagedContainers: 1
+                  maxCelsius: 5.5
+          expect: true
+        - scope:
+            input:
+              shipment:
+                shipmentId: SH-12
+                containers:
+                  - containerId: C-1
+            steps:
+              inspect:
+                output:
+                  damagedContainers: 7
+                  maxCelsius: 2.0
+          expect: true
+        - scope:
+            input:
+              shipment:
+                shipmentId: SH-12
+                containers:
+                  - containerId: C-1
+            steps:
+              inspect:
+                output:
+                  damagedContainers: 0
+                  maxCelsius: 8.0
+          expect: false
+          because: Exactly 8.0 °C is acceptable.
+        - scope:
+            input:
+              shipment:
+                shipmentId: SH-12
+                containers:
+                  - containerId: C-1
+            steps:
+              inspect:
+                output:
+                  damagedContainers: 0
+                  maxCelsius: 8.1
+          expect: true
+        - scope:
+            input:
+              shipment:
+                shipmentId: SH-12
+                containers:
+                  - containerId: C-1
+            steps:
+              inspect:
+                output:
+                  damagedContainers: 0
+                  maxCelsius: -18.0
+          expect: false

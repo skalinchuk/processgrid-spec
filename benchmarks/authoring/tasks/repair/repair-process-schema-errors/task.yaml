@@ -1,0 +1,66 @@
+id: repair-process-schema-errors
+family: repair
+title: Repair three schema errors in the steps of a process
+difficulty: easy
+kinds:
+  - Process
+expressions: false
+outputs:
+  - processes/sample-preparation.yaml
+checks:
+  assertions:
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps/aliquots/concurrency
+      op: equals
+      value: 4
+      because: At most 4 aliquots at a time.
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps/assays/join
+      op: equals
+      value: all
+      because: The step waits for both branches.
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps/confirm/retry
+      op: absent
+      because: A human step has no retry.
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps/confirm/timeout
+      op: matches
+      value: ^(1d|24h)$
+      because: The timeout of confirm is kept.
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps/assays/branches
+      op: equals
+      value:
+        metals:
+          start: runMetals
+          steps:
+            runMetals:
+              kind: skill
+              uses: run-assay@^1
+              with:
+                sampleId: ${ input.sampleId }
+                panel: metals
+              next: metalsDone
+            metalsDone:
+              kind: end
+              output: ${ steps.runMetals.output }
+        anions:
+          start: runAnions
+          steps:
+            runAnions:
+              kind: skill
+              uses: run-assay@^1
+              with:
+                sampleId: ${ input.sampleId }
+                panel: anions
+              next: anionsDone
+            anionsDone:
+              kind: end
+              output: ${ steps.runAnions.output }
+      because: The branches are unchanged.
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps
+      op: count
+      value: 4
+      because: No step is added or removed.

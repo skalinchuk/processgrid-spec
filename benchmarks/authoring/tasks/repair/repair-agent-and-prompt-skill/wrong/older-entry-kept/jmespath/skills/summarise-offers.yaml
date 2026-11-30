@@ -1,0 +1,51 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: summarise-offers
+  version: 1.0.0
+spec:
+  description: Summarises a list of offers for a reagent in a few sentences.
+  input:
+    type: object
+    properties:
+      offers:
+        type: array
+        items:
+          type: object
+          properties:
+            supplier:
+              type: string
+            grade:
+              type: string
+            unitCents:
+              type: integer
+          required:
+            - supplier
+            - grade
+            - unitCents
+          additionalProperties: false
+    required:
+      - offers
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      summary:
+        type: string
+    required:
+      - summary
+    additionalProperties: false
+  effects:
+    - model.invoke
+  connections:
+    lab-model: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: lab-model
+      parameters:
+        temperature: 0.2
+    template:
+      file: ../prompts/summarise-offers.md
+    variables:
+      offers: ${ input.offers }

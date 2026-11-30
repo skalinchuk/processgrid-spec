@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: calibrate-balance
+  version: 1.0.0
+spec:
+  description: Runs the calibration routine of a balance with its reference weights and reports whether it passed.
+  input:
+    type: object
+    properties:
+      balanceId:
+        type: string
+    required:
+      - balanceId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      passed:
+        type: boolean
+    required:
+      - passed
+    additionalProperties: false
+  effects:
+    - network.read
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: calibrateBalance
+    source:
+      file: ../src/lab.js

@@ -1,0 +1,2 @@
+check: assertions
+because: With join first the step completes when the first branch completes, not both.

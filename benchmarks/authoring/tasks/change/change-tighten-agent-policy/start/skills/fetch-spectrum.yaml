@@ -1,0 +1,41 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: fetch-spectrum
+  version: 1.0.0
+spec:
+  description: Fetches the peaks of a stored spectrum.
+  input:
+    type: object
+    properties:
+      spectrumId:
+        type: string
+    required:
+      - spectrumId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      peaks:
+        type: array
+        items:
+          type: object
+          properties:
+            mz: &id001
+              type: number
+            intensity: *id001
+          required:
+            - mz
+            - intensity
+          additionalProperties: false
+    required:
+      - peaks
+    additionalProperties: false
+  effects:
+    - database.read
+  implementation:
+    kind: code
+    runtime: typescript
+    function: fetchSpectrum
+    source:
+      file: ../src/lab.js

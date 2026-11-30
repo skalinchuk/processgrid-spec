@@ -1,0 +1,32 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: compare-mass
+  version: 1.0.0
+spec:
+  description: Compares a measured mass with a declared one, within the tolerance of the balance. It only computes.
+  input:
+    type: object
+    properties:
+      measuredGrams: &id001
+        type: number
+      declaredGrams: *id001
+    required:
+      - measuredGrams
+      - declaredGrams
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      withinTolerance:
+        type: boolean
+    required:
+      - withinTolerance
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: code
+    runtime: typescript
+    function: compareMass
+    source:
+      file: ../src/lab.js

@@ -1,0 +1,44 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: titration
+  version: 1.0.0
+  description: Titrates a sample and records the end point.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      recordId: *id001
+    required:
+      - recordId
+    additionalProperties: false
+  errors:
+    titration-failed:
+      description: The titrator reported a fault that is not a hardware fault.
+  start: read
+  steps:
+    read:
+      kind: skill
+      uses: run-titration@^1
+      with:
+        sampleId: ${ input.sampleId }
+      next: record
+    record:
+      kind: skill
+      uses: record-endpoint@^1
+      with:
+        sampleId: ${ input.sampleId }
+        reading: ${ steps.read.output }
+      next: done
+    done:
+      kind: end
+      output:
+        recordId: ${ steps.record.output.recordId }

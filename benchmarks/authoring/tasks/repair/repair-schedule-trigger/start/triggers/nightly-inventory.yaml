@@ -1,0 +1,15 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: nightly-inventory
+spec:
+  type: schedule
+  target:
+    process: freezer-inventory
+  schedule:
+    type: cron
+    cron: 0 30 3 * * *
+  timeZone: UTC
+  catchUp: latest
+  input:
+    store: main

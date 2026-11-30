@@ -1,0 +1,2 @@
+check: assertions
+because: The approval is for writing to a database, not for reading.

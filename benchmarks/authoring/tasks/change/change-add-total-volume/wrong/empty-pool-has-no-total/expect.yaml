@@ -1,0 +1,2 @@
+check: behaviour
+because: The sum over no aliquots is 0; JSONata's path over an empty list is undefined, and so is its sum.

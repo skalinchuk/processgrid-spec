@@ -1,0 +1,2 @@
+check: assertions
+because: The expressions still read steps.w1, which no longer exists.

@@ -1,0 +1,76 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: stability-study
+  version: 1.0.0
+  description: Measures a sample once a day until it is stable or has run out of attempts.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      maxAttempts:
+        type: integer
+        minimum: 1
+    required:
+      - sampleId
+      - maxAttempts
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      stable:
+        type: boolean
+    required:
+      - stable
+    additionalProperties: false
+  state:
+    type: object
+    properties:
+      attempts:
+        type: integer
+        minimum: 0
+    required:
+      - attempts
+    additionalProperties: false
+  initialState:
+    attempts: 0
+  errors:
+    sample-rejected:
+      description: The sample did not keep stable within the attempts allowed.
+  start: measure
+  steps:
+    measure:
+      kind: skill
+      uses: measure-stability@^1
+      with:
+        sampleId: ${ input.sampleId }
+      next: count
+    count:
+      kind: set
+      assign:
+        attempts: ${ steps.measure.output.attempt }
+      next: judge
+    judge:
+      kind: branch
+      cases:
+        - when: ${ steps.measure.output.stable }
+          next: done
+        - when: ${ steps.measure.output.lastAttempt }
+          next: rejected
+      default: pause
+    pause:
+      kind: wait
+      until:
+        type: duration
+        duration: 1d
+      next: measure
+    done:
+      kind: end
+      output:
+        stable: true
+    rejected:
+      kind: end
+      output:
+        stable: false

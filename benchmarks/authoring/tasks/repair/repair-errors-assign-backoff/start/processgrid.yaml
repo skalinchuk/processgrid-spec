@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: instrument-booking
+  version: 1.0.0
+  description: Booking the instruments of the laboratory.
+spec: {}

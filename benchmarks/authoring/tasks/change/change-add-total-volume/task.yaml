@@ -1,0 +1,146 @@
+id: change-add-total-volume
+family: change
+title: Report the total volume of the aliquots collected into a pool
+difficulty: medium
+kinds:
+  - Process
+expressions: true
+features:
+  - output
+  - aggregation
+outputs:
+  - processes/pooling.yaml
+inexpressible:
+  - cel
+checks:
+  assertions:
+    - file: processes/pooling.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.1.0
+      because: The version is raised to 1.1.0.
+    - file: processes/pooling.yaml
+      pointer: /spec/output/properties/totalVolumeMicrolitres/type
+      op: equals
+      value: integer
+      because: The total is an integer.
+    - file: processes/pooling.yaml
+      pointer: /spec/output/required
+      op: contains
+      value: totalVolumeMicrolitres
+      because: The total is required.
+    - file: processes/pooling.yaml
+      pointer: /spec/steps/collect
+      op: equals
+      value:
+        kind: skill
+        uses: collect-aliquots@^1
+        with:
+          studyId: ${ input.studyId }
+        next: done
+      because: collect is unchanged.
+    - file: processes/pooling.yaml
+      pointer: /spec/steps
+      op: count
+      value: 2
+      because: No step is added.
+    - file: processes/pooling.yaml
+      pointer: /spec/steps/done/output/poolId
+      op: matches
+      value: ^\$\{\s*steps\.collect\.output\.poolId\s*\}$
+      because: The pool is still passed on.
+  behaviour:
+    - file: processes/pooling.yaml
+      pointer: /spec/steps/done/output/totalVolumeMicrolitres
+      types:
+        input:
+          type: object
+          properties:
+            studyId: &id001
+              type: string
+          required:
+            - studyId
+          additionalProperties: false
+        steps:
+          type: object
+          properties:
+            collect:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    poolId: *id001
+                    aliquots:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          aliquotId: *id001
+                          volumeMicrolitres:
+                            type: integer
+                            minimum: 0
+                        required:
+                          - aliquotId
+                          - volumeMicrolitres
+                        additionalProperties: false
+                  required:
+                    - poolId
+                    - aliquots
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - collect
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              studyId: ST-12
+            steps:
+              collect:
+                output:
+                  poolId: P-3
+                  aliquots:
+                    - aliquotId: A-0
+                      volumeMicrolitres: 250
+                    - aliquotId: A-1
+                      volumeMicrolitres: 250
+                    - aliquotId: A-2
+                      volumeMicrolitres: 500
+          expect: 1000
+        - scope:
+            input:
+              studyId: ST-12
+            steps:
+              collect:
+                output:
+                  poolId: P-3
+                  aliquots:
+                    - aliquotId: A-0
+                      volumeMicrolitres: 120
+          expect: 120
+        - scope:
+            input:
+              studyId: ST-12
+            steps:
+              collect:
+                output:
+                  poolId: P-3
+                  aliquots: []
+          expect: 0
+          because: No aliquots add up to 0.
+        - scope:
+            input:
+              studyId: ST-12
+            steps:
+              collect:
+                output:
+                  poolId: P-3
+                  aliquots:
+                    - aliquotId: A-0
+                      volumeMicrolitres: 0
+                    - aliquotId: A-1
+                      volumeMicrolitres: 75
+          expect: 75

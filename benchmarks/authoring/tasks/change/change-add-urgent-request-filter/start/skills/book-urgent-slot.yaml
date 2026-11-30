@@ -1,0 +1,37 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: book-urgent-slot
+  version: 1.0.0
+spec:
+  description: Books the next urgent slot of the analysis queue.
+  input:
+    type: object
+    properties:
+      requestId: &id001
+        type: string
+      priority:
+        type: string
+        enum:
+          - routine
+          - urgent
+          - stat
+    required:
+      - requestId
+      - priority
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      slot: *id001
+    required:
+      - slot
+    additionalProperties: false
+  effects:
+    - database.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: bookUrgentSlot
+    source:
+      file: ../src/lab.js

@@ -1,0 +1,2 @@
+check: assertions
+because: 'An amount of money is written in minor units: 5 euros are 500.'

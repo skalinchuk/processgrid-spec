@@ -1,0 +1,46 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: run-titration
+  version: 1.0.0
+spec:
+  description: Runs the titrator on a sample and returns the end point, or the fault the titrator reported.
+  input:
+    type: object
+    properties:
+      sampleId: &id001
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    anyOf:
+      - type: object
+        properties:
+          status:
+            type: string
+            const: ok
+          endpointMl:
+            type: number
+        required:
+          - status
+          - endpointMl
+        additionalProperties: false
+      - type: object
+        properties:
+          status:
+            type: string
+            const: fault
+          faultCode: *id001
+        required:
+          - status
+          - faultCode
+        additionalProperties: false
+  effects:
+    - network.write
+  implementation:
+    kind: code
+    runtime: typescript
+    function: runTitration
+    source:
+      file: ../src/lab.js

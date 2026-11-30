@@ -1,0 +1,45 @@
+id: repair-agent-and-prompt-skill
+family: repair
+title: Repair an agent's skill list and the model connection of a prompt skill
+difficulty: medium
+kinds:
+  - Agent
+  - Skill
+expressions: false
+outputs:
+  - agents/offer-chooser.yaml
+  - skills/summarise-offers.yaml
+checks:
+  assertions:
+    - file: agents/offer-chooser.yaml
+      pointer: /spec/skills
+      op: count
+      value: 2
+      because: Each skill is listed once.
+    - file: agents/offer-chooser.yaml
+      pointer: /spec/skills
+      op: contains
+      value: search-catalogue@^1.2
+      because: The newer entry for the catalogue search is kept.
+    - file: agents/offer-chooser.yaml
+      pointer: /spec/skills
+      op: contains
+      value: summarise-offers@^1
+      because: summarise-offers stays.
+    - file: skills/summarise-offers.yaml
+      pointer: /spec/implementation/model/connection
+      op: equals
+      value: lab-model
+      because: The skill calls its model through lab-model.
+    - file: skills/summarise-offers.yaml
+      pointer: /spec/connections
+      op: equals
+      value:
+        lab-model: model-provider
+      because: The connections of the skill are unchanged.
+    - file: skills/summarise-offers.yaml
+      pointer: /spec/effects
+      op: equals
+      value:
+        - model.invoke
+      because: A prompt skill declares model.invoke.

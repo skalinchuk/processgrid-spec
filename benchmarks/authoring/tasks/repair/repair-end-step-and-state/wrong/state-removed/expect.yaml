@@ -1,0 +1,2 @@
+check: assertions
+because: The attempts are counted in the state; removing the state type removes the count.

@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: shipment-inspection
+  version: 1.0.0
+  description: Inspection of arriving shipments.
+spec: {}

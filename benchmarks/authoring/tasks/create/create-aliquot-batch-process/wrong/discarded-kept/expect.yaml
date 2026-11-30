@@ -1,0 +1,2 @@
+check: behaviour
+because: The samples that were discarded must not be prepared.

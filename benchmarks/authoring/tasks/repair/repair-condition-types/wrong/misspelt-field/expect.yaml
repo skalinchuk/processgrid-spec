@@ -1,0 +1,3 @@
+check: validity
+field: maxCelcius
+because: The expression reads the field 'maxCelcius', which its scope does not have.

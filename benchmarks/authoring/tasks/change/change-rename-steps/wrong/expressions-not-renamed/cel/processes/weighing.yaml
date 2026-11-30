@@ -1,0 +1,60 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: weighing
+  version: 1.0.1
+  description: Weighs a sample and asks for a second weighing when the balance is out of tolerance.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      grams:
+        type: number
+    required:
+      - grams
+    additionalProperties: false
+  start: weighSample
+  steps:
+    weighSample:
+      kind: skill
+      uses: weigh-sample@^1
+      with:
+        sampleId: ${ input.sampleId }
+      next: checkTolerance
+    checkTolerance:
+      kind: branch
+      cases:
+        - when: ${ steps.w1.output.withinTolerance }
+          next: done
+      default: reweigh
+    reweigh:
+      kind: human
+      title: 'Weigh ${ input.sampleId } again: the balance read ${ steps.weighSample.output.grams } g out of tolerance'
+      form:
+        type: object
+        properties:
+          grams:
+            type: number
+            minimum: 0
+        required:
+          - grams
+        additionalProperties: false
+      assignees:
+        - group:lab-technicians
+      next: doneByHand
+    done:
+      kind: end
+      output:
+        grams: ${ steps.w1.output.grams }
+    doneByHand:
+      kind: end
+      output:
+        grams: ${ steps.reweigh.output.grams }

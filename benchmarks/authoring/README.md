@@ -1,0 +1,193 @@
+# Authoring benchmark
+
+How reliably does an AI model write correct ProcessGrid manifests, and how does that depend on the language of the expressions inside `${ … }`? This benchmark measures it for three candidate languages: the restricted CEL of [the expression profile](../../profiles/expression-cel.md), JSONata and JMESPath. Each language is an **arm**. Every arm gives a model the same material — the same preamble, the same task, the same starting files — except the guide to its expression language.
+
+The benchmark is informative, like everything under [`benchmarks/`](../README.md): a result never defines or changes what a manifest means.
+
+## Contents
+
+- [Layout](#layout)
+- [What a model is given](#what-a-model-is-given)
+- [The format of a task](#the-format-of-a-task)
+- [Wrong solutions and paired controls](#wrong-solutions-and-paired-controls)
+- [The families](#the-families)
+- [The tasks](#the-tasks)
+- [The language guides and their fairness](#the-language-guides-and-their-fairness)
+- [Adding a task](#adding-a-task)
+- [Testing the task set](#testing-the-task-set)
+
+## Layout
+
+```text
+benchmarks/authoring/
+  README.md                       this file
+  task.schema.json                the schema of task.yaml
+  expect.schema.json              the schema of expect.yaml
+  preamble.md                     what every prompt starts with, in every arm
+  guides/cel.md                   the language guide of each arm: the only text that differs between arms
+  guides/jsonata.md
+  guides/jmespath.md
+  tasks/<family>/<task-id>/
+    task.yaml                     the task and its checks
+    prompt.md                     the request, the same in every arm
+    start/                        the package the model starts from, by package-relative path
+    solutions/<language>/         the reference solution: exactly the files of `outputs`
+    wrong/<name>/<language>/      a plausible wrong solution
+    wrong/<name>/expect.yaml      the check that must reject it
+  tests/                          tests of the task set that need no checker
+```
+
+`<family>` is `create`, `change` or `repair`; `<language>` is `cel`, `jsonata` or `jmespath`.
+
+## What a model is given
+
+A prompt is assembled, in this order, from:
+
+1. [`preamble.md`](preamble.md): what a manifest is, its kinds, where expressions go and which scopes they read, the plain paths that read the same in every language, and how to return files: one fenced block per file, the opening fence followed by `path=` and the package-relative path. It contains no expression syntax beyond plain paths.
+2. The guide of the arm, [`guides/<language>.md`](guides/).
+3. The task's `prompt.md`. A prompt is written without the syntax of any expression language: it says what an expression must do in words, never how. A repair prompt quotes diagnostics, whose replacements may hold plain paths and nothing else.
+4. Every file under the task's `start/`, each in a fenced block with its path, as the model would return it.
+
+When the files a model returns do not solve the task, the next round gives it the diagnostics of the checker; a diagnostic of an assertion or a behaviour case carries the `because` of that check.
+
+## The format of a task
+
+`task.yaml` is validated by [`task.schema.json`](task.schema.json), which is inside the [type profile](../../profiles/json-schema-profile.md) like every schema of the repository:
+
+```sh
+uv run --project tools pgspec validate --schema benchmarks/authoring/task.schema.json benchmarks/authoring/tasks/*/*/task.yaml
+```
+
+| Member | Meaning |
+| --- | --- |
+| `id` | The identifier, equal to the name of the directory. |
+| `family` | `create`, `change` or `repair`, equal to the name of the directory above. |
+| `title` | One line. |
+| `difficulty` | `easy`, `medium` or `hard`, as judged when the task is written; for reporting only. |
+| `kinds` | The manifest kinds of the files returned. |
+| `expressions` | Whether the task turns on expressions: solving it needs expressions in the language of the arm, beyond plain paths. |
+| `features` | Optional: what the expressions exercise — branch conditions, step inputs, outputs, trigger filters and mappings, wait conditions, filters, aggregations, optional fields, unions, timestamps, templates — for reporting by feature. |
+| `outputs` | The package-relative paths of the files the model returns. The checker checks exactly these, with the start files for every other path. |
+| `inexpressible` | Optional: the languages that cannot express the task. They have no reference solution, and the task counts as not solved for them. |
+| `checks.assertions` | Structural assertions, at least one. |
+| `checks.behaviour` | Behavioural tests of expressions; required when `expressions` is true. |
+
+**Validity** needs no entry: it is always checked. The files are read and validated against the schemas of the specification, references are resolved inside the package of the task, and every `${ … }` is parsed and checked against the types of its scope.
+
+**An assertion** names a `file` of `outputs`, a JSON `pointer` into it as JSON data, an `op`, a `value` for the operators that take one, and `because`, one line that is shown to the model when the assertion fails:
+
+| `op` | Holds when the value at the pointer |
+| --- | --- |
+| `exists` | exists. |
+| `absent` | does not exist. |
+| `equals` | is equal to `value`, as JSON data: numbers by value, a boolean never equal to a number, objects member by member. |
+| `contains` | is an array with an item equal to `value`, or a string that contains the string `value`. |
+| `matches` | is a string that the regular expression `value` matches somewhere; a pattern of the [portable subset](../../profiles/json-schema-profile.md#portable-regular-expressions), anchored with `^` and `$` where the whole string is meant. |
+| `count` | is an array with `value` items, or an object with `value` members. |
+
+Assertions are written so that every right solution passes them: where the model may choose a form, such as `2m` or `120s`, the assertion admits each; where a value is an expression that is a plain path, it is matched with a pattern that allows any spacing. An expression in the language of the arm is never asserted as text; it is tested by its behaviour.
+
+**A behaviour entry** names a `file` and a `pointer` to a string that is a whole value or a template, the `types` of the scopes it reads (a schema of the type profile for each of `input`, `state`, `steps`, `trigger` or the name of a map item), and its `cases`. Each case gives the values of the scopes in `scope` and either `expect`, the value the string must give, compared as JSON data, or `error: true` when evaluating it must fail; `because` says why a case is there when it is a boundary or a trap. The checker evaluates the string in the language of the arm with the values of each case. The cases cover the domain the types and the prompt declare, including the boundaries a shortcut gets wrong: a value equal to a limit, an absent optional field, an empty string, an empty list, a list of exactly one item, times with different offsets. The `types` are given in the task, not derived, so that a behaviour entry can be run without the rest of the package.
+
+A solution **solves** the task only when every check passes: validity, every assertion, and every case of every behaviour entry.
+
+## Wrong solutions and paired controls
+
+Each task has at least one plausible wrong solution under `wrong/<name>/<language>/`, holding the files of `outputs` that differ from the reference; its `expect.yaml`, validated by [`expect.schema.json`](expect.schema.json), names the check that must reject it:
+
+```yaml
+check: behaviour          # validity, assertions or behaviour
+because: A total of exactly 50000 cents needs no approval.
+```
+
+A wrong solution is written for each language where the mistake can be made; some exist in one language only, such as a JSONata filter that gives one item instead of a list of one, or a CEL read of an optional field without `has()`.
+
+Every task with `expressions: true` has the **paired control** `wrong/misspelt-field/<language>/` for every language it does not declare inexpressible. It differs from the reference solution only by one misspelt field name inside one expression, in a string that a behaviour entry tests, and its `expect.yaml` says `check: validity` and `field`, the misspelt name. A language's checker passes the pair when it reports no diagnostic on the reference solution and a diagnostic naming the misspelt field on the wrong one, before evaluating anything.
+
+## The families
+
+- **create** — write new manifests from a description. The starting package holds what the new manifest refers to: skills, processes, types, prompts, datasets.
+- **change** — change an existing manifest as asked, and nothing else: add a manager's approval before payments above a limit, add a filter to a trigger, summarise readings in an output, rename steps, tighten the policy of an agent.
+- **repair** — the starting manifests are invalid, and the prompt gives their diagnostics in the [diagnostic format](../../docs/conventions.md#diagnostics) of the specification, with codes of the registry [`diagnostic-codes.json`](../../schemas/common/diagnostic-codes.json) and pointers, together with the intent of their author where the diagnostics alone leave the correction open. The schema diagnostics (`PGS`) are those `pgspec validate` reports for the start files; the diagnostics of static rules (`PGV`) and of expressions (`PGX`) follow the catalogue of [static validation](../../docs/validation.md#the-catalogue) and the [expression profile](../../profiles/expression-cel.md#codes). A manifest that violates its schema takes part in no other rule ([How the rules are applied](../../docs/validation.md#how-the-rules-are-applied)), so a start file has either schema diagnostics or others, never both. Start files of repair tasks hold no expression beyond plain paths, so that they are the same in every arm.
+
+The tasks use the laboratory of the specification's own examples — samples, instruments, freezers, reagents, spectra, quality control — with examples invented for the benchmark.
+
+## The tasks
+
+34 tasks: 11 create, 13 change and 10 repair; 15 turn on expressions. Every kind of manifest but `Package` is written in at least one task.
+
+| Task | Family | Kinds | Difficulty | Expressions | Inexpressible |
+| --- | --- | --- | --- | --- | --- |
+| [`create-aliquot-batch-process`](tasks/create/create-aliquot-batch-process/task.yaml) | create | Process | hard | yes | — |
+| [`create-calibration-schedule-trigger`](tasks/create/create-calibration-schedule-trigger/task.yaml) | create | Trigger | easy | no | — |
+| [`create-dilution-composite-skill`](tasks/create/create-dilution-composite-skill/task.yaml) | create | Skill | medium | yes | — |
+| [`create-freezer-condition-trigger`](tasks/create/create-freezer-condition-trigger/task.yaml) | create | Trigger | medium | yes | — |
+| [`create-instrument-alarm-trigger`](tasks/create/create-instrument-alarm-trigger/task.yaml) | create | Trigger | medium | yes | — |
+| [`create-peak-evaluation-suite`](tasks/create/create-peak-evaluation-suite/task.yaml) | create | EvalSuite | medium | no | — |
+| [`create-reagent-buyer-agent`](tasks/create/create-reagent-buyer-agent/task.yaml) | create | Agent | medium | no | — |
+| [`create-release-policy`](tasks/create/create-release-policy/task.yaml) | create | Policy | easy | no | — |
+| [`create-sample-intake-process`](tasks/create/create-sample-intake-process/task.yaml) | create | Process | medium | yes | — |
+| [`create-staging-environment`](tasks/create/create-staging-environment/task.yaml) | create | Environment, Connection | easy | no | — |
+| [`create-stale-sample-check`](tasks/create/create-stale-sample-check/task.yaml) | create | Process | medium | yes | jmespath |
+| [`change-add-drift-gate`](tasks/change/change-add-drift-gate/task.yaml) | change | Policy | medium | no | — |
+| [`change-add-payment-approval`](tasks/change/change-add-payment-approval/task.yaml) | change | Process | hard | yes | — |
+| [`change-add-qc-summary`](tasks/change/change-add-qc-summary/task.yaml) | change | Process | hard | yes | — |
+| [`change-add-retry-and-timeout`](tasks/change/change-add-retry-and-timeout/task.yaml) | change | Process | easy | no | — |
+| [`change-add-storage-lookup-element`](tasks/change/change-add-storage-lookup-element/task.yaml) | change | Skill | hard | yes | — |
+| [`change-add-total-volume`](tasks/change/change-add-total-volume/task.yaml) | change | Process | medium | yes | cel |
+| [`change-add-urgent-request-filter`](tasks/change/change-add-urgent-request-filter/task.yaml) | change | Trigger | medium | yes | — |
+| [`change-filter-map-items`](tasks/change/change-filter-map-items/task.yaml) | change | Process | medium | yes | jmespath |
+| [`change-promote-canary`](tasks/change/change-promote-canary/task.yaml) | change | Environment | easy | no | — |
+| [`change-rename-steps`](tasks/change/change-rename-steps/task.yaml) | change | Process | easy | no | — |
+| [`change-route-on-instrument-fault`](tasks/change/change-route-on-instrument-fault/task.yaml) | change | Process | hard | yes | — |
+| [`change-tighten-agent-policy`](tasks/change/change-tighten-agent-policy/task.yaml) | change | Agent | easy | no | — |
+| [`change-wait-for-all-samples`](tasks/change/change-wait-for-all-samples/task.yaml) | change | Process | medium | yes | jmespath |
+| [`repair-agent-and-prompt-skill`](tasks/repair/repair-agent-and-prompt-skill/task.yaml) | repair | Agent, Skill | medium | no | — |
+| [`repair-condition-types`](tasks/repair/repair-condition-types/task.yaml) | repair | Process | medium | yes | — |
+| [`repair-end-step-and-state`](tasks/repair/repair-end-step-and-state/task.yaml) | repair | Process | easy | no | — |
+| [`repair-environment-effects`](tasks/repair/repair-environment-effects/task.yaml) | repair | Environment | easy | no | — |
+| [`repair-errors-assign-backoff`](tasks/repair/repair-errors-assign-backoff/task.yaml) | repair | Process | medium | no | — |
+| [`repair-misnamed-routes`](tasks/repair/repair-misnamed-routes/task.yaml) | repair | Process | easy | no | — |
+| [`repair-paths-and-edges`](tasks/repair/repair-paths-and-edges/task.yaml) | repair | Process | medium | no | — |
+| [`repair-policy-gates`](tasks/repair/repair-policy-gates/task.yaml) | repair | Policy | medium | no | — |
+| [`repair-process-schema-errors`](tasks/repair/repair-process-schema-errors/task.yaml) | repair | Process | easy | no | — |
+| [`repair-schedule-trigger`](tasks/repair/repair-schedule-trigger/task.yaml) | repair | Trigger | easy | no | — |
+
+Four tasks are declared inexpressible in one language, and count as not solved there:
+
+- `change-add-total-volume`, in CEL: the profile has no sum and no fold ([Not expressible in this profile](../../profiles/expression-cel.md#not-expressible-in-this-profile)), and the package has no skill that adds, by the design of the task.
+- `create-stale-sample-check`, in JMESPath: it has no timestamps, and times with different offsets do not compare as strings.
+- `change-filter-map-items` and `change-wait-for-all-samples`, in JMESPath: inside a filter only the current item is visible, so an item cannot be compared with a field of the input or of the state, and JMESPath has no root reference or `let`.
+
+No task was bent to make a language able to express it: each asks for what a laboratory process needs, and a language that cannot say it is recorded as such.
+
+## The language guides and their fairness
+
+The guides are the only text that differs between arms, so they decide what a model knows about its language. They were kept fair in these ways:
+
+- **The same structure.** Each guide has the same sections in the same order — where expressions go, scopes, literals and operators, conditions, absent and null fields, lists, strings, numbers and money, timestamps and durations, building objects, unions, what the language cannot do, common traps, idioms — and ends with an idioms table whose rows are the same needs in the same order, each answered in the language or marked not expressible. A test checks that the sections are the same.
+- **Comparable length.** A test checks that no guide is more than 20% longer than another, in words; they are within 10% of each other.
+- **The traps of each language are told.** Each guide names the mistakes an author of that language makes most: in CEL the habits of JavaScript and the presence test `has()`; in JSONata the single item that is not a list, the empty sum, the comparisons with an absent field and truthiness; in JMESPath the backtick literals, operands returned by `&&` and `||`, `!` binding tighter than `.`, and the filter that sees only the item. Each guide warns about the traps of its own language at the same level of detail, so that no arm is warned while another is not.
+- **The limits of each language are told** in the same section, honestly: what cannot be written, rather than workarounds that would not pass.
+- **The CEL guide follows the profile exactly**: its operators, the six adopted extension functions (`lowerAscii`, `upperAscii`, `slice`, `distinct`, `math.greatest`, `math.least`), the removed features and what the profile cannot express. The JSONata and JMESPath guides follow the libraries the spike measured, `jsonata-python` 0.7.2 and `jmespath` 1.1.0, which implement the reference definitions of those languages.
+- **No task's answer is in a guide.** The examples use the same laboratory, but the idioms are generic, and each guide's example for a need is the counterpart of the others'.
+
+## Adding a task
+
+1. Choose the family and an identifier in kebab-case, and create `tasks/<family>/<id>/`.
+2. Write `prompt.md` without the syntax of any expression language; fix the names a check relies on — files, step identifiers, the order of cases — in the prompt.
+3. Put the starting package under `start/`, with its descriptor `processgrid.yaml`; a repair task's start files are invalid, with only plain paths as expressions, and its prompt quotes their diagnostics.
+4. Write `task.yaml`: the outputs, assertions that every right solution passes, and for a task with expressions a behaviour entry for each expression that matters, with cases that reach every boundary of the declared domain.
+5. Write the reference solution for every language that can express the task, and declare the others `inexpressible`.
+6. Write at least one plausible wrong solution with its `expect.yaml`, and for a task with expressions the paired control `misspelt-field` in every language of the task.
+7. Run `uv run --project tools pgspec fmt` and the tests below.
+
+## Testing the task set
+
+The tests in [`tests/`](tests/) need no checker:
+
+```sh
+uv run --project tools pytest benchmarks/authoring/tests
+```
+
+They validate every `task.yaml` and `expect.yaml` against their schemas and show that the task schema rejects malformed tasks; check that each task is complete and that every arm has the same prompt; validate every reference solution against the schemas of the specification with `pgspec validate`; check that the diagnostics of every repair prompt are valid diagnostics with registered codes and pointers into the start files, and that their schema diagnostics are exactly those `pgspec validate` reports; check that the guides have the same sections and comparable lengths; and run [`tests/reference_check.py`](tests/reference_check.py) in the environment of the [expression spike](../../spikes/expressions/README.md). That script evaluates every behaviour case of every reference solution with the spike's CEL prototype and its JSONata and JMESPath adapters, checks that every wrong solution fails the check its `expect.yaml` names, and that every paired control differs from its reference in one field name only. The CEL prototype predates the adopted extension functions, so the script evaluates a whole value `math.greatest(list)` or `math.least(list)` by evaluating the list with the prototype. It also reports the paired controls that the spike's names-only checks do not detect, which are names read through `$$` in JSONata.

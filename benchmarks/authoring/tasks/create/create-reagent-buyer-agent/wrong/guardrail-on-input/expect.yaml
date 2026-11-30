@@ -1,0 +1,2 @@
+check: assertions
+because: check-order checks the output of the agent, not its input.

@@ -1,0 +1,2 @@
+check: assertions
+because: Adding llm as a second connection silences the diagnostic but is not what the author meant.

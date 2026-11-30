@@ -1,0 +1,2 @@
+check: behaviour
+because: 48 hours is 172800000 milliseconds, or the duration 48h.

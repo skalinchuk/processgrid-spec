@@ -1,0 +1,80 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: shipment-inspection
+  version: 1.0.0
+  description: Inspects an arriving shipment of samples and quarantines it when it may be compromised.
+spec:
+  input:
+    type: object
+    properties:
+      shipment:
+        type: object
+        properties:
+          shipmentId:
+            type: string
+          containers:
+            type: array
+            items:
+              type: object
+              properties:
+                containerId:
+                  type: string
+              required:
+                - containerId
+              additionalProperties: false
+        required:
+          - shipmentId
+          - containers
+        additionalProperties: false
+    required:
+      - shipment
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      quarantined:
+        type: boolean
+    required:
+      - quarantined
+    additionalProperties: false
+  start: inspect
+  steps:
+    inspect:
+      kind: skill
+      uses: inspect-shipment@^1
+      with:
+        shipmentId: ${ input.shipment.shipmentId }
+      next: route
+    route:
+      kind: branch
+      cases:
+        - when: ${ steps.inspect.output.damagedContainers > `0` || steps.inspect.output.maxCelsius >= `8` }
+          next: quarantine
+      default: labelAll
+    quarantine:
+      kind: end
+      output:
+        quarantined: true
+    labelAll:
+      kind: map
+      items: ${ input.shipment.containers }
+      as: container
+      concurrency: 8
+      body:
+        start: label
+        steps:
+          label:
+            kind: skill
+            uses: print-label@^1
+            with:
+              containerId: ${ container.containerId }
+            next: labelled
+          labelled:
+            kind: end
+            output: ${ steps.label.output }
+      next: done
+    done:
+      kind: end
+      output:
+        quarantined: false

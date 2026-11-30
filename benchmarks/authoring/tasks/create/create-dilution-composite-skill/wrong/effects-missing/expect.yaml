@@ -1,0 +1,2 @@
+check: assertions
+because: The skill must declare the effect network.read of its element measure.

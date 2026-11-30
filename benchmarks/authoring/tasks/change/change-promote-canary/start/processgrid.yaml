@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: result-reports
+  version: 1.0.0
+  description: Reports of results to the submitters.
+spec: {}

@@ -1,0 +1,2 @@
+check: behaviour
+because: highestValue is the largest value measured, not the largest limit.

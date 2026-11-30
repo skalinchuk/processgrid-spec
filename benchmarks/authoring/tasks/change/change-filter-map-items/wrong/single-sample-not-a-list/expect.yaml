@@ -1,0 +1,2 @@
+check: behaviour
+because: A JSONata filter that selects one item gives that item, and items must be a list.

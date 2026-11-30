@@ -1,0 +1,285 @@
+id: change-add-payment-approval
+family: change
+title: Add a manager's approval before any payment above a limit
+difficulty: hard
+kinds:
+  - Process
+expressions: true
+features:
+  - branch-condition
+  - template
+  - human-step
+outputs:
+  - processes/reagent-order.yaml
+checks:
+  assertions:
+    - file: processes/reagent-order.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.1.0
+      because: The version is raised to 1.1.0.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/start
+      op: equals
+      value: quote
+      because: The run still starts with quote.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/quote/next
+      op: equals
+      value: checkLimit
+      because: quote goes on to checkLimit.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/checkLimit/kind
+      op: equals
+      value: branch
+      because: checkLimit is a branch step.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/checkLimit/cases
+      op: count
+      value: 1
+      because: checkLimit has one case.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/checkLimit/cases/0/next
+      op: equals
+      value: approvePayment
+      because: The case leads to approvePayment.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/checkLimit/default
+      op: equals
+      value: pay
+      because: Otherwise the payment goes ahead.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/kind
+      op: equals
+      value: human
+      because: approvePayment is a task for people.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/assignees
+      op: equals
+      value:
+        - group:lab-managers
+      because: The managers approve.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form/properties/approved/type
+      op: equals
+      value: boolean
+      because: approved is a boolean.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form/required
+      op: equals
+      value:
+        - approved
+      because: Only approved is required.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/timeout
+      op: matches
+      value: ^(2d|48h)$
+      because: The task times out after 2 days.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/next
+      op: equals
+      value: afterApproval
+      because: approvePayment goes on to afterApproval.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/afterApproval/cases/0/next
+      op: equals
+      value: pay
+      because: An approval leads to pay.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/afterApproval/default
+      op: equals
+      value: declined
+      because: Otherwise the run is declined.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/declined/fail/error
+      op: equals
+      value: payment-declined
+      because: declined fails with payment-declined.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/errors/payment-declined/description
+      op: exists
+      because: The error type is declared with a description.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/pay
+      op: equals
+      value:
+        kind: skill
+        uses: pay-supplier@^1
+        with:
+          orderId: ${ input.orderId }
+          supplier: ${ steps.quote.output.supplier }
+          totalCents: ${ steps.quote.output.totalCents }
+          currency: ${ steps.quote.output.currency }
+        next: done
+      because: pay is unchanged.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/done
+      op: equals
+      value:
+        kind: end
+        output:
+          paymentId: ${ steps.pay.output.paymentId }
+      because: done is unchanged.
+  behaviour:
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/checkLimit/cases/0/when
+      types: &id002
+        input:
+          type: object
+          properties:
+            orderId: &id001
+              type: string
+            reagent: *id001
+            quantity:
+              type: integer
+              minimum: 1
+          required:
+            - orderId
+            - reagent
+            - quantity
+          additionalProperties: false
+        steps:
+          type: object
+          properties:
+            quote:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    supplier: *id001
+                    totalCents:
+                      type: integer
+                      minimum: 0
+                    currency:
+                      type: string
+                      enum:
+                        - EUR
+                        - USD
+                        - GBP
+                  required:
+                    - supplier
+                    - totalCents
+                    - currency
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - quote
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 100
+                  currency: EUR
+          expect: false
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 50000
+                  currency: EUR
+          expect: false
+          because: Exactly 500.00 EUR needs no approval.
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 50001
+                  currency: EUR
+          expect: true
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 0
+                  currency: EUR
+          expect: false
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 100
+                  currency: USD
+          expect: true
+          because: Another currency always needs an approval.
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 50000
+                  currency: GBP
+          expect: true
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 9000000
+                  currency: EUR
+          expect: true
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/title
+      types: *id002
+      cases:
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 64000
+                  currency: EUR
+          expect: Approve 64000 minor units of EUR for Example Reagents
+        - scope:
+            input:
+              orderId: PO-5501
+              reagent: acetonitrile
+              quantity: 4
+            steps:
+              quote:
+                output:
+                  supplier: Example Reagents
+                  totalCents: 120
+                  currency: USD
+          expect: Approve 120 minor units of USD for Example Reagents

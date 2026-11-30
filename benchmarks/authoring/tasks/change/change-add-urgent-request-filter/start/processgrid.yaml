@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: partner-requests
+  version: 1.0.0
+  description: Requests from partner clinics.
+spec: {}

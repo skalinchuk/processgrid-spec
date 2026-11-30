@@ -1,0 +1,2 @@
+check: behaviour
+because: An empty note is a note and must be kept, not replaced by none.

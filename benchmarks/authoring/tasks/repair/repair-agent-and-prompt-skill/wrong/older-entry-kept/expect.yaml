@@ -1,0 +1,2 @@
+check: assertions
+because: The author wants the entry that admits only 1.2 and later.

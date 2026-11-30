@@ -1,0 +1,3 @@
+check: validity
+field: severty
+because: The expression reads the field 'severty', which its scope does not have.

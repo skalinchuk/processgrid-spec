@@ -1,0 +1,42 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: pay-supplier
+  version: 1.0.0
+spec:
+  description: Pays a supplier for an order.
+  input:
+    type: object
+    properties:
+      orderId: &id001
+        type: string
+      supplier: *id001
+      totalCents:
+        type: integer
+      currency:
+        type: string
+        enum:
+          - EUR
+          - USD
+          - GBP
+    required:
+      - orderId
+      - supplier
+      - totalCents
+      - currency
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      paymentId: *id001
+    required:
+      - paymentId
+    additionalProperties: false
+  effects:
+    - money.move
+  implementation:
+    kind: code
+    runtime: typescript
+    function: paySupplier
+    source:
+      file: ../src/lab.js

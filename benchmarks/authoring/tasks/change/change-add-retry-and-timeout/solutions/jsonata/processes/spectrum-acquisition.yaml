@@ -1,0 +1,53 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: spectrum-acquisition
+  version: 2.0.1
+  description: Acquires the mass spectrum of a prepared sample.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      method:
+        type: string
+    required:
+      - sampleId
+      - method
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      spectrumId:
+        type: string
+    required:
+      - spectrumId
+    additionalProperties: false
+  start: acquire
+  steps:
+    acquire:
+      kind: skill
+      uses: acquire-spectrum@^3
+      with:
+        sampleId: ${ input.sampleId }
+        method: ${ input.method }
+      retry:
+        maxAttempts: 4
+        backoff:
+          delay: 10s
+          multiplier: 2
+          maxDelay: 2m
+        retryOn:
+          - unavailable
+      timeout: 15m
+      onError:
+        error: acquisition-failed
+      next: done
+    done:
+      kind: end
+      output:
+        spectrumId: ${ steps.acquire.output.spectrumId }
+  errors:
+    acquisition-failed:
+      description: The spectrometer could not acquire the spectrum after every attempt.

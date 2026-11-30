@@ -1,0 +1,38 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: freezer-inventory
+  version: 1.0.0
+  description: Counts the samples in the freezers of a store.
+spec:
+  input:
+    type: object
+    properties:
+      store:
+        type: string
+        enum:
+          - main
+          - annex
+    required:
+      - store
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      counted:
+        type: integer
+    required:
+      - counted
+    additionalProperties: false
+  start: count
+  steps:
+    count:
+      kind: skill
+      uses: count-samples@^1
+      with:
+        store: ${ input.store }
+      next: done
+    done:
+      kind: end
+      output:
+        counted: ${ steps.count.output.counted }

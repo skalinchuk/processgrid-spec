@@ -1,0 +1,50 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: reagent-order
+  version: 1.0.0
+  description: Orders a reagent from the supplier with the best quote and pays for it.
+spec:
+  input:
+    type: object
+    properties:
+      orderId: &id001
+        type: string
+      reagent: *id001
+      quantity:
+        type: integer
+        minimum: 1
+    required:
+      - orderId
+      - reagent
+      - quantity
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      paymentId: *id001
+    required:
+      - paymentId
+    additionalProperties: false
+  start: quote
+  steps:
+    quote:
+      kind: skill
+      uses: request-quote@^1
+      with:
+        reagent: ${ input.reagent }
+        quantity: ${ input.quantity }
+      next: pay
+    pay:
+      kind: skill
+      uses: pay-supplier@^1
+      with:
+        orderId: ${ input.orderId }
+        supplier: ${ steps.quote.output.supplier }
+        totalCents: ${ steps.quote.output.totalCents }
+        currency: ${ steps.quote.output.currency }
+      next: done
+    done:
+      kind: end
+      output:
+        paymentId: ${ steps.pay.output.paymentId }

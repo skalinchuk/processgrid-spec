@@ -1,0 +1,2 @@
+check: behaviour
+because: A door open for exactly 120 seconds must fire the trigger.

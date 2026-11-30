@@ -1,0 +1,165 @@
+id: change-filter-map-items
+family: change
+title: Analyse only the samples of a batch that are heavy enough and not air filters
+difficulty: medium
+kinds:
+  - Process
+expressions: true
+features:
+  - map
+  - filter
+outputs:
+  - processes/assay-batch.yaml
+inexpressible:
+  - jmespath
+checks:
+  assertions:
+    - file: processes/assay-batch.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.1.0
+      because: The version is raised to 1.1.0.
+    - file: processes/assay-batch.yaml
+      pointer: /spec/steps/analyseAll/kind
+      op: equals
+      value: map
+      because: analyseAll is still a map step.
+    - file: processes/assay-batch.yaml
+      pointer: /spec/steps/analyseAll/as
+      op: equals
+      value: sample
+      because: The current sample is still called sample.
+    - file: processes/assay-batch.yaml
+      pointer: /spec/steps/analyseAll/body
+      op: equals
+      value:
+        start: analyse
+        steps:
+          analyse:
+            kind: skill
+            uses: run-assay@^1
+            with:
+              sampleId: ${ sample.sampleId }
+            next: analysed
+          analysed:
+            kind: end
+            output: ${ steps.analyse.output }
+      because: The body is unchanged.
+    - file: processes/assay-batch.yaml
+      pointer: /spec/steps/done
+      op: equals
+      value:
+        kind: end
+        output:
+          results: ${ steps.analyseAll.output }
+      because: done is unchanged.
+  behaviour:
+    - file: processes/assay-batch.yaml
+      pointer: /spec/steps/analyseAll/items
+      types:
+        input:
+          type: object
+          properties:
+            batchId: &id001
+              type: string
+            minimumGrams:
+              type: number
+              minimum: 0
+            samples:
+              type: array
+              items:
+                type: object
+                properties:
+                  sampleId: *id001
+                  matrix:
+                    type: string
+                    enum:
+                      - water
+                      - soil
+                      - air
+                      - food
+                  grams:
+                    type: number
+                    minimum: 0
+                required:
+                  - sampleId
+                  - matrix
+                  - grams
+                additionalProperties: false
+          required:
+            - batchId
+            - minimumGrams
+            - samples
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              batchId: B-31
+              minimumGrams: 2.0
+              samples:
+                - sampleId: S-000601
+                  matrix: water
+                  grams: 5.0
+                - sampleId: S-000602
+                  matrix: air
+                  grams: 9.0
+                - sampleId: S-000603
+                  matrix: soil
+                  grams: 1.5
+          expect:
+            - sampleId: S-000601
+              matrix: water
+              grams: 5.0
+          because: One sample left is still a list of one.
+        - scope:
+            input:
+              batchId: B-31
+              minimumGrams: 2.0
+              samples:
+                - sampleId: S-000601
+                  matrix: water
+                  grams: 2.0
+                - sampleId: S-000602
+                  matrix: food
+                  grams: 3.5
+          expect:
+            - sampleId: S-000601
+              matrix: water
+              grams: 2.0
+            - sampleId: S-000602
+              matrix: food
+              grams: 3.5
+          because: A mass equal to the minimum is enough.
+        - scope:
+            input:
+              batchId: B-31
+              minimumGrams: 2.0
+              samples:
+                - sampleId: S-000601
+                  matrix: air
+                  grams: 4.0
+                - sampleId: S-000602
+                  matrix: soil
+                  grams: 0.5
+          expect: []
+        - scope:
+            input:
+              batchId: B-31
+              minimumGrams: 0.0
+              samples:
+                - sampleId: S-000601
+                  matrix: soil
+                  grams: 0.0
+                - sampleId: S-000602
+                  matrix: air
+                  grams: 0.0
+          expect:
+            - sampleId: S-000601
+              matrix: soil
+              grams: 0.0
+        - scope:
+            input:
+              batchId: B-31
+              minimumGrams: 1.0
+              samples: []
+          expect: []

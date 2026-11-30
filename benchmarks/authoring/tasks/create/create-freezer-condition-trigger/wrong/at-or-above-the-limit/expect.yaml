@@ -1,0 +1,2 @@
+check: behaviour
+because: Exactly -70.0 °C is not above the limit.

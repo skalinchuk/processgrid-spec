@@ -1,0 +1,41 @@
+id: repair-environment-effects
+family: repair
+title: Repair the effects and payload capture of a development environment
+difficulty: easy
+kinds:
+  - Environment
+expressions: false
+outputs:
+  - environments/lab-dev.yaml
+checks:
+  assertions:
+    - file: environments/lab-dev.yaml
+      pointer: /spec/effects/deny
+      op: contains
+      value: network.write
+      because: network.write is denied.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/effects/allow
+      op: contains
+      value: database.write
+      because: database.write is allowed.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/effects/allow
+      op: count
+      value: 3
+      because: Three effects are allowed.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/payloadCapture
+      op: equals
+      value:
+        inputs: full
+        outputs: full
+      because: Inputs and outputs in full.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/channels
+      op: equals
+      value:
+        processes:
+          sample-intake:
+            next: 2.0.0-beta.3
+      because: The channels are unchanged.
