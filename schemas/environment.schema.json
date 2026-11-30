@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/schemas/environment.schema.json",
   "title": "Environment",
-  "description": "An `Environment` manifest: a named place where runs execute, such as `dev`, `staging` or `prod`. It binds the local names of connections to `Connection` manifests, names the secret store that supplies secrets, points the channels of processes and agents at versions, allows and denies effects, and decides what of the inputs and outputs of runs is recorded. `Environment` is not a versioned kind. Explained in docs/manifests/environment.md.",
+  "description": "An `Environment` manifest: a named place where runs execute, such as `dev`, `staging` or `prod`. It binds the local names of connections to `Connection` manifests, names the secret store that supplies secrets, lists the users and groups that exist in it, points the channels of processes and agents at versions, allows and denies effects, and decides what of the inputs and outputs of runs is recorded. `Environment` is not a versioned kind. Explained in docs/manifests/environment.md.",
   "type": "object",
   "properties": {
     "apiVersion": {
@@ -30,7 +30,7 @@
   "additionalProperties": false,
   "$defs": {
     "spec": {
-      "description": "The content of the environment. Every member is optional: an environment without members binds nothing, points no channel, allows every effect and records payloads in full.",
+      "description": "The content of the environment. Every member is optional: an environment without members binds nothing, lists no principals of its own, points no channel, allows every effect and records payloads in full.",
       "type": "object",
       "properties": {
         "connections": {
@@ -38,6 +38,9 @@
         },
         "secretStore": {
           "$ref": "#/$defs/secretStore"
+        },
+        "principals": {
+          "$ref": "#/$defs/principals"
         },
         "channels": {
           "$ref": "#/$defs/channels"
@@ -97,6 +100,15 @@
         "store"
       ],
       "additionalProperties": false
+    },
+    "principals": {
+      "description": "The users and groups that exist in the environment, each once, against which human steps and manual triggers resolve the principals they name. When it is given, exactly these exist; when it is left out, the host of the engine provides them.",
+      "type": "array",
+      "items": {
+        "description": "One user, `user:<id>`, or group, `group:<id>`, such as `group:lab-technicians`.",
+        "$ref": "common/run.schema.json#/$defs/principal"
+      },
+      "uniqueItems": true
     },
     "channels": {
       "description": "The channel pointers of the environment: for each process and each agent, a map from the name of a channel to the version it points to. A caller that targets a channel runs the version it points to when the run starts.",

@@ -1,6 +1,6 @@
 # Environment
 
-An `Environment` manifest describes one place where runs execute, such as `dev`, `staging` or `prod`. It binds what the other manifests name only abstractly: the local names of connections to `Connection` manifests, secret names to a secret store, and the channels of processes and agents to versions. It also decides which effects skills may have there, and how much of the data of runs is kept. The schema is [`environment.schema.json`](../../schemas/environment.schema.json).
+An `Environment` manifest describes one place where runs execute, such as `dev`, `staging` or `prod`. It binds what the other manifests name only abstractly: the local names of connections to `Connection` manifests, secret names to a secret store, the channels of processes and agents to versions, and the users and groups that human steps and triggers name to the people who exist there. It also decides which effects skills may have there, and how much of the data of runs is kept. The schema is [`environment.schema.json`](../../schemas/environment.schema.json).
 
 The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. It builds on the [shared definitions](common.md) and on [Versions of manifests](../versioning.md). The examples come from the laboratory of the other chapters; complete environments are in [`examples/valid/environment/`](../../examples/valid/environment/).
 
@@ -9,6 +9,7 @@ The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL N
 - [The manifest](#the-manifest)
 - [Connections](#connections)
 - [Secret store](#secret-store)
+- [Principals](#principals)
 - [Channels](#channels)
 - [Effects](#effects)
 - [Payload capture](#payload-capture)
@@ -30,6 +31,9 @@ spec:
   secretStore:
     store: lab-vault
     prefix: lab/prod
+  principals:
+    - group:lab-technicians
+    - user:avery.lab
   channels:
     processes:
       sample-intake:
@@ -47,6 +51,7 @@ spec:
 | --- | --- |
 | `connections` | The connection bindings: local names to `Connection` manifests. |
 | `secretStore` | The store from which secrets are supplied. |
+| `principals` | The users and groups that exist in the environment. |
 | `channels` | The channel pointers of processes and agents. |
 | `effects` | Which effects are allowed and which are denied. |
 | `payloadCapture` | What of inputs and outputs the history of a run keeps. |
@@ -70,6 +75,22 @@ A local name is a kebab-case [name](common.md#names); `connection` is the name o
 Manifests name secrets and never hold them ([Secret references](common.md#secret-references)). `secretStore` names the store from which the environment supplies their values: `store` is the name of a store that the engine or its host provides, and how the engine reaches it is outside this specification. `prefix`, when given, is put before the name of every secret, followed by `/`, so that several environments can share one store: with `prefix: lab/prod`, the secret `lab-database/password` is looked up as `lab/prod/lab-database/password`.
 
 An environment without `secretStore` supplies no secret. Whether every secret a manifest names exists in the store is a static rule, below; that the value of a secret is never recorded is stated with [secret references](common.md#secret-references).
+
+## Principals
+
+A **principal** is a user, written `user:<id>`, or a group of users, written `group:<id>`, with an identifier as a [human step](process.md#human) writes its assignees: it begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`. `principals` lists, each once, the principals that exist in the environment:
+
+```yaml
+principals:
+  - group:lab-technicians
+  - group:reviewers
+  - user:avery.lab
+  - user:robin.lab
+```
+
+- When an environment has `principals`, the principals that exist in it are exactly those it lists. Without it, the environment does not list them, and they are those that the host of the engine provides, which is outside this specification.
+- The principals that manifests name are resolved against the principals of the environment the run executes in: the assignees of a [human step](process.md#human) and of its escalation, and the `allowed` of a [`manual` trigger](trigger.md#manual). A person acts on a task only through a principal that exists: an engine MUST NOT record a `human-task.claimed`, `human-task.delegated` or `human-task.answered` ([E-HIST-9](../../semantics/events.md#the-history)) whose principal, or whose `to`, does not exist in the environment. An assignee that a step computes with an expression and that does not exist therefore names no one who can answer; an assignee or an entry written literally that does not exist is reported before anything runs ([PGV123](../validation.md#pgv123), [PGV105](../validation.md#pgv105)).
+- Which users belong to a group is not part of the environment; it is known to the host that provides the users, and it decides who may answer for a group.
 
 ## Channels
 
@@ -136,3 +157,5 @@ The static rules of an environment — the rules beyond the schemas, checked bef
 - [PGV053](../validation.md#pgv053) — Effect is both allowed and denied.
 - [PGV054](../validation.md#pgv054) — Effect is not permitted by the environment.
 - [PGV106](../validation.md#pgv106) — Drift gate without payloads kept in full.
+- [PGV105](../validation.md#pgv105) — User or group does not exist in the environment.
+- [PGV123](../validation.md#pgv123) — Assignee does not exist in the environment.

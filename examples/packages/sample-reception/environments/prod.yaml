@@ -14,6 +14,8 @@ spec:
   secretStore:
     store: lab-vault
     prefix: reception/prod
+  principals:
+    - group:lab-managers
   channels:
     processes:
       sample-request:

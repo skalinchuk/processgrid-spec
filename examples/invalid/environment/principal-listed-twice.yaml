@@ -1,0 +1,8 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: bench
+spec:
+  principals:
+    - user:robin.lab
+    - user:robin.lab

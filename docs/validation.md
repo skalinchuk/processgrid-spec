@@ -445,8 +445,9 @@ The rules of [Versions of manifests](versioning.md) and [Package](manifests/pack
 | <a id="pgv102"></a>`PGV102` | error | — | The `channel` of a `channel` trigger names a trigger type declared by a package available to the trigger. | `channel` | No available package declares the trigger type '{type}'. | Depend on the package that declares '{type}'. |
 | <a id="pgv103"></a>`PGV103` | error | — | The `config` of a `channel` trigger is valid against the configuration schema of its declaration. | the offending location | The configuration is not valid for '{type}': {reason}. | {schemaFix} |
 | <a id="pgv104"></a>`PGV104` | error | — | The context schema of a declared trigger type is a record. | the `context` | The context of the trigger type '{type}' is not a record. | Write the context as an object with properties. |
-| <a id="pgv105"></a>`PGV105` | error | E | Every user and group in the `allowed` of a `manual` trigger exists in the environment. | the entry | {principal} does not exist in the environment. | Name an existing user or group. |
+| <a id="pgv105"></a>`PGV105` | error | E | Every user and group in the `allowed` of a `manual` trigger exists in the environment ([Principals](manifests/environment.md#principals)). | the entry | {principal} does not exist in the environment. | Name an existing user or group. |
 | <a id="pgv106"></a>`PGV106` | error | E | When a policy of the environment has a `drift` gate, the environment's `payloadCapture` keeps the inputs and outputs of runs in full. | `/spec/payloadCapture` of the environment | The drift gate of '{policy}' needs inputs and outputs kept in full. | Set payloadCapture to full for inputs and outputs. |
+| <a id="pgv123"></a>`PGV123` | error | E | Every assignee of a `human` step and of its escalation that is written literally, not as an expression, is a principal that exists in the environment ([Principals](manifests/environment.md#principals)). | the assignee | {principal} does not exist in the environment. | Name an existing user or group: {candidates}. |
 
 ### Further rules of suites and policies
 
@@ -470,12 +471,12 @@ The codes that each kind can be reported with, beyond the rules of reading, sche
 
 | Kind | Codes |
 | --- | --- |
-| [`Process`](manifests/process.md) | [PGV024](#pgv024)–[PGV036](#pgv036), [PGV076](#pgv076)–[PGV086](#pgv086), [PGV118](#pgv118) |
+| [`Process`](manifests/process.md) | [PGV024](#pgv024)–[PGV036](#pgv036), [PGV076](#pgv076)–[PGV086](#pgv086), [PGV118](#pgv118), [PGV123](#pgv123) |
 | [`Skill`](manifests/skill.md) | [PGV025](#pgv025), [PGV027](#pgv027), [PGV036](#pgv036), [PGV037](#pgv037), [PGV043](#pgv043)–[PGV046](#pgv046), [PGV050](#pgv050)–[PGV052](#pgv052), [PGV087](#pgv087)–[PGV093](#pgv093), [PGV120](#pgv120), [PGV121](#pgv121) |
 | [`Agent`](manifests/agent.md) | [PGV036](#pgv036), [PGV044](#pgv044), [PGV050](#pgv050), [PGV055](#pgv055), [PGV094](#pgv094), [PGV095](#pgv095) |
 | [`Connection`](manifests/connection.md), and declarations of connection types | [PGV037](#pgv037)–[PGV042](#pgv042), [PGV048](#pgv048), [PGV049](#pgv049), [PGV071](#pgv071) |
 | [`Trigger`](manifests/trigger.md), and declarations of trigger types | [PGV056](#pgv056), [PGV085](#pgv085), [PGV096](#pgv096)–[PGV105](#pgv105) |
-| [`Environment`](manifests/environment.md) | [PGV041](#pgv041), [PGV047](#pgv047), [PGV050](#pgv050), [PGV053](#pgv053), [PGV054](#pgv054), [PGV063](#pgv063), [PGV064](#pgv064), [PGV106](#pgv106) |
+| [`Environment`](manifests/environment.md) | [PGV041](#pgv041), [PGV047](#pgv047), [PGV050](#pgv050), [PGV053](#pgv053), [PGV054](#pgv054), [PGV063](#pgv063), [PGV064](#pgv064), [PGV105](#pgv105), [PGV106](#pgv106), [PGV123](#pgv123) |
 | [`Package`](manifests/package.md) and the lockfile | [PGV065](#pgv065)–[PGV075](#pgv075) |
 | [`EvalSuite`](manifests/eval-suite.md) | [PGV056](#pgv056), [PGV057](#pgv057), [PGV096](#pgv096), [PGV107](#pgv107)–[PGV113](#pgv113) |
 | [`Policy`](manifests/policy.md) | [PGV085](#pgv085), [PGV106](#pgv106), [PGV114](#pgv114)–[PGV117](#pgv117) |

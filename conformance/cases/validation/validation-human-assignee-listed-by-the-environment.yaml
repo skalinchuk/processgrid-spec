@@ -1,0 +1,69 @@
+formatVersion: 1
+id: validation-human-assignee-listed-by-the-environment
+type: validation
+title: A human step assigned to a group the environment lists
+description: "`group:lab-technicians` is one of the `principals` of `bench`, and the assignee computed from the input is resolved only when the task is created: nothing is reported."
+tags:
+  - environment
+  - human
+rules:
+  - PGV123
+given:
+  manifests:
+    processes/confirm-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: confirm-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            submittedBy:
+              type: string
+          required:
+            - submittedBy
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        start: confirm
+        steps:
+          confirm:
+            kind: human
+            title: Confirm the vial
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - "group:lab-technicians"
+              - "${ input.submittedBy }"
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: "${ steps.confirm.output.confirmed }"
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        principals:
+          - "group:lab-technicians"
+          - "user:robin.lab"
+  environment:
+    name: bench
+expect:
+  outcome: valid

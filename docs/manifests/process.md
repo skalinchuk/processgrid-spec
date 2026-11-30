@@ -202,7 +202,7 @@ Creates a task for a person and suspends the run until it is answered. Schema: [
 | `onTimeout` | no | What happens when the timeout passes. |
 | `next`, `onError` | `next` | See above. |
 
-An **assignee** is `user:` followed by the identifier of a user, `group:` followed by the identifier of a group, or a whole-value expression whose value is such a string: `user:avery.lab`, `group:lab-technicians`, `${ input.submittedBy }`. An identifier begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`. Which users and groups exist is defined by the environment. Any one assignee may claim the task; a claimed task may be delegated to another user; an answer by a member of a group counts as an answer by the group.
+An **assignee** is `user:` followed by the identifier of a user, `group:` followed by the identifier of a group, or a whole-value expression whose value is such a string: `user:avery.lab`, `group:lab-technicians`, `${ input.submittedBy }`. An identifier begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`. Which users and groups exist is defined by the [principals](environment.md#principals) of the environment the run executes in, against which every assignee is resolved. Any one assignee may claim the task; a claimed task may be delegated to another user; an answer by a member of a group counts as an answer by the group.
 
 The answer is validated against the form type and recorded with who gave it; an answer that does not have the form type is rejected and the task stays open. The step completes with the answer as its output.
 
@@ -254,3 +254,4 @@ The static rules of a process — the rules beyond the schemas, checked before a
 - [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
 - [PGV086](../validation.md#pgv086) — maxDelay is less than delay.
 - [PGV118](../validation.md#pgv118) — Identifier of a first visit is too long.
+- [PGV123](../validation.md#pgv123) — Assignee does not exist in the environment.

@@ -9,6 +9,10 @@ spec:
   secretStore:
     store: lab-vault
     prefix: lab/dev
+  principals:
+    - group:lab-technicians
+    - user:avery.lab
+    - user:robin.lab
   channels:
     processes:
       sample-intake:

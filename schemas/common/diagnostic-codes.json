@@ -890,6 +890,12 @@
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv121"
     },
+    "PGV123": {
+      "title": "Assignee does not exist in the environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv123"
+    },
     "PGX001": {
       "title": "An unexpected character or token",
       "severity": "error",

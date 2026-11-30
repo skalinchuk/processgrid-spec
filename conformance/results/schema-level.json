@@ -3471,6 +3471,21 @@
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV035"
     },
     {
+      "id": "validation-human-assignee-known-only-to-the-host",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-human-assignee-listed-by-the-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-human-assignee-not-a-principal",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
       "id": "validation-identity-same-skill-version-twice",
       "outcome": "skip",
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV012"
@@ -4416,10 +4431,10 @@
     }
   ],
   "totals": {
-    "cases": 930,
+    "cases": 933,
     "pass": 242,
     "fail": 0,
-    "skip": 688,
+    "skip": 691,
     "error": 0
   }
 }

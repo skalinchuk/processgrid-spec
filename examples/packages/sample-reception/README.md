@@ -97,7 +97,7 @@ checkSamples → prepare (parallel: quote | methods) → answer (agent) → done
 
 ## The environment
 
-[`environments/prod.yaml`](environments/prod.yaml) is the `Environment` ([chapter](../../../docs/manifests/environment.md)). It binds the local names `lims`, `lab-model` and `judge-model` to the three connections, names the secret store and its prefix, points the channel `stable` of the process and of both agents at `1.0.0`, allows exactly the effects the skills declare, and keeps inputs and outputs in full, which the drift gate of the policy needs.
+[`environments/prod.yaml`](environments/prod.yaml) is the `Environment` ([chapter](../../../docs/manifests/environment.md)). It binds the local names `lims`, `lab-model` and `judge-model` to the three connections, names the secret store and its prefix, lists `group:lab-managers` as the one principal, against which the human approval resolves its assignee, points the channel `stable` of the process and of both agents at `1.0.0`, allows exactly the effects the skills declare, and keeps inputs and outputs in full, which the drift gate of the policy needs.
 
 ## The evaluation suite and its dataset
 
