@@ -6,6 +6,7 @@ readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
+    "authoring-checker",
     "pyyaml==6.0.4",
 ]
 
@@ -21,6 +22,9 @@ dev = [
     "ruff==0.17.6",
     "types-pyyaml==6.0.12.20261122",
 ]
+
+[tool.uv.sources]
+authoring-checker = { path = "../checker", editable = true }
 
 [build-system]
 requires = ["hatchling>=1.27"]
