@@ -45,6 +45,8 @@ The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL N
 
 **I-DECIDE-6.** The interpreter MAY assume that the manifests pass static validation and that the history satisfies [events.md](events.md). For other inputs this chapter does not define the result, and an engine MUST NOT apply commands computed from them.
 
+**I-DECIDE-7.** The checks against types that the rules make at run time — of the input of a step ([I-ENTER-2](#entering-a-step)), of the output of the process ([I-SCOPE-1](#the-end-of-a-scope-instance)), of a state ([I-RUN-5](#run-start), [I-SET-1](steps/set.md)), of the output of a model ([I-AGENT-3](steps/agent.md)) — MUST be made in every case, whatever static validation proved. Static validation proves every edge of a process assignable ([PGV021](../docs/validation.md#pgv021)), so for a process that passes it, the checks of inputs, of the output of the process and of states fail only for a value whose static type is unconstrained (`{}`), such as the output of a wait on a signal without a payload type, or that is not typed before the run, such as an evaluated assignee or the output of a model; the conformance cases exercise these failures with such values.
+
 ## Reactions
 
 **I-REACT-1.** When the history is empty, or its last event carries `cause`, the interpreter MUST return the empty list. Otherwise the last event is an external event, the **trigger** of the call, and the interpreter returns the reaction to it. By [E-ORD-2](events.md#ordering), every earlier external event has already had its reaction applied.
@@ -55,9 +57,9 @@ The interpreter therefore reacts to its own decisions within the same call: rout
 
 **I-REACT-3.** The **current state** that a rule reads is the [state](#the-state-of-a-run) folded from the history followed by the events of the commands emitted so far in the call.
 
-**I-REACT-4.** A rule that reacts to an external event applies only when the event is [effective](#the-state-of-a-run) (I-STATE-4). No rule applies once the current state contains a final event.
+**I-REACT-4.** A rule that reacts to an external event applies only when the event is [effective](#the-state-of-a-run) (I-STATE-4). Effectiveness is a property of external events only: an event that a command of the interpreter records, which carries `cause`, is always reacted to by the rules it triggers. No rule applies once the current state contains a final event.
 
-**I-REACT-5.** When, in one call, a rule would enter the same step in the same scope instance for the 1001st time ([I-ENTER-1](#entering-a-step)), the interpreter does not enter it. It empties the queue, emits [Cancel](#cancellation) for every active activation of the root scope instance, in the order of their first `step.scheduled`, with the reason `run-cancelled`, and then `fail-run` with an error of type `loop-limit-exceeded`. Nothing else is emitted in the call. This bounds every reaction: a loop of steps that wait for nothing would otherwise never end.
+**I-REACT-5.** When, in one call, a rule would enter the same step in the same scope instance for the 1001st time ([I-ENTER-1](#entering-a-step)), the interpreter does not enter it and **stops the call** with the error type `loop-limit-exceeded`. To stop the call with an error type *t*, the interpreter keeps every command emitted so far in the call in the result, in its order, and empties the queue; it then appends [Cancel](#cancellation) of every active activation of the root scope instance, in the order of their first `step.scheduled`, with the reason `run-cancelled`, and then `fail-run` with an error of type *t* ([I-ERROR-3](#failure-and-onerror)). Nothing else is emitted in the call. This bounds every reaction: a loop of steps that wait for nothing would otherwise never end.
 
 ## The state of a run
 
@@ -75,7 +77,7 @@ The **outcome** of an activation that ended is its output, its error, or its can
 
 **I-STATE-3. Scope instances.** The root scope instance of a run is running until the run ends. The scope instance of an item of a map activation, or of a branch of a parallel activation, is running from the entry of its first step until it **completes** or **fails** ([The end of a scope instance](#the-end-of-a-scope-instance)), or is **cancelled** when an activation in it is cancelled. Because a scope instance enters exactly one step at a time — the start step, then one target after each step that ends — it has at most one active activation at any time.
 
-**I-STATE-4. Effective events.** An external event is **effective** when what it is about was still outstanding in the state before it:
+**I-STATE-4. Effective events.** An external event is **effective** when what it is about was still outstanding in the state before it. Only external events are effective or stale; an event that a command recorded is neither (I-REACT-4):
 
 | Event | Effective when, in the state before the event |
 | --- | --- |
@@ -122,7 +124,7 @@ An external event that is not effective is **stale**: it stays in the history as
 
 **I-ENTER-1.** To **enter** a step *s* in a scope instance *X*, the interpreter forms the activation of *s* in *X* ([E-ID-4](events.md#identifiers)) — the frames of *X*, then *s*, `#` and the visit — and emits the **entry** of the kind of *s*, as the chapter of the kind defines it. Every entry begins with `schedule-step` for attempt 1 with the activation and the kind.
 
-**I-ENTER-2.** For a step that uses a skill, an agent or a process, `uses` is the pin of the manifest its reference resolves to ([I-RUN-2](#run-start)). The input of the step is its `with` evaluated in *X*, or the empty object when the step has no `with`. When the evaluation fails, the entry is `schedule-step` without `input`, then `fail-step` for attempt 1 with an error of type `expression-error` whose `payload` has the `code` of the evaluation error. When the input is not valid against the input type of the manifest it is given to, the entry is `schedule-step` with the `input`, then `fail-step` with `input-invalid`. In both cases `schedule-step` has no `invocation`, and nothing is delivered.
+**I-ENTER-2.** For a step that uses a skill, an agent or a process, `uses` is the pin of the manifest its reference resolves to ([I-RUN-2](#run-start)). The input of the step is its `with` evaluated in *X*, or the empty object when the step has no `with`. When the evaluation fails, the entry is `schedule-step` with the kind and `uses` but without `input`, then `fail-step` for attempt 1 with an error of type `expression-error` ([I-ERROR-3](#failure-and-onerror)). When the input is not valid against the input type of the manifest it is given to, the entry is `schedule-step` with the `input`, then `fail-step` with `input-invalid`. In both cases `schedule-step` has no `invocation`, and nothing is delivered.
 
 **I-ENTER-3.** For a step that has a `timeout` and whose kind has a step timeout ([I-TIMEOUT-1](#timeouts)), the entry includes `start-timer` for the timer `<activation>/timeout` with the timeout as its `duration`, right after `schedule-step`, unless the entry fails or completes the step at once.
 
@@ -160,6 +162,8 @@ The failure of an `end` step ends its scope instance instead ([I-END-4](steps/en
 
 **I-ERROR-2.** An activation that failed has no output. From its final failure on, `steps.<s>` is `{"error": …}` with the error of the step ([I-STATE-8](#the-state-of-a-run)), until another activation of *s* completes or fails.
 
+**I-ERROR-3.** An error that the interpreter creates, of a core error type ([E-ERR-1](events.md#errors)), has only the member `type`, unless the rule that creates it gives it others: it has no `message`. An error of the type `expression-error` has in addition a `payload` whose only member is `code`, the code of the evaluation error ([the expression profile](../profiles/expression-cel.md#evaluation)), such as `{"type": "expression-error", "payload": {"code": "PGX305"}}`. The rules that give an error other members say so: a typed failure of `onError` or of an `end` step (I-ERROR-1, [I-END-2](steps/end.md)), and the errors of guardrails and approvals of an agent ([agent.md](steps/agent.md)). An error that an event brings, such as the `error` of a `step.failed` from an executor, is passed on unchanged.
+
 ## Retry
 
 **I-RETRY-1.** The attempts of `skill` steps and of synchronous `subprocess` steps are retried, and so are the model calls of `agent` steps ([I-AGENT-5](steps/agent.md)). No other failure is retried.
@@ -173,7 +177,7 @@ The failure of an `end` step ends its scope instance instead ([I-END-4](steps/en
 
 A step without a `retry` makes one attempt.
 
-**I-RETRY-3.** When attempt *n* is retried, emit `schedule-retry` for attempt *n* + 1 with the timer `<activation>/retry-<n+1>` and the delay *d*(*n*). With a `backoff` that has the `delay` *i*, the `multiplier` *m* and the `maxDelay` *x*, *d*(*n*) is *i* × *m*<sup>*n*−1</sup>, or *x* when that is greater, computed exactly and rounded down to a whole number of milliseconds; *m* is 1 when the backoff gives none, and there is no maximum when it gives none. Without a `backoff`, *d*(*n*) is 0, and the next attempt follows at once.
+**I-RETRY-3.** When attempt *n* is retried, emit `schedule-retry` for attempt *n* + 1 with the timer `<activation>/retry-<n+1>` and the delay *d*(*n*). With a `backoff` that has the `delay` *i*, the `multiplier` *m* and the `maxDelay` *x*, all in milliseconds, *d*(*n*) = min(*i* × *m*<sup>*n*−1</sup>, *x*): the product is computed exactly, the smaller of it and *x* is taken, and the result is rounded down to a whole number of milliseconds. *m* is 1 when the backoff gives none, and without a `maxDelay` *d*(*n*) is *i* × *m*<sup>*n*−1</sup>, rounded down in the same way. Without a `backoff`, *d*(*n*) is 0, and the next attempt follows at once.
 
 **I-RETRY-4.** On an effective `timer.fired` of the timer `<activation>/retry-<k>` of an activation *A* of a skill or subprocess step: emit `schedule-step` for attempt *k* with the `kind`, `uses`, `input` and `invocation` of the first attempt; then, for a subprocess step, the `start-subprocess` of [I-SUB-4](steps/subprocess.md). The input is not evaluated again: every attempt sends the input of the first. The step's timeout timer keeps running across the attempts.
 

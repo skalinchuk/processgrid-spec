@@ -9,7 +9,7 @@ This chapter is normative and uses the BCP 14 key words as described in [the int
 **I-HUMAN-1.** To enter the step: evaluate the `title` and the `instructions`, which are templates, and each assignee that is an expression. When an evaluation fails, emit `schedule-step` for attempt 1 with the kind `human`, then `fail-step` for attempt 1 with an error of type `expression-error`; when an evaluated assignee is not a principal ([E-ID-9](../events.md#identifiers)), the same with `input-invalid`. Otherwise emit:
 
 1. `schedule-step` for attempt 1 with the kind `human`;
-2. `create-human-task` with the title, the instructions when the step has them, and the assignees, in the order written, each once;
+2. `create-human-task` with the title, the instructions when the step has them, and the assignees, in the order written, each once: an assignee that appears more than once, written again or evaluated to a principal already listed, keeps the position of its first appearance;
 3. when the step has a `dueIn`: `start-timer` for `<A>/due` with it as its `duration`;
 4. when the step has a `timeout`: `start-timer` for `<A>/deadline-0` with it as its `duration`.
 
