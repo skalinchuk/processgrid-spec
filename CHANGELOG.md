@@ -4,6 +4,10 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [Unreleased]
 
+### Added
+
+- The area `B` of diagnostic codes, `PGB001`–`PGB006`, and the reporter `benchmark` in the registry of codes ([schemas/common/diagnostic-codes.json](schemas/common/diagnostic-codes.json)): the outcomes of the checks of the authoring benchmark, reported only by its reference checker ([benchmarks/authoring/checker/README.md](benchmarks/authoring/checker/README.md#codes)), never by an engine.
+
 ## [0.1.0] — in preparation
 
 The first version of the specification: the nine manifest kinds, the type and expression profiles, the execution semantics, the static rules and the first conformance cases. It is not released yet; its date and the digest of its release artefact are added when it is.

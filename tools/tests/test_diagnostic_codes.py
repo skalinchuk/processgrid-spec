@@ -82,7 +82,7 @@ def test_every_code_is_listed_once() -> None:
     # also unique when compared without regard to case.
     keys = [key.lower() for key in json.loads(text(REGISTRY))["codes"]]
     assert len(keys) == len(set(keys))
-    assert keys == sorted(keys, key=lambda k: ("svxtdfmec".index(k[2]), k))
+    assert keys == sorted(keys, key=lambda k: ("svxtdfmecb".index(k[2]), k))
 
 
 def test_every_code_belongs_to_an_area_in_use() -> None:

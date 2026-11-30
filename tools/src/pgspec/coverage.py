@@ -212,7 +212,10 @@ def _codes(
         key=lambda code: (_AREA_ORDER.get(code[2], 9), code),
     )
     checker = sorted(
-        code for code, entry in registry.items() if entry.get("reportedBy") != "engine"
+        code for code, entry in registry.items() if entry.get("reportedBy") == "checker"
+    )
+    benchmark = sorted(
+        code for code, entry in registry.items() if entry.get("reportedBy") == "benchmark"
     )
     covered = [code for code in engine if code in covering]
     lines = [
@@ -254,6 +257,15 @@ def _codes(
         + ".",
         "",
     ]
+    if benchmark:
+        lines += [
+            "### Codes of the benchmark",
+            "",
+            f"{len(benchmark)} codes are not covered by cases: each is the outcome of a check "
+            "of the authoring benchmark, which only its reference checker reports and the tests "
+            "of that checker cover. " + ", ".join(f"`{code}`" for code in benchmark) + ".",
+            "",
+        ]
     return lines
 
 

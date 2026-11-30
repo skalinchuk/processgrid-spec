@@ -243,6 +243,10 @@ Every code of [the registry](../schemas/common/diagnostic-codes.json) that an en
 
 46 codes are not covered by cases: each is a finding of the checker of this repository about its own files; an engine never reports it, and the tests of the checker cover it. `PGC001`, `PGC002`, `PGC003`, `PGC004`, `PGC005`, `PGC006`, `PGC007`, `PGC008`, `PGC009`, `PGC010`, `PGD001`, `PGD002`, `PGD003`, `PGD004`, `PGD005`, `PGE001`, `PGE002`, `PGE003`, `PGE004`, `PGE005`, `PGE006`, `PGE007`, `PGE008`, `PGE009`, `PGE010`, `PGE011`, `PGE012`, `PGE013`, `PGE014`, `PGF001`, `PGF002`, `PGF003`, `PGF004`, `PGF005`, `PGF006`, `PGM001`, `PGM002`, `PGM003`, `PGM004`, `PGM005`, `PGM006`, `PGM007`, `PGM008`, `PGT001`, `PGT002`, `PGT003`.
 
+### Codes of the benchmark
+
+6 codes are not covered by cases: each is the outcome of a check of the authoring benchmark, which only its reference checker reports and the tests of that checker cover. `PGB001`, `PGB002`, `PGB003`, `PGB004`, `PGB005`, `PGB006`.
+
 ## Interpreter rules
 
 Every numbered rule of [the semantics](../semantics/README.md#rule-identifiers), with the decide cases that cite it in their `rules`. Cited: 149 of 158 (94.3 %).

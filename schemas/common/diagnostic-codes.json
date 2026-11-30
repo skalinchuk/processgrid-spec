@@ -35,6 +35,10 @@
     "C": {
       "title": "A conformance case that violates the case format or its rules",
       "definedIn": "tools/README.md#finding-codes"
+    },
+    "B": {
+      "title": "The checks of the authoring benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
     }
   },
   "codes": {
@@ -1513,6 +1517,42 @@
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGB001": {
+      "title": "A file the task requires is not in the solution",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGB002": {
+      "title": "A structural assertion of the task does not hold",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGB003": {
+      "title": "An expression gives another value than the task requires",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGB004": {
+      "title": "An expression ends in an error where a value is required, or the reverse",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGB005": {
+      "title": "A behaviour test of the task cannot be run",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGB006": {
+      "title": "The language cannot express the task",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
     }
   }
 }

@@ -76,11 +76,12 @@
           ]
         },
         "reportedBy": {
-          "description": "Who reports the code: engine for a code of the specification, which an engine reports and the checker may report as well; checker for a finding of the repository's checker, which an engine never reports.",
+          "description": "Who reports the code: engine for a code of the specification, which an engine reports and the checker may report as well; checker for a finding of the repository's checker, which an engine never reports; benchmark for the outcome of a check of the authoring benchmark, which only its reference checker reports.",
           "type": "string",
           "enum": [
             "engine",
-            "checker"
+            "checker",
+            "benchmark"
           ]
         },
         "definedIn": {
