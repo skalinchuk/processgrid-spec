@@ -30,7 +30,7 @@ rules:
   - I-WAIT-7
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -165,18 +165,21 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:03ce0a73012594ab88acbce264e20adaf4ab097518947ae38a67651234018372
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: prepare-aliquot@^2
+        - from: lab-analysis
+          reference: prepare-aliquot@^2
           kind: Skill
+          package: lab-analysis
           name: prepare-aliquot
           version: 2.0.1
-          digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
+          digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
       environment: staging
       trigger:
         name: sample-registered
@@ -212,9 +215,10 @@ expect:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
+        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
       input:
         aliquotId: S-004211-A
       invocation:

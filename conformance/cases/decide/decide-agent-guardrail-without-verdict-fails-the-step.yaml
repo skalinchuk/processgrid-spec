@@ -22,7 +22,7 @@ rules:
   - I-AGENT-16
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -276,38 +276,49 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:1d0a5f530331c02d35a0c7b12f430358abae736f32b88a8c9e0483199f0b6e10
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: sample-classifier@^2
+        - from: lab-analysis
+          reference: sample-classifier@^2
           kind: Agent
+          package: lab-analysis
           name: sample-classifier
           version: 2.0.4
-          digest: sha256:6c181f8b468479c78d982142d96e57dde22d46fdfac6f96a9c67b3f889fa50e1
-        - reference: lookup-reference-spectrum@^1
+          digest: sha256:2075b8981c0cffa77bdbb267a0a8adc1f1ce283058f543906817c8db4ae35706
+        - from: lab-analysis
+          reference: lookup-reference-spectrum@^1
           kind: Skill
+          package: lab-analysis
           name: lookup-reference-spectrum
           version: 1.3.0
-          digest: sha256:bb2700a0d9c64368c2ff1555be39566a1c5777f6a782c8f6d7071bcc926fd1fa
-        - reference: notify-submitter@^1
+          digest: sha256:56f92f6122fc6c035a1cb98a6039cc709eac0c4789a3410354ac1b5437297b8f
+        - from: lab-analysis
+          reference: notify-submitter@^1
           kind: Skill
+          package: lab-analysis
           name: notify-submitter
           version: 1.0.0
-          digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
-        - reference: screen-personal-data@^1
+          digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
+        - from: lab-analysis
+          reference: screen-personal-data@^1
           kind: Skill
+          package: lab-analysis
           name: screen-personal-data
           version: 1.0.2
-          digest: sha256:4dd65879beb4a41ac061cebcba1b61a286159e7690c95916689818631d6f4b03
-        - reference: check-classification@^1
+          digest: sha256:c60d03b99ce0f934f3a43499287b843312a77eb7da3990ced03ac69b05ffe789
+        - from: lab-analysis
+          reference: check-classification@^1
           kind: Skill
+          package: lab-analysis
           name: check-classification
           version: 1.1.0
-          digest: sha256:9ea2f9c6ef265f0b60bf0e9c242d4cc35a6e316dbac61466da1387e401905aca
+          digest: sha256:dba853e2bebbb0b1b31536ef8f267857067627397e80551b64018845b0229ea3
       environment: staging
       trigger:
         name: sample-registered
@@ -323,9 +334,10 @@ given:
       kind: agent
       uses:
         kind: Agent
+        package: lab-analysis
         name: sample-classifier
         version: 2.0.4
-        digest: sha256:6c181f8b468479c78d982142d96e57dde22d46fdfac6f96a9c67b3f889fa50e1
+        digest: sha256:2075b8981c0cffa77bdbb267a0a8adc1f1ce283058f543906817c8db4ae35706
       input:
         sampleId: S-004211
         matrix: soil
@@ -346,9 +358,10 @@ given:
         index: 0
       skill:
         kind: Skill
+        package: lab-analysis
         name: screen-personal-data
         version: 1.0.2
-        digest: sha256:4dd65879beb4a41ac061cebcba1b61a286159e7690c95916689818631d6f4b03
+        digest: sha256:c60d03b99ce0f934f3a43499287b843312a77eb7da3990ced03ac69b05ffe789
       value:
         sampleId: S-004211
         matrix: soil

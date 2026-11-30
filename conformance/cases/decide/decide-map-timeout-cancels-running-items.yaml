@@ -24,7 +24,7 @@ rules:
   - I-MAP-7
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -177,9 +177,10 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:bd84932ff5256235bb8d9693473062fec2ad931cbcfd8e7e18ae0597aed24e37
       input:
         sampleId: S-004211
         matrix: soil
@@ -188,16 +189,20 @@ given:
           - S-004211-B
           - S-004211-C
       pins:
-        - reference: prepare-aliquot@^2
+        - from: lab-analysis
+          reference: prepare-aliquot@^2
           kind: Skill
+          package: lab-analysis
           name: prepare-aliquot
           version: 2.0.1
-          digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
-        - reference: notify-submitter@^1
+          digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+        - from: lab-analysis
+          reference: notify-submitter@^1
           kind: Skill
+          package: lab-analysis
           name: notify-submitter
           version: 1.0.0
-          digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+          digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
       environment: staging
       trigger:
         name: sample-registered
@@ -237,9 +242,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
+        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
       input:
         aliquotId: S-004211-A
       invocation:
@@ -253,9 +259,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:b47743f368daed455dfab83840f1ad3d21d9ca19551d91f4df472dd63ce6f1a3
+        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
       input:
         aliquotId: S-004211-B
       invocation:
@@ -293,9 +300,10 @@ expect:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: notify-submitter
         version: 1.0.0
-        digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+        digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
       input:
         sampleId: S-004211
         message: 'Aliquot preparation failed: timeout'

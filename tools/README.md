@@ -9,6 +9,8 @@ uv sync --project tools --locked        # once
 uv run --project tools pgspec check     # everything
 uv run --project tools pgspec fmt       # rewrite files into canonical form
 uv run --project tools pgspec fmt --check
+uv run --project tools pgspec pins      # set the pins of the decide cases from their manifests
+uv run --project tools pgspec pins --check
 uv run --project tools python -m pgspec check --results results.json
 ```
 
@@ -248,6 +250,27 @@ is executed: each manifest is validated against the schema of its `kind`
 is not an object or names no kind, and the diagnostics are compared with the expectation
 by the rules of the case format, `source` and severity included. Every difference is a
 finding `PGC006` at `/expect`. The code is in `src/pgspec/conformance.py`.
+
+A decide case of the suite whose history begins with `run.started` is replayable only when
+its pins are the digests of the manifests it gives ([conformance/README.md](../conformance/README.md#decide)).
+The checker computes them from the manifests and their files by the digest rule of
+[docs/versioning.md](../docs/versioning.md#the-digest-rule), without deciding any command,
+and reports:
+
+- `given.packages` that does not put every manifest into exactly one package, or that
+  names a manifest the case does not give (`PGC007`);
+- a process or a resolution of `run.started` that is not what the manifests give: a digest,
+  version or package that differs, a resolution the run does not reach, one it reaches
+  that is missing, and a manifest without a digest (`PGC008`);
+- a pin that an event or an expected command carries, as `uses`, `skill` or `process`,
+  that is not the pin of the reference of its step — or, for a call of an agent, of the
+  agent's reference with that name — nor otherwise a pin of the run (`PGC009`).
+
+`pgspec pins` rewrites every decide case whose pins differ so that they are what the
+manifests give, keeping the version an existing resolution chose when it is still a
+satisfying manifest of the case; `pgspec pins --check` changes nothing and fails when a
+case would change. A case whose data does not change keeps its text. The code is in
+`src/pgspec/pins.py`.
 
 The cases are found before anything else is looked at, so a case never drops out of the
 check: when the case schema is missing or not valid, every case is a finding (`PGC001`),
@@ -524,6 +547,9 @@ and is checked and rewritten as every other YAML file is.
 | `PGC004` | expected diagnostic of a validation case does not name a manifest of the case |
 | `PGC005` | conformance case gives an empty map of manifests |
 | `PGC006` | schema-level validation case of the suite is not met by schema validation |
+| `PGC007` | packages of a decide case do not put every manifest into exactly one package |
+| `PGC008` | process or resolution pinned by a decide case is not what its manifests give |
+| `PGC009` | pin carried by an event or a command of a decide case is not that of its reference |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

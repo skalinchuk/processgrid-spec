@@ -26,7 +26,7 @@ rules:
   - I-RETRY-2
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -119,19 +119,22 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:a0150e15c9656e9864c4a52ef5aa80d23e35e887b7e6b8b5de81daa7a180dcf9
       input:
         sampleId: S-004211
         matrix: soil
         reading: 12,5
       pins:
-        - reference: analyse-sample@^3
+        - from: lab-analysis
+          reference: analyse-sample@^3
           kind: Skill
+          package: lab-analysis
           name: analyse-sample
           version: 3.1.0
-          digest: sha256:dcd7e80cc8b2b2bb84cf43495d198df6eb022f9ffc3086b624fe243c7e003792
+          digest: sha256:eaa5d47f3568d79b931db19d2223a581f1b5cec2371a2c72e0519f2508e0dc32
       environment: staging
       trigger:
         name: sample-registered
@@ -147,9 +150,10 @@ expect:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: analyse-sample
         version: 3.1.0
-        digest: sha256:dcd7e80cc8b2b2bb84cf43495d198df6eb022f9ffc3086b624fe243c7e003792
+        digest: sha256:eaa5d47f3568d79b931db19d2223a581f1b5cec2371a2c72e0519f2508e0dc32
     - type: fail-step
       cause: 1
       activation: analyse#1

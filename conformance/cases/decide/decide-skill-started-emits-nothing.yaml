@@ -22,7 +22,7 @@ rules:
   - I-SKILL-2
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -181,23 +181,28 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:b9fe58e36cfd8637922629f988667f718a5f8198d358d3a20a16d0e2601cf1cc
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: weigh-sample@^1.2
+        - from: lab-analysis
+          reference: weigh-sample@^1.2
           kind: Skill
+          package: lab-analysis
           name: weigh-sample
           version: 1.2.3
-          digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
-        - reference: analyse-sample@^3
+          digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
+        - from: lab-analysis
+          reference: analyse-sample@^3
           kind: Skill
+          package: lab-analysis
           name: analyse-sample
           version: 3.1.0
-          digest: sha256:dcd7e80cc8b2b2bb84cf43495d198df6eb022f9ffc3086b624fe243c7e003792
+          digest: sha256:eaa5d47f3568d79b931db19d2223a581f1b5cec2371a2c72e0519f2508e0dc32
       environment: staging
       trigger:
         name: sample-registered
@@ -213,9 +218,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: weigh-sample
         version: 1.2.3
-        digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+        digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
       input:
         sampleId: S-004211
       invocation:

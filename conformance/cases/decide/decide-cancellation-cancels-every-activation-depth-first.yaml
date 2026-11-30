@@ -33,7 +33,7 @@ rules:
   - I-SUB-1
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -122,7 +122,7 @@ given:
             output:
               sampleId: ${ input.sampleId }
               accepted: true
-    processs/assay-report.yaml:
+    processes/assay-report.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -160,18 +160,21 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:db8cda14412e01209482a05b3882abdab78203508d6d963fc495aba1ce7ce493
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: assay-report@~0.4
+        - from: lab-analysis
+          reference: assay-report@~0.4
           kind: Process
+          package: lab-analysis
           name: assay-report
           version: 0.4.2
-          digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+          digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
       environment: staging
       trigger:
         name: sample-registered
@@ -209,9 +212,10 @@ given:
       kind: subprocess
       uses:
         kind: Process
+        package: lab-analysis
         name: assay-report
         version: 0.4.2
-        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
       input:
         sampleId: S-004211
         grams: 1.5
@@ -223,9 +227,10 @@ given:
       attempt: 1
       process:
         kind: Process
+        package: lab-analysis
         name: assay-report
         version: 0.4.2
-        digest: sha256:e783db4d286cfeed1151328f1c51dd3da799658d99f12a1a508a95bdf5f79cf5
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
       mode: sync
       runId: run-7c41a2~1
     - type: step.scheduled

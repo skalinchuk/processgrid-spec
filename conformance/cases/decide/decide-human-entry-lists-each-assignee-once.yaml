@@ -20,7 +20,7 @@ rules:
   - I-HUMAN-1
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -164,19 +164,22 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:52118e8c0c8cf7c61282be03f65ffe9fb7bb20e09b7df13806188ceb7b0359eb
       input:
         sampleId: S-004211
         matrix: soil
         submittedBy: group:lab-technicians
       pins:
-        - reference: notify-submitter@^1
+        - from: lab-analysis
+          reference: notify-submitter@^1
           kind: Skill
+          package: lab-analysis
           name: notify-submitter
           version: 1.0.0
-          digest: sha256:facb682da4bbe40e30a6a7f0f812c23522cad262caca2cb1f5148b1f69ff39cf
+          digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
       environment: staging
       trigger:
         name: sample-registered

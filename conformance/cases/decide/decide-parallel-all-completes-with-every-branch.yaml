@@ -23,7 +23,7 @@ rules:
   - I-PARALLEL-6
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -168,23 +168,28 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:7c58d62acf0b03a25b2a29e96bfdffe3f17a4fbe9d9769280f04dab1ae36e365
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: run-spectrometry@^3
+        - from: lab-analysis
+          reference: run-spectrometry@^3
           kind: Skill
+          package: lab-analysis
           name: run-spectrometry
           version: 3.1.0
-          digest: sha256:bc64325df38730ad125ee378b671836acd859d698a1b12663dfe10b9ac70b737
-        - reference: run-chromatography@^2
+          digest: sha256:7640a85e7577945fd98bd70b94e999120b94cb05bfce1147bde97b36cfd3fe44
+        - from: lab-analysis
+          reference: run-chromatography@^2
           kind: Skill
+          package: lab-analysis
           name: run-chromatography
           version: 2.2.0
-          digest: sha256:94c7d9aa982f68cebda247ee4288c1647b246cbba24f2f0e6114c37e50aa359c
+          digest: sha256:31fbe40f0e726cc476ee57fca9dd2d7fbda336bffad229c6a0df20b83f435aff
       environment: staging
       trigger:
         name: sample-registered
@@ -222,9 +227,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: run-chromatography
         version: 2.2.0
-        digest: sha256:94c7d9aa982f68cebda247ee4288c1647b246cbba24f2f0e6114c37e50aa359c
+        digest: sha256:31fbe40f0e726cc476ee57fca9dd2d7fbda336bffad229c6a0df20b83f435aff
       input:
         sampleId: S-004211
       invocation:
@@ -238,9 +244,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: run-spectrometry
         version: 3.1.0
-        digest: sha256:bc64325df38730ad125ee378b671836acd859d698a1b12663dfe10b9ac70b737
+        digest: sha256:7640a85e7577945fd98bd70b94e999120b94cb05bfce1147bde97b36cfd3fe44
       input:
         sampleId: S-004211
       invocation:

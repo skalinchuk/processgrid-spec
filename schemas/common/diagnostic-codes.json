@@ -1465,6 +1465,24 @@
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC007": {
+      "title": "Packages of a decide case do not put every manifest into exactly one package",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC008": {
+      "title": "Process or resolution pinned by a decide case is not what its manifests give",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC009": {
+      "title": "Pin carried by an event or a command of a decide case is not that of its reference",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
     }
   }
 }

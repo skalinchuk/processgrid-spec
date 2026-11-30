@@ -24,7 +24,7 @@ rules:
   - I-WAIT-9
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -91,9 +91,10 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:5c420d264df0b3a60fae66f52c4090df4822552eecea9fd7dad093a97dc5b918
       input:
         sampleId: S-004211
         matrix: soil

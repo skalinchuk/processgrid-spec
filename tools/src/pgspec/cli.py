@@ -1,4 +1,4 @@
-"""Command line: ``pgspec check`` and ``pgspec fmt``."""
+"""Command line: ``pgspec check``, ``pgspec generate``, ``pgspec pins`` and ``pgspec fmt``."""
 
 import argparse
 import sys
@@ -10,7 +10,8 @@ from pgspec.check import Report, run_check, run_format, write_results
 from pgspec.findings import Code, Finding
 from pgspec.generate import GenerationError, differences, generate, write
 from pgspec.pairs import PairError
-from pgspec.repo import RepositoryError, find_root
+from pgspec.pins import rewrite_pins
+from pgspec.repo import RepositoryError, find_root, list_files
 
 EXIT_OK = 0
 EXIT_FINDINGS = 1
@@ -50,6 +51,12 @@ def _parser() -> argparse.ArgumentParser:
     generate.add_argument(
         "--out", type=Path, metavar="DIR", help="write into DIR instead of the repository"
     )
+    pins = commands.add_parser(
+        "pins",
+        parents=[common],
+        help="set the pins of the decide cases to what their manifests give",
+    )
+    pins.add_argument("--check", action="store_true", help="report only, change nothing")
     fmt = commands.add_parser(
         "fmt", parents=[common], help="rewrite JSON and YAML files into canonical form"
     )
@@ -87,7 +94,19 @@ def _generate(arguments: argparse.Namespace, root: Path) -> int:
     return EXIT_OK
 
 
+def _pins(arguments: argparse.Namespace, root: Path) -> int:
+    check_only: bool = arguments.check
+    changed = rewrite_pins(root, list_files(root), write=not check_only)
+    verb = "differs" if check_only else "rewrote"
+    for path in changed:
+        print(f"{verb} {path}")  # noqa: T201 - progress is the output of this program
+    print(f"pgspec pins: {len(changed)} cases with other pins")  # noqa: T201 - the summary
+    return EXIT_FINDINGS if check_only and changed else EXIT_OK
+
+
 def _run(arguments: argparse.Namespace, root: Path) -> int:
+    if arguments.command == "pins":
+        return _pins(arguments, root)
     if arguments.command == "generate":
         return _generate(arguments, root)
     if arguments.command == "check":

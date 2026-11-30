@@ -1,0 +1,341 @@
+formatVersion: 1
+id: decide-subprocess-children-resolve-a-private-name-apart
+type: decide
+title: Two children whose packages each resolve a private name to their own manifest
+description: 'The root of the package `lab-analysis` calls `soil-report` of `lab-soil` and `water-report` of `lab-water`. Each of them calls `normalise@^1`, a private skill of its own package: 1.1.0 in `lab-soil`, 1.2.0 in `lab-water`. The run therefore has two resolutions of the same reference and kind, told apart by `from`. When the soil child has completed, the step completes and `water` is entered: `uses` and the process of `start-subprocess` are the pin of the resolution from `lab-analysis` of `water-report@^1`. By I-RUN-3 the child run `run-7c41a2~2` is then started with the resolution from `lab-water` alone, so that it calls 1.2.0; the companion case `decide-subprocess-child-uses-the-resolution-of-its-package` replays that child.'
+tags:
+  - subprocess
+  - pinning
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-5
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - C-APPLY-9
+  - I-RUN-1
+  - I-RUN-2
+  - I-RUN-3
+  - I-ENTER-2
+  - I-ROUTE-1
+  - I-SUB-1
+  - I-SUB-2
+given:
+  manifests:
+    lab-analysis/processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: soil
+        steps:
+          soil:
+            kind: subprocess
+            uses: soil-report@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: water
+          water:
+            kind: subprocess
+            uses: water-report@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    lab-soil/processes/soil-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: soil-report
+        version: 1.0.0
+        description: Reports the reading of a soil sample.
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: normalise
+        steps:
+          normalise:
+            kind: skill
+            uses: normalise@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: done
+          done:
+            kind: end
+            output:
+              reading: ${ steps.normalise.output.reading }
+    lab-soil/skills/normalise.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: normalise
+        version: 1.1.0
+      spec:
+        description: Normalises the reading of a sample to the reference conditions of the soil laboratory.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_soil.normalise:run
+    lab-water/processes/water-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: water-report
+        version: 1.0.0
+        description: Reports the reading of a water sample.
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: normalise
+        steps:
+          normalise:
+            kind: skill
+            uses: normalise@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: done
+          done:
+            kind: end
+            output:
+              reading: ${ steps.normalise.output.reading }
+    lab-water/skills/normalise.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: normalise
+        version: 1.2.0
+      spec:
+        description: Normalises the reading of a sample to the reference conditions of the water laboratory.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          entrypoint: lab_water.normalise:run
+  packages:
+    lab-analysis:
+      - lab-analysis/processes/sample-analysis.yaml
+    lab-soil:
+      - lab-soil/processes/soil-report.yaml
+      - lab-soil/skills/normalise.yaml
+    lab-water:
+      - lab-water/processes/water-report.yaml
+      - lab-water/skills/normalise.yaml
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:f3f5d045e3d06b571ca113800758a0cf7f8bff40caa36173896e9058316c6689
+      input:
+        sampleId: S-004211
+      pins:
+        - from: lab-analysis
+          reference: soil-report@^1
+          kind: Process
+          package: lab-soil
+          name: soil-report
+          version: 1.0.0
+          digest: sha256:b56db3b48e3119ed457c760a7031250c997fba2d1ffc3b527801fa81a27a466c
+        - from: lab-soil
+          reference: normalise@^1
+          kind: Skill
+          package: lab-soil
+          name: normalise
+          version: 1.1.0
+          digest: sha256:2e0fc6d147dee1ec6bfbc58f7625b5907f7a74c9ff632c55abe5f2753d236f3b
+        - from: lab-analysis
+          reference: water-report@^1
+          kind: Process
+          package: lab-water
+          name: water-report
+          version: 1.0.0
+          digest: sha256:fc918a890feaa5360b37a0fdd28196b1d1d9d3245a63e73d51a3cd0472247bf6
+        - from: lab-water
+          reference: normalise@^1
+          kind: Skill
+          package: lab-water
+          name: normalise
+          version: 1.2.0
+          digest: sha256:0e2a02cc88c2aa095247da2cb98b694e5c54fde234206113997d679a5ebd4087
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: soil#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-soil
+        name: soil-report
+        version: 1.0.0
+        digest: sha256:b56db3b48e3119ed457c760a7031250c997fba2d1ffc3b527801fa81a27a466c
+      input:
+        sampleId: S-004211
+    - type: subprocess.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: soil#1
+      attempt: 1
+      process:
+        kind: Process
+        package: lab-soil
+        name: soil-report
+        version: 1.0.0
+        digest: sha256:b56db3b48e3119ed457c760a7031250c997fba2d1ffc3b527801fa81a27a466c
+      mode: sync
+      runId: run-7c41a2~1
+    - type: subprocess.completed
+      sequence: 4
+      time: '2026-03-02T09:16:00Z'
+      activation: soil#1
+      attempt: 1
+      runId: run-7c41a2~1
+      output:
+        reading: 4.25
+expect:
+  commands:
+    - type: complete-step
+      cause: 4
+      activation: soil#1
+      attempt: 1
+      output:
+        reading: 4.25
+    - type: schedule-step
+      cause: 5
+      activation: water#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-water
+        name: water-report
+        version: 1.0.0
+        digest: sha256:fc918a890feaa5360b37a0fdd28196b1d1d9d3245a63e73d51a3cd0472247bf6
+      input:
+        sampleId: S-004211
+    - type: start-subprocess
+      cause: 5
+      activation: water#1
+      attempt: 1
+      process:
+        kind: Process
+        package: lab-water
+        name: water-report
+        version: 1.0.0
+        digest: sha256:fc918a890feaa5360b37a0fdd28196b1d1d9d3245a63e73d51a3cd0472247bf6
+      mode: sync
+      runId: run-7c41a2~2
+      input:
+        sampleId: S-004211
+  order: ordered

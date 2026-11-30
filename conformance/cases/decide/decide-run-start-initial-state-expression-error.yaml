@@ -24,7 +24,7 @@ rules:
   - I-FINAL-1
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -83,9 +83,10 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:ec5c00d32b81f1972740bdde90825a1fd708a1a6a587b2ad9373b187f71ddda5
       input:
         sampleId: S-004211
         matrix: soil

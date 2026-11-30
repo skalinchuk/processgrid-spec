@@ -24,7 +24,7 @@ rules:
   - I-FINAL-1
 given:
   manifests:
-    processs/sample-analysis.yaml:
+    processes/sample-analysis.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
       metadata:
@@ -134,18 +134,21 @@ given:
       time: '2026-03-02T09:15:00Z'
       runId: run-7c41a2
       process:
+        package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+        digest: sha256:c2c68d1ee389fc73724558911b0514eacca0ce5fd4e4706e15d2aec2ed650bcd
       input:
         sampleId: S-004211
         matrix: soil
       pins:
-        - reference: weigh-sample@^1.2
+        - from: lab-analysis
+          reference: weigh-sample@^1.2
           kind: Skill
+          package: lab-analysis
           name: weigh-sample
           version: 1.2.3
-          digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+          digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
       environment: staging
       trigger:
         name: sample-registered
@@ -161,9 +164,10 @@ given:
       kind: skill
       uses:
         kind: Skill
+        package: lab-analysis
         name: weigh-sample
         version: 1.2.3
-        digest: sha256:fb2793260fd5034d8aa59c356a218b9ce25c00a75ecaa9497ca4fbc734e6b2e9
+        digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
       input:
         sampleId: S-004211
       invocation:

@@ -245,12 +245,16 @@ expect:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `given.manifests` | yes | The manifests, at least one; the checker reports an empty map (`PGC005`). |
+| `given.packages` | no | The package of each manifest: a map from the name of a package to the names of its manifests. Absent, every manifest is in one package, the package of the process of `run.started`. |
+| `given.files` | no | The files the manifests refer to, keyed by their path from the root of the case, as for a [validation case](#validation). Given, it is every such file. |
 | `given.history` | yes | The events of the run so far, oldest first. The list MAY be empty. |
 | `expect.commands` | yes | Every command that must be emitted, and no other. The list MAY be empty. |
 | `expect.order` | yes | `ordered` or `unordered`. |
 | `expect.match` | no | `exact` (the default) or `subset`. |
 
 An event and a command are each an object with a `type`, a non-empty string, and any other members, which are its content. The case format does not define the types of events and commands or their content; they are defined in [`semantics/`](../semantics/README.md), and until their schemas are published the format accepts any content.
+
+**Manifests and pins.** The engine gives its interpreter each manifest with the name of its package ([I-DECIDE-1](../semantics/interpreter.md#the-contract)). When the history begins with `run.started`, its pins MUST be what the manifests of the case give: the `process` and every pin that an event or an expected command carries are the package, name, version and [digest](../docs/versioning.md#the-digest-rule) of a manifest of the case, computed from the manifest and the files it refers to; the `pins` hold exactly the resolutions that the run reaches from its process, by the package that writes each reference ([I-RUN-1](../semantics/interpreter.md#run-start)); and a step's `uses`, or the skill of a call of an agent, is the pin of the resolution of its reference. An engine can therefore verify every pin before it runs a case. A case MAY give manifests that the run does not reach, such as a newer version that a run did not pin. The checker computes the pins independently of any command and reports a case whose pins do not match its manifests (`PGC007` to `PGC009`); `pgspec pins` rewrites them ([tools/README.md](../tools/README.md#conformance-cases)). A decide case MAY also assume that its manifests pass static validation ([I-DECIDE-6](../semantics/interpreter.md#the-contract)), and MUST give manifests that do: a process that a static rule rejects belongs in a validation case.
 
 The engine applies its interpreter to the manifests and the history, as a pure function, and produces a list of commands. The case passes when the emitted commands correspond to the expected commands one to one:
 

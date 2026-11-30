@@ -10,6 +10,7 @@ from pgspec.examples import Outcome, check_cases, check_examples, load_index
 from pgspec.findings import Code, Finding
 from pgspec.formatting import check_file, format_file, is_data
 from pgspec.packages import check_packages
+from pgspec.pins import check_pins
 from pgspec.repo import RepositoryError, list_files
 from pgspec.schemas import load_schemas
 
@@ -91,6 +92,7 @@ def run_check(root: Path) -> Report:
     report.outcomes, findings = check_examples(root, files, schemas, table)
     report.findings.extend(findings)
     report.outcomes.extend(check_cases(root, files, schemas, table))
+    report.findings.extend(check_pins(root, files))
     index, _ = load_index(root, schemas)
     report.outcomes.extend(check_packages(root, files, schemas, index, table))
     for outcome in report.outcomes:
