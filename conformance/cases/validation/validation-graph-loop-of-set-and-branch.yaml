@@ -1,0 +1,72 @@
+formatVersion: 1
+id: validation-graph-loop-of-set-and-branch
+type: validation
+title: A loop of a set step and a branch step
+description: "`bump` counts and `again` routes back to it while the count is below a bound. Nothing on the loop waits or calls a skill, so it could spin within one reaction: the process is rejected before any run starts, although the branch has an exit to an end step. The loop is reported at `again`, the step of the cycle whose identifier comes first by code point."
+tags:
+  - graphs
+rules:
+  - PGV034
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: "1.4.0"
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            count:
+              type: integer
+          required:
+            - count
+          additionalProperties: false
+        initialState:
+          count: 0
+        start: bump
+        steps:
+          bump:
+            kind: set
+            assign:
+              count: "${ state.count + 1 }"
+            next: again
+          again:
+            kind: branch
+            cases:
+              - when: "${ state.count < 5000 }"
+                next: bump
+            default: accept
+          accept:
+            kind: end
+            output:
+              sampleId: "${ input.sampleId }"
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV034
+      pointer: "/spec/steps/again"
+      source: processes/sample-analysis.yaml
+      severity: error
