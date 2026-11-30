@@ -15,16 +15,16 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=90 test/*.test.ts",
-    "checker-ts": "node src/cli.ts"
+    "checker-ts": "node bin/checker-ts.js"
   },
   "dependencies": {
+    "ajv": "8.20.0",
     "jmespath": "0.16.0",
     "jsonata": "2.3.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.2",
-    "ajv": "8.20.0",
     "eslint": "10.14.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2"

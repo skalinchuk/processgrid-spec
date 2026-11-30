@@ -1,5 +1,5 @@
 {
-  "description": "Paired controls in the format of the expression jobs: the reference and the misspelt-field expressions of seven tasks, in the languages each task is written in.",
+  "formatVersion": 1,
   "jobs": [
     {
       "task": "create-intake-route",
@@ -59,7 +59,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.volumeMl > 5.0 && input.status == 'received' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-intake-route",
@@ -119,7 +122,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "volumMl"
+      "expectMisspelt": "volumMl",
+      "value": "${ input.volumMl > 5.0 && input.status == 'received' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-intake-route",
@@ -179,7 +185,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.volumeMl > 5 and input.status = 'received' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-intake-route",
@@ -239,7 +248,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "volumMl"
+      "expectMisspelt": "volumMl",
+      "value": "${ input.volumMl > 5 and input.status = 'received' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-intake-route",
@@ -299,7 +311,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.volumeMl > `5` && input.status == 'received' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-intake-route",
@@ -359,7 +374,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "volumMl"
+      "expectMisspelt": "volumMl",
+      "value": "${ input.volumMl > `5` && input.status == 'received' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-qc-summary",
@@ -469,7 +487,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ steps.measure.output.readings.filter(r, r.value > 0.0).size() }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-qc-summary",
@@ -579,7 +600,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "valeu"
+      "expectMisspelt": "valeu",
+      "value": "${ steps.measure.output.readings.filter(r, r.valeu > 0.0).size() }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-qc-summary",
@@ -689,7 +713,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ $count(steps.measure.output.readings[value > 0]) }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-qc-summary",
@@ -799,7 +826,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "valeu"
+      "expectMisspelt": "valeu",
+      "value": "${ $count(steps.measure.output.readings[valeu > 0]) }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-qc-summary",
@@ -909,7 +939,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ length(steps.measure.output.readings[?value > `0`]) }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-qc-summary",
@@ -1019,7 +1052,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "valeu"
+      "expectMisspelt": "valeu",
+      "value": "${ length(steps.measure.output.readings[?valeu > `0`]) }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-add-payment-approval",
@@ -1082,7 +1118,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.payment.method == 'card' ? input.payment.last4 : input.payment.iban }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-add-payment-approval",
@@ -1145,7 +1184,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "ibna"
+      "expectMisspelt": "ibna",
+      "value": "${ input.payment.method == 'card' ? input.payment.last4 : input.payment.ibna }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-add-payment-approval",
@@ -1208,7 +1250,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.payment.method = 'card' ? input.payment.last4 : input.payment.iban }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-add-payment-approval",
@@ -1271,7 +1316,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "ibna"
+      "expectMisspelt": "ibna",
+      "value": "${ input.payment.method = 'card' ? input.payment.last4 : input.payment.ibna }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-add-payment-approval",
@@ -1334,7 +1382,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.payment.last4 || input.payment.iban }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "change-add-payment-approval",
@@ -1397,7 +1448,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "ibna"
+      "expectMisspelt": "ibna",
+      "value": "${ input.payment.last4 || input.payment.ibna }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-label-template",
@@ -1459,7 +1513,8 @@
       },
       "expectMisspelt": null,
       "value": "Sample ${ input.sampleId } received",
-      "offset": 9
+      "offset": 9,
+      "absentAllowed": false
     },
     {
       "task": "create-label-template",
@@ -1521,7 +1576,8 @@
       },
       "expectMisspelt": "sampelId",
       "value": "Sample ${ input.sampelId } received",
-      "offset": 9
+      "offset": 9,
+      "absentAllowed": false
     },
     {
       "task": "create-label-template",
@@ -1583,7 +1639,8 @@
       },
       "expectMisspelt": null,
       "value": "Sample ${ input.sampleId } received",
-      "offset": 9
+      "offset": 9,
+      "absentAllowed": false
     },
     {
       "task": "create-label-template",
@@ -1645,7 +1702,8 @@
       },
       "expectMisspelt": "sampelId",
       "value": "Sample ${ input.sampelId } received",
-      "offset": 9
+      "offset": 9,
+      "absentAllowed": false
     },
     {
       "task": "create-label-template",
@@ -1707,7 +1765,8 @@
       },
       "expectMisspelt": null,
       "value": "Sample ${ input.sampleId } received",
-      "offset": 9
+      "offset": 9,
+      "absentAllowed": false
     },
     {
       "task": "create-label-template",
@@ -1769,7 +1828,8 @@
       },
       "expectMisspelt": "sampelId",
       "value": "Sample ${ input.sampelId } received",
-      "offset": 9
+      "offset": 9,
+      "absentAllowed": false
     },
     {
       "task": "repair-optional-note",
@@ -1829,7 +1889,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ has(input.note) ? input.note : 'none' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-optional-note",
@@ -1889,7 +1952,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "noet"
+      "expectMisspelt": "noet",
+      "value": "${ has(input.noet) ? input.note : 'none' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-optional-note",
@@ -1949,7 +2015,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ $exists(input.note) ? input.note : 'none' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-optional-note",
@@ -2009,7 +2078,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "noet"
+      "expectMisspelt": "noet",
+      "value": "${ $exists(input.noet) ? input.note : 'none' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-optional-note",
@@ -2069,7 +2141,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.note || 'none' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-optional-note",
@@ -2129,7 +2204,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "noet"
+      "expectMisspelt": "noet",
+      "value": "${ input.noet || 'none' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-nullable-close",
@@ -2189,7 +2267,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.closedAt != null ? input.closedAt : 'open' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-nullable-close",
@@ -2249,7 +2330,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "closedAd"
+      "expectMisspelt": "closedAd",
+      "value": "${ input.closedAd != null ? input.closedAt : 'open' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-nullable-close",
@@ -2309,7 +2393,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.closedAt ? input.closedAt : 'open' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-nullable-close",
@@ -2369,7 +2456,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "closedAd"
+      "expectMisspelt": "closedAd",
+      "value": "${ input.closedAd ? input.closedAt : 'open' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-nullable-close",
@@ -2429,7 +2519,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ input.closedAt || 'open' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "repair-nullable-close",
@@ -2489,7 +2582,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "closedAd"
+      "expectMisspelt": "closedAd",
+      "value": "${ input.closedAd || 'open' }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-tag-filter",
@@ -2549,7 +2645,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ 'urgent' in input.tags && input.tags.distinct().size() > 1 }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-tag-filter",
@@ -2609,7 +2708,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "tgas"
+      "expectMisspelt": "tgas",
+      "value": "${ 'urgent' in input.tgas && input.tags.distinct().size() > 1 }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-tag-filter",
@@ -2669,7 +2771,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": null
+      "expectMisspelt": null,
+      "value": "${ 'urgent' in input.tags }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-tag-filter",
@@ -2729,7 +2834,10 @@
           "additionalProperties": false
         }
       },
-      "expectMisspelt": "tgas"
+      "expectMisspelt": "tgas",
+      "value": "${ 'urgent' in input.tgas }",
+      "offset": 2,
+      "absentAllowed": false
     },
     {
       "task": "create-intake-route",
@@ -2738,6 +2846,9 @@
       "file": "processes/intake.yaml",
       "pointer": "/spec/steps/0/input/id",
       "form": "whole",
+      "value": "${ input.sampleId }",
+      "offset": 2,
+      "absentAllowed": true,
       "text": " input.sampleId ",
       "scope": {
         "input": {

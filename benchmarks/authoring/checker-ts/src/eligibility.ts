@@ -7,7 +7,11 @@
 // no expression of the reference solution has a diagnostic, and some expression of the wrong
 // solution has a diagnostic that names the misspelt field. Nothing is evaluated.
 
+import { readFileSync } from 'node:fs'
+import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js'
 import * as cel from './cel/api.ts'
+import { isPlainPath } from './cel/nodes.ts'
+import { ParseError, parse } from './cel/parser.ts'
 import { codePoints, shifted, toSpec, type Diagnostic, type Json } from './diagnostics.ts'
 import * as jmespath from './jmespath.ts'
 import * as jsonata from './jsonata.ts'
@@ -22,7 +26,7 @@ export const IMPLEMENTATIONS: Record<Language, string> = {
   jmespath: `${jmespath.LIBRARY}, with the names-only check against the schemas over its syntax tree`
 }
 
-/** One expression to judge. */
+/** One expression to judge, as `expression-jobs.schema.json` of the reference checker defines it. */
 export interface Job {
   readonly task: string
   readonly language: Language
@@ -30,76 +34,64 @@ export interface Job {
   readonly file: string
   readonly pointer: string
   readonly form: 'whole' | 'template'
+  /** The whole manifest string that holds the expression, verbatim. */
+  readonly value: string
   /** The expression source between `${` and `}`, verbatim. */
   readonly text: string
-  readonly scope: Readonly<Record<string, Json>>
+  /** The code-point offset of `text` in `value`. */
+  readonly offset: number
+  /** Whether a plain path may read a field that may be absent without a presence test. */
+  readonly absentAllowed: boolean
+  /** The schema of each variable, or null when the expression is only parsed. */
+  readonly scope: Readonly<Record<string, Json>> | null
   readonly expectMisspelt: string | null
-  /** Optional: the whole manifest string, and the code-point offset of `text` in it. */
-  readonly value?: string
-  readonly offset?: number
 }
 
 export class JobError extends Error {}
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+// The schema of the jobs file is the reference checker's; this checker reads it from there.
+const JOBS_SCHEMA = new URL('../../checker/expression-jobs.schema.json', import.meta.url)
+let validateJobs: ValidateFunction | undefined
 
-/** Read the jobs file: an array of jobs, or an object with a member `jobs`. */
+/** Read the jobs file, valid against `expression-jobs.schema.json`. */
 export function readJobs(data: unknown): Job[] {
-  const list = isRecord(data) ? data.jobs : data
-  if (!Array.isArray(list)) throw new JobError('the jobs file holds neither an array of jobs nor an object with "jobs"')
-  return list.map((raw, i) => {
-    const where = `job ${String(i)}`
-    if (!isRecord(raw)) throw new JobError(`${where} is not an object`)
-    const text = (key: string): string => {
-      const value = raw[key]
-      if (typeof value !== 'string') throw new JobError(`${where}: "${key}" is not a string`)
-      return value
-    }
-    const language = text('language')
-    if (!(LANGUAGES as readonly string[]).includes(language)) throw new JobError(`${where}: unknown language "${language}"`)
-    const solution = text('solution')
-    if (solution !== 'reference' && solution !== 'misspelt-field') throw new JobError(`${where}: unknown solution "${solution}"`)
-    const form = text('form')
-    if (form !== 'whole' && form !== 'template') throw new JobError(`${where}: unknown form "${form}"`)
-    const scope = raw.scope
-    if (!isRecord(scope)) throw new JobError(`${where}: "scope" is not an object`)
-    const expect = raw.expectMisspelt ?? null
-    if (expect !== null && typeof expect !== 'string') throw new JobError(`${where}: "expectMisspelt" is neither a string nor null`)
-    const job: Job = {
-      task: text('task'),
-      language: language as Language,
-      solution,
-      file: text('file'),
-      pointer: text('pointer'),
-      form,
-      text: text('text'),
-      scope: scope as Record<string, Json>,
-      expectMisspelt: expect
-    }
-    if (typeof raw.value === 'string' && typeof raw.offset === 'number') {
-      return { ...job, value: raw.value, offset: raw.offset }
-    }
-    return job
-  })
-}
-
-/** The manifest string a job's expression is in, and the offset of the expression, when known. */
-function manifest(job: Job): { value: string; offset: number } | null {
-  if (job.value !== undefined && job.offset !== undefined) return { value: job.value, offset: job.offset }
-  if (job.form === 'whole') return { value: '${' + job.text + '}', offset: 2 }
-  return null
+  validateJobs ??= new Ajv2020({ allErrors: false, strict: true }).compile(JSON.parse(readFileSync(JOBS_SCHEMA, 'utf8')) as object)
+  if (!validateJobs(data)) {
+    const [first] = validateJobs.errors ?? []
+    const where = first === undefined ? '' : first.instancePath || '/'
+    throw new JobError(`the jobs do not match expression-jobs.schema.json: ${where} ${first?.message ?? ''}`.trim())
+  }
+  return (data as { jobs: Job[] }).jobs
 }
 
 /** The diagnostics of one expression, relative to the expression. */
-export function judge(language: Language, text: string, scope: Readonly<Record<string, Json>>, form: 'whole' | 'template'): Diagnostic[] {
+export function judge(job: Pick<Job, 'language' | 'text' | 'scope' | 'absentAllowed'>): Diagnostic[] {
+  const { language, text, scope } = job
+  if (scope === null) return parseOnly(language, text)
   if (language === 'jsonata') return jsonata.checkNames(text, scope)
   if (language === 'jmespath') return jmespath.checkNames(text, scope)
+  // Every expression is checked as a whole value, as the reference checker does.
   const checked = cel.check(text, scope)
-  const out = [...checked.diagnostics]
-  if (form === 'template' && !cel.isTemplatable(checked)) out.push(cel.templateTypeDiagnostic(checked.type, 0, codePoints(text).length))
-  return out
+  if (job.absentAllowed && checked.node !== null && isPlainPath(checked.node)) {
+    // A plain path that is the value of a member may read an absent field: the member is left out.
+    return checked.diagnostics.filter((d) => d.code !== 'PGX205')
+  }
+  return [...checked.diagnostics]
+}
+
+/** The syntax errors of an expression whose scope is not known. */
+function parseOnly(language: Language, text: string): Diagnostic[] {
+  if (language !== 'cel') {
+    // Against no scopes every name is unknown: only the syntax errors are kept.
+    const check = language === 'jsonata' ? jsonata.checkNames : jmespath.checkNames
+    return check(text, {}).filter((d) => d.code !== 'PGX202')
+  }
+  try {
+    return [...parse(text).diagnostics]
+  } catch (error) {
+    if (error instanceof ParseError) return [error.diagnostic]
+    throw error
+  }
 }
 
 export interface Judged {
@@ -112,22 +104,16 @@ export interface Judged {
 
 /** Judge one job and render its diagnostics in the format of the specification. */
 export function judgeJob(job: Job): Judged {
-  const found = judge(job.language, job.text, job.scope, job.form)
-  const where = manifest(job)
-  const placed = found.map((d) => {
-    if (where === null) return shifted(d, 0, null)
-    const cps = codePoints(where.value)
-    const end = where.offset + codePoints(job.text).length
-    return shifted(d, where.offset, cps.slice(0, where.offset).join('') + '\u0000' + cps.slice(end).join(''))
-  })
-  const location = { source: job.file, pointer: job.pointer, spanInManifest: where !== null }
-  const diagnostics = placed.map((d) => toSpec(d, location))
+  const cps = codePoints(job.value)
+  const end = job.offset + codePoints(job.text).length
+  const placeholder = cps.slice(0, job.offset).join('') + '\u0000' + cps.slice(end).join('')
+  const placed = judge(job).map((d) => shifted(d, job.offset, placeholder))
+  const diagnostics = placed.map((d) => toSpec(d, { source: job.file, pointer: job.pointer, spanInManifest: true }))
   const named = (field: string): boolean =>
     placed.some((d) => {
       if (!(d.actual === field || d.message.includes(`'${field}'`))) return false
       // The span must cover the name.
-      const text = codePoints(where === null ? job.text : where.value)
-      return text.slice(d.start, d.end).join('').includes(field)
+      return cps.slice(d.start, d.end).join('').includes(field)
     })
   return { job, diagnostics, names: named }
 }

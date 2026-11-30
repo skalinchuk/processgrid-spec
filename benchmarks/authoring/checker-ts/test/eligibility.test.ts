@@ -21,22 +21,29 @@ type Cell = { pass: boolean; problems?: string[]; reference: { diagnostics: Json
 type Result = { summary: Record<string, { pairs: number; passed: number; allPassed: boolean }>; tasks: { task: string; languages: Record<string, Cell> }[] }
 
 const run = (jobs: unknown): Result => eligibility(readJobs(jobs)) as unknown as Result
+const file = (jobs: Job[]): unknown => ({ formatVersion: 1, jobs })
 
 const scope: Record<string, Json> = {
   input: { type: 'object', properties: { volumeMl: { type: 'number' } }, required: ['volumeMl'], additionalProperties: false }
 }
-const job = (overrides: Partial<Job>): Job => ({
-  task: 't',
-  language: 'cel',
-  solution: 'reference',
-  file: 'p.yaml',
-  pointer: '/spec/when',
-  form: 'whole',
-  text: ' input.volumeMl > 1.0 ',
-  scope,
-  expectMisspelt: null,
-  ...overrides
-})
+const job = (overrides: Partial<Job>): Job => {
+  const text = overrides.text ?? ' input.volumeMl > 1.0 '
+  return {
+    task: 't',
+    language: 'cel',
+    solution: 'reference',
+    file: 'p.yaml',
+    pointer: '/spec/when',
+    form: 'whole',
+    value: '${' + text + '}',
+    text,
+    offset: 2,
+    absentAllowed: false,
+    scope,
+    expectMisspelt: null,
+    ...overrides
+  }
+}
 
 describe('the controls fixture', () => {
   const result = run(controls)
@@ -71,7 +78,7 @@ describe('the controls fixture', () => {
 })
 
 describe('a pair fails', () => {
-  const problems = (jobs: Job[], language = 'cel'): string[] | undefined => run(jobs).tasks[0]?.languages[language]?.problems
+  const problems = (jobs: Job[], language = 'cel'): string[] | undefined => run(file(jobs)).tasks[0]?.languages[language]?.problems
 
   test('when the reference has a diagnostic', () => {
     const found = problems([job({ text: ' input.volumeMl > 1 + 0.5 ' }), job({ solution: 'misspelt-field', text: ' input.volumMl > 1.0 ', expectMisspelt: 'volumMl' })])
@@ -90,35 +97,56 @@ describe('a pair fails', () => {
     ])
   })
 
-  test('a template with an unknown manifest string is placed relative to its expression', () => {
-    const judged = judgeJob(job({ form: 'template', solution: 'misspelt-field', text: ' input.volumMl ', expectMisspelt: 'volumMl' }))
+  test('a template expression is placed in its manifest string and checked as a whole value', () => {
+    const value = 'Volume ${ input.volumMl } ml'
+    const judged = judgeJob(job({ form: 'template', solution: 'misspelt-field', value, text: ' input.volumMl ', offset: 9, expectMisspelt: 'volumMl' }))
     assert.ok(judged.names('volumMl'))
     const [found] = judged.diagnostics
+    assert.ok(found)
     assert.ok(validate(found))
-    assert.equal(found?.span, undefined)
-    assert.match(found?.message as string, /at offset 7 of the expression/)
-    assert.deepEqual(found?.fix, { description: "Replace 'volumMl' with 'volumeMl'." })
+    assert.deepEqual(found.span, { start: 16, end: 23 })
+    assert.deepEqual(found.fix, {
+      description: "Replace 'volumMl' with 'volumeMl'.",
+      replacement: { pointer: '/spec/when', value: 'Volume ${ input.volumeMl } ml' }
+    })
+    assert.deepEqual(judgeJob(job({ form: 'template', value: 'All ${ input }', text: ' input ', offset: 6 })).diagnostics, [])
+  })
+})
+
+describe('the rules of the jobs', () => {
+  const optional: Record<string, Json> = {
+    input: { type: 'object', properties: { note: { type: 'string' } }, required: [], additionalProperties: false }
+  }
+  const codes = (overrides: Partial<Job>): Json[] => judgeJob(job({ scope: optional, ...overrides })).diagnostics.map((d) => d.code ?? null)
+
+  test('absentAllowed lets a plain path read an optional field', () => {
+    assert.deepEqual(codes({ text: ' input.note ', absentAllowed: true }), [])
+    assert.deepEqual(codes({ text: ' input.note ', absentAllowed: false }), ['PGX205'])
+    assert.deepEqual(codes({ text: ' input.note.size() ', absentAllowed: true }), ['PGX205'])
   })
 
-  test('a template expression whose type cannot become text', () => {
-    const judged = judgeJob(job({ form: 'template', text: ' input ' }))
-    assert.deepEqual(judged.diagnostics.map((d) => d.code), ['PGX216'])
+  test('without a scope an expression is only parsed', () => {
+    for (const language of ['cel', 'jsonata', 'jmespath'] as const) {
+      assert.deepEqual(codes({ language, scope: null, text: ' input.anything.atAll ' }), [], language)
+    }
+    assert.deepEqual(codes({ scope: null, text: ' input.a === 1 ' }), ['PGX101'])
+    assert.deepEqual(codes({ scope: null, text: ' input.( ' }), ['PGX001'])
+    assert.deepEqual(codes({ language: 'jsonata', scope: null, text: ' input.( ' }), ['PGX001'])
+    assert.deepEqual(codes({ language: 'jmespath', scope: null, text: ' input.[ ' }), ['PGX001'])
   })
 })
 
 describe('reading the jobs', () => {
-  test('a bare array is read too', () => {
-    assert.equal(readJobs([job({})]).length, 1)
+  test('a file valid against the schema is read', () => {
+    assert.equal(readJobs(file([job({})])).length, 1)
   })
   const wrong: [unknown, RegExp][] = [
-    [{ nothing: 1 }, /neither an array/],
-    [[1], /job 0 is not an object/],
-    [[{ ...job({}), language: 'xpath' }], /unknown language/],
-    [[{ ...job({}), solution: 'other' }], /unknown solution/],
-    [[{ ...job({}), form: 'part' }], /unknown form/],
-    [[{ ...job({}), scope: [] }], /"scope" is not an object/],
-    [[{ ...job({}), expectMisspelt: 3 }], /"expectMisspelt"/],
-    [[{ ...job({}), text: 3 }], /"text" is not a string/]
+    [[job({})], /must be object/],
+    [{ jobs: [] }, /must have required property 'formatVersion'/],
+    [file([{ ...job({}), language: 'xpath' } as unknown as Job]), /\/jobs\/0\/language must be equal to one of the allowed values/],
+    [file([{ ...job({}), offset: 1 }]), /\/jobs\/0\/offset must be >= 2/],
+    [file([{ ...job({}), extra: 1 } as Job]), /must NOT have additional properties/],
+    [file([{ ...job({}), expectMisspelt: 3 } as unknown as Job]), /expectMisspelt must be string,null/]
   ]
   for (const [data, message] of wrong) test(String(message), () => assert.throws(() => readJobs(data), message))
 })
@@ -138,7 +166,7 @@ describe('the command line', () => {
 
   test('usage errors exit with 2', () => {
     const bad = join(dir, 'bad.json')
-    writeFileSync(bad, '{"jobs": 1}')
+    writeFileSync(bad, '{"formatVersion": 1, "jobs": 1}')
     assert.equal(main([], io), 2)
     assert.equal(main(['eligibility', '--jobs', bad], io), 2)
     assert.equal(main(['eligibility', '--unknown'], io), 2)

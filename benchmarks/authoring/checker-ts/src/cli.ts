@@ -1,4 +1,5 @@
-// The command line: `checker-ts eligibility --jobs FILE --out FILE`.
+// The command line: `checker-ts eligibility --jobs FILE --out FILE`, run as
+// `bin/checker-ts.js` or directly as `node src/cli.ts`.
 //
 // Exit status: 0 when the result was written, 2 on a usage error or an unreadable jobs file.
 // Whether the pairs passed is in the result, not in the exit status.
@@ -63,3 +64,6 @@ export function main(argv: readonly string[], io: Output = console_): number {
   }
   return 0
 }
+
+// Run as a program, `node src/cli.ts eligibility …`, as well as through bin/checker-ts.js.
+if (import.meta.main) process.exitCode = main(process.argv.slice(2))
