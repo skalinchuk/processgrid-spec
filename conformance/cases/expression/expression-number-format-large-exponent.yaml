@@ -13,6 +13,6 @@ given:
   expression: string(1e21)
 expect:
   outcome: value
-  value: 1e+21
+  value: '1e+21'
   type:
     type: string
