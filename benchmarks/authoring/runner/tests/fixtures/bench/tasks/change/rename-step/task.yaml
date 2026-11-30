@@ -1,0 +1,6 @@
+id: rename-step
+family: change
+title: Rename a step
+expressions: false
+outputs:
+  - processes/flow.yaml

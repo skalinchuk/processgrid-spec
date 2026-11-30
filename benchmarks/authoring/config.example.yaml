@@ -1,0 +1,74 @@
+# Configuration of a run of the authoring benchmark. Copy it, pin the model identifiers and
+# fill in the prices before a measured run; `authoring-run config --config FILE` lists what is
+# still missing. Keys are never written here: each model names the environment variable that
+# holds its key. See runner/README.md.
+
+# The run stops before any call that could take the spend so far above this, in US dollars.
+spend_cap_usd: 150
+languages:
+  - cel
+  - jsonata
+  - jmespath
+# Correction rounds after the first attempt.
+correction_rounds: 3
+# Seconds to wait for one response.
+timeout_s: 600
+retry:
+  attempts: 4
+  initial_delay_s: 2
+  max_delay_s: 60
+models:
+  - name: anthropic-frontier
+    provider: anthropic
+    model: <pinned identifier of the frontier model>
+    tier: frontier
+    key_env: ANTHROPIC_API_KEY
+    price:
+      input_per_million: <US dollars per million input tokens>
+      output_per_million: <US dollars per million output tokens>
+    max_output_tokens: 16000
+  - name: anthropic-small
+    provider: anthropic
+    model: <pinned identifier of the small model>
+    tier: small
+    key_env: ANTHROPIC_API_KEY
+    price:
+      input_per_million: <US dollars per million input tokens>
+      output_per_million: <US dollars per million output tokens>
+    max_output_tokens: 16000
+  - name: openai-frontier
+    provider: openai
+    model: <pinned identifier of the frontier model>
+    tier: frontier
+    key_env: OPENAI_API_KEY
+    price:
+      input_per_million: <US dollars per million input tokens>
+      output_per_million: <US dollars per million output tokens>
+    max_output_tokens: 16000
+  - name: openai-small
+    provider: openai
+    model: <pinned identifier of the small model>
+    tier: small
+    key_env: OPENAI_API_KEY
+    price:
+      input_per_million: <US dollars per million input tokens>
+      output_per_million: <US dollars per million output tokens>
+    max_output_tokens: 16000
+  - name: google-frontier
+    provider: google
+    model: <pinned identifier of the frontier model>
+    tier: frontier
+    key_env: GEMINI_API_KEY
+    price:
+      input_per_million: <US dollars per million input tokens>
+      output_per_million: <US dollars per million output tokens>
+    max_output_tokens: 16000
+  - name: google-small
+    provider: google
+    model: <pinned identifier of the small model>
+    tier: small
+    key_env: GEMINI_API_KEY
+    price:
+      input_per_million: <US dollars per million input tokens>
+      output_per_million: <US dollars per million output tokens>
+    max_output_tokens: 16000

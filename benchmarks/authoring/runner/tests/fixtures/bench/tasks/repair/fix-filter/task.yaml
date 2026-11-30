@@ -1,0 +1,8 @@
+id: fix-filter
+family: repair
+title: Fix a filter
+expressions: true
+outputs:
+  - processes/filter.yaml
+inexpressible:
+  - jmespath

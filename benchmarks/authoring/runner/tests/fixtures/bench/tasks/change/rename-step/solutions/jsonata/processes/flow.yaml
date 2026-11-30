@@ -1,0 +1,4 @@
+kind: Process
+name: flow
+steps:
+  - name: fetch

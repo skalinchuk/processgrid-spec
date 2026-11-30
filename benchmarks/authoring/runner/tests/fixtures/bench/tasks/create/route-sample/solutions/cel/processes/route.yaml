@@ -1,0 +1,3 @@
+kind: Process
+name: route
+when: "${ input.amount > 100 }"

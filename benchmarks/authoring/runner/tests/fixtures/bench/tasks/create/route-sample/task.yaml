@@ -1,0 +1,6 @@
+id: route-sample
+family: create
+title: Route a sample by amount
+expressions: true
+outputs:
+  - processes/route.yaml

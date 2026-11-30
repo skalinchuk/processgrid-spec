@@ -1,0 +1,3 @@
+kind: Process
+name: filter
+keep: "${ item.size >= 3 }"
