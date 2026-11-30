@@ -96,7 +96,7 @@
           "$ref": "common/name.schema.json"
         },
         "kind": {
-          "description": "The kind of manifest the reference requires.",
+          "description": "The kind of the manifest the reference resolves to. A reference in a position where an agent or a process may stand in the place of a skill is recorded with the kind it resolves to: `Agent` or `Process` when it resolves to one of them, `Skill` only when it resolves to a skill.",
           "type": "string",
           "enum": [
             "Skill",
