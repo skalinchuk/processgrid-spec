@@ -52,7 +52,9 @@ def test_variables_are_values_of_their_types(path: Path, table: DiagnosticTable)
     given = cast("dict[str, JsonValue]", _case(path)["given"])
     variables = cast("dict[str, dict[str, JsonValue]]", given.get("variables") or {})
     for name, variable in variables.items():
-        violations, valid = _problems(f"{path.name}/{name}", variable["type"], variable["value"], table)
+        violations, valid = _problems(
+            f"{path.name}/{name}", variable["type"], variable["value"], table
+        )
         assert violations == [], name
         assert valid is not bool(variable.get("valueOutsideType", False)), name
 
