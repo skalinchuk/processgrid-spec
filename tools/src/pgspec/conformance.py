@@ -1,10 +1,14 @@
 """Running the schema-level validation cases of the suite, as a runner of an engine would.
 
 The checker of this repository is not an engine: it validates documents against their
-schemas and nothing more. It therefore executes exactly the validation cases whose result
-schema validation alone decides — those that give only manifests and expect no diagnostic
-beyond the schema-level codes of the area `S` — and compares what it produces with the
-expectation by the rules of the case format. Every other case awaits an engine.
+schemas and implements no static rule. It therefore executes exactly the validation cases
+whose result schema validation alone decides, and it selects them by what they exercise,
+never by what they expect: a case that gives only manifests, cites no rule beyond the
+schema-level codes of the area `S`, and each of whose manifests violates its schema. A
+manifest that violates its schema takes part in no other rule (validation.md, How the
+rules are applied), so its diagnostics are those of its schema and nothing more. A case
+with a manifest that is valid under its schema depends on every static rule, whatever it
+expects, and awaits an engine like every other case.
 """
 
 import re
@@ -70,8 +74,39 @@ def context_of(case: dict[str, JsonValue]) -> list[str]:
     return [member for member in CONTEXT_MEMBERS if member in given]
 
 
-def awaiting(case: dict[str, JsonValue]) -> str | None:
-    """Return why the checker cannot execute ``case``, or ``None`` when it can."""
+def rules_of(case: dict[str, JsonValue]) -> list[str]:
+    """Return the identifiers of the rules a case cites as the ones it exercises."""
+    rules = case.get("rules")
+    if not isinstance(rules, list):
+        return []
+    return [rule for rule in rules if isinstance(rule, str)]
+
+
+def _manifests(case: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    given = case.get("given")
+    manifests = given.get("manifests") if isinstance(given, dict) else None
+    return manifests if isinstance(manifests, dict) else {}
+
+
+def _is_schema_rule(rule: str) -> bool:
+    return len(rule) > 2 and rule.startswith("PG") and rule[2] == SCHEMA_DIAGNOSTIC_AREA
+
+
+def _diagnose(
+    case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
+) -> dict[str, list["Reported"]]:
+    """Return what schema validation reports for each manifest of ``case``, by its name."""
+    reported: dict[str, list[Reported]] = {}
+    for name, manifest in _manifests(case).items():
+        found = {
+            Reported(name, diagnostic.pointer, diagnostic.code, diagnostic.message)
+            for diagnostic in schemas.diagnose(schema_of(manifest), manifest, table)
+        }
+        reported[name] = sorted(found, key=lambda r: (r.pointer, r.code, r.message))
+    return reported
+
+
+def _awaiting(case: dict[str, JsonValue], reported: dict[str, list["Reported"]]) -> str | None:
     kind = case.get("type")
     if kind != "validation":
         return (
@@ -83,10 +118,27 @@ def awaiting(case: dict[str, JsonValue]) -> str | None:
         return "gives context beyond the manifests, which only an engine applies: " + ", ".join(
             f"`{member}`" for member in context
         )
-    beyond = [code for code in expected_codes(case) if code[2] != SCHEMA_DIAGNOSTIC_AREA]
+    beyond = [rule for rule in rules_of(case) if not _is_schema_rule(rule)]
     if beyond:
-        return "expects diagnostics beyond schema validity: " + ", ".join(beyond)
+        return "exercises rules beyond schema validity: " + ", ".join(beyond)
+    if not reported:
+        return "gives no manifest"
+    accepted = [name for name, found in reported.items() if not found]
+    if accepted:
+        return (
+            "a manifest valid under its schema takes part in the static rules, which only an "
+            "engine checks: " + ", ".join(f"`{name}`" for name in accepted)
+        )
     return None
+
+
+def awaiting(case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable) -> str | None:
+    """Return why the checker cannot execute ``case``, or ``None`` when it can.
+
+    The answer depends on what the case gives and cites, and on what schema validation
+    finds in its manifests; never on what the case expects.
+    """
+    return _awaiting(case, _diagnose(case, schemas, table))
 
 
 @dataclass(frozen=True)
@@ -132,13 +184,20 @@ def execute(case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTab
     additional diagnostics forbidden no reported error or warning that is not expected.
     Every diagnostic of a schema violation has the severity `error`.
     """
-    given = case.get("given")
-    manifests = given.get("manifests") if isinstance(given, dict) else None
-    manifests = manifests if isinstance(manifests, dict) else {}
-    reported: set[Reported] = set()
-    for name, manifest in manifests.items():
-        for diagnostic in schemas.diagnose(schema_of(manifest), manifest, table):
-            reported.add(Reported(name, diagnostic.pointer, diagnostic.code, diagnostic.message))
+    return _compare(case, _diagnose(case, schemas, table))
+
+
+def schema_level_execution(
+    case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
+) -> Execution | None:
+    """Execute ``case`` when the checker can, as `awaiting` decides; ``None`` otherwise."""
+    found = _diagnose(case, schemas, table)
+    return None if _awaiting(case, found) is not None else _compare(case, found)
+
+
+def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Execution:
+    manifests = _manifests(case)
+    reported = {item for items in found.values() for item in items}
     ordered = tuple(sorted(reported, key=lambda r: (r.source, r.pointer, r.code)))
     only = next(iter(manifests)) if len(manifests) == 1 else None
     expect = case.get("expect")
@@ -194,10 +253,11 @@ def entry_for(
     identifier: str, case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
 ) -> Entry:
     """Run or skip one case of the suite and return its entry."""
-    reason = awaiting(case)
+    found = _diagnose(case, schemas, table)
+    reason = _awaiting(case, found)
     if reason is not None:
         return Entry(identifier, "skip", f"awaits an engine: {reason}")
-    execution = execute(case, schemas, table)
+    execution = _compare(case, found)
     if execution.passed:
         return Entry(identifier, "pass")
     return Entry(identifier, "fail", execution.actual(), "; ".join(execution.differences))

@@ -10,7 +10,7 @@ rule of the semantics, which decide cases cite it.
 import re
 from dataclasses import dataclass
 
-from pgspec.conformance import Entry, awaiting, expected_codes
+from pgspec.conformance import Entry, expected_codes
 from pgspec.documents import JsonValue
 from pgspec.pairs import ID_PREFIX
 
@@ -117,10 +117,12 @@ def _validation(cases: list[SuiteCase], entries: dict[str, Entry]) -> list[str]:
     lines = [
         "## Validation cases",
         "",
-        "Whether the checker of this repository executes each validation case. It executes a "
-        "case whose result schema validation alone decides: one that gives only manifests "
-        "and expects no diagnostic beyond the codes of the area `S`. Every other case awaits "
-        "an engine, for the reason given.",
+        "Whether the checker of this repository executes each validation case. The checker "
+        "implements schema validation and no static rule, so it executes a case whose result "
+        "schema validation alone decides: one that gives only manifests, cites no rule beyond "
+        "the codes of the area `S`, and each of whose manifests violates its schema, so that "
+        "it takes part in no other rule. The choice depends on what a case gives and cites, "
+        "never on what it expects. Every other case awaits an engine, for the reason given.",
         "",
         "| Case | Expects | Executed |",
         "| --- | --- | --- |",
@@ -131,7 +133,7 @@ def _validation(cases: list[SuiteCase], entries: dict[str, Entry]) -> list[str]:
         codes = ", ".join(f"`{code}`" for code in expected_codes(case.document)) or "nothing"
         entry = entries[case.identifier]
         if entry.outcome == "skip":
-            executed = "awaits an engine: " + str(awaiting(case.document))
+            executed = str(entry.detail)
         else:
             executed = f"by the checker ({entry.outcome})"
         lines.append(f"| `{case.identifier}` | {codes} | {executed} |")

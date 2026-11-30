@@ -197,25 +197,74 @@ def test_outcome_source_and_severity_are_compared(
     assert not execute(validation({"e.yaml": with_region()}, warning), schemas, table).passed
 
 
-def test_only_schema_level_validation_cases_are_executed() -> None:
-    assert awaiting(validation({"e.yaml": ENVIRONMENT}, {"outcome": "valid"})) is None
-    assert awaiting(validation({"e.yaml": ENVIRONMENT}, wrong())) is None
-    beyond = validation({"e.yaml": ENVIRONMENT}, wrong(code="PGV012"))
-    assert awaiting(beyond) == "expects diagnostics beyond schema validity: PGV012"
-    context = validation({"e.yaml": ENVIRONMENT}, {"outcome": "valid"}, files={}, now="x")
-    assert awaiting(context) == (
+def test_only_schema_level_validation_cases_are_executed(
+    schemas: SchemaSet, table: DiagnosticTable
+) -> None:
+    assert awaiting(validation({"e.yaml": with_region()}, wrong()), schemas, table) is None
+    accepted = validation({"e.yaml": ENVIRONMENT}, {"outcome": "valid"})
+    assert awaiting(accepted, schemas, table) == (
+        "a manifest valid under its schema takes part in the static rules, which only an "
+        "engine checks: `e.yaml`"
+    )
+    cited = validation({"e.yaml": with_region()}, wrong())
+    cited["rules"] = ["PGS005", "PGV012"]
+    assert awaiting(cited, schemas, table) == "exercises rules beyond schema validity: PGV012"
+    context = validation({"e.yaml": with_region()}, wrong(), files={}, now="x")
+    assert awaiting(context, schemas, table) == (
         "gives context beyond the manifests, which only an engine applies: `files`, `now`"
     )
+    assert awaiting(validation({}, {"outcome": "valid"}), schemas, table) == "gives no manifest"
     expression: dict[str, JsonValue] = {
         "type": "expression",
         "expect": {"outcome": "type-error", "code": "PGX201"},
     }
-    assert awaiting(expression) == (
+    assert awaiting(expression, schemas, table) == (
         "a case of the type `expression`: only an engine evaluates expressions and decides commands"
     )
     assert expected_codes(expression) == ["PGX201"]
     odd: dict[str, JsonValue] = {"expect": {"diagnostics": [{"code": 1}, "x"]}}
     assert expected_codes(odd) == []
+
+
+EXPECTATIONS: list[dict[str, JsonValue]] = [
+    {"outcome": "valid"},
+    wrong(),
+    wrong(code="PGV012"),
+    {"outcome": "invalid", "diagnostics": [{"code": "PGV021", "pointer": GUARDRAIL_POINTER}]},
+]
+
+
+@pytest.mark.parametrize("expect", EXPECTATIONS)
+def test_what_a_case_expects_never_decides_whether_it_is_executed(
+    schemas: SchemaSet, table: DiagnosticTable, expect: dict[str, JsonValue]
+) -> None:
+    """A case that depends on a static rule is skipped whichever verdict it expects, and a
+    case that schema validation decides is executed whichever it expects."""
+    accepted = validation({"e.yaml": ENVIRONMENT}, expect)
+    assert entry_for("validation-sample", accepted, schemas, table).outcome == "skip"
+    rejected = validation({"e.yaml": with_region()}, expect)
+    outcome = entry_for("validation-sample", rejected, schemas, table).outcome
+    assert outcome == ("pass" if expect == wrong() else "fail")
+
+
+def test_an_assignability_case_is_skipped_whatever_it_expects(
+    schemas: SchemaSet, table: DiagnosticTable
+) -> None:
+    path = (
+        SUITE
+        / "validation/validation-assignability-references-chain-of-64-references-into-integer.yaml"
+    )
+    case = load_document(path)
+    assert isinstance(case, dict)
+    assert entry_for("chain", case, schemas, table).outcome == "skip"
+    assert entry_for("chain", {**case, "expect": {"outcome": "valid"}}, schemas, table).outcome == (
+        "skip"
+    )
+    uncited = {key: value for key, value in case.items() if key != "rules"}
+    valid: JsonValue = {"outcome": "valid"}
+    for expect in (valid, case["expect"]):
+        entry = entry_for("chain", {**uncited, "expect": expect}, schemas, table)
+        assert entry.outcome == "skip"
 
 
 def test_the_result_document_counts_every_outcome() -> None:
@@ -294,7 +343,7 @@ def test_at_least_sixty_schema_level_cases_are_executed_and_pass(
     for path in suite_cases():
         case = load_document(path)
         assert isinstance(case, dict)
-        if awaiting(case) is not None:
+        if awaiting(case, schemas, table) is not None:
             continue
         executed += 1
         expect = case["expect"]

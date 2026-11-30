@@ -244,8 +244,14 @@ These rules are checked on every case that can be read, whether or not it can be
 validated against the case schema.
 
 A validation case of the suite that is valid against the case schema and is
-*schema-level* — it gives only manifests, and every code it expects is of the area `S` —
-is executed: each manifest is validated against the schema of its `kind`
+*schema-level* is executed. A case is schema-level when it gives only manifests, every
+rule it cites in `rules` is a code of the area `S`, and every one of its manifests violates
+its schema: such a manifest takes part in no other rule ([How the rules are
+applied](../docs/validation.md#how-the-rules-are-applied)), so schema validation alone
+decides the case. The choice never depends on what the case expects: a case with a
+manifest that is valid under its schema depends on the static rules, which the checker
+does not implement, and is skipped whether it expects `valid` or a diagnostic. An executed
+case is run as follows: each manifest is validated against the schema of its `kind`
 (`schemas/<kind>.schema.json`), or against `schemas/common/envelope.schema.json` when it
 is not an object or names no kind, and the diagnostics are compared with the expectation
 by the rules of the case format, `source` and severity included. Every difference is a

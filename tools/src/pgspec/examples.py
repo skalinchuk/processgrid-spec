@@ -18,7 +18,7 @@ from pgspec.config import (
     SCHEMA_SUFFIX,
     SIDECAR_SUFFIX,
 )
-from pgspec.conformance import awaiting, execute
+from pgspec.conformance import schema_level_execution
 from pgspec.diagnostics import Diagnostic, DiagnosticTable
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
@@ -337,9 +337,9 @@ def _unmet(
     path: str, case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
 ) -> list[Finding]:
     """Execute a schema-level validation case of the suite; report it when it is not met."""
-    if awaiting(case) is not None:
+    execution = schema_level_execution(case, schemas, table)
+    if execution is None:
         return []
-    execution = execute(case, schemas, table)
     return [
         Finding(
             path,
