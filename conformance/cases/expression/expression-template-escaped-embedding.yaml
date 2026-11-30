@@ -2,7 +2,7 @@ formatVersion: 1
 id: expression-template-escaped-embedding
 type: expression
 title: "$${ stands for the text ${"
-description: "The manifest string contains `${` only as part of `$${`, so it is a literal and its value is the text with `${` in place of the escape."
+description: "`$${` stands for the text `${` and begins no expression, so the value is the text of the string with `${` in place of the escape."
 tags:
   - templates
 rules:
