@@ -278,6 +278,12 @@ satisfying manifest of the case; `pgspec pins --check` changes nothing and fails
 case would change. A case whose data does not change keeps its text. The code is in
 `src/pgspec/pins.py`.
 
+Every validation case, of the suite and the self-tests, whose manifest is valid under its
+schema and holds a number that does not survive the round trip of canonical JSON
+(`docs/versioning.md`, Canonical JSON) expects `PGV058` at that number, unless it allows
+additional diagnostics: every engine reports it. A number it omits is a finding `PGC010`
+at `/expect`. The generated assignability cases are held to the same rule.
+
 The cases are found before anything else is looked at, so a case never drops out of the
 check: when the case schema is missing or not valid, every case is a finding (`PGC001`),
 is counted in the summary and has the verdict `unevaluated`. A tree without any case
@@ -556,6 +562,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC007` | packages of a decide case do not put every manifest into exactly one package |
 | `PGC008` | process or resolution pinned by a decide case is not what its manifests give |
 | `PGC009` | pin carried by an event or a command of a decide case is not that of its reference |
+| `PGC010` | validation case omits `PGV058` for a number of a manifest that canonical JSON changes |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

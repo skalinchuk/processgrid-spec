@@ -7,11 +7,20 @@ and the input type of a guardrail that checks that input, the target. No express
 stands between them, so the verdict of the edge is the verdict of the algorithm for the
 pair and nothing else: the case expects no diagnostic when the pair is assignable, and
 `PGV021` at the guardrail's `uses` when it is not, conservative pairs included.
+
+The pairs are inputs of the algorithm, compared in exact arithmetic, and some of their
+numbers do not survive the round trip of canonical JSON that a manifest requires. A case
+writes each such number as the nearest number that survives on the same side of every
+other number of the pair, so that the order of the numbers, and with it the verdict, is
+kept and the case stays about assignability alone; it says so in its description.
 """
 
+import math
+from decimal import Decimal
 from pathlib import Path
 
-from pgspec.documents import DocumentError, JsonValue, load_document
+from pgspec.canonical import Number, canonical_text, survives
+from pgspec.documents import DocumentError, JsonDecimal, JsonValue, load_document
 from pgspec.yamltext import dump
 
 PAIRS_DIRECTORY = "spikes/schema-profile/pairs"
@@ -33,6 +42,99 @@ VERDICT: JsonValue = {
 
 class PairError(Exception):
     """A file of pairs that cannot be turned into cases."""
+
+
+# How many doubles a representation moves away from the nearest one, at most.
+_STEPS = 8
+
+
+def _numbers(value: JsonValue) -> list[Number]:
+    if isinstance(value, bool):
+        return []
+    if isinstance(value, int | Decimal):
+        return [value]
+    if isinstance(value, dict):
+        return [number for member in value.values() for number in _numbers(member)]
+    if isinstance(value, list):
+        return [number for item in value for number in _numbers(item)]
+    return []
+
+
+def _has_key(value: JsonValue, key: str) -> bool:
+    if isinstance(value, dict):
+        return key in value or any(_has_key(member, key) for member in value.values())
+    if isinstance(value, list):
+        return any(_has_key(item, key) for item in value)
+    return False
+
+
+def _sign(value: Decimal) -> int:
+    return (value > 0) - (value < 0)
+
+
+def _integral(value: Number) -> bool:
+    return Decimal(value) == Decimal(value).to_integral_value()
+
+
+def _keeps_order(mapping: dict[Number, Number]) -> bool:
+    values = [*mapping, 0]
+    for a in values:
+        for b in values:
+            before = _sign(Decimal(a) - Decimal(b))
+            after = _sign(Decimal(mapping.get(a, a)) - Decimal(mapping.get(b, b)))
+            if before != after:
+                return False
+    return all(_integral(a) == _integral(b) for a, b in mapping.items())
+
+
+def _surviving(number: Number, others: list[Number], origin: str) -> Number:
+    """Return the number nearest ``number`` that survives, on its side of every other."""
+    text = canonical_text(number)
+    if text is None:
+        raise PairError(f"{origin}: the number {number} is beyond the range of a double")
+    value = float(text)
+    for _ in range(_STEPS):
+        written = Decimal(repr(value))
+        candidate: Number = int(written) if isinstance(number, int) else JsonDecimal(repr(value))
+        if _keeps_order({number: candidate, **{other: other for other in others}}):
+            return candidate
+        value = math.nextafter(value, math.inf if written < Decimal(number) else -math.inf)
+    raise PairError(f"{origin}: no number that survives canonical JSON stands for {number}")
+
+
+def representation(
+    source: JsonValue, target: JsonValue, origin: str
+) -> tuple[JsonValue, JsonValue, dict[Number, Number]]:
+    """Return the two schemas of a pair as a manifest can hold them, and what was rewritten.
+
+    Every number that does not survive the round trip of canonical JSON is replaced by the
+    nearest one that does on the same side of every other number of the pair and of zero,
+    and with the same integrality. A pair with `multipleOf` is not rewritten: divisibility
+    is not kept by the order of the numbers.
+    """
+    numbers = _numbers(source) + _numbers(target)
+    inexact = sorted({number for number in numbers if not survives(number)})
+    if not inexact:
+        return source, target, {}
+    if _has_key(source, "multipleOf") or _has_key(target, "multipleOf"):
+        raise PairError(f"{origin}: a pair with multipleOf holds a number canonical JSON changes")
+    exact = sorted({number for number in numbers if survives(number)})
+    mapping = {number: _surviving(number, exact, origin) for number in inexact}
+    if not _keeps_order(mapping):
+        raise PairError(f"{origin}: the numbers that survive canonical JSON change the order")
+
+    def rewrite(value: JsonValue) -> JsonValue:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int | Decimal):
+            return mapping.get(value, value)
+        if isinstance(value, dict):
+            return {key: rewrite(member) for key, member in value.items()}
+        if isinstance(value, list):
+            return [rewrite(item) for item in value]
+        return value
+
+    return rewrite(source), rewrite(target), mapping
 
 
 def _manifests(source: JsonValue, target: JsonValue) -> dict[str, JsonValue]:
@@ -109,6 +211,14 @@ def _case(group: str, pair: dict[str, JsonValue], origin: str) -> dict[str, Json
     )
     if isinstance(note, str):
         description += f" {note}"
+    source, target, rewritten = representation(pair.get("source"), pair.get("target"), origin)
+    if rewritten:
+        written = "; ".join(f"{number} as {mapping}" for number, mapping in rewritten.items())
+        description += (
+            " A manifest holds only numbers that survive the round trip of canonical JSON, so "
+            f"the manifests write {written}: the nearest number that survives on the same "
+            "side of every other number of the pair, which keeps the verdict."
+        )
     expect: dict[str, JsonValue] = {"outcome": "valid"}
     if not expected:
         diagnostic: JsonValue = {
@@ -121,7 +231,7 @@ def _case(group: str, pair: dict[str, JsonValue], origin: str) -> dict[str, Json
     tags: list[JsonValue] = ["assignability", group]
     if conservative:
         tags.append("conservative")
-    manifests: dict[str, JsonValue] = dict(_manifests(pair.get("source"), pair.get("target")))
+    manifests: dict[str, JsonValue] = dict(_manifests(source, target))
     return {
         "formatVersion": 1,
         "id": f"{ID_PREFIX}{group}-{name}",

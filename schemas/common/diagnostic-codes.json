@@ -1507,6 +1507,12 @@
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC010": {
+      "title": "Validation case omits PGV058 for a number that canonical JSON changes",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
     }
   }
 }

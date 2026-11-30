@@ -18,7 +18,7 @@ from pgspec.config import (
     SCHEMA_SUFFIX,
     SIDECAR_SUFFIX,
 )
-from pgspec.conformance import schema_level_execution
+from pgspec.conformance import schema_level_execution, unexpected_inexact_numbers
 from pgspec.diagnostics import Diagnostic, DiagnosticTable
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
@@ -351,6 +351,22 @@ def _unmet(
     ]
 
 
+def _inexact(
+    path: str, case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
+) -> list[Finding]:
+    """Report every number of a manifest that canonical JSON changes and the case omits."""
+    return [
+        Finding(
+            path,
+            Code.CASE_INEXACT_NUMBER,
+            f"the number at {pointer!r} of {name} does not survive the round trip of canonical "
+            "JSON, and the case does not expect PGV058 at it",
+            pointer="/expect",
+        )
+        for name, pointer in unexpected_inexact_numbers(case, schemas, table)
+    ]
+
+
 def _duplicate_ids(owners: dict[str, list[Outcome]]) -> None:
     """Report every case whose ``id`` another case has too, naming the others."""
     for identifier, outcomes in owners.items():
@@ -405,6 +421,8 @@ def check_cases(
         elif document is not None:
             outcome.actual = schemas.diagnose(CASE_SCHEMA_PATH, document[0], table)
             _reject(outcome, Code.CASE_INVALID)
+            if not outcome.findings and isinstance(case, dict):
+                outcome.findings.extend(_inexact(path, case, schemas, table))
             if not outcome.findings and isinstance(case, dict) and is_suite_case(path):
                 outcome.findings.extend(_unmet(path, case, schemas, table))
     _duplicate_ids(owners)

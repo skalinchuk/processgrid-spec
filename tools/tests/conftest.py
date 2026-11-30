@@ -12,8 +12,29 @@ import pytest
 
 from pgspec.check import Report, run_check
 from pgspec.config import DIAGNOSTICS_PATH, JSON_SCHEMA_DIALECT, SPEC_BASE_URI
+from pgspec.diagnostics import DiagnosticTable, load_table
+from pgspec.repo import list_files
+from pgspec.schemas import SchemaSet, load_schemas
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="session")
+def repository_schemas() -> SchemaSet:
+    """Return the schemas of this repository, loaded once for every test that reads them.
+
+    The tests only read them: the set is never changed, and the repository is not
+    changed while the tests run.
+    """
+    loaded, findings, _ = load_schemas(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
+    assert findings == []
+    return loaded
+
+
+@pytest.fixture(scope="session")
+def repository_table() -> DiagnosticTable:
+    """Return the table of schema diagnostics of this repository, loaded once."""
+    return load_table(REPOSITORY_ROOT)
 
 
 class NetworkAccessError(AssertionError):

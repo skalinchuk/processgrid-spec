@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from pgspec.canonical import inexact_numbers, survives
 from pgspec.cli import main
 from pgspec.conformance import (
     ENVELOPE_SCHEMA,
@@ -21,18 +22,18 @@ from pgspec.conformance import (
     schema_of,
 )
 from pgspec.coverage import rule_identifiers, unreachable_schema_codes
-from pgspec.diagnostics import DiagnosticTable, load_table
+from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import JsonValue, load_document, load_yaml
-from pgspec.generate import differences, generate, is_generated_case, write
+from pgspec.generate import Generated, differences, generate, is_generated_case, write
 from pgspec.pairs import (
     AGENT,
     GUARDRAIL_POINTER,
     PAIRS_DIRECTORY,
     PairError,
     generate_pair_cases,
+    representation,
 )
-from pgspec.repo import list_files
-from pgspec.schemas import SchemaSet, load_schemas
+from pgspec.schemas import SchemaSet
 from pgspec.yamltext import dump
 
 from .conftest import REPOSITORY_ROOT, Repo
@@ -40,16 +41,14 @@ from .conftest import REPOSITORY_ROOT, Repo
 SUITE = REPOSITORY_ROOT / "conformance/cases"
 
 
-@pytest.fixture(scope="module")
-def schemas() -> SchemaSet:
-    loaded, findings, _ = load_schemas(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
-    assert findings == []
-    return loaded
+@pytest.fixture
+def schemas(repository_schemas: SchemaSet) -> SchemaSet:
+    return repository_schemas
 
 
-@pytest.fixture(scope="module")
-def table() -> DiagnosticTable:
-    return load_table(REPOSITORY_ROOT)
+@pytest.fixture
+def table(repository_table: DiagnosticTable) -> DiagnosticTable:
+    return repository_table
 
 
 ENVIRONMENT: dict[str, JsonValue] = {
@@ -357,8 +356,19 @@ def test_at_least_sixty_schema_level_cases_are_executed_and_pass(
 # ------------------------------------------------------------------ generated files
 
 
-def test_the_generated_files_are_committed_as_the_generator_writes_them() -> None:
-    generated = generate(REPOSITORY_ROOT)
+@pytest.fixture(scope="module")
+def generated_here() -> Generated:
+    """Return what the generator writes for this repository, generated once for the module.
+
+    A test that changes it changes a copy.
+    """
+    return generate(REPOSITORY_ROOT)
+
+
+def test_the_generated_files_are_committed_as_the_generator_writes_them(
+    generated_here: Generated,
+) -> None:
+    generated = generated_here
     assert differences(generated, REPOSITORY_ROOT) == []
     assert generated.stale == []
 
@@ -420,6 +430,65 @@ def test_pairs_become_cases_of_one_edge(repo: Repo) -> None:
     assert isinstance(manifests, dict)
 
 
+def test_survival_of_a_number_is_that_of_canonical_json() -> None:
+    assert survives(Decimal("0.1"))
+    assert survives(Decimal("2.50"))
+    assert survives(9007199254740992)
+    assert not survives(9007199254740993)
+    assert not survives(Decimal("0.10000000000000000001"))
+    assert not survives(Decimal("1E+400"))
+    assert not survives(10**400)
+    manifest: JsonValue = {"a/b": [True, 1, Decimal("1.00000000000000000000000000001")]}
+    assert list(inexact_numbers(manifest)) == [
+        ("/a~1b/2", Decimal("1.00000000000000000000000000001"))
+    ]
+
+
+def test_a_pair_is_written_with_numbers_that_survive_in_the_same_order() -> None:
+    above = Decimal("1.00000000000000000000000000001")
+    source: JsonValue = {"type": "number", "minimum": above, "maximum": above}
+    target: JsonValue = {"type": "number", "minimum": 1}
+    written, same, mapping = representation(source, target, "p")
+    assert same == target
+    assert mapping == {above: Decimal("1.0000000000000002")}
+    assert written == {"type": "number", "minimum": mapping[above], "maximum": mapping[above]}
+    wide: JsonValue = {"type": "integer", "maximum": 2**63 - 1}
+    _, rewritten, mapping = representation({"type": "integer"}, wide, "p")
+    assert rewritten == {"type": "integer", "maximum": 9223372036854776000}
+    assert isinstance(mapping[2**63 - 1], int)
+    exact: JsonValue = {"type": "number", "maximum": Decimal("0.5")}
+    assert representation(exact, exact, "p") == (exact, exact, {})
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        ({"multipleOf": Decimal("0.1"), "maximum": 9007199254740993}, "multipleOf"),
+        ({"maximum": 10**400}, "beyond the range of a double"),
+        # No double lies strictly between the two bounds, which differ in the 30th digit.
+        (
+            {"minimum": Decimal("1.00000000000000000000000000001"),
+             "maximum": Decimal("1.00000000000000000000000000002")},
+            "survive",
+        ),
+    ],
+)  # fmt: skip
+def test_a_pair_whose_numbers_cannot_be_written_is_an_error(
+    source: dict[str, JsonValue], message: str
+) -> None:
+    with pytest.raises(PairError, match=message):
+        representation(source, {"type": "number"}, "p")
+
+
+def test_every_generated_case_holds_only_numbers_that_survive() -> None:
+    """A conforming validator reports PGV058 for any other number, which no generated
+    case expects: each is about assignability alone."""
+    for path, text in generate_pair_cases(REPOSITORY_ROOT).items():
+        case = load_yaml(text)
+        assert isinstance(case, dict)
+        assert list(inexact_numbers(case["given"])) == [], path
+
+
 def copy_pairs(repo: Repo, text: str) -> None:
     repo.write("spikes/schema-profile/pairs/sample.yaml", text)
 
@@ -441,7 +510,7 @@ def test_a_malformed_file_of_pairs_is_an_error(repo: Repo, text: str, message: s
 
 
 def test_generate_writes_checks_and_removes_stale_cases(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], generated_here: Generated
 ) -> None:
     out = tmp_path / "out"
     assert main(["--root", str(REPOSITORY_ROOT), "generate", "--out", str(out)]) == 0
@@ -454,7 +523,7 @@ def test_generate_writes_checks_and_removes_stale_cases(
         .out.splitlines()[-1]
         .startswith("pgspec generate --check: 0 differences; ")
     )
-    generated = generate(REPOSITORY_ROOT)
+    generated = copy.deepcopy(generated_here)
     generated.stale = ["conformance/cases/validation/validation-assignability-gone.yaml"]
     stale = out / generated.stale[0]
     stale.parent.mkdir(parents=True, exist_ok=True)
@@ -465,9 +534,9 @@ def test_generate_writes_checks_and_removes_stale_cases(
 
 
 def test_check_reports_a_generated_file_that_differs(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], generated_here: Generated
 ) -> None:
-    generated = generate(REPOSITORY_ROOT)
+    generated = generated_here
     root = tmp_path / "root"
     write(generated, root, remove_stale=False)
     results = root / "conformance/results/schema-level.json"
@@ -524,9 +593,10 @@ def test_unreachable_schema_codes_follow_the_keywords_the_schemas_use() -> None:
     assert "PGS099" not in used
 
 
-def test_without_the_pairs_the_committed_generated_cases_stand(tmp_path: Path) -> None:
-    generated = generate(REPOSITORY_ROOT)
-    assert generated.files
+def test_without_the_pairs_the_committed_generated_cases_stand(
+    tmp_path: Path, generated_here: Generated
+) -> None:
+    assert generated_here.files
     # A tree without the pairs: the generated cases are neither written nor stale.
     root = tmp_path / "root"
     shutil.copytree(REPOSITORY_ROOT, root, ignore=shutil.ignore_patterns(".git", ".venv", "pairs"))

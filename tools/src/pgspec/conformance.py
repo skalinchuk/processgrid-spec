@@ -14,6 +14,7 @@ expects, and awaits an engine like every other case.
 import re
 from dataclasses import dataclass
 
+from pgspec.canonical import inexact_numbers
 from pgspec.config import MANIFEST_KINDS, SCHEMA_DIAGNOSTIC_AREA
 from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import JsonValue
@@ -224,6 +225,40 @@ def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Ex
             if (r.source, r.pointer, r.code) not in matched
         )
     return Execution(not differences, ordered, tuple(differences))
+
+
+# The code of a number that does not survive the round trip of canonical JSON.
+INEXACT_NUMBER_CODE = "PGV058"
+
+
+def unexpected_inexact_numbers(
+    case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTable
+) -> list[tuple[str, str]]:
+    """Return each number of a manifest that canonical JSON changes and the case omits.
+
+    Every engine reports such a number with `PGV058` (versioning.md, Canonical JSON), so a
+    validation case whose manifest holds one, valid under its schema, expects `PGV058` at
+    it unless additional diagnostics are allowed. A manifest that violates its schema
+    takes part in no other rule. Each item is the name of the manifest and the pointer.
+    """
+    expect = case.get("expect")
+    expect = expect if isinstance(expect, dict) else {}
+    if case.get("type") != "validation" or expect.get("additionalDiagnostics") == "allowed":
+        return []
+    manifests = _manifests(case)
+    only = next(iter(manifests)) if len(manifests) == 1 else None
+    expected = {
+        (str(item.get("source", only)), str(item.get("pointer")))
+        for item in _expected(case)
+        if item.get("code") == INEXACT_NUMBER_CODE
+    }
+    missing: list[tuple[str, str]] = []
+    for name, manifest in manifests.items():
+        inexact = [pointer for pointer, _ in inexact_numbers(manifest)]
+        if not inexact or schemas.diagnose(schema_of(manifest), manifest, table):
+            continue
+        missing.extend((name, p) for p in inexact if (name, p) not in expected)
+    return missing
 
 
 @dataclass(frozen=True)

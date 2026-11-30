@@ -63,6 +63,7 @@ class Code(StrEnum):
     CASE_PACKAGES_INVALID = "PGC007"
     CASE_PIN_MISMATCH = "PGC008"
     CASE_REFERENCE_MISMATCH = "PGC009"
+    CASE_INEXACT_NUMBER = "PGC010"
 
 
 @dataclass(frozen=True, order=True)

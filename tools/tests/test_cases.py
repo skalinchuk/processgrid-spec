@@ -265,3 +265,34 @@ def test_case_that_cannot_be_read_is_counted_and_unevaluated(repo: Repo) -> None
 def test_cases_of_this_repository_follow_the_documented_rules() -> None:
     report = run_check(REPOSITORY_ROOT)
     assert [f.render() for f in report.sorted_findings() if f.code.value.startswith("PGC")] == []
+
+
+INEXACT = """given:
+  manifests:
+    e.yaml:
+      kind: Environment
+      spec:
+        limit: 9007199254740993
+        ratio: 0.5
+"""
+
+
+def test_a_number_that_canonical_json_changes_must_be_expected(repo: Repo) -> None:
+    suite(repo).schema("schemas/environment.schema.json", {"type": "object"})
+    path = "conformance/selftest/validation/validation-a.yaml"
+    repo.write(path, case("validation-a", extra=INEXACT + "expect:\n  outcome: valid\n"))
+    assert repo.codes() == [
+        f"{path}#/expect: PGC010 the number at '/spec/limit' of e.yaml does not survive the "
+        "round trip of canonical JSON, and the case does not expect PGV058 at it"
+    ]
+    expected = "expect:\n  outcome: invalid\n  diagnostics:\n"
+    expected += "    - code: PGV058\n      pointer: /spec/limit\n"
+    repo.write(path, case("validation-a", extra=INEXACT + expected))
+    assert repo.codes() == []
+    allowed = "expect:\n  outcome: invalid\n  additionalDiagnostics: allowed\n"
+    repo.write(path, case("validation-a", extra=INEXACT + allowed))
+    assert repo.codes() == []
+    # A manifest that violates its schema takes part in no other rule.
+    repo.schema("schemas/environment.schema.json", {"type": "array"})
+    repo.write(path, case("validation-a", extra=INEXACT + "expect:\n  outcome: invalid\n"))
+    assert repo.codes() == []

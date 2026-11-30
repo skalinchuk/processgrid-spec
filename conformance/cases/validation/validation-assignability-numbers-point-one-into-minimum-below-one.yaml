@@ -2,7 +2,7 @@ formatVersion: 1
 id: validation-assignability-numbers-point-one-into-minimum-below-one
 type: validation
 title: "Assignability, numbers: point-one-into-minimum-below-one"
-description: "The assignability pair `point-one-into-minimum-below-one` (numbers) on one edge of type to type: the input type of the agent is the source, and the input type of its input guardrail the target. The algorithm answers that the source is assignable to the target, so the edge holds and no diagnostic is reported."
+description: "The assignability pair `point-one-into-minimum-below-one` (numbers) on one edge of type to type: the input type of the agent is the source, and the input type of its input guardrail the target. The algorithm answers that the source is assignable to the target, so the edge holds and no diagnostic is reported. A manifest holds only numbers that survive the round trip of canonical JSON, so the manifests write 0.99999999999999999999999999999 as 0.9999999999999999: the nearest number that survives on the same side of every other number of the pair, which keeps the verdict."
 tags:
   - assignability
   - numbers
@@ -48,7 +48,7 @@ given:
         description: Screens a value of the target type before the agent reads it.
         input:
           type: number
-          minimum: 0.99999999999999999999999999999
+          minimum: 0.9999999999999999
         output:
           type: object
           properties:
