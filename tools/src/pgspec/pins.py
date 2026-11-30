@@ -124,7 +124,8 @@ def _references_to_files(value: JsonValue) -> Iterator[str]:
             yield from _references_to_files(item)
     elif isinstance(value, dict):
         file = value.get("file")
-        if len(value) == 1 and isinstance(file, str):
+        # A file reference, or the `source` of a code skill, whose `include` lists more.
+        if isinstance(file, str) and not set(value) - {"file", "include"}:
             yield file
         reference = value.get("$ref")
         if isinstance(reference, str) and not reference.startswith("#"):

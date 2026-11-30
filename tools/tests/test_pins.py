@@ -7,6 +7,7 @@ a decide case may assume valid.
 """
 
 import copy
+import posixpath
 from pathlib import Path
 
 import pytest
@@ -57,16 +58,24 @@ def codes(case: Json) -> list[tuple[str, str | None]]:
 # --- The digest rule ----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("example", [1, 2])
-def test_the_digest_is_that_of_the_worked_examples(example: int) -> None:
+@pytest.mark.parametrize(
+    ("example", "location"),
+    [
+        (1, "processes/check-sample-mass.yaml"),
+        (2, "processes/check-sample-mass.yaml"),
+        (3, "skills/tare-balance.yaml"),
+    ],
+)
+def test_the_digest_is_that_of_the_worked_examples(example: int, location: str) -> None:
     marked = blocks()
     manifest = load_yaml(marked[(example, "manifest")][1])
+    base = posixpath.dirname(location)
     files: Json = {
-        f"processes/{path}": body
+        posixpath.normpath(posixpath.join(base, path)): body
         for (number, part), (path, body) in marked.items()
-        if number == example and part == "file" and path is not None
+        if number == example and part.startswith("file ") and path is not None
     }
-    digest = manifest_digest("processes/check-sample-mass.yaml", manifest, files)
+    digest = manifest_digest(location, manifest, files)
     assert digest == marked[(example, "digest")][1].strip()
 
 
@@ -290,7 +299,11 @@ def test_the_rewrite_writes_only_a_case_whose_pins_change(tmp_path: Path) -> Non
     changed_path = target / CHILD.name
     text = changed_path.read_text(encoding="utf-8")
     changed_path.write_text(
-        text.replace("lab_water.normalise:run", "lab_water.normalise:main"), encoding="utf-8"
+        text.replace(
+            "module: lab_water.normalise\n",
+            "module: lab_water.intake\n",
+        ),
+        encoding="utf-8",
     )
     files = [f"conformance/cases/decide/{name}" for name in (APPROVAL.name, CHILD.name)]
     assert rewrite_pins(tmp_path, files, write=False) == [files[1]]
@@ -307,12 +320,24 @@ def test_pgspec_pins_reports_with_check_and_rewrites_without(
 ) -> None:
     path = f"conformance/cases/decide/{CHILD.name}"
     text = CHILD.read_text(encoding="utf-8")
-    repo.write(path, text.replace("lab_water.normalise:run", "lab_water.normalise:main"))
+    repo.write(
+        path,
+        text.replace(
+            "module: lab_water.normalise\n",
+            "module: lab_water.intake\n",
+        ),
+    )
     assert main(["--root", str(repo.root), "pins", "--check"]) == 1
     assert capsys.readouterr().out == f"differs {path}\npgspec pins: 1 cases with other pins\n"
     assert main(["--root", str(repo.root), "pins"]) == 0
     assert capsys.readouterr().out == f"rewrote {path}\npgspec pins: 1 cases with other pins\n"
     assert main(["--root", str(repo.root), "pins", "--check"]) == 0
     finding = Code.CASE_PIN_MISMATCH.value
-    repo.write(path, text.replace("lab_water.normalise:run", "lab_water.normalise:main"))
+    repo.write(
+        path,
+        text.replace(
+            "module: lab_water.normalise\n",
+            "module: lab_water.intake\n",
+        ),
+    )
     assert any(finding in line for line in repo.codes())

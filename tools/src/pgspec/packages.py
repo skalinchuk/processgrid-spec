@@ -792,9 +792,9 @@ class Graph:
         directory = posixpath.dirname(member.path)
         found: set[str] = set()
         for _parts, value in _walk(member.data):
-            relative = (
-                _str(value.get("file")) if isinstance(value, dict) and len(value) == 1 else None
-            )
+            # A file reference, or the `source` of a code skill, whose `include` lists more.
+            names_file = isinstance(value, dict) and not set(value) - {"file", "include"}
+            relative = _str(value.get("file")) if names_file and isinstance(value, dict) else None
             if relative is not None:
                 found.add(package.inside(directory, relative) or "")
         schemas = _Schemas(package, self.root)

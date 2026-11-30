@@ -141,7 +141,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_soil.normalise:run
+          function: run
+          artifact:
+            digest: sha256:08334ec5c3ce7bb3715a5bf8159f3eb1471962bd07340b5cd14365410ae7a6c0
+            name: lab-soil
+            version: 1.0.0
+            module: lab_soil.normalise
     lab-water/processes/water-report.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
@@ -209,7 +214,12 @@ given:
         implementation:
           kind: code
           runtime: python
-          entrypoint: lab_water.normalise:run
+          function: run
+          artifact:
+            digest: sha256:cbb74ddcfccf003d19daf4756f525445693614c36604a57863c7a124d2b1a2a9
+            name: lab-water
+            version: 1.0.0
+            module: lab_water.normalise
   packages:
     lab-analysis:
       - lab-analysis/processes/sample-analysis.yaml
@@ -245,7 +255,7 @@ given:
           package: lab-soil
           name: normalise
           version: 1.1.0
-          digest: sha256:2e0fc6d147dee1ec6bfbc58f7625b5907f7a74c9ff632c55abe5f2753d236f3b
+          digest: sha256:f35e9b0c02d49fb6065039adf89340c62e577b4b545e1b8ebef2b3d836ca8dad
         - from: lab-analysis
           reference: water-report@^1
           kind: Process
@@ -259,7 +269,7 @@ given:
           package: lab-water
           name: normalise
           version: 1.2.0
-          digest: sha256:0e2a02cc88c2aa095247da2cb98b694e5c54fde234206113997d679a5ebd4087
+          digest: sha256:f4dd1e6eb25167572e47c822468424863a78f2c10244fc5da6d293ecf04086f0
       environment: staging
       trigger:
         name: sample-registered
