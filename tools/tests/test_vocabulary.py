@@ -2,10 +2,9 @@
 
 import re
 
-from pgspec.diagnostics import load_table
+from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import load_document
-from pgspec.repo import list_files
-from pgspec.schemas import load_schemas
+from pgspec.schemas import SchemaSet
 
 from .conftest import REPOSITORY_ROOT
 
@@ -15,11 +14,12 @@ DECLARATIONS = "schemas/common/effect-declarations.schema.json"
 CORE = re.compile(r"^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$")
 
 
-def test_core_effects_are_declarations_of_core_names() -> None:
-    schemas, findings, _ = load_schemas(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
-    assert findings == []
+def test_core_effects_are_declarations_of_core_names(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    schemas, table = repository_schemas, repository_table
     vocabulary = load_document(REPOSITORY_ROOT / EFFECTS)
-    assert schemas.diagnose(DECLARATIONS, vocabulary, load_table(REPOSITORY_ROOT)) == []
+    assert schemas.diagnose(DECLARATIONS, vocabulary, table) == []
     assert isinstance(vocabulary, dict)
     assert all(CORE.match(name) for name in vocabulary)
 
@@ -46,11 +46,11 @@ CONNECTION_TYPE_DECLARATIONS = "schemas/common/connection-type-declarations.sche
 BUILT_IN_TYPE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 
 
-def test_built_in_connection_types_are_declarations_of_built_in_names() -> None:
-    schemas, findings, _ = load_schemas(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
-    assert findings == []
+def test_built_in_connection_types_are_declarations_of_built_in_names(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    schemas, table = repository_schemas, repository_table
     vocabulary = load_document(REPOSITORY_ROOT / CONNECTION_TYPES)
-    table = load_table(REPOSITORY_ROOT)
     assert schemas.diagnose(CONNECTION_TYPE_DECLARATIONS, vocabulary, table) == []
     assert isinstance(vocabulary, dict)
     assert set(vocabulary) == {"model-provider"}

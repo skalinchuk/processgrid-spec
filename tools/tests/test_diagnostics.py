@@ -14,9 +14,9 @@ from pgspec.schemas import SchemaSet
 from .conftest import REPOSITORY_ROOT, Repo
 
 
-@pytest.fixture(scope="module")
-def table() -> DiagnosticTable:
-    return load_table(REPOSITORY_ROOT)
+@pytest.fixture
+def table(repository_table: DiagnosticTable) -> DiagnosticTable:
+    return repository_table
 
 
 def diagnose(

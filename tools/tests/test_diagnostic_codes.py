@@ -11,10 +11,10 @@ import re
 from pathlib import Path
 from typing import cast
 
-from pgspec.diagnostics import load_table
+from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import load_document
 from pgspec.repo import list_files
-from pgspec.schemas import load_schemas
+from pgspec.schemas import SchemaSet
 
 from .conftest import REPOSITORY_ROOT
 
@@ -69,11 +69,12 @@ def anchors(path: str) -> set[str]:
     return {slug(h) for h in HEADING.findall(content)} | set(ANCHOR.findall(content))
 
 
-def test_registry_is_valid_under_its_schema() -> None:
-    schemas, findings, _ = load_schemas(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
-    assert findings == []
+def test_registry_is_valid_under_its_schema(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    schemas, table = repository_schemas, repository_table
     document = load_document(REPOSITORY_ROOT / REGISTRY)
-    assert schemas.diagnose(REGISTRY_SCHEMA, document, load_table(REPOSITORY_ROOT)) == []
+    assert schemas.diagnose(REGISTRY_SCHEMA, document, table) == []
 
 
 def test_every_code_is_listed_once() -> None:

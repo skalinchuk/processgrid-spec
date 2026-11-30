@@ -5,21 +5,21 @@ from typing import Any
 
 import pytest
 
-from pgspec.diagnostics import DiagnosticTable, load_table
+from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import DocumentError, JsonValue, exact_number, load_json, load_yaml
 from pgspec.findings import Code
 from pgspec.schemas import SchemaSet, is_multiple
 
-from .conftest import REPOSITORY_ROOT, Repo
+from .conftest import Repo
 
 type Loader = Callable[[str], Any]
 
 LIMIT = 9007199254740992  # 2**53: the next integer is not a binary float
 
 
-@pytest.fixture(scope="module")
-def table() -> DiagnosticTable:
-    return load_table(REPOSITORY_ROOT)
+@pytest.fixture
+def table(repository_table: DiagnosticTable) -> DiagnosticTable:
+    return repository_table
 
 
 def codes(schema: str, instance: JsonValue, table: DiagnosticTable) -> list[str]:

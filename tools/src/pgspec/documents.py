@@ -15,6 +15,7 @@ import re
 from collections.abc import Iterable, Iterator
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
@@ -224,7 +225,16 @@ def _core_resolvers() -> dict[str, list[tuple[str, re.Pattern[str]]]]:
     return resolvers
 
 
-class _CoreLoader(yaml.SafeLoader):
+# The parser of libyaml composes the same nodes as the one written in Python, many times
+# faster; PyYAML has it when it was built with libyaml, as its wheels are.
+# The two expose the same interface; the type checkers are given the one written in Python.
+if TYPE_CHECKING:
+    _SafeLoader = yaml.SafeLoader
+else:
+    _SafeLoader = yaml.CSafeLoader if yaml.__with_libyaml__ else yaml.SafeLoader
+
+
+class _CoreLoader(_SafeLoader):
     """Composes nodes with the tags of the YAML 1.2 core schema."""
 
     # Replaces the YAML 1.1 resolvers of the base class (which read `yes`, `on`, `012`
