@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/benchmarks/authoring/checker/expression-jobs.schema.json",
+  "title": "Expression jobs of the paired controls",
+  "description": "The file `authoring-check expressions` writes: every embedded expression of the output files of the reference solution and of the control wrong/misspelt-field of every task with expressions, in every language the task does not declare inexpressible, with the scope it is checked in. A checker of any ecosystem judges these jobs to fill its column of the eligibility table, so that every checker judges the same inputs.",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "description": "The version of this format.",
+      "type": "integer",
+      "const": 1
+    },
+    "jobs": {
+      "description": "The jobs, ordered by task, language, solution, file, pointer and offset.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/job"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "jobs"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "job": {
+      "description": "One embedded expression to check, without evaluating it.",
+      "type": "object",
+      "properties": {
+        "task": {
+          "description": "The identifier of the task.",
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "description": "The expression language of the solution.",
+          "type": "string",
+          "enum": [
+            "cel",
+            "jsonata",
+            "jmespath"
+          ]
+        },
+        "solution": {
+          "description": "Which member of the paired control the expression comes from: the reference solution, or the wrong solution with one misspelt field.",
+          "type": "string",
+          "enum": [
+            "reference",
+            "misspelt-field"
+          ]
+        },
+        "file": {
+          "description": "The package-relative path of the file that holds the expression.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pointer": {
+          "description": "The JSON pointer of the manifest string that holds the expression.",
+          "type": "string",
+          "pattern": "^(/([^/~]|~[01])*)*$"
+        },
+        "form": {
+          "description": "`whole` when the string is exactly this one embedded expression, `template` when the expression is one part of a template.",
+          "type": "string",
+          "enum": [
+            "whole",
+            "template"
+          ]
+        },
+        "text": {
+          "description": "The source of the expression: the text between `${` and its closing `}`, whitespace included.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "The position, in code points from zero, of `text` in the manifest string, so that a span inside the expression can be given in the string.",
+          "type": "integer",
+          "minimum": 2
+        },
+        "absentAllowed": {
+          "description": "Whether the string is a whole value that is the value of a member of an object: a plain path there may read a field that may be absent without a presence test, and the member is then left out.",
+          "type": "boolean"
+        },
+        "scope": {
+          "description": "The variables of the expression and the type of each, a self-contained schema of the type profile without references; `null` when the reference checker derives no scope at the location or a type the expression reads is not known, and the expression is then only parsed.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "description": "The type of one variable, a schema of the type profile. It is open because it is a schema, which this format does not restate."
+          }
+        },
+        "expectMisspelt": {
+          "description": "For a job of the wrong solution, the misspelt field name that a diagnostic of one of its jobs must name; `null` for a job of the reference solution, which must have no diagnostic.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "task",
+        "language",
+        "solution",
+        "file",
+        "pointer",
+        "form",
+        "text",
+        "offset",
+        "absentAllowed",
+        "scope",
+        "expectMisspelt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

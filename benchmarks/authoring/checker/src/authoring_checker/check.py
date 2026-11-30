@@ -1,0 +1,370 @@
+"""Checking a solution of a task: validity, the assertions and the behaviour of expressions."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import cast
+
+from authoring_checker.expressions.cel.evaluator import portable_regex
+from authoring_checker.expressions.cel.nodes import path_of
+from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
+from authoring_checker.languages import (
+    LANGUAGES,
+    Checked,
+    ExpressionError,
+    Language,
+    language,
+    plain_path_node,
+)
+from authoring_checker.report import JsonDiagnostic, make, sort_key
+from authoring_checker.spec import READING_CODES, find_spec_root, validate_texts
+from authoring_checker.static import Site, StaticResult, check_static
+from authoring_checker.task import Assertion, Behaviour, Case, Task, load_task
+
+MANIFEST_SUFFIXES = (".yaml", ".yml")
+SCOPE_NAMES = ("input", "state", "steps")
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """The result of checking a solution."""
+
+    solved: bool
+    diagnostics: tuple[dict[str, Json], ...]
+    checks: Mapping[str, bool]
+
+    def to_json(self) -> dict[str, Json]:
+        """The result as JSON data."""
+        return {
+            "solved": self.solved,
+            "checks": dict(self.checks),
+            "diagnostics": list(self.diagnostics),
+        }
+
+
+@dataclass
+class Validity:
+    """The validity of a set of files: diagnostics, data and expression sites."""
+
+    diagnostics: list[JsonDiagnostic] = field(default_factory=list[JsonDiagnostic])
+    data: dict[str, Json] = field(default_factory=dict[str, Json])
+    valid: set[str] = field(default_factory=set[str])
+    static: StaticResult = field(default_factory=StaticResult)
+
+
+def check_files(files: Mapping[str, str], language_name: str, spec_root: Path) -> Validity:
+    """Read, schema-validate and statically check the files of a package."""
+    out = Validity()
+    manifests = {p: text for p, text in files.items() if p.endswith(MANIFEST_SUFFIXES)}
+    others = {p: text for p, text in files.items() if p not in manifests}
+    reports = validate_texts(spec_root, manifests)
+    unchecked: set[str] = set()
+    for path in sorted(manifests):
+        report = reports[path]
+        for found in report.diagnostics:
+            out.diagnostics.append(_schema_diagnostic(found, path, report.readable))
+        if not report.readable:
+            continue
+        data = load_yaml(manifests[path])
+        out.data[path] = data
+        if report.diagnostics:
+            metadata = data.get("metadata") if isinstance(data, dict) else None
+            if isinstance(metadata, dict) and isinstance(metadata.get("name"), str):
+                unchecked.add(str(metadata["name"]))
+        else:
+            out.valid.add(path)
+    for path, text in others.items():
+        if path.endswith(".json"):
+            out.data.setdefault(path, _json_or_none(text))
+    out.static = check_static(
+        {p: out.data[p] for p in sorted(out.valid)},
+        language(language_name),
+        spec_root,
+        files=others,
+        unchecked_names=frozenset(unchecked),
+    )
+    out.diagnostics.extend(out.static.diagnostics)
+    return out
+
+
+def _json_or_none(text: str) -> Json:
+    import json  # noqa: PLC0415 - only for the rare JSON file of a package
+
+    try:
+        return cast("Json", json.loads(text))
+    except json.JSONDecodeError:
+        return None
+
+
+def _schema_diagnostic(found: dict[str, Json], source: str, readable: bool) -> JsonDiagnostic:
+    if readable:
+        return {
+            "code": found["code"],
+            "severity": found.get("severity", "error"),
+            "pointer": found.get("pointer", ""),
+            "source": source,
+            "message": found.get("message", "The value is not valid under the schema."),
+        }
+    code = str(found.get("code"))
+    line = found.get("line")
+    message = str(found.get("message", "The file cannot be read."))
+    if line is not None:
+        message = f"Line {line}: {message}"
+    return make(READING_CODES.get(code, "PGV001"), message, source, "")
+
+
+def check_solution(
+    task_dir: Path, language: str, files: Mapping[str, str], *, spec_root: Path | None = None
+) -> CheckResult:
+    """Check the files a model returned for a task, in one expression language.
+
+    `files` maps package-relative paths to text; the start files of the task are added for the
+    paths it does not give.
+    """
+    if language not in LANGUAGES:
+        raise ValueError(f"unknown language '{language}'")
+    task = load_task(task_dir)
+    root = spec_root or find_spec_root(task_dir)
+    return _Checker(task, language, root).check({**task.start_files(), **dict(files)})
+
+
+class _Checker:
+    def __init__(self, task: Task, language_name: str, spec_root: Path) -> None:
+        self.task = task
+        self.language_name = language_name
+        self.language: Language = language(language_name)
+        self.spec_root = spec_root
+
+    def check(self, files: dict[str, str]) -> CheckResult:
+        task = self.task
+        if self.language_name in task.inexpressible:
+            diagnostic = make(
+                "PGB006",
+                f"The task cannot be expressed in {self.language_name}; it counts as not solved.",
+                task.outputs[0] if task.outputs else "task.yaml",
+                "",
+            )
+            checks = {"validity": False, "assertions": False, "behaviour": False}
+            return CheckResult(False, (diagnostic,), checks)
+        missing = [
+            make(
+                "PGB001",
+                f"The file '{path}' is required but was not returned.",
+                path,
+                "",
+                fix=f"Return the file '{path}' as a fenced block with path={path}.",
+            )
+            for path in task.outputs
+            if path not in files
+        ]
+        validity = check_files(files, self.language_name, self.spec_root)
+        validity_diagnostics = sorted([*missing, *validity.diagnostics], key=sort_key)
+        valid = not any(d.get("severity") == "error" for d in validity_diagnostics)
+        assertion_diagnostics, assertions_ok = self.assertions(validity)
+        behaviour_diagnostics, behaviour_ok = self.behaviour(validity)
+        diagnostics = _unique(
+            [*validity_diagnostics, *assertion_diagnostics, *behaviour_diagnostics]
+        )
+        checks = {"validity": valid, "assertions": assertions_ok, "behaviour": behaviour_ok}
+        return CheckResult(all(checks.values()), tuple(diagnostics), checks)
+
+    # Assertions.
+
+    def assertions(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool]:
+        out: list[JsonDiagnostic] = []
+        ok = True
+        for assertion in self.task.assertions:
+            if assertion.file not in validity.data:
+                ok = False
+                continue
+            problem = _assertion_problem(assertion, validity.data[assertion.file])
+            if problem is not None:
+                ok = False
+                because = assertion.because.rstrip(".")
+                out.append(
+                    make(
+                        "PGB002",
+                        f"{because}: {problem}." if because else f"{problem}.",
+                        assertion.file,
+                        assertion.pointer,
+                    )
+                )
+        return out, ok
+
+    # Behaviour.
+
+    def behaviour(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool]:
+        out: list[JsonDiagnostic] = []
+        ok = True
+        for entry in self.task.behaviour:
+            found = self.behaviour_entry(entry, validity)
+            if found is None:
+                ok = False
+                continue
+            if found:
+                ok = False
+                out.extend(found)
+        return out, ok
+
+    def behaviour_entry(self, entry: Behaviour, validity: Validity) -> list[JsonDiagnostic] | None:
+        """The diagnostics of one entry; None when it fails for a reason already reported."""
+        if entry.file not in validity.valid:
+            return None
+        present, value = resolve(validity.data[entry.file], entry.pointer)
+        site = validity.static.sites.get((entry.file, entry.pointer))
+        if not present or not isinstance(value, str) or site is None:
+            return [
+                make(
+                    "PGB005",
+                    "The location the task tests holds no expression.",
+                    entry.file,
+                    entry.pointer,
+                )
+            ]
+        if site.scope is not None and not site.ok:
+            return None
+        if site.scope is None and not entry.types:
+            return [
+                make(
+                    "PGB005",
+                    "The scope of this expression is not known and the task gives no types.",
+                    entry.file,
+                    entry.pointer,
+                )
+            ]
+        schemas: dict[str, Json] = {**(site.scope or {}), **entry.types}
+        out: list[JsonDiagnostic] = []
+        for case in entry.cases:
+            problem = self.run_case(site, schemas, case)
+            if problem is not None:
+                out.append(make(problem[0], problem[1], entry.file, entry.pointer))
+        return out
+
+    def run_case(self, site: Site, schemas: dict[str, Json], case: Case) -> tuple[str, str] | None:
+        values = _rename_item(dict(case.scope), schemas)
+        narrowed = _narrow(schemas, values)
+        checked = self.language.check(site.value, narrowed)
+        excused = site.member and checked.whole and checked.plain_path
+        remaining = [d for d in checked.diagnostics if not (excused and d.code == "PGX205")]
+        given = _render(case.scope)
+        if remaining:
+            return (
+                "PGB005",
+                f"The case with {given} cannot be checked: {remaining[0].message}",
+            )
+        try:
+            if checked.diagnostics:
+                result, absent = _follow(checked, values)
+            else:
+                result, absent = self.language.evaluate(checked, narrowed, values), False
+        except ExpressionError as failure:
+            if case.error:
+                return None
+            return ("PGB004", f"With {given} the expression ends in an error: {failure}")
+        if case.error:
+            return ("PGB004", f"With {given} the expression gives {_render(result)}, not an error.")
+        if absent:
+            return ("PGB003", f"With {given} the value is absent and the member is left out.")
+        if not json_equal(result, case.expect):
+            return (
+                "PGB003",
+                f"With {given} the expression gives {_render(result)}, "
+                "which is not what the task requires.",
+            )
+        return None
+
+
+def _follow(checked: Checked, values: Mapping[str, Json]) -> tuple[Json, bool]:
+    """Evaluate a whole-value plain path by following it through the data."""
+    expression = next(p for p in checked.parts if hasattr(p, "expression"))
+    node = plain_path_node(str(getattr(expression, "expression", "")))
+    path = path_of(node) if node is not None else None
+    if path is None:  # pragma: no cover - a plain path always has one
+        raise ExpressionError("not a plain path")
+    current: Json = values.get(path[0])
+    for kind, key in path[1]:
+        if kind == "field" and isinstance(current, dict) and key in current:
+            current = current[str(key)]
+        elif kind == "index" and isinstance(current, list) and isinstance(key, int):
+            if key >= len(current):
+                raise ExpressionError(f"index {key} is out of range")
+            current = current[key]
+        else:
+            return None, True
+    return current, False
+
+
+def _rename_item(values: dict[str, Json], schemas: Mapping[str, Json]) -> dict[str, Json]:
+    """Give the generic name `item` of a case the name the map step gives its item."""
+    if "item" in values and "item" not in schemas:
+        names = [n for n in schemas if n not in SCOPE_NAMES]
+        if len(names) == 1:
+            values[names[0]] = values.pop("item")
+    return values
+
+
+def _narrow(schemas: Mapping[str, Json], values: Mapping[str, Json]) -> dict[str, Json]:
+    """The schemas of the scopes a case gives; `steps` reduced to the steps it gives."""
+    out: dict[str, Json] = {}
+    for name in values:
+        schema = schemas.get(name, {})
+        steps = values[name]
+        if name == "steps" and isinstance(schema, dict) and isinstance(steps, dict):
+            properties = schema.get("properties")
+            properties = properties if isinstance(properties, dict) else {}
+            kept = {k: v for k, v in properties.items() if k in steps}
+            schema = {**schema, "properties": kept, "required": cast("Json", sorted(kept))}
+        out[name] = schema
+    return out
+
+
+def _render(value: Json) -> str:
+    import json  # noqa: PLC0415
+
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def _assertion_problem(assertion: Assertion, document: Json) -> str | None:
+    present, value = resolve(document, assertion.pointer)
+    op = assertion.op
+    if op == "absent":
+        return f"{assertion.pointer} is present" if present else None
+    if not present:
+        return f"nothing is at {assertion.pointer}"
+    if op == "exists":
+        return None
+    if op == "equals":
+        return None if json_equal(value, assertion.value) else f"found {_render(value)}"
+    if op == "contains":
+        return None if _contains(value, assertion.value) else f"found {_render(value)}"
+    if op == "matches":
+        if not isinstance(value, str) or not isinstance(assertion.value, str):
+            return f"found {_render(value)}, not a string"
+        if re.search(portable_regex(assertion.value), value) is None:
+            return f"found {_render(value)}"
+        return None
+    count = len(value) if isinstance(value, list | dict) else None
+    if count == assertion.value:
+        return None
+    return f"found {count} items" if count is not None else f"found {_render(value)}"
+
+
+def _contains(value: Json, wanted: Json) -> bool:
+    if isinstance(value, list):
+        return any(json_equal(item, wanted) for item in value)
+    if isinstance(value, str):
+        return isinstance(wanted, str) and wanted in value
+    if isinstance(value, dict) and isinstance(wanted, dict):
+        return all(k in value and json_equal(value[k], v) for k, v in wanted.items())
+    return False
+
+
+def _unique(items: list[JsonDiagnostic]) -> list[JsonDiagnostic]:
+    seen: list[JsonDiagnostic] = []
+    for item in items:
+        if item not in seen:
+            seen.append(item)
+    return seen

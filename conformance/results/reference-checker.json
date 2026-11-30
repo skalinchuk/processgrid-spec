@@ -1,0 +1,4851 @@
+{
+  "formatVersion": 1,
+  "engine": {
+    "name": "authoring-benchmark-reference-checker",
+    "version": "0.1.0"
+  },
+  "specVersion": "0.1.0",
+  "cases": [
+    {
+      "id": "decide-agent-approval-granted-calls-the-tool",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-budget-stops-the-next-model-call",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-entry-calls-the-input-guardrail",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-every-tool-call-rejected-begins-the-next-turn",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-guardrail-approval-denied-fails-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-guardrail-verdict-fails-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-guardrail-without-verdict-fails-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-input-guardrail-passes-and-turn-one-begins",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-invalid-output-fails-without-retry",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-model-call-failure-is-retried",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-model-retry-timer-calls-the-model-again",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-output-goes-to-the-output-guardrail",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-output-guardrail-needs-an-approval",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-output-guardrail-passes-and-the-step-completes",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-resumes-without-repeating-tool-calls",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-timeout-while-a-model-call-waits-for-retry",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-tool-calls-of-a-turn",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-tool-result-while-an-approval-waits",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-agent-tools-in-the-last-turn-exceed-max-turns",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-branch-condition-evaluation-fails",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-branch-default-to-end-with-failure",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-cancellation-cancels-every-activation-depth-first",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-cancellation-leaves-a-detached-child-running",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-condition-true-at-entry-completes-at-once",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-condition-wait-completes-when-the-state-changes",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-empty-history-emits-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-entry-input-evaluation-fails",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-answer-completes-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-assignee-that-is-not-a-principal",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-claim-and-delegation-emit-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-due-time-marks-the-task-overdue",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-entry-creates-the-task",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-entry-lists-each-assignee-once",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-escalation-timeout-fails-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-timeout-completes-with-the-default-answer",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-timeout-escalates-once",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-timeout-fails-by-default",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-identifier-at-its-bound-is-emitted",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-identifier-over-its-bound-fails-the-run",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-last-event-with-cause-emits-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-loop-limit-stops-a-loop-that-waits-for-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-entry-starts-up-to-its-concurrency",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-failing-item-cancels-the-others",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-item-completes-and-the-next-starts",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-last-item-joins-in-index-order",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-over-an-empty-list-completes-at-once",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-timeout-cancels-running-items",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-unbounded-starts-every-item",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-on-error-typed-failure-fails-the-scope",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-all-completes-with-every-branch",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-all-fails-at-the-first-failed-branch",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-entry-and-a-false-condition",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-first-completes-with-the-first-branch",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-first-fails-when-every-branch-failed",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-first-ignores-a-failure-while-a-branch-runs",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-parallel-timeout-cancels-every-branch",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-backoff-is-capped-by-max-delay",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-backoff-rounds-down",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-exhausted-fails-the-run",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-first-failure-is-retried",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-on-unlisted-error-routes-to-on-error",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-timer-schedules-the-next-attempt",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-retry-without-backoff-has-no-delay",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-run-start-enters-the-start-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-run-start-initial-state-expression-error",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-run-start-initial-state-set-and-end",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-run-start-uses-the-pinned-version",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-set-assignment-evaluation-fails",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-available-at-entry-is-consumed",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-before-its-wait-stays-available",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-completes-the-waiting-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-scalar-payload",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-signal-without-payload",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-untyped-wait-delivers-a-scalar-payload",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-untyped-wait-without-payload-at-arrival",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-signal-with-a-wrong-payload-ends-no-wait",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-skill-completed-routes-through-a-branch",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-skill-started-emits-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-stale-result-after-timeout-emits-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-child-identifier-too-long",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-child-uses-the-resolution-of-its-package",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-children-resolve-a-private-name-apart",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-completed-child-completes-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-detached-then-sync",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-failure-is-retried",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-retry-starts-a-new-child",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-subprocess-timeout-cancels-the-child",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-timeout-of-a-running-skill-routes-to-on-error",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-timeout-while-waiting-for-a-retry",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-wait-duration-starts-its-timers",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-wait-timeout-cancels-the-wait-timer",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-wait-timer-fires-and-the-run-completes",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-wait-until-timestamp-in-utc",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-division-by-zero",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-division-by-zero-in-filter",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-division-by-zero-in-macro",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-double-of-decimal-comma",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-duration-of-bad-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-greatest-of-empty-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-index-outside-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-infinite-result",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-int-of-large-double",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-int-of-non-number",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-integer-beyond-int-range",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-missing-map-key",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-missing-map-key-by-selection",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-negative-index",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-overflow-addition",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-overflow-division",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-overflow-negation",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-overflow-subtraction",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-remainder-by-zero",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-slice-beyond-end",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-slice-negative-start",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-slice-start-after-end",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-timestamp-of-bad-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-timestamp-out-of-range",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-value-outside-type-fraction-for-integer",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-value-outside-type-missing-required-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-evaluation-value-outside-type-string-for-number",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-distinct",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-distinct-objects",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-greatest-and-least-of-lists",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-greatest-and-least-readings",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-greatest-ints",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-greatest-single",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-least-doubles",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-lower-ascii",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-lower-ascii-enum",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-slice",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-slice-empty",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-extension-upper-ascii",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-double-conversions",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-int-conversions",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-matches-both-styles",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-matches-dollar-is-end-of-input",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-matches-dot-excludes-carriage-return",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-matches-space-class-includes-vertical-tab",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-size-forms",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-string-of-duration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-string-of-int-and-bool",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-string-of-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-string-of-timestamp-with-fraction",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-function-string-tests",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-absent-path-with-default",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-add-duration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-any-item-matches",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-arithmetic-line-total",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-build-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-combine-conditions",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-compare-integer-with-threshold",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-compare-number-with-integer-threshold",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-compare-step-output-with-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-compare-two-fields",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-concatenate-lists",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-concatenate-strings",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-conditional-value",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-count-above-state-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-count-matching-items",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-decimal-sum-exact",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-deep-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-default-for-absent-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-default-for-absent-field-2",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-default-for-absent-field-3",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-discriminated-union-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-distinct-strings",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-every-item-matches",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-every-tenth",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-field-is-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-filter-by-another-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-filter-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-first-item",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-interpolate-field-into-text",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-interpolate-number-into-text",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-item-at-index",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-key-in-map",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-largest-and-smallest",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-list-field-contains-value",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-list-is-empty",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-lookup-map-by-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-lower-case-compare",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-money-in-minor-units",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-nested-quantifiers",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-nullable-with-default",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-number-to-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-optional-field-absent",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-optional-field-present",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-pass-input-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-pass-step-output",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-pass-whole-input",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-project-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-read-trigger-context",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-regex-match",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-slice-first-n",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-starts-ends-contains",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-string-length-above",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-string-to-number",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-timestamp-before",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-type-error-function-on-wrong-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-type-error-misspelt-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-type-error-number-against-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-type-error-optional-read-without-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-type-error-value-outside-enum",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-type-error-variant-field-without-tag-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-intent-value-in-literal-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-depth-alternatives-at-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-depth-alternatives-over-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-depth-chain-at-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-depth-chain-over-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-depth-parentheses-not-counted",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-length-at-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-length-over-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-nesting-lists",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-nesting-over-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-nesting-within-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-literal-escapes",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-literal-map-with-computed-key",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-literal-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-literal-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-literal-raw-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-literal-unicode-escape-size",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-all-false-absorbs-error",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-all-over-map",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-empty-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-exists-absorbs-error",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-exists-and-all",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-filter-map",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-filter-map-keys",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-map-arithmetic",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-map-key-order",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-map-key-order-case",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-nested",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-macro-on-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-arrow-function",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-backtick-template",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-chained-comparison",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-double-times-int",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-hyphenated-step",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-includes",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-length-call",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-length-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-list-as-condition",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-nullish-coalescing",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-optional-chaining",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-optional-compared-with-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-parse-int",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-predicate-not-bool",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-python-len",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-single-ampersand",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-single-equals",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-string-plus-int",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-to-lower-case",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-triple-equals",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-triple-not-equals",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-typeof",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-undefined",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-mistake-word-and",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-has-and",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-has-default",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-has-map-key",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-has-present-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-nested-absent",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-not-has-or",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-null-test-and",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-null-test-default",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-narrowing-null-test-or",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-branch-of-any-of-with-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-branch-of-any-of-without-null-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-enumeration-nested-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-enumeration-null-result",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-enumeration-string-result",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-schema-with-null-in-enum",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-union-null-result",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-nullable-union-object-result",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-number-format-binary-rounding",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-number-format-large-exponent",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-number-format-negative",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-number-format-small-exponent",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-number-format-small-fixed",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-number-format-whole-double",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-and-absorbs-error-on-right",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-compare-double-with-int",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-compare-durations",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-compare-strings",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-compare-timestamps-across-offsets",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-conditional",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-conditional-nullable",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-double-arithmetic",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-duration-arithmetic",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-empty-list-concatenation",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-equality-int-double",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-equality-lists",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-equality-objects",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-in-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-in-list-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-in-map",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-index-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-index-map-by-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-index-object-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-int-division-truncates",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-list-concatenation",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-negate-duration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-not-equal-enum",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-not-repeated",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-or-absorbs-error",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-precedence",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-remainder-sign",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-smallest-int-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-string-concatenation",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-timestamp-minus-duration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-timestamp-minus-timestamp",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-timestamp-plus-duration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-operator-unary-minus-repeated",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-index-by-literal-key",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-keeps-schema",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-nullable-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-step-output",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-union-common-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-union-tag",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-plain-path-union-whole",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-bytes-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-comment",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-conditional-without-else",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-hex-escape",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-hexadecimal-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-int-literal-out-of-range",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-keyword-as-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-leading-dot-name",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-message-construction",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-reserved-word",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-surrogate-escape",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-triple-quoted-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-two-operands",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-unexpected-character",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-unexpected-end",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-unsigned-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-syntax-unterminated-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-bool-and-enumeration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-double-shortest-form",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-empty-embedding",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-escaped-embedding",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-leading-space",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-list-not-interpolated",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-text-and-values",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-timestamp-not-interpolated",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-unclosed-embedding",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-whole-value-keeps-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-template-whole-value-with-braces",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-branches-without-common-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-distinct-on-map-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-duration-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-enumeration-without-null-compared-with-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-facts-left-to-right",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-greatest-mixed",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-greatest-of-strings",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-has-on-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-has-without-selection",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-in-not-a-collection",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-in-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-index-on-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-index-type-on-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-index-type-on-map",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-iteration-variable-math",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-iteration-variable-not-identifier",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-iteration-variable-shadows-scope",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-list-without-common-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-lower-ascii-on-int",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-macro-argument-count",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-macro-on-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-macro-on-union",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-map-values-without-common-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-no-overload-bool-ordering",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-no-overload-int-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-no-overload-remainder-double",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-no-overload-timestamp-duration",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-non-nullable-compared-with-null",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-nullable-operand",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-nullable-without-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-optional-object-without-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-optional-without-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-pattern-backreference",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-pattern-inline-flag",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-pattern-not-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-removed-extension-function",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-removed-macro",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-schema-without-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-slice-double-argument",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-timestamp-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-unknown-field-on-string",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-unknown-method",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-unknown-variable",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-upper-ascii-on-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-value-outside-enum",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-value-outside-enum-in-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-variant-field-without-tag-test",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-variant-field-wrong-branch",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-type-wrong-argument-count",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-union-narrow-by-negated-tag",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-union-narrow-by-tag",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-union-narrow-by-tag-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-union-other-variant-false",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-union-tag-field",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "validation-adapter-configuration-open",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV121"
+    },
+    {
+      "id": "validation-adapter-in-other-namespace",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV071"
+    },
+    {
+      "id": "validation-agent-skill-listed-twice",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV094"
+    },
+    {
+      "id": "validation-assignability-arrays-any-array-into-typed-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-into-any-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-items-contravariant-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-items-covariant",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-length-into-narrower",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-length-into-wider",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-array-min-items-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-distinct-tuple-into-unique",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-empty-array-into-anything-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-nested-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-nested-array-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-plain-into-unique",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-single-item-into-unique",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-arrays-unique-into-plain",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-enum-into-date",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date-time",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date-with-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-time-into-zulu-date-time",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-date-with-pattern-into-date",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-duration-into-string-with-p",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-email-into-uri",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-hostname-into-hostname",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-invalid-date-enum-into-date",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-ipv4-into-ipv6",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-string-into-date",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-time-into-time",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-uuid-into-length",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-formats-zulu-date-time-into-date-time",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-finite-key-map-into-closed-record",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-key-pattern-into-wider-key-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-key-pattern-with-length-into-key-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-map",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-map-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-open-record",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-open-record-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-into-required-record",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-key-pattern-into-plain-map",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-of-objects-into-map-of-open-objects",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-map-with-excluded-key-into-open-record",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-open-record-into-map",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-plain-map-into-key-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map-wrong-key",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map-wrong-value",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-null-into-nullable",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-enum-into-non-nullable",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-into-nullable-narrower",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-into-nullable-wider",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-object-into-optional-member",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-string-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-type-array-into-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-required-member-into-nullable-member",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-string-into-nullable-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-nullable-union-into-nullable-type-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-integer-into-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-integer-into-smaller-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-into-unbounded",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-decimal-multiple-of",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-decimal-multiple-of-reverse",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-empty-range-is-assignable-to-anything-numeric",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-exact-decimal-bounds",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-exact-decimal-bounds-reverse",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-exclusive-into-inclusive-same-bound",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-exclusive-max-into-inclusive-max",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-half-steps-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-inclusive-into-exclusive-same-bound",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-inclusive-max-into-exclusive-max",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-int32-into-int64",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-exclusive-into-inclusive-shifted",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-inclusive-into-exclusive-shifted",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-into-multiple-of-fraction",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-just-outside",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-range-into-narrower",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integer-range-into-wider",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integers-into-integer-branch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integral-number-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-multiple-of-into-divisor",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-multiple-of-into-non-divisor",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-number-into-multiple-of",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-number-split-across-integer-and-fraction-branches",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-number-with-integral-step-into-integer-range",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-above-one-into-maximum-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-above-one-into-minimum-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-below-one-into-maximum-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-below-one-into-minimum-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-above-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-below-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-above-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-below-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-safe-integer-into-unbounded",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-single-point-into-multiple-of",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-small-lattice-enumerated",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-small-lattice-misses-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-unbounded-into-bounded",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-unbounded-into-safe-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-any-object-into-closed",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-closed-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-closed-into-target-with-extra-optional",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-defaulted-optional-into-required",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-depth-subtyping",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-depth-subtyping-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-empty-closed-into-empty-open",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-missing-into-required",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-nested-object-depth",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-nested-object-depth-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-open-into-closed",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-open-into-open",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-open-into-open-with-typed-optional",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-optional-into-required",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-required-into-optional",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-typed-member-into-unknown",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-unknown-member-into-typed",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-width-subtyping-into-closed",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-objects-width-subtyping-into-open",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-alternation-into-class",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-alternation-into-one-option",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-anchored-into-unanchored",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-bounded-repeat-into-plus",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-currency-code-into-upper-case",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-digit-escape-into-class",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-dot-excludes-newline",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-kebab-case-into-lower-case",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-length-into-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-lower-case-into-kebab-case",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-negated-class",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-negated-class-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-and-length-together",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-length",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-narrower-class",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-plain-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-shorter-length",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-wider-class",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-plain-string-into-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-plus-into-bounded-repeat",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-space-escape-is-ascii",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-string-into-dot-star",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-string-into-unanchored-dot-star",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-unanchored-into-anchored",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-unanchored-into-unanchored",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-unicode-literal",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-patterns-word-escape-into-class",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-annotations-are-ignored",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-anything",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-union-of-every-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-boolean-into-boolean",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-boolean-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-integer-into-number",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-null-into-null",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-null-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-number-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-anything",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-finite-unrolling-into-recursive",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-inline-into-ref",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-non-nullable-next",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-optional-next",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-mutual-recursion",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-recursive-into-finite-unrolling",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-ref-chain",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-ref-into-inline",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-deep-mismatch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-narrower-tree",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-wider-tree",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-63-references-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-63-references-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-64-references-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-64-references-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-65-references-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-65-references-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-67-references-into-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-chain-of-67-references-into-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-63-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-64-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-65-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-67-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-63-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-64-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-65-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-67-references",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-const-into-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-const-into-other-const",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-length",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-length-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-string-with-pattern",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-string-with-pattern-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-finite-pattern-into-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-length-counts-code-points",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-length-into-narrower",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-length-into-wider",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-min-length-into-plain",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-mixed-literals-into-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-mixed-literals-into-union-fails",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-string-enum-subset",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-string-enum-superset",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-string-into-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-unbounded-into-min-length",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-strings-zero-length-into-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-array-into-tuple",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-bounded-array-into-tuple",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-closed-tuple-into-open-tuple",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-emitter-tuple-without-items-false",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-open-tuple-into-closed-tuple",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-optional-second-item",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-array",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-array-of-other",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-wider-items",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-wrong-items",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-longer-prefix",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-rest",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-string-rest",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-anyof-into-oneof",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-discriminated-union-wrong-member",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-open-object",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-subset",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-integer-tag",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-nullable-discriminated-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-object-and-null-union-into-same",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-oneof-discriminated-into-wider-branches",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-oneof-into-anyof",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-oneof-into-branch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-optional-tag-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-record-into-record-or-null",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-record-into-record-or-null-wrong-member",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-string-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-enum-split-into-branches",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-enum-split-misses-branch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-one-into-union-with-tags-true-and-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-tag-true-into-union-with-tags-true-and-one",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-undiscriminated-object-target",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-unfixed-tag-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-branch-constraints",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-branch-constraints-fail",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-into-branch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-into-narrower-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-union-into-wider-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-assignability-unions-unknown-tag-into-discriminated-union",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-binding-missing-in-environment",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-binding-of-wrong-type",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-channel-to-deprecated-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-to-draft-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-to-missing-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-to-released-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-composite-connection-of-other-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV046"
+    },
+    {
+      "id": "validation-composite-connection-unbound",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV046"
+    },
+    {
+      "id": "validation-composite-connections-valid",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV045, PGV046, PGV052"
+    },
+    {
+      "id": "validation-composite-maps-unknown-connection",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV045"
+    },
+    {
+      "id": "validation-connection-configuration-invalid",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV038"
+    },
+    {
+      "id": "validation-connection-configuration-left-out",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV038"
+    },
+    {
+      "id": "validation-connection-local-name-unknown",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV043"
+    },
+    {
+      "id": "validation-connection-model-through-other-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV044"
+    },
+    {
+      "id": "validation-connection-of-a-declared-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV037, PGV038, PGV039, PGV040"
+    },
+    {
+      "id": "validation-connection-required-secret-missing",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV040"
+    },
+    {
+      "id": "validation-connection-secret-undeclared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV039"
+    },
+    {
+      "id": "validation-connection-type-configuration-open",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV048"
+    },
+    {
+      "id": "validation-connection-type-secret-in-configuration",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV049"
+    },
+    {
+      "id": "validation-connection-type-undeclared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV037"
+    },
+    {
+      "id": "validation-edge-composite-result",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-end-output-of-wrong-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-end-output-unbounded-into-bounded",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-guardrail-output-not-a-verdict",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-initial-state-out-of-range",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-output-not-a-score",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-sub-graph-without-result-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV024"
+    },
+    {
+      "id": "validation-edge-trigger-input-into-process",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-trigger-payload-into-process",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-with-left-out",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-with-literal-of-wrong-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-edge-with-member-the-target-does-not-declare",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-effect-allowed-and-denied",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV053"
+    },
+    {
+      "id": "validation-effect-approval-never-applies",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV055"
+    },
+    {
+      "id": "validation-effect-composite-missing-element-effect",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV052"
+    },
+    {
+      "id": "validation-effect-condition-source-writes",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV056"
+    },
+    {
+      "id": "validation-effect-declared-by-package",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV050, PGV071"
+    },
+    {
+      "id": "validation-effect-deterministic-metric-calls-model",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV057"
+    },
+    {
+      "id": "validation-effect-not-permitted-by-environment",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-effect-prompt-without-model-invoke",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV051"
+    },
+    {
+      "id": "validation-effect-undeclared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV050"
+    },
+    {
+      "id": "validation-expression-assignee-not-a-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-expression-branch-condition-an-int",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-expression-host-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-expression-map-items-not-a-list",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-expression-pgx001-unexpected-token",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX001"
+    },
+    {
+      "id": "validation-expression-pgx002-unterminated-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX002"
+    },
+    {
+      "id": "validation-expression-pgx003-ends-early",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX003"
+    },
+    {
+      "id": "validation-expression-pgx004-reserved-word",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX004"
+    },
+    {
+      "id": "validation-expression-pgx005-too-long",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX005"
+    },
+    {
+      "id": "validation-expression-pgx006-unsigned-literal",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX006"
+    },
+    {
+      "id": "validation-expression-pgx007-unclosed-embedding",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX007"
+    },
+    {
+      "id": "validation-expression-pgx008-escape",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX008"
+    },
+    {
+      "id": "validation-expression-pgx009-integer-literal-too-large",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX009"
+    },
+    {
+      "id": "validation-expression-pgx101-triple-equals",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX101"
+    },
+    {
+      "id": "validation-expression-pgx102-not-double-equals",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX102"
+    },
+    {
+      "id": "validation-expression-pgx103-optional-chaining",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX103"
+    },
+    {
+      "id": "validation-expression-pgx104-nullish-coalescing",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX104"
+    },
+    {
+      "id": "validation-expression-pgx105-length",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX105"
+    },
+    {
+      "id": "validation-expression-pgx106-arrow-function",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX106"
+    },
+    {
+      "id": "validation-expression-pgx107-backtick",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX107"
+    },
+    {
+      "id": "validation-expression-pgx108-undefined",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX108"
+    },
+    {
+      "id": "validation-expression-pgx109-single-equals",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX109"
+    },
+    {
+      "id": "validation-expression-pgx110-and-word",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX110"
+    },
+    {
+      "id": "validation-expression-pgx111-includes",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX111"
+    },
+    {
+      "id": "validation-expression-pgx112-string-plus-int",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX112"
+    },
+    {
+      "id": "validation-expression-pgx113-parse-int",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX113"
+    },
+    {
+      "id": "validation-expression-pgx114-optional-compared-with-null",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX114"
+    },
+    {
+      "id": "validation-expression-pgx115-double-times-int",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX115"
+    },
+    {
+      "id": "validation-expression-pgx116-chained-comparison",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX116"
+    },
+    {
+      "id": "validation-expression-pgx117-list-as-condition",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX117"
+    },
+    {
+      "id": "validation-expression-pgx118-typeof",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX118"
+    },
+    {
+      "id": "validation-expression-pgx119-hyphenated-field",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX119"
+    },
+    {
+      "id": "validation-expression-pgx119-hyphenated-step",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX119"
+    },
+    {
+      "id": "validation-expression-pgx201-input-in-trigger",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx201-item-outside-body",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx201-state-without-state-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx201-unknown-variable",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX201"
+    },
+    {
+      "id": "validation-expression-pgx202-unknown-field",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX202"
+    },
+    {
+      "id": "validation-expression-pgx203-no-overload",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX203"
+    },
+    {
+      "id": "validation-expression-pgx204-method-of-another-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX204"
+    },
+    {
+      "id": "validation-expression-pgx205-optional-without-presence-test",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX205"
+    },
+    {
+      "id": "validation-expression-pgx206-nullable-without-null-test",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX206"
+    },
+    {
+      "id": "validation-expression-pgx207-literal-not-in-enum",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX207"
+    },
+    {
+      "id": "validation-expression-pgx208-branches-without-common-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX208"
+    },
+    {
+      "id": "validation-expression-pgx209-field-of-one-variant",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX209"
+    },
+    {
+      "id": "validation-expression-pgx210-has-of-a-scope",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX210"
+    },
+    {
+      "id": "validation-expression-pgx211-iteration-variable-shadows-scope",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX211"
+    },
+    {
+      "id": "validation-expression-pgx212-pattern-not-a-literal",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX212"
+    },
+    {
+      "id": "validation-expression-pgx213-list-indexed-by-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX213"
+    },
+    {
+      "id": "validation-expression-pgx214-in-a-string",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX214"
+    },
+    {
+      "id": "validation-expression-pgx215-required-compared-with-null",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX215"
+    },
+    {
+      "id": "validation-expression-pgx216-list-in-template",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX216"
+    },
+    {
+      "id": "validation-expression-pgx217-field-without-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX217"
+    },
+    {
+      "id": "validation-expression-pgx218-timestamp-literal",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX218"
+    },
+    {
+      "id": "validation-expression-trigger-filter-not-a-bool",
+      "outcome": "skip",
+      "reason": "gives manifests of kinds whose rules are not checked: Trigger"
+    },
+    {
+      "id": "validation-expression-wait-timestamp-a-plain-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-file-reference-directory",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-file-reference-leaves-package",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-file-reference-missing",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-file-reference-not-text",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-file-reference-valid",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-graph-agent-reaches-itself",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV036"
+    },
+    {
+      "id": "validation-graph-composite-calls-itself",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV036"
+    },
+    {
+      "id": "validation-graph-loop-of-set-and-branch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV034"
+    },
+    {
+      "id": "validation-graph-loop-through-skill",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-graph-loop-without-exit",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV033"
+    },
+    {
+      "id": "validation-graph-loop-without-wait",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV034"
+    },
+    {
+      "id": "validation-graph-next-names-no-step",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-graph-route-into-sub-graph",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-graph-step-identifier-repeated-in-body",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-graph-step-unreachable",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-graph-subprocess-recursion-with-end",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV035"
+    },
+    {
+      "id": "validation-graph-subprocess-recursion-without-end",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV035"
+    },
+    {
+      "id": "validation-human-assignee-known-only-to-the-host",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-human-assignee-listed-by-the-environment",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-human-assignee-not-a-principal",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-identity-same-skill-version-twice",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV012"
+    },
+    {
+      "id": "validation-identity-two-environments-of-one-name",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV012"
+    },
+    {
+      "id": "validation-identity-two-versions-are-distinct",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV012"
+    },
+    {
+      "id": "validation-lockfile-matches",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-lockfile-names-another-package",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-lockfile-package-digest-wrong",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-lockfile-reference-recorded-twice",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-dependency-unresolvable",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-depends-on-itself",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV067"
+    },
+    {
+      "id": "validation-package-descriptor-misplaced",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-effect-in-other-namespace",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV071"
+    },
+    {
+      "id": "validation-package-exports-missing-manifest",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV069"
+    },
+    {
+      "id": "validation-package-manifest-path-missing",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-symbolic-link",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-two-dependencies-export-one-skill",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV070"
+    },
+    {
+      "id": "validation-policy-drift-metric-unknown",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV115"
+    },
+    {
+      "id": "validation-policy-drift-valid",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV115, PGV117"
+    },
+    {
+      "id": "validation-policy-drift-without-evaluation",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV117"
+    },
+    {
+      "id": "validation-policy-drift-without-full-payloads",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-policy-performance-without-threshold",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV116"
+    },
+    {
+      "id": "validation-policy-two-for-one-environment",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV114"
+    },
+    {
+      "id": "validation-process-activation-over-its-bound",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV118"
+    },
+    {
+      "id": "validation-process-assign-unknown-field",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV081"
+    },
+    {
+      "id": "validation-process-assign-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-process-assign-value-of-wrong-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV021"
+    },
+    {
+      "id": "validation-process-declares-core-error-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV084"
+    },
+    {
+      "id": "validation-process-end-with-output-and-fail",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV077"
+    },
+    {
+      "id": "validation-process-end-without-output-or-fail",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV077"
+    },
+    {
+      "id": "validation-process-failure-undeclared-error",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV083"
+    },
+    {
+      "id": "validation-process-initial-state-without-state",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV079"
+    },
+    {
+      "id": "validation-process-max-delay-below-delay",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV086"
+    },
+    {
+      "id": "validation-process-parallel-one-branch",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV076"
+    },
+    {
+      "id": "validation-process-retry-on-error-it-cannot-fail-with",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV082"
+    },
+    {
+      "id": "validation-process-set-without-state",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV079"
+    },
+    {
+      "id": "validation-process-state-open-record",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV080"
+    },
+    {
+      "id": "validation-process-state-without-initial-state",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV078"
+    },
+    {
+      "id": "validation-process-zero-timeout",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV085"
+    },
+    {
+      "id": "validation-prompt-placeholder-and-variable",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-prompt-placeholder-without-variable",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-prompt-variable-without-placeholder",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reading-custom-tag",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reading-duplicate-key",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reading-not-a-number",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reading-two-documents",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reference-ambiguous-in-agent-skills",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV017"
+    },
+    {
+      "id": "validation-reference-name-too-long",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-reference-no-version-in-range",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-reference-pre-release-not-admitted",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-reference-range-admits-nothing",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-reference-to-another-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-reference-trigger-target-unresolved",
+      "outcome": "skip",
+      "reason": "gives manifests of kinds whose rules are not checked: Trigger"
+    },
+    {
+      "id": "validation-reference-unresolved",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-registry-breaking-change-in-major-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-registry-breaking-change-in-minor-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-registry-build-metadata-only",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-registry-same-version-other-digest",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-registry-same-version-same-digest",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-registry-transition-not-allowed",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-registry-transition-retire-deprecated",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (registry), which is not read"
+    },
+    {
+      "id": "validation-remote-adapter-declared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV092"
+    },
+    {
+      "id": "validation-remote-adapter-undeclared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV092"
+    },
+    {
+      "id": "validation-remote-configuration-invalid",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV093"
+    },
+    {
+      "id": "validation-remote-configuration-left-out",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV093"
+    },
+    {
+      "id": "validation-schema-agent-approval-without-effect",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-cost-currency-lower-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-cost-negative",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-guardrail-check-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-missing-policy",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-without-output",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-agent-zero-turns",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-connection-literal-secret",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-connection-missing-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-connection-secret-name-hyphenated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-extra-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-missing-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-missing-spec",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-not-an-object",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-envelope-wrong-api-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-binding-without-connection",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-channel-points-to-range",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-payload-capture-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-secret-store-without-store",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-name-too-long",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-name-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-version-leading-zero",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-version-not-semver",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-metadata-versioned-kind-without-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-dependency-range-invalid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-effect-without-description",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-export-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-manifest-path-hidden",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-without-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-allow-unreleased-not-boolean",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-drift-without-window",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-security-severity-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-unknown-gate",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-policy-without-environments",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-backoff-multiplier-below-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-branch-case-without-when",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-branch-without-cases",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-branch-without-default",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-end-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-error-type-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-error-type-without-description",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-failure-without-error",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-human-assignee-without-prefix",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-human-escalation-without-timeout",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-map-concurrency-zero",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-map-item-name-upper-case",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-map-without-body",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-missing-start",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-parallel-unknown-join",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-retry-zero-attempts",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-skill-step-uses-without-range",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-skill-step-without-next",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-step-identifier-hyphenated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-step-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-step-unknown-member",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-subprocess-unknown-mode",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-timeout-not-a-duration",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-wait-until-unknown-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-process-wait-until-with-two-conditions",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-composite-element-identifier-hyphenated",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-composite-without-result",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-connection-type-with-spaces",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-effect-listed-twice",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-effect-without-domain",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-implementation-unknown-kind",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-input-object-without-closure",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-missing-effects",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-model-temperature-negative",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-prompt-with-member-of-code",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-skill-prompt-without-model",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-aggregate-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-metric-class-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-target-skill",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-threshold-above-one",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-suite-without-dataset",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-api-with-input",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-api-without-mode",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-cron-four-fields",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-once-without-offset",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-schedule-catch-up-unknown",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-state-unknown-event",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-target-without-channel",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-unknown-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-unsigned-webhook-with-secret",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-valid-agent-without-skills",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-api-trigger",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-environment-empty",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-eval-suite",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-map-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-package-without-spec-members",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-policy-and-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-schema-valid-process-and-skill",
+      "outcome": "skip",
+      "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
+    },
+    {
+      "id": "validation-scope-error-read-after-completion",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-scope-error-read-in-handler",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-scope-item-named-input",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV028"
+    },
+    {
+      "id": "validation-scope-item-named-reserved-word",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV028"
+    },
+    {
+      "id": "validation-scope-item-shadows-enclosing-item",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV028"
+    },
+    {
+      "id": "validation-scope-output-read-after-failure",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-scope-step-named-true",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV027"
+    },
+    {
+      "id": "validation-scope-step-not-certain",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-scope-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-secret-missing-in-store",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-secret-present-in-store",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-secret-store-absent",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-skill-artifact-module-for-java",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV120"
+    },
+    {
+      "id": "validation-skill-artifact-without-module",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV120"
+    },
+    {
+      "id": "validation-skill-code-include-missing",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-skill-code-source-valid",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-skill-code-with-source-and-artifact",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-skill-code-without-source-or-artifact",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV119"
+    },
+    {
+      "id": "validation-skill-element-identifier-repeated",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV087"
+    },
+    {
+      "id": "validation-skill-function-not-of-the-runtime",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV090"
+    },
+    {
+      "id": "validation-skill-function-of-python-with-plus",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV090"
+    },
+    {
+      "id": "validation-suite-currency-not-assigned",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV113"
+    },
+    {
+      "id": "validation-suite-dataset-empty",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-suite-dataset-identifier-repeated",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-suite-dataset-input-invalid",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-suite-dataset-not-a-record",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-suite-dataset-valid",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-suite-model-judged-metric-not-prompt",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV111"
+    },
+    {
+      "id": "validation-suite-without-judge",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV112"
+    },
+    {
+      "id": "validation-trigger-channel-config-invalid",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV103"
+    },
+    {
+      "id": "validation-trigger-channel-missing-in-environment",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-trigger-channel-type-undeclared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV102"
+    },
+    {
+      "id": "validation-trigger-channel-valid",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV102, PGV103, PGV104"
+    },
+    {
+      "id": "validation-trigger-cron-minute-out-of-range",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV098"
+    },
+    {
+      "id": "validation-trigger-cron-range-reversed",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV098"
+    },
+    {
+      "id": "validation-trigger-manual-principal-unknown",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-trigger-once-in-the-future",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (now), which is not read"
+    },
+    {
+      "id": "validation-trigger-once-in-the-past",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (now), which is not read"
+    },
+    {
+      "id": "validation-trigger-state-starts-itself",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV101"
+    },
+    {
+      "id": "validation-trigger-state-step-unknown",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV100"
+    },
+    {
+      "id": "validation-trigger-state-task-of-non-human-step",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV100"
+    },
+    {
+      "id": "validation-trigger-time-zone-unknown",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV097"
+    },
+    {
+      "id": "validation-trigger-type-context-not-a-record",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV104"
+    },
+    {
+      "id": "validation-type-bounds-admit-nothing",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV010"
+    },
+    {
+      "id": "validation-type-const-of-another-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV009"
+    },
+    {
+      "id": "validation-type-enum-null-without-nullable-type",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV009"
+    },
+    {
+      "id": "validation-type-items-false-without-prefix",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV011"
+    },
+    {
+      "id": "validation-type-lengths-admit-nothing",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV010"
+    },
+    {
+      "id": "validation-type-pattern-unbalanced-group",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV004"
+    },
+    {
+      "id": "validation-type-recursion-not-guarded",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-type-reference-to-missing-definition",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-type-reference-to-missing-file",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-type-required-not-declared",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV008"
+    },
+    {
+      "id": "validation-type-union-not-disjoint",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV005"
+    },
+    {
+      "id": "validation-type-union-objects-without-discriminator",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV005"
+    },
+    {
+      "id": "validation-version-number-not-exact-in-canonical-json",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV058"
+    }
+  ],
+  "totals": {
+    "cases": 988,
+    "pass": 106,
+    "fail": 0,
+    "skip": 882,
+    "error": 0
+  }
+}

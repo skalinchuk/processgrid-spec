@@ -1,0 +1,1 @@
+Write a process `route-sample`, version 1.0.0. Its input is a sample: an identifier of the form `S-` and six digits, its mass in grams and whether it is urgent. Its output repeats the identifier and names the lane the sample goes to: `fast` when the sample is urgent or weighs more than 50 grams, `standard` otherwise.

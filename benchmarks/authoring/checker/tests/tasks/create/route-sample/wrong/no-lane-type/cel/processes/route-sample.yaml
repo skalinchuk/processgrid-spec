@@ -1,0 +1,37 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: route-sample
+  version: 1.0.0
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+        pattern: "^S-[0-9]{6}$"
+      grams:
+        type: number
+        minimum: 0
+      urgent:
+        type: boolean
+    required:
+      - sampleId
+      - grams
+      - urgent
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  start: done
+  steps:
+    done:
+      kind: end
+      output:
+        sampleId: ${ input.sampleId }
+        lane: "${ input.urgent || input.grams > 50.0 ? 'fast' : 'standard' }"

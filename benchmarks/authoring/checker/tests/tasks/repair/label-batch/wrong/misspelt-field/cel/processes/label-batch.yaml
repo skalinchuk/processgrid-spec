@@ -1,0 +1,69 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: label-batch
+  version: 1.0.0
+spec:
+  input:
+    type: object
+    properties:
+      samples:
+        type: array
+        items:
+          type: object
+          properties:
+            id:
+              type: string
+            grams:
+              type: number
+          required:
+            - id
+            - grams
+          additionalProperties: false
+    required:
+      - samples
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      labels:
+        type: array
+        items:
+          type: object
+          properties:
+            labelId:
+              type: string
+          required:
+            - labelId
+          additionalProperties: false
+      count:
+        type: integer
+    required:
+      - labels
+      - count
+    additionalProperties: false
+  start: labelAll
+  steps:
+    labelAll:
+      kind: map
+      items: ${ input.samples }
+      as: sample
+      concurrency: 4
+      body:
+        start: label
+        steps:
+          label:
+            kind: skill
+            uses: label-sample@^1.4
+            with:
+              sampleId: ${ sample.di }
+            next: labelled
+          labelled:
+            kind: end
+            output: ${ steps.label.output }
+      next: done
+    done:
+      kind: end
+      output:
+        labels: ${ steps.labelAll.output }
+        count: ${ size(steps.labelAll.output) }

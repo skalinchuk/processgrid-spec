@@ -1,0 +1,44 @@
+id: label-batch
+family: repair
+title: Repair a process that labels every sample of a batch
+expressions: true
+outputs:
+  - processes/label-batch.yaml
+checks:
+  assertions:
+    - file: processes/label-batch.yaml
+      pointer: /spec/steps/labelAll/body/steps/label/uses
+      op: matches
+      value: "^label-sample@"
+      because: Each sample is labelled by the skill label-sample
+  behaviour:
+    - file: processes/label-batch.yaml
+      pointer: /spec/steps/labelAll/body/steps/label/with/sampleId
+      cases:
+        - scope:
+            item:
+              id: S-000001
+              grams: 2.5
+          expect: S-000001
+    - file: processes/label-batch.yaml
+      pointer: /spec/steps/done/output/count
+      cases:
+        - scope:
+            steps:
+              labelAll:
+                output: []
+          expect: 0
+        - scope:
+            steps:
+              labelAll:
+                output:
+                  - labelId: L-1
+          expect: 1
+        - scope:
+            steps:
+              labelAll:
+                output:
+                  - labelId: L-1
+                  - labelId: L-2
+                  - labelId: L-3
+          expect: 3

@@ -1,0 +1,35 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: measure-ph
+  version: 1.2.0
+spec:
+  description: Measures the pH of a vial.
+  input:
+    type: object
+    properties:
+      vialId:
+        type: string
+    required:
+      - vialId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      vialId:
+        type: string
+      ph:
+        type: number
+    required:
+      - vialId
+      - ph
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: code
+    runtime: dotnet
+    function: Lab.Skills.Ph.Measure
+    artifact:
+      digest: sha256:8d2e6f1a3c5b7d9e0f2a4c6e8b1d3f5a7c9e2b4d6f8a0c3e5b7d9f1a2c4e6b8d
+      name: Lab.Skills
+      version: 1.2.0

@@ -1,0 +1,59 @@
+id: route-sample
+family: create
+title: Route a sample to the fast or the standard lane
+expressions: true
+outputs:
+  - processes/route-sample.yaml
+checks:
+  assertions:
+    - file: processes/route-sample.yaml
+      pointer: /metadata/name
+      op: equals
+      value: route-sample
+      because: The process is named route-sample
+    - file: processes/route-sample.yaml
+      pointer: /spec/output/properties/lane
+      op: exists
+      because: The output of the process has a field lane
+    - file: processes/route-sample.yaml
+      pointer: /spec/output/properties/lane/enum
+      op: count
+      value: 2
+      because: The lane is one of two values
+    - file: processes/route-sample.yaml
+      pointer: /spec/input/properties/sampleId/pattern
+      op: matches
+      value: "^\\^S-"
+      because: A sample identifier is checked against the form S- and six digits
+    - file: processes/route-sample.yaml
+      pointer: /spec/state
+      op: absent
+      because: The process keeps no state
+  behaviour:
+    - file: processes/route-sample.yaml
+      pointer: /spec/steps/done/output/lane
+      cases:
+        - scope:
+            input:
+              sampleId: S-000001
+              grams: 50
+              urgent: false
+          expect: standard
+        - scope:
+            input:
+              sampleId: S-000001
+              grams: 50.5
+              urgent: false
+          expect: fast
+        - scope:
+            input:
+              sampleId: S-000001
+              grams: 1
+              urgent: true
+          expect: fast
+        - scope:
+            input:
+              sampleId: S-000001
+              grams: 10
+              urgent: false
+          expect: standard

@@ -1,0 +1,38 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: check-vial
+  version: 1.0.0
+spec:
+  input:
+    type: object
+    properties:
+      vialId:
+        type: string
+    required:
+      - vialId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      ph:
+        type: number
+      acidic:
+        type: boolean
+    required:
+      - ph
+      - acidic
+    additionalProperties: false
+  start: measure
+  steps:
+    measure:
+      kind: skill
+      uses: measure-ph@^1.2
+      with:
+        vialId: ${ input.vialId }
+      next: done
+    done:
+      kind: end
+      output:
+        ph: ${ steps.measure.output.ph }
+        acidic: ${ steps.measure.output.hp < 7.0 }

@@ -1,0 +1,103 @@
+# Reference checker
+
+The checker that scores the authoring benchmark: given a task and the files a model returned, it decides whether the task is solved and returns the diagnostics a model is shown in a correction round. It checks every expression language the benchmark compares: the restricted CEL profile ([`profiles/expression-cel.md`](../../../profiles/expression-cel.md)), JSONata and JMESPath.
+
+It is benchmark tooling, not an engine. It implements a part of [static validation](../../../docs/validation.md), enough to judge the tasks, and nothing it reports defines what an engine must do. This directory is not normative.
+
+## Running it
+
+It needs Python 3.12 and [uv](https://docs.astral.sh/uv/), and a checkout of this repository: schema validity is decided by `pgspec validate` of [`tools/`](../../../tools/README.md#validating-documents).
+
+```sh
+cd benchmarks/authoring/checker
+uv sync --locked
+uv run authoring-check TASK-DIR --language cel                      # the reference solution
+uv run authoring-check TASK-DIR --language jsonata --solution DIR   # any solution
+uv run authoring-check expressions [--tasks DIR] --out jobs.json    # the expression jobs
+uv run authoring-check eligibility [--tasks DIR] [--jobs jobs.json] --out table.json
+uv run authoring-check conformance [--check]
+```
+
+The checker finds the repository above the task directory, the current directory or its own files; `AUTHORING_CHECKER_SPEC_ROOT` names it explicitly. The tasks default to `benchmarks/authoring/tasks/`.
+
+The first form prints the result as JSON (`solved`, `checks`, `diagnostics`) and exits 0 when the task is solved, 1 when it is not and 2 on a usage error. From Python:
+
+```python
+from authoring_checker import CheckResult, check_solution
+
+result: CheckResult = check_solution(task_dir, "cel", {"processes/route-sample.yaml": text})
+result.solved, result.checks["validity"], result.diagnostics
+```
+
+`files` maps package-relative paths to text; the start files of the task are added for every path it does not give, and a file it gives replaces a start file.
+
+## What is checked
+
+A solution solves a task when all three checks pass.
+
+**Validity.** Every `.yaml` and `.yml` file of the package is read and validated against the schema of its kind by `pgspec validate`. A file that cannot be read is reported with `PGV001`, `PGV002` or `PGV003`, with the line in the message; a schema violation with its `PGS` code. A manifest that violates its schema takes part in no further rule, and references to its name are not reported. On the other manifests these static rules are applied:
+
+| Rule | What |
+| --- | --- |
+| `PGV013`, `PGV014`, `PGV015`, `PGV016` | the `uses` of `skill`, `agent` and `subprocess` steps and of the elements of a composite skill resolve, among the manifests of the package, to a manifest of the kind the position requires with a version in the range; the highest such version is used |
+| `PGV029`–`PGV032` | step identifiers are unique; `start`, `next`, `default`, case `next` and `onError` name a step of the same graph; every step is reachable |
+| `PGV025`, `PGV026` | a step is read only where it is certain to have completed, and its failure only where every path arrives through its `onError` |
+| the codes of the area `X` | every `${ … }` of a process and of a skill is checked in the scope [scope introspection](../../../docs/validation.md#scope-introspection) gives it |
+| `PGV023` | for CEL only: the expression of a branch `when`, a map `items`, a wait `condition` or `timestamp` and an assignee has the type its position requires |
+
+A task's required output that is missing is `PGB001`. The edge rule `PGV021` and the other rules of the catalogue are not implemented.
+
+**Scope derivation.** The scope of an expression of a process holds `input`, `state` when the process has a state type, `steps` with the steps certain to have ended (by the facts of [scope introspection](../../../docs/validation.md#the-facts-at-a-step)) and the item of every enclosing `map`. The output type of a `skill` or `agent` step is the output type of the manifest its `uses` resolves to; of a `subprocess` the output of the process, or `runId` when detached; of a `map` a list of the result type of its body, from the types of the values of its `end` steps; of a `parallel` the record or union of the result types of its branches; of a `wait` the signal's payload type; of a `human` step its form. `initialState` sees `input` only; a failure in an `onError` also sees the step's own error. An element of a composite skill sees `input` and the elements before it, its `result` every element; a prompt or code skill sees `input`. A type written as a reference, `{"$ref": "types/x.schema.json#/$defs/y"}`, is resolved in the files of the package, relative to the manifest. Where a type cannot be resolved — an unresolved reference, an expression that failed to check — the expressions that read it are only parsed, so that one mistake is reported once. Expressions of the other kinds (triggers, agents, suites) are only parsed, since their scopes are not derived here; a behaviour test of such an expression gives its scope in `types`.
+
+**Languages.** CEL is checked by the full type checker of the prototype. JSONata and JMESPath have no type checker: their expressions are checked by a names-only check that walks the syntax tree of their library, follows each path whose context the scope's schemas give, and reports a field name the schema does not have as `PGX202`; it does not see through variables, lambdas or functions, and reports no type errors. JSONata's tree carries positions, so a name is located exactly; JMESPath's tree has none, so a name is located by searching the expression's text for it from the end of the previous name. In all three languages the scopes are variables of the expression: for JSONata and JMESPath they are members of the document the expression is evaluated against, so that `input.sampleId` and `steps.weigh.output.grams` read the same in every language, and a map's item is read by the name in its `as`. A template converts the value of each embedded expression as the CEL profile does: a string as it is, a number in the shortest form that reads back the same, `true` and `false`; any other value is an evaluation error.
+
+**Assertions.** Each assertion reads a file of the result as JSON data. `exists` and `absent` test the pointer; `equals` compares with JSON equality; `contains` holds when an array has an equal item, a string contains the string, or an object has every member of the object given; `matches` searches a string with a pattern of the portable subset of regular expressions; `count` compares the number of items or members. A failed assertion is `PGB002`, with the task's `because`.
+
+**Behaviour.** Each entry names a string that holds an expression. Every case is evaluated with the scopes it gives, checked against the derived scope — the `types` of the entry replace a derived scope of the same name — with `steps` narrowed to the steps the case gives, and a case's `item` given the name of the map's item. A whole-value plain path that is the value of a member may read an optional field without a test; it is evaluated by following the path, and is absent when a field on it is. A wrong value is `PGB003`, an unexpected error or a missing one `PGB004`; the diagnostic shows the scope and the value found but not the value required, so that a correction round tells the model that its expression is wrong for an input without handing it the answer. An entry that cannot be run (no expression at the location, no scope) is `PGB005`; a language that the task declares inexpressible is `PGB006`.
+
+Every diagnostic is in the format of [`diagnostic.schema.json`](../../../schemas/common/diagnostic.schema.json), with the file in `source` and the location in `pointer`, and a `span` inside the string for a mistake in an expression. The codes of the area `B` are this checker's own and are not codes of the specification.
+
+## Expression jobs and eligibility
+
+`authoring-check expressions` writes, for every task with `expressions: true`, every language it does not declare inexpressible and both members of its paired control — the reference solution and `wrong/misspelt-field/<language>/` — every embedded expression of the output files as a job, in the format of [`expression-jobs.schema.json`](expression-jobs.schema.json):
+
+```json
+{
+  "task": "flag-acidic-vial",
+  "language": "jsonata",
+  "solution": "misspelt-field",
+  "file": "processes/check-vial.yaml",
+  "pointer": "/spec/steps/done/output/acidic",
+  "form": "whole",
+  "text": " steps.measure.output.hp < 7 ",
+  "offset": 2,
+  "absentAllowed": true,
+  "scope": {"input": {"type": "object", "...": "..."}, "steps": {"...": "..."}},
+  "expectMisspelt": "hp"
+}
+```
+
+`text` is the source between `${` and its `}`, at code point `offset` of the manifest string. `scope` maps each variable to a self-contained schema of the type profile, with every reference resolved; it is `null` where the scope is not derived or reads a type that is not known, and the expression is then only parsed. `absentAllowed` marks a whole value that is the value of a member, where a plain path may read an optional field without a test. The scopes are derived once, here, so that a checker of another ecosystem judges the same expressions in the same scopes and derives nothing itself.
+
+A checker judges a job without evaluating anything: it checks `${` + `text` + `}` as a whole value in `scope` (or parses it when `scope` is `null`). `authoring-check eligibility` computes its table from the jobs alone, derived or read with `--jobs`: a language passes the pair of a task when no job of the reference solution has a diagnostic and a job of the wrong solution has a diagnostic that names `expectMisspelt` in its `actual` or its message and, when it has a span, covers the field. The table gives, per task and language, the outcome with the diagnostics of both members, and per language the number of pairs and passes.
+
+A TypeScript checker needs, to fill its column from the same file: a reader of the jobs; per language a parser and a checker of an expression against the scope schemas — for CEL a type checker of the profile, for JSONata and JMESPath a names-only walk of the library's syntax tree; and the rule above for naming the field.
+
+## Conformance
+
+`authoring-check conformance` runs the validation cases of [`conformance/cases/validation/`](../../../conformance/cases/validation) that the checker can decide, with CEL, and writes [`conformance/results/reference-checker.json`](../../../conformance/results/reference-checker.json) in the [result format](../../../conformance/result.schema.json), every other case as `skip`, and [`reference-checker.details.json`](../../../conformance/results/reference-checker.details.json) beside it with the expected and the actual code, pointer and source of every executed case, and the cases not executed: by each rule they cite that the checker does not implement, or by the reason. A case is executed when it gives only manifests and either cites no rule outside the area `S` — then only when every manifest violates its schema, as the repository's own checker decides — or cites only rules of the table above and gives only processes and skills. With `--check` it compares the files with those of the repository; a case whose expectation is not met, a wrong expected code among them, fails the run. The result is not a claim of conformance.
+
+## How the expression prototypes are reused
+
+The checker uses the prototypes of the [expression spike](../../../spikes/expressions/README.md) — the CEL parser, type checker and evaluator, the `${ … }` embedding, the diagnostics and the adapters of JSONata and JMESPath — as a promoted copy in `src/authoring_checker/expressions/`, identical to the spike except that its imports read `authoring_checker.expressions.`. A copy, not an import of the spike's directory, so that the checker can be installed into the environment of another project, such as the runner, without the layout of the repository. `tests/test_promoted.py` fails when a module differs from the spike or a pinned library differs from the spike's pin; `uv run python -m authoring_checker.promote` copies them again. The copy is linted and tested where it comes from, so this project's ruff and coverage leave it out; its types are checked here too.
+
+## Development
+
+```sh
+uv run ruff check . && uv run ruff format --check .
+uv run pyright && uv run mypy
+uv run pytest                       # with a coverage floor of 90 %
+uv run authoring-check conformance --check
+```
+
+`scripts/verify.sh benchmarks` runs all of these. The tests use the small tasks under [`tests/tasks/`](tests/tasks) — a `create`, a `change` and a `repair` task, each with a reference solution in every language, a wrong solution with a misspelt field and one other wrong solution — written to the task format of the benchmark.
