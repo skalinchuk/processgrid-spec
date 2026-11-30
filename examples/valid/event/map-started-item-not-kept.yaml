@@ -1,0 +1,13 @@
+type: map.started
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+cause: 11
+redacted:
+  /items/1:
+    capture: none
+activation: "measureAliquots#1"
+items:
+  - aliquot: A
+  - null
+  - aliquot: C
+concurrency: 2

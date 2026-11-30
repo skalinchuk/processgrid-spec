@@ -1,0 +1,17 @@
+type: agent.model-call-completed
+sequence: 12
+time: "2026-03-02T09:15:00Z"
+redacted:
+  /toolCalls/0/arguments:
+    capture: digest
+    digest: "sha256:fa096a90f88f3105ec593db908b5b7be71fcb9ef4827615c84fe38958dcc0067"
+    length: 17
+activation: "classify#1"
+turn: 1
+attempt: 1
+toolCalls:
+  - name: lookup-reference-spectrum
+    arguments: null
+usage:
+  inputTokens: 1840
+  outputTokens: 96

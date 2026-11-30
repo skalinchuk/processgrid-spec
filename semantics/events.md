@@ -22,7 +22,7 @@ The examples come from a laboratory that receives, weighs and analyses samples: 
 
 ## The history
 
-An event is a JSON object. Every event has a `type`, which selects its kind, a `sequence`, its position in the history, and a `time`, when the engine recorded it. An event that a command produced also has a `cause` ([commands.md](commands.md#what-a-command-is)), and an event from which payload capture removed members has `redacted` ([Payloads, secrets and redaction](#payloads-secrets-and-redaction)). Its other members are fixed by its type, in the [catalogue](#catalogue-of-events).
+An event is a JSON object. Every event has a `type`, which selects its kind, a `sequence`, its position in the history, and a `time`, when the engine recorded it. An event that a command produced also has a `cause` ([commands.md](commands.md#what-a-command-is)), and an event in which payload capture reduced payload values has `redacted` ([Payloads, secrets and redaction](#payloads-secrets-and-redaction)). Its other members are fixed by its type, in the [catalogue](#catalogue-of-events).
 
 Events come from two sources. Most are produced by **commands**: the interpreter decides on a command, and the engine applies it by doing what it asks and recording its event. The others are **external**: they record a fact that the interpreter cannot decide, such as an executor's result, the passing of time or a person's answer.
 
@@ -30,7 +30,7 @@ Events come from two sources. Most are produced by **commands**: the interpreter
 
 **E-HIST-2.** The first event of a history MUST be `run.started`, with `sequence` 1. A history MUST NOT contain a second `run.started`.
 
-**E-HIST-3.** A history is append-only. An engine MUST NOT change, reorder or remove an event it has appended, with one exception: the removal of payload members that [E-RED-2](#payloads-secrets-and-redaction) requires.
+**E-HIST-3.** A history is append-only. An engine MUST NOT change, reorder or remove an event it has appended, with one exception: the reduction of payload values that [E-RED-2](#payloads-secrets-and-redaction) requires.
 
 **E-HIST-4.** `run.completed`, `run.failed` and `run.cancelled` are the **final** events. A history MUST contain at most one of them, and an engine MUST NOT append any event after it. A result that arrives for a run that has ended is not recorded.
 
@@ -178,15 +178,62 @@ A **payload member** is a member of an event that holds data of the run rather t
 
 **E-RED-1. Secrets.** The value of a secret never enters a history ([secret references](../docs/manifests/common.md#secret-references)). Events and commands carry the names of secrets, never their values: the interpreter never sees a secret value, and the engine resolves a secret only when it delivers an invocation. When the result of an executor, the response of a model or the data of a signal contains, inside a string, the value of a secret that the engine resolved for the run, the engine MUST replace each occurrence with `[secret:<name>]`, where `<name>` is the name of the secret, before it records the event.
 
-**E-RED-2. Payload capture.** The environment in which the run executes states, for its payloads, whether they are **captured**. A captured payload member stays in the history as long as the history is kept. For a payload member that is not captured, an engine:
+**E-RED-2. Payload capture.** The environment in which the run executes gives each payload value a **capture mode**, by its [`payloadCapture`](../docs/manifests/environment.md#payload-capture): `full`, `digest` or `none`. The **payload values** of an event are the values of its payload members, with two refinements where the schema of the event fixes the shape of a member: each item of the `items` of `map.started` is a payload value, and so is the `arguments` of each tool call in the `toolCalls` of `agent.model-call-completed`. `error.payload` and `trigger.context` are payload values wherever an error or a trigger appears. The mode of a payload value is the mode that `payloadCapture` gives to `inputs` or to `outputs`, as this table says:
 
-- MUST keep its value available to the interpreter until the run has ended;
-- MUST NOT expose its value beyond the interpreter: a copy of the history that leaves the engine's store — through an interface, an export, a log or a trace — omits the member;
-- MUST remove it from the history it keeps once the run has ended.
+| Mode of | Payload values |
+| --- | --- |
+| `inputs` | `input` of `run.started` and of `step.scheduled`; `trigger.context`; each item of `items` of `map.started`; `arguments` of `agent.tool-call-requested` and `agent.approval-requested`; `value` of `agent.guardrail-requested` |
+| `outputs` | `output` of `run.completed`, `step.completed`, `agent.model-call-completed`, `agent.tool-call-completed` and `subprocess.completed`; `state` of `step.completed`; `payload` of `signal.received`; `answer` of `human-task.answered`; the `arguments` of each tool call in `toolCalls`; `verdict` of `agent.guardrail-completed`; every `error.payload` |
 
-**E-RED-3.** An event from which a payload member was omitted or removed MUST name it in `redacted`, as the member's name or, for a member of an object of the event, as `<member>.<member>` (`error.payload`). An event from which nothing was removed has no `redacted`.
+A payload value in the mode `full` stays in the history as long as the history is kept. For a payload value in the mode `digest` or `none`, an engine:
 
-**E-RED-4.** The history that an engine gives the interpreter for a run that has not ended MUST have every payload member: no event of it has `redacted`.
+- MUST keep the value available to the interpreter until the run has ended;
+- MUST NOT expose the value beyond the interpreter: a copy of the history that leaves the engine's store — through an interface, an export, a log or a trace — carries the value reduced (E-RED-3);
+- MUST reduce the value in the history it keeps once the run has ended.
+
+**E-RED-3. Reduced values.** To **reduce** a payload value, an engine replaces it with `null` in its place and adds to the `redacted` of the event a member whose key is the JSON pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) of the value within the event and whose value is the **redaction record** of the mode:
+
+| Mode | Redaction record |
+| --- | --- |
+| `digest` | `{"capture": "digest", "digest": <d>, "length": <n>}`, where *d* is the [digest of the JSON value](../docs/versioning.md#the-hash) and *n* the number of bytes of its [canonical JSON](../docs/versioning.md#canonical-json) |
+| `none` | `{"capture": "none"}` |
+
+The digest and the length are those of the value as it was recorded, after the replacement of secrets ([E-RED-1](#payloads-secrets-and-redaction)). A reduced value keeps its place: a member stays a member, with the value `null`, and an item stays an item, so that every member the schema of the event requires is still present and the other items keep their indexes. A payload member that is absent from the event has no value to reduce. An event in which no value was reduced has no `redacted`, and the `redacted` of an event names only values that were reduced in it. For example, a `run.started` whose input was reduced in the mode `digest` and whose trigger context in the mode `none`, and a `step.failed` whose error payload, a value inside the member `error`, was reduced in the mode `digest`:
+
+```yaml
+type: run.started
+sequence: 1
+time: "2026-03-02T09:15:00Z"
+redacted:
+  /input: {capture: digest, digest: "sha256:d1f1ae8b57c9ac34358dac93f07270e7c666fa804847e47f0b0f0037cd89ee9a", length: 39}
+  /trigger/context: {capture: none}
+runId: run-5b2e9c
+process: {name: sample-analysis, version: "1.4.0", digest: "sha256:3f1c9a7e52b04d6688e1f0a2c4b6d8e0a1c3e5f7092b4d6f8a0c2e4f6a8b0c2d"}
+input: null
+pins: []
+environment: staging
+trigger: {name: sample-registered, type: event, context: null}
+```
+
+```yaml
+type: step.failed
+sequence: 12
+time: "2026-03-02T09:15:04Z"
+redacted:
+  /error/payload: {capture: digest, digest: "sha256:14c7fbba14398891b4d723eb78c6dbb9821c51f4dbb924cf211a034f07e5f163", length: 55}
+activation: "weigh#1"
+attempt: 1
+error:
+  type: unavailable
+  message: The bench balance did not answer.
+  payload: null
+```
+
+The input was `{"sampleId": "S-004211", "matrix": "soil"}`, whose canonical JSON `{"matrix":"soil","sampleId":"S-004211"}` has 39 bytes; the error payload was `{"balance": "bench-2", "lastSeen": "2026-03-02T09:14:58Z"}`.
+
+**E-RED-4.** The history that an engine gives the interpreter for a run that has not ended MUST have every payload value as it was recorded: no event of it has `redacted`.
+
+**E-RED-5. Validating a history.** A history is valid against [`event.schema.json`](../schemas/semantics/event.schema.json) ([E-HIST-1](#the-history)) in every copy of it: the **live** history that the interpreter reads, which has every payload value and no `redacted` (E-RED-4), and every **retained** or exported copy, in which the values that payload capture reduced are `null`. The schema of every payload value admits `null`. A statement of the [catalogue](#catalogue-of-events) that a payload is valid against a type of a manifest — the input type of the process, the form type of a step — holds for the value as it was recorded and is not checked against a reduced value.
 
 ## Errors
 
@@ -262,7 +309,10 @@ These values are defined in the `$defs` of [`schemas/common/run.schema.json`](..
 | `time` | The instant at which the engine appended the event, read from the engine's clock, as a `timestamp`: an RFC 3339 date-time in UTC with the suffix `Z`, on a day of the Gregorian calendar. It is a record for people and tools; the interpreter never reads it. |
 | `timestamp` | An instant as an RFC 3339 date-time in UTC with the suffix `Z`: a day that exists in the Gregorian calendar, 29 February only in a leap year, and a second of 60 only at 23:59:60, where a leap second is inserted. At most nine digits of a fraction of a second. |
 | `cause` | The sequence number of the event whose reaction emitted the command. An event that a command produced carries the cause of that command; an event that came from outside the interpreter has none. |
-| `redacted` | The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event. |
+| `redacted` | The payload values of the event that payload capture reduced in this copy of the history: a map from the JSON pointer of each reduced value within the event, such as `/input` or `/error/payload`, to what was kept of it. A reduced value stays in its place as `null`. The map is open because its keys are the places of the event's payload values. Explained in semantics/events.md. |
+| `redaction` | What payload capture kept of one reduced payload value, discriminated by `capture`: its digest and length, or nothing but the fact that there was a value. |
+| `redactionNone` | The value was reduced under the capture mode `none`: nothing of it is kept but the fact that there was one. |
+| `redactionDigest` | The value was reduced under the capture mode `digest`: its digest and the length of its canonical JSON are kept, so that two values can be compared without either being kept. |
 | `runId` | The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`. |
 | `stepId` | The identifier of a step in the graph that declares it. |
 | `branchName` | The name of a branch of a parallel step, which has the form of a step identifier. |

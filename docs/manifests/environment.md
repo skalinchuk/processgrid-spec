@@ -117,9 +117,9 @@ The history of a run records the inputs and outputs of the run, of its steps and
 | `digest` | The [digest of the JSON value](../versioning.md#the-hash) and the length in bytes of its canonical JSON, so that two runs can be compared without their data being kept. |
 | `none` | Only that there was a value. |
 
-`inputs` applies to the input of a run, of each step and of each call that a step makes, such as a model call or a tool call of an agent; `outputs` applies to every output and to the payload of every typed failure. Both are `full` by default.
+`inputs` applies to the input of a run, of each step and of each call that a step makes, such as a model call or a tool call of an agent; `outputs` applies to every output and to the payload of every typed failure. Both are `full` by default. Which payload of which event each one applies to is listed in [E-RED-2](../../semantics/events.md#payloads-secrets-and-redaction).
 
-- While a run has not ended, an engine keeps what it needs to continue it, whatever the mode. When the run ends, the engine MUST reduce each payload to what its mode keeps.
+- While a run has not ended, an engine keeps what it needs to continue it, whatever the mode. When the run ends, each payload is reduced to what its mode keeps, as [E-RED-2](../../semantics/events.md#payloads-secrets-and-redaction) requires: the value stays in its place in the event as `null`, and the event's `redacted` records, under the JSON pointer of the value, the mode and, for `digest`, the digest and the length ([E-RED-3](../../semantics/events.md#payloads-secrets-and-redaction)). A history so reduced is valid against the same event schema as the history of a run in progress ([E-RED-5](../../semantics/events.md#payloads-secrets-and-redaction)).
 - Secrets are never kept in any mode ([Secret references](common.md#secret-references)).
 - A gate that compares the payloads of past runs, such as the [drift gate](policy.md#the-gates), needs `full` for what it compares.
 

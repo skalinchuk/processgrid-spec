@@ -1,0 +1,14 @@
+type: step.failed
+sequence: 12
+time: "2026-03-02T09:15:04Z"
+redacted:
+  /error/payload:
+    capture: digest
+    digest: "sha256:14c7fbba14398891b4d723eb78c6dbb9821c51f4dbb924cf211a034f07e5f163"
+    length: 55
+activation: "weigh#1"
+attempt: 1
+error:
+  type: unavailable
+  message: The bench balance did not answer.
+  payload: null

@@ -25,15 +25,67 @@
       "minimum": 1
     },
     "redacted": {
-      "description": "The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event.",
-      "type": "array",
-      "items": {
-        "description": "The name of a payload member of the event, or of a payload member of one of its objects written as `<member>.<member>`, such as `error.payload`.",
+      "description": "The payload values of the event that payload capture reduced in this copy of the history: a map from the JSON pointer of each reduced value within the event, such as `/input` or `/error/payload`, to what was kept of it. A reduced value stays in its place as `null`. The map is open because its keys are the places of the event's payload values. Explained in semantics/events.md.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The JSON pointer (RFC 6901) of a reduced payload value within the event: one or more reference tokens, each `/` and a member name or an array index, with `~` written as `~0` and `/` as `~1`.",
         "type": "string",
-        "pattern": "^[a-z][A-Za-z0-9]*(?:\\.[a-z][A-Za-z0-9]*)?$"
+        "pattern": "^(?:/(?:[^/~]|~[01])*)+$",
+        "maxLength": 4096
       },
-      "minItems": 1,
-      "uniqueItems": true
+      "additionalProperties": {
+        "$ref": "#/$defs/redaction"
+      }
+    },
+    "redaction": {
+      "description": "What payload capture kept of one reduced payload value, discriminated by `capture`: its digest and length, or nothing but the fact that there was a value.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/redactionNone"
+        },
+        {
+          "$ref": "#/$defs/redactionDigest"
+        }
+      ]
+    },
+    "redactionNone": {
+      "description": "The value was reduced under the capture mode `none`: nothing of it is kept but the fact that there was one.",
+      "type": "object",
+      "properties": {
+        "capture": {
+          "description": "The capture mode that reduced the value.",
+          "const": "none"
+        }
+      },
+      "required": [
+        "capture"
+      ],
+      "additionalProperties": false
+    },
+    "redactionDigest": {
+      "description": "The value was reduced under the capture mode `digest`: its digest and the length of its canonical JSON are kept, so that two values can be compared without either being kept.",
+      "type": "object",
+      "properties": {
+        "capture": {
+          "description": "The capture mode that reduced the value.",
+          "const": "digest"
+        },
+        "digest": {
+          "description": "The digest of the JSON value as it was recorded: `sha256:` and the SHA-256 hash of its canonical JSON, as defined in docs/versioning.md.",
+          "$ref": "#/$defs/digest"
+        },
+        "length": {
+          "description": "The number of bytes of the canonical JSON of the value as it was recorded.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "capture",
+        "digest",
+        "length"
+      ],
+      "additionalProperties": false
     },
     "runId": {
       "description": "The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`.",
