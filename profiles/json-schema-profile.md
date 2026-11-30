@@ -126,7 +126,7 @@ Under these conditions no instance is valid against two branches, so `anyOf` and
 
 The reference MUST resolve. `#`, `$anchor`, `$dynamicRef` and `$dynamicAnchor` MUST NOT be used.
 
-Recursion is allowed only through references to definitions, and only when it is **guarded**: every cycle of references MUST pass through `properties`, `items`, `prefixItems` or the `additionalProperties` of a map. A definition that is a union with a reference to itself as a branch is not guarded and is not allowed.
+Recursion is allowed only through references to definitions, and only when it is **guarded**: every cycle of references MUST pass through `properties`, `items`, `prefixItems` or the `additionalProperties` of a map. A definition that is a union with a reference to itself as a branch is not guarded and is not allowed. The root of a schema file is part of the cycles as a definition is: two files whose roots refer to each other, directly or through definitions, form a cycle that is not guarded.
 
 ## Portable regular expressions
 

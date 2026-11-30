@@ -288,6 +288,45 @@ def test_recursion_through_a_constructor_is_allowed(profiled: Repo) -> None:
     assert outside(profiled) == []
 
 
+OTHER = "schemas/other.schema.json"
+
+
+def test_roots_that_refer_to_each_other_are_unguarded_recursion(profiled: Repo) -> None:
+    profiled.schema(SCHEMA, {"$ref": "other.schema.json"})
+    profiled.schema(OTHER, {"$ref": "sample.schema.json"})
+    assert outside(profiled) == [f"{OTHER}# recursion", f"{SCHEMA}# recursion"]
+
+
+def test_a_root_without_definitions_is_part_of_the_graph() -> None:
+    first, second = SPEC_BASE_URI + SCHEMA, SPEC_BASE_URI + OTHER
+    roots: dict[str, JsonValue] = {
+        first: {"anyOf": [{"$ref": "other.schema.json"}, {"type": "null"}]},
+        second: {"$ref": "sample.schema.json#"},
+    }
+    documents = Documents(roots)
+    assert "recursion" in [v.rule for v in lint(first, roots[first], documents)]
+    assert "recursion" in [v.rule for v in lint(second, roots[second], documents)]
+
+
+def test_a_root_that_reaches_a_definition_of_another_file_and_back(profiled: Repo) -> None:
+    profiled.schema(SCHEMA, {"$ref": "other.schema.json#/$defs/back"})
+    profiled.schema(OTHER, {"$defs": {"back": {"$ref": "sample.schema.json"}}})
+    assert outside(profiled) == [f"{OTHER}#/$defs/back recursion", f"{SCHEMA}# recursion"]
+
+
+def test_roots_that_refer_to_each_other_through_a_property_are_allowed(profiled: Repo) -> None:
+    profiled.schema(
+        SCHEMA,
+        {
+            "type": "object",
+            "properties": {"next": {"$ref": "other.schema.json"}},
+            "additionalProperties": False,
+        },
+    )
+    profiled.schema(OTHER, {"$ref": "sample.schema.json"})
+    assert outside(profiled) == []
+
+
 def test_numbers_are_compared_exactly() -> None:
     assert is_integer_value(Decimal("2.0"))
     assert not is_integer_value(Decimal("2.5"))

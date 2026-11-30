@@ -711,7 +711,18 @@ class _Linter:
                 self.add(pointer, "ref-resolves", f"$ref {ref!r} does not resolve to a schema")
 
     def recursion(self) -> None:
-        """Every cycle of references through this file's definitions is guarded."""
+        """Every cycle of references through this file's root or definitions is guarded.
+
+        The root of the document is a place of the graph like each definition: a `$ref`
+        of a root, to a definition or to the root of another file, is an edge too, so a
+        cycle between the roots of two files is found from either of them.
+        """
+        if self._reaches((self.uri, "")):
+            message = (
+                "the root of the schema refers to itself without passing through "
+                "properties, items or a map"
+            )
+            self.add("", "recursion", message)
         defs = self.root.get("$defs") if isinstance(self.root, dict) else None
         if not isinstance(defs, dict):
             return
