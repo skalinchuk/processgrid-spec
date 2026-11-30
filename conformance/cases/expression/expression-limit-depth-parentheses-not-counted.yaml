@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-limit-depth-parentheses-not-counted
+type: expression
+title: Parentheses do not count towards the depth
+description: "Forty pairs of parentheses around a literal: parentheses are not nodes of the syntax tree, so the depth is 1 and the expression is accepted."
+tags:
+  - limits
+rules:
+  - "profiles/expression-cel.md#limits"
+given:
+  language: cel
+  expression: "((((((((((((((((((((((((((((((((((((((((7))))))))))))))))))))))))))))))))))))))))"
+  variables: {}
+expect:
+  outcome: value
+  value: 7
+  type:
+    type: integer

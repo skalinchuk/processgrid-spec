@@ -523,7 +523,16 @@ The parser recognises `===`, `!==`, `?.`, `??`, `=>`, the backtick, a single `=`
 
 ## Limits
 
-An engine MUST reject an expression longer than 4,096 code points, or with operators, calls, selections, indexes and literals nested more than 32 deep, with `PGX005`. These numbers are fixed, not minimums, so that every engine accepts the same expressions. They are well above the minimums that CEL requires an implementation to support.
+An engine MUST reject an expression longer than 4,096 code points, or nested more than 32 deep, with `PGX005`. These numbers are fixed, not minimums, so that every engine accepts the same expressions.
+
+The **depth** of an expression is the depth of its syntax tree, counted in nodes:
+
+- An identifier and a literal have the depth 1.
+- Every other expression — an operator, `?:`, a call of a function or a macro, a selection, an index, a list literal and a map literal — is one node, and has the depth 1 plus the greatest depth of its direct parts: its operands; its condition and branches; its receiver and arguments, the iteration variable of a macro included; its elements; its keys and values. A list or map literal without elements has the depth 1.
+- Parentheses are not nodes and do not count: `((1))` has the depth 1, and `(input.n)` the depth 2, one for `input` and one for the selection. A negative number such as `-1` is the unary minus applied to a literal, and has the depth 2.
+- The binary operators associate to the left, so a chain of them nests: `1 + 1 + 1` is `(1 + 1) + 1`, of depth 3, and a chain of 31 additions of literals has the depth 32, the most allowed. A condition of 30 alternatives joined by `||`, each a comparison such as `input.status == 'open'` of depth 3, has the depth 32; one more alternative is rejected. Such a condition is better written with `in` and a list, `input.status in ['open', 'pending']`, whose depth does not grow with the list.
+
+Each embedded expression of a template has its own depth; the text around them does not count. `PGX005` is a syntax error: an expression beyond a limit is not type-checked.
 
 An engine MAY stop an evaluation that has visited more than 100,000 elements in comprehension macros, summed over the whole evaluation, with `PGX309`.
 

@@ -1,0 +1,17 @@
+formatVersion: 1
+id: expression-limit-depth-chain-over-limit
+type: expression
+title: A chain of 32 additions has the depth 33 and is rejected
+description: "One more addition than the most allowed: the depth is 33, and the expression is rejected with PGX005 although it has no parentheses."
+tags:
+  - limits
+  - type-error
+rules:
+  - "profiles/expression-cel.md#limits"
+given:
+  language: cel
+  expression: "1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1"
+  variables: {}
+expect:
+  outcome: type-error
+  code: PGX005

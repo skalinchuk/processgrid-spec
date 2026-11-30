@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-limit-depth-chain-at-limit
+type: expression
+title: A chain of 31 additions has the depth 32 and is accepted
+description: "Binary operators associate to the left, so each addition of the chain is one level: 31 additions over literals have the depth 32, the most allowed."
+tags:
+  - limits
+rules:
+  - "profiles/expression-cel.md#limits"
+given:
+  language: cel
+  expression: "1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1"
+  variables: {}
+expect:
+  outcome: value
+  value: 32
+  type:
+    type: integer
