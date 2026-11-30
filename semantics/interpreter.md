@@ -61,6 +61,8 @@ The interpreter therefore reacts to its own decisions within the same call: rout
 
 **I-REACT-5.** When, in one call, a rule would enter the same step in the same scope instance for the 1001st time ([I-ENTER-1](#entering-a-step)), the interpreter does not enter it and **stops the call** with the error type `loop-limit-exceeded`. To stop the call with an error type *t*, the interpreter keeps every command emitted so far in the call in the result, in its order, and empties the queue; it then appends [Cancel](#cancellation) of every active activation of the root scope instance, in the order of their first `step.scheduled`, with the reason `run-cancelled`, and then `fail-run` with an error of type *t* ([I-ERROR-3](#failure-and-onerror)). Nothing else is emitted in the call. This bounds every reaction: a loop of steps that wait for nothing would otherwise never end.
 
+**I-REACT-6.** When a rule would emit a command that carries an activation, a timer identifier or an idempotency key longer than its bound ([E-ID-10](events.md#identifiers)), the interpreter does not emit that command and stops the call (I-REACT-5) with the error type `limit-exceeded`. The identifier of a child run is not such an identifier: a child run whose identifier would be too long fails its subprocess step instead ([I-SUB-1](steps/subprocess.md)).
+
 ## The state of a run
 
 The state is a fold over the history in the order of its sequence numbers. It consists of the parts below; each part is defined by the events that change it.
@@ -212,7 +214,7 @@ An agent activation's outstanding model calls, tool calls and approvals end with
 
 ## The end of a run
 
-**I-FINAL-1.** A run ends with exactly one of `complete-run`, `fail-run` and `cancel-run`. The interpreter emits `complete-run` and `fail-run` only by [I-SCOPE-1](#the-end-of-a-scope-instance), [I-SCOPE-2](#the-end-of-a-scope-instance) and [I-REACT-5](#reactions), and `cancel-run` only by [I-CANCEL-2](#cancellation). After a final event the interpreter emits nothing ([I-REACT-1](#reactions), [I-REACT-4](#reactions)).
+**I-FINAL-1.** A run ends with exactly one of `complete-run`, `fail-run` and `cancel-run`. The interpreter emits `complete-run` and `fail-run` only by [I-SCOPE-1](#the-end-of-a-scope-instance), [I-SCOPE-2](#the-end-of-a-scope-instance), [I-REACT-5](#reactions) and [I-REACT-6](#reactions), and `cancel-run` only by [I-CANCEL-2](#cancellation). After a final event the interpreter emits nothing ([I-REACT-1](#reactions), [I-REACT-4](#reactions)).
 
 ## Which rules an event triggers
 
@@ -294,3 +296,4 @@ The questions below were left open by the chapters this one builds on. Each entr
 23. **Guardrails are calls of the agent step** ([I-AGENT-14](steps/agent.md)). They are recorded like tool calls, in the order of the policy, one at a time; they are not retried, and a guardrail that fails without a verdict fails the step, so that no check is skipped.
 24. **The interpreter does not compute digests** ([I-DECIDE-5](#the-contract)). It finds pinned manifests by kind, name and version, and the engine guarantees that they are the pinned content.
 25. **Payloads that are not kept in full** stay available to the interpreter until the run ends and are never exposed beyond it ([E-RED-2](events.md#payloads-secrets-and-redaction)). A run in progress cannot be continued without them. Once reduced, a value keeps its place as `null`, with what was kept of it in `redacted` ([E-RED-3](events.md#payloads-secrets-and-redaction)), so that a retained history is valid against the same schemas as a live one.
+26. **Identifiers have bounds, and a run that outgrows them fails** ([E-ID-10](events.md#identifiers), [I-REACT-6](#reactions)). Every engine stores and indexes activations, timers and keys, and a bound they all share keeps a run portable between them. A process whose first visit of a step cannot be identified is rejected before it runs ([PGV118](../docs/validation.md#pgv118)); a run that outgrows the bounds only through later visits, items or turns fails with `limit-exceeded`, as a runaway loop fails with `loop-limit-exceeded`, instead of emitting a command that no engine could record.

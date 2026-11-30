@@ -1,0 +1,264 @@
+formatVersion: 1
+id: validation-process-activation-over-its-bound
+type: validation
+title: A step whose first activation is longer than 1024 characters
+description: 'Eight parallel steps are nested, each step and branch identifier within its own limit of 63 characters. The frames of the enclosing parallel steps and branches have 1016 characters, so the first visit of the innermost wait step, `settleSample#1`, would have an activation of 1030 characters, beyond the bound of 1024: the step could never be scheduled. Its timer `…/settleSample#1/wait`, of 1035 characters, is within the bound of a timer, and the other steps of the innermost branch, `again#1` and `done8#1`, are within the bound of an activation, so only the wait step is reported.'
+tags:
+  - limits
+  - identifiers
+  - parallel
+rules:
+  - PGV118
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor
+        steps:
+          assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor:
+            kind: parallel
+            branches:
+              analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                start: assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor
+                steps:
+                  assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor:
+                    kind: parallel
+                    branches:
+                      analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                        start: assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+                        steps:
+                          assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                            kind: parallel
+                            branches:
+                              analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL:
+                                start: assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo
+                                steps:
+                                  assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo:
+                                    kind: parallel
+                                    branches:
+                                      analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa:
+                                        start: assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo
+                                        steps:
+                                          assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo:
+                                            kind: parallel
+                                            branches:
+                                              analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa:
+                                                start: assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor
+                                                steps:
+                                                  assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor:
+                                                    kind: parallel
+                                                    branches:
+                                                      analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                                                        start: assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+                                                        steps:
+                                                          assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                                                            kind: parallel
+                                                            branches:
+                                                              analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL:
+                                                                start: assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+                                                                steps:
+                                                                  assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                                                                    kind: parallel
+                                                                    branches:
+                                                                      analysesAtLevelEightOfTheSampleInTheLab:
+                                                                        start: settleSample
+                                                                        steps:
+                                                                          again:
+                                                                            kind: branch
+                                                                            cases:
+                                                                              - when: ${ input.matrix == 'water' }
+                                                                                next: done8
+                                                                            default: settleSample
+                                                                          done8:
+                                                                            kind: end
+                                                                            output:
+                                                                              sampleId: ${ input.sampleId }
+                                                                          settleSample:
+                                                                            kind: wait
+                                                                            until:
+                                                                              type: duration
+                                                                              duration: 10m
+                                                                            next: again
+                                                                      watch:
+                                                                        start: hold8
+                                                                        steps:
+                                                                          hold8:
+                                                                            kind: wait
+                                                                            until:
+                                                                              type: signal
+                                                                              signal: sample-withdrawn
+                                                                            next: withdrawn8
+                                                                          withdrawn8:
+                                                                            kind: end
+                                                                            output:
+                                                                              sampleId: ${ input.sampleId }
+                                                                    next: done7
+                                                                  done7:
+                                                                    kind: end
+                                                                    output:
+                                                                      sampleId: ${ input.sampleId }
+                                                              watch:
+                                                                start: hold7
+                                                                steps:
+                                                                  hold7:
+                                                                    kind: wait
+                                                                    until:
+                                                                      type: signal
+                                                                      signal: sample-withdrawn
+                                                                    next: withdrawn7
+                                                                  withdrawn7:
+                                                                    kind: end
+                                                                    output:
+                                                                      sampleId: ${ input.sampleId }
+                                                            next: done6
+                                                          done6:
+                                                            kind: end
+                                                            output:
+                                                              sampleId: ${ input.sampleId }
+                                                      watch:
+                                                        start: hold6
+                                                        steps:
+                                                          hold6:
+                                                            kind: wait
+                                                            until:
+                                                              type: signal
+                                                              signal: sample-withdrawn
+                                                            next: withdrawn6
+                                                          withdrawn6:
+                                                            kind: end
+                                                            output:
+                                                              sampleId: ${ input.sampleId }
+                                                    next: done5
+                                                  done5:
+                                                    kind: end
+                                                    output:
+                                                      sampleId: ${ input.sampleId }
+                                              watch:
+                                                start: hold5
+                                                steps:
+                                                  hold5:
+                                                    kind: wait
+                                                    until:
+                                                      type: signal
+                                                      signal: sample-withdrawn
+                                                    next: withdrawn5
+                                                  withdrawn5:
+                                                    kind: end
+                                                    output:
+                                                      sampleId: ${ input.sampleId }
+                                            next: done4
+                                          done4:
+                                            kind: end
+                                            output:
+                                              sampleId: ${ input.sampleId }
+                                      watch:
+                                        start: hold4
+                                        steps:
+                                          hold4:
+                                            kind: wait
+                                            until:
+                                              type: signal
+                                              signal: sample-withdrawn
+                                            next: withdrawn4
+                                          withdrawn4:
+                                            kind: end
+                                            output:
+                                              sampleId: ${ input.sampleId }
+                                    next: done3
+                                  done3:
+                                    kind: end
+                                    output:
+                                      sampleId: ${ input.sampleId }
+                              watch:
+                                start: hold3
+                                steps:
+                                  hold3:
+                                    kind: wait
+                                    until:
+                                      type: signal
+                                      signal: sample-withdrawn
+                                    next: withdrawn3
+                                  withdrawn3:
+                                    kind: end
+                                    output:
+                                      sampleId: ${ input.sampleId }
+                            next: done2
+                          done2:
+                            kind: end
+                            output:
+                              sampleId: ${ input.sampleId }
+                      watch:
+                        start: hold2
+                        steps:
+                          hold2:
+                            kind: wait
+                            until:
+                              type: signal
+                              signal: sample-withdrawn
+                            next: withdrawn2
+                          withdrawn2:
+                            kind: end
+                            output:
+                              sampleId: ${ input.sampleId }
+                    next: done1
+                  done1:
+                    kind: end
+                    output:
+                      sampleId: ${ input.sampleId }
+              watch:
+                start: hold1
+                steps:
+                  hold1:
+                    kind: wait
+                    until:
+                      type: signal
+                      signal: sample-withdrawn
+                    next: withdrawn1
+                  withdrawn1:
+                    kind: end
+                    output:
+                      sampleId: ${ input.sampleId }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV118
+      pointer: /spec/steps/assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor/branches/analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/steps/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor/branches/analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/steps/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab/branches/analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/steps/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo/branches/analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/steps/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo/branches/analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/steps/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor/branches/analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/steps/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab/branches/analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/steps/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab/branches/analysesAtLevelEightOfTheSampleInTheLab/steps/settleSample
+      source: processes/sample-analysis.yaml
+      severity: error

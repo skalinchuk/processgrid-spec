@@ -192,6 +192,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-identifier-at-its-bound-is-emitted",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-identifier-over-its-bound-fails-the-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-last-event-with-cause-emits-nothing",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -3594,6 +3604,11 @@
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV114"
     },
     {
+      "id": "validation-process-activation-over-its-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV118"
+    },
+    {
       "id": "validation-process-assign-unknown-field",
       "outcome": "skip",
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV081"
@@ -4396,10 +4411,10 @@
     }
   ],
   "totals": {
-    "cases": 926,
+    "cases": 929,
     "pass": 242,
     "fail": 0,
-    "skip": 684,
+    "skip": 687,
     "error": 0
   }
 }

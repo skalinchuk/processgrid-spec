@@ -414,6 +414,7 @@ The rules of [Versions of manifests](versioning.md) and [Package](manifests/pack
 | <a id="pgv084"></a>`PGV084` | error | — | No name of `errors` is the name of a [core error type](../semantics/events.md#errors). | the key | '{error}' is a core error type and cannot be declared. | Choose another name, such as '{suggestion}'. |
 | <a id="pgv085"></a>`PGV085` | error | — | A duration that must be greater than zero is: the `timeout` of a step, a `backoff` `delay` and `maxDelay`, the `timeout` of an escalation, the `interval` of a schedule and of a `condition` trigger, the `timeout` of an `api` trigger, the `window` of a `drift` gate. | the duration | The duration must be greater than zero. | Write a positive duration. |
 | <a id="pgv086"></a>`PGV086` | error | — | A `maxDelay` is not less than the `delay` beside it. | the `maxDelay` | maxDelay {maxDelay} is less than delay {delay}. | Make maxDelay at least {delay}; replacement. |
+| <a id="pgv118"></a>`PGV118` | error | — | The identifiers that the first visit of a reachable step needs are within their [bounds](../semantics/events.md#identifiers): its activation, with every visit 1 and every item index 0, has at most 1024 characters; every timer identifier it can start, with turn 1 and the first retry, `retry-2`, at most 1100; and its idempotency keys, with a run identifier of 128 characters, turn 1 and index 0, at most 1300. | the step | The {identifier} of the first visit of '{id}' has {length} characters, more than its bound of {bound}. | Shorten the identifiers of '{id}', of the map and parallel steps around it and of their branches, or nest fewer map and parallel steps. |
 
 ### Further rules of skills and agents
 
@@ -467,7 +468,7 @@ The codes that each kind can be reported with, beyond the rules of reading, sche
 
 | Kind | Codes |
 | --- | --- |
-| [`Process`](manifests/process.md) | [PGV024](#pgv024)–[PGV036](#pgv036), [PGV076](#pgv076)–[PGV086](#pgv086) |
+| [`Process`](manifests/process.md) | [PGV024](#pgv024)–[PGV036](#pgv036), [PGV076](#pgv076)–[PGV086](#pgv086), [PGV118](#pgv118) |
 | [`Skill`](manifests/skill.md) | [PGV025](#pgv025), [PGV027](#pgv027), [PGV036](#pgv036), [PGV037](#pgv037), [PGV043](#pgv043)–[PGV046](#pgv046), [PGV050](#pgv050)–[PGV052](#pgv052), [PGV087](#pgv087)–[PGV093](#pgv093) |
 | [`Agent`](manifests/agent.md) | [PGV036](#pgv036), [PGV044](#pgv044), [PGV050](#pgv050), [PGV055](#pgv055), [PGV094](#pgv094), [PGV095](#pgv095) |
 | [`Connection`](manifests/connection.md), and declarations of connection types | [PGV037](#pgv037)–[PGV042](#pgv042), [PGV048](#pgv048), [PGV049](#pgv049), [PGV071](#pgv071) |

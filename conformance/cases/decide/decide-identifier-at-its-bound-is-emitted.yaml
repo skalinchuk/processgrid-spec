@@ -1,0 +1,521 @@
+formatVersion: 1
+id: decide-identifier-at-its-bound-is-emitted
+type: decide
+title: An activation of exactly 1024 characters is scheduled
+description: 'The process nests eight parallel steps, each with a branch of a long name that holds the next one and a branch `watch` that waits for a signal; the innermost branch loops through the wait step `settle` and the branch step `again`. With every visit 1, the frames of the enclosing parallel steps and branches have 1016 characters, so `settle#1` and `settle#2` have 1024, the bound of an activation, and the timer `…/settle#2/wait` 1029, within the bound of a timer: the process passes PGV118. When the timer of `settle#1` fires, the wait completes, `again` routes back to `settle`, and its second visit is scheduled and its timer started as for any other step.'
+tags:
+  - limits
+  - identifiers
+  - parallel
+  - wait
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-3
+  - E-ID-4
+  - E-ID-7
+  - E-ID-10
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-REACT-6
+  - I-STATE-4
+  - I-ENTER-1
+  - I-ROUTE-1
+  - I-SUSPEND-2
+  - I-BRANCH-1
+  - I-BRANCH-3
+  - I-WAIT-1
+  - I-WAIT-3
+  - I-WAIT-10
+given:
+  manifests:
+    processs/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor
+        steps:
+          assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor:
+            kind: parallel
+            branches:
+              analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                start: assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor
+                steps:
+                  assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor:
+                    kind: parallel
+                    branches:
+                      analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                        start: assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+                        steps:
+                          assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                            kind: parallel
+                            branches:
+                              analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL:
+                                start: assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo
+                                steps:
+                                  assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo:
+                                    kind: parallel
+                                    branches:
+                                      analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa:
+                                        start: assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo
+                                        steps:
+                                          assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo:
+                                            kind: parallel
+                                            branches:
+                                              analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa:
+                                                start: assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor
+                                                steps:
+                                                  assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor:
+                                                    kind: parallel
+                                                    branches:
+                                                      analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                                                        start: assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+                                                        steps:
+                                                          assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                                                            kind: parallel
+                                                            branches:
+                                                              analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL:
+                                                                start: assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+                                                                steps:
+                                                                  assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab:
+                                                                    kind: parallel
+                                                                    branches:
+                                                                      analysesAtLevelEightOfTheSampleInTheLab:
+                                                                        start: settle
+                                                                        steps:
+                                                                          settle:
+                                                                            kind: wait
+                                                                            until:
+                                                                              type: duration
+                                                                              duration: 10m
+                                                                            next: again
+                                                                          again:
+                                                                            kind: branch
+                                                                            cases:
+                                                                              - when: ${ input.matrix == 'water' }
+                                                                                next: done8
+                                                                            default: settle
+                                                                          done8:
+                                                                            kind: end
+                                                                            output:
+                                                                              sampleId: ${ input.sampleId }
+                                                                      watch:
+                                                                        start: hold8
+                                                                        steps:
+                                                                          hold8:
+                                                                            kind: wait
+                                                                            until:
+                                                                              type: signal
+                                                                              signal: sample-withdrawn
+                                                                            next: withdrawn8
+                                                                          withdrawn8:
+                                                                            kind: end
+                                                                            output:
+                                                                              sampleId: ${ input.sampleId }
+                                                                    next: done7
+                                                                  done7:
+                                                                    kind: end
+                                                                    output:
+                                                                      sampleId: ${ input.sampleId }
+                                                              watch:
+                                                                start: hold7
+                                                                steps:
+                                                                  hold7:
+                                                                    kind: wait
+                                                                    until:
+                                                                      type: signal
+                                                                      signal: sample-withdrawn
+                                                                    next: withdrawn7
+                                                                  withdrawn7:
+                                                                    kind: end
+                                                                    output:
+                                                                      sampleId: ${ input.sampleId }
+                                                            next: done6
+                                                          done6:
+                                                            kind: end
+                                                            output:
+                                                              sampleId: ${ input.sampleId }
+                                                      watch:
+                                                        start: hold6
+                                                        steps:
+                                                          hold6:
+                                                            kind: wait
+                                                            until:
+                                                              type: signal
+                                                              signal: sample-withdrawn
+                                                            next: withdrawn6
+                                                          withdrawn6:
+                                                            kind: end
+                                                            output:
+                                                              sampleId: ${ input.sampleId }
+                                                    next: done5
+                                                  done5:
+                                                    kind: end
+                                                    output:
+                                                      sampleId: ${ input.sampleId }
+                                              watch:
+                                                start: hold5
+                                                steps:
+                                                  hold5:
+                                                    kind: wait
+                                                    until:
+                                                      type: signal
+                                                      signal: sample-withdrawn
+                                                    next: withdrawn5
+                                                  withdrawn5:
+                                                    kind: end
+                                                    output:
+                                                      sampleId: ${ input.sampleId }
+                                            next: done4
+                                          done4:
+                                            kind: end
+                                            output:
+                                              sampleId: ${ input.sampleId }
+                                      watch:
+                                        start: hold4
+                                        steps:
+                                          hold4:
+                                            kind: wait
+                                            until:
+                                              type: signal
+                                              signal: sample-withdrawn
+                                            next: withdrawn4
+                                          withdrawn4:
+                                            kind: end
+                                            output:
+                                              sampleId: ${ input.sampleId }
+                                    next: done3
+                                  done3:
+                                    kind: end
+                                    output:
+                                      sampleId: ${ input.sampleId }
+                              watch:
+                                start: hold3
+                                steps:
+                                  hold3:
+                                    kind: wait
+                                    until:
+                                      type: signal
+                                      signal: sample-withdrawn
+                                    next: withdrawn3
+                                  withdrawn3:
+                                    kind: end
+                                    output:
+                                      sampleId: ${ input.sampleId }
+                            next: done2
+                          done2:
+                            kind: end
+                            output:
+                              sampleId: ${ input.sampleId }
+                      watch:
+                        start: hold2
+                        steps:
+                          hold2:
+                            kind: wait
+                            until:
+                              type: signal
+                              signal: sample-withdrawn
+                            next: withdrawn2
+                          withdrawn2:
+                            kind: end
+                            output:
+                              sampleId: ${ input.sampleId }
+                    next: done1
+                  done1:
+                    kind: end
+                    output:
+                      sampleId: ${ input.sampleId }
+              watch:
+                start: hold1
+                steps:
+                  hold1:
+                    kind: wait
+                    until:
+                      type: signal
+                      signal: sample-withdrawn
+                    next: withdrawn1
+                  withdrawn1:
+                    kind: end
+                    output:
+                      sampleId: ${ input.sampleId }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:1cea69394533804862c1ffff9d460117ca0d15be9a7cee4c9846f10687b739aa
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1
+      branches:
+        - analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+        - watch
+    - type: step.scheduled
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1
+      branches:
+        - analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+        - watch
+    - type: step.scheduled
+      sequence: 6
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 7
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1
+      branches:
+        - analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL
+        - watch
+    - type: step.scheduled
+      sequence: 8
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 9
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1
+      branches:
+        - analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa
+        - watch
+    - type: step.scheduled
+      sequence: 10
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 11
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1
+      branches:
+        - analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa
+        - watch
+    - type: step.scheduled
+      sequence: 12
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 13
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1
+      branches:
+        - analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab
+        - watch
+    - type: step.scheduled
+      sequence: 14
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 15
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1
+      branches:
+        - analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL
+        - watch
+    - type: step.scheduled
+      sequence: 16
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1
+      attempt: 1
+      kind: parallel
+    - type: parallel.started
+      sequence: 17
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1
+      branches:
+        - analysesAtLevelEightOfTheSampleInTheLab
+        - watch
+    - type: step.scheduled
+      sequence: 18
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/settle#1
+      attempt: 1
+      kind: wait
+    - type: timer.started
+      sequence: 19
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/settle#1/wait
+      duration: 600000
+      fireAt: '2026-03-02T09:25:00Z'
+    - type: step.scheduled
+      sequence: 20
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.watch/hold8#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 21
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.watch/hold7#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 22
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.watch/hold6#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 23
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.watch/hold5#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 24
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.watch/hold4#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 25
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.watch/hold3#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 26
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.watch/hold2#1
+      attempt: 1
+      kind: wait
+    - type: step.scheduled
+      sequence: 27
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.watch/hold1#1
+      attempt: 1
+      kind: wait
+    - type: timer.fired
+      sequence: 28
+      time: '2026-03-02T09:25:00Z'
+      timer: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/settle#1/wait
+expect:
+  commands:
+    - type: complete-step
+      cause: 28
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/settle#1
+      attempt: 1
+      output: {}
+    - type: schedule-step
+      cause: 29
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/again#1
+      attempt: 1
+      kind: branch
+    - type: complete-step
+      cause: 29
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/again#1
+      attempt: 1
+      next: settle
+    - type: schedule-step
+      cause: 31
+      activation: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/settle#2
+      attempt: 1
+      kind: wait
+    - type: start-timer
+      cause: 31
+      timer: assaysAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelOneOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelTwoOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelThreeOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFourOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLabo#1.analysesAtLevelFiveOfTheSampleInTheLaboratoryOfTheSampleInTheLa/assaysAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLabor#1.analysesAtLevelSixOfTheSampleInTheLaboratoryOfTheSampleInTheLab/assaysAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelSevenOfTheSampleInTheLaboratoryOfTheSampleInTheL/assaysAtLevelEightOfTheSampleInTheLaboratoryOfTheSampleInTheLab#1.analysesAtLevelEightOfTheSampleInTheLab/settle#2/wait
+      duration: 600000
+  order: ordered

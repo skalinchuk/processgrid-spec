@@ -103,7 +103,7 @@
       "$ref": "../process.schema.json#/$defs/stepId"
     },
     "activation": {
-      "description": "The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, as defined in semantics/events.md.",
+      "description": "The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, at most 1024 characters, as defined in semantics/events.md.",
       "type": "string",
       "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*$",
       "maxLength": 1024
@@ -124,13 +124,13 @@
       "minimum": 0
     },
     "timerId": {
-      "description": "The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, as defined in semantics/events.md.",
+      "description": "The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, at most 1100 characters, as defined in semantics/events.md.",
       "type": "string",
       "pattern": "^(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*)?/(?:timeout|retry-[1-9][0-9]*|wait|due|deadline-(?:0|1))$",
       "maxLength": 1100
     },
     "idempotencyKey": {
-      "description": "The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call. It is the same for every attempt of the invocation.",
+      "description": "The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call, at most 1300 characters. It is the same for every attempt of the invocation.",
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:~[1-9][0-9]*)*/(?:[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:\\[(?:0|[1-9][0-9]*)\\]|\\.[a-z][a-zA-Z0-9]*)/)*[a-z][a-zA-Z0-9]*#[1-9][0-9]*(?:/model-[1-9][0-9]*|/tool-[1-9][0-9]*\\.(?:0|[1-9][0-9]*)|/guardrail-(?:input|output)-(?:0|[1-9][0-9]*))?$",
       "maxLength": 1300

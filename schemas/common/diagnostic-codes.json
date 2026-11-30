@@ -872,6 +872,12 @@
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv117"
     },
+    "PGV118": {
+      "title": "Identifier of a first visit is too long",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv118"
+    },
     "PGX001": {
       "title": "An unexpected character or token",
       "severity": "error",

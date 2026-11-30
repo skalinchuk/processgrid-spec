@@ -151,6 +151,17 @@ level   = "0" / "1"
 
 **E-ID-9. Principals.** A person is written `user:<id>` and a group of people `group:<id>`, with an identifier as a human step writes its assignees ([`human`](../docs/manifests/process.md#human)): it begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`.
 
+**E-ID-10. Lengths.** An identifier is counted in characters, and has a bound:
+
+| Identifier | At most |
+| --- | --- |
+| A run ([E-ID-1](#identifiers), [E-ID-2](#identifiers)) | 128 |
+| An activation (E-ID-4) | 1024 |
+| A timer (E-ID-7) | 1100 |
+| An idempotency key ([E-KEY-1](#the-idempotency-key)) | 1300 |
+
+These are the bounds of [`runId`, `activation`, `timerId` and `idempotencyKey`](#shared-values) in the schemas. An activation grows with the nesting of map and parallel steps, the lengths of the identifiers of their steps and branches, and the digits of visits and item indexes; a timer and a key add a suffix to an activation, and a key a run identifier before it. The bounds of timers and keys leave room for the longest run identifier and for every suffix with the counters at their first values — turn 1, the first retry, index 0, such as `/model-1/retry-2` or `/guardrail-output-0` — beyond an activation of 1024 characters. [PGV118](../docs/validation.md#pgv118) rejects a process in which the first visit of a step already needs an identifier beyond its bound. A later visit, an item of a higher index or a later turn can still need a longer identifier while the run executes: the interpreter then fails the run with `limit-exceeded` instead of emitting the command ([I-REACT-6](interpreter.md#reactions)), and a child run whose identifier would be too long fails its subprocess step (E-ID-2).
+
 ## The idempotency key
 
 Steps execute at least once: an engine that loses track of an invocation, because it restarted or because an executor did not answer, delivers it again. The **idempotency key** lets the skill recognise a delivery it has already acted on.
@@ -257,6 +268,7 @@ A failure is described by a **typed error**: an object with a `type`, which a pr
 | `budget-exceeded` | An agent would need another model call after its cost or its tokens reached the limit of `policy.budget`. |
 | `guardrail-failed` | A guardrail of an agent returned a verdict that does not pass; `payload.guardrail` is its `check` and `index`, and `payload.reason` the reason of the verdict when it has one. |
 | `loop-limit-exceeded` | A loop of steps that do not wait for anything was entered more often than the interpreter allows ([I-REACT-5](interpreter.md#reactions)). |
+| `limit-exceeded` | An identifier that the run needs — an activation, a timer identifier or an idempotency key — would be longer than its bound ([E-ID-10](#identifiers), [I-REACT-6](interpreter.md#reactions)). |
 
 Which failures are retried is decided by the step's `retry` ([I-RETRY-2](interpreter.md#retry)), not by the error type.
 
@@ -316,12 +328,12 @@ These values are defined in the `$defs` of [`schemas/common/run.schema.json`](..
 | `runId` | The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`. |
 | `stepId` | The identifier of a step in the graph that declares it. |
 | `branchName` | The name of a branch of a parallel step, which has the form of a step identifier. |
-| `activation` | The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, as defined in semantics/events.md. |
+| `activation` | The identifier of one activation of a step: the step identifier and its visit number, preceded by the activations of the enclosing map items and parallel branches, at most 1024 characters, as defined in semantics/events.md. |
 | `attempt` | The number of an attempt of an activation or of a model call, counted from 1. |
 | `turn` | The number of a turn of an agent, counted from 1. A turn is one model call and the tool calls its response requests. |
 | `callIndex` | The position of a tool call in the response of the model that requested it, counted from 0. |
-| `timerId` | The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, as defined in semantics/events.md. |
-| `idempotencyKey` | The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call. It is the same for every attempt of the invocation. |
+| `timerId` | The identifier of a timer: the activation it belongs to, optionally the model call it belongs to, and its purpose, at most 1100 characters, as defined in semantics/events.md. |
+| `idempotencyKey` | The idempotency key of an invocation: the run identifier, `/`, the activation and, for a call of an agent or of a guardrail, `/` and the call, at most 1300 characters. It is the same for every attempt of the invocation. |
 | `digest` | The content digest of a manifest: `sha256:` and 64 lower-case hexadecimal digits. |
 | `pinnedKind` | The kind of a pinned manifest. |
 | `pin` | One manifest pinned for the run: its kind, name, version and content digest. |

@@ -253,3 +253,4 @@ The static rules of a process — the rules beyond the schemas, checked before a
 - [PGV084](../validation.md#pgv084) — Declared error type is a core error type.
 - [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
 - [PGV086](../validation.md#pgv086) — maxDelay is less than delay.
+- [PGV118](../validation.md#pgv118) — Identifier of a first visit is too long.
