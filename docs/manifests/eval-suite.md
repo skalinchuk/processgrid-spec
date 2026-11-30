@@ -144,6 +144,8 @@ Aggregation is exact: scores are not rounded before they are compared with a thr
 
 `judge.connection` is the local name of a connection, bound in the [environment](environment.md#connections) the suite runs in, through which every model-judged metric of the suite calls its model, in place of the connection its skill names. A suite with a model-judged metric MUST have a `judge`. Naming the judge in the suite, and not in each judge skill, makes the judge model a property of the evaluation: the same suite can be run with another judge, and a result records which one.
 
+The judge connection replaces the model connection of the metric's skill, the local name in `model.connection` of its prompt implementation, for every call the suite makes; it does not add to it. That local name is therefore not used when the skill runs as a metric of the suite: it need not be bound in the environment the suite runs in, and an engine MUST NOT require it to be bound for the suite ([PGV047](../validation.md#pgv047)). Wherever the same skill is called otherwise than as a metric, its own model connection is used and is bound as usual. The judge connection itself MUST be bound in the environment, to a connection of the type [`model-provider`](connection.md#the-model-provider).
+
 ## Budgets
 
 `budgets` limits what running the target costs. A suite whose cases exceed a budget fails, whatever its scores.

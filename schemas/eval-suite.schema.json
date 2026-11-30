@@ -88,7 +88,7 @@
       "type": "object",
       "properties": {
         "connection": {
-          "description": "The local name of the connection, bound in the environment the suite runs in, through which every model-judged metric calls its model, in place of the connection its skill names.",
+          "description": "The local name of the connection, bound in the environment the suite runs in, through which every model-judged metric calls its model, in place of the model connection its skill names; that connection of the skill need not be bound for the suite.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
           "maxLength": 63
