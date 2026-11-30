@@ -1,0 +1,4 @@
+type: timer.fired
+sequence: 12
+time: "2016-12-31T12:59:60Z"
+timer: "settle#1/wait"

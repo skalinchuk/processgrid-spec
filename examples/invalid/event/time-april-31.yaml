@@ -1,0 +1,4 @@
+type: timer.fired
+sequence: 12
+time: "2026-04-31T09:15:00Z"
+timer: "settle#1/wait"

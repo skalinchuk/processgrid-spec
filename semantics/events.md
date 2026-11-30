@@ -259,8 +259,8 @@ These values are defined in the `$defs` of [`schemas/common/run.schema.json`](..
 | --- | --- |
 | (root) | The identifier of a run; the same as `runId`. |
 | `sequence` | The position of an event in the history of its run: 1 for the first event, and one more than the previous event for every later one, without gaps. |
-| `time` | The instant at which the engine appended the event, read from the engine's clock, as an RFC 3339 date-time in UTC with the suffix `Z`. It is a record for people and tools; the interpreter never reads it. |
-| `timestamp` | An instant as an RFC 3339 date-time in UTC with the suffix `Z`. |
+| `time` | The instant at which the engine appended the event, read from the engine's clock, as a `timestamp`: an RFC 3339 date-time in UTC with the suffix `Z`, on a day of the Gregorian calendar. It is a record for people and tools; the interpreter never reads it. |
+| `timestamp` | An instant as an RFC 3339 date-time in UTC with the suffix `Z`: a day that exists in the Gregorian calendar, 29 February only in a leap year, and a second of 60 only at 23:59:60, where a leap second is inserted. At most nine digits of a fraction of a second. |
 | `cause` | The sequence number of the event whose reaction emitted the command. An event that a command produced carries the cause of that command; an event that came from outside the interpreter has none. |
 | `redacted` | The payload members of the event that payload capture removed from this copy of the history. Each named member is absent from the event. |
 | `runId` | The identifier of a run, at most 128 characters: for a run that a trigger started, letters, digits, `.`, `_` and `-` chosen by the engine, beginning with a letter or a digit; for a child run, the identifier of its parent, `~` and a number, as defined in semantics/events.md. It never contains `/`. |

@@ -1,0 +1,7 @@
+type: timer.started
+sequence: 12
+time: "2028-02-28T09:15:00Z"
+cause: 11
+timer: "settle#1/wait"
+duration: 172800000
+fireAt: "2028-02-30T09:15:00Z"
