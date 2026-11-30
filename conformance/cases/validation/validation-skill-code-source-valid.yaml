@@ -6,7 +6,7 @@ description: "The entry module and the module it includes are files of the packa
 tags:
   - skills
 rules:
-  - PGV120
+  - PGV119
 given:
   manifests:
     lab-bench/skills/weigh-sample.yaml:

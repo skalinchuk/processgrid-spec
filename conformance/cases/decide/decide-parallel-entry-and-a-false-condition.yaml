@@ -184,7 +184,7 @@ given:
           package: lab-analysis
           name: prepare-aliquot
           version: 2.0.1
-          digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+          digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
       environment: staging
       trigger:
         name: sample-registered
@@ -223,7 +223,7 @@ expect:
         package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
       input:
         aliquotId: S-004211-A
       invocation:

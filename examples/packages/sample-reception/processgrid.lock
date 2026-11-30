@@ -3,11 +3,11 @@ package: sample-reception
 packages:
   lab-records:
     version: 1.3.0
-    digest: sha256:038394067ab58a4137d0a94e8b3a6ea39c41118032e25bd9cd159eb478bcd8b3
+    digest: sha256:76b549b94a4f7fbb9cccebe6790652414f5c830cfa16b4c85411a2834f9779f7
 references:
   - from: sample-reception
     kind: Skill
     reference: register-request@^1
     package: lab-records
     version: 1.0.0
-    digest: sha256:746fe4cc836fd2c1fd3ef23722abd66bcbb3a5bc697427abfc45ad79ed9667c7
+    digest: sha256:505eda2c8feb73dfcf230d9a73416afe623123755270b063498c95bcb83f8b6d

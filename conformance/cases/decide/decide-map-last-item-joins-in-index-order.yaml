@@ -204,14 +204,14 @@ given:
           package: lab-analysis
           name: prepare-aliquot
           version: 2.0.1
-          digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+          digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
         - from: lab-analysis
           reference: notify-submitter@^1
           kind: Skill
           package: lab-analysis
           name: notify-submitter
           version: 1.0.0
-          digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
+          digest: sha256:d049f24dcdeb6fc5f404fd1da78894e214ac9b04ff5fd1fd6634d749fc77f713
       environment: staging
       trigger:
         name: sample-registered
@@ -254,7 +254,7 @@ given:
         package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
       input:
         aliquotId: S-004211-A
       invocation:
@@ -271,7 +271,7 @@ given:
         package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
       input:
         aliquotId: S-004211-B
       invocation:
@@ -312,7 +312,7 @@ given:
         package: lab-analysis
         name: prepare-aliquot
         version: 2.0.1
-        digest: sha256:9f8470f1db9342b1fdb5722686e21073e38b80348ced4f7511c17fd897e1496b
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
       input:
         aliquotId: S-004211-C
       invocation:

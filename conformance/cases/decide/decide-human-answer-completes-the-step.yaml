@@ -192,7 +192,7 @@ given:
           package: lab-analysis
           name: notify-submitter
           version: 1.0.0
-          digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
+          digest: sha256:d049f24dcdeb6fc5f404fd1da78894e214ac9b04ff5fd1fd6634d749fc77f713
       environment: staging
       trigger:
         name: sample-registered

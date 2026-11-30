@@ -254,4 +254,4 @@ The static rules of a process — the rules beyond the schemas, checked before a
 - [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
 - [PGV086](../validation.md#pgv086) — maxDelay is less than delay.
 - [PGV118](../validation.md#pgv118) — Identifier of a first visit is too long.
-- [PGV123](../validation.md#pgv123) — Assignee does not exist in the environment.
+- [PGV122](../validation.md#pgv122) — Assignee does not exist in the environment.

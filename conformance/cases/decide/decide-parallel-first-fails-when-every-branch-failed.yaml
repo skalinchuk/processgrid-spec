@@ -191,14 +191,14 @@ given:
           package: lab-analysis
           name: run-spectrometry
           version: 3.1.0
-          digest: sha256:7640a85e7577945fd98bd70b94e999120b94cb05bfce1147bde97b36cfd3fe44
+          digest: sha256:89af5bdf85a58c6c8d41f9354dbaf2e2c4f3c637923ee92a2ca01ab05b9a42c4
         - from: lab-analysis
           reference: run-chromatography@^2
           kind: Skill
           package: lab-analysis
           name: run-chromatography
           version: 2.2.0
-          digest: sha256:31fbe40f0e726cc476ee57fca9dd2d7fbda336bffad229c6a0df20b83f435aff
+          digest: sha256:21cf86ae7243dde936bfb4a60ba0bbb8f619b4ae4b990d5203b249aea9d4ef56
       environment: staging
       trigger:
         name: sample-registered
@@ -239,7 +239,7 @@ given:
         package: lab-analysis
         name: run-chromatography
         version: 2.2.0
-        digest: sha256:31fbe40f0e726cc476ee57fca9dd2d7fbda336bffad229c6a0df20b83f435aff
+        digest: sha256:21cf86ae7243dde936bfb4a60ba0bbb8f619b4ae4b990d5203b249aea9d4ef56
       input:
         sampleId: S-004211
       invocation:
@@ -256,7 +256,7 @@ given:
         package: lab-analysis
         name: run-spectrometry
         version: 3.1.0
-        digest: sha256:7640a85e7577945fd98bd70b94e999120b94cb05bfce1147bde97b36cfd3fe44
+        digest: sha256:89af5bdf85a58c6c8d41f9354dbaf2e2c4f3c637923ee92a2ca01ab05b9a42c4
       input:
         sampleId: S-004211
       invocation:

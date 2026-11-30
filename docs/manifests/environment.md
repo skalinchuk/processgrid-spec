@@ -89,7 +89,7 @@ principals:
 ```
 
 - When an environment has `principals`, the principals that exist in it are exactly those it lists. Without it, the environment does not list them, and they are those that the host of the engine provides, which is outside this specification.
-- The principals that manifests name are resolved against the principals of the environment the run executes in: the assignees of a [human step](process.md#human) and of its escalation, and the `allowed` of a [`manual` trigger](trigger.md#manual). A person acts on a task only through a principal that exists: an engine MUST NOT record a `human-task.claimed`, `human-task.delegated` or `human-task.answered` ([E-HIST-9](../../semantics/events.md#the-history)) whose principal, or whose `to`, does not exist in the environment. An assignee that a step computes with an expression and that does not exist therefore names no one who can answer; an assignee or an entry written literally that does not exist is reported before anything runs ([PGV123](../validation.md#pgv123), [PGV105](../validation.md#pgv105)).
+- The principals that manifests name are resolved against the principals of the environment the run executes in: the assignees of a [human step](process.md#human) and of its escalation, and the `allowed` of a [`manual` trigger](trigger.md#manual). A person acts on a task only through a principal that exists: an engine MUST NOT record a `human-task.claimed`, `human-task.delegated` or `human-task.answered` ([E-HIST-9](../../semantics/events.md#the-history)) whose principal, or whose `to`, does not exist in the environment. An assignee that a step computes with an expression and that does not exist therefore names no one who can answer; an assignee or an entry written literally that does not exist is reported before anything runs ([PGV122](../validation.md#pgv122), [PGV105](../validation.md#pgv105)).
 - Which users belong to a group is not part of the environment; it is known to the host that provides the users, and it decides who may answer for a group.
 
 ## Channels
@@ -158,4 +158,4 @@ The static rules of an environment — the rules beyond the schemas, checked bef
 - [PGV054](../validation.md#pgv054) — Effect is not permitted by the environment.
 - [PGV106](../validation.md#pgv106) — Drift gate without payloads kept in full.
 - [PGV105](../validation.md#pgv105) — User or group does not exist in the environment.
-- [PGV123](../validation.md#pgv123) — Assignee does not exist in the environment.
+- [PGV122](../validation.md#pgv122) — Assignee does not exist in the environment.

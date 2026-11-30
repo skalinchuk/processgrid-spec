@@ -6,7 +6,7 @@ description: "For `java` the function names its class, and the artifact has no m
 tags:
   - skills
 rules:
-  - PGV121
+  - PGV120
 given:
   manifests:
     skills/weigh-sample.yaml:
@@ -41,6 +41,6 @@ given:
 expect:
   outcome: invalid
   diagnostics:
-    - code: PGV121
+    - code: PGV120
       pointer: "/spec/implementation/artifact/module"
       severity: error

@@ -6,7 +6,7 @@ description: "With neither `source` nor `artifact` the function is in no code th
 tags:
   - skills
 rules:
-  - PGV120
+  - PGV119
 given:
   manifests:
     skills/weigh-sample.yaml:
@@ -36,6 +36,6 @@ given:
 expect:
   outcome: invalid
   diagnostics:
-    - code: PGV120
+    - code: PGV119
       pointer: "/spec/implementation"
       severity: error

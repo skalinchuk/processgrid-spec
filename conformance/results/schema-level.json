@@ -192,6 +192,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-identifier-at-its-bound-is-emitted",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-identifier-over-its-bound-fails-the-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-last-event-with-cause-emits-nothing",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -352,6 +362,26 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-scalar-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-consumes-a-buffered-signal-without-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-delivers-a-scalar-payload",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-signal-untyped-wait-without-payload-at-arrival",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-signal-with-a-wrong-payload-ends-no-wait",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -373,6 +403,16 @@
     },
     {
       "id": "decide-subprocess-child-identifier-too-long",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-subprocess-child-uses-the-resolution-of-its-package",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-subprocess-children-resolve-a-private-name-apart",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -1799,7 +1839,7 @@
     {
       "id": "validation-adapter-configuration-open",
       "outcome": "skip",
-      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV122"
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV121"
     },
     {
       "id": "validation-adapter-in-other-namespace",
@@ -3438,6 +3478,11 @@
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV036"
     },
     {
+      "id": "validation-graph-loop-of-set-and-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV034"
+    },
+    {
       "id": "validation-graph-loop-through-skill",
       "outcome": "pass"
     },
@@ -3597,6 +3642,11 @@
       "id": "validation-policy-two-for-one-environment",
       "outcome": "skip",
       "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV114"
+    },
+    {
+      "id": "validation-process-activation-over-its-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV118"
     },
     {
       "id": "validation-process-assign-unknown-field",
@@ -4242,12 +4292,12 @@
     {
       "id": "validation-skill-artifact-module-for-java",
       "outcome": "skip",
-      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV121"
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV120"
     },
     {
       "id": "validation-skill-artifact-without-module",
       "outcome": "skip",
-      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV121"
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV120"
     },
     {
       "id": "validation-skill-code-include-missing",
@@ -4267,7 +4317,7 @@
     {
       "id": "validation-skill-code-without-source-or-artifact",
       "outcome": "skip",
-      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV120"
+      "reason": "awaits an engine: expects diagnostics beyond schema validity: PGV119"
     },
     {
       "id": "validation-skill-element-identifier-repeated",
@@ -4460,10 +4510,10 @@
     }
   ],
   "totals": {
-    "cases": 939,
+    "cases": 949,
     "pass": 243,
     "fail": 0,
-    "skip": 696,
+    "skip": 706,
     "error": 0
   }
 }

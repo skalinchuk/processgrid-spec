@@ -7,7 +7,7 @@ tags:
   - environment
   - human
 rules:
-  - PGV123
+  - PGV122
 given:
   manifests:
     processes/confirm-vial.yaml:

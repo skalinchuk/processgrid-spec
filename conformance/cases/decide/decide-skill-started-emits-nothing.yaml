@@ -205,14 +205,14 @@ given:
           package: lab-analysis
           name: weigh-sample
           version: 1.2.3
-          digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
+          digest: sha256:16361eb01532176837493f44eb9290a8d6b1cf00294aa33d89c1c269c07d4ebe
         - from: lab-analysis
           reference: analyse-sample@^3
           kind: Skill
           package: lab-analysis
           name: analyse-sample
           version: 3.1.0
-          digest: sha256:eaa5d47f3568d79b931db19d2223a581f1b5cec2371a2c72e0519f2508e0dc32
+          digest: sha256:618587076628da9b6780234a42b34b87f0c5e9b9da14e25264f704b7f5dd0a0f
       environment: staging
       trigger:
         name: sample-registered
@@ -231,7 +231,7 @@ given:
         package: lab-analysis
         name: weigh-sample
         version: 1.2.3
-        digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
+        digest: sha256:16361eb01532176837493f44eb9290a8d6b1cf00294aa33d89c1c269c07d4ebe
       input:
         sampleId: S-004211
       invocation:

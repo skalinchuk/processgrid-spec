@@ -125,7 +125,7 @@ implementation:
 | `source` | one of `source` and `artifact` | The code as files of the package. |
 | `artifact` | one of `source` and `artifact` | The code as an artifact outside the package. |
 
-A code implementation MUST have exactly one of `source` and `artifact` ([PGV120](../validation.md#pgv120)).
+A code implementation MUST have exactly one of `source` and `artifact` ([PGV119](../validation.md#pgv119)).
 
 **Source.** `source.file` is the **entry module**, the file of the package that holds or exports the function, written as the path of a [file reference](common.md#file-references): relative to the directory of the manifest. `source.include` lists, as file references, every other file of the package that the code loads, such as the modules the entry module imports, each once. The entry module and every included file are files the skill refers to, and enter its digest by their bytes as [the digest rule](../versioning.md#the-digest-document) says. An implementation that loads a file of the package that is neither its entry module nor listed in `include` does not conform to this specification.
 
@@ -136,7 +136,7 @@ A code implementation MUST have exactly one of `source` and `artifact` ([PGV120]
 | `digest` | yes | `sha256:` and the SHA-256 hash, in lower-case hexadecimal, of the exact bytes of the artifact file, which the table below names for each runtime. |
 | `name` | yes | The name of the artifact in the package ecosystem of its runtime. |
 | `version` | yes | The version of the artifact, as its ecosystem writes it. |
-| `module` | for `python` and `typescript` | The entry module inside the artifact; MUST be given for the runtimes that have modules and MUST NOT be given for the others ([PGV121](../validation.md#pgv121)). |
+| `module` | for `python` and `typescript` | The entry module inside the artifact; MUST be given for the runtimes that have modules and MUST NOT be given for the others ([PGV120](../validation.md#pgv120)). |
 
 `name` and `version` locate the artifact; where it is fetched from is outside this specification. The digest identifies it: the digest is part of the data of the manifest, so it enters the digest of the skill, and two artifacts with other content can never stand for the same skill.
 
@@ -301,8 +301,8 @@ The static rules of a skill — the rules beyond the schemas, checked before any
 - [PGV089](../validation.md#pgv089) — Variable is named by no placeholder (warning).
 - [PGV020](../validation.md#pgv020) — Referenced file is not UTF-8 text.
 - [PGV090](../validation.md#pgv090) — Function does not have the form of its runtime.
-- [PGV120](../validation.md#pgv120) — Code implementation has not exactly one of source and artifact.
-- [PGV121](../validation.md#pgv121) — Module of the artifact does not suit the runtime.
+- [PGV119](../validation.md#pgv119) — Code implementation has not exactly one of source and artifact.
+- [PGV120](../validation.md#pgv120) — Module of the artifact does not suit the runtime.
 - [PGV018](../validation.md#pgv018) — File reference leads outside the package.
 - [PGV019](../validation.md#pgv019) — Referenced file does not exist.
 - [PGV091](../validation.md#pgv091) — Runtime is not supported by the engine.

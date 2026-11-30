@@ -7,7 +7,7 @@ tags:
   - environment
   - human
 rules:
-  - PGV123
+  - PGV122
 given:
   manifests:
     processes/confirm-vial.yaml:
@@ -68,7 +68,7 @@ given:
 expect:
   outcome: invalid
   diagnostics:
-    - code: PGV123
+    - code: PGV122
       pointer: "/spec/steps/confirm/assignees/0"
       source: processes/confirm-vial.yaml
       severity: error

@@ -139,7 +139,7 @@ given:
           package: lab-analysis
           name: analyse-sample
           version: 3.1.0
-          digest: sha256:eaa5d47f3568d79b931db19d2223a581f1b5cec2371a2c72e0519f2508e0dc32
+          digest: sha256:618587076628da9b6780234a42b34b87f0c5e9b9da14e25264f704b7f5dd0a0f
       environment: staging
       trigger:
         name: sample-registered
@@ -158,7 +158,7 @@ expect:
         package: lab-analysis
         name: analyse-sample
         version: 3.1.0
-        digest: sha256:eaa5d47f3568d79b931db19d2223a581f1b5cec2371a2c72e0519f2508e0dc32
+        digest: sha256:618587076628da9b6780234a42b34b87f0c5e9b9da14e25264f704b7f5dd0a0f
     - type: fail-step
       cause: 1
       activation: analyse#1

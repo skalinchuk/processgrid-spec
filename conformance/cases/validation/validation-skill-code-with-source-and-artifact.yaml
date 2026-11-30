@@ -6,7 +6,7 @@ description: "A code implementation has exactly one of `source` and `artifact`; 
 tags:
   - skills
 rules:
-  - PGV120
+  - PGV119
 given:
   manifests:
     lab-bench/skills/weigh-sample.yaml:
@@ -52,7 +52,7 @@ given:
 expect:
   outcome: invalid
   diagnostics:
-    - code: PGV120
+    - code: PGV119
       pointer: "/spec/implementation"
       source: lab-bench/skills/weigh-sample.yaml
       severity: error

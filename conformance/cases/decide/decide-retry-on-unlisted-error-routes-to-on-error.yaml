@@ -193,14 +193,14 @@ given:
           package: lab-analysis
           name: weigh-sample
           version: 1.2.3
-          digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
+          digest: sha256:16361eb01532176837493f44eb9290a8d6b1cf00294aa33d89c1c269c07d4ebe
         - from: lab-analysis
           reference: notify-submitter@^1
           kind: Skill
           package: lab-analysis
           name: notify-submitter
           version: 1.0.0
-          digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
+          digest: sha256:d049f24dcdeb6fc5f404fd1da78894e214ac9b04ff5fd1fd6634d749fc77f713
       environment: staging
       trigger:
         name: sample-registered
@@ -219,7 +219,7 @@ given:
         package: lab-analysis
         name: weigh-sample
         version: 1.2.3
-        digest: sha256:f259a91c53fe0287d0a0f8718c808f6fdad3d8e573f3417d81cbff86faf15ede
+        digest: sha256:16361eb01532176837493f44eb9290a8d6b1cf00294aa33d89c1c269c07d4ebe
       input:
         sampleId: S-004211
       invocation:
@@ -253,7 +253,7 @@ expect:
         package: lab-analysis
         name: notify-submitter
         version: 1.0.0
-        digest: sha256:c47b291130281e9d1b37a1ad9a8321db2202ef7c69c3aea82583ccd229cf2088
+        digest: sha256:d049f24dcdeb6fc5f404fd1da78894e214ac9b04ff5fd1fd6634d749fc77f713
       input:
         sampleId: S-004211
         message: 'Weighing failed: execution-failed'

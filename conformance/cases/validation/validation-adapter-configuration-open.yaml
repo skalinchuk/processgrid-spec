@@ -7,7 +7,7 @@ tags:
   - skills
   - packages
 rules:
-  - PGV122
+  - PGV121
 given:
   manifests:
     lab-tools/processgrid.yaml:
@@ -43,6 +43,6 @@ given:
 expect:
   outcome: invalid
   diagnostics:
-    - code: PGV122
+    - code: PGV121
       pointer: "/spec/adapters/lab-tools~1tool-protocol/configuration"
       severity: error

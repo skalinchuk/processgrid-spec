@@ -120,7 +120,7 @@ adapters:
 | `configuration` | yes | The schema of the `configuration` that a remote skill gives the adapter, a [type](common.md#types): inline, or a reference to a schema file of the package. |
 
 - The name of an adapter MUST be in the namespace of the declaring package ([PGV071](../validation.md#pgv071)).
-- The root of the configuration schema MUST be a closed object, a record with `additionalProperties: false` ([PGV122](../validation.md#pgv122)), so that what a skill writes in its configuration is checked member by member; a configuration never holds a secret, which comes from the connection of the endpoint.
+- The root of the configuration schema MUST be a closed object, a record with `additionalProperties: false` ([PGV121](../validation.md#pgv121)), so that what a skill writes in its configuration is checked member by member; a configuration never holds a secret, which comes from the connection of the endpoint.
 - A [remote skill](skill.md#remote) names a declared adapter in its `adapter`, and its `configuration` is checked against the configuration schema of that adapter; the rules are stated there.
 
 The declaration names and describes the adapter; the code that implements it belongs to the engine, or is installed into it, as the engine defines. An engine that has no implementation of an adapter cannot run the skills that use it.
@@ -180,7 +180,7 @@ The static rules of a package and its lockfile — the rules beyond the schemas,
 - [PGV069](../validation.md#pgv069) — Export names no manifest of the package.
 - [PGV070](../validation.md#pgv070) — Two packages export the same manifest.
 - [PGV071](../validation.md#pgv071) — Declared name is outside the namespace of its package.
-- [PGV122](../validation.md#pgv122) — Configuration of an adapter is not a closed record.
+- [PGV121](../validation.md#pgv121) — Configuration of an adapter is not a closed record.
 - [PGV072](../validation.md#pgv072) — Package contains a symbolic link.
 - [PGV018](../validation.md#pgv018) — File reference leads outside the package.
 - [PGV073](../validation.md#pgv073) — Lockfile does not match the package.

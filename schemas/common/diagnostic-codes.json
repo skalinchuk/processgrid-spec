@@ -878,29 +878,29 @@
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv118"
     },
-    "PGV120": {
+    "PGV119": {
       "title": "Code implementation has not exactly one of source and artifact",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "docs/validation.md#pgv119"
+    },
+    "PGV120": {
+      "title": "Module of the artifact does not suit the runtime",
       "severity": "error",
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv120"
     },
     "PGV121": {
-      "title": "Module of the artifact does not suit the runtime",
+      "title": "Configuration of an adapter is not a closed record",
       "severity": "error",
       "reportedBy": "engine",
       "definedIn": "docs/validation.md#pgv121"
     },
     "PGV122": {
-      "title": "Configuration of an adapter is not a closed record",
-      "severity": "error",
-      "reportedBy": "engine",
-      "definedIn": "docs/validation.md#pgv122"
-    },
-    "PGV123": {
       "title": "Assignee does not exist in the environment",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "docs/validation.md#pgv123"
+      "definedIn": "docs/validation.md#pgv122"
     },
     "PGX001": {
       "title": "An unexpected character or token",

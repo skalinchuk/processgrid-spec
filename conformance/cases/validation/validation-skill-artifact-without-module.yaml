@@ -6,7 +6,7 @@ description: "A wheel holds many modules, and for `python` the artifact names th
 tags:
   - skills
 rules:
-  - PGV121
+  - PGV120
 given:
   manifests:
     skills/weigh-sample.yaml:
@@ -40,6 +40,6 @@ given:
 expect:
   outcome: invalid
   diagnostics:
-    - code: PGV121
+    - code: PGV120
       pointer: "/spec/implementation/artifact"
       severity: error

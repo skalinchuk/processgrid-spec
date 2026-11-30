@@ -398,7 +398,7 @@ The rules of [Versions of manifests](versioning.md) and [Package](manifests/pack
 | <a id="pgv073"></a>`PGV073` | error | P | The lockfile, when present, names the package in `package`; lists every package of the dependency graph and no other, each with a version that satisfies every range on it; and lists every reference to a manifest of another package, with the version it resolves to. | the offending member of the lockfile | The lockfile does not match the package: {reason}. | Write the lockfile again. |
 | <a id="pgv074"></a>`PGV074` | error | — | No two entries of `references` of a lockfile have the same `from`, `kind` and `reference`. | the second entry | The reference '{reference}' of '{from}' is recorded twice. | Remove one of the entries. |
 | <a id="pgv075"></a>`PGV075` | error | P | Every digest in the lockfile is the digest of the content it names. | the `digest` | The content of '{name}' has the digest {actual}, not {digest}. | Restore the content, or write the lockfile again. |
-| <a id="pgv122"></a>`PGV122` | error | — | The root of the configuration schema of a declared adapter is a closed record. | the `configuration` of the declaration | The configuration of the adapter '{adapter}' is not a closed record. | Write the configuration as an object with 'additionalProperties: false'. |
+| <a id="pgv121"></a>`PGV121` | error | — | The root of the configuration schema of a declared adapter is a closed record. | the `configuration` of the declaration | The configuration of the adapter '{adapter}' is not a closed record. | Write the configuration as an object with 'additionalProperties: false'. |
 
 ### Further rules of processes
 
@@ -428,8 +428,8 @@ The rules of [Versions of manifests](versioning.md) and [Package](manifests/pack
 | <a id="pgv091"></a>`PGV091` | error | N | An engine that does not support the `runtime` of a code implementation reports the skill and does not accept it. | `runtime` | This engine cannot run skills of the runtime '{runtime}'. | Run the skill on an engine that supports '{runtime}', or call it remotely. |
 | <a id="pgv092"></a>`PGV092` | error | — | The `adapter` of a remote implementation names an adapter declared in the `adapters` of a package available to the skill ([Adapters](manifests/package.md#adapters)). | `adapter` | No available package declares the adapter '{adapter}'. | Depend on the package that declares '{adapter}', or use a declared adapter: {candidates}. |
 | <a id="pgv093"></a>`PGV093` | error | — | The `configuration` of a remote implementation, `{}` when it is left out, is valid against the configuration schema of its adapter. | the offending location inside the configuration, or the implementation when it is left out | The configuration is not valid for the adapter '{adapter}': {reason}. | {schemaFix} |
-| <a id="pgv120"></a>`PGV120` | error | — | A code implementation has exactly one of `source` and `artifact`. | the implementation | The code implementation has {reason}. | Name the code either as files of the package in source or as an artifact with its digest. |
-| <a id="pgv121"></a>`PGV121` | error | — | The `artifact` of a code implementation has a `module` when its runtime is `python` or `typescript`, and has none when it is `dotnet` or `java`. | the `artifact` when the module is missing, the `module` otherwise | {reason} | {fix} |
+| <a id="pgv119"></a>`PGV119` | error | — | A code implementation has exactly one of `source` and `artifact`. | the implementation | The code implementation has {reason}. | Name the code either as files of the package in source or as an artifact with its digest. |
+| <a id="pgv120"></a>`PGV120` | error | — | The `artifact` of a code implementation has a `module` when its runtime is `python` or `typescript`, and has none when it is `dotnet` or `java`. | the `artifact` when the module is missing, the `module` otherwise | {reason} | {fix} |
 | <a id="pgv094"></a>`PGV094` | error | — | A name appears in at most one entry of the `skills` of an agent, whatever the ranges. | the second entry | '{name}' is listed more than once. | Keep one entry for '{name}'. |
 | <a id="pgv095"></a>`PGV095` | error | N | The engine can account cost in the currency of `budget.cost` of an agent. | `budget/cost/currency` | This engine cannot account cost in {currency}. | Give the budget in a currency the engine accounts in: {candidates}. |
 
@@ -448,7 +448,7 @@ The rules of [Versions of manifests](versioning.md) and [Package](manifests/pack
 | <a id="pgv104"></a>`PGV104` | error | — | The context schema of a declared trigger type is a record. | the `context` | The context of the trigger type '{type}' is not a record. | Write the context as an object with properties. |
 | <a id="pgv105"></a>`PGV105` | error | E | Every user and group in the `allowed` of a `manual` trigger exists in the environment ([Principals](manifests/environment.md#principals)). | the entry | {principal} does not exist in the environment. | Name an existing user or group. |
 | <a id="pgv106"></a>`PGV106` | error | E | When a policy of the environment has a `drift` gate, the environment's `payloadCapture` keeps the inputs and outputs of runs in full. | `/spec/payloadCapture` of the environment | The drift gate of '{policy}' needs inputs and outputs kept in full. | Set payloadCapture to full for inputs and outputs. |
-| <a id="pgv123"></a>`PGV123` | error | E | Every assignee of a `human` step and of its escalation that is written literally, not as an expression, is a principal that exists in the environment ([Principals](manifests/environment.md#principals)). | the assignee | {principal} does not exist in the environment. | Name an existing user or group: {candidates}. |
+| <a id="pgv122"></a>`PGV122` | error | E | Every assignee of a `human` step and of its escalation that is written literally, not as an expression, is a principal that exists in the environment ([Principals](manifests/environment.md#principals)). | the assignee | {principal} does not exist in the environment. | Name an existing user or group: {candidates}. |
 
 ### Further rules of suites and policies
 
@@ -472,13 +472,13 @@ The codes that each kind can be reported with, beyond the rules of reading, sche
 
 | Kind | Codes |
 | --- | --- |
-| [`Process`](manifests/process.md) | [PGV024](#pgv024)–[PGV036](#pgv036), [PGV076](#pgv076)–[PGV086](#pgv086), [PGV118](#pgv118), [PGV123](#pgv123) |
-| [`Skill`](manifests/skill.md) | [PGV025](#pgv025), [PGV027](#pgv027), [PGV036](#pgv036), [PGV037](#pgv037), [PGV043](#pgv043)–[PGV046](#pgv046), [PGV050](#pgv050)–[PGV052](#pgv052), [PGV087](#pgv087)–[PGV093](#pgv093), [PGV120](#pgv120), [PGV121](#pgv121) |
+| [`Process`](manifests/process.md) | [PGV024](#pgv024)–[PGV036](#pgv036), [PGV076](#pgv076)–[PGV086](#pgv086), [PGV118](#pgv118), [PGV122](#pgv122) |
+| [`Skill`](manifests/skill.md) | [PGV025](#pgv025), [PGV027](#pgv027), [PGV036](#pgv036), [PGV037](#pgv037), [PGV043](#pgv043)–[PGV046](#pgv046), [PGV050](#pgv050)–[PGV052](#pgv052), [PGV087](#pgv087)–[PGV093](#pgv093), [PGV119](#pgv119), [PGV120](#pgv120) |
 | [`Agent`](manifests/agent.md) | [PGV036](#pgv036), [PGV044](#pgv044), [PGV050](#pgv050), [PGV055](#pgv055), [PGV094](#pgv094), [PGV095](#pgv095) |
 | [`Connection`](manifests/connection.md), and declarations of connection types | [PGV037](#pgv037)–[PGV042](#pgv042), [PGV048](#pgv048), [PGV049](#pgv049), [PGV071](#pgv071) |
 | [`Trigger`](manifests/trigger.md), and declarations of trigger types | [PGV056](#pgv056), [PGV085](#pgv085), [PGV096](#pgv096)–[PGV105](#pgv105) |
-| [`Environment`](manifests/environment.md) | [PGV041](#pgv041), [PGV047](#pgv047), [PGV050](#pgv050), [PGV053](#pgv053), [PGV054](#pgv054), [PGV063](#pgv063), [PGV064](#pgv064), [PGV105](#pgv105), [PGV106](#pgv106), [PGV123](#pgv123) |
-| [`Package`](manifests/package.md) and the lockfile | [PGV065](#pgv065)–[PGV075](#pgv075), [PGV122](#pgv122) |
+| [`Environment`](manifests/environment.md) | [PGV041](#pgv041), [PGV047](#pgv047), [PGV050](#pgv050), [PGV053](#pgv053), [PGV054](#pgv054), [PGV063](#pgv063), [PGV064](#pgv064), [PGV105](#pgv105), [PGV106](#pgv106), [PGV122](#pgv122) |
+| [`Package`](manifests/package.md) and the lockfile | [PGV065](#pgv065)–[PGV075](#pgv075), [PGV121](#pgv121) |
 | [`EvalSuite`](manifests/eval-suite.md) | [PGV056](#pgv056), [PGV057](#pgv057), [PGV096](#pgv096), [PGV107](#pgv107)–[PGV113](#pgv113) |
 | [`Policy`](manifests/policy.md) | [PGV085](#pgv085), [PGV106](#pgv106), [PGV114](#pgv114)–[PGV117](#pgv117) |
 | [Versions](versioning.md) of every versioned kind | [PGV058](#pgv058)–[PGV064](#pgv064) |

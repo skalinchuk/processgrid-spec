@@ -46,7 +46,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 ## Conventions and versions
 
 - [Conventions](conventions.md) — normative language, versioning and breaking changes, the rules for writing schemas, naming in manifests, the diagnostic format and its codes, and how a change travels through the repository.
-- [Static validation](validation.md) — normative: the catalogue of static rules `PGV001`–`PGV117` beyond schema validity, how they are applied, and scope introspection.
+- [Static validation](validation.md) — normative: the catalogue of static rules `PGV001`–`PGV122` beyond schema validity, how they are applied, and scope introspection.
 - [Diagnostics](diagnostics.md) — how diagnostics are used across the specification: the format, the codes by area, the registry, message and fix templates, positions inside expressions.
 - [Expressions in manifests](expressions.md) — where expressions appear in each kind, which scopes each position sees, whole values, templates and plain paths, spans and limits.
 - [Versions of manifests](versioning.md) — identity by version and digest, the digest rule with worked examples, immutability, compatibility, the lifecycle of a version and channels.
@@ -112,6 +112,8 @@ The kinds:
 - [`lockfile.schema.json`](../schemas/lockfile.schema.json) — the lockfile of a package.
 - [`eval-suite.schema.json`](../schemas/eval-suite.schema.json) — an `EvalSuite`.
 - [`evals/record.schema.json`](../schemas/evals/record.schema.json) — a record of the dataset of a suite.
+- [`evals/observation.schema.json`](../schemas/evals/observation.schema.json) — what was observed when the target of a suite ran for one case.
+- [`evals/metric-input.schema.json`](../schemas/evals/metric-input.schema.json) — the input of the skill of a metric.
 - [`policy.schema.json`](../schemas/policy.schema.json) — a `Policy`.
 
 The step kinds, in [`schemas/steps/`](../schemas/steps/):
