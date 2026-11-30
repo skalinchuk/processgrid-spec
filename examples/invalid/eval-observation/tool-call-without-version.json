@@ -1,0 +1,29 @@
+{
+  "output": {
+    "category": "water",
+    "urgent": false
+  },
+  "path": [],
+  "toolCalls": [
+    {
+      "skill": "lookup-methods",
+      "input": {
+        "category": "water"
+      },
+      "output": {
+        "methods": [
+          "ISO 7027"
+        ]
+      }
+    }
+  ],
+  "latency": 1840,
+  "tokens": {
+    "input": 1250,
+    "output": 96
+  },
+  "cost": {
+    "amount": 2,
+    "currency": "EUR"
+  }
+}

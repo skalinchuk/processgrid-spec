@@ -61,6 +61,8 @@ Example documents for each schema: manifests, and documents of the other formats
 | `lockfile` | [`schemas/lockfile.schema.json`](../schemas/lockfile.schema.json) | [valid](valid/lockfile), [invalid](invalid/lockfile) |
 | `eval-suite` | [`schemas/eval-suite.schema.json`](../schemas/eval-suite.schema.json) | [valid](valid/eval-suite), [invalid](invalid/eval-suite) |
 | `eval-record` | [`schemas/evals/record.schema.json`](../schemas/evals/record.schema.json) | [valid](valid/eval-record), [invalid](invalid/eval-record) |
+| `eval-observation` | [`schemas/evals/observation.schema.json`](../schemas/evals/observation.schema.json) | [valid](valid/eval-observation), [invalid](invalid/eval-observation) |
+| `eval-metric-input` | [`schemas/evals/metric-input.schema.json`](../schemas/evals/metric-input.schema.json) | [valid](valid/eval-metric-input), [invalid](invalid/eval-metric-input) |
 | `latency-budget` | [`schemas/common/latency-budget.schema.json`](../schemas/common/latency-budget.schema.json) | [valid](valid/latency-budget), [invalid](invalid/latency-budget) |
 | `policy` | [`schemas/policy.schema.json`](../schemas/policy.schema.json) | [valid](valid/policy), [invalid](invalid/policy) |
 | `conformance-case` | [`conformance/case.schema.json`](../conformance/case.schema.json) | [valid](valid/conformance-case), [invalid](invalid/conformance-case) |

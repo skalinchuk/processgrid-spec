@@ -1,6 +1,6 @@
 # EvalSuite
 
-An `EvalSuite` manifest describes an evaluation of an agent or a process: a dataset of cases, the metrics that score each case, the thresholds the scores must reach, budgets of latency and cost, and a baseline the target must not fall behind. The [evaluation gate](policy.md#the-gates) of a policy runs suites, and their results decide whether a version may be promoted. The schema is [`eval-suite.schema.json`](../../schemas/eval-suite.schema.json); a record of a dataset has the schema [`evals/record.schema.json`](../../schemas/evals/record.schema.json), and a latency budget [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json).
+An `EvalSuite` manifest describes an evaluation of an agent or a process: a dataset of cases, the metrics that score each case, the thresholds the scores must reach, budgets of latency and cost, and a baseline the target must not fall behind. The [evaluation gate](policy.md#the-gates) of a policy runs suites, and their results decide whether a version may be promoted. The schema is [`eval-suite.schema.json`](../../schemas/eval-suite.schema.json); a record of a dataset has the schema [`evals/record.schema.json`](../../schemas/evals/record.schema.json), the input of a metric [`evals/metric-input.schema.json`](../../schemas/evals/metric-input.schema.json) with the observation of a case [`evals/observation.schema.json`](../../schemas/evals/observation.schema.json), and a latency budget [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json).
 
 The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. It builds on the [shared definitions](common.md) and on [Versions of manifests](../versioning.md). The examples come from the laboratory of the other chapters; complete suites are in [`examples/valid/eval-suite/`](../../examples/valid/eval-suite/).
 
@@ -107,14 +107,14 @@ The specification defines how a metric is called and what it returns; it defines
 
 ### The metric contract
 
-The skill of a metric is invoked once for each case, after the target has run for that case. Its input type MUST accept an object with these members:
+The skill of a metric is invoked once for each case, after the target has run for that case. Its input type MUST accept every value of the schema [`evals/metric-input.schema.json`](../../schemas/evals/metric-input.schema.json): an object with these members:
 
 | Member | Value |
 | --- | --- |
-| `case` | The record of the case, as it is in the dataset. |
+| `case` | The record of the case, as it is in the dataset: a value of the [record schema](../../schemas/evals/record.schema.json). |
 | `observation` | What happened when the target ran for the case; see below. |
 
-The **observation** is an object with these members:
+The **observation** is an object with these members; its schema is [`evals/observation.schema.json`](../../schemas/evals/observation.schema.json):
 
 | Member | Value |
 | --- | --- |

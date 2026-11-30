@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/evals/observation.schema.json",
+  "title": "Observation of a case",
+  "description": "What happened when the target of an `EvalSuite` ran for one case, as the skill of a metric receives it in the member `observation` of its input: the output or the typed failure of the run, the path it took, the calls of skills that agents made, and its latency, tokens and cost. Exactly one of `output` and `error` is present. Explained in docs/manifests/eval-suite.md.",
+  "type": "object",
+  "properties": {
+    "output": {
+      "description": "The output of the run, when it completed; it has the output type of the target."
+    },
+    "error": {
+      "description": "The typed failure of the run, when it failed.",
+      "$ref": "../common/run.schema.json#/$defs/error"
+    },
+    "path": {
+      "description": "For a process, the identifiers of the steps that completed or failed, in the order in which they did; for an agent, the empty list.",
+      "type": "array",
+      "items": {
+        "$ref": "../common/run.schema.json#/$defs/stepId"
+      }
+    },
+    "toolCalls": {
+      "description": "The calls of skills that agents made during the run, in the order in which they were made.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/toolCall"
+      }
+    },
+    "latency": {
+      "description": "The time from the start of the run to its end, in milliseconds.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens": {
+      "$ref": "#/$defs/tokens"
+    },
+    "cost": {
+      "description": "The cost of the run as the engine accounts for it.",
+      "$ref": "../common/money.schema.json"
+    }
+  },
+  "required": [
+    "path",
+    "toolCalls",
+    "latency",
+    "tokens",
+    "cost"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "toolCall": {
+      "description": "One call of a skill that an agent made: the skill, its version, its input, and its output or its typed failure. Exactly one of `output` and `error` is present.",
+      "type": "object",
+      "properties": {
+        "skill": {
+          "description": "The name of the skill that was called.",
+          "$ref": "../common/name.schema.json"
+        },
+        "version": {
+          "description": "The version of the skill that was called.",
+          "$ref": "../common/version.schema.json"
+        },
+        "input": {
+          "description": "The input the skill was called with."
+        },
+        "output": {
+          "description": "The output of the call, when it completed."
+        },
+        "error": {
+          "description": "The typed failure of the call, when it failed.",
+          "$ref": "../common/run.schema.json#/$defs/error"
+        }
+      },
+      "required": [
+        "skill",
+        "version",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "tokens": {
+      "description": "The tokens of every model call of the run, added up; zero when there was none.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "The tokens given to models.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "output": {
+          "description": "The tokens that models produced.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "input",
+        "output"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

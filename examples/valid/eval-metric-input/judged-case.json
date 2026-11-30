@@ -1,0 +1,42 @@
+{
+  "case": {
+    "id": "req-017",
+    "input": {
+      "text": "Please test the well water of the farm for nitrate."
+    },
+    "expected": {
+      "category": "water",
+      "urgent": false
+    }
+  },
+  "observation": {
+    "output": {
+      "category": "water",
+      "urgent": false
+    },
+    "path": [],
+    "toolCalls": [
+      {
+        "skill": "lookup-methods",
+        "version": "1.0.0",
+        "input": {
+          "category": "water"
+        },
+        "output": {
+          "methods": [
+            "ISO 7027"
+          ]
+        }
+      }
+    ],
+    "latency": 1840,
+    "tokens": {
+      "input": 1250,
+      "output": 96
+    },
+    "cost": {
+      "amount": 2,
+      "currency": "EUR"
+    }
+  }
+}

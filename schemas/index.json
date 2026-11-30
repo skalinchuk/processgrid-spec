@@ -53,6 +53,8 @@
   "lockfile": "schemas/lockfile.schema.json",
   "eval-suite": "schemas/eval-suite.schema.json",
   "eval-record": "schemas/evals/record.schema.json",
+  "eval-observation": "schemas/evals/observation.schema.json",
+  "eval-metric-input": "schemas/evals/metric-input.schema.json",
   "latency-budget": "schemas/common/latency-budget.schema.json",
   "policy": "schemas/policy.schema.json",
   "event": "schemas/semantics/event.schema.json",

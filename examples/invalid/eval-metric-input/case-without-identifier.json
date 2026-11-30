@@ -1,0 +1,24 @@
+{
+  "case": {
+    "input": {}
+  },
+  "observation": {
+    "error": {
+      "type": "timeout",
+      "message": "The step classify did not end within 30s."
+    },
+    "path": [
+      "classify"
+    ],
+    "toolCalls": [],
+    "latency": 30000,
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "cost": {
+      "amount": 0,
+      "currency": "EUR"
+    }
+  }
+}
