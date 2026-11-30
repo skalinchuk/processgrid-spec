@@ -15,6 +15,7 @@ The benchmark is informative, like everything under [`benchmarks/`](../README.md
 - [The language guides and their fairness](#the-language-guides-and-their-fairness)
 - [Adding a task](#adding-a-task)
 - [Testing the task set](#testing-the-task-set)
+- [Results](#results)
 
 ## Layout
 
@@ -191,3 +192,13 @@ uv run --project tools pytest benchmarks/authoring/tests
 ```
 
 They validate every `task.yaml` and `expect.yaml` against their schemas and show that the task schema rejects malformed tasks; check that each task is complete and that every arm has the same prompt; validate every reference solution against the schemas of the specification with `pgspec validate`; check that the diagnostics of every repair prompt are valid diagnostics with registered codes and pointers into the start files, and that their schema diagnostics are exactly those `pgspec validate` reports; check that the guides have the same sections and comparable lengths; and run [`tests/reference_check.py`](tests/reference_check.py) in the environment of the [expression spike](../../spikes/expressions/README.md). That script evaluates every behaviour case of every reference solution with the spike's CEL prototype and its JSONata and JMESPath adapters, checks that every wrong solution fails the check its `expect.yaml` names, and that every paired control differs from its reference in one field name only. The CEL prototype predates the adopted extension functions, so the script evaluates a whole value `math.greatest(list)` or `math.least(list)` by evaluating the list with the prototype. It also reports the paired controls that the spike's names-only checks do not detect, which are names read through `$$` in JSONata.
+
+## Results
+
+[`results/`](results/) holds what the checkers and the runner produced and the repository keeps:
+
+- `results/eligibility/`: the expression jobs of the task set and the verdicts of the Python and TypeScript checkers on every paired control. Verification regenerates them and fails on a difference.
+- `results/<run-name>/`: a measured run of models against the task set, with its configuration, every call recorded, the numbers in `scores.json` and a `REPORT.md`. Verification re-scores each run from its recordings and fails unless the numbers are reproduced exactly.
+
+When a committed run must be measured again, and how, is in [the runner's README](runner/README.md#committed-runs).
+

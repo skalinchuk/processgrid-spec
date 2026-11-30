@@ -1,4 +1,4 @@
-name: benchmark-run
+name: authoring-benchmark
 
 # A measured run of the authoring benchmark against the vendors' models. It spends money, so it
 # runs only when started by hand by someone with write access, never on a push or a pull request;
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: benchmark-run
+  group: authoring-benchmark
   cancel-in-progress: false
 
 jobs:
@@ -82,7 +82,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: benchmark-run-${{ inputs.run-name }}
+          name: authoring-benchmark-${{ inputs.run-name }}
           path: benchmarks/authoring/results/${{ inputs.run-name }}
           if-no-files-found: error
           retention-days: 90

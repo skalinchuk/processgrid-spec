@@ -81,14 +81,17 @@ A round file holds the conversation sent, the request body and the response body
 
 ## Committed runs
 
-A measured run is committed under `../results/<run-name>/` with its configuration as `config.yaml` (prices and model identifiers, no key) and a `REPORT.md` beside the files above. The repository's verification re-scores every committed run with `rescore --check`, so a result edited by hand, a recording edited after the run, or a change of the checker that changes a verdict fails it.
+A measured run is committed under `../results/<run-name>/` with its configuration as `config.yaml` (prices and model identifiers, no key) and a `REPORT.md` beside the files above. The repository's verification re-scores every committed run with `rescore --check`, so a result edited by hand, a recording edited after the run, or a change that alters a verdict of a recorded answer fails it. Nothing in a committed run is edited; when the check fails, the run is measured again.
 
-When a correction of the checker changes a verdict of a committed run, the run is re-scored, not measured again: the recordings stay as they are, the `scores.json` that `rescore` gives replaces the old one in the same change, and the report says why. Nothing else in a committed run is edited. A run is measured again when:
+Re-scoring cannot replace a new run: a correction round depends on the diagnostics the model was given, and an answer that a changed checker would reject has no recorded next round. A run is therefore measured again, and its numbers stand only for the version they were measured on, after any change to:
 
-- the task set, the preamble, a guide or the prompt format changes: the recordings no longer show what a model would be given, so the numbers stand only for the version they were measured on, and a decision that rests on them needs a new run;
-- a configured model is retired or replaced by its vendor.
+- the schemas of the specification or the static rules the checker applies;
+- the diagnostics the checker returns, their codes or their messages;
+- the expression profile or the checker of an expression language;
+- the task set, the preamble, a guide or the format of the prompt;
+- a configured model, when its vendor retires or replaces it.
 
-The manual workflow `benchmark-run` of the repository runs a committed configuration with the vendors' keys from the repository's secrets. Only someone with write access can start it, it never runs on a pull request, and it uploads the results as an artifact to review and commit.
+The repository's `authoring-benchmark` workflow runs a committed configuration with the vendors' keys from the repository's secrets. It starts only by hand, by someone with write access to the repository, never on a push or a pull request, so a fork never receives the keys; it uploads the results as an artifact to review and commit.
 
 ## The numbers
 
