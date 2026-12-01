@@ -83,6 +83,150 @@ checks:
       op: matches
       value: ^\$\{\s*steps\.register\.output\.labNumber\s*\}$
       because: done returns the lab number of register.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        sampleId: S-000101
+        matrix: blood
+        hazardClass: 0
+      because: S-000101 in blood of hazard class 0 is a valid input.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        sampleId: S-999999
+        matrix: soil
+        hazardClass: 4
+      because: Hazard class 4 is a valid input.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-00101
+        matrix: blood
+        hazardClass: 0
+      because: A sample identifier has six digits, not five.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-0001011
+        matrix: blood
+        hazardClass: 0
+      because: A sample identifier has six digits, not seven.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: X-000101
+        matrix: blood
+        hazardClass: 0
+      because: A sample identifier begins with S-.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-00010a
+        matrix: blood
+        hazardClass: 0
+      because: A sample identifier has digits after S-.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000101
+        matrix: blood
+        hazardClass: 5
+      because: The hazard class is at most 4.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000101
+        matrix: blood
+        hazardClass: -1
+      because: The hazard class is at least 0.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000101
+        matrix: blood
+        hazardClass: 2.5
+      because: The hazard class is an integer.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000101
+        matrix: plasma
+        hazardClass: 0
+      because: The matrix is one of the five named.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000101
+        matrix: blood
+      because: The hazard class is required.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000101
+        matrix: blood
+        hazardClass: 0
+        priority: high
+      because: The input has no other members.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/output
+      op: accepts
+      value:
+        labNumber: L-1
+        quarantined: false
+      because: The output has the lab number and whether the sample was quarantined.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        labNumber: L-1
+      because: quarantined is required.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        labNumber: L-1
+        quarantined: 'no'
+      because: quarantined is a boolean.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        labNumber: L-1
+        quarantined: false
+        note: x
+      because: The output has no other members.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/register/with/sampleId
+      op: matches
+      value: ^\$\{\s*input\.sampleId\s*\}$
+      because: register passes the sample identifier of the input.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/register/with/matrix
+      op: matches
+      value: ^\$\{\s*input\.matrix\s*\}$
+      because: register passes the matrix of the input.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/schedule/with/matrix
+      op: matches
+      value: ^\$\{\s*input\.matrix\s*\}$
+      because: schedule passes the matrix of the input.
+    - file: processes/sample-intake.yaml
+      pointer: /spec/steps/quarantine/output/labNumber
+      op: matches
+      value: ^\$\{\s*steps\.register\.output\.labNumber\s*\}$
+      because: quarantine returns the lab number of register.
   behaviour:
     - file: processes/sample-intake.yaml
       pointer: /spec/steps/screen/cases/0/when

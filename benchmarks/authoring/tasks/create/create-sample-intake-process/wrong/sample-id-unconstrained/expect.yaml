@@ -1,0 +1,2 @@
+check: assertions
+because: A sample identifier is S- and six digits; a string of any form is not.

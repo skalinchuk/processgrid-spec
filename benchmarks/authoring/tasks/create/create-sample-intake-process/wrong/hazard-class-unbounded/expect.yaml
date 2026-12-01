@@ -1,0 +1,2 @@
+check: assertions
+because: The hazard class is from 0 to 4; an integer without bounds admits 5.

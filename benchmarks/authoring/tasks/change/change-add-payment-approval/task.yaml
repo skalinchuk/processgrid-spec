@@ -120,6 +120,45 @@ checks:
         output:
           paymentId: ${ steps.pay.output.paymentId }
       because: done is unchanged.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form
+      op: accepts
+      value:
+        approved: true
+      because: A decision without a comment is a valid form.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form
+      op: accepts
+      value:
+        approved: false
+        comment: Too expensive.
+      because: A decision with a comment is a valid form.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form
+      op: rejects
+      value:
+        comment: Fine.
+      because: approved is required.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form
+      op: rejects
+      value:
+        approved: 'yes'
+      because: approved is a boolean.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form
+      op: rejects
+      value:
+        approved: true
+        comment: 3
+      because: comment is a string.
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/approvePayment/form
+      op: rejects
+      value:
+        approved: true
+        reason: x
+      because: The form has nothing else.
   behaviour:
     - file: processes/reagent-order.yaml
       pointer: /spec/steps/checkLimit/cases/0/when
@@ -283,3 +322,90 @@ checks:
                   totalCents: 120
                   currency: USD
           expect: Approve 120 minor units of USD for Example Reagents
+    - file: processes/reagent-order.yaml
+      pointer: /spec/steps/afterApproval/cases/0/when
+      types:
+        steps:
+          type: object
+          properties:
+            quote:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    supplier:
+                      type: string
+                    totalCents:
+                      type: integer
+                      minimum: 0
+                    currency:
+                      type: string
+                      enum:
+                        - EUR
+                        - USD
+                        - GBP
+                  required:
+                    - supplier
+                    - totalCents
+                    - currency
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+            approvePayment:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                    comment:
+                      type: string
+                  required:
+                    - approved
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - quote
+            - approvePayment
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              quote: &id003
+                output:
+                  supplier: Example Reagents
+                  totalCents: 50001
+                  currency: EUR
+              approvePayment:
+                output:
+                  approved: true
+          expect: true
+        - scope:
+            steps:
+              quote: *id003
+              approvePayment:
+                output:
+                  approved: false
+          expect: false
+          because: A payment the manager refused must not be paid.
+        - scope:
+            steps:
+              quote: *id003
+              approvePayment:
+                output:
+                  approved: false
+                  comment: Too expensive.
+          expect: false
+        - scope:
+            steps:
+              quote: *id003
+              approvePayment:
+                output:
+                  approved: true
+                  comment: ''
+          expect: true

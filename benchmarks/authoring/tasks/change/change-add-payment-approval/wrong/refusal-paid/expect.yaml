@@ -1,0 +1,2 @@
+check: behaviour
+because: afterApproval leads to pay only when the manager approved; a refused payment must not be paid.
