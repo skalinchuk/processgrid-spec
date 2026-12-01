@@ -11261,7 +11261,7 @@
       "value": "${ has(trigger.payload.priority) && trigger.payload.priority in ['urgent', 'stat'] }",
       "text": " has(trigger.payload.priority) && trigger.payload.priority in ['urgent', 'stat'] ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -11438,7 +11438,7 @@
       "value": "${ has(trigger.payload.priority) && trigger.payload.priority in ['urgent', 'stat'] }",
       "text": " has(trigger.payload.priority) && trigger.payload.priority in ['urgent', 'stat'] ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -11615,7 +11615,7 @@
       "value": "${ trigger.payload.priority in [\"urgent\", \"stat\"] }",
       "text": " trigger.payload.priority in [\"urgent\", \"stat\"] ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -11792,7 +11792,7 @@
       "value": "${ trigger.payload.priority in [\"urgent\", \"stat\"] }",
       "text": " trigger.payload.priority in [\"urgent\", \"stat\"] ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -11969,7 +11969,7 @@
       "value": "${ contains(['urgent', 'stat'], trigger.payload.priority) }",
       "text": " contains(['urgent', 'stat'], trigger.payload.priority) ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -12146,7 +12146,7 @@
       "value": "${ contains(['urgent', 'stat'], trigger.payload.priority) }",
       "text": " contains(['urgent', 'stat'], trigger.payload.priority) ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -25883,7 +25883,7 @@
       "value": "${ trigger.value.celsius > -70.0 || trigger.value.doorOpenSeconds >= 120 }",
       "text": " trigger.value.celsius > -70.0 || trigger.value.doorOpenSeconds >= 120 ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -25973,7 +25973,7 @@
       "value": "${ trigger.value.celsius > -70.0 || trigger.value.doorOpenSecs >= 120 }",
       "text": " trigger.value.celsius > -70.0 || trigger.value.doorOpenSecs >= 120 ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26063,7 +26063,7 @@
       "value": "${ trigger.value.celsius > -70 or trigger.value.doorOpenSeconds >= 120 }",
       "text": " trigger.value.celsius > -70 or trigger.value.doorOpenSeconds >= 120 ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26153,7 +26153,7 @@
       "value": "${ trigger.value.celsius > -70 or trigger.value.doorOpenSecs >= 120 }",
       "text": " trigger.value.celsius > -70 or trigger.value.doorOpenSecs >= 120 ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26243,7 +26243,7 @@
       "value": "${ trigger.value.celsius > `-70` || trigger.value.doorOpenSeconds >= `120` }",
       "text": " trigger.value.celsius > `-70` || trigger.value.doorOpenSeconds >= `120` ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26333,7 +26333,7 @@
       "value": "${ trigger.value.celsius > `-70` || trigger.value.doorOpenSecs >= `120` }",
       "text": " trigger.value.celsius > `-70` || trigger.value.doorOpenSecs >= `120` ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26423,7 +26423,7 @@
       "value": "${ (trigger.payload.severity == 'critical' || (trigger.payload.severity == 'warning' && trigger.payload.code.startsWith('TEMP-'))) && !(has(trigger.payload.acknowledged) && trigger.payload.acknowledged) }",
       "text": " (trigger.payload.severity == 'critical' || (trigger.payload.severity == 'warning' && trigger.payload.code.startsWith('TEMP-'))) && !(has(trigger.payload.acknowledged) && trigger.payload.acknowledged) ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26663,7 +26663,7 @@
       "value": "${ (trigger.payload.severty == 'critical' || (trigger.payload.severity == 'warning' && trigger.payload.code.startsWith('TEMP-'))) && !(has(trigger.payload.acknowledged) && trigger.payload.acknowledged) }",
       "text": " (trigger.payload.severty == 'critical' || (trigger.payload.severity == 'warning' && trigger.payload.code.startsWith('TEMP-'))) && !(has(trigger.payload.acknowledged) && trigger.payload.acknowledged) ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -26903,7 +26903,7 @@
       "value": "${ (trigger.payload.severity = \"critical\" or (trigger.payload.severity = \"warning\" and $substring(trigger.payload.code, 0, 5) = \"TEMP-\")) and $not($exists(trigger.payload.acknowledged) and trigger.payload.acknowledged) }",
       "text": " (trigger.payload.severity = \"critical\" or (trigger.payload.severity = \"warning\" and $substring(trigger.payload.code, 0, 5) = \"TEMP-\")) and $not($exists(trigger.payload.acknowledged) and trigger.payload.acknowledged) ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -27143,7 +27143,7 @@
       "value": "${ (trigger.payload.severty = \"critical\" or (trigger.payload.severity = \"warning\" and $substring(trigger.payload.code, 0, 5) = \"TEMP-\")) and $not($exists(trigger.payload.acknowledged) and trigger.payload.acknowledged) }",
       "text": " (trigger.payload.severty = \"critical\" or (trigger.payload.severity = \"warning\" and $substring(trigger.payload.code, 0, 5) = \"TEMP-\")) and $not($exists(trigger.payload.acknowledged) and trigger.payload.acknowledged) ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -27383,7 +27383,7 @@
       "value": "${ (trigger.payload.severity == 'critical' || (trigger.payload.severity == 'warning' && starts_with(trigger.payload.code, 'TEMP-'))) && trigger.payload.acknowledged != `true` }",
       "text": " (trigger.payload.severity == 'critical' || (trigger.payload.severity == 'warning' && starts_with(trigger.payload.code, 'TEMP-'))) && trigger.payload.acknowledged != `true` ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
@@ -27623,7 +27623,7 @@
       "value": "${ (trigger.payload.severty == 'critical' || (trigger.payload.severity == 'warning' && starts_with(trigger.payload.code, 'TEMP-'))) && trigger.payload.acknowledged != `true` }",
       "text": " (trigger.payload.severty == 'critical' || (trigger.payload.severity == 'warning' && starts_with(trigger.payload.code, 'TEMP-'))) && trigger.payload.acknowledged != `true` ",
       "offset": 2,
-      "absentAllowed": true,
+      "absentAllowed": false,
       "scope": {
         "trigger": {
           "type": "object",
