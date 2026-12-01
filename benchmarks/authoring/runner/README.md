@@ -11,6 +11,7 @@ uv run authoring-run config --config ../config.example.yaml      # what is still
 uv run authoring-run run --config my-config.yaml --results ../results/<run-name>
 uv run authoring-run rescore --results ../results/<run-name> --bench ..
 uv run authoring-run rescore --results ../results/<run-name> --bench .. --check
+uv run authoring-run taxonomy --results ../results/<run-name>
 uv run authoring-spend status --results ../results/<run-name>
 uv run authoring-spend reconcile --results ../results/<run-name> --reservation N --usd X --reason "..."
 ```
@@ -18,6 +19,7 @@ uv run authoring-spend reconcile --results ../results/<run-name> --reservation N
 - `config` checks a configuration and lists the placeholders and missing prices that keep it from a measured run. Exit 0 when it is ready, 1 when it is not.
 - `run` runs the benchmark, or continues the run already recorded in `--results`. `--bench` is the benchmark directory (the one with `preamble.md`, `guides/` and `tasks/`); it defaults to the directory of the configuration file. `--task ID` (repeatable) runs only the named tasks. Exit 0 when every cell completed, 1 when the spend cap or a failed call stopped the run, 2 on a usage or configuration error.
 - `rescore` recomputes every number of a recorded run from its recordings, without calling any model, and writes `rescore.json` (or `--output`) beside `scores.json`. With `--check` it writes nothing and exits 1 unless the recomputed numbers are exactly the recorded `scores.json`, byte for byte.
+- `taxonomy` counts the diagnostics a run recorded, by kind, and writes the tables as Markdown: every diagnostic and those of first attempts, first attempts with a diagnostic inside an expression, the cells fixed in a correction round, and the kinds in the last round of every unsolved cell. A YAML file that cannot be read is told apart by the line it fails on: `: ` inside an unquoted expression, `: ` in the text of an unquoted template, or another cause. It reads only the recordings and calls no checker, so it counts the verdicts of the checker that measured the run. Every count of failures in a run's report comes from it.
 
 - `authoring-spend status` shows what a run and the runs beside it count as spent, and its open reservations; `authoring-spend reconcile` replaces an open reservation with the amount the vendor's bill shows, with the reason recorded. See [Tokens, cost and the spend cap](#tokens-cost-and-the-spend-cap).
 

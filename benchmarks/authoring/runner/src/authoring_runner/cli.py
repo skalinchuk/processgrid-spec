@@ -1,4 +1,4 @@
-"""The command line: ``authoring-run run``, ``authoring-run rescore``, ``authoring-run config``."""
+"""The command line: ``authoring-run run``, ``rescore``, ``committed``, ``taxonomy``, ``config``."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ from .providers import Secrets, Transport
 from .recording import Recorder
 from .registry import build_model
 from .tasks import TaskError, discover_tasks
+from .taxonomy import TaxonomyError, write_taxonomy
 
 EXIT_OK = 0
 EXIT_INCOMPLETE = 1
@@ -68,6 +69,10 @@ def _parser() -> argparse.ArgumentParser:
         "--results", type=Path, required=True, help="the directory of the committed runs"
     )
     committed.add_argument("--bench", type=Path, required=True, help="benchmark directory")
+    taxonomy = commands.add_parser(
+        "taxonomy", help="count the recorded diagnostics of a run by kind (Markdown)"
+    )
+    taxonomy.add_argument("--results", type=Path, required=True, help="results directory of a run")
     show = commands.add_parser("config", help="check a configuration and say what is missing")
     show.add_argument("--config", type=Path, required=True, help="configuration file")
     return parser
@@ -120,6 +125,13 @@ def main(
                 f"{'ready' if not problems else 'not ready'}\n"
             )
             return EXIT_OK if not problems else EXIT_INCOMPLETE
+        if args.command == "taxonomy":
+            try:
+                write_taxonomy(args.results, stdout)
+            except TaxonomyError as error:
+                stderr.write(f"{error}\n")
+                return EXIT_USAGE
+            return EXIT_OK
         checker = check if check is not None else load_reference_checker()
         secrets = Secrets()
         recorder = Recorder(args.results, secrets, stream=stderr)
