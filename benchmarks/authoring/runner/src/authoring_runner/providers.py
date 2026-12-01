@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from .config import ModelConfig, RetryConfig
@@ -189,6 +189,77 @@ def _usage_int(data: JsonObject, key: str, where: str) -> int:
     return 0 if value is None else as_int(value, f"{where}.{key}")
 
 
+def _answer(raw: JsonObject, text: str, tokens: tuple[int, int], stop: JsonValue) -> ModelResponse:
+    return ModelResponse(
+        text=text,
+        input_tokens=tokens[0],
+        output_tokens=tokens[1],
+        stop_reason=stop if isinstance(stop, str) else None,
+        raw=raw,
+    )
+
+
+def read_anthropic(raw: JsonObject) -> ModelResponse:
+    """The answer and the billed tokens of a response body of the Messages API."""
+    try:
+        blocks = as_list(raw.get("content"), "content")
+        text = "".join(
+            as_str(block.get("text"), "content[].text")
+            for block in (as_object(b, "content[]") for b in blocks)
+            if block.get("type") == "text"
+        )
+        usage = as_object(raw.get("usage"), "usage")
+        input_tokens = (
+            _usage_int(usage, "input_tokens", "usage")
+            + _usage_int(usage, "cache_creation_input_tokens", "usage")
+            + _usage_int(usage, "cache_read_input_tokens", "usage")
+        )
+        output_tokens = _usage_int(usage, "output_tokens", "usage")
+    except DataError as error:
+        raise ModelError(f"unexpected response: {error}") from error
+    return _answer(raw, text, (input_tokens, output_tokens), raw.get("stop_reason"))
+
+
+def read_openai(raw: JsonObject) -> ModelResponse:
+    """The answer and the billed tokens of a response body of the Chat Completions API."""
+    try:
+        choices = as_list(raw.get("choices"), "choices")
+        choice = as_object(choices[0], "choices[0]") if choices else {}
+        message = as_object(choice.get("message", {}), "choices[0].message")
+        content = message.get("content")
+        text = "" if content is None else as_str(content, "choices[0].message.content")
+        usage = as_object(raw.get("usage"), "usage")
+        input_tokens = _usage_int(usage, "prompt_tokens", "usage")
+        output_tokens = _usage_int(usage, "completion_tokens", "usage")
+    except DataError as error:
+        raise ModelError(f"unexpected response: {error}") from error
+    return _answer(raw, text, (input_tokens, output_tokens), choice.get("finish_reason"))
+
+
+def read_google(raw: JsonObject) -> ModelResponse:
+    """The answer and the billed tokens of a response body of ``generateContent``."""
+    try:
+        candidates = as_list(raw.get("candidates", []), "candidates")
+        text = ""
+        stop: JsonValue = None
+        if candidates:
+            candidate = as_object(candidates[0], "candidates[0]")
+            stop = candidate.get("finishReason")
+            content = as_object(candidate.get("content", {}), "candidates[0].content")
+            for part in as_list(content.get("parts", []), "parts"):
+                item = as_object(part, "parts[]")
+                if not item.get("thought") and "text" in item:
+                    text += as_str(item.get("text"), "parts[].text")
+        usage = as_object(raw.get("usageMetadata"), "usageMetadata")
+        input_tokens = _usage_int(usage, "promptTokenCount", "usageMetadata")
+        output_tokens = _usage_int(usage, "candidatesTokenCount", "usageMetadata") + _usage_int(
+            usage, "thoughtsTokenCount", "usageMetadata"
+        )
+    except DataError as error:
+        raise ModelError(f"unexpected response: {error}") from error
+    return _answer(raw, text, (input_tokens, output_tokens), stop)
+
+
 class AnthropicModel:
     """The Messages API of Anthropic."""
 
@@ -208,32 +279,7 @@ class AnthropicModel:
         }
         headers = {"x-api-key": self._key, "anthropic-version": "2023-06-01"}
         raw, attempts = self.client.post_json(self.url, headers, body, context.meter)
-        try:
-            blocks = as_list(raw.get("content"), "content")
-            text = "".join(
-                as_str(block.get("text"), "content[].text")
-                for block in (as_object(b, "content[]") for b in blocks)
-                if block.get("type") == "text"
-            )
-            usage = as_object(raw.get("usage"), "usage")
-            input_tokens = (
-                _usage_int(usage, "input_tokens", "usage")
-                + _usage_int(usage, "cache_creation_input_tokens", "usage")
-                + _usage_int(usage, "cache_read_input_tokens", "usage")
-            )
-            output_tokens = _usage_int(usage, "output_tokens", "usage")
-            stop = raw.get("stop_reason")
-        except DataError as error:
-            raise ModelError(f"unexpected response: {error}") from error
-        return ModelResponse(
-            text=text,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            stop_reason=stop if isinstance(stop, str) else None,
-            request=body,
-            raw=raw,
-            attempts=attempts,
-        )
+        return replace(read_anthropic(raw), request=body, attempts=attempts)
 
 
 class OpenAIModel:
@@ -255,27 +301,7 @@ class OpenAIModel:
         }
         headers = {"authorization": f"Bearer {self._key}"}
         raw, attempts = self.client.post_json(self.url, headers, body, context.meter)
-        try:
-            choices = as_list(raw.get("choices"), "choices")
-            choice = as_object(choices[0], "choices[0]") if choices else {}
-            message = as_object(choice.get("message", {}), "choices[0].message")
-            content = message.get("content")
-            text = "" if content is None else as_str(content, "choices[0].message.content")
-            usage = as_object(raw.get("usage"), "usage")
-            input_tokens = _usage_int(usage, "prompt_tokens", "usage")
-            output_tokens = _usage_int(usage, "completion_tokens", "usage")
-            stop = choice.get("finish_reason")
-        except DataError as error:
-            raise ModelError(f"unexpected response: {error}") from error
-        return ModelResponse(
-            text=text,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            stop_reason=stop if isinstance(stop, str) else None,
-            request=body,
-            raw=raw,
-            attempts=attempts,
-        )
+        return replace(read_openai(raw), request=body, attempts=attempts)
 
 
 class GoogleModel:
@@ -308,35 +334,15 @@ class GoogleModel:
         }
         headers = {"x-goog-api-key": self._key}
         raw, attempts = self.client.post_json(self.url, headers, body, context.meter)
-        try:
-            candidates = as_list(raw.get("candidates", []), "candidates")
-            text = ""
-            stop: JsonValue = None
-            if candidates:
-                candidate = as_object(candidates[0], "candidates[0]")
-                stop = candidate.get("finishReason")
-                content = as_object(candidate.get("content", {}), "candidates[0].content")
-                for part in as_list(content.get("parts", []), "parts"):
-                    item = as_object(part, "parts[]")
-                    if not item.get("thought") and "text" in item:
-                        text += as_str(item.get("text"), "parts[].text")
-            usage = as_object(raw.get("usageMetadata"), "usageMetadata")
-            input_tokens = _usage_int(usage, "promptTokenCount", "usageMetadata")
-            output_tokens = _usage_int(usage, "candidatesTokenCount", "usageMetadata") + _usage_int(
-                usage, "thoughtsTokenCount", "usageMetadata"
-            )
-        except DataError as error:
-            raise ModelError(f"unexpected response: {error}") from error
-        return ModelResponse(
-            text=text,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            stop_reason=stop if isinstance(stop, str) else None,
-            request=body,
-            raw=raw,
-            attempts=attempts,
-        )
+        return replace(read_google(raw), request=body, attempts=attempts)
 
+
+READERS: dict[str, Callable[[JsonObject], ModelResponse]] = {
+    "anthropic": read_anthropic,
+    "openai": read_openai,
+    "google": read_google,
+}
+"""How the answer of each provider is read from a response body: by a run and by re-scoring."""
 
 ADAPTERS: dict[str, type[AnthropicModel | OpenAIModel | GoogleModel]] = {
     "anthropic": AnthropicModel,

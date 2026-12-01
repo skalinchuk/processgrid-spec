@@ -20,7 +20,7 @@ the model answers with the reference solution. Tokens are counted as one per fou
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
@@ -123,12 +123,24 @@ class FakeModel:
             text = self._answer(self.script.entry(context), context)
         except DataError as error:
             raise ModelError(f"fake model: {error}") from error
-        sent = sum(len(m.content.encode("utf-8")) for m in messages)
-        return ModelResponse(
-            text=text,
-            input_tokens=sent // 4 + 1,
-            output_tokens=len(text.encode("utf-8")) // 4 + 1,
-            stop_reason="end",
-            request=request,
-            raw={"text": text},
+        return replace(read_fake(request, {"text": text}), request=request)
+
+
+def read_fake(request: JsonValue, raw: JsonValue) -> ModelResponse:
+    """The answer and the tokens of a scripted call, from what was sent and what came back."""
+    try:
+        messages = as_list(as_object(request, "request").get("messages"), "request.messages")
+        sent = sum(
+            len(as_str(as_object(m, "messages[]").get("content"), "content").encode("utf-8"))
+            for m in messages
         )
+        text = as_str(as_object(raw, "response").get("text"), "response.text")
+    except DataError as error:
+        raise ModelError(f"unexpected response: {error}") from error
+    return ModelResponse(
+        text=text,
+        input_tokens=sent // 4 + 1,
+        output_tokens=len(text.encode("utf-8")) // 4 + 1,
+        stop_reason="end",
+        raw=raw,
+    )

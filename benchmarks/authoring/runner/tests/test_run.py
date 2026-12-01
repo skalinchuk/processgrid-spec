@@ -379,10 +379,22 @@ def test_rescore_check_detects_tampered_numbers_and_recordings(
 
     solved = results / "recordings" / "rename-step" / "big" / "cel" / "round-0.json"
     recording = as_object(read_json(solved), "round")
+    original_recording = solved.read_text(encoding="utf-8")
     recording["text"] = "No files here."
     solved.write_text(json.dumps(recording), encoding="utf-8")
     code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
+    assert (code, "text is not the answer of the recorded response" in out) == (1, True)
+
+    # The answer changed in the response body and in its copy alike: the verdict changes.
+    recording["response"] = {"text": "No files here."}
+    recording["usage"] = {
+        "input_tokens": as_object(recording["usage"], "u")["input_tokens"],
+        "output_tokens": len("No files here.") // 4 + 1,
+    }
+    solved.write_text(json.dumps(recording), encoding="utf-8")
+    code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
     assert (code, "differs" in out) == (1, True)
+    solved.write_text(original_recording, encoding="utf-8")
 
     scores.unlink()
     code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())

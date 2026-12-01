@@ -15,13 +15,13 @@ from pathlib import Path
 from .answers import extract_files
 from .checking import CheckFunction, CheckOutcome, run_check
 from .config import ModelConfig, Price, RunConfig, readiness_problems
+from .evidence import RunSpec, recorded_answers
 from .jsonvalue import (
     DataError,
     JsonObject,
     JsonValue,
     as_int,
     as_list,
-    as_number,
     as_object,
     as_str,
 )
@@ -332,44 +332,32 @@ def _task_dir(bench: Path, cell: Cell) -> Path:
 def rescore(bench: Path, check: CheckFunction, recorder: Recorder) -> JsonObject:
     """Recompute every number of a recorded run: re-extract and re-check every recorded answer.
 
-    No model is called. Costs are recomputed from the recorded tokens and the prices the run
-    was configured with.
+    No model is called. Every answer and every token count is read again from the recorded
+    response body, as the run read it; a round whose recorded copies disagree with its body
+    raises ``EvidenceError``. Costs are recomputed from those tokens and the prices the run was
+    configured with.
     """
     run = recorder.read_run()
     if run is None:
         raise RunError("no run.json in the results directory")
     try:
-        config = as_object(run.get("config"), "config")
-        plan = [Cell.from_json(c) for c in as_list(run.get("plan"), "plan")]
-        prices: dict[str, Price] = {}
-        tiers: dict[str, str] = {}
-        for item in as_list(config.get("models"), "config.models"):
-            model = as_object(item, "config.models[]")
-            name = as_str(model.get("name"), "name")
-            price = as_object(model.get("price"), "price")
-            prices[name] = Price(
-                as_number(price.get("input_per_million"), "input_per_million"),
-                as_number(price.get("output_per_million"), "output_per_million"),
-            )
-            tiers[name] = as_str(model.get("tier"), "tier")
-        languages = [as_str(x, "languages[]") for x in as_list(config.get("languages"), "langs")]
-        rounds = as_int(config.get("correction_rounds"), "correction_rounds")
-        status = as_str(run.get("status"), "status")
+        spec = RunSpec.from_json(run)
     except DataError as error:
         raise RunError(f"run.json: {error}") from error
+    answers = recorded_answers(spec, recorder)
     cell_scores: list[CellScore] = []
-    for cell in plan:
+    for cell in spec.plan:
         scored: list[RoundScore] = []
-        for record in recorder.completed_rounds(cell):
-            files = extract_files(as_str(record.get("text"), "text")).files
+        for answer in answers[cell]:
+            files = extract_files(answer.text).files
             outcome = run_check(check, _task_dir(bench, cell), cell.language, files)
-            scored.append(_round_score(record, outcome.solved))
+            scored.append(RoundScore(outcome.solved, answer.input_tokens, answer.output_tokens))
         cell_scores.append(CellScore(cell, tuple(scored)))
     return score_run(
         cell_scores,
-        prices=prices,
-        tiers=tiers,
-        languages=languages,
-        correction_rounds=rounds,
-        status=status,
+        prices=spec.prices,
+        tiers=spec.tiers,
+        languages=list(spec.languages),
+        correction_rounds=spec.correction_rounds,
+        status=spec.status,
     )

@@ -12,6 +12,7 @@ from typing import TextIO
 
 from .checking import CheckerUnavailableError, CheckFunction, load_reference_checker
 from .config import ConfigError, load_config, readiness_problems
+from .evidence import EvidenceError
 from .jsonvalue import DataError, JsonObject, as_object, dumps
 from .loop import RunError, rescore, run_benchmark
 from .model import Model
@@ -102,7 +103,10 @@ def main(
         secrets = Secrets()
         recorder = Recorder(args.results, secrets, stream=stderr)
         if args.command == "rescore":
-            scores = rescore(args.bench, checker, recorder)
+            try:
+                scores = rescore(args.bench, checker, recorder)
+            except EvidenceError as error:
+                return _report_evidence(args.results, error, stdout)
             if args.check:
                 return _check_scores(args.results, scores, stdout)
             path = recorder.write_scores(scores, Path(args.output).name)
@@ -132,6 +136,14 @@ def main(
         stderr.write(f"authoring-run: {error}\n")
         return EXIT_USAGE
     return EXIT_OK if outcome.status == "complete" else EXIT_INCOMPLETE
+
+
+def _report_evidence(results: Path, error: EvidenceError, stdout: TextIO) -> int:
+    """Name every recorded round whose copies disagree with its recorded response."""
+    for problem in error.problems:
+        stdout.write(f"{results / problem}\n")
+    stdout.write(f"{results}: {error}\n")
+    return EXIT_INCOMPLETE
 
 
 def _check_scores(results: Path, scores: JsonObject, stdout: TextIO) -> int:
