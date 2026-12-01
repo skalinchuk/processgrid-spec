@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -53,6 +53,19 @@ class StubChecker:
                 )
         ok = not diagnostics
         return StubResult(ok, tuple(diagnostics), {"validity": ok, "assertions": ok})
+
+
+TREE = "0123456789abcdef0123456789abcdef01234567"
+
+
+def clean_git(arguments: Sequence[str], cwd: Path) -> bytes:
+    """A stand-in for git: a repository at ``cwd`` with no change, at the tree ``TREE``."""
+    if list(arguments) == ["rev-parse", "--show-toplevel"]:
+        return f"{cwd}\n".encode()
+    if list(arguments) == ["rev-parse", "HEAD^{tree}"]:
+        return f"{TREE}\n".encode()
+    assert arguments[0] == "status", arguments
+    return b""
 
 
 @pytest.fixture

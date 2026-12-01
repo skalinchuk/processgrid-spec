@@ -7,16 +7,27 @@ import os
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
 from .checking import CheckerUnavailableError, CheckFunction, load_reference_checker
-from .committed import check_committed
+from .committed import Checks, check_committed
 from .config import ConfigError, load_config, readiness_problems
-from .evidence import EvidenceError
+from .evidence import EvidenceError, RunSpec, recorded_answers
 from .jsonvalue import DataError, JsonObject, as_object, dumps
 from .loop import RunError, rescore, run_benchmark
 from .model import Model
+from .provenance import (
+    CommandRunner,
+    Git,
+    ProvenanceError,
+    Replayer,
+    record_start,
+    repository_root,
+    run_command,
+    run_git,
+)
 from .providers import Secrets, Transport
 from .recording import Recorder
 from .registry import build_model
@@ -91,6 +102,8 @@ def main(
     sleep: Callable[[float], None] = time.sleep,
     out: TextIO | None = None,
     err: TextIO | None = None,
+    git: Git = run_git,
+    command: CommandRunner = run_command,
 ) -> int:
     """Run a command; the keyword arguments stand in for the world in tests."""
     stdout = out if out is not None else sys.stdout
@@ -111,7 +124,7 @@ def main(
         secrets = Secrets()
         recorder = Recorder(args.results, secrets, stream=stderr)
         if args.command in ("rescore", "committed"):
-            return _rescore_command(args, checker, recorder, stdout)
+            return _rescore_command(args, checker, recorder, stdout, Tools(git, command))
         config = load_config(args.config)
         bench = args.bench if args.bench is not None else config.base_dir
         tasks = discover_tasks(bench, tuple(args.task))
@@ -127,28 +140,54 @@ def main(
             )
             for m in config.models
         }
+        provenance = record_start(
+            bench, args.results, args.config, resuming=recorder.read_run() is not None, git=git
+        )
+        recorder.log(f"run at tree {provenance.tree} of the repository")
         outcome = run_benchmark(
             config, bench, tasks=tasks, models=models, check=checker, recorder=recorder
         )
         _summary(outcome.scores, stdout)
-    except (ConfigError, TaskError, RunError, CheckerUnavailableError, DataError) as error:
+    except (
+        ConfigError,
+        TaskError,
+        RunError,
+        CheckerUnavailableError,
+        DataError,
+        ProvenanceError,
+    ) as error:
         stderr.write(f"authoring-run: {error}\n")
         return EXIT_USAGE
     return EXIT_OK if outcome.status == "complete" else EXIT_INCOMPLETE
 
 
+@dataclass(frozen=True)
+class Tools:
+    """The programs the runner starts: git, and the runner of another revision."""
+
+    git: Git
+    command: CommandRunner
+
+
 def _rescore_command(
-    args: argparse.Namespace, checker: CheckFunction, recorder: Recorder, stdout: TextIO
+    args: argparse.Namespace,
+    checker: CheckFunction,
+    recorder: Recorder,
+    stdout: TextIO,
+    tools: Tools,
 ) -> int:
     """``rescore``, with or without ``--check``, and ``committed``."""
     if args.command == "committed":
-        ok = check_committed(
-            args.results,
-            lambda run: (
-                _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
-            ),
-            stdout,
-        )
+        root = repository_root(args.results, tools.git)
+        with Replayer(root, stdout, git=tools.git, command=tools.command) as replay:
+            checks = Checks(
+                audit=lambda run: _audit(run, recorder.secrets, stdout),
+                replay=replay,
+                rescore_here=lambda run: (
+                    _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
+                ),
+            )
+            ok = check_committed(args.results, checks, stdout)
         return EXIT_OK if ok else EXIT_INCOMPLETE
     if args.check:
         return _rescore_check(args.results, args.bench, checker, recorder.secrets, stdout)
@@ -171,6 +210,25 @@ def _rescore_check(
     except EvidenceError as error:
         return _report_evidence(results, error, stdout)
     return _check_scores(results, scores, stdout)
+
+
+def _audit(results: Path, secrets: Secrets, stdout: TextIO) -> bool:
+    """Whether every recorded round agrees with its response body, as the current runner reads
+    it; no checker is needed."""
+    recorder = Recorder(results, secrets, stream=stdout)
+    run = recorder.read_run()
+    try:
+        if run is None:
+            raise DataError("no run.json")
+        recorded_answers(RunSpec.from_json(run), recorder)
+    except DataError as error:
+        stdout.write(f"{results}: {error}\n")
+        return False
+    except EvidenceError as error:
+        _report_evidence(results, error, stdout)
+        return False
+    stdout.write(f"{results}: the recordings agree with their responses\n")
+    return True
 
 
 def _report_evidence(results: Path, error: EvidenceError, stdout: TextIO) -> int:

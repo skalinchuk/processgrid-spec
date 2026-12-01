@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "note": "The run was measured before the runner recorded the tree it ran at. This tree was assigned afterwards: it is the tree of the revision at which the run was committed, and at which it was verified to re-score exactly.",
+  "recorded": "assigned",
+  "tree": "58bb5cbc8983f0960444199b9c428d97eedcb5c2"
+}

@@ -1,16 +1,25 @@
 """The committed runs: the index that lists them, and the check that each one still holds.
 
 The results directory of the benchmark holds one directory per committed run and an index,
-``runs.json``, that names every one of them and every directory that is not a run::
+``runs.json``, that names every one of them, the current baseline if there is one, and every
+directory that is not a run::
 
     {
       "format": 1,
       "runs": ["2026-11-30-pilot", "2026-11-30"],
+      "baseline": null,
       "not_runs": {"eligibility": "why this directory is not a run"}
     }
 
 A run is found through the index, never through the files it holds: a run that loses a file
 is then reported missing that file instead of dropping out of the check unseen.
+
+Each run is checked three ways. Its recordings must agree with their response bodies, read by
+the current runner, which needs no checker. It must re-score exactly when replayed at the tree
+of the repository it was measured at (``provenance.json``), with the checker of that tree, so a
+later change of the checker leaves it standing for what it measured. The baseline, if the index
+names one, must also re-score exactly with the current checker: it is the run whose numbers the
+repository stands behind now.
 """
 
 from __future__ import annotations
@@ -21,10 +30,11 @@ from pathlib import Path
 from typing import TextIO
 
 from .jsonvalue import DataError, as_int, as_list, as_object, as_str, read_json
+from .provenance import PROVENANCE, Provenance
 
 INDEX = "runs.json"
 FORMAT = 1
-REQUIRED_FILES = ("config.yaml", "run.json", "scores.json")
+REQUIRED_FILES = ("config.yaml", "run.json", "scores.json", PROVENANCE)
 """The files every committed run holds, beside its non-empty ``recordings`` directory."""
 
 
@@ -33,6 +43,7 @@ class Index:
     """The committed runs, and the directories beside them that are not runs."""
 
     runs: tuple[str, ...]
+    baseline: str | None
     not_runs: tuple[str, ...]
 
     @staticmethod
@@ -47,14 +58,19 @@ class Index:
             raise DataError(f"{INDEX}: {error}") from error
         if as_int(data.get("format"), "format") != FORMAT:
             raise DataError(f"{INDEX}: format {data.get('format')} is not {FORMAT}")
-        unknown = sorted(set(data) - {"format", "runs", "not_runs"})
+        unknown = sorted(set(data) - {"format", "runs", "baseline", "not_runs"})
         if unknown:
             raise DataError(f"{INDEX}: unknown members {', '.join(unknown)}")
         runs = tuple(as_str(r, "runs[]") for r in as_list(data.get("runs"), "runs"))
+        if "baseline" not in data:
+            raise DataError(f"{INDEX}: baseline is missing; null names no baseline")
+        baseline = data["baseline"]
+        if baseline is not None:
+            baseline = as_str(baseline, "baseline")
         not_runs = as_object(data.get("not_runs", {}), "not_runs")
         for name, reason in not_runs.items():
             as_str(reason, f"not_runs.{name}")
-        return Index(runs, tuple(not_runs))
+        return Index(runs, baseline, tuple(not_runs))
 
 
 def index_problems(results: Path, index: Index) -> list[str]:
@@ -66,6 +82,8 @@ def index_problems(results: Path, index: Index) -> list[str]:
         problems.append(f"{INDEX} lists {name} more than once")
     for name in sorted(set(index.runs) & set(index.not_runs)):
         problems.append(f"{INDEX} lists {name} both as a run and as not a run")
+    if index.baseline is not None and index.baseline not in index.runs:
+        problems.append(f"{INDEX} names {index.baseline} as the baseline but not as a run")
     present = {p.name for p in results.iterdir() if p.is_dir()}
     listed = set(index.runs) | set(index.not_runs)
     for name in sorted(present - listed):
@@ -88,8 +106,35 @@ def index_problems(results: Path, index: Index) -> list[str]:
 type RunCheck = Callable[[Path], bool]
 """Checks one committed run, writes what it found, and says whether it holds."""
 
+type Replay = Callable[[Path, str], bool]
+"""Re-scores one committed run at a tree, writes what it found, and says whether it holds."""
 
-def check_committed(results: Path, check_run: RunCheck, out: TextIO) -> bool:
+
+@dataclass(frozen=True)
+class Checks:
+    """The checks of a committed run."""
+
+    audit: RunCheck
+    """Its recordings agree with their response bodies (the current runner, no checker)."""
+    replay: Replay
+    """It re-scores exactly at the tree it was measured at."""
+    rescore_here: RunCheck
+    """It re-scores exactly at the current revision: for the baseline only."""
+
+
+def _provenance(results: Path, index: Index, problems: list[str]) -> dict[str, Provenance]:
+    """The provenance of every listed run that has one; adds a problem for any unreadable."""
+    provenance: dict[str, Provenance] = {}
+    for name in index.runs:
+        if (results / name / PROVENANCE).is_file():
+            try:
+                provenance[name] = Provenance.read(results / name)
+            except DataError as error:
+                problems.append(f"{name}/{error}")
+    return provenance
+
+
+def check_committed(results: Path, checks: Checks, out: TextIO) -> bool:
     """Check the index and every run it lists; the last line written is the verdict."""
     try:
         index = Index.read(results)
@@ -97,14 +142,31 @@ def check_committed(results: Path, check_run: RunCheck, out: TextIO) -> bool:
         out.write(f"committed runs: {error}\n")
         return False
     problems = index_problems(results, index)
+    provenance = _provenance(results, index, problems)
     for problem in problems:
         out.write(f"committed runs: {problem}\n")
     if problems:
         out.write(f"committed runs: {len(problems)} problems with the index or the runs\n")
         return False
-    failed = [name for name in index.runs if not check_run(results / name)]
+    failed: list[str] = []
+    for name in index.runs:
+        run = results / name
+        out.write(f"--> {name}: recordings, then a replay at tree {provenance[name].tree}\n")
+        if not checks.audit(run) or not checks.replay(run, provenance[name].tree):
+            failed.append(name)
+    trees = len({p.tree for p in provenance.values()})
+    replayed = f"{len(index.runs)} runs replayed at their own trees ({trees} trees)"
+    if index.baseline is None:
+        baseline = "no baseline named, none re-scored at this revision"
+    else:
+        out.write(f"--> {index.baseline}: the baseline, re-scored at this revision\n")
+        if checks.rescore_here(results / index.baseline):
+            baseline = f"baseline {index.baseline} re-scored exactly at this revision"
+        else:
+            baseline = f"baseline {index.baseline} differs at this revision"
+            failed.append(f"{index.baseline} (as the baseline)")
     if failed:
-        out.write(f"committed runs: {len(failed)} of {len(index.runs)} fail: {', '.join(failed)}\n")
+        out.write(f"committed runs: {len(failed)} failed: {', '.join(failed)}; {baseline}\n")
         return False
-    out.write(f"committed runs: {len(index.runs)} re-scored exactly\n")
+    out.write(f"committed runs: {replayed}; {baseline}\n")
     return True

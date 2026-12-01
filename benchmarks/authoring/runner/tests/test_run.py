@@ -24,7 +24,7 @@ from authoring_runner.providers import ERROR_BODY_LIMIT, HttpResponse, Secrets
 from authoring_runner.recording import Cell, Recorder
 from authoring_runner.tasks import discover_tasks
 
-from .conftest import StubChecker, fake_model, write_config
+from .conftest import StubChecker, clean_git, fake_model, write_config
 from .test_providers import StubTransport, ok
 
 FRONTIER_SCRIPT = {
@@ -66,7 +66,7 @@ def run_cli(
         check=check,
         out=out,
         err=err,
-        **kw,  # type: ignore[arg-type]
+        **{"git": clean_git, **kw},  # type: ignore[arg-type]
     )
     return code, out.getvalue(), err.getvalue()
 

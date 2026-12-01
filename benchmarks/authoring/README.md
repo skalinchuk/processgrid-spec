@@ -198,7 +198,8 @@ They validate every `task.yaml` and `expect.yaml` against their schemas and show
 [`results/`](results/) holds what the checkers and the runner produced and the repository keeps:
 
 - `results/eligibility/`: the expression jobs of the task set and the verdicts of the Python and TypeScript checkers on every paired control. Verification regenerates them and fails on a difference.
-- `results/<run-name>/`: a measured run of models against the task set, with its configuration, every call recorded, the numbers in `scores.json` and a `REPORT.md`. Verification re-scores each run from its recordings and fails unless the numbers are reproduced exactly.
+- `results/runs.json`: the index of the committed runs. It lists every run, names the current baseline or none (`null`), and names every other directory of `results/` that is not a run, with the reason. Verification fails when the index and the directories disagree, when a listed run lacks a file it must hold, or when the index lists no run.
+- `results/<run-name>/`: a measured run of models against the task set, with its configuration, every call recorded, the numbers in `scores.json`, a `REPORT.md` and `provenance.json`, the git tree of the repository that measured it. Verification replays each run at that tree and fails unless the numbers are reproduced exactly; the baseline must also reproduce them with the current checker.
 
 When a committed run must be measured again, and how, is in [the runner's README](runner/README.md#committed-runs).
 
