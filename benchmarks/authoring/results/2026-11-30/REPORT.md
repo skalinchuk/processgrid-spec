@@ -2,12 +2,15 @@
 
 The first measured run of the authoring benchmark: every task of the task set given to six models, two of each of three vendors, in each of the three expression languages. This report gives the numbers and what lies behind them. It applies no decision rule: what the numbers decide is decided elsewhere, by a rule fixed before the run.
 
+> **Corrected on 2026-12-01.** A review of the benchmark found defects in the checker and the task set that change verdicts of this run, and miscounts in the first version of this report. The numbers of [The numbers](#the-numbers) are what this run measured and stay as recorded; [Failures](#failures) is now counted by `authoring-run taxonomy`; [Under the corrected checker](#under-the-corrected-checker) gives what the corrected checker makes of the same recordings. This run is being measured again on the corrected benchmark.
+
 ## Contents
 
 - [What ran](#what-ran)
 - [The numbers](#the-numbers)
 - [Where the numbers come from](#where-the-numbers-come-from)
 - [Failures](#failures)
+- [Under the corrected checker](#under-the-corrected-checker)
 - [Threats to validity](#threats-to-validity)
 - [Reproducing the numbers](#reproducing-the-numbers)
 
@@ -76,15 +79,17 @@ On the tasks without expressions the languages differ only by noise: the materia
 
 **What the first attempts got wrong.** Most failed first attempts break the schema or an assertion: a member under a name the schema does not have (`suite` for `suites`, `maxDrop` for `maxDrift`, `initialDelay` for `delay`), a member the object may not have (`type` on a `fail`), or a value in another shape than the schema's (a schedule as a bare string). The prompt gives the preamble's summary of the kinds, not their schemas, so a model writing a part of a manifest the preamble does not spell out — the gates of a policy, the back-off of a retry, the options of a schedule trigger — guesses member names and learns the right ones from the diagnostics.
 
-**Expressions.** Inside the expressions themselves, mistakes were rare: over all 1,091 rounds, 11 wrong values on behaviour cases (`PGB003`), 4 type errors (`PGX202`) and no unknown field; on the 588 first attempts, 2 had such a diagnostic, both in JSONata, and no unsolved cell ended on one.
+Every count in this section comes from `uv run --locked authoring-run taxonomy --results ../results/2026-11-30`, run from the runner's directory, which reads only the recordings: these are the verdicts of the checker that measured the run.
 
-The common expression mistake was in how the expression sits in YAML. All 43 diagnostics of a file that could not be read as YAML (`PGV001`, 42 of them "mapping values are not allowed in this context") are on a line holding an expression written as a plain, unquoted scalar that contains `: ` — the `? … : …` of a conditional, or the `key: value` of an object built in the expression:
+**Expressions.** Inside the expressions themselves, mistakes were rare: over all 1,091 rounds, 4 unknown fields (`PGX202`) and 11 wrong values on behaviour cases (`PGB003`), all but one in JSONata and all from small models; 2 of the 588 first attempts had such a diagnostic, both in JSONata, and no unsolved cell ended on one. *(The first version of this report counted the 4 unknown fields as type errors and said there was no unknown field.)*
+
+The common expression mistake was in how the expression sits in YAML. Of the 43 diagnostics of a file that could not be read as YAML (`PGV001`), 36 are on a line holding an expression written as a plain, unquoted scalar that contains `: ` — the `? … : …` of a conditional, or the `key: value` of an object built in the expression:
 
 ```yaml
 storageNote: ${ has(steps.storage.output.note) ? steps.storage.output.note : 'none' }
 ```
 
-YAML reads the second `: ` as the start of a mapping and the whole file fails. By language: 18 in JSONata, 16 in CEL and 9 in JMESPath, of which 9, 8 and 3 on first attempts; the diagnostics fixed all but 2, 2 and 1 cells. A rule, a guide line or a diagnostic that says to quote such an expression would remove this class.
+YAML reads the second `: ` as the start of a mapping and the whole file fails. By language: 15 in CEL, 16 in JSONata and 5 in JMESPath, of which 7, 7 and 0 on first attempts. 6 more are the same trap in a template: unquoted text that contains `: ` around an expression (`title: Service the titrator: hardware fault for ${ input.sampleId }`), 1, 2 and 3 by language. The last one is a quoted expression broken by quotes inside it. The diagnostics fixed all but 2, 2 and 1 cells. A rule, a guide line or a diagnostic that says to quote such a value would remove this class. *(The first version put all 43 down to unquoted expressions.)*
 
 **Whether the diagnostics led to a fix.** Of the cells whose first attempt failed, the share solved in a correction round:
 
@@ -95,19 +100,33 @@ YAML reads the second `: ` as the start of a mapping and the whole file fails. B
 
 Most fixes came in the first correction round (frontier: 34, 32 and 32 cells).
 
-**The unsolved cells**, by the kinds of diagnostic of their last round (a cell can have several):
+**The unsolved cells**, by the kinds of diagnostic of their last round (a cell can have several; the cells of a task declared inexpressible made no call):
 
 | Kind | `cel` | `jsonata` | `jmespath` |
 | --- | ---: | ---: | ---: |
 | declared inexpressible (no call) | 6 | 0 | 18 |
 | schema (`PGS…`) | 16 | 11 | 16 |
 | assertion (`PGB002`) | 16 | 13 | 15 |
-| YAML not readable, on an expression line (`PGV001`) | 2 | 2 | 1 |
+| YAML not readable: `: ` inside an unquoted expression (`PGV001`) | 2 | 2 | 1 |
 | no file returned | 0 | 1 | 0 |
 | inside an expression (`PGX…`, `PGB003`–`PGB005`) | 0 | 0 | 0 |
 | **unsolved cells, all models** | 24 | 15 | 35 |
 
-**A diagnostic that did not help.** No model solved `create-calibration-schedule-trigger` in any language. The schedule of a schedule trigger is a union told apart by `type`; models wrote `kind: cron` with `expression: …`, or a bare cron string. The schema diagnostic for a value that matches no branch of a union (`PGS019`, "is not valid under any of the given schemas") names neither the member that tells the branches apart nor the shapes allowed, and three rounds of it did not lead any model to the right shape. A model that got `type: cron` right was told which member was missing (`cron`) and was one step from a solution when the rounds ran out. Better diagnostics for a union without a recognised branch would likely turn this task, and similar mistakes elsewhere, into fixes.
+**A diagnostic that did not help.** No model solved `create-calibration-schedule-trigger` in any language. The schedule of a schedule trigger is a union told apart by `type`; models wrote `kind: cron` with `expression: …`, or a bare cron string. The schema diagnostic for a value that matches no branch of a union (`PGS019`, "is not valid under any of the given schemas") names neither the member that tells the branches apart nor the shapes allowed, and three rounds of it did not lead any model to the right shape. A model that got `type: cron` right was told which member was missing (`cron`) and was one step from a solution when the rounds ran out, and one answer (`claude-haiku-5-5`, `jmespath`, last round) had the exact schedule and failed only on its target. The diagnostic explains many of the failures of this task, not all of them; and part of them were valid schedules rejected by an assertion that compared the whole schedule with the reference, which the corrected task no longer does. *(The first version put every failure of this task down to the diagnostic.)*
+
+## Under the corrected checker
+
+A review after the run found that the checker and the task set judged some answers wrongly. The corrections: sub-second boundaries in the stale-sample task, which the JSONata reference and all six credited JSONata answers got wrong; checks for requirements the prompts state but no check tested; assertions that accept every form the specification allows instead of one; static rules the tasks need (`PGV021` on edges, `PGV023` in JSONata and JMESPath); the submitted manifest's types over the task's; missing outputs reported instead of hidden by the start files. Three tasks also lost a bound on a target that a computed value flows into, because the specification's type rules drop such bounds. And the guides held the answers of four tasks (`create-aliquot-batch-process`, `create-dilution-composite-skill`, `change-route-on-instrument-fault` and, in JSONata, `create-stale-sample-check`), which now hold other examples.
+
+Checked again by the corrected checker, 50 rounds of this run change verdict; the pilot's do not. 49 cells lose a solution: their recorded run stopped at a round the old checker accepted and the corrected one rejects, so their later correction rounds were never played and their outcome is not known. One cell gains one (`change-add-retry-and-timeout`, `gemini-4-carbon`, `jsonata`, in its last round). With the open cells counted as unsolved and as solved:
+
+| Language | P frontier | F frontier |
+| --- | ---: | ---: |
+| `cel` | 87–96 of 102 | 47 of 102 |
+| `jsonata` | 89–98 of 102 | 51 of 102 |
+| `jmespath` | 84–90 of 102 | 45 of 102 |
+
+F is exact, since every first attempt was recorded. The lower bounds of P are what `authoring-run rescore` gives at the corrected revision. These recordings cannot give P more precisely; the corrected benchmark is measured again.
 
 ## Threats to validity
 
@@ -115,6 +134,7 @@ Most fixes came in the first correction round (frontier: 34, 32 and 32 cells).
 - **The declarations decide much of P.** The task authors judged which tasks a language cannot express. A different task set, with more or fewer tasks of the kinds a language lacks (sums, timestamps, references across scopes inside a filter), would move P by about three points a task.
 - **Schema knowledge dominates the failures.** Most failures are about member names the prompt does not give, in every language alike. That adds noise to all three arms equally and leaves less of the measurement about expressions. A run that gave the models the schemas of the kinds a task touches would measure the languages more sharply.
 - **Default settings.** Every model ran at its vendor's default settings. `gpt-6.2-astra` reported no reasoning tokens, and the other frontier models may also reason less than they can. More reasoning would likely raise every arm; whether it would change the order is not measured.
+- **The guides held answers.** The examples of all three guides were the answers of three tasks, and the JSONata guide's elapsed-time example was the stale-sample task's answer, with its sub-millisecond flaw. It helped every arm on the same tasks, but it measured copying there.
 - **The guides.** Each arm's guide was written for this benchmark to the same outline and a comparable length. A guide that serves its language better or worse than the others would shift that arm.
 - **Familiarity.** JSONata and JMESPath are public languages that models have seen; the CEL profile restricts CEL in ways a model must learn from its guide. The benchmark measures the combination as a model meets it, not the language alone.
 - **The checker.** Each answer is judged by the reference checker. A verdict it gets wrong counts against the arm it falls in. The checker passed every paired control in every language, and the recordings allow any verdict to be examined again.
