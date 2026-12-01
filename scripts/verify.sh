@@ -291,17 +291,12 @@ check_eligibility() {
   return "$status"
 }
 
-# check_recorded_runs: every committed run of the benchmark gives, re-scored from its recordings
-# without calling any model, exactly the numbers of its scores.json.
+# check_recorded_runs: every committed run listed in benchmarks/authoring/results/runs.json is
+# there with all its files, every directory there is listed, and every run gives, re-scored from
+# its recordings without calling any model, exactly the numbers of its scores.json.
 check_recorded_runs() {
-  local runs="$ROOT/benchmarks/authoring/results" run status=0
-  for run in "$runs"/*/; do
-    [[ -f "$run/run.json" ]] || continue
-    (cd "$ROOT/benchmarks/authoring/runner" \
-      && uv run --quiet --locked authoring-run rescore --check --results "$run" --bench ..) \
-      || status=1
-  done
-  return "$status"
+  (cd "$ROOT/benchmarks/authoring/runner" \
+    && uv run --quiet --locked authoring-run committed --results ../results --bench ..)
 }
 
 check_benchmarks() {

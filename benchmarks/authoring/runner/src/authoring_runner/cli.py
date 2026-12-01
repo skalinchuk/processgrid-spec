@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TextIO
 
 from .checking import CheckerUnavailableError, CheckFunction, load_reference_checker
+from .committed import check_committed
 from .config import ConfigError, load_config, readiness_problems
 from .evidence import EvidenceError
 from .jsonvalue import DataError, JsonObject, as_object, dumps
@@ -49,6 +50,13 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="write nothing; exit 1 unless the numbers are those of the recorded scores.json",
     )
+    committed = commands.add_parser(
+        "committed", help="check the index of the committed runs and re-score every run"
+    )
+    committed.add_argument(
+        "--results", type=Path, required=True, help="the directory of the committed runs"
+    )
+    committed.add_argument("--bench", type=Path, required=True, help="benchmark directory")
     show = commands.add_parser("config", help="check a configuration and say what is missing")
     show.add_argument("--config", type=Path, required=True, help="configuration file")
     return parser
@@ -102,17 +110,8 @@ def main(
         checker = check if check is not None else load_reference_checker()
         secrets = Secrets()
         recorder = Recorder(args.results, secrets, stream=stderr)
-        if args.command == "rescore":
-            try:
-                scores = rescore(args.bench, checker, recorder)
-            except EvidenceError as error:
-                return _report_evidence(args.results, error, stdout)
-            if args.check:
-                return _check_scores(args.results, scores, stdout)
-            path = recorder.write_scores(scores, Path(args.output).name)
-            stdout.write(f"wrote {path}\n")
-            _summary(scores, stdout)
-            return EXIT_OK
+        if args.command in ("rescore", "committed"):
+            return _rescore_command(args, checker, recorder, stdout)
         config = load_config(args.config)
         bench = args.bench if args.bench is not None else config.base_dir
         tasks = discover_tasks(bench, tuple(args.task))
@@ -136,6 +135,42 @@ def main(
         stderr.write(f"authoring-run: {error}\n")
         return EXIT_USAGE
     return EXIT_OK if outcome.status == "complete" else EXIT_INCOMPLETE
+
+
+def _rescore_command(
+    args: argparse.Namespace, checker: CheckFunction, recorder: Recorder, stdout: TextIO
+) -> int:
+    """``rescore``, with or without ``--check``, and ``committed``."""
+    if args.command == "committed":
+        ok = check_committed(
+            args.results,
+            lambda run: (
+                _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
+            ),
+            stdout,
+        )
+        return EXIT_OK if ok else EXIT_INCOMPLETE
+    if args.check:
+        return _rescore_check(args.results, args.bench, checker, recorder.secrets, stdout)
+    try:
+        scores = rescore(args.bench, checker, recorder)
+    except EvidenceError as error:
+        return _report_evidence(args.results, error, stdout)
+    path = recorder.write_scores(scores, Path(args.output).name)
+    stdout.write(f"wrote {path}\n")
+    _summary(scores, stdout)
+    return EXIT_OK
+
+
+def _rescore_check(
+    results: Path, bench: Path, checker: CheckFunction, secrets: Secrets, stdout: TextIO
+) -> int:
+    """Re-score a recorded run and compare the numbers with its scores.json."""
+    try:
+        scores = rescore(bench, checker, Recorder(results, secrets, stream=stdout))
+    except EvidenceError as error:
+        return _report_evidence(results, error, stdout)
+    return _check_scores(results, scores, stdout)
 
 
 def _report_evidence(results: Path, error: EvidenceError, stdout: TextIO) -> int:
