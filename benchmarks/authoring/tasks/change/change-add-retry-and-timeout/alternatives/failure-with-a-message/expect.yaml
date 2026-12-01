@@ -1,0 +1,2 @@
+check: none
+because: A typed failure may carry a message beside its error type.

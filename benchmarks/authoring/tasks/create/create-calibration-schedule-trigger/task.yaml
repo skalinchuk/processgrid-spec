@@ -32,12 +32,15 @@ checks:
         channel: stable
       because: It starts balance-calibration through stable.
     - file: triggers/balance-b07-calibration.yaml
-      pointer: /spec/schedule
+      pointer: /spec/schedule/type
       op: equals
-      value:
-        type: cron
-        cron: 15 6 * * 1-5
-      because: 06:15, Monday to Friday, as a cron expression.
+      value: cron
+      because: The schedule is a cron expression.
+    - file: triggers/balance-b07-calibration.yaml
+      pointer: /spec/schedule/cron
+      op: cron
+      value: 15 6 * * 1-5
+      because: It fires at 06:15 on every day from Monday to Friday.
     - file: triggers/balance-b07-calibration.yaml
       pointer: /spec/timeZone
       op: equals
@@ -57,6 +60,7 @@ checks:
       pointer: /spec/overlap
       op: equals
       value: skip
+      default: skip
       because: A firing during a run is dropped.
     - file: triggers/balance-b07-calibration.yaml
       pointer: /spec/input

@@ -1,0 +1,18 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: balance-b07-calibration
+spec:
+  type: schedule
+  target:
+    process: balance-calibration
+    channel: stable
+  schedule:
+    type: cron
+    cron: 15 6 * * 0-4
+  timeZone: Europe/Berlin
+  jitter: 2m
+  catchUp: one
+  overlap: skip
+  input:
+    balanceId: B-07

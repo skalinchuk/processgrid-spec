@@ -1,0 +1,2 @@
+check: assertions
+because: After its last attempt the run fails with acquisition-failed; routing to done ends it as if it had succeeded.

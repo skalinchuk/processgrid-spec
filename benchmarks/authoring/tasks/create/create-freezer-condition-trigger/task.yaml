@@ -59,6 +59,7 @@ checks:
       pointer: /spec/rearm
       op: equals
       value: when-false
+      default: when-false
       because: It fires again only after the condition was false.
     - file: triggers/freezer-f12-warm.yaml
       pointer: /spec/input/freezerId

@@ -24,11 +24,10 @@ checks:
       op: exists
       because: The process declares instrument-offline.
     - file: processes/instrument-booking.yaml
-      pointer: /spec/steps/book/onError
+      pointer: /spec/steps/book/onError/error
       op: equals
-      value:
-        error: instrument-offline
-      because: The run still fails with instrument-offline.
+      value: instrument-offline
+      because: The booking fails for good with instrument-offline.
     - file: processes/instrument-booking.yaml
       pointer: /spec/steps/note/assign/attempts
       op: matches

@@ -1,0 +1,2 @@
+check: assertions
+because: 'With both the day of the month and the day of the week restricted, a day matches when either does: every day.'

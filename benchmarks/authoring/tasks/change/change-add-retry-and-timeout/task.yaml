@@ -46,11 +46,10 @@ checks:
       value: ^(15m|900s)$
       because: 15 minutes for the whole step.
     - file: processes/spectrum-acquisition.yaml
-      pointer: /spec/steps/acquire/onError
+      pointer: /spec/steps/acquire/onError/error
       op: equals
-      value:
-        error: acquisition-failed
-      because: The run fails with acquisition-failed.
+      value: acquisition-failed
+      because: After its last attempt acquire fails the run with acquisition-failed.
     - file: processes/spectrum-acquisition.yaml
       pointer: /spec/errors/acquisition-failed/description
       op: exists
@@ -68,6 +67,11 @@ checks:
         output:
           spectrumId: ${ steps.acquire.output.spectrumId }
       because: done is unchanged.
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/acquire/uses
+      op: equals
+      value: acquire-spectrum@^3
+      because: acquire still calls acquire-spectrum as before.
   behaviour:
     - file: processes/spectrum-acquisition.yaml
       pointer: /spec/steps/done/output/spectrumId

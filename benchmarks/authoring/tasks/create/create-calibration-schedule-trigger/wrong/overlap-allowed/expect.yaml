@@ -1,0 +1,2 @@
+check: assertions
+because: A firing during a run is dropped, not started beside it.

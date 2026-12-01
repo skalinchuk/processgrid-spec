@@ -11,9 +11,9 @@ checks:
   assertions:
     - file: triggers/nightly-inventory.yaml
       pointer: /spec/schedule/cron
-      op: equals
+      op: cron
       value: 30 3 * * *
-      because: 03:30 every day, in five fields.
+      because: The inventory runs every day at 03:30.
     - file: triggers/nightly-inventory.yaml
       pointer: /spec/target/channel
       op: equals
@@ -30,3 +30,9 @@ checks:
       value:
         store: main
       because: The input is unchanged.
+    - file: triggers/nightly-inventory.yaml
+      pointer: /spec/timeZone
+      op: equals
+      value: UTC
+      default: UTC
+      because: The times are UTC.

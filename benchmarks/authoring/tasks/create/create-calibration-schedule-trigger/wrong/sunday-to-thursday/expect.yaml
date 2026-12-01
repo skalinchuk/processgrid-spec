@@ -1,0 +1,2 @@
+check: assertions
+because: 'Days of the week count from Sunday as 0: 0-4 is Sunday to Thursday.'
