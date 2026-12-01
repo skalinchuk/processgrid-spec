@@ -43,3 +43,43 @@ checks:
       value:
         - model.invoke
       because: A prompt skill declares model.invoke.
+  behaviour:
+    - file: skills/summarise-offers.yaml
+      pointer: /spec/implementation/variables/offers
+      types:
+        input:
+          type: object
+          properties:
+            offers:
+              type: array
+              items:
+                type: object
+                properties:
+                  supplier: &id001
+                    type: string
+                  grade: *id001
+                  unitCents:
+                    type: integer
+                required:
+                  - supplier
+                  - grade
+                  - unitCents
+                additionalProperties: false
+          required:
+            - offers
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              offers:
+                - supplier: Example Reagents
+                  grade: HPLC
+                  unitCents: 1250
+          expect:
+            - supplier: Example Reagents
+              grade: HPLC
+              unitCents: 1250
+        - scope:
+            input:
+              offers: []
+          expect: []

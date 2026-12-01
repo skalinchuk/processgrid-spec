@@ -1,0 +1,3 @@
+check: validity
+field: spectrumID
+because: The expression reads the field 'spectrumID', which its scope does not have.

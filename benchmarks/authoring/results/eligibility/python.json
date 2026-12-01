@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "ecosystem": "python",
   "checker": {
     "name": "authoring-checker",
@@ -12,26 +12,56 @@
   },
   "summary": {
     "cel": {
-      "pairs": 14,
-      "passed": 14,
+      "cells": 34,
+      "passed": 22,
+      "pairs": 22,
+      "inexpressible": 1,
+      "noExpression": 11,
+      "missing": 0,
       "allPassed": true
     },
     "jsonata": {
-      "pairs": 15,
-      "passed": 15,
+      "cells": 34,
+      "passed": 23,
+      "pairs": 23,
+      "inexpressible": 0,
+      "noExpression": 11,
+      "missing": 0,
       "allPassed": true
     },
     "jmespath": {
-      "pairs": 12,
-      "passed": 12,
+      "cells": 34,
+      "passed": 20,
+      "pairs": 20,
+      "inexpressible": 3,
+      "noExpression": 11,
+      "missing": 0,
       "allPassed": true
     }
   },
   "tasks": [
     {
+      "task": "change-add-drift-gate",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
       "task": "change-add-payment-approval",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 12,
@@ -70,6 +100,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 12,
@@ -108,6 +139,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 12,
@@ -151,6 +183,7 @@
       "task": "change-add-qc-summary",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 6,
@@ -190,6 +223,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 6,
@@ -229,6 +263,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 6,
@@ -270,9 +305,126 @@
       }
     },
     {
+      "task": "change-add-retry-and-timeout",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "spectrumID",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/spectrumId",
+                "source": "processes/spectrum-acquisition.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 34
+                },
+                "message": "The field 'spectrumID' does not exist on steps.acquire.output; did you mean 'spectrumId'? (at offset 24)",
+                "expected": [
+                  "spectrumId"
+                ],
+                "actual": "spectrumID",
+                "fix": {
+                  "description": "Replace 'spectrumID' with 'spectrumId'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/spectrumId",
+                    "value": "${ steps.acquire.output.spectrumId }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "spectrumID",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/spectrumId",
+                "source": "processes/spectrum-acquisition.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 34
+                },
+                "message": "The field 'spectrumID' does not exist; did you mean 'spectrumId'? (at offset 24)",
+                "expected": [
+                  "spectrumId"
+                ],
+                "actual": "spectrumID",
+                "fix": {
+                  "description": "Replace 'spectrumID' with 'spectrumId'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/spectrumId",
+                    "value": "${ steps.acquire.output.spectrumId }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "spectrumID",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/spectrumId",
+                "source": "processes/spectrum-acquisition.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 34
+                },
+                "message": "The field 'spectrumID' does not exist; did you mean 'spectrumId'? (at offset 24)",
+                "expected": [
+                  "spectrumId"
+                ],
+                "actual": "spectrumID",
+                "fix": {
+                  "description": "Replace 'spectrumID' with 'spectrumId'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/spectrumId",
+                    "value": "${ steps.acquire.output.spectrumId }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "task": "change-add-storage-lookup-element",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -310,6 +462,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -347,6 +500,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -389,10 +543,12 @@
       "task": "change-add-total-volume",
       "languages": {
         "cel": {
+          "category": "inexpressible",
           "pass": null,
           "inexpressible": true
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 3,
@@ -430,6 +586,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 3,
@@ -472,6 +629,7 @@
       "task": "change-add-urgent-request-filter",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 3,
@@ -525,6 +683,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 3,
@@ -563,6 +722,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 3,
@@ -606,6 +766,7 @@
       "task": "change-filter-map-items",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -644,6 +805,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -682,8 +844,145 @@
           }
         },
         "jmespath": {
+          "category": "inexpressible",
           "pass": null,
           "inexpressible": true
+        }
+      }
+    },
+    {
+      "task": "change-promote-canary",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
+      "task": "change-rename-steps",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "gram",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/grams",
+                "source": "processes/weighing.yaml",
+                "span": {
+                  "start": 28,
+                  "end": 32
+                },
+                "message": "The field 'gram' does not exist on steps.weighSample.output; did you mean 'grams'? (at offset 28)",
+                "expected": [
+                  "grams",
+                  "withinTolerance"
+                ],
+                "actual": "gram",
+                "fix": {
+                  "description": "Replace 'gram' with 'grams'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/grams",
+                    "value": "${ steps.weighSample.output.grams }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "gram",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/grams",
+                "source": "processes/weighing.yaml",
+                "span": {
+                  "start": 28,
+                  "end": 32
+                },
+                "message": "The field 'gram' does not exist; did you mean 'grams'? (at offset 28)",
+                "expected": [
+                  "grams",
+                  "withinTolerance"
+                ],
+                "actual": "gram",
+                "fix": {
+                  "description": "Replace 'gram' with 'grams'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/grams",
+                    "value": "${ steps.weighSample.output.grams }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "gram",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/grams",
+                "source": "processes/weighing.yaml",
+                "span": {
+                  "start": 28,
+                  "end": 32
+                },
+                "message": "The field 'gram' does not exist; did you mean 'grams'? (at offset 28)",
+                "expected": [
+                  "grams",
+                  "withinTolerance"
+                ],
+                "actual": "gram",
+                "fix": {
+                  "description": "Replace 'gram' with 'grams'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/grams",
+                    "value": "${ steps.weighSample.output.grams }"
+                  }
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -691,6 +990,7 @@
       "task": "change-route-on-instrument-fault",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -729,6 +1029,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -767,6 +1068,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -807,9 +1109,27 @@
       }
     },
     {
+      "task": "change-tighten-agent-policy",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
       "task": "change-wait-for-all-samples",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 6,
@@ -847,6 +1167,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 6,
@@ -884,6 +1205,7 @@
           }
         },
         "jmespath": {
+          "category": "inexpressible",
           "pass": null,
           "inexpressible": true
         }
@@ -893,6 +1215,7 @@
       "task": "create-aliquot-batch-process",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -931,6 +1254,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -969,6 +1293,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -1009,9 +1334,27 @@
       }
     },
     {
+      "task": "create-calibration-schedule-trigger",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
       "task": "create-dilution-composite-skill",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -1048,6 +1391,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -1084,6 +1428,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -1125,6 +1470,7 @@
       "task": "create-freezer-condition-trigger",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 2,
@@ -1155,6 +1501,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 2,
@@ -1185,6 +1532,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 2,
@@ -1220,6 +1568,7 @@
       "task": "create-instrument-alarm-trigger",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -1259,6 +1608,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -1298,6 +1648,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 4,
@@ -1339,9 +1690,61 @@
       }
     },
     {
+      "task": "create-peak-evaluation-suite",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
+      "task": "create-reagent-buyer-agent",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
+      "task": "create-release-policy",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
       "task": "create-sample-intake-process",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -1380,6 +1783,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -1418,6 +1822,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 7,
@@ -1458,9 +1863,27 @@
       }
     },
     {
+      "task": "create-staging-environment",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
       "task": "create-stale-sample-check",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 5,
@@ -1499,6 +1922,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 5,
@@ -1537,8 +1961,125 @@
           }
         },
         "jmespath": {
+          "category": "inexpressible",
           "pass": null,
           "inexpressible": true
+        }
+      }
+    },
+    {
+      "task": "repair-agent-and-prompt-skill",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 1,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 1,
+            "field": "offer",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/variables/offers",
+                "source": "skills/summarise-offers.yaml",
+                "span": {
+                  "start": 9,
+                  "end": 14
+                },
+                "message": "The field 'offer' does not exist on input; did you mean 'offers'? (at offset 9)",
+                "expected": [
+                  "offers"
+                ],
+                "actual": "offer",
+                "fix": {
+                  "description": "Replace 'offer' with 'offers'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/variables/offers",
+                    "value": "${ input.offers }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 1,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 1,
+            "field": "offer",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/variables/offers",
+                "source": "skills/summarise-offers.yaml",
+                "span": {
+                  "start": 9,
+                  "end": 14
+                },
+                "message": "The field 'offer' does not exist; did you mean 'offers'? (at offset 9)",
+                "expected": [
+                  "offers"
+                ],
+                "actual": "offer",
+                "fix": {
+                  "description": "Replace 'offer' with 'offers'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/variables/offers",
+                    "value": "${ input.offers }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 1,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 1,
+            "field": "offer",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/implementation/variables/offers",
+                "source": "skills/summarise-offers.yaml",
+                "span": {
+                  "start": 9,
+                  "end": 14
+                },
+                "message": "The field 'offer' does not exist; did you mean 'offers'? (at offset 9)",
+                "expected": [
+                  "offers"
+                ],
+                "actual": "offer",
+                "fix": {
+                  "description": "Replace 'offer' with 'offers'.",
+                  "replacement": {
+                    "pointer": "/spec/implementation/variables/offers",
+                    "value": "${ input.offers }"
+                  }
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -1546,6 +2087,7 @@
       "task": "repair-condition-types",
       "languages": {
         "cel": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 5,
@@ -1583,6 +2125,7 @@
           }
         },
         "jsonata": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 5,
@@ -1620,6 +2163,7 @@
           }
         },
         "jmespath": {
+          "category": "pair",
           "pass": true,
           "reference": {
             "jobs": 5,
@@ -1655,6 +2199,646 @@
               }
             ]
           }
+        }
+      }
+    },
+    {
+      "task": "repair-end-step-and-state",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "stabel",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/judge/cases/0/when",
+                "source": "processes/stability-study.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 30
+                },
+                "message": "The field 'stabel' does not exist on steps.measure.output; did you mean 'stable'? (at offset 24)",
+                "expected": [
+                  "attempt",
+                  "lastAttempt",
+                  "stable"
+                ],
+                "actual": "stabel",
+                "fix": {
+                  "description": "Replace 'stabel' with 'stable'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/judge/cases/0/when",
+                    "value": "${ steps.measure.output.stable }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "stabel",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/judge/cases/0/when",
+                "source": "processes/stability-study.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 30
+                },
+                "message": "The field 'stabel' does not exist; did you mean 'stable'? (at offset 24)",
+                "expected": [
+                  "attempt",
+                  "lastAttempt",
+                  "stable"
+                ],
+                "actual": "stabel",
+                "fix": {
+                  "description": "Replace 'stabel' with 'stable'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/judge/cases/0/when",
+                    "value": "${ steps.measure.output.stable }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "stabel",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/judge/cases/0/when",
+                "source": "processes/stability-study.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 30
+                },
+                "message": "The field 'stabel' does not exist; did you mean 'stable'? (at offset 24)",
+                "expected": [
+                  "attempt",
+                  "lastAttempt",
+                  "stable"
+                ],
+                "actual": "stabel",
+                "fix": {
+                  "description": "Replace 'stabel' with 'stable'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/judge/cases/0/when",
+                    "value": "${ steps.measure.output.stable }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "repair-environment-effects",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
+      "task": "repair-errors-assign-backoff",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "slots",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/slot",
+                "source": "processes/instrument-booking.yaml",
+                "span": {
+                  "start": 21,
+                  "end": 26
+                },
+                "message": "The field 'slots' does not exist on steps.book.output; did you mean 'slot'? (at offset 21)",
+                "expected": [
+                  "attempts",
+                  "slot"
+                ],
+                "actual": "slots",
+                "fix": {
+                  "description": "Replace 'slots' with 'slot'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/slot",
+                    "value": "${ steps.book.output.slot }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "slots",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/slot",
+                "source": "processes/instrument-booking.yaml",
+                "span": {
+                  "start": 21,
+                  "end": 26
+                },
+                "message": "The field 'slots' does not exist; did you mean 'slot'? (at offset 21)",
+                "expected": [
+                  "attempts",
+                  "slot"
+                ],
+                "actual": "slots",
+                "fix": {
+                  "description": "Replace 'slots' with 'slot'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/slot",
+                    "value": "${ steps.book.output.slot }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 4,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 4,
+            "field": "slots",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/slot",
+                "source": "processes/instrument-booking.yaml",
+                "span": {
+                  "start": 21,
+                  "end": 26
+                },
+                "message": "The field 'slots' does not exist; did you mean 'slot'? (at offset 21)",
+                "expected": [
+                  "attempts",
+                  "slot"
+                ],
+                "actual": "slots",
+                "fix": {
+                  "description": "Replace 'slots' with 'slot'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/slot",
+                    "value": "${ steps.book.output.slot }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "repair-misnamed-routes",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "worthkeeping",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/classify/cases/0/when",
+                "source": "processes/sample-archiving.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 36
+                },
+                "message": "The field 'worthkeeping' does not exist on steps.inspect.output; did you mean 'worthKeeping'? (at offset 24)",
+                "expected": [
+                  "worthKeeping"
+                ],
+                "actual": "worthkeeping",
+                "fix": {
+                  "description": "Replace 'worthkeeping' with 'worthKeeping'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/classify/cases/0/when",
+                    "value": "${ steps.inspect.output.worthKeeping }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "worthkeeping",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/classify/cases/0/when",
+                "source": "processes/sample-archiving.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 36
+                },
+                "message": "The field 'worthkeeping' does not exist; did you mean 'worthKeeping'? (at offset 24)",
+                "expected": [
+                  "worthKeeping"
+                ],
+                "actual": "worthkeeping",
+                "fix": {
+                  "description": "Replace 'worthkeeping' with 'worthKeeping'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/classify/cases/0/when",
+                    "value": "${ steps.inspect.output.worthKeeping }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 3,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 3,
+            "field": "worthkeeping",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/classify/cases/0/when",
+                "source": "processes/sample-archiving.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 36
+                },
+                "message": "The field 'worthkeeping' does not exist; did you mean 'worthKeeping'? (at offset 24)",
+                "expected": [
+                  "worthKeeping"
+                ],
+                "actual": "worthkeeping",
+                "fix": {
+                  "description": "Replace 'worthkeeping' with 'worthKeeping'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/classify/cases/0/when",
+                    "value": "${ steps.inspect.output.worthKeeping }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "repair-paths-and-edges",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "withinTolerence",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/route/cases/0/when",
+                "source": "processes/mass-check.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 39
+                },
+                "message": "The field 'withinTolerence' does not exist on steps.compare.output; did you mean 'withinTolerance'? (at offset 24)",
+                "expected": [
+                  "withinTolerance"
+                ],
+                "actual": "withinTolerence",
+                "fix": {
+                  "description": "Replace 'withinTolerence' with 'withinTolerance'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/route/cases/0/when",
+                    "value": "${ steps.compare.output.withinTolerance }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "withinTolerence",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/route/cases/0/when",
+                "source": "processes/mass-check.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 39
+                },
+                "message": "The field 'withinTolerence' does not exist; did you mean 'withinTolerance'? (at offset 24)",
+                "expected": [
+                  "withinTolerance"
+                ],
+                "actual": "withinTolerence",
+                "fix": {
+                  "description": "Replace 'withinTolerence' with 'withinTolerance'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/route/cases/0/when",
+                    "value": "${ steps.compare.output.withinTolerance }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 6,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 6,
+            "field": "withinTolerence",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/route/cases/0/when",
+                "source": "processes/mass-check.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 39
+                },
+                "message": "The field 'withinTolerence' does not exist; did you mean 'withinTolerance'? (at offset 24)",
+                "expected": [
+                  "withinTolerance"
+                ],
+                "actual": "withinTolerence",
+                "fix": {
+                  "description": "Replace 'withinTolerence' with 'withinTolerance'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/route/cases/0/when",
+                    "value": "${ steps.compare.output.withinTolerance }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "repair-policy-gates",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
+        }
+      }
+    },
+    {
+      "task": "repair-process-schema-errors",
+      "languages": {
+        "cel": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 9,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 9,
+            "field": "confirmd",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/confirmed",
+                "source": "processes/sample-preparation.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 32
+                },
+                "message": "The field 'confirmd' does not exist on steps.confirm.output; did you mean 'confirmed'? (at offset 24)",
+                "expected": [
+                  "confirmed"
+                ],
+                "actual": "confirmd",
+                "fix": {
+                  "description": "Replace 'confirmd' with 'confirmed'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/confirmed",
+                    "value": "${ steps.confirm.output.confirmed }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jsonata": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 9,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 9,
+            "field": "confirmd",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/confirmed",
+                "source": "processes/sample-preparation.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 32
+                },
+                "message": "The field 'confirmd' does not exist; did you mean 'confirmed'? (at offset 24)",
+                "expected": [
+                  "confirmed"
+                ],
+                "actual": "confirmd",
+                "fix": {
+                  "description": "Replace 'confirmd' with 'confirmed'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/confirmed",
+                    "value": "${ steps.confirm.output.confirmed }"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "jmespath": {
+          "category": "pair",
+          "pass": true,
+          "reference": {
+            "jobs": 9,
+            "diagnostics": []
+          },
+          "wrong": {
+            "jobs": 9,
+            "field": "confirmd",
+            "named": true,
+            "diagnostics": [
+              {
+                "code": "PGX202",
+                "severity": "error",
+                "pointer": "/spec/steps/done/output/confirmed",
+                "source": "processes/sample-preparation.yaml",
+                "span": {
+                  "start": 24,
+                  "end": 32
+                },
+                "message": "The field 'confirmd' does not exist; did you mean 'confirmed'? (at offset 24)",
+                "expected": [
+                  "confirmed"
+                ],
+                "actual": "confirmd",
+                "fix": {
+                  "description": "Replace 'confirmd' with 'confirmed'.",
+                  "replacement": {
+                    "pointer": "/spec/steps/done/output/confirmed",
+                    "value": "${ steps.confirm.output.confirmed }"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "task": "repair-schedule-trigger",
+      "languages": {
+        "cel": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jsonata": {
+          "category": "no-expression",
+          "pass": null
+        },
+        "jmespath": {
+          "category": "no-expression",
+          "pass": null
         }
       }
     }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/benchmarks/authoring/checker/expression-jobs.schema.json",
   "title": "Expression jobs of the paired controls",
-  "description": "The file `authoring-check expressions` writes: every embedded expression of the output files of the reference solution and of the control wrong/misspelt-field of every task with expressions, in every language the task does not declare inexpressible, with the scope it is checked in. A checker of any ecosystem judges these jobs to fill its column of the eligibility table, so that every checker judges the same inputs.",
+  "description": "The file `authoring-check expressions` writes: every embedded expression of the output files of the reference solution and of the control wrong/misspelt-field of every task whose reference solution holds an expression, in every language the task does not declare inexpressible, with the scope it is checked in. A checker of any ecosystem judges these jobs to fill the cells of its eligibility table that are pairs, so that every checker judges the same inputs; the cells themselves are enumerated from the task set, not from the jobs.",
   "type": "object",
   "properties": {
     "formatVersion": {

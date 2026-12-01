@@ -1,0 +1,4 @@
+check: validity
+field: withinTolerence
+because: The expression reads the field 'withinTolerence', which its scope does not
+  have.

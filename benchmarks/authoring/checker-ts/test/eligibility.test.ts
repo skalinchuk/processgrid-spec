@@ -3,14 +3,14 @@
 // fails for each reason it can fail.
 
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, test } from 'node:test'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { main } from '../src/cli.ts'
 import type { Json } from '../src/diagnostics.ts'
-import { eligibility, judgeJob, readJobs, type Job } from '../src/eligibility.ts'
+import { eligibility, judgeJob, readJobs, readMatrix, topLevelList, topLevelScalar, type Job, type MatrixCell } from '../src/eligibility.ts'
 
 const here = (path: string): URL => new URL(path, import.meta.url)
 const diagnosticSchema = JSON.parse(readFileSync(here('../../../../schemas/common/diagnostic.schema.json'), 'utf8')) as object
@@ -18,9 +18,50 @@ const validate = new Ajv2020({ strict: false }).compile(diagnosticSchema)
 const controls = JSON.parse(readFileSync(here('./fixtures/controls.json'), 'utf8')) as { jobs: unknown[] }
 
 type Cell = { pass: boolean; problems?: string[]; reference: { diagnostics: Json[] }; wrong: { diagnostics: Json[]; named: boolean } }
-type Result = { summary: Record<string, { pairs: number; passed: number; allPassed: boolean }>; tasks: { task: string; languages: Record<string, Cell> }[] }
+type Summary = { cells: number; passed: number; pairs: number; inexpressible: number; noExpression: number; missing: number; allPassed: boolean }
+type Result = { summary: Record<string, Summary>; tasks: { task: string; languages: Record<string, Cell> }[] }
 
-const run = (jobs: unknown): Result => eligibility(readJobs(jobs)) as unknown as Result
+// Every task and language that has jobs is a pair: the matrix of a jobs file without its tasks.
+const pairsOf = (jobs: readonly Job[]): MatrixCell[] => {
+  const keys = [...new Set(jobs.map((j) => `${j.task} ${j.language}`))].sort()
+  return keys.map((key) => {
+    const [task = '', language = 'cel'] = key.split(' ')
+    return { task, language: language as Job['language'], category: 'pair' }
+  })
+}
+const run = (jobs: unknown): Result => {
+  const read = readJobs(jobs)
+  return eligibility(read, pairsOf(read)) as unknown as Result
+}
+const counts = (pairs: number, passed = pairs): Summary => ({
+  cells: pairs,
+  passed,
+  pairs,
+  inexpressible: 0,
+  noExpression: 0,
+  missing: 0,
+  allPassed: pairs > 0 && passed === pairs
+})
+
+// A task set written into a temporary directory: path relative to the task set, and text.
+const writeTasks = (files: Record<string, string>): string => {
+  const root = mkdtempSync(join(tmpdir(), 'checker-ts-tasks-'))
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  return root
+}
+const MATRIX_TASKS = {
+  'create/a-task/task.yaml': 'id: a-task\nfamily: create\ninexpressible:\n  - jmespath\nchecks:\n  assertions: []\n',
+  'create/a-task/solutions/cel/p.yaml': 'when: ${ input.volumeMl > 1.0 }\n',
+  'create/a-task/solutions/jsonata/p.yaml': 'when: ${ input.volumeMl > 1.0 }\n',
+  'create/a-task/wrong/misspelt-field/expect.yaml': "check: validity\nfield: 'volumMl'\n",
+  'create/a-task/wrong/misspelt-field/cel/p.yaml': 'when: ${ input.volumMl > 1.0 }\n',
+  'create/a-task-b/task.yaml': 'id: a-task-b\nfamily: create\ninexpressible: [cel]\n',
+  'create/a-task-b/solutions/jsonata/p.yaml': 'when: true\n',
+  'create/a-task-b/solutions/jmespath/p.yaml': 'when: true\n'
+}
 const file = (jobs: Job[]): unknown => ({ formatVersion: 1, jobs })
 
 const scope: Record<string, Json> = {
@@ -49,11 +90,7 @@ describe('the controls fixture', () => {
   const result = run(controls)
 
   test('every pair passes in every language', () => {
-    assert.deepEqual(result.summary, {
-      cel: { pairs: 7, passed: 7, allPassed: true },
-      jsonata: { pairs: 7, passed: 7, allPassed: true },
-      jmespath: { pairs: 6, passed: 6, allPassed: true }
-    })
+    assert.deepEqual(result.summary, { cel: counts(7), jsonata: counts(7), jmespath: counts(6) })
   })
 
   test('a pair names the field only inside the span of a diagnostic', () => {
@@ -136,6 +173,44 @@ describe('the rules of the jobs', () => {
   })
 })
 
+describe('the matrix', () => {
+  test('every task and language is a cell of one category, from the task directories alone', () => {
+    const cells = readMatrix(writeTasks(MATRIX_TASKS))
+    assert.deepEqual(
+      cells.map((c) => `${c.task} ${c.language} ${c.category}`),
+      [
+        'a-task cel pair',
+        'a-task jsonata missing',
+        'a-task jmespath inexpressible',
+        'a-task-b cel inexpressible',
+        'a-task-b jsonata no-expression',
+        'a-task-b jmespath no-expression'
+      ]
+    )
+    const result = eligibility([], cells) as unknown as Result
+    assert.deepEqual(result.summary.jsonata, { cells: 2, passed: 0, pairs: 0, inexpressible: 0, noExpression: 1, missing: 1, allPassed: false })
+    assert.deepEqual(result.summary.cel, { cells: 2, passed: 0, pairs: 1, inexpressible: 1, noExpression: 0, missing: 0, allPassed: false })
+    const languages = result.tasks.find((t) => t.task === 'a-task')?.languages ?? {}
+    assert.equal(languages.jsonata?.pass, false)
+    assert.deepEqual(languages.jmespath, { category: 'inexpressible', pass: null, inexpressible: true })
+    assert.deepEqual(languages.cel?.problems, [
+      'the reference solution has no expression to judge',
+      'the task has no control misspelt-field with a field for this language'
+    ])
+  })
+
+  test('a task set without tasks is an error', () => {
+    assert.throws(() => readMatrix(writeTasks({ 'README.md': 'nothing' })), /no task below/)
+  })
+
+  test('the YAML it reads: top-level lists and scalars', () => {
+    assert.deepEqual(topLevelList('a: 1\n', 'inexpressible'), [])
+    assert.deepEqual(topLevelList('inexpressible: ["cel", jmespath]\n', 'inexpressible'), ['cel', 'jmespath'])
+    assert.equal(topLevelScalar('field: \n', 'field'), null)
+    assert.equal(topLevelScalar('field: "x"\n', 'field'), 'x')
+  })
+})
+
 describe('reading the jobs', () => {
   test('a file valid against the schema is read', () => {
     assert.equal(readJobs(file([job({})])).length, 1)
@@ -156,12 +231,26 @@ describe('the command line', () => {
   const lines: string[] = []
   const io = { out: (line: string) => lines.push(line), err: (line: string) => lines.push(line) }
 
+  const jobs = fileURLToPathLike(here('./fixtures/controls.json'))
+
   test('writes the result and prints the summary', () => {
     const out = join(dir, 'out.json')
-    assert.equal(main(['eligibility', '--jobs', fileURLToPathLike(here('./fixtures/controls.json')), '--out', out], io), 0)
+    const tasks = writeTasks({ 'repair/b/task.yaml': 'id: b\n', 'repair/b/solutions/cel/p.yaml': 'kind: Policy\n' })
+    assert.equal(main(['eligibility', '--jobs', jobs, '--out', out, '--tasks', tasks], io), 0)
     const written = JSON.parse(readFileSync(out, 'utf8')) as { ecosystem: string }
     assert.equal(written.ecosystem, 'typescript')
-    assert.ok(lines.includes('cel: 7/7 pairs passed'))
+    assert.ok(lines.includes('cel: 0/0 pairs passed; 0 inexpressible, 1 without an expression, 0 missing, of 1 cells'))
+  })
+
+  test('a missing cell fails the command, after the result is written', () => {
+    const out = join(dir, 'missing.json')
+    assert.equal(main(['eligibility', '--jobs', jobs, '--out', out, '--tasks', writeTasks(MATRIX_TASKS)], io), 1)
+    assert.ok(lines.includes('checker-ts: 1 cells have no paired control'))
+    assert.equal((JSON.parse(readFileSync(out, 'utf8')) as Result).summary.jsonata?.missing, 1)
+  })
+
+  test('the task set of the benchmark is the default', () => {
+    assert.notEqual(main(['eligibility', '--jobs', jobs, '--out', join(dir, 'default.json')], io), 2)
   })
 
   test('usage errors exit with 2', () => {
@@ -172,6 +261,7 @@ describe('the command line', () => {
     assert.equal(main(['eligibility', '--unknown'], io), 2)
     assert.equal(main(['eligibility', '--jobs', bad, '--out', join(dir, 'x.json')], io), 2)
     assert.equal(main(['eligibility', '--jobs', join(dir, 'missing.json'), '--out', join(dir, 'x.json')], io), 2)
+    assert.equal(main(['eligibility', '--jobs', jobs, '--out', join(dir, 'x.json'), '--tasks', join(dir, 'none')], io), 2)
   })
 })
 

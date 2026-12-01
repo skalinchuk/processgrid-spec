@@ -1,13 +1,18 @@
 // The paired controls of every task, judged in TypeScript: the TypeScript column of the
 // eligibility table of the authoring benchmark.
 //
-// The input is the list of expression jobs that the reference checker exports: every
-// expression of the reference solution and of the wrong solution `misspelt-field` of every task
-// and language, with the JSON Schemas of its scope. A language passes the pair of a task when
-// no expression of the reference solution has a diagnostic, and some expression of the wrong
-// solution has a diagnostic that names the misspelt field. Nothing is evaluated.
+// The table has one cell for every task of the task set and every language, enumerated from the
+// task directories themselves, never from the jobs, so that a task without jobs cannot drop out
+// of it. A cell is a `pair`, judged from the expression jobs that the reference checker exports;
+// `inexpressible` or `no-expression`, not applicable and not measured; or `missing`, a task whose
+// reference holds an expression but that has no control `misspelt-field` for the language.
+//
+// A language passes the pair of a task when no expression of the reference solution has a
+// diagnostic, and some expression of the wrong solution has a diagnostic that names the misspelt
+// field. Nothing is evaluated.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js'
 import * as cel from './cel/api.ts'
 import { isPlainPath } from './cel/nodes.ts'
@@ -120,6 +125,97 @@ export function judgeJob(job: Job): Judged {
 
 type Cell = { [key: string]: Json }
 
+export const CATEGORIES = ['pair', 'inexpressible', 'no-expression', 'missing'] as const
+export type Category = (typeof CATEGORIES)[number]
+const COUNTS: Record<Category, 'pairs' | 'inexpressible' | 'noExpression' | 'missing'> = {
+  pair: 'pairs',
+  inexpressible: 'inexpressible',
+  'no-expression': 'noExpression',
+  missing: 'missing'
+}
+
+/** The category of one task in one language, decided from the task directory alone. */
+export interface MatrixCell {
+  readonly task: string
+  readonly language: Language
+  readonly category: Category
+}
+
+function filesBelow(directory: string): string[] {
+  if (!existsSync(directory)) return []
+  return readdirSync(directory, { recursive: true, encoding: 'utf8' })
+    .map((name) => join(directory, name))
+    .filter((path) => statSync(path).isFile())
+    .sort()
+}
+
+/** Paths ordered segment by segment, as the reference checker orders its task directories. */
+function byPathSegments(a: string, b: string): number {
+  const left = a.split('/')
+  const right = b.split('/')
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    const [x, y] = [left[i] ?? '', right[i] ?? '']
+    if (x !== y) return x < y ? -1 : 1
+  }
+  return left.length - right.length
+}
+
+/** The items of the block list `key:` at the top of a YAML document in canonical form. */
+export function topLevelList(text: string, key: string): string[] {
+  const lines = text.split('\n')
+  const start = lines.findIndex((line) => line.startsWith(`${key}:`))
+  if (start < 0) return []
+  const inline = lines[start]?.slice(key.length + 1).trim() ?? ''
+  if (inline.startsWith('[')) return inline.slice(1, -1).split(',').map(unquote).filter((item) => item !== '')
+  const items: string[] = []
+  for (const line of lines.slice(start + 1)) {
+    const item = /^\s*- (.*)$/.exec(line)
+    if (item === null) break
+    items.push(unquote(item[1] ?? ''))
+  }
+  return items
+}
+
+/** The scalar `key:` at the top of a YAML document in canonical form, or null. */
+export function topLevelScalar(text: string, key: string): string | null {
+  const line = text.split('\n').find((l) => l.startsWith(`${key}:`))
+  if (line === undefined) return null
+  const value = unquote(line.slice(key.length + 1))
+  return value === '' ? null : value
+}
+
+function unquote(raw: string): string {
+  const value = raw.trim()
+  return /^(['"]).*\1$/.test(value) ? value.slice(1, -1) : value
+}
+
+/** Every cell of the table: every task below `tasks` in every language. */
+export function readMatrix(tasks: string): MatrixCell[] {
+  const directories = filesBelow(tasks)
+    .filter((path) => path.endsWith('/task.yaml'))
+    .map((path) => path.slice(0, -'/task.yaml'.length))
+    .sort(byPathSegments)
+  if (directories.length === 0) throw new JobError(`no task below ${tasks}`)
+  const cells: MatrixCell[] = []
+  for (const directory of directories) {
+    const text = readFileSync(join(directory, 'task.yaml'), 'utf8')
+    const task = topLevelScalar(text, 'id') ?? directory.split('/').at(-1) ?? directory
+    const inexpressible = topLevelList(text, 'inexpressible')
+    const control = join(directory, 'wrong', 'misspelt-field')
+    const expect = join(control, 'expect.yaml')
+    const field = existsSync(expect) ? topLevelScalar(readFileSync(expect, 'utf8'), 'field') : null
+    for (const language of LANGUAGES) {
+      let category: Category
+      if (inexpressible.includes(language)) category = 'inexpressible'
+      else if (!filesBelow(join(directory, 'solutions', language)).some((path) => readFileSync(path, 'utf8').includes('${'))) category = 'no-expression'
+      else if (field === null || filesBelow(join(control, language)).length === 0) category = 'missing'
+      else category = 'pair'
+      cells.push({ task, language, category })
+    }
+  }
+  return cells
+}
+
 function pair(jobs: readonly Job[]): Cell {
   const reference = jobs.filter((j) => j.solution === 'reference').map(judgeJob)
   const wrong = jobs.filter((j) => j.solution === 'misspelt-field').map(judgeJob)
@@ -129,6 +225,7 @@ function pair(jobs: readonly Job[]): Cell {
   if (referenceDiagnostics.length > 0) problems.push('the reference solution has diagnostics')
   const field = wrong.map((w) => w.job.expectMisspelt).find((f) => f !== null) ?? null
   const cell: Cell = {
+    category: 'pair',
     reference: { expressions: reference.length, diagnostics: referenceDiagnostics }
   }
   if (field === null || wrong.length === 0) {
@@ -144,31 +241,46 @@ function pair(jobs: readonly Job[]): Cell {
   return cell
 }
 
-/** The paired controls of every task in the jobs, for each language. */
-export function eligibility(jobs: readonly Job[]): { [key: string]: Json } {
-  const tasks = [...new Set(jobs.map((j) => j.task))].sort()
-  const counts = Object.fromEntries(LANGUAGES.map((l) => [l, { pairs: 0, passed: 0 }])) as Record<Language, { pairs: number; passed: number }>
-  const rows: Json[] = []
-  for (const task of tasks) {
-    const languages: Cell = {}
-    for (const language of LANGUAGES) {
-      const mine = jobs.filter((j) => j.task === task && j.language === language)
-      if (mine.length === 0) continue
-      const cell = pair(mine)
-      languages[language] = cell
-      counts[language].pairs += 1
-      if (cell.pass === true) counts[language].passed += 1
-    }
-    rows.push({ task, languages })
+function notMeasured(cell: MatrixCell): Cell {
+  if (cell.category === 'inexpressible') return { category: 'inexpressible', pass: null, inexpressible: true }
+  if (cell.category === 'no-expression') return { category: 'no-expression', pass: null }
+  return {
+    category: 'missing',
+    pass: false,
+    problems: [`the reference solution holds an expression, but the task has no control misspelt-field for ${cell.language}`]
+  }
+}
+
+type Counts = Record<'cells' | 'passed' | 'pairs' | 'inexpressible' | 'noExpression' | 'missing', number>
+
+/** The table: one cell for every task and language of the matrix, the pairs judged from the jobs. */
+export function eligibility(jobs: readonly Job[], matrix: readonly MatrixCell[]): { [key: string]: Json } {
+  const counts = Object.fromEntries(
+    LANGUAGES.map((l) => [l, { cells: 0, passed: 0, pairs: 0, inexpressible: 0, noExpression: 0, missing: 0 }])
+  ) as Record<Language, Counts>
+  const rows = new Map<string, Cell>()
+  for (const entry of matrix) {
+    const cell =
+      entry.category === 'pair' ? pair(jobs.filter((j) => j.task === entry.task && j.language === entry.language)) : notMeasured(entry)
+    const languages = rows.get(entry.task) ?? {}
+    languages[entry.language] = cell
+    rows.set(entry.task, languages)
+    const mine = counts[entry.language]
+    mine.cells += 1
+    mine[COUNTS[entry.category]] += 1
+    if (entry.category === 'pair' && cell.pass === true) mine.passed += 1
   }
   return {
-    formatVersion: 1,
+    formatVersion: 2,
     ecosystem: 'typescript',
     checker: { name: 'checker-ts', version: VERSION },
     implementations: { ...IMPLEMENTATIONS },
     summary: Object.fromEntries(
-      LANGUAGES.map((l) => [l, { ...counts[l], allPassed: counts[l].pairs > 0 && counts[l].passed === counts[l].pairs }])
+      LANGUAGES.map((l) => [
+        l,
+        { ...counts[l], allPassed: counts[l].pairs > 0 && counts[l].passed === counts[l].pairs && counts[l].missing === 0 }
+      ])
     ),
-    tasks: rows
+    tasks: [...rows].map(([task, languages]) => ({ task, languages }))
   }
 }

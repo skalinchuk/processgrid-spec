@@ -12,6 +12,7 @@ The benchmark is informative, like everything under [`benchmarks/`](../README.md
 - [Wrong solutions and paired controls](#wrong-solutions-and-paired-controls)
 - [The families](#the-families)
 - [The tasks](#the-tasks)
+- [Eligibility of a checker](#eligibility-of-a-checker)
 - [The language guides and their fairness](#the-language-guides-and-their-fairness)
 - [Adding a task](#adding-a-task)
 - [Testing the task set](#testing-the-task-set)
@@ -103,7 +104,7 @@ because: A total of exactly 50000 cents needs no approval.
 
 A wrong solution is written for each language where the mistake can be made; some exist in one language only, such as a JSONata filter that gives one item instead of a list of one, or a CEL read of an optional field without `has()`.
 
-Every task with `expressions: true` has the **paired control** `wrong/misspelt-field/<language>/` for every language it does not declare inexpressible. It differs from the reference solution only by one misspelt field name inside one expression, in a string that a behaviour entry tests, and its `expect.yaml` says `check: validity` and `field`, the misspelt name. A language's checker passes the pair when it reports no diagnostic on the reference solution and a diagnostic naming the misspelt field on the wrong one, before evaluating anything.
+Every task whose reference solution holds an expression — any `${ … }` in a file of `outputs`, a plain path included, whether or not the task has `expressions: true` — has the **paired control** `wrong/misspelt-field/<language>/` for every language it does not declare inexpressible. It differs from the reference solution only by one misspelt field name inside one expression, in a string that a behaviour entry tests, and its `expect.yaml` says `check: validity` and `field`, the misspelt name. A language's checker passes the pair when it reports no diagnostic on the reference solution and a diagnostic naming the misspelt field on the wrong one, before evaluating anything.
 
 ## The families
 
@@ -115,7 +116,7 @@ The tasks use the laboratory of the specification's own examples — samples, in
 
 ## The tasks
 
-34 tasks: 11 create, 13 change and 10 repair; 15 turn on expressions. Every kind of manifest but `Package` is written in at least one task.
+34 tasks: 11 create, 13 change and 10 repair; 15 turn on expressions, and the reference solutions of 23 hold an expression, a plain path at least. Every kind of manifest but `Package` is written in at least one task.
 
 | Task | Family | Kinds | Difficulty | Expressions | Inexpressible |
 | --- | --- | --- | --- | --- | --- |
@@ -162,6 +163,29 @@ Four tasks are declared inexpressible in one language, and count as not solved t
 
 No task was bent to make a language able to express it: each asks for what a laboratory process needs, and a language that cannot say it is recorded as such.
 
+## Eligibility of a checker
+
+The paired controls decide whether a checker of an expression language can serve the benchmark. The rule is:
+
+> A candidate is eligible only if a checker … runs in both Python and TypeScript on paired controls for every benchmark task, the correct solution (no diagnostic allowed) and the seeded wrong-field-name solution (a diagnostic naming the misspelt field required), and passes every pair in both. Results are recorded per ecosystem and per checker; a cell that was not measured stays open and counts as not eligible.
+
+The eligibility table of each ecosystem, [`results/eligibility/python.json`](results/eligibility/python.json) and [`results/eligibility/typescript.json`](results/eligibility/typescript.json), has one cell for every task of the set in every language: 34 tasks and 3 languages, 102 cells. The cells are enumerated from the task directories, never from the expression jobs, so a task cannot drop out of the table by having no jobs. Each cell is exactly one of:
+
+| Category | When | How it counts (proposed) |
+| --- | --- | --- |
+| `pair` | The reference solution holds an expression and the task has its control `wrong/misspelt-field/<language>/`. | Measured: a pass counts for the language, a failure against it. |
+| `missing` | The reference solution holds an expression, but the control is missing. | Against eligibility: the cell should have been measured and was not. `authoring-check eligibility` and `checker-ts eligibility` fail while any cell is missing. |
+| `inexpressible` | The task declares the language inexpressible: there is no reference solution, so there is nothing to pair. | Not applicable: reported apart, and proposed not to count against eligibility. |
+| `no-expression` | No file of `outputs` of the reference solution holds a `${`, so there is no field to misspell. | Not applicable: reported apart, and proposed not to count against eligibility. |
+
+The last column is a proposal, pending a decision by the maintainers: read literally, the last sentence of the rule makes every cell that was not measured count as not eligible, and the two not-applicable categories are cells that cannot be measured rather than cells left open. Until the decision, the summary of each table gives the number of cells of every category beside the pairs passed, so that either reading can be applied to it, and its `allPassed` holds when there is a pair, every pair passed and no cell is missing. The counts of the committed tables, the same in both ecosystems:
+
+| Language | Cells | Pairs (passed) | Missing | Inexpressible | No expression |
+| --- | --- | --- | --- | --- | --- |
+| CEL | 34 | 22 (22) | 0 | 1 | 11 |
+| JSONata | 34 | 23 (23) | 0 | 0 | 11 |
+| JMESPath | 34 | 20 (20) | 0 | 3 | 11 |
+
 ## The language guides and their fairness
 
 The guides are the only text that differs between arms, so they decide what a model knows about its language. They were kept fair in these ways:
@@ -180,7 +204,7 @@ The guides are the only text that differs between arms, so they decide what a mo
 3. Put the starting package under `start/`, with its descriptor `processgrid.yaml`; a repair task's start files are invalid, with only plain paths as expressions, and its prompt quotes their diagnostics.
 4. Write `task.yaml`: the outputs, assertions that every right solution passes, and for a task with expressions a behaviour entry for each expression that matters, with cases that reach every boundary of the declared domain.
 5. Write the reference solution for every language that can express the task, and declare the others `inexpressible`.
-6. Write at least one plausible wrong solution with its `expect.yaml`, and for a task with expressions the paired control `misspelt-field` in every language of the task.
+6. Write at least one plausible wrong solution with its `expect.yaml`, and, when the reference solution holds any expression, the paired control `misspelt-field` in every language of the task, with a behaviour entry on the string it misspells.
 7. Run `uv run --project tools pgspec fmt` and the tests below.
 
 ## Testing the task set
@@ -197,7 +221,7 @@ They validate every `task.yaml` and `expect.yaml` against their schemas and show
 
 [`results/`](results/) holds what the checkers and the runner produced and the repository keeps:
 
-- `results/eligibility/`: the expression jobs of the task set and the verdicts of the Python and TypeScript checkers on every paired control. Verification regenerates them and fails on a difference.
+- `results/eligibility/`: the expression jobs of the task set and the tables of the Python and TypeScript checkers, with a cell for every task and language ([Eligibility of a checker](#eligibility-of-a-checker)). Verification regenerates them and fails on a difference.
 - `results/runs.json`: the index of the committed runs. It lists every run, names the current baseline or none (`null`), and names every other directory of `results/` that is not a run, with the reason. Verification fails when the index and the directories disagree, when a listed run lacks a file it must hold, or when the index lists no run.
 - `results/<run-name>/`: a measured run of models against the task set, with its configuration, every call recorded, the numbers in `scores.json`, a `REPORT.md` and `provenance.json`, the git tree of the repository that measured it. Verification replays each run at that tree and fails unless the numbers are reproduced exactly; the baseline must also reproduce them with the current checker.
 

@@ -64,3 +64,40 @@ checks:
       op: count
       value: 4
       because: No step is added or removed.
+  behaviour:
+    - file: processes/sample-preparation.yaml
+      pointer: /spec/steps/done/output/confirmed
+      types:
+        steps:
+          type: object
+          properties:
+            confirm:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    confirmed:
+                      type: boolean
+                  required:
+                    - confirmed
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - confirm
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              confirm:
+                output:
+                  confirmed: true
+          expect: true
+        - scope:
+            steps:
+              confirm:
+                output:
+                  confirmed: false
+          expect: false

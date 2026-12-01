@@ -1,0 +1,3 @@
+check: validity
+field: stabel
+because: The expression reads the field 'stabel', which its scope does not have.

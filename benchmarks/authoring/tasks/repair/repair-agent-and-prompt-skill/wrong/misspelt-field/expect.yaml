@@ -1,0 +1,3 @@
+check: validity
+field: offer
+because: The expression reads the field 'offer', which its scope does not have.

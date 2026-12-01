@@ -200,6 +200,16 @@ def test_a_task_is_complete(task_dir: Path) -> None:
             assert dirs == sorted(languages), (
                 "the paired control exists for every language of the task"
             )
+    with_expression = [
+        lang
+        for lang in languages
+        if any("${" in (task_dir / "solutions" / lang / p).read_text(encoding="utf-8") for p in outputs)
+    ]
+    if with_expression:
+        assert (task_dir / "wrong" / "misspelt-field").is_dir(), (
+            "a task whose reference holds an expression has the paired control"
+        )
+        assert sorted(with_expression) == sorted(languages)
     if task["expressions"]:
         assert checks.get("behaviour"), "a task with expressions has behaviour checks"
         assert (task_dir / "wrong" / "misspelt-field").is_dir()

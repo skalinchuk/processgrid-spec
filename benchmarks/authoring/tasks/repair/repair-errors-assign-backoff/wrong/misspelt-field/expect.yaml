@@ -1,0 +1,3 @@
+check: validity
+field: slots
+because: The expression reads the field 'slots', which its scope does not have.

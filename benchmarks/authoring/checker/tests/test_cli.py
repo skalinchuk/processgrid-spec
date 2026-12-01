@@ -70,7 +70,15 @@ def test_expressions_and_eligibility(tmp_path: Path) -> None:
     assert main(["eligibility", "--tasks", str(TASKS), "--out", str(derived)]) == 0
     assert table.read_text(encoding="utf-8") == derived.read_text(encoding="utf-8")
     summary = json.loads(table.read_text(encoding="utf-8"))["summary"]
-    assert summary["cel"] == {"pairs": 3, "passed": 3, "allPassed": True}
+    assert summary["cel"] == {
+        "cells": 3,
+        "pairs": 3,
+        "passed": 3,
+        "inexpressible": 0,
+        "noExpression": 0,
+        "missing": 0,
+        "allPassed": True,
+    }
 
 
 def test_eligibility_fails_without_a_named_field(tmp_path: Path) -> None:
@@ -93,7 +101,33 @@ def test_eligibility_fails_without_a_named_field(tmp_path: Path) -> None:
     cells = json.loads(table.read_text(encoding="utf-8"))["tasks"][0]["languages"]
     assert cells["cel"]["pass"] is False
     assert cells["jsonata"]["pass"] is False
-    assert cells["jmespath"] == {"pass": None, "inexpressible": True}
+    assert cells["jmespath"] == {"category": "inexpressible", "pass": None, "inexpressible": True}
+
+
+def test_every_task_is_a_cell_and_a_missing_control_fails(tmp_path: Path) -> None:
+    tasks = tmp_path / "tasks"
+    shutil.copytree(CHANGE, tasks / "change" / "flag-acidic-vial")
+    shutil.rmtree(tasks / "change" / "flag-acidic-vial" / "wrong" / "misspelt-field" / "jsonata")
+    # A task whose reference holds no expression: not applicable in every language.
+    plain = tasks / "repair" / "plain"
+    for language in ("cel", "jsonata", "jmespath"):
+        (plain / "solutions" / language).mkdir(parents=True)
+        (plain / "solutions" / language / "a.yaml").write_text("kind: Policy\n", encoding="utf-8")
+    (plain / "task.yaml").write_text(
+        "id: plain\nfamily: repair\noutputs: [a.yaml]\n", encoding="utf-8"
+    )
+    table = tmp_path / "table.json"
+    assert main(["eligibility", "--tasks", str(tasks), "--out", str(table)]) == 1
+    document = json.loads(table.read_text(encoding="utf-8"))
+    rows = {row["task"]: row["languages"] for row in document["tasks"]}
+    assert rows["flag-acidic-vial"]["jsonata"]["category"] == "missing"
+    assert rows["flag-acidic-vial"]["jsonata"]["pass"] is False
+    assert rows["flag-acidic-vial"]["cel"]["category"] == "pair"
+    assert rows["plain"]["cel"] == {"category": "no-expression", "pass": None}
+    assert document["summary"]["jsonata"]["missing"] == 1
+    assert document["summary"]["jsonata"]["noExpression"] == 1
+    assert document["summary"]["jsonata"]["allPassed"] is False
+    assert document["summary"]["cel"]["allPassed"] is True
 
 
 def test_conformance_writes_and_checks(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

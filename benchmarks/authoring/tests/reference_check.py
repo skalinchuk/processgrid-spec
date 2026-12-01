@@ -301,7 +301,13 @@ def check_task(
     if not wrongs:
         problems.append(f"{name}: no wrong solution")
     names = {w.name for w in wrongs}
-    if task["expressions"] and "misspelt-field" not in names:
+    holds_expression = any(
+        "${" in (task_dir / "solutions" / language / path).read_text(encoding="utf-8")
+        for language in languages
+        for path in outputs
+        if (task_dir / "solutions" / language / path).is_file()
+    )
+    if (task["expressions"] or holds_expression) and "misspelt-field" not in names:
         problems.append(f"{name}: no misspelt-field control")
     for wrong in wrongs:
         expect = load(wrong / "expect.yaml")

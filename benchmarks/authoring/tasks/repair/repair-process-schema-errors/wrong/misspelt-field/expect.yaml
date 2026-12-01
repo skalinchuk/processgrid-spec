@@ -1,0 +1,3 @@
+check: validity
+field: confirmd
+because: The expression reads the field 'confirmd', which its scope does not have.

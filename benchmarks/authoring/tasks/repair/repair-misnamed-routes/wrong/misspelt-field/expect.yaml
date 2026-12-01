@@ -1,0 +1,3 @@
+check: validity
+field: worthkeeping
+because: The expression reads the field 'worthkeeping', which its scope does not have.

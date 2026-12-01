@@ -1,0 +1,68 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: instrument-booking
+  version: 1.2.0
+  description: Books a slot on an instrument for a sample.
+spec:
+  input:
+    type: object
+    properties:
+      instrumentId:
+        type: string
+      sampleId:
+        type: string
+    required:
+      - instrumentId
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      slot:
+        type: string
+    required:
+      - slot
+    additionalProperties: false
+  state:
+    type: object
+    properties:
+      attempts:
+        type: integer
+        minimum: 0
+    required:
+      - attempts
+    additionalProperties: false
+  initialState:
+    attempts: 0
+  errors:
+    instrument-offline:
+      description: The instrument could not be booked because it is offline.
+  start: book
+  steps:
+    book:
+      kind: skill
+      uses: book-instrument@^2
+      with:
+        instrumentId: ${ input.instrumentId }
+        sampleId: ${ input.sampleId }
+      retry:
+        maxAttempts: 5
+        backoff:
+          delay: 30s
+          multiplier: 2
+          maxDelay: 5m
+        retryOn:
+          - unavailable
+      onError:
+        error: instrument-offline
+      next: note
+    note:
+      kind: set
+      assign:
+        attempts: ${ steps.book.output.attempts }
+      next: done
+    done:
+      kind: end
+      output:
+        slot: ${ steps.book.output.slots }

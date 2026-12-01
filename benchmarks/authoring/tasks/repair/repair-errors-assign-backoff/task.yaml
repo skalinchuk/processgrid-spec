@@ -51,3 +51,39 @@ checks:
           - attempts
         additionalProperties: false
       because: The state type is unchanged.
+  behaviour:
+    - file: processes/instrument-booking.yaml
+      pointer: /spec/steps/done/output/slot
+      types:
+        steps:
+          type: object
+          properties:
+            book:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    slot:
+                      type: string
+                    attempts:
+                      type: integer
+                      minimum: 1
+                  required:
+                    - slot
+                    - attempts
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - book
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              book:
+                output:
+                  slot: '2026-05-04T09:00:00Z'
+                  attempts: 2
+          expect: '2026-05-04T09:00:00Z'

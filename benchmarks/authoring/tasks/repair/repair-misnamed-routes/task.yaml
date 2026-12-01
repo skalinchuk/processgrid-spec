@@ -29,3 +29,40 @@ checks:
       op: equals
       value: archive
       because: A sample worth keeping is archived.
+  behaviour:
+    - file: processes/sample-archiving.yaml
+      pointer: /spec/steps/classify/cases/0/when
+      types:
+        steps:
+          type: object
+          properties:
+            inspect:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    worthKeeping:
+                      type: boolean
+                  required:
+                    - worthKeeping
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - inspect
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              inspect:
+                output:
+                  worthKeeping: true
+          expect: true
+        - scope:
+            steps:
+              inspect:
+                output:
+                  worthKeeping: false
+          expect: false

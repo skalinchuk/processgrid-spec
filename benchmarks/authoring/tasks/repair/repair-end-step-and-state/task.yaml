@@ -29,3 +29,50 @@ checks:
       op: count
       value: 6
       because: No step is added or removed.
+  behaviour:
+    - file: processes/stability-study.yaml
+      pointer: /spec/steps/judge/cases/0/when
+      types:
+        steps:
+          type: object
+          properties:
+            measure:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    attempt:
+                      type: integer
+                      minimum: 1
+                    stable: &id001
+                      type: boolean
+                    lastAttempt: *id001
+                  required:
+                    - attempt
+                    - stable
+                    - lastAttempt
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - measure
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              measure:
+                output:
+                  attempt: 1
+                  stable: true
+                  lastAttempt: false
+          expect: true
+        - scope:
+            steps:
+              measure:
+                output:
+                  attempt: 3
+                  stable: false
+                  lastAttempt: true
+          expect: false

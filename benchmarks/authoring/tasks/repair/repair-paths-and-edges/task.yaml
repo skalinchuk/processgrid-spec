@@ -39,3 +39,40 @@ checks:
       value:
         - withinTolerance
       because: The comment stays optional in the output.
+  behaviour:
+    - file: processes/mass-check.yaml
+      pointer: /spec/steps/route/cases/0/when
+      types:
+        steps:
+          type: object
+          properties:
+            compare:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    withinTolerance:
+                      type: boolean
+                  required:
+                    - withinTolerance
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - compare
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              compare:
+                output:
+                  withinTolerance: true
+          expect: true
+        - scope:
+            steps:
+              compare:
+                output:
+                  withinTolerance: false
+          expect: false

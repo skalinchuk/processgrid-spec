@@ -32,6 +32,12 @@ def task_directories(tasks: Path) -> Iterator[Path]:
         yield path.parent
 
 
+def has_expression(task: Task, language_name: str) -> bool:
+    """Whether an output file of the reference solution of a language holds a `${`."""
+    reference = task.solution(language_name)
+    return any("${" in reference.get(path, "") for path in task.outputs)
+
+
 def solution_files(task: Task, language_name: str, solution: str) -> dict[str, str]:
     """The files of one member of the paired control."""
     if solution == "reference":
@@ -77,14 +83,16 @@ def task_jobs(task: Task, language_name: str, solution: str, spec_root: Path) ->
 
 
 def all_jobs(tasks: Path, spec_root: Path) -> list[Job]:
-    """The jobs of every task with expressions, every language and both members of the pair."""
+    """The jobs of every task, every language and both members of the pair.
+
+    A task contributes jobs in every language it does not declare inexpressible whose reference
+    solution holds an expression, whether or not the task is marked as turning on expressions.
+    """
     jobs: list[Job] = []
     for directory in task_directories(tasks):
         task = load_task(directory)
-        if not task.expressions:
-            continue
         for language_name in LANGUAGES:
-            if language_name in task.inexpressible:
+            if language_name in task.inexpressible or not has_expression(task, language_name):
                 continue
             for solution in SOLUTIONS:
                 jobs.extend(task_jobs(task, language_name, solution, spec_root))

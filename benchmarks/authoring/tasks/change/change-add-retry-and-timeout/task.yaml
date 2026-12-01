@@ -68,3 +68,34 @@ checks:
         output:
           spectrumId: ${ steps.acquire.output.spectrumId }
       because: done is unchanged.
+  behaviour:
+    - file: processes/spectrum-acquisition.yaml
+      pointer: /spec/steps/done/output/spectrumId
+      types:
+        steps:
+          type: object
+          properties:
+            acquire:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    spectrumId:
+                      type: string
+                  required:
+                    - spectrumId
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - acquire
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              acquire:
+                output:
+                  spectrumId: SP-2026-0042
+          expect: SP-2026-0042

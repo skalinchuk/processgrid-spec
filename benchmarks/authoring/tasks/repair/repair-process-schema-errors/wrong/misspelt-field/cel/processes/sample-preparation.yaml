@@ -1,0 +1,99 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: sample-preparation
+  version: 1.0.0
+  description: Prepares the aliquots of a sample, runs two assays on them and has the result confirmed.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      aliquotIds:
+        type: array
+        items:
+          type: string
+    required:
+      - sampleId
+      - aliquotIds
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      confirmed:
+        type: boolean
+    required:
+      - confirmed
+    additionalProperties: false
+  start: aliquots
+  steps:
+    aliquots:
+      kind: map
+      items: ${ input.aliquotIds }
+      as: aliquotId
+      concurrency: 4
+      body:
+        start: label
+        steps:
+          label:
+            kind: skill
+            uses: print-label@^1
+            with:
+              aliquotId: ${ aliquotId }
+            next: labelled
+          labelled:
+            kind: end
+            output: ${ steps.label.output }
+      next: assays
+    assays:
+      kind: parallel
+      branches:
+        metals:
+          start: runMetals
+          steps:
+            runMetals:
+              kind: skill
+              uses: run-assay@^1
+              with:
+                sampleId: ${ input.sampleId }
+                panel: metals
+              next: metalsDone
+            metalsDone:
+              kind: end
+              output: ${ steps.runMetals.output }
+        anions:
+          start: runAnions
+          steps:
+            runAnions:
+              kind: skill
+              uses: run-assay@^1
+              with:
+                sampleId: ${ input.sampleId }
+                panel: anions
+              next: anionsDone
+            anionsDone:
+              kind: end
+              output: ${ steps.runAnions.output }
+      join: all
+      timeout: 2h
+      next: confirm
+    confirm:
+      kind: human
+      title: Confirm the assays of ${ input.sampleId }
+      form:
+        type: object
+        properties:
+          confirmed:
+            type: boolean
+        required:
+          - confirmed
+        additionalProperties: false
+      assignees:
+        - group:lab-technicians
+      timeout: 1d
+      next: done
+    done:
+      kind: end
+      output:
+        confirmed: ${ steps.confirm.output.confirmd }

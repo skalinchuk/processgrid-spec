@@ -57,3 +57,38 @@ checks:
       op: count
       value: 5
       because: No step is added or removed.
+  behaviour:
+    - file: processes/weighing.yaml
+      pointer: /spec/steps/done/output/grams
+      types:
+        steps:
+          type: object
+          properties:
+            weighSample:
+              type: object
+              properties:
+                output:
+                  type: object
+                  properties:
+                    grams:
+                      type: number
+                    withinTolerance:
+                      type: boolean
+                  required:
+                    - grams
+                    - withinTolerance
+                  additionalProperties: false
+              required:
+                - output
+              additionalProperties: false
+          required:
+            - weighSample
+          additionalProperties: false
+      cases:
+        - scope:
+            steps:
+              weighSample:
+                output:
+                  grams: 12.5
+                  withinTolerance: true
+          expect: 12.5

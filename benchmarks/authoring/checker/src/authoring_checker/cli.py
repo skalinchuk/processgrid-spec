@@ -8,8 +8,9 @@
 The first form checks a solution (by default the reference solution of the language) and prints
 the result as JSON; it exits 0 when the task is solved and 1 when not. `expressions` writes
 every expression of the paired controls with its scope, as jobs (`expression-jobs.schema.json`).
-`eligibility` judges the jobs, derived or read with `--jobs`, and writes the table; it exits 0
-when every pair passed and 1 otherwise. `conformance` runs the validation cases the checker
+`eligibility` writes the table of every task and language of the task set, judging the pairs from
+the jobs, derived or read with `--jobs`; it exits 0 when every pair passed and no cell is missing,
+and 1 otherwise. `conformance` runs the validation cases the checker
 implements and writes the result files, or with `--check` compares them with the files of the
 repository; it exits 1 when a case fails or a file differs. Every form exits 2 on a usage error.
 """
@@ -25,7 +26,7 @@ from typing import cast
 
 from authoring_checker.check import check_solution
 from authoring_checker.conformance import DETAILS_PATH, RESULT_PATH, render, run_suite
-from authoring_checker.eligibility import eligibility, tasks_with_expressions
+from authoring_checker.eligibility import eligibility, matrix
 from authoring_checker.jobs import Job, all_jobs
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import LANGUAGES
@@ -99,11 +100,15 @@ def _eligibility(arguments: Sequence[str]) -> int:
         jobs = cast("list[Job]", document["jobs"])
     else:
         jobs = all_jobs(tasks, root)
-    table = eligibility(jobs, tasks_with_expressions(tasks))
+    table = eligibility(jobs, matrix(tasks))
     _write(options.out, table)
     summary = cast("dict[str, dict[str, int | bool]]", table["summary"])
     for language, counts in summary.items():
-        print(f"{language}: {counts['passed']} of {counts['pairs']} pairs pass")  # noqa: T201
+        print(  # noqa: T201
+            f"{language}: {counts['passed']} of {counts['pairs']} pairs pass; "
+            f"{counts['inexpressible']} inexpressible, {counts['noExpression']} without an "
+            f"expression, {counts['missing']} missing, of {counts['cells']} cells"
+        )
     return 0 if all(counts["allPassed"] for counts in summary.values()) else 1
 
 

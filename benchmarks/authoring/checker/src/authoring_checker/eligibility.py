@@ -1,24 +1,85 @@
 """The paired controls of every task: the Python column of the eligibility table.
 
-The column is computed from the expression jobs (`authoring_checker.jobs`) alone, so that the
-checker of every ecosystem judges the same expressions in the same scopes. A language passes
-the pair of a task when no job of the reference solution has a diagnostic, and, before
-anything is evaluated, a job of the wrong solution `wrong/misspelt-field/<language>/` has a
-diagnostic that names the misspelt field in its `actual` or its message and, when it has a
-span, covers the field with it.
+The table has one cell for every task of the task set and every language, enumerated from the
+task directories themselves and never from the jobs, so that a task without jobs cannot drop out
+of it. Each cell is exactly one of:
+
+- `pair`: the reference solution holds an expression and the task has the control
+  `wrong/misspelt-field/<language>/` with its field; the pair is judged from the expression jobs
+  (`authoring_checker.jobs`) and passes or fails;
+- `inexpressible`: not applicable, the task declares the language inexpressible;
+- `no-expression`: not applicable, the output files of the reference solution hold no `${`;
+- `missing`: the reference solution holds an expression but the control is missing; it counts
+  against eligibility.
+
+A language passes the pair of a task when no job of the reference solution has a diagnostic, and,
+before anything is evaluated, a job of the wrong solution has a diagnostic that names the
+misspelt field in its `actual` or its message and, when it has a span, covers the field with it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
 from authoring_checker import __version__
-from authoring_checker.jobs import CONTROL, Job, judge, names_field, task_directories
+from authoring_checker.jobs import (
+    CONTROL,
+    Job,
+    has_expression,
+    judge,
+    names_field,
+    task_directories,
+)
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import IMPLEMENTATIONS, LANGUAGES
-from authoring_checker.task import load_task
+from authoring_checker.task import Task, load_task
+
+PAIR = "pair"
+INEXPRESSIBLE = "inexpressible"
+NO_EXPRESSION = "no-expression"
+MISSING = "missing"
+CATEGORIES = (PAIR, INEXPRESSIBLE, NO_EXPRESSION, MISSING)
+# The members of the summary that count the cells of each category.
+COUNTS = {
+    PAIR: "pairs",
+    INEXPRESSIBLE: "inexpressible",
+    NO_EXPRESSION: "noExpression",
+    MISSING: "missing",
+}
+
+
+@dataclass(frozen=True)
+class Cell:
+    """The category of one task in one language, decided from the task directory alone."""
+
+    task: str
+    language: str
+    category: str
+    field: str | None = None
+
+
+def category(task: Task, language: str) -> Cell:
+    """The category of the cell of a task and a language."""
+    if language in task.inexpressible:
+        return Cell(task.id, language, INEXPRESSIBLE)
+    if not has_expression(task, language):
+        return Cell(task.id, language, NO_EXPRESSION)
+    field = task.wrong_expectation(CONTROL).get("field")
+    if not task.wrong(CONTROL, language) or not isinstance(field, str) or not field:
+        return Cell(task.id, language, MISSING)
+    return Cell(task.id, language, PAIR, field)
+
+
+def matrix(tasks: Path) -> list[Cell]:
+    """Every cell of the table: every task of the task set in every language."""
+    return [
+        category(load_task(directory), language)
+        for directory in task_directories(tasks)
+        for language in LANGUAGES
+    ]
 
 
 def pair(jobs: Sequence[Job], language: str) -> dict[str, Json]:
@@ -44,6 +105,7 @@ def pair(jobs: Sequence[Job], language: str) -> dict[str, Json]:
     elif not named:
         problems.append(f"no diagnostic names the misspelt field '{field}'")
     out: dict[str, Json] = {
+        "category": PAIR,
         "pass": not problems,
         "reference": {"jobs": len(reference), "diagnostics": cast("Json", reference_diagnostics)},
         "wrong": {
@@ -58,45 +120,52 @@ def pair(jobs: Sequence[Job], language: str) -> dict[str, Json]:
     return out
 
 
-def eligibility(
-    jobs: Sequence[Job], tasks: Sequence[tuple[str, frozenset[str]]]
-) -> dict[str, Json]:
-    """The table: for every task with expressions and its inexpressible languages, each cell."""
-    rows: list[Json] = []
-    summary = {language: {"pairs": 0, "passed": 0} for language in LANGUAGES}
-    for task, inexpressible in tasks:
-        cells: dict[str, Json] = {}
-        for language in LANGUAGES:
-            if language in inexpressible:
-                cells[language] = {"pass": None, "inexpressible": True}
-                continue
-            mine = [j for j in jobs if j["task"] == task and j["language"] == language]
-            cell = pair(mine, language)
-            cells[language] = cell
-            summary[language]["pairs"] += 1
-            summary[language]["passed"] += 1 if cell["pass"] else 0
-        rows.append({"task": task, "languages": cells})
+def _not_measured(cell: Cell) -> dict[str, Json]:
+    if cell.category == INEXPRESSIBLE:
+        return {"category": INEXPRESSIBLE, "pass": None, "inexpressible": True}
+    if cell.category == NO_EXPRESSION:
+        return {"category": NO_EXPRESSION, "pass": None}
     return {
-        "formatVersion": 1,
+        "category": MISSING,
+        "pass": False,
+        "problems": [
+            f"the reference solution holds an expression, but the task has no control "
+            f"wrong/{CONTROL}/{cell.language} with a field"
+        ],
+    }
+
+
+def eligibility(jobs: Sequence[Job], cells: Sequence[Cell]) -> dict[str, Json]:
+    """The table: one cell for every task and language, with the counts of each category."""
+    summary = {
+        language: {"cells": 0, "passed": 0, **dict.fromkeys(COUNTS.values(), 0)}
+        for language in LANGUAGES
+    }
+    rows: dict[str, dict[str, Json]] = {}
+    for cell in cells:
+        if cell.category == PAIR:
+            mine = [j for j in jobs if j["task"] == cell.task and j["language"] == cell.language]
+            judged = pair(mine, cell.language)
+        else:
+            judged = _not_measured(cell)
+        rows.setdefault(cell.task, {})[cell.language] = judged
+        counts = summary[cell.language]
+        counts["cells"] += 1
+        counts[COUNTS[cell.category]] += 1
+        counts["passed"] += 1 if cell.category == PAIR and judged["pass"] is True else 0
+    return {
+        "formatVersion": 2,
         "ecosystem": "python",
         "checker": {"name": "authoring-checker", "version": __version__},
         "implementations": cast("Json", dict(IMPLEMENTATIONS)),
         "summary": {
             language: {
                 **counts,
-                "allPassed": counts["pairs"] > 0 and counts["passed"] == counts["pairs"],
+                "allPassed": counts["pairs"] > 0
+                and counts["passed"] == counts["pairs"]
+                and counts["missing"] == 0,
             }
             for language, counts in summary.items()
         },
-        "tasks": rows,
+        "tasks": [{"task": task, "languages": languages} for task, languages in rows.items()],
     }
-
-
-def tasks_with_expressions(tasks: Path) -> list[tuple[str, frozenset[str]]]:
-    """The identifier and the inexpressible languages of every task with expressions."""
-    out: list[tuple[str, frozenset[str]]] = []
-    for directory in task_directories(tasks):
-        task = load_task(directory)
-        if task.expressions:
-            out.append((task.id, task.inexpressible))
-    return out
