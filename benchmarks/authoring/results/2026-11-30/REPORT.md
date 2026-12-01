@@ -2,7 +2,7 @@
 
 The first measured run of the authoring benchmark: every task of the task set given to six models, two of each of three vendors, in each of the three expression languages. This report gives the numbers and what lies behind them. It applies no decision rule: what the numbers decide is decided elsewhere, by a rule fixed before the run.
 
-> **Corrected on 2026-12-01.** A review of the benchmark found defects in the checker and the task set that change verdicts of this run, and miscounts in the first version of this report. The numbers of [The numbers](#the-numbers) are what this run measured and stay as recorded; [Failures](#failures) is now counted by `authoring-run taxonomy`; [Under the corrected checker](#under-the-corrected-checker) gives what the corrected checker makes of the same recordings. This run is being measured again on the corrected benchmark.
+> **Corrected on 2026-12-01.** A review of the benchmark found defects in the checker and the task set that change verdicts of this run, and miscounts in the first version of this report. The numbers of [The numbers](#the-numbers) are what this run measured and stay as recorded; [Failures](#failures) is now counted by `authoring-run taxonomy`; [Under the corrected checker](#under-the-corrected-checker) gives what the corrected checker makes of the same recordings. The corrected benchmark was measured again in [the run of 2026-12-01](../2026-12-01/REPORT.md).
 
 ## Contents
 
@@ -126,7 +126,7 @@ Checked again by the corrected checker, 50 rounds of this run change verdict; th
 | `jsonata` | 89–98 of 102 | 51 of 102 |
 | `jmespath` | 84–90 of 102 | 45 of 102 |
 
-F is exact, since every first attempt was recorded. The lower bounds of P are what `authoring-run rescore` gives at the corrected revision. These recordings cannot give P more precisely; the corrected benchmark is measured again.
+F is exact, since every first attempt was recorded. The lower bounds of P are what `authoring-run rescore` gives at the corrected revision. These recordings cannot give P more precisely; the corrected benchmark was measured again in [the run of 2026-12-01](../2026-12-01/REPORT.md).
 
 ## Threats to validity
 
