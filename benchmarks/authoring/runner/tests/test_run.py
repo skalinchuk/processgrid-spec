@@ -385,3 +385,32 @@ def test_rescore_check_detects_tampered_numbers_and_recordings(
     scores.unlink()
     code, out, _ = run_cli("rescore", *args, "--check", check=StubChecker())
     assert (code, "cannot be read" in out) == (1, True)
+
+
+@pytest.mark.parametrize("value", [".nan", ".inf", "-.inf"])
+@pytest.mark.parametrize("field", ["spend_cap_usd", "input_per_million", "output_per_million"])
+def test_a_non_finite_cap_or_price_stops_the_run_before_any_provider(
+    tmp_path: Path, bench: Path, checker: StubChecker, value: str, field: str
+) -> None:
+    numbers = {"spend_cap_usd": "1", "input_per_million": "1", "output_per_million": "1"}
+    numbers[field] = value
+    config = tmp_path / "config.yaml"
+    config.write_text(
+        f"spend_cap_usd: {numbers['spend_cap_usd']}\n"
+        "models:\n"
+        "  - {name: a, provider: anthropic, model: id, tier: frontier, key_env: A_KEY,\n"
+        f"     price: {{input_per_million: {numbers['input_per_million']},\n"
+        f"             output_per_million: {numbers['output_per_million']}}}}}\n",
+        encoding="utf-8",
+    )
+    transport = StubTransport([])
+    code, _, err = run_cli(
+        "run", "--config", str(config), "--bench", str(bench), "--results",
+        str(tmp_path / "results"), check=checker, env={"A_KEY": "k-0123456789"},
+        transport=transport,
+    )  # fmt: skip
+    assert code == 2
+    assert field in err
+    assert "finite" in err
+    assert transport.sent == []
+    assert not (tmp_path / "results").exists()

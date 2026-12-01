@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -26,6 +27,8 @@ LANGUAGES = ("cel", "jsonata", "jmespath")
 NAME = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
 ENV_NAME = re.compile(r"^[A-Z_][A-Z0-9_]*$")
 PLACEHOLDER = re.compile(r"^<.*>$")
+MAX_OUTPUT_TOKENS = 1_000_000
+"""The largest output limit a model may be configured with: far above any vendor's limit."""
 
 
 class ConfigError(ValueError):
@@ -124,6 +127,23 @@ class RunConfig:
         }
 
 
+def _finite(value: JsonValue, where: str, *, positive: bool) -> float:
+    """A number that is finite, and positive or not negative.
+
+    YAML reads ``.nan`` and ``.inf`` as numbers; a NaN compares false with everything, so a
+    NaN cap or price would silently turn every spend check off. They are refused here, once,
+    before anything is built from the configuration.
+    """
+    number = as_number(value, where)
+    if not math.isfinite(number):
+        raise ConfigError(f"{where}: must be a finite number, not {number}")
+    if positive and number <= 0:
+        raise ConfigError(f"{where}: must be positive")
+    if number < 0:
+        raise ConfigError(f"{where}: must not be negative")
+    return number
+
+
 def _optional_str(data: JsonObject, key: str, where: str) -> str | None:
     value = data.get(key)
     return None if value is None else as_str(value, f"{where}.{key}")
@@ -141,10 +161,7 @@ def _price(value: JsonValue, where: str) -> Price | None:
         item = data.get(key)
         if isinstance(item, str) and PLACEHOLDER.match(item):
             return None
-        number = as_number(item, f"{where}.{key}")
-        if number < 0:
-            raise ConfigError(f"{where}.{key}: must not be negative")
-        numbers.append(number)
+        numbers.append(_finite(item, f"{where}.{key}", positive=False))
     return Price(numbers[0], numbers[1])
 
 
@@ -183,8 +200,10 @@ def _model(value: JsonValue, index: int) -> ModelConfig:
     if key_env is None and provider != "fake":
         raise ConfigError(f"{where}.key_env: required for provider {provider!r}")
     max_output = as_int(data.get("max_output_tokens", 8192), f"{where}.max_output_tokens")
-    if max_output <= 0:
-        raise ConfigError(f"{where}.max_output_tokens: must be positive")
+    if not 0 < max_output <= MAX_OUTPUT_TOKENS:
+        raise ConfigError(
+            f"{where}.max_output_tokens: must be positive and at most {MAX_OUTPUT_TOKENS}"
+        )
     params = as_object(data.get("params", {}), f"{where}.params")
     script = _optional_str(data, "script", where)
     if provider == "fake" and script is None:
@@ -220,9 +239,7 @@ def parse_config(value: object, base_dir: Path = Path()) -> RunConfig:
         unknown = set(data) - RUN_KEYS
         if unknown:
             raise ConfigError(f"configuration: unknown keys {sorted(unknown)}")
-        cap = as_number(data.get("spend_cap_usd"), "spend_cap_usd")
-        if cap <= 0:
-            raise ConfigError("spend_cap_usd: must be positive")
+        cap = _finite(data.get("spend_cap_usd"), "spend_cap_usd", positive=True)
         models = tuple(
             _model(item, i) for i, item in enumerate(as_list(data.get("models"), "models"))
         )
@@ -243,17 +260,19 @@ def parse_config(value: object, base_dir: Path = Path()) -> RunConfig:
         rounds = as_int(data.get("correction_rounds", 3), "correction_rounds")
         if rounds < 0:
             raise ConfigError("correction_rounds: must not be negative")
-        timeout = as_number(data.get("timeout_s", 600), "timeout_s")
+        timeout = _finite(data.get("timeout_s", 600), "timeout_s", positive=True)
         retry_data = as_object(data.get("retry", {}), "retry")
         unknown = set(retry_data) - {"attempts", "initial_delay_s", "max_delay_s"}
         if unknown:
             raise ConfigError(f"retry: unknown keys {sorted(unknown)}")
         retry = RetryConfig(
             attempts=as_int(retry_data.get("attempts", 4), "retry.attempts"),
-            initial_delay_s=as_number(
-                retry_data.get("initial_delay_s", 2.0), "retry.initial_delay_s"
+            initial_delay_s=_finite(
+                retry_data.get("initial_delay_s", 2.0), "retry.initial_delay_s", positive=False
             ),
-            max_delay_s=as_number(retry_data.get("max_delay_s", 60.0), "retry.max_delay_s"),
+            max_delay_s=_finite(
+                retry_data.get("max_delay_s", 60.0), "retry.max_delay_s", positive=False
+            ),
         )
         if retry.attempts < 1:
             raise ConfigError("retry.attempts: at least one")

@@ -160,6 +160,58 @@ def test_bad_configurations_are_rejected(data: object, message: str) -> None:
         parse_config(data)
 
 
+NON_FINITE = (".nan", ".inf", "-.inf", ".NaN", "-.Inf")
+
+
+def _yaml_config(cap: str = "150", input_price: str = "1", output_price: str = "1") -> str:
+    return (
+        f"spend_cap_usd: {cap}\n"
+        "models:\n"
+        "  - name: m\n"
+        "    provider: anthropic\n"
+        "    model: model-id\n"
+        "    tier: frontier\n"
+        "    key_env: SOME_KEY\n"
+        "    price:\n"
+        f"      input_per_million: {input_price}\n"
+        f"      output_per_million: {output_price}\n"
+    )
+
+
+@pytest.mark.parametrize("value", NON_FINITE)
+@pytest.mark.parametrize(
+    ("where", "field"),
+    [
+        ("cap", "spend_cap_usd"),
+        ("input_price", "input_per_million"),
+        ("output_price", "output_per_million"),
+    ],
+)
+def test_non_finite_caps_and_prices_are_rejected(
+    tmp_path: Path, value: str, where: str, field: str
+) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(_yaml_config(**{where: value}), encoding="utf-8")
+    with pytest.raises(ConfigError, match=field):
+        load_config(path)
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        ({**_with_model(), "spend_cap_usd": -1}, "spend_cap_usd"),
+        ({**_with_model(), "timeout_s": float("nan")}, "timeout_s"),
+        ({**_with_model(), "timeout_s": 0}, "timeout_s"),
+        ({**_with_model(), "retry": {"initial_delay_s": float("inf")}}, "initial_delay_s"),
+        ({**_with_model(), "retry": {"max_delay_s": -1}}, "max_delay_s"),
+        (_with_model(max_output_tokens=10**12), "max_output_tokens"),
+    ],
+)
+def test_insane_numbers_are_rejected(data: object, message: str) -> None:
+    with pytest.raises(ConfigError, match=message):
+        parse_config(data)
+
+
 def test_configuration_file_errors(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="cannot be read"):
         load_config(tmp_path / "absent.yaml")

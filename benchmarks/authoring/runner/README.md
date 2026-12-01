@@ -41,7 +41,7 @@ uv run authoring-run rescore --results ../results/<run-name> --bench .. --check
 | `models[].params` | Optional: more fields of the vendor's request body, such as `temperature` or a reasoning setting; for Google, `generationConfig` is merged with the output limit. |
 | `models[].script` | For `fake` only: the script of answers, relative to the configuration file. |
 
-Adding a model is adding an entry. The run refuses a configuration that still holds a placeholder or lacks a price.
+Adding a model is adding an entry. The run refuses a configuration that still holds a placeholder or lacks a price. Every number must be finite: the cap and `timeout_s` positive, the prices and the retry delays not negative, `max_output_tokens` between 1 and 1,000,000. YAML reads `.nan` and `.inf` as numbers, and a NaN would make every comparison with the cap false, so the configuration is refused before any model is built.
 
 ## Prompt and answers
 
