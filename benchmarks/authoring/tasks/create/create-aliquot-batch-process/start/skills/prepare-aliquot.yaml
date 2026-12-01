@@ -12,7 +12,6 @@ spec:
         type: string
       volumeMicrolitres:
         type: integer
-        minimum: 1
     required:
       - sampleId
       - volumeMicrolitres

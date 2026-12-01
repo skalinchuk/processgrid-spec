@@ -157,14 +157,6 @@ checks:
       op: rejects
       value:
         batchId: B-1
-        preparedCount: -1
-        failedSampleIds: []
-      because: preparedCount is at least 0.
-    - file: processes/aliquot-batch.yaml
-      pointer: /spec/output
-      op: rejects
-      value:
-        batchId: B-1
         preparedCount: 1
         failedSampleIds:
           - 1

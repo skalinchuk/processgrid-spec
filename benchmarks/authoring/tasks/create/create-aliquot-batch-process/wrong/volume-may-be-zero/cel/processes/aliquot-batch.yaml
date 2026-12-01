@@ -38,7 +38,6 @@ spec:
         type: string
       preparedCount:
         type: integer
-        minimum: 0
       failedSampleIds:
         type: array
         items:

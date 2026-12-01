@@ -24,7 +24,6 @@ spec:
         type: string
       factor:
         type: integer
-        minimum: 1
       needsDilution:
         type: boolean
     required:

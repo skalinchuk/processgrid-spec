@@ -23,7 +23,6 @@ spec:
         type: string
       outOfRange:
         type: integer
-        minimum: 0
       outOfRangeAnalytes:
         type: array
         items:

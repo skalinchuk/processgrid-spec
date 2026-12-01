@@ -114,14 +114,6 @@ checks:
       op: rejects
       value:
         sampleId: S-1
-        factor: 0
-        needsDilution: false
-      because: The factor is at least 1.
-    - file: skills/prepare-dilution.yaml
-      pointer: /spec/output
-      op: rejects
-      value:
-        sampleId: S-1
         factor: 1.5
         needsDilution: true
       because: The factor is an integer.

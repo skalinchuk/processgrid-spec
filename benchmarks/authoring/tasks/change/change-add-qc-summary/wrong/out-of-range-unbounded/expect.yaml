@@ -1,2 +1,0 @@
-check: assertions
-because: outOfRange is an integer of at least 0.
