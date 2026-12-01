@@ -16,10 +16,10 @@ checks:
       op: exists
       because: The output of the process has a field lane
     - file: processes/route-sample.yaml
-      pointer: /spec/output/properties/lane/enum
-      op: count
-      value: 2
-      because: The lane is one of two values
+      pointer: /spec/output/properties/lane/type
+      op: equals
+      value: string
+      because: The lane is a string
     - file: processes/route-sample.yaml
       pointer: /spec/input/properties/sampleId/pattern
       op: matches

@@ -6,6 +6,7 @@
     "PGV014",
     "PGV015",
     "PGV016",
+    "PGV021",
     "PGV023",
     "PGV025",
     "PGV026",
@@ -15,6 +16,3282 @@
     "PGV032"
   ],
   "executed": [
+    {
+      "id": "validation-assignability-arrays-any-array-into-typed-array",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-array-into-any-array",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-arrays-array-items-contravariant-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-array-items-covariant",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-arrays-array-length-into-narrower",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-array-length-into-wider",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-arrays-array-min-items-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-distinct-tuple-into-unique",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-empty-array-into-anything-array",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-arrays-nested-array",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-arrays-nested-array-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-plain-into-unique",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-arrays-single-item-into-unique",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-arrays-unique-into-plain",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-date-enum-into-date",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date-time",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-date-into-date-with-pattern",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-date-into-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-date-time-into-zulu-date-time",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-date-with-pattern-into-date",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-duration-into-string-with-p",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-email-into-uri",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-hostname-into-hostname",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-invalid-date-enum-into-date",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-ipv4-into-ipv6",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-string-into-date",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-time-into-time",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-formats-uuid-into-length",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-formats-zulu-date-time-into-date-time",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-finite-key-map-into-closed-record",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-key-pattern-into-wider-key-pattern",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-key-pattern-with-length-into-key-pattern",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-map-into-map",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-map-into-map-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-map-into-open-record",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-map-into-open-record-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-map-into-required-record",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-map-key-pattern-into-plain-map",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-map-of-objects-into-map-of-open-objects",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-map-with-excluded-key-into-open-record",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-open-record-into-map",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-plain-map-into-key-pattern",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map-wrong-key",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-maps-record-into-map-wrong-value",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-nullable-null-into-nullable",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-array",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-enum",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-enum-into-non-nullable",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-into-nullable-narrower",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-into-nullable-wider",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-object-into-optional-member",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-string-into-string",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-nullable-nullable-type-array-into-union",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-required-member-into-nullable-member",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-string-into-nullable-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-nullable-union-into-nullable-type-array",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-integer-into-enum",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-integer-into-smaller-enum",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-bounded-into-unbounded",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-decimal-multiple-of",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-decimal-multiple-of-reverse",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-empty-range-is-assignable-to-anything-numeric",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-exact-decimal-bounds",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-exact-decimal-bounds-reverse",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-exclusive-into-inclusive-same-bound",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-exclusive-max-into-inclusive-max",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-half-steps-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-inclusive-into-exclusive-same-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-inclusive-max-into-exclusive-max",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-int32-into-int64",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integer-exclusive-into-inclusive-shifted",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integer-inclusive-into-exclusive-shifted",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integer-into-multiple-of-fraction",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integer-just-outside",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-integer-range-into-narrower",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-integer-range-into-wider",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integers-into-integer-branch",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integral-number-into-integer",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-multiple-of-into-divisor",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-multiple-of-into-non-divisor",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-number-into-multiple-of",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-number-split-across-integer-and-fraction-branches",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-number-with-integral-step-into-integer-range",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-point-above-one-into-maximum-one",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-point-above-one-into-minimum-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-point-below-one-into-maximum-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-point-below-one-into-minimum-one",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-above-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-below-one",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-maximum-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-above-one",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-below-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-point-one-into-minimum-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-safe-integer-into-unbounded",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-single-point-into-multiple-of",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-small-lattice-enumerated",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-small-lattice-misses-one",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-unbounded-into-bounded",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-numbers-unbounded-into-safe-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-any-object-into-closed",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-closed-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-closed-into-target-with-extra-optional",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-defaulted-optional-into-required",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-depth-subtyping",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-depth-subtyping-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-empty-closed-into-empty-open",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-missing-into-required",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-nested-object-depth",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-nested-object-depth-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-open-into-closed",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-open-into-open",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-open-into-open-with-typed-optional",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-optional-into-required",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-required-into-optional",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-typed-member-into-unknown",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-objects-unknown-member-into-typed",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-width-subtyping-into-closed",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-objects-width-subtyping-into-open",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-alternation-into-class",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-alternation-into-one-option",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-anchored-into-unanchored",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-bounded-repeat-into-plus",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-currency-code-into-upper-case",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-digit-escape-into-class",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-dot-excludes-newline",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-kebab-case-into-lower-case",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-length-into-pattern",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-lower-case-into-kebab-case",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-negated-class",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-negated-class-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-and-length-together",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-length",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-narrower-class",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-plain-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-shorter-length",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-pattern-into-wider-class",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-plain-string-into-pattern",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-plus-into-bounded-repeat",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-space-escape-is-ascii",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-string-into-dot-star",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-string-into-unanchored-dot-star",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-unanchored-into-anchored",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-patterns-unanchored-into-unanchored",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-unicode-literal",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-patterns-word-escape-into-class",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-annotations-are-ignored",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-anything",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-string",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-primitives-anything-into-union-of-every-type",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-primitives-boolean-into-boolean",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-boolean-into-string",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-primitives-integer-into-number",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-null-into-null",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-null-into-string",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-primitives-number-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-anything",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-primitives-string-into-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-finite-unrolling-into-recursive",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-inline-into-ref",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-non-nullable-next",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-optional-next",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-list-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-mutual-recursion",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-recursive-into-finite-unrolling",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-recursion-ref-chain",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-ref-into-inline",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-tree-deep-mismatch",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-narrower-tree",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-recursion-tree-into-wider-tree",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-chain-of-63-references-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-chain-of-63-references-into-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-chain-of-64-references-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-chain-of-64-references-into-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-chain-of-65-references-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-chain-of-65-references-into-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-chain-of-67-references-into-integer",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-chain-of-67-references-into-string",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-63-references",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-64-references",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-65-references",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-integer-into-chain-of-67-references",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-63-references",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-64-references",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-65-references",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-references-short-string-into-chain-of-67-references",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-const-into-enum",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-const-into-other-const",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-length",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-length-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-string-with-pattern",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-enum-into-string-with-pattern-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-finite-pattern-into-enum",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-length-counts-code-points",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-length-into-narrower",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-length-into-wider",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-min-length-into-plain",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-mixed-literals-into-union",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-mixed-literals-into-union-fails",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-string-enum-subset",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-strings-string-enum-superset",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-string-into-enum",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-unbounded-into-min-length",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-strings-zero-length-into-enum",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-array-into-tuple",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-tuples-bounded-array-into-tuple",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-closed-tuple-into-open-tuple",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-emitter-tuple-without-items-false",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-open-tuple-into-closed-tuple",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-tuples-optional-second-item",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-array",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-array-of-other",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-wider-items",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-into-wrong-items",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-longer-prefix",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-rest",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-tuples-tuple-with-rest-into-string-rest",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-anyof-into-oneof",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-discriminated-union",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-discriminated-union-wrong-member",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-branch-into-union",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-open-object",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-discriminated-union-into-subset",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-integer-tag",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-nullable-discriminated-union",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-object-and-null-union-into-same",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-oneof-discriminated-into-wider-branches",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-oneof-into-anyof",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-oneof-into-branch",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-optional-tag-into-discriminated-union",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-record-into-record-or-null",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-record-into-record-or-null-wrong-member",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-string-into-discriminated-union",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-tag-enum-split-into-branches",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-tag-enum-split-misses-branch",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-tag-one-into-union-with-tags-true-and-one",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-tag-true-into-union-with-tags-true-and-one",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-undiscriminated-object-target",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-unfixed-tag-into-discriminated-union",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-union-branch-constraints",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-union-branch-constraints-fail",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-union-into-branch",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-union-into-narrower-union",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-assignability-unions-union-into-wider-union",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-unions-unknown-tag-into-discriminated-union",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-composite-result",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/implementation/result",
+          "source": "skills/prepare-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/implementation/result",
+          "source": "skills/prepare-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-end-output-of-wrong-type",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-end-output-unbounded-into-bounded",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-guardrail-output-not-a-verdict",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/ph-reader.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/ph-reader.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-initial-state-out-of-range",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/initialState",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/initialState",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-with-left-out",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/measure",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/measure",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-with-literal-of-wrong-type",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/measure/with",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/measure/with",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-with-member-the-target-does-not-declare",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/measure/with",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/measure/with",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
     {
       "id": "validation-expression-assignee-not-a-string",
       "outcome": "pass",
@@ -182,6 +3459,26 @@
         {
           "code": "PGV032",
           "pointer": "/spec/steps/spare",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-process-assign-value-of-wrong-type",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/count/assign/rechecks",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/count/assign/rechecks",
           "source": "processes/check-vial.yaml",
           "severity": "error"
         }
@@ -2238,271 +5535,6 @@
     "PGV017": [
       "validation-reference-ambiguous-in-agent-skills"
     ],
-    "PGV021": [
-      "validation-assignability-arrays-any-array-into-typed-array",
-      "validation-assignability-arrays-array-into-any-array",
-      "validation-assignability-arrays-array-items-contravariant-fails",
-      "validation-assignability-arrays-array-items-covariant",
-      "validation-assignability-arrays-array-length-into-narrower",
-      "validation-assignability-arrays-array-length-into-wider",
-      "validation-assignability-arrays-array-min-items-fails",
-      "validation-assignability-arrays-distinct-tuple-into-unique",
-      "validation-assignability-arrays-empty-array-into-anything-array",
-      "validation-assignability-arrays-nested-array",
-      "validation-assignability-arrays-nested-array-fails",
-      "validation-assignability-arrays-plain-into-unique",
-      "validation-assignability-arrays-single-item-into-unique",
-      "validation-assignability-arrays-unique-into-plain",
-      "validation-assignability-formats-date-enum-into-date",
-      "validation-assignability-formats-date-into-date",
-      "validation-assignability-formats-date-into-date-time",
-      "validation-assignability-formats-date-into-date-with-pattern",
-      "validation-assignability-formats-date-into-string",
-      "validation-assignability-formats-date-time-into-zulu-date-time",
-      "validation-assignability-formats-date-with-pattern-into-date",
-      "validation-assignability-formats-duration-into-string-with-p",
-      "validation-assignability-formats-email-into-uri",
-      "validation-assignability-formats-hostname-into-hostname",
-      "validation-assignability-formats-invalid-date-enum-into-date",
-      "validation-assignability-formats-ipv4-into-ipv6",
-      "validation-assignability-formats-string-into-date",
-      "validation-assignability-formats-time-into-time",
-      "validation-assignability-formats-uuid-into-length",
-      "validation-assignability-formats-zulu-date-time-into-date-time",
-      "validation-assignability-maps-finite-key-map-into-closed-record",
-      "validation-assignability-maps-key-pattern-into-wider-key-pattern",
-      "validation-assignability-maps-key-pattern-with-length-into-key-pattern",
-      "validation-assignability-maps-map-into-map",
-      "validation-assignability-maps-map-into-map-fails",
-      "validation-assignability-maps-map-into-open-record",
-      "validation-assignability-maps-map-into-open-record-fails",
-      "validation-assignability-maps-map-into-required-record",
-      "validation-assignability-maps-map-key-pattern-into-plain-map",
-      "validation-assignability-maps-map-of-objects-into-map-of-open-objects",
-      "validation-assignability-maps-map-with-excluded-key-into-open-record",
-      "validation-assignability-maps-open-record-into-map",
-      "validation-assignability-maps-plain-map-into-key-pattern",
-      "validation-assignability-maps-record-into-map",
-      "validation-assignability-maps-record-into-map-wrong-key",
-      "validation-assignability-maps-record-into-map-wrong-value",
-      "validation-assignability-nullable-null-into-nullable",
-      "validation-assignability-nullable-nullable-array",
-      "validation-assignability-nullable-nullable-enum",
-      "validation-assignability-nullable-nullable-enum-into-non-nullable",
-      "validation-assignability-nullable-nullable-into-nullable-narrower",
-      "validation-assignability-nullable-nullable-into-nullable-wider",
-      "validation-assignability-nullable-nullable-object-into-optional-member",
-      "validation-assignability-nullable-nullable-string-into-string",
-      "validation-assignability-nullable-nullable-type-array-into-union",
-      "validation-assignability-nullable-required-member-into-nullable-member",
-      "validation-assignability-nullable-string-into-nullable-string",
-      "validation-assignability-nullable-union-into-nullable-type-array",
-      "validation-assignability-numbers-bounded-integer-into-enum",
-      "validation-assignability-numbers-bounded-integer-into-smaller-enum",
-      "validation-assignability-numbers-bounded-into-unbounded",
-      "validation-assignability-numbers-decimal-multiple-of",
-      "validation-assignability-numbers-decimal-multiple-of-reverse",
-      "validation-assignability-numbers-empty-range-is-assignable-to-anything-numeric",
-      "validation-assignability-numbers-exact-decimal-bounds",
-      "validation-assignability-numbers-exact-decimal-bounds-reverse",
-      "validation-assignability-numbers-exclusive-into-inclusive-same-bound",
-      "validation-assignability-numbers-exclusive-max-into-inclusive-max",
-      "validation-assignability-numbers-half-steps-into-integer",
-      "validation-assignability-numbers-inclusive-into-exclusive-same-bound",
-      "validation-assignability-numbers-inclusive-max-into-exclusive-max",
-      "validation-assignability-numbers-int32-into-int64",
-      "validation-assignability-numbers-integer-exclusive-into-inclusive-shifted",
-      "validation-assignability-numbers-integer-inclusive-into-exclusive-shifted",
-      "validation-assignability-numbers-integer-into-multiple-of-fraction",
-      "validation-assignability-numbers-integer-just-outside",
-      "validation-assignability-numbers-integer-range-into-narrower",
-      "validation-assignability-numbers-integer-range-into-wider",
-      "validation-assignability-numbers-integers-into-integer-branch",
-      "validation-assignability-numbers-integral-number-into-integer",
-      "validation-assignability-numbers-multiple-of-into-divisor",
-      "validation-assignability-numbers-multiple-of-into-non-divisor",
-      "validation-assignability-numbers-number-into-multiple-of",
-      "validation-assignability-numbers-number-split-across-integer-and-fraction-branches",
-      "validation-assignability-numbers-number-with-integral-step-into-integer-range",
-      "validation-assignability-numbers-point-above-one-into-maximum-one",
-      "validation-assignability-numbers-point-above-one-into-minimum-one",
-      "validation-assignability-numbers-point-below-one-into-maximum-one",
-      "validation-assignability-numbers-point-below-one-into-minimum-one",
-      "validation-assignability-numbers-point-one-into-maximum-above-one",
-      "validation-assignability-numbers-point-one-into-maximum-below-one",
-      "validation-assignability-numbers-point-one-into-maximum-one",
-      "validation-assignability-numbers-point-one-into-minimum-above-one",
-      "validation-assignability-numbers-point-one-into-minimum-below-one",
-      "validation-assignability-numbers-point-one-into-minimum-one",
-      "validation-assignability-numbers-safe-integer-into-unbounded",
-      "validation-assignability-numbers-single-point-into-multiple-of",
-      "validation-assignability-numbers-small-lattice-enumerated",
-      "validation-assignability-numbers-small-lattice-misses-one",
-      "validation-assignability-numbers-unbounded-into-bounded",
-      "validation-assignability-numbers-unbounded-into-safe-integer",
-      "validation-assignability-objects-any-object-into-closed",
-      "validation-assignability-objects-closed-into-same",
-      "validation-assignability-objects-closed-into-target-with-extra-optional",
-      "validation-assignability-objects-defaulted-optional-into-required",
-      "validation-assignability-objects-depth-subtyping",
-      "validation-assignability-objects-depth-subtyping-fails",
-      "validation-assignability-objects-empty-closed-into-empty-open",
-      "validation-assignability-objects-missing-into-required",
-      "validation-assignability-objects-nested-object-depth",
-      "validation-assignability-objects-nested-object-depth-fails",
-      "validation-assignability-objects-open-into-closed",
-      "validation-assignability-objects-open-into-open",
-      "validation-assignability-objects-open-into-open-with-typed-optional",
-      "validation-assignability-objects-optional-into-required",
-      "validation-assignability-objects-required-into-optional",
-      "validation-assignability-objects-typed-member-into-unknown",
-      "validation-assignability-objects-unknown-member-into-typed",
-      "validation-assignability-objects-width-subtyping-into-closed",
-      "validation-assignability-objects-width-subtyping-into-open",
-      "validation-assignability-patterns-alternation-into-class",
-      "validation-assignability-patterns-alternation-into-one-option",
-      "validation-assignability-patterns-anchored-into-unanchored",
-      "validation-assignability-patterns-bounded-repeat-into-plus",
-      "validation-assignability-patterns-currency-code-into-upper-case",
-      "validation-assignability-patterns-digit-escape-into-class",
-      "validation-assignability-patterns-dot-excludes-newline",
-      "validation-assignability-patterns-kebab-case-into-lower-case",
-      "validation-assignability-patterns-length-into-pattern",
-      "validation-assignability-patterns-lower-case-into-kebab-case",
-      "validation-assignability-patterns-negated-class",
-      "validation-assignability-patterns-negated-class-fails",
-      "validation-assignability-patterns-pattern-and-length-together",
-      "validation-assignability-patterns-pattern-into-length",
-      "validation-assignability-patterns-pattern-into-narrower-class",
-      "validation-assignability-patterns-pattern-into-plain-string",
-      "validation-assignability-patterns-pattern-into-same",
-      "validation-assignability-patterns-pattern-into-shorter-length",
-      "validation-assignability-patterns-pattern-into-wider-class",
-      "validation-assignability-patterns-plain-string-into-pattern",
-      "validation-assignability-patterns-plus-into-bounded-repeat",
-      "validation-assignability-patterns-space-escape-is-ascii",
-      "validation-assignability-patterns-string-into-dot-star",
-      "validation-assignability-patterns-string-into-unanchored-dot-star",
-      "validation-assignability-patterns-unanchored-into-anchored",
-      "validation-assignability-patterns-unanchored-into-unanchored",
-      "validation-assignability-patterns-unicode-literal",
-      "validation-assignability-patterns-word-escape-into-class",
-      "validation-assignability-primitives-annotations-are-ignored",
-      "validation-assignability-primitives-anything-into-anything",
-      "validation-assignability-primitives-anything-into-string",
-      "validation-assignability-primitives-anything-into-union-of-every-type",
-      "validation-assignability-primitives-boolean-into-boolean",
-      "validation-assignability-primitives-boolean-into-string",
-      "validation-assignability-primitives-integer-into-number",
-      "validation-assignability-primitives-null-into-null",
-      "validation-assignability-primitives-null-into-string",
-      "validation-assignability-primitives-number-into-integer",
-      "validation-assignability-primitives-string-into-anything",
-      "validation-assignability-primitives-string-into-integer",
-      "validation-assignability-primitives-string-into-string",
-      "validation-assignability-recursion-finite-unrolling-into-recursive",
-      "validation-assignability-recursion-inline-into-ref",
-      "validation-assignability-recursion-list-into-non-nullable-next",
-      "validation-assignability-recursion-list-into-optional-next",
-      "validation-assignability-recursion-list-into-same",
-      "validation-assignability-recursion-mutual-recursion",
-      "validation-assignability-recursion-recursive-into-finite-unrolling",
-      "validation-assignability-recursion-ref-chain",
-      "validation-assignability-recursion-ref-into-inline",
-      "validation-assignability-recursion-tree-deep-mismatch",
-      "validation-assignability-recursion-tree-into-narrower-tree",
-      "validation-assignability-recursion-tree-into-same",
-      "validation-assignability-recursion-tree-into-wider-tree",
-      "validation-assignability-references-chain-of-63-references-into-integer",
-      "validation-assignability-references-chain-of-63-references-into-string",
-      "validation-assignability-references-chain-of-64-references-into-integer",
-      "validation-assignability-references-chain-of-64-references-into-string",
-      "validation-assignability-references-chain-of-65-references-into-integer",
-      "validation-assignability-references-chain-of-65-references-into-string",
-      "validation-assignability-references-chain-of-67-references-into-integer",
-      "validation-assignability-references-chain-of-67-references-into-string",
-      "validation-assignability-references-integer-into-chain-of-63-references",
-      "validation-assignability-references-integer-into-chain-of-64-references",
-      "validation-assignability-references-integer-into-chain-of-65-references",
-      "validation-assignability-references-integer-into-chain-of-67-references",
-      "validation-assignability-references-short-string-into-chain-of-63-references",
-      "validation-assignability-references-short-string-into-chain-of-64-references",
-      "validation-assignability-references-short-string-into-chain-of-65-references",
-      "validation-assignability-references-short-string-into-chain-of-67-references",
-      "validation-assignability-strings-const-into-enum",
-      "validation-assignability-strings-const-into-other-const",
-      "validation-assignability-strings-enum-into-length",
-      "validation-assignability-strings-enum-into-length-fails",
-      "validation-assignability-strings-enum-into-string-with-pattern",
-      "validation-assignability-strings-enum-into-string-with-pattern-fails",
-      "validation-assignability-strings-finite-pattern-into-enum",
-      "validation-assignability-strings-length-counts-code-points",
-      "validation-assignability-strings-length-into-narrower",
-      "validation-assignability-strings-length-into-wider",
-      "validation-assignability-strings-min-length-into-plain",
-      "validation-assignability-strings-mixed-literals-into-union",
-      "validation-assignability-strings-mixed-literals-into-union-fails",
-      "validation-assignability-strings-string-enum-subset",
-      "validation-assignability-strings-string-enum-superset",
-      "validation-assignability-strings-string-into-enum",
-      "validation-assignability-strings-unbounded-into-min-length",
-      "validation-assignability-strings-zero-length-into-enum",
-      "validation-assignability-tuples-array-into-tuple",
-      "validation-assignability-tuples-bounded-array-into-tuple",
-      "validation-assignability-tuples-closed-tuple-into-open-tuple",
-      "validation-assignability-tuples-emitter-tuple-without-items-false",
-      "validation-assignability-tuples-open-tuple-into-closed-tuple",
-      "validation-assignability-tuples-optional-second-item",
-      "validation-assignability-tuples-tuple-into-array",
-      "validation-assignability-tuples-tuple-into-array-of-other",
-      "validation-assignability-tuples-tuple-into-same",
-      "validation-assignability-tuples-tuple-into-wider-items",
-      "validation-assignability-tuples-tuple-into-wrong-items",
-      "validation-assignability-tuples-tuple-with-rest-into-longer-prefix",
-      "validation-assignability-tuples-tuple-with-rest-into-rest",
-      "validation-assignability-tuples-tuple-with-rest-into-string-rest",
-      "validation-assignability-unions-anyof-into-oneof",
-      "validation-assignability-unions-branch-into-discriminated-union",
-      "validation-assignability-unions-branch-into-discriminated-union-wrong-member",
-      "validation-assignability-unions-branch-into-union",
-      "validation-assignability-unions-discriminated-union-into-open-object",
-      "validation-assignability-unions-discriminated-union-into-same",
-      "validation-assignability-unions-discriminated-union-into-subset",
-      "validation-assignability-unions-integer-tag",
-      "validation-assignability-unions-nullable-discriminated-union",
-      "validation-assignability-unions-object-and-null-union-into-same",
-      "validation-assignability-unions-oneof-discriminated-into-wider-branches",
-      "validation-assignability-unions-oneof-into-anyof",
-      "validation-assignability-unions-oneof-into-branch",
-      "validation-assignability-unions-optional-tag-into-discriminated-union",
-      "validation-assignability-unions-record-into-record-or-null",
-      "validation-assignability-unions-record-into-record-or-null-wrong-member",
-      "validation-assignability-unions-string-into-discriminated-union",
-      "validation-assignability-unions-tag-enum-split-into-branches",
-      "validation-assignability-unions-tag-enum-split-misses-branch",
-      "validation-assignability-unions-tag-one-into-union-with-tags-true-and-one",
-      "validation-assignability-unions-tag-true-into-union-with-tags-true-and-one",
-      "validation-assignability-unions-undiscriminated-object-target",
-      "validation-assignability-unions-unfixed-tag-into-discriminated-union",
-      "validation-assignability-unions-union-branch-constraints",
-      "validation-assignability-unions-union-branch-constraints-fail",
-      "validation-assignability-unions-union-into-branch",
-      "validation-assignability-unions-union-into-narrower-union",
-      "validation-assignability-unions-union-into-wider-union",
-      "validation-assignability-unions-unknown-tag-into-discriminated-union",
-      "validation-edge-composite-result",
-      "validation-edge-end-output-of-wrong-type",
-      "validation-edge-end-output-unbounded-into-bounded",
-      "validation-edge-guardrail-output-not-a-verdict",
-      "validation-edge-initial-state-out-of-range",
-      "validation-edge-metric-output-not-a-score",
-      "validation-edge-trigger-input-into-process",
-      "validation-edge-trigger-payload-into-process",
-      "validation-edge-with-left-out",
-      "validation-edge-with-literal-of-wrong-type",
-      "validation-edge-with-member-the-target-does-not-declare",
-      "validation-process-assign-value-of-wrong-type"
-    ],
     "PGV024": [
       "validation-edge-sub-graph-without-result-type"
     ],
@@ -3352,7 +6384,12 @@
       "validation-registry-transition-not-allowed",
       "validation-registry-transition-retire-deprecated"
     ],
+    "gives manifests of kinds whose rules are not checked: EvalSuite": [
+      "validation-edge-metric-output-not-a-score"
+    ],
     "gives manifests of kinds whose rules are not checked: Trigger": [
+      "validation-edge-trigger-input-into-process",
+      "validation-edge-trigger-payload-into-process",
       "validation-expression-trigger-filter-not-a-bool",
       "validation-reference-trigger-target-unresolved"
     ]

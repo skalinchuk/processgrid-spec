@@ -27,9 +27,6 @@ spec:
         type: string
       lane:
         type: string
-        enum:
-          - fast
-          - standard
     required:
       - sampleId
       - lane

@@ -179,7 +179,13 @@ def test_failure_of_a_step_not_in_scope_that_has_a_handler() -> None:
             "cases": [{"when": "${ true }", "next": "done"}],
             "default": "measure",
         },
-        "measure": {"kind": "skill", "uses": "measure@^1", "next": "done", "onError": "done"},
+        "measure": {
+            "kind": "skill",
+            "uses": "measure@^1",
+            "with": {"vialId": "${ input.vialId }"},
+            "next": "done",
+            "onError": "done",
+        },
         "done": end({"fault": "${ steps.measure.error.type }"}),
     }
     assert codes(run({"p.yaml": process(steps), "s.yaml": MEASURE})) == [
@@ -192,6 +198,7 @@ def test_failure_handler_reads_the_error() -> None:
         "first": {
             "kind": "skill",
             "uses": "measure@^1",
+            "with": {"vialId": "${ input.vialId }"},
             "next": "done",
             "onError": {"error": "failed", "message": "Failed: ${ steps.first.error.type }"},
         },
@@ -270,6 +277,7 @@ def test_output_types_of_every_kind() -> None:
     sub = process({"first": end({"n": 1})})
     sub["metadata"]["name"] = "child"
     sub["spec"]["output"] = record(n={"type": "integer"})
+    child_input = {"vialId": "${ input.vialId }", "ph": "${ input.ph }"}
     agent = {
         "apiVersion": "processgrid/v1alpha1",
         "kind": "Agent",
@@ -278,8 +286,14 @@ def test_output_types_of_every_kind() -> None:
     }
     steps = {
         "first": {"kind": "agent", "uses": "helper@^1", "next": "sub"},
-        "sub": {"kind": "subprocess", "uses": "child@^1", "next": "detached"},
-        "detached": {"kind": "subprocess", "uses": "child@^1", "mode": "detached", "next": "both"},
+        "sub": {"kind": "subprocess", "uses": "child@^1", "with": child_input, "next": "detached"},
+        "detached": {
+            "kind": "subprocess",
+            "uses": "child@^1",
+            "with": child_input,
+            "mode": "detached",
+            "next": "both",
+        },
         "both": {
             "kind": "parallel",
             "branches": {
@@ -392,7 +406,12 @@ def test_types_from_files_of_the_package() -> None:
     worse = skill("worse", {"$ref": "../types/bad.schema.json"})
     nothing = skill("nothing", {"$ref": "../types/ph.schema.json#/$defs/absent"})
     steps = {
-        "first": {"kind": "skill", "uses": "measure@^1", "next": "b"},
+        "first": {
+            "kind": "skill",
+            "uses": "measure@^1",
+            "with": {"vialId": "${ input.vialId }"},
+            "next": "b",
+        },
         "b": {"kind": "skill", "uses": "broken@^1", "next": "c"},
         "c": {"kind": "skill", "uses": "looped@^1", "next": "d"},
         "d": {"kind": "skill", "uses": "worse@^1", "next": "e"},

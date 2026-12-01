@@ -2,7 +2,8 @@
 
 Implemented, from `docs/validation.md`: reference resolution of the `uses` of the steps of a
 process and of the elements of a composite skill (PGV013, PGV014, PGV015, PGV016); the step
-identifiers and routes of the graphs of a process (PGV029, PGV030, PGV031, PGV032); the scope of
+identifiers and routes of the graphs of a process (PGV029, PGV030, PGV031, PGV032); the edges of
+processes, of composite skills and of the guardrails of agents (PGV021); the scope of
 every expression of a process and of a skill, as scope introspection defines it, and the
 expression check against it (the codes of the area X for CEL; the names-only check for JSONata
 and JMESPath), with the rules of steps that are not certain to have completed (PGV025, PGV026);
@@ -21,6 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
+from authoring_checker.assignability import decide
+from authoring_checker.edges import UncheckedError, Written, value_type
 from authoring_checker.expressions.cel import celtypes as t
 from authoring_checker.expressions.common.diagnostics import Diagnostic, closest
 from authoring_checker.expressions.common.embedding import Embedded
@@ -37,6 +40,7 @@ IMPLEMENTED_RULES = frozenset(
         "PGV014",
         "PGV015",
         "PGV016",
+        "PGV021",
         "PGV023",
         "PGV025",
         "PGV026",
@@ -48,7 +52,7 @@ IMPLEMENTED_RULES = frozenset(
 )
 # The kinds whose static rules above the checker applies; others are only schema-checked and
 # their expressions parsed.
-COVERED_KINDS = frozenset({"Process", "Skill"})
+COVERED_KINDS = frozenset({"Process", "Skill", "Agent"})
 
 OUTPUT_KINDS = frozenset({"skill", "agent", "map", "parallel", "subprocess", "wait", "human"})
 VALUE_KEYS = frozenset({"with", "output", "payload", "answer", "initialState"})
@@ -111,6 +115,30 @@ class StaticResult:
 
     diagnostics: list[JsonDiagnostic] = field(default_factory=list[JsonDiagnostic])
     sites: dict[tuple[str, str], Site] = field(default_factory=dict[tuple[str, str], Site])
+    edges: list[Edge] = field(default_factory=list["Edge"])
+
+
+@dataclass(frozen=True)
+class Edge:
+    """A value written at a position, received by a type (PGV021)."""
+
+    source: str
+    at: str
+    value: Json
+    pointer: str
+    target: Json
+    receiver: str
+    # The type of the source, for an edge of type to type; otherwise the type of `value`.
+    type: Json | None = None
+
+
+# The type of the verdict of a guardrail (docs/manifests/agent.md, Guardrails).
+VERDICT: Json = {
+    "type": "object",
+    "properties": {"pass": {"type": "boolean"}, "reason": {"type": "string"}},
+    "required": ["pass"],
+    "additionalProperties": False,
+}
 
 
 def check_static(
@@ -147,8 +175,54 @@ def check_static(
         elif manifest.kind == "Skill":
             _analyse_skill(context)
         else:
+            if manifest.kind == "Agent":
+                _analyse_guardrails(context)
             context.parse_everything(manifest.spec, "/spec")
+    _check_edges(result, language, spec_root)
     return result
+
+
+def _check_edges(result: StaticResult, language: Language, spec_root: Path) -> None:
+    """Report every edge whose value is not assignable to its target (PGV021)."""
+    sites: dict[str, dict[str, Written]] = {}
+    for (source, pointer), site in result.sites.items():
+        checked = site.checked
+        sites.setdefault(source, {})[pointer] = Written(
+            ok=site.ok and checked is not None,
+            whole=checked is not None and checked.whole,
+            plain_path=checked is not None and checked.plain_path,
+            schema=checked.schema if checked is not None else None,
+            text=site.value,
+            scope=site.scope,
+        )
+    compared: list[tuple[Edge, Json]] = []
+    for edge in result.edges:
+        if edge.type is not None:
+            compared.append((edge, edge.type))
+            continue
+        try:
+            found = value_type(
+                edge.value, edge.pointer, edge.target, sites.get(edge.source, {}), language.name
+            )
+        except UncheckedError:
+            continue
+        compared.append((edge, found))
+    verdicts = decide(spec_root, [(found, edge.target) for edge, found in compared])
+    for (edge, _found), verdict in zip(compared, verdicts, strict=True):
+        if verdict.assignable:
+            continue
+        reason = verdict.reason.rstrip(".")
+        result.diagnostics.append(
+            make(
+                "PGV021",
+                f"The value is not assignable to {edge.receiver}: at "
+                f"'{verdict.source_pointer}' of the value and '{verdict.target_pointer}' of the "
+                f"type, {reason}.",
+                edge.source,
+                edge.at,
+                fix=f"Change the value or the type so that {reason} no longer holds.",
+            )
+        )
 
 
 def _trigger_scope(
@@ -182,6 +256,17 @@ def _trigger_scope(
         return None
     properties[member] = declared
     return {**given, "trigger": {**trigger, "properties": properties}}
+
+
+def _refers_to_a_file(value: Json) -> bool:
+    if isinstance(value, dict):
+        ref = value.get("$ref")
+        if isinstance(ref, str) and not ref.startswith("#"):
+            return True
+        return any(_refers_to_a_file(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_refers_to_a_file(v) for v in value)
+    return False
 
 
 def _error_type(spec_root: Path) -> Json:
@@ -222,6 +307,28 @@ class _Context:
     @property
     def source(self) -> str:
         return self.manifest.source
+
+    def edge(self, at: str, value: Json, pointer: str, target: Json | None, receiver: str) -> None:
+        """An edge of this manifest: the value at `pointer`, reported at `at`."""
+        if target is not None:
+            self.result.edges.append(Edge(self.source, at, value, pointer, target, receiver))
+
+    def typed_edge(self, at: str, source: Json | None, target: Json | None, receiver: str) -> None:
+        """An edge of type to type, reported at `at`."""
+        if source is not None and target is not None:
+            self.result.edges.append(Edge(self.source, at, None, at, target, receiver, source))
+
+    def whole_type(self, value: Json, owner: Manifest | None = None) -> Json | None:
+        """A type position as it is written, when it refers to no file; else self-contained.
+
+        The prototype of assignability follows the references of a type to its own `$defs`,
+        recursive ones included; a reference to a file of the package is resolved first.
+        """
+        if value is None:
+            return {}
+        if not _refers_to_a_file(value):
+            return value
+        return self.type_of(value, owner)
 
     def report(self, code: str, message: str, pointer: str, **extra: object) -> None:
         self.result.diagnostics.append(
@@ -583,6 +690,14 @@ class _ProcessAnalysis:
             self.context.check_site(
                 Site(self.context.source, where, text, scope, member, untyped=untyped)
             )
+        if "initialState" in self.spec and self.has_state:
+            self.context.edge(
+                "/spec/initialState",
+                self.spec["initialState"],
+                "/spec/initialState",
+                self.state,
+                "the state type",
+            )
         self._graph(self.spec, "/spec", {}, {})
 
     # The steps and their identifiers.
@@ -735,6 +850,13 @@ class _ProcessAnalysis:
             (p for p in contexts if p.step.get("kind") == "end" and "output" in p.step),
             key=lambda p: p.id,
         )
+        if pointer == "/spec":
+            received = self.context.type_of(self.spec.get("output"))
+            for end in ends:
+                where = child(end.pointer, "output")
+                self.context.edge(
+                    where, end.step["output"], where, received, "the output type of the process"
+                )
         types: list[Json] = []
         for end in ends:
             found = self._value_type(end.step["output"], child(end.pointer, "output"))
@@ -850,6 +972,10 @@ class _ProcessAnalysis:
             handler = {**facts, place.id: "error"}
             for where, text, member in strings(failure, child(place.pointer, "onError")):
                 self._site(place, handler, where, text, member, "")
+        if target is not None:
+            self._call_edge(place, target)
+        if kind == "set":
+            self._assign_edges(place)
         output: Json | None = None
         if kind in ("skill", "agent") and target is not None:
             output = self.context.type_of(target.spec.get("output"), target)
@@ -878,6 +1004,35 @@ class _ProcessAnalysis:
         self.active.discard(place.pointer)
         self.outputs[place.pointer] = output
         return output
+
+    def _call_edge(self, place: _StepContext, target: Manifest) -> None:
+        """The `with` of a step, received by the input type of what it calls."""
+        given = "input" in target.spec or target.kind == "Process"
+        received = self.context.type_of(target.spec.get("input"), target) if given else None
+        if not given:
+            received = _CLOSED_EMPTY
+        where = child(place.pointer, "with")
+        self.context.edge(
+            where if "with" in place.step else place.pointer,
+            place.step.get("with", {}),
+            where,
+            received,
+            f"the input type of '{target.name}'",
+        )
+
+    def _assign_edges(self, place: _StepContext) -> None:
+        """Each value of `assign`, received by its field of the state type."""
+        assign = place.step.get("assign")
+        state = self.state
+        if not isinstance(assign, dict) or not isinstance(state, dict):
+            return
+        properties = state.get("properties")
+        for name, value in assign.items():
+            if isinstance(properties, dict) and name in properties:
+                where = child(child(place.pointer, "assign"), name)
+                self.context.edge(
+                    where, value, where, properties[name], f"the field '{name}' of the state"
+                )
 
     def _output(self, sid: str) -> Json | None:
         places = self.steps.get(sid, [])
@@ -988,6 +1143,34 @@ class _ProcessAnalysis:
         return {"type": "null"}
 
 
+def _analyse_guardrails(context: _Context) -> None:
+    """The edges of the guardrails of an agent: the value checked into the guardrail's input,
+    and the guardrail's output into the verdict type."""
+    spec = context.manifest.spec
+    policy = spec.get("policy")
+    guardrails = policy.get("guardrails") if isinstance(policy, dict) else None
+    for index, guardrail in enumerate(guardrails if isinstance(guardrails, list) else []):
+        if not isinstance(guardrail, dict):
+            continue
+        where = f"/spec/policy/guardrails/{index}/uses"
+        target = context.resolve(guardrail.get("uses"), ("Skill",), where)
+        if target is None:
+            continue
+        checked = guardrail.get("check")
+        if checked in ("input", "output"):
+            source = context.whole_type(spec.get(checked)) if checked in spec else _CLOSED_EMPTY
+            received = (
+                context.whole_type(target.spec.get("input"), target)
+                if "input" in target.spec
+                else _CLOSED_EMPTY
+            )
+            context.typed_edge(
+                where, source, received, f"the input type of the guardrail '{target.name}'"
+            )
+        output = context.whole_type(target.spec.get("output"), target)
+        context.typed_edge(where, output, VERDICT, "the verdict type of a guardrail")
+
+
 def _analyse_skill(context: _Context) -> None:
     spec = context.manifest.spec
     implementation = spec.get("implementation")
@@ -1050,6 +1233,16 @@ def _analyse_skill(context: _Context) -> None:
         target = context.resolve(element.get("uses"), ("Skill",), child(pointer, "uses"))
         for where, text, member in strings(element.get("with"), child(pointer, "with")):
             site(where, text, member)
+        if target is not None:
+            given = "input" in target.spec
+            received = context.type_of(target.spec.get("input"), target) if given else None
+            context.edge(
+                child(pointer, "with") if "with" in element else pointer,
+                element.get("with", {}),
+                child(pointer, "with"),
+                received if given else _CLOSED_EMPTY,
+                f"the input type of '{target.name}'",
+            )
         sid = str(element.get("id"))
         output = context.type_of(target.spec.get("output"), target) if target else None
         if output is None:
@@ -1058,3 +1251,11 @@ def _analyse_skill(context: _Context) -> None:
         outputs[sid] = output
     for where, text, member in strings(implementation.get("result"), "/spec/implementation/result"):
         site(where, text, member)
+    if "result" in implementation:
+        context.edge(
+            "/spec/implementation/result",
+            implementation["result"],
+            "/spec/implementation/result",
+            context.type_of(spec.get("output")),
+            "the output type of the skill",
+        )

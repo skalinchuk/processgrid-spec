@@ -129,6 +129,49 @@ def fits(kind: str, required: str) -> bool:
     return kind == required
 
 
+# The schema of an inferred kind where the kind is one type of the profile.
+_KIND_SCHEMAS: dict[str, Json] = {
+    "bool": {"type": "boolean"},
+    "string": {"type": "string"},
+    "null": {"type": "null"},
+}
+_INTEGER_FUNCTIONS = {"jsonata": frozenset({"count", "length"}), "jmespath": frozenset({"length"})}
+
+
+def schema_of(language: str, expression: str) -> Json | None:
+    """The type of a JSONata or JMESPath expression as a schema, where it is one type.
+
+    A boolean, a string or null; an integer for an integer literal and for the functions that
+    count, as CEL's `size` is an `int`; a number for any other numeric literal. Otherwise None.
+    """
+    try:
+        if language == "jsonata":
+            node: Any = _jsonata.Jsonata(expression).ast
+            literal = node.value if getattr(node, "type", None) == "number" else None
+            function = str(getattr(getattr(node, "procedure", None), "value", ""))
+            counts = getattr(node, "type", None) == "function"
+            staged = bool(getattr(node, "stages", None) or getattr(node, "predicate", None))
+        else:
+            tree: Any = _jmespath_parser.Parser().parse(expression).parsed
+            literal = tree.get("value") if tree.get("type") == "literal" else None
+            function = str(tree.get("value", ""))
+            counts = tree.get("type") == "function_expression"
+            staged = False
+    except Exception:  # a parse error is reported by the names-only check
+        return None
+    if staged:
+        return None
+    if counts and function in _INTEGER_FUNCTIONS.get(language, frozenset()):
+        return {"type": "integer"}
+    if isinstance(literal, bool):
+        return {"type": "boolean"}
+    if isinstance(literal, int):
+        return {"type": "integer"}
+    if isinstance(literal, float):
+        return {"type": "integer"} if literal.is_integer() else {"type": "number"}
+    return _KIND_SCHEMAS.get(infer(language, expression, None) or "")
+
+
 def kind_of_result(value: Json) -> str:
     """The kind of an evaluated value; a string that is an RFC 3339 date-time is a timestamp."""
     if isinstance(value, str) and _DATE_TIME.fullmatch(value):

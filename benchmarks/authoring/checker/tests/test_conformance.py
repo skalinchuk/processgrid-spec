@@ -35,7 +35,10 @@ def test_every_executed_case_passes_and_the_files_are_current() -> None:
             assert {"code", "pointer", "source"} <= set(expected)
     cited = {rule for item in run.executed for rule in item.rules}
     assert cited == IMPLEMENTED_RULES
-    assert "PGV021" in details["notImplemented"]
+    assert "PGV033" in details["notImplemented"]
+    assert "PGV021" not in details["notImplemented"]
+    edges = [o for o in run.executed if "PGV021" in o.rules]
+    assert len(edges) > 250 and all(o.outcome == "pass" for o in edges)
 
 
 def test_a_wrong_expected_code_fails_the_run(tmp_path: Path) -> None:

@@ -2038,1258 +2038,1007 @@
     },
     {
       "id": "validation-assignability-arrays-any-array-into-typed-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-array-into-any-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-array-items-contravariant-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-array-items-covariant",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-array-length-into-narrower",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-array-length-into-wider",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-array-min-items-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-distinct-tuple-into-unique",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-empty-array-into-anything-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-nested-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-nested-array-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-plain-into-unique",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-single-item-into-unique",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-arrays-unique-into-plain",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-enum-into-date",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-into-date",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-into-date-time",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-into-date-with-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-time-into-zulu-date-time",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-date-with-pattern-into-date",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-duration-into-string-with-p",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-email-into-uri",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-hostname-into-hostname",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-invalid-date-enum-into-date",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-ipv4-into-ipv6",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-string-into-date",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-time-into-time",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-uuid-into-length",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-formats-zulu-date-time-into-date-time",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-finite-key-map-into-closed-record",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-key-pattern-into-wider-key-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-key-pattern-with-length-into-key-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-into-map",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-into-map-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-into-open-record",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-into-open-record-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-into-required-record",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-key-pattern-into-plain-map",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-of-objects-into-map-of-open-objects",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-map-with-excluded-key-into-open-record",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-open-record-into-map",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-plain-map-into-key-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-record-into-map",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-record-into-map-wrong-key",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-maps-record-into-map-wrong-value",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-null-into-nullable",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-enum-into-non-nullable",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-into-nullable-narrower",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-into-nullable-wider",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-object-into-optional-member",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-string-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-nullable-type-array-into-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-required-member-into-nullable-member",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-string-into-nullable-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-nullable-union-into-nullable-type-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-bounded-integer-into-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-bounded-integer-into-smaller-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-bounded-into-unbounded",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-decimal-multiple-of",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-decimal-multiple-of-reverse",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-empty-range-is-assignable-to-anything-numeric",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-exact-decimal-bounds",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-exact-decimal-bounds-reverse",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-exclusive-into-inclusive-same-bound",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-exclusive-max-into-inclusive-max",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-half-steps-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-inclusive-into-exclusive-same-bound",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-inclusive-max-into-exclusive-max",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-int32-into-int64",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integer-exclusive-into-inclusive-shifted",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integer-inclusive-into-exclusive-shifted",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integer-into-multiple-of-fraction",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integer-just-outside",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integer-range-into-narrower",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integer-range-into-wider",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integers-into-integer-branch",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-integral-number-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-multiple-of-into-divisor",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-multiple-of-into-non-divisor",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-number-into-multiple-of",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-number-split-across-integer-and-fraction-branches",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-number-with-integral-step-into-integer-range",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-above-one-into-maximum-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-above-one-into-minimum-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-below-one-into-maximum-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-below-one-into-minimum-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-one-into-maximum-above-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-one-into-maximum-below-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-one-into-maximum-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-one-into-minimum-above-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-one-into-minimum-below-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-point-one-into-minimum-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-safe-integer-into-unbounded",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-single-point-into-multiple-of",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-small-lattice-enumerated",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-small-lattice-misses-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-unbounded-into-bounded",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-numbers-unbounded-into-safe-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-any-object-into-closed",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-closed-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-closed-into-target-with-extra-optional",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-defaulted-optional-into-required",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-depth-subtyping",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-depth-subtyping-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-empty-closed-into-empty-open",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-missing-into-required",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-nested-object-depth",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-nested-object-depth-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-open-into-closed",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-open-into-open",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-open-into-open-with-typed-optional",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-optional-into-required",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-required-into-optional",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-typed-member-into-unknown",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-unknown-member-into-typed",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-width-subtyping-into-closed",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-objects-width-subtyping-into-open",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-alternation-into-class",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-alternation-into-one-option",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-anchored-into-unanchored",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-bounded-repeat-into-plus",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-currency-code-into-upper-case",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-digit-escape-into-class",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-dot-excludes-newline",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-kebab-case-into-lower-case",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-length-into-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-lower-case-into-kebab-case",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-negated-class",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-negated-class-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-and-length-together",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-into-length",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-into-narrower-class",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-into-plain-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-into-shorter-length",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-pattern-into-wider-class",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-plain-string-into-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-plus-into-bounded-repeat",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-space-escape-is-ascii",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-string-into-dot-star",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-string-into-unanchored-dot-star",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-unanchored-into-anchored",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-unanchored-into-unanchored",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-unicode-literal",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-patterns-word-escape-into-class",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-annotations-are-ignored",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-anything-into-anything",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-anything-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-anything-into-union-of-every-type",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-boolean-into-boolean",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-boolean-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-integer-into-number",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-null-into-null",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-null-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-number-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-string-into-anything",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-string-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-primitives-string-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-finite-unrolling-into-recursive",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-inline-into-ref",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-list-into-non-nullable-next",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-list-into-optional-next",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-list-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-mutual-recursion",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-recursive-into-finite-unrolling",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-ref-chain",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-ref-into-inline",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-tree-deep-mismatch",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-tree-into-narrower-tree",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-tree-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-recursion-tree-into-wider-tree",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-63-references-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-63-references-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-64-references-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-64-references-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-65-references-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-65-references-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-67-references-into-integer",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-chain-of-67-references-into-string",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-integer-into-chain-of-63-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-integer-into-chain-of-64-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-integer-into-chain-of-65-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-integer-into-chain-of-67-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-short-string-into-chain-of-63-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-short-string-into-chain-of-64-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-short-string-into-chain-of-65-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-references-short-string-into-chain-of-67-references",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-const-into-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-const-into-other-const",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-enum-into-length",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-enum-into-length-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-enum-into-string-with-pattern",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-enum-into-string-with-pattern-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-finite-pattern-into-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-length-counts-code-points",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-length-into-narrower",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-length-into-wider",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-min-length-into-plain",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-mixed-literals-into-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-mixed-literals-into-union-fails",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-string-enum-subset",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-string-enum-superset",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-string-into-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-unbounded-into-min-length",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-strings-zero-length-into-enum",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-array-into-tuple",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-bounded-array-into-tuple",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-closed-tuple-into-open-tuple",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-emitter-tuple-without-items-false",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-open-tuple-into-closed-tuple",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-optional-second-item",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-into-array",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-into-array-of-other",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-into-wider-items",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-into-wrong-items",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-with-rest-into-longer-prefix",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-with-rest-into-rest",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-tuples-tuple-with-rest-into-string-rest",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-anyof-into-oneof",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-branch-into-discriminated-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-branch-into-discriminated-union-wrong-member",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-branch-into-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-discriminated-union-into-open-object",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-discriminated-union-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-discriminated-union-into-subset",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-integer-tag",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-nullable-discriminated-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-object-and-null-union-into-same",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-oneof-discriminated-into-wider-branches",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-oneof-into-anyof",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-oneof-into-branch",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-optional-tag-into-discriminated-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-record-into-record-or-null",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-record-into-record-or-null-wrong-member",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-string-into-discriminated-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-tag-enum-split-into-branches",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-tag-enum-split-misses-branch",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-tag-one-into-union-with-tags-true-and-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-tag-true-into-union-with-tags-true-and-one",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-undiscriminated-object-target",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-unfixed-tag-into-discriminated-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-union-branch-constraints",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-union-branch-constraints-fail",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-union-into-branch",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-union-into-narrower-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-union-into-wider-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-assignability-unions-unknown-tag-into-discriminated-union",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-binding-missing-in-environment",
@@ -3393,33 +3142,28 @@
     },
     {
       "id": "validation-edge-composite-result",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-end-output-of-wrong-type",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-end-output-unbounded-into-bounded",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-guardrail-output-not-a-verdict",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-initial-state-out-of-range",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-metric-output-not-a-score",
       "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "reason": "gives manifests of kinds whose rules are not checked: EvalSuite"
     },
     {
       "id": "validation-edge-sub-graph-without-result-type",
@@ -3429,27 +3173,24 @@
     {
       "id": "validation-edge-trigger-input-into-process",
       "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "reason": "gives manifests of kinds whose rules are not checked: Trigger"
     },
     {
       "id": "validation-edge-trigger-payload-into-process",
       "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "reason": "gives manifests of kinds whose rules are not checked: Trigger"
     },
     {
       "id": "validation-edge-with-left-out",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-with-literal-of-wrong-type",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-edge-with-member-the-target-does-not-declare",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-effect-allowed-and-denied",
@@ -3990,8 +3731,7 @@
     },
     {
       "id": "validation-process-assign-value-of-wrong-type",
-      "outcome": "skip",
-      "reason": "cites rules the reference checker does not implement: PGV021"
+      "outcome": "pass"
     },
     {
       "id": "validation-process-declares-core-error-type",
@@ -4851,9 +4591,9 @@
   ],
   "totals": {
     "cases": 990,
-    "pass": 108,
+    "pass": 368,
     "fail": 0,
-    "skip": 882,
+    "skip": 622,
     "error": 0
   }
 }
