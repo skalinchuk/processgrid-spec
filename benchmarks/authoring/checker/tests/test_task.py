@@ -22,6 +22,7 @@ GOOD = "id: t\nfamily: create\noutputs: [a.yaml]\n"
         GOOD + "checks: {assertions: [1]}\n",
         GOOD + "checks: {assertions: [{file: a.yaml, pointer: /a, op: near}]}\n",
         GOOD + "checks: {assertions: [{file: a.yaml, pointer: a, op: exists}]}\n",
+        GOOD + "checks: {assertions: [{file: a.yaml, pointer: /a, op: exists, default: 1}]}\n",
         GOOD + "checks: {behaviour: [1]}\n",
         GOOD + "checks: {behaviour: [{file: a.yaml, pointer: /a, cases: [1]}]}\n",
         GOOD + "checks: {behaviour: [{file: a.yaml, pointer: /a, cases: [{scope: 1}]}]}\n",

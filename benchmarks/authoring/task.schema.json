@@ -174,7 +174,7 @@
       "additionalProperties": false
     },
     "assertion": {
-      "description": "A structural assertion on one file: the value at a pointer exists, is absent, equals a value, contains a value, matches a pattern, or has a number of items. Values are compared as JSON data: numbers by value, a boolean never equal to a number.",
+      "description": "A structural assertion on one file: the value at a pointer exists, is absent, equals a value, contains a value, matches a pattern or has a number of items; or, where a value has several forms of one meaning, it is a type that accepts or rejects a value, a cron expression with the same times, or a reference that admits the same versions. Values are compared as JSON data: numbers by value, a boolean never equal to a number.",
       "anyOf": [
         {
           "$ref": "#/$defs/existsAssertion"
@@ -193,6 +193,18 @@
         },
         {
           "$ref": "#/$defs/countAssertion"
+        },
+        {
+          "$ref": "#/$defs/acceptsAssertion"
+        },
+        {
+          "$ref": "#/$defs/rejectsAssertion"
+        },
+        {
+          "$ref": "#/$defs/cronAssertion"
+        },
+        {
+          "$ref": "#/$defs/referenceAssertion"
         }
       ]
     },
@@ -267,6 +279,9 @@
         },
         "value": {
           "description": "The value expected, any JSON value."
+        },
+        "default": {
+          "description": "Optional: the value the specification gives the member when it is absent. An absent member then holds when this value equals the value expected, so that a member left at its default passes as well as the same value written out."
         },
         "because": {
           "$ref": "#/$defs/because"
@@ -446,6 +461,134 @@
       },
       "required": [
         "scope"
+      ],
+      "additionalProperties": false
+    },
+    "acceptsAssertion": {
+      "description": "An assertion with the operator accepts.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is a type, a schema of the type profile with its references resolved in the package, that accepts the given value.",
+          "type": "string",
+          "const": "accepts"
+        },
+        "value": {
+          "description": "A value the type must accept, any JSON value."
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "rejectsAssertion": {
+      "description": "An assertion with the operator rejects.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is a type, a schema of the type profile with its references resolved in the package, that rejects the given value.",
+          "type": "string",
+          "const": "rejects"
+        },
+        "value": {
+          "description": "A value the type must reject, any JSON value."
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "cronAssertion": {
+      "description": "An assertion with the operator cron.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is a cron expression of the specification that fires at the same minutes, hours and days as the given one.",
+          "type": "string",
+          "const": "cron"
+        },
+        "value": {
+          "description": "The cron expression whose times are expected.",
+          "type": "string",
+          "minLength": 9
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "referenceAssertion": {
+      "description": "An assertion with the operator reference.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "op": {
+          "description": "The value at the pointer is a manifest reference name@range to the same name as the given one, with a range that admits the same released versions.",
+          "type": "string",
+          "const": "reference"
+        },
+        "value": {
+          "description": "The reference expected, name@range.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+@.+$"
+        },
+        "because": {
+          "$ref": "#/$defs/because"
+        }
+      },
+      "required": [
+        "file",
+        "pointer",
+        "op",
+        "value",
+        "because"
       ],
       "additionalProperties": false
     }

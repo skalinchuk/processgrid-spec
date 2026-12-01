@@ -11,7 +11,18 @@ from authoring_checker.jsondata import Json, load_yaml
 from authoring_checker.languages import LANGUAGES
 
 FAMILIES = ("create", "change", "repair")
-OPERATIONS = ("exists", "absent", "equals", "contains", "matches", "count")
+OPERATIONS = (
+    "exists",
+    "absent",
+    "equals",
+    "contains",
+    "matches",
+    "count",
+    "accepts",
+    "rejects",
+    "cron",
+    "reference",
+)
 
 
 class TaskError(Exception):
@@ -27,6 +38,9 @@ class Assertion:
     op: str
     value: Json
     because: str
+    # `equals` only: the value an absent member means, by the default the specification gives it.
+    has_default: bool = False
+    default: Json = None
 
 
 @dataclass(frozen=True)
@@ -134,6 +148,8 @@ def load_task(directory: Path) -> Task:
         op = str(_require(item, "op", str, where))
         if op not in OPERATIONS:
             raise TaskError(f"{where}: unknown assertion operation '{op}'")
+        if "default" in item and op != "equals":
+            raise TaskError(f"{where}: only an assertion 'equals' has a default")
         assertions.append(
             Assertion(
                 str(_require(item, "file", str, where)),
@@ -141,6 +157,8 @@ def load_task(directory: Path) -> Task:
                 op,
                 item.get("value"),
                 str(item.get("because", "")),
+                "default" in item,
+                item.get("default"),
             )
         )
     behaviour: list[Behaviour] = []

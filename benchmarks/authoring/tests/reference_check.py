@@ -65,7 +65,16 @@ def resolve(document: Any, pointer: str) -> Any:
     return current
 
 
+# The assertions that test what a value means: a type that accepts or rejects a value, a cron
+# expression with the same times, a reference that admits the same versions. They are decided by
+# the reference checker, whose tests run every solution of the task set; this script leaves them
+# out and counts them.
+CHECKER_OPERATIONS = ("accepts", "rejects", "cron", "reference")
+
+
 def assertion_holds(files: Mapping[str, Any], assertion: Mapping[str, Any]) -> bool:
+    if assertion["op"] in CHECKER_OPERATIONS:
+        return True
     document = files.get(assertion["file"], MISSING)
     found = MISSING if document is MISSING else resolve(document, assertion["pointer"])
     op = assertion["op"]
@@ -74,6 +83,9 @@ def assertion_holds(files: Mapping[str, Any], assertion: Mapping[str, Any]) -> b
         return found is not MISSING
     if op == "absent":
         return found is MISSING
+    if found is MISSING and op == "equals" and "default" in assertion:
+        # An absent member means the default the specification gives it.
+        found = assertion["default"]
     if found is MISSING:
         return False
     if op == "equals":
@@ -309,6 +321,31 @@ def check_task(
     )
     if (task["expressions"] or holds_expression) and "misspelt-field" not in names:
         problems.append(f"{name}: no misspelt-field control")
+    alternatives_root = task_dir / "alternatives"
+    alternatives = (
+        sorted(p for p in alternatives_root.iterdir() if p.is_dir())
+        if alternatives_root.exists()
+        else []
+    )
+    for alternative in alternatives:
+        if load(alternative / "expect.yaml").get("check") != "none":
+            problems.append(f"{name}: alternatives/{alternative.name}: check is not none")
+        for language_dir in sorted(p for p in alternative.iterdir() if p.is_dir()):
+            language = language_dir.name
+            label = f"{name}: alternatives/{alternative.name}/{language}"
+            if language not in languages:
+                problems.append(f"{label}: not a language of the task")
+                continue
+            files = {**references[language], **read_files(language_dir, outputs)}
+            counts["alternative solutions"] += 1
+            if any(language_dir / p in invalid for p in outputs):
+                problems.append(f"{label}: invalid against the schemas")
+            failing = [a["pointer"] for a in checks["assertions"] if not assertion_holds(files, a)]
+            if failing:
+                problems.append(f"{label}: assertions fail: {failing}")
+            static, failed = behaviour_failures(language, files, behaviour)
+            problems.extend(f"{label}: static: {x}" for x in static)
+            problems.extend(f"{label}: {x}" for x in failed)
     for wrong in wrongs:
         expect = load(wrong / "expect.yaml")
         check = expect["check"]
@@ -324,7 +361,11 @@ def check_task(
             static, failed = behaviour_failures(language, files, behaviour)
             assertions_fail = [a for a in checks["assertions"] if not assertion_holds(files, a)]
             if check == "assertions":
-                if not assertions_fail:
+                if not assertions_fail and any(
+                    a["op"] in CHECKER_OPERATIONS for a in checks["assertions"]
+                ):
+                    counts["wrong solutions the reference checker decides"] += 1
+                elif not assertions_fail:
                     problems.append(f"{label}: every assertion holds")
             elif check == "behaviour":
                 if invalid_schema or static:
@@ -358,6 +399,9 @@ def check_task(
                     if static_check(language, old, entries[0]["types"]):
                         problems.append(f"{label}: the reference string has a diagnostic")
                     counts["paired controls"] += 1
+                elif "code" in expect and str(expect["code"])[2] not in "SX":
+                    # A rule of static validation beyond expressions: the reference checker's.
+                    counts["wrong solutions the reference checker decides"] += 1
                 elif not (invalid_schema or static):
                     problems.append(f"{label}: neither the schema nor the static check rejects it")
             else:
@@ -374,10 +418,16 @@ def main() -> int:
         "wrong solutions": 0,
         "paired controls": 0,
         "paired controls the spike detects": 0,
+        "alternative solutions": 0,
+        "wrong solutions the reference checker decides": 0,
     }
     task_dirs = sorted(p.parent for p in TASKS.glob("*/*/task.yaml"))
     manifests = sorted(
-        p for d in task_dirs for p in (d / "wrong").rglob("*.yaml") if p.name != "expect.yaml"
+        p
+        for d in task_dirs
+        for kind in ("wrong", "alternatives")
+        for p in (d / kind).rglob("*.yaml")
+        if p.name != "expect.yaml"
     )
     invalid = schema_invalid(manifests)
     for task_dir in task_dirs:

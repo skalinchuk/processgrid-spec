@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
+from authoring_checker.assertions import OPERATIONS as MEANING_OPERATIONS
+from authoring_checker.assertions import assertion_problem as meaning_problem
 from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.expressions.cel.nodes import path_of
 from authoring_checker.inference import REQUIRED_NAMES, fits, kind_of_result
@@ -207,7 +209,10 @@ class _Checker:
             if assertion.file not in validity.data:
                 ok = False
                 continue
-            problem = _assertion_problem(assertion, validity.data[assertion.file])
+            if assertion.op in MEANING_OPERATIONS or assertion.has_default:
+                problem = meaning_problem(assertion, validity.data)
+            else:
+                problem = _assertion_problem(assertion, validity.data[assertion.file])
             if problem is not None:
                 ok = False
                 because = assertion.because.rstrip(".")

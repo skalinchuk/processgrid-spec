@@ -66,7 +66,11 @@ def test_the_task_schema_validates_every_task() -> None:
 
 
 def test_the_expect_schema_validates_every_wrong_solution() -> None:
-    files = sorted(str(p) for p in TASKS.glob("*/*/wrong/*/expect.yaml"))
+    files = sorted(
+        str(p)
+        for kind in ("wrong", "alternatives")
+        for p in TASKS.glob(f"*/*/{kind}/*/expect.yaml")
+    )
     assert files
     report = pgspec_validate("--schema", "benchmarks/authoring/expect.schema.json", *files)
     assert report["valid"], invalid_files(report)
@@ -210,6 +214,16 @@ def test_a_task_is_complete(task_dir: Path) -> None:
             "a task whose reference holds an expression has the paired control"
         )
         assert sorted(with_expression) == sorted(languages)
+    root = task_dir / "alternatives"
+    alternatives = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    for alternative in alternatives:
+        assert load(alternative / "expect.yaml")["check"] == "none", alternative.name
+        dirs = sorted(p.name for p in alternative.iterdir() if p.is_dir())
+        assert dirs and set(dirs) <= set(languages), (alternative.name, dirs)
+        for language in dirs:
+            for path in (alternative / language).rglob("*"):
+                if path.is_file():
+                    assert str(path.relative_to(alternative / language)) in outputs
     if task["expressions"]:
         assert checks.get("behaviour"), "a task with expressions has behaviour checks"
         assert (task_dir / "wrong" / "misspelt-field").is_dir()

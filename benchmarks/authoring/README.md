@@ -82,10 +82,16 @@ uv run --project tools pgspec validate --schema benchmarks/authoring/task.schema
 | --- | --- |
 | `exists` | exists. |
 | `absent` | does not exist. |
-| `equals` | is equal to `value`, as JSON data: numbers by value, a boolean never equal to a number, objects member by member. |
+| `equals` | is equal to `value`, as JSON data: numbers by value, a boolean never equal to a number, objects member by member. With `default`, the value the specification gives the member when it is absent, an absent member holds when `default` equals `value`. |
 | `contains` | is an array with an item equal to `value`, or a string that contains the string `value`. |
 | `matches` | is a string that the regular expression `value` matches somewhere; a pattern of the [portable subset](../../profiles/json-schema-profile.md#portable-regular-expressions), anchored with `^` and `$` where the whole string is meant. |
 | `count` | is an array with `value` items, or an object with `value` members. |
+| `accepts` | is a type, a schema of the [type profile](../../profiles/json-schema-profile.md) whose references are resolved in the package, that accepts the JSON value `value`. |
+| `rejects` | is a type that rejects the JSON value `value`. |
+| `cron` | is a cron expression of the specification ([`schedule`](../../docs/manifests/trigger.md#schedule)) that fires at the same minutes, hours and days as the cron expression `value`. |
+| `reference` | is a reference `name@range` to the manifest that `value` names, with a range that admits the same released versions as the range of `value`. |
+
+The last four test what a value means where the specification allows several ways to write it. A contract that the prompt states — the members of an input, their types, their bounds and patterns — is tested with `accepts` and `rejects` on values the prompt allows and values it forbids, including the boundaries, never by comparing the schema as text: `minimum: 0` and `exclusiveMinimum: -1` are the same integer bound. A cron expression is tested by its times, so `1-5` and `1,2,3,4,5` are the same days. "Any 1.x version" is tested with `reference`, so `^1`, `^1.0`, `~1` and `>=1.0.0 <2.0.0` all pass and `1.0.0` does not. An object is asserted member by member, not as a whole, wherever the specification allows optional members beside the required ones, such as the `message` of a typed failure.
 
 Assertions are written so that every right solution passes them: where the model may choose a form, such as `2m` or `120s`, the assertion admits each; where a value is an expression that is a plain path, it is matched with a pattern that allows any spacing. An expression in the language of the arm is never asserted as text; it is tested by its behaviour.
 
@@ -101,6 +107,10 @@ Each task has at least one plausible wrong solution under `wrong/<name>/<languag
 check: behaviour          # validity, assertions or behaviour
 because: A total of exactly 50000 cents needs no approval.
 ```
+
+An `expect.yaml` may also name the `code` of a diagnostic the check must report, and its `pointer`, when the mistake breaks a rule of static validation; the reference checker's test of the task set holds it to that.
+
+A task may also have **accepted alternatives**, `alternatives/<name>/<language>/`, laid out like a wrong solution: other right answers that a check written too narrowly would reject, such as a cron expression written with a list instead of a range, or a typed failure with its optional message. Their `expect.yaml` says `check: none`, and no check may reject them. Every task's neighbouring wrong solutions show that the check that admits them still rejects what is wrong.
 
 A wrong solution is written for each language where the mistake can be made; some exist in one language only, such as a JSONata filter that gives one item instead of a list of one, or a CEL read of an optional field without `has()`.
 
@@ -215,7 +225,7 @@ The tests in [`tests/`](tests/) need no checker:
 uv run --project tools pytest benchmarks/authoring/tests
 ```
 
-They validate every `task.yaml` and `expect.yaml` against their schemas and show that the task schema rejects malformed tasks; check that each task is complete and that every arm has the same prompt; validate every reference solution against the schemas of the specification with `pgspec validate`; check that the diagnostics of every repair prompt are valid diagnostics with registered codes and pointers into the start files, and that their schema diagnostics are exactly those `pgspec validate` reports; check that the guides have the same sections and comparable lengths; and run [`tests/reference_check.py`](tests/reference_check.py) in the environment of the [expression spike](../../spikes/expressions/README.md). That script evaluates every behaviour case of every reference solution with the spike's CEL prototype and its JSONata and JMESPath adapters, checks that every wrong solution fails the check its `expect.yaml` names, and that every paired control differs from its reference in one field name only. The CEL prototype predates the adopted extension functions, so the script evaluates a whole value `math.greatest(list)` or `math.least(list)` by evaluating the list with the prototype. It also reports the paired controls that the spike's names-only checks do not detect, which are names read through `$$` in JSONata.
+They validate every `task.yaml` and `expect.yaml` (of wrong solutions and of alternatives) against their schemas and show that the task schema rejects malformed tasks; check that each task is complete and that every arm has the same prompt; validate every reference solution against the schemas of the specification with `pgspec validate`; check that the diagnostics of every repair prompt are valid diagnostics with registered codes and pointers into the start files, and that their schema diagnostics are exactly those `pgspec validate` reports; check that the guides have the same sections and comparable lengths; and run [`tests/reference_check.py`](tests/reference_check.py) in the environment of the [expression spike](../../spikes/expressions/README.md). That script evaluates every behaviour case of every reference solution with the spike's CEL prototype and its JSONata and JMESPath adapters, checks that every wrong solution fails the check its `expect.yaml` names, and that every paired control differs from its reference in one field name only. The CEL prototype predates the adopted extension functions, so the script evaluates a whole value `math.greatest(list)` or `math.least(list)` by evaluating the list with the prototype. It also reports the paired controls that the spike's names-only checks do not detect, which are names read through `$$` in JSONata. The assertions `accepts`, `rejects`, `cron` and `reference`, and a wrong solution whose `expect.yaml` names a code of a static rule beyond expressions, are beyond the spike's prototypes; the script counts them as decided by the reference checker, whose test [`tests/test_task_set.py`](checker/tests/test_task_set.py) checks every reference solution, every alternative and every wrong solution of the task set with the checker that scores the benchmark.
 
 ## Results
 

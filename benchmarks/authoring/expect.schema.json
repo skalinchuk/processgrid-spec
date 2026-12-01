@@ -2,16 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/benchmarks/authoring/expect.schema.json",
   "title": "Expectation of a wrong solution",
-  "description": "The file expect.yaml of a wrong solution of a task of the authoring benchmark: which check must reject it. The format is explained in benchmarks/authoring/README.md.",
+  "description": "The file expect.yaml of a wrong solution of a task of the authoring benchmark, which check must reject it; or of an accepted alternative solution, which no check may reject. The format is explained in benchmarks/authoring/README.md.",
   "type": "object",
   "properties": {
     "check": {
-      "description": "The check that must reject the wrong solution: validity, the assertions, or the behaviour cases.",
+      "description": "The check that must reject the wrong solution: validity, the assertions, or the behaviour cases; none for an accepted alternative under alternatives/, which must solve the task.",
       "type": "string",
       "enum": [
         "validity",
         "assertions",
-        "behaviour"
+        "behaviour",
+        "none"
       ]
     },
     "field": {
@@ -19,8 +20,18 @@
       "type": "string",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
     },
+    "code": {
+      "description": "Optional: the code of a diagnostic the check must report, such as the code of the static rule the wrong solution breaks.",
+      "type": "string",
+      "pattern": "^PG[A-Z][0-9]{3}$"
+    },
+    "pointer": {
+      "description": "Optional, with code: the JSON pointer, in the file it names, of the diagnostic with that code.",
+      "type": "string",
+      "pattern": "^(/([^~]|~[01])*)*$"
+    },
     "because": {
-      "description": "Why the solution is wrong, in one line.",
+      "description": "Why the solution is wrong, or for an alternative why it is right, in one line.",
       "type": "string",
       "minLength": 1,
       "maxLength": 200
