@@ -1,0 +1,2 @@
+check: behaviour
+because: '$toMillis drops what is below a millisecond: a time one microsecond past 48 hours is more than 48 hours.'

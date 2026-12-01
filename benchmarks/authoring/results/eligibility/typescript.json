@@ -1937,8 +1937,8 @@
                 "source": "processes/sample-logging.yaml",
                 "pointer": "/spec/steps/checkAge/cases/0/when",
                 "span": {
-                  "start": 49,
-                  "end": 59
+                  "start": 164,
+                  "end": 174
                 },
                 "message": "The field 'colectedAt' does not exist; did you mean 'collectedAt'?",
                 "expected": [
@@ -1951,7 +1951,7 @@
                   "description": "Replace 'colectedAt' with 'collectedAt'.",
                   "replacement": {
                     "pointer": "/spec/steps/checkAge/cases/0/when",
-                    "value": "${ $toMillis(input.receivedAt) - $toMillis(input.collectedAt) > 172800000 }"
+                    "value": "${ ($subMillis := function($t) { $pad($replace($t, /^[^.]*(\\.[0-9]{0,3})?([0-9]*).*$/, \"$2\"), 12, \"0\") }; $elapsed := $toMillis(input.receivedAt) - $toMillis(input.collectedAt); $elapsed > 172800000 or ($elapsed = 172800000 and $subMillis(input.receivedAt) > $subMillis(input.collectedAt))) }"
                   }
                 }
               }

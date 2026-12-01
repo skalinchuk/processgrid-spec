@@ -133,3 +133,73 @@ checks:
               collectedAt: '2026-05-03T10:00:00Z'
               receivedAt: '2026-05-01T10:00:00Z'
           expect: false
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00Z'
+              receivedAt: '2026-05-03T10:00:00.000001Z'
+          expect: true
+          because: One microsecond more than 48 hours is more.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00Z'
+              receivedAt: '2026-05-03T10:00:00.000000001Z'
+          expect: true
+          because: One nanosecond more than 48 hours is more.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00.000001Z'
+              receivedAt: '2026-05-03T10:00:00.000001Z'
+          expect: false
+          because: Exactly 48 hours, with fractions of a second on both times.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00.000000002Z'
+              receivedAt: '2026-05-03T10:00:00.000000001Z'
+          expect: false
+          because: One nanosecond less than 48 hours.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00.0005Z'
+              receivedAt: '2026-05-03T10:00:00.0009Z'
+          expect: true
+          because: 0.4 milliseconds more than 48 hours, though both times fall in the same millisecond.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00.250Z'
+              receivedAt: '2026-05-03T10:00:00.250Z'
+          expect: false
+          because: Exactly 48 hours in milliseconds.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T12:00:00.0000005+02:00'
+              receivedAt: '2026-05-03T07:00:00.000001-03:00'
+          expect: true
+          because: 10:00:00.0000005 UTC to 10:00:00.000001 UTC two days later is half a microsecond more than 48 hours.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T12:00:00.000001+02:00'
+              receivedAt: '2026-05-03T05:00:00.0000009-05:00'
+          expect: false
+          because: 10:00:00.000001 UTC to 10:00:00.0000009 UTC two days later is less than 48 hours.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00.999999999+00:00'
+              receivedAt: '2026-05-03T09:00:01-01:00'
+          expect: true
+          because: One nanosecond more than 48 hours, across a second and an offset.
+        - scope:
+            input:
+              sampleId: S-000401
+              collectedAt: '2026-05-01T10:00:00.999999999+00:00'
+              receivedAt: '2026-05-03T09:00:00.999999998-01:00'
+          expect: false
+          because: One nanosecond less than 48 hours, across an offset.
