@@ -136,6 +136,8 @@ def check_static(
     for manifest in package.manifests:
         context = _Context(package, language, result, manifest, error_type)
         context.given_scope = (given_scopes or {}).get(manifest.source)
+        if manifest.kind == "Trigger":
+            context.given_scope = _trigger_scope(context, context.given_scope)
         if manifest.kind == "Process":
             _ProcessAnalysis(context).run()
         elif manifest.kind == "Skill":
@@ -143,6 +145,39 @@ def check_static(
         else:
             context.parse_everything(manifest.spec, "/spec")
     return result
+
+
+def _trigger_scope(
+    context: _Context, given: Mapping[str, Json] | None
+) -> Mapping[str, Json] | None:
+    """The scope of a trigger's expressions: the given one, with what the trigger declares.
+
+    The context of an `event` or a `webhook` has the `payload` type the trigger declares, or
+    any value when it declares none; that of a `condition` has the output type of its source
+    skill as `value`. These replace the members of the given `trigger`; the other members are
+    taken as given. A declared type that does not resolve leaves the expressions only parsed.
+    """
+    trigger = given.get("trigger") if given is not None else None
+    if given is None or not isinstance(trigger, dict):
+        return given
+    properties = trigger.get("properties")
+    properties = dict(properties) if isinstance(properties, dict) else {}
+    spec = context.manifest.spec
+    kind = spec.get("type")
+    member = {"event": "payload", "webhook": "payload", "condition": "value"}.get(str(kind))
+    if member is None or member not in properties:
+        return given
+    if member == "payload":
+        declared = context.type_of(spec.get("payload"))
+    else:
+        source = spec.get("source")
+        uses = source.get("uses") if isinstance(source, dict) else None
+        target = context.resolve(uses, ("Skill",), "/spec/source/uses", quiet=True)
+        declared = context.type_of(target.spec.get("output"), target) if target else None
+    if declared is None:
+        return None
+    properties[member] = declared
+    return {**given, "trigger": {**trigger, "properties": properties}}
 
 
 def _error_type(spec_root: Path) -> Json:
@@ -198,7 +233,15 @@ class _Context:
 
     # References.
 
-    def resolve(self, reference: Json, kinds: tuple[str, ...], pointer: str) -> Manifest | None:
+    def resolve(
+        self, reference: Json, kinds: tuple[str, ...], pointer: str, *, quiet: bool = False
+    ) -> Manifest | None:
+        """The manifest a reference resolves to; with `quiet`, nothing is reported."""
+        if quiet:
+            kept = len(self.result.diagnostics)
+            resolved = self.resolve(reference, kinds, pointer)
+            del self.result.diagnostics[kept:]
+            return resolved
         if not isinstance(reference, str):
             return None
         parts = split_reference(reference)

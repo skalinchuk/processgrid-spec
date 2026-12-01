@@ -10,6 +10,7 @@ from typing import cast
 
 from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.expressions.cel.nodes import path_of
+from authoring_checker.instances import problem
 from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
 from authoring_checker.languages import (
     LANGUAGES,
@@ -260,7 +261,13 @@ class _Checker:
                     entry.pointer,
                 )
             ]
-        schemas: dict[str, Json] = {**(site.scope or {}), **entry.types}
+        # The types the package declares come first: the task's types only stand in for the
+        # scopes the checker does not derive, and never hide a contract of the model's own.
+        schemas: dict[str, Json] = {**entry.types, **(site.scope or {})}
+        for case in entry.cases:
+            disagreement = _disagreement(case, schemas)
+            if disagreement is not None:
+                return [make("PGB005", disagreement, entry.file, entry.pointer)]
         out: list[JsonDiagnostic] = []
         for case in entry.cases:
             problem = self.run_case(site, schemas, case)
@@ -300,6 +307,44 @@ class _Checker:
                 "which is not what the task requires.",
             )
         return None
+
+
+def _disagreement(case: Case, schemas: Mapping[str, Json]) -> str | None:
+    """Why the values of a case do not have the types of their scopes, or None when they do.
+
+    Of `steps`, only the steps the scope declares are compared: a case may give more.
+    """
+    values = _rename_item(dict(case.scope), schemas)
+    for name, value in sorted(values.items()):
+        schema = schemas.get(name)
+        if schema is None:
+            continue
+        if name == "steps" and isinstance(schema, dict) and isinstance(value, dict):
+            declared = schema.get("properties")
+            declared = declared if isinstance(declared, dict) else {}
+            pairs = [(f"steps.{k}", v, declared[k]) for k, v in value.items() if k in declared]
+        else:
+            pairs = [(name, value, schema)]
+        for where, item, expected in pairs:
+            found = problem(item, expected)
+            if found is not None:
+                at = where + "".join(
+                    f"[{t}]" if isinstance(t, int) else f".{t}" for t in _tokens(found.pointer)
+                )
+                return (
+                    f"The case with {_render(case.scope)} does not fit the types this package "
+                    f"declares: at {at}, {found.reason}. The task's values are fixed; make the "
+                    "declared types fit them."
+                )
+    return None
+
+
+def _tokens(pointer: str) -> list[Json]:
+    out: list[Json] = []
+    for token in pointer.split("/")[1:]:
+        text = token.replace("~1", "/").replace("~0", "~")
+        out.append(int(text) if text.isdigit() else text)
+    return out
 
 
 def _follow(checked: Checked, values: Mapping[str, Json]) -> tuple[Json, bool]:
