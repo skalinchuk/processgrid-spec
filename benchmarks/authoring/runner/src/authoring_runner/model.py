@@ -22,13 +22,34 @@ class Message:
         return {"role": self.role, "content": self.content}
 
 
+class AttemptMeter(Protocol):
+    """Accounts for the spend of one call, attempt by attempt."""
+
+    def before_attempt(self, body: bytes) -> None:
+        """Called before every attempt that a vendor could bill, with the request body; raises
+        to refuse the attempt."""
+        ...
+
+    def after_status(self, status: int) -> None:
+        """Called when an attempt got a response that is not a success."""
+        ...
+
+    def lost(self, reason: str) -> None:
+        """Called when an attempt got no response."""
+        ...
+
+
 @dataclass(frozen=True)
 class CallContext:
-    """What a call is about. Never sent to a vendor; a scripted model answers by it."""
+    """What a call is about. Never sent to a vendor; a scripted model answers by it.
+
+    ``meter`` is told of every attempt, so that the spend cap covers retries as well.
+    """
 
     task_id: str
     language: str
     round: int
+    meter: AttemptMeter | None = None
 
 
 @dataclass(frozen=True)

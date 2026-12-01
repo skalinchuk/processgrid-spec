@@ -25,9 +25,10 @@ from .jsonvalue import (
     as_object,
     as_str,
 )
-from .model import CallContext, Message, Model, ModelError, worst_case_input_tokens
+from .model import CallContext, Message, Model, ModelError
 from .recording import Cell, Recorder
 from .scoring import CellScore, RoundScore, score_run
+from .spend import Budget, SpendCapReachedError, SpendError
 from .tasks import Task, assemble_prompt
 
 FEEDBACK = (
@@ -120,13 +121,8 @@ class Runner:
     models: Mapping[str, Model]
     check: CheckFunction
     recorder: Recorder
+    budget: Budget
     now: Callable[[], str] = utc_now
-    spent: float = 0.0
-
-    def cost_of(self, cell: Cell, record: JsonObject) -> float:
-        """The cost of a recorded round."""
-        score = _round_score(record, solved=False)
-        return _price(self.config.model(cell.model)).cost(score.input_tokens, score.output_tokens)
 
     def _next_messages(self, cell: Cell, rounds: list[JsonObject]) -> tuple[Message, ...]:
         if not rounds:
@@ -151,13 +147,24 @@ class Runner:
             if rounds and CheckOutcome.from_json(rounds[-1].get("check")).solved:
                 return
             messages = self._next_messages(cell, rounds)
-            bound = worst_case_input_tokens(messages)
-            worst = price.cost(bound, model_config.max_output_tokens)
-            if self.spent + worst > self.config.spend_cap_usd:
+            meter = self.budget.meter(
+                where={
+                    "task": cell.task_id,
+                    "model": cell.model,
+                    "language": cell.language,
+                    "round": index,
+                },
+                price=price,
+                max_output_tokens=model_config.max_output_tokens,
+                messages=len(messages),
+            )
+            context = CallContext(cell.task_id, cell.language, index, meter)
+            started = self.now()
+            try:
+                response = self.models[cell.model].complete(messages, context)
+            except SpendCapReachedError as refused:
                 message = (
-                    f"spend cap reached before {cell.task_id}/{cell.model}/{cell.language} "
-                    f"round {index}: spent {self.spent:.6f} USD, the next call may cost up to "
-                    f"{worst:.6f} USD, the cap is {self.config.spend_cap_usd:.2f} USD"
+                    f"{refused} (before {cell.task_id}/{cell.model}/{cell.language} round {index})"
                 )
                 self.recorder.write_round(
                     cell,
@@ -166,20 +173,10 @@ class Runner:
                         "status": "stopped",
                         "at": self.now(),
                         "reason": message,
-                        "spend": {
-                            "spent_usd": round(self.spent, 6),
-                            "worst_case_usd": round(worst, 6),
-                            "worst_case_input_tokens": bound,
-                            "worst_case_output_tokens": model_config.max_output_tokens,
-                            "cap_usd": self.config.spend_cap_usd,
-                        },
+                        "spend": refused.details,
                     },
                 )
-                raise _Stop("stopped", message)
-            context = CallContext(cell.task_id, cell.language, index)
-            started = self.now()
-            try:
-                response = self.models[cell.model].complete(messages, context)
+                raise _Stop("stopped", message) from refused
             except ModelError as error:
                 message = (
                     f"call failed at {cell.task_id}/{cell.model}/{cell.language} "
@@ -198,8 +195,7 @@ class Runner:
                     },
                 )
                 raise _Stop("error", message) from error
-            cost = price.cost(response.input_tokens, response.output_tokens)
-            self.spent += cost
+            cost = meter.settle(response.input_tokens, response.output_tokens)
             extraction = extract_files(response.text)
             outcome = run_check(self.check, task.directory, cell.language, extraction.files)
             record: JsonObject = {
@@ -230,7 +226,7 @@ class Runner:
                 f"{cell.task_id}/{cell.model}/{cell.language} round {index}: "
                 f"{'solved' if outcome.solved else 'not solved'}, "
                 f"{response.input_tokens}+{response.output_tokens} tokens, "
-                f"{cost:.6f} USD, {self.spent:.6f} USD so far"
+                f"{cost:.6f} USD, {self.budget.total_usd:.6f} USD so far over every run"
             )
             rounds.append(record)
 
@@ -288,10 +284,11 @@ def run_benchmark(
             "the results directory holds another run: use a new directory, or the same "
             "configuration and tasks to continue it"
         )
-    runner = Runner(config, bench, {t.id: t for t in tasks}, models, check, recorder, now)
-    runner.spent = sum(
-        runner.cost_of(cell, record) for cell in plan for record in recorder.completed_rounds(cell)
-    )
+    try:
+        budget = Budget.open(config.spend_cap_usd, recorder.root, recorder.secrets, now)
+    except SpendError as error:
+        raise RunError(str(error)) from error
+    runner = Runner(config, bench, {t.id: t for t in tasks}, models, check, recorder, budget, now)
     started = previous.get("started_at") if previous else None
     record: JsonObject = {
         "started_at": started if isinstance(started, str) else now(),
@@ -300,8 +297,10 @@ def run_benchmark(
     }
     recorder.write_run({**record, "status": "running"})
     recorder.log(
-        f"run of {len(plan)} cells, {runner.spent:.6f} USD already spent, "
-        f"cap {config.spend_cap_usd:.2f} USD"
+        f"run of {len(plan)} cells, {budget.run_usd:.6f} USD already spent by this run "
+        f"({budget.ledger.state.open_usd:.6f} USD in open reservations), "
+        f"{budget.others_usd:.6f} USD by {len(budget.others)} other runs, "
+        f"cap {config.spend_cap_usd:.2f} USD over every run"
     )
     status, message = "complete", "every cell completed"
     try:
@@ -319,7 +318,8 @@ def run_benchmark(
             "status": status,
             "message": message,
             "finished_at": now(),
-            "spent_usd": round(runner.spent, 6),
+            "spent_usd": round(budget.run_usd, 6),
+            "budget": budget.summary(),
         }
     )
     return RunOutcome(status, message, scores)

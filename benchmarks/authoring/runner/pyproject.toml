@@ -12,6 +12,7 @@ dependencies = [
 
 [project.scripts]
 authoring-run = "authoring_runner.cli:main"
+authoring-spend = "authoring_runner.spend:main"
 
 [dependency-groups]
 dev = [

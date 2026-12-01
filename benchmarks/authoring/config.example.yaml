@@ -3,7 +3,10 @@
 # still missing. Keys are never written here: each model names the environment variable that
 # holds its key. See runner/README.md.
 
-# The run stops before any call that could take the spend so far above this, in US dollars.
+# The budget, in US dollars, of every run recorded under the same parent directory as the
+# results of this one (this one included), not of this run alone: the runner adds up what the
+# runs beside it spent and refuses any HTTP attempt, retries included, that could take the
+# total above it. Keep every run of one budget under one directory and set the whole budget.
 spend_cap_usd: 150
 languages:
   - cel

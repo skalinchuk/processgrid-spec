@@ -21,6 +21,7 @@ key is not written at all.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -115,7 +116,13 @@ class Recorder:
     def _write(self, path: Path, value: JsonValue) -> None:
         text = self.serialise(value, path.name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        # Written aside and renamed: a crash leaves the old file or the new one, never a part.
+        partial = path.with_name(f".{path.name}.partial")
+        with partial.open("w", encoding="utf-8") as file:
+            file.write(text)
+            file.flush()
+            os.fsync(file.fileno())
+        partial.replace(path)
 
     def log(self, line: str) -> None:
         """Append an event to the log and show it."""

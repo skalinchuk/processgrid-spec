@@ -18,7 +18,7 @@ from typing import Protocol
 
 from .config import ModelConfig, RetryConfig
 from .jsonvalue import DataError, JsonObject, JsonValue, as_int, as_list, as_object, as_str
-from .model import CallContext, Message, ModelError, ModelResponse
+from .model import AttemptMeter, CallContext, Message, ModelError, ModelResponse
 
 TRANSIENT = frozenset({408, 409, 425, 429, 500, 502, 503, 504, 529})
 ERROR_BODY_LIMIT = 2000
@@ -133,19 +133,32 @@ class HttpClient:
     sleep: Callable[[float], None] = time.sleep
 
     def post_json(
-        self, url: str, headers: Mapping[str, str], body: JsonObject
+        self,
+        url: str,
+        headers: Mapping[str, str],
+        body: JsonObject,
+        meter: AttemptMeter | None = None,
     ) -> tuple[JsonObject, int]:
-        """The parsed response body and the number of attempts it took."""
+        """The parsed response body and the number of attempts it took.
+
+        ``meter`` is called before every attempt, retries included, and told how it ended.
+        """
         data = json.dumps(body).encode("utf-8")
         all_headers = {"content-type": "application/json", **headers}
         failure = ""
         for attempt in range(1, self.retry.attempts + 1):
             delay = min(self.retry.max_delay_s, self.retry.initial_delay_s * 2 ** (attempt - 1))
+            if meter is not None:
+                meter.before_attempt(data)
             try:
                 response = self.transport.post(url, all_headers, data, self.timeout_s)
             except OSError as error:
                 failure = f"no response: {type(error).__name__}: {error}"
+                if meter is not None:
+                    meter.lost(self.secrets.redact(failure))
             else:
+                if meter is not None and not 200 <= response.status < 300:
+                    meter.after_status(response.status)
                 if 200 <= response.status < 300:
                     try:
                         parsed = as_object(json.loads(response.body), "response")
@@ -187,7 +200,6 @@ class AnthropicModel:
 
     def complete(self, messages: tuple[Message, ...], context: CallContext) -> ModelResponse:
         """Send the conversation and return the answer."""
-        del context
         body: JsonObject = {
             **self.config.params,
             "model": self.config.model,
@@ -195,7 +207,7 @@ class AnthropicModel:
             "messages": [m.to_json() for m in messages],
         }
         headers = {"x-api-key": self._key, "anthropic-version": "2023-06-01"}
-        raw, attempts = self.client.post_json(self.url, headers, body)
+        raw, attempts = self.client.post_json(self.url, headers, body, context.meter)
         try:
             blocks = as_list(raw.get("content"), "content")
             text = "".join(
@@ -235,7 +247,6 @@ class OpenAIModel:
 
     def complete(self, messages: tuple[Message, ...], context: CallContext) -> ModelResponse:
         """Send the conversation and return the answer."""
-        del context
         body: JsonObject = {
             **self.config.params,
             "model": self.config.model,
@@ -243,7 +254,7 @@ class OpenAIModel:
             "messages": [m.to_json() for m in messages],
         }
         headers = {"authorization": f"Bearer {self._key}"}
-        raw, attempts = self.client.post_json(self.url, headers, body)
+        raw, attempts = self.client.post_json(self.url, headers, body, context.meter)
         try:
             choices = as_list(raw.get("choices"), "choices")
             choice = as_object(choices[0], "choices[0]") if choices else {}
@@ -279,7 +290,6 @@ class GoogleModel:
 
     def complete(self, messages: tuple[Message, ...], context: CallContext) -> ModelResponse:
         """Send the conversation and return the answer."""
-        del context
         generation: JsonValue = self.config.params.get("generationConfig", {})
         generation_config: JsonObject = {
             **(generation if isinstance(generation, dict) else {}),
@@ -297,7 +307,7 @@ class GoogleModel:
             "generationConfig": generation_config,
         }
         headers = {"x-goog-api-key": self._key}
-        raw, attempts = self.client.post_json(self.url, headers, body)
+        raw, attempts = self.client.post_json(self.url, headers, body, context.meter)
         try:
             candidates = as_list(raw.get("candidates", []), "candidates")
             text = ""

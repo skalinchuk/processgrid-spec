@@ -19,6 +19,7 @@ the model answers with the reference solution. Tokens are counted as one per fou
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -114,12 +115,15 @@ class FakeModel:
     def complete(self, messages: tuple[Message, ...], context: CallContext) -> ModelResponse:
         """Answer from the script."""
         self.calls.append(context)
+        request: JsonValue = {"messages": [m.to_json() for m in messages]}
+        if context.meter is not None:
+            # A stand-in for a billable call: it is metered like one attempt.
+            context.meter.before_attempt(json.dumps(request).encode("utf-8"))
         try:
             text = self._answer(self.script.entry(context), context)
         except DataError as error:
             raise ModelError(f"fake model: {error}") from error
         sent = sum(len(m.content.encode("utf-8")) for m in messages)
-        request: JsonValue = {"messages": [m.to_json() for m in messages]}
         return ModelResponse(
             text=text,
             input_tokens=sent // 4 + 1,

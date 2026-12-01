@@ -11,21 +11,25 @@ uv run authoring-run config --config ../config.example.yaml      # what is still
 uv run authoring-run run --config my-config.yaml --results ../results/<run-name>
 uv run authoring-run rescore --results ../results/<run-name> --bench ..
 uv run authoring-run rescore --results ../results/<run-name> --bench .. --check
+uv run authoring-spend status --results ../results/<run-name>
+uv run authoring-spend reconcile --results ../results/<run-name> --reservation N --usd X --reason "..."
 ```
 
 - `config` checks a configuration and lists the placeholders and missing prices that keep it from a measured run. Exit 0 when it is ready, 1 when it is not.
 - `run` runs the benchmark, or continues the run already recorded in `--results`. `--bench` is the benchmark directory (the one with `preamble.md`, `guides/` and `tasks/`); it defaults to the directory of the configuration file. `--task ID` (repeatable) runs only the named tasks. Exit 0 when every cell completed, 1 when the spend cap or a failed call stopped the run, 2 on a usage or configuration error.
 - `rescore` recomputes every number of a recorded run from its recordings, without calling any model, and writes `rescore.json` (or `--output`) beside `scores.json`. With `--check` it writes nothing and exits 1 unless the recomputed numbers are exactly the recorded `scores.json`, byte for byte.
 
+- `authoring-spend status` shows what a run and the runs beside it count as spent, and its open reservations; `authoring-spend reconcile` replaces an open reservation with the amount the vendor's bill shows, with the reason recorded. See [Tokens, cost and the spend cap](#tokens-cost-and-the-spend-cap).
+
 `run` and `rescore` call `check_solution` of the reference checker (package `authoring_checker`), which must be installed in the runner's environment. Tests inject a stand-in instead.
 
 ## Configuration
 
-[`config.example.yaml`](../config.example.yaml) is the template: three vendors, a frontier and a small model each, a spend cap of US$150. Copy it and replace the placeholders.
+[`config.example.yaml`](../config.example.yaml) is the template: three vendors, a frontier and a small model each, a budget of US$150 for every run. Copy it and replace the placeholders.
 
 | Key | Meaning |
 | --- | --- |
-| `spend_cap_usd` | The run stops before any call that could take the spend above this. |
+| `spend_cap_usd` | The budget, in US dollars, of every run recorded beside this one: the runs in the directories that share the parent of `--results`, this one included. The run refuses any HTTP attempt that could take their spend together above it. |
 | `languages` | The arms of the benchmark: `cel`, `jsonata`, `jmespath`. |
 | `correction_rounds` | Correction rounds after the first attempt (default 3). |
 | `timeout_s` | Seconds to wait for one response. |
@@ -36,7 +40,7 @@ uv run authoring-run rescore --results ../results/<run-name> --bench .. --check
 | `models[].tier` | `frontier` or `small`. The decision rule averages over the frontier models. |
 | `models[].key_env` | The environment variable that holds the key. The key itself is never in a file. |
 | `models[].price` | `input_per_million` and `output_per_million`, in US dollars. |
-| `models[].max_output_tokens` | The output limit sent with each call (default 8192); also the worst case the cap assumes. |
+| `models[].max_output_tokens` | The output limit sent with each call (default 8192); also the output the reservation of every attempt assumes. |
 | `models[].base_url` | Optional: another endpoint of the same API. |
 | `models[].params` | Optional: more fields of the vendor's request body, such as `temperature` or a reasoning setting; for Google, `generationConfig` is merged with the output limit. |
 | `models[].script` | For `fake` only: the script of answers, relative to the configuration file. |
@@ -65,13 +69,27 @@ The answer is the text of the response; Anthropic's non-text blocks and Google's
 
 ## Tokens, cost and the spend cap
 
-The tokens of a call are those the vendor reports as billed; the cost is the tokens times the configured prices. Before every call the runner adds to the spend so far the worst case of the call: every UTF-8 byte of the conversation as an input token (tokenisers never take more), plus 16 per message and 64 per request, and `max_output_tokens` output tokens. If that sum is above `spend_cap_usd`, the call is not made: the runner writes a round file with the status `stopped`, the spend so far, the worst case and the cap, logs it, writes the scores of what was completed and exits with 1. The bound is conservative, so a run stops somewhat before the cap. Continuing a stopped run with a larger cap counts what was already spent.
+The tokens of a call are those the vendor reports as billed; the cost is the tokens times the configured prices.
+
+**One budget for every run.** `spend_cap_usd` is not the budget of one run: it is the budget of every run recorded under the same parent directory as `--results`. Before it starts, the runner adds up what each of them spent: each directory beside the results directory that holds a run's files (`run.json` or `spend.jsonl`) counts with the total of its ledger, or, for a run recorded before the ledger existed, with the larger of the `spent_usd` of its `run.json` and the sum of the `cost_usd` of its recorded rounds. Other directories are ignored; a run whose spend cannot be read stops the new run before anything is sent. So runs of one budget are kept under one directory (the committed runs are under `../results/`), the cap of each is the whole budget, and nothing is deducted by hand. Runs that share a budget are run one after another, not at the same time: a run reads the spend of the others when it starts.
+
+**A reservation before every attempt.** A vendor can bill an attempt whose reply never arrives, and the transport retries. So before every HTTP attempt, each retry included, the runner reserves the most the attempt can cost and appends the reservation to the ledger `spend.jsonl` in the results directory, flushed and synced to disk, before the request is sent. The attempt is refused unless the spend of the other runs, the spend of this run, its open reservations and the new reservation together stay within `spend_cap_usd`. The reservation is the configured prices times:
+
+- input: every byte of the request body as one token, plus 64 per request and 16 per message. Every token of a vendor's tokeniser stands for at least one byte of UTF-8 text (byte-level BPE tokens are byte sequences; SentencePiece falls back to single bytes), and JSON encoding never makes a string shorter, so the body's bytes bound the tokens of all the text in it, including anything in `params`. The fixed allowances cover the framing a vendor's chat template adds, which is not in the body.
+- output: `max_output_tokens`, the limit sent with the request.
+
+**Settling.** When a response arrives, the reservation is settled with the cost of the tokens the vendor reports. A response that refused the request before any work, a 4xx status or 503 or 529 (overload), releases it. Every other outcome leaves the reservation open and counted as spent at its full amount: a reply that never arrived, another 5xx status (it may have come after the model ran), a response that cannot be read, a crash, an interrupted write. A resumed run counts the open reservations of its ledger, so it starts no lower than where it stopped. `authoring-spend reconcile` closes an open reservation with the amount the vendor's usage page shows for it and a recorded reason; nothing else does. The vendors' idempotency keys are not used: not every vendor offers them for these endpoints, and the reservation already counts every attempt.
+
+The ledger is appended to and never rewritten. A line that cannot be read is the trace of a write that a crash interrupted, and is ignored: a reservation is on disk before its request is sent, so an interrupted reservation was never sent, and an interrupted settlement leaves its reservation open, counted at its upper bound. Round files and `run.json` are written aside and renamed, so a crash leaves the old file or the new one, never a part of one.
+
+**Stopping.** When an attempt is refused, the runner writes a round file with the status `stopped` and the figures behind the refusal (the spend of every run, of the other runs one by one, of the open reservations, the worst case of the attempt and the cap), logs it, writes the scores of what was completed and exits with 1. The bound is conservative, so a run stops somewhat before the cap. Continuing a stopped run with a larger cap counts what was already spent; `run.json` records the run's total as `spent_usd` and the whole budget under `budget`.
 
 ## Results
 
 ```
 run.json                                           configuration (no key), plan of cells, status
 run.log                                            one line per call and per stop
+spend.jsonl                                        the spend ledger: every reservation and how it ended
 scores.json                                        the numbers
 rescore.json                                       the numbers recomputed by `rescore`
 recordings/<task>/<model>/<language>/round-<n>.json

@@ -147,7 +147,8 @@ def test_full_run_scores_and_rescores_identically(
 def test_spend_cap_stops_the_run_and_a_resumed_run_completes(
     tmp_path: Path, bench: Path, checker: StubChecker
 ) -> None:
-    reference = tmp_path / "reference"
+    # The reference run is kept apart: a run beside the results would count against its cap.
+    reference = tmp_path / "elsewhere" / "reference"
     config = setup_run(tmp_path / "full")
     args = ("--bench", str(bench), "--results")
     assert run_cli("run", "--config", str(config), *args, str(reference), check=checker)[0] == 0
