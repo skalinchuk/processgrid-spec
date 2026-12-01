@@ -16,6 +16,7 @@ from authoring_runner.config import ConfigError, ModelConfig, Price, RetryConfig
 from authoring_runner.jsonvalue import JsonObject, JsonValue, as_object
 from authoring_runner.model import CallContext, Message, ModelError
 from authoring_runner.providers import (
+    ERROR_BODY_LIMIT,
     AnthropicModel,
     GoogleModel,
     HttpClient,
@@ -300,3 +301,46 @@ def test_build_model_reads_the_named_variable(tmp_path: Path) -> None:
         build_model(config, config.models[0], env={}, secrets=secrets, bench=tmp_path)
     with pytest.raises(ConfigError, match="model f"):
         build_model(config, config.models[1], env={}, secrets=secrets, bench=tmp_path)
+
+
+AWKWARD = [
+    'sk-test"quote-0123456789',
+    "sk-test\\back-0123456789",
+    "sk-test\x01ctl-0123456789",
+    "sk-tést-ключ-0123456789",
+    "sk-test-\U0001d11e-0123456789",
+]
+
+
+@pytest.mark.parametrize("key", AWKWARD)
+def test_error_messages_hold_no_escaped_or_truncated_key(key: str) -> None:
+    secrets = Secrets()
+    secrets.add(key)
+    padding = "x" * (ERROR_BODY_LIMIT - 20)
+    transport = StubTransport(
+        [
+            HttpResponse(401, {}, json.dumps({"error": f"invalid key {key}"}).encode()),
+            HttpResponse(503, {}, json.dumps({"error": f"{padding}{key}"}).encode()),
+        ]
+    )
+    http = HttpClient(transport, RetryConfig(1, 0.0, 0.0), 10.0, secrets, lambda _: None)
+    forms = (key, json.dumps(key)[1:-1], json.dumps(key, ensure_ascii=False)[1:-1])
+    for _ in range(2):
+        with pytest.raises(ModelError) as caught:
+            http.post_json("http://x", {}, {})
+        message = str(caught.value)
+        assert all(form not in message for form in forms)
+        assert all(form[:10] not in message for form in forms)
+        assert "[redact" in message  # the cut of a long body may fall inside the marker
+
+
+def test_secrets_redact_values_and_keys_recursively() -> None:
+    secrets = Secrets()
+    secrets.add('a"b-secret')
+    secrets.add("")
+    value: JsonValue = {'a"b-secret': ['x a"b-secret y', 1, None, {"k": 'a"b-secret'}]}
+    assert secrets.redact_value(value) == {
+        "[redacted]": ["x [redacted] y", 1, None, {"k": "[redacted]"}]
+    }
+    assert secrets.leaks('{"v": "a\\"b-secret"}')
+    assert not secrets.leaks("nothing here")

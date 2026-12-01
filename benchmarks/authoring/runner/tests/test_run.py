@@ -9,6 +9,7 @@ import sys
 import types
 from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -16,11 +17,11 @@ from authoring_runner import checking
 from authoring_runner.cli import main
 from authoring_runner.config import load_config
 from authoring_runner.fake import FakeModel, FakeScript, ScriptError
-from authoring_runner.jsonvalue import JsonObject, as_list, as_object, read_json
+from authoring_runner.jsonvalue import JsonObject, JsonValue, as_list, as_object, read_json
 from authoring_runner.loop import RunError, rescore, run_benchmark
 from authoring_runner.model import CallContext, Message, ModelError
-from authoring_runner.providers import HttpResponse, Secrets
-from authoring_runner.recording import Recorder
+from authoring_runner.providers import ERROR_BODY_LIMIT, HttpResponse, Secrets
+from authoring_runner.recording import Cell, Recorder
 from authoring_runner.tasks import discover_tasks
 
 from .conftest import StubChecker, fake_model, write_config
@@ -414,3 +415,146 @@ def test_a_non_finite_cap_or_price_stops_the_run_before_any_provider(
     assert "finite" in err
     assert transport.sent == []
     assert not (tmp_path / "results").exists()
+
+
+# --------------------------------------------------------------------------- keys in records
+
+AWKWARD_KEYS = {
+    "quote": 'sk-test"quote-0123456789',
+    "backslash": "sk-test\\back-0123456789",
+    "control": "sk-test\x01ctl\ttab-0123456789",
+    "newline": "sk-test\nline-0123456789",
+    "non-ascii": "sk-tést-ключ-0123456789",
+    "astral": "sk-test-\U0001d11e-0123456789",
+    "slash": "sk-test/</script>-0123456789",
+}
+
+
+def all_strings(value: JsonValue) -> list[str]:
+    """Every string of decoded JSON data: values and object keys, recursively."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        found: list[str] = []
+        for key, item in value.items():
+            found += [key, *all_strings(item)]
+        return found
+    if isinstance(value, list):
+        return [s for item in value for s in all_strings(item)]
+    return []
+
+
+def decoded(text: str) -> JsonValue:
+    return cast(JsonValue, json.loads(text))
+
+
+def assert_no_key(results: Path, key: str, *texts: str) -> None:
+    """Neither the decoded JSON files nor the raw text of any file nor ``texts`` hold the key."""
+    files = [p for p in results.rglob("*") if p.is_file()]
+    assert files
+    escaped = (json.dumps(key)[1:-1], json.dumps(key, ensure_ascii=False)[1:-1])
+    for path in files:
+        raw = path.read_text(encoding="utf-8")
+        assert key not in raw, path
+        assert all(form not in raw for form in escaped), path
+        if path.suffix == ".json":
+            assert all(key not in s for s in all_strings(decoded(raw))), path
+        else:
+            for line in raw.splitlines():
+                if line.startswith("{"):
+                    assert all(key not in s for s in all_strings(decoded(line))), path
+    for text in texts:
+        assert key not in text
+        assert all(form not in text for form in escaped)
+
+
+@pytest.mark.parametrize("key", AWKWARD_KEYS.values(), ids=AWKWARD_KEYS.keys())
+def test_recorder_redacts_keys_that_json_escapes(tmp_path: Path, key: str) -> None:
+    secrets = Secrets()
+    secrets.add(key)
+    stream = io.StringIO()
+    recorder = Recorder(tmp_path, secrets, stream=stream)
+    cell = plan_cell()
+    recorder.write_round(
+        cell,
+        0,
+        {
+            "status": "ok",
+            "error": f"bad key {key}",
+            key: {"nested": [key, f"<{key}>", {"deeper": key}]},
+        },
+    )
+    recorder.write_run({"message": key, "config": {"key_env": "X", "echo": [key]}})
+    recorder.log(f"vendor said {key}")
+    record = as_object(read_json(recorder.round_path(cell, 0)), "round")
+    assert record["error"] == "bad key [redacted]"
+    assert "[redacted]" in record
+    assert_no_key(tmp_path, key, stream.getvalue())
+
+
+def plan_cell() -> Cell:
+    return Cell("t", "f", True, "m", "frontier", "cel", False)
+
+
+def test_recorder_refuses_to_write_a_key_it_could_not_redact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key = 'sk-test"quote-0123456789'
+    secrets = Secrets()
+    secrets.add(key)
+
+    def unchanged(value: JsonValue) -> JsonValue:
+        return value
+
+    monkeypatch.setattr(secrets, "redact_value", unchanged)
+    recorder = Recorder(tmp_path, secrets, stream=io.StringIO())
+    with pytest.raises(RuntimeError, match="secret"):
+        recorder.write_run({"message": key})
+    assert not recorder.run_path().exists()
+
+    def same(text: str) -> str:
+        return text
+
+    monkeypatch.setattr(secrets, "redact", same)
+    with pytest.raises(RuntimeError, match="secret"):
+        recorder.log(f"vendor said {key}")
+    assert not (tmp_path / "run.log").exists()
+
+
+@pytest.mark.parametrize("key", AWKWARD_KEYS.values(), ids=AWKWARD_KEYS.keys())
+def test_a_vendor_echo_of_an_awkward_key_is_never_recorded(
+    tmp_path: Path, bench: Path, checker: StubChecker, key: str
+) -> None:
+    answer = "```yaml path=processes/route.yaml\nkind: Process\n```\n"
+    price = {"input_per_million": 1.0, "output_per_million": 1.0}
+    model: dict[str, object] = {
+        "name": "a", "provider": "anthropic", "model": "id", "tier": "frontier",
+        "key_env": "VENDOR_KEY", "price": price,
+    }  # fmt: skip
+    config = write_config(
+        tmp_path / "conf", [model], languages=["cel"], correction_rounds=0,
+        retry={"attempts": 2, "initial_delay_s": 0, "max_delay_s": 0},
+    )  # fmt: skip
+    echo = ok(
+        {
+            "content": [{"type": "text", "text": answer + key}],
+            "usage": {"input_tokens": 10, "output_tokens": 2},
+            "echo": {key: key, "list": [f"key={key}"]},
+        }
+    )
+    # The error body is JSON, as vendors send it: the key in it is JSON-escaped, and the
+    # message is cut after a limit, which may fall inside the key.
+    padding = "x" * (ERROR_BODY_LIMIT - 20)
+    transient = HttpResponse(503, {}, json.dumps({"error": f"{padding}{key}"}).encode())
+    transport = StubTransport([echo, transient, transient])
+    results = tmp_path / "results"
+    code, out, err = run_cli(
+        "run", "--config", str(config), "--bench", str(bench), "--results", str(results),
+        check=checker, env={"VENDOR_KEY": key}, transport=transport, sleep=no_sleep,
+    )  # fmt: skip
+    assert code == 1, err
+    assert any(key in h.values() for _, h, _ in transport.sent)
+    rounds = [as_object(read_json(p), "r") for p in (results / "recordings").rglob("*.json")]
+    assert {str(r["status"]) for r in rounds} == {"ok", "error"}
+    assert any("[redacted]" in json.dumps(r) for r in rounds)
+    assert_no_key(results, key, out, err)

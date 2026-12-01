@@ -10,13 +10,19 @@ Layout::
 A round file records one call: the conversation sent, the request body, the response body,
 the answer, the billed tokens and the cost, the extracted files and the checker's verdict. A
 call the spend cap or an error kept from completing leaves a round file with the status
-``stopped`` or ``error``. Every text is passed through the secrets before it is written.
+``stopped`` or ``error``.
+
+Every value is redacted before it is serialised: each string, object keys included, is passed
+through the secrets, so JSON escaping cannot hide a key from the search. The serialised text and
+its decoded strings are then checked once more, and a file or log line that would still hold a
+key is not written at all.
 """
 
 from __future__ import annotations
 
+import json
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
@@ -66,6 +72,22 @@ class Cell:
         )
 
 
+class SecretLeakError(RuntimeError):
+    """A record that would hold a secret despite the redaction; it is not written."""
+
+
+def _strings(value: JsonValue) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from _strings(item)
+
+
 class Recorder:
     """Writes and reads the results directory of one run."""
 
@@ -81,14 +103,26 @@ class Recorder:
         self.stream = stream if stream is not None else sys.stderr
         self.clock = clock
 
+    def serialise(self, value: JsonValue, what: str) -> str:
+        """``value`` redacted and serialised, after checking that the text and its decoded
+        strings hold no secret. Raises ``SecretLeakError`` otherwise."""
+        text = dumps(self.secrets.redact_value(value))
+        decoded: JsonValue = json.loads(text)
+        if self.secrets.leaks(text) or any(self.secrets.leaks(s) for s in _strings(decoded)):
+            raise SecretLeakError(f"{what}: a secret survived the redaction; nothing was written")
+        return text
+
     def _write(self, path: Path, value: JsonValue) -> None:
+        text = self.serialise(value, path.name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(self.secrets.redact(dumps(value)), encoding="utf-8")
+        path.write_text(text, encoding="utf-8")
 
     def log(self, line: str) -> None:
         """Append an event to the log and show it."""
         stamp = f"{self.clock()} " if self.clock else ""
         text = self.secrets.redact(f"{stamp}{line}")
+        if self.secrets.leaks(text):
+            raise SecretLeakError("run.log: a secret survived the redaction; nothing was written")
         self.root.mkdir(parents=True, exist_ok=True)
         with (self.root / "run.log").open("a", encoding="utf-8") as log:
             log.write(text + "\n")

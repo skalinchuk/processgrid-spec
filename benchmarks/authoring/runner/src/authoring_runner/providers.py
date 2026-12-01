@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -59,22 +60,56 @@ class UrllibTransport:
             return HttpResponse(error.code, dict(error.headers), error.read())
 
 
+REDACTED = "[redacted]"
+
+
+def _written_forms(value: str) -> set[str]:
+    """The forms a secret takes in text: as it is, JSON-escaped (with and without non-ASCII
+    escapes, as vendors send error bodies) and percent-encoded."""
+    forms = {
+        value,
+        json.dumps(value)[1:-1],
+        json.dumps(value, ensure_ascii=False)[1:-1],
+        urllib.parse.quote(value, safe=""),
+        urllib.parse.quote_plus(value, safe=""),
+    }
+    return {form for form in forms if form}
+
+
 class Secrets:
-    """Values that must never be written anywhere, and their removal from text."""
+    """Values that must never be written anywhere, and their removal from text and data."""
 
     def __init__(self) -> None:
-        self._values: set[str] = set()
+        self._forms: set[str] = set()
 
     def add(self, value: str) -> None:
         """Remember a secret value."""
         if value:
-            self._values.add(value)
+            self._forms |= _written_forms(value)
 
     def redact(self, text: str) -> str:
-        """``text`` with every secret value replaced."""
-        for value in self._values:
-            text = text.replace(value, "[redacted]")
+        """``text`` with every form of every secret value replaced, the longest first."""
+        for form in sorted(self._forms, key=len, reverse=True):
+            text = text.replace(form, REDACTED)
         return text
+
+    def redact_value(self, value: JsonValue) -> JsonValue:
+        """JSON data with every string redacted, object keys included, at any depth.
+
+        This works on the decoded strings, before serialisation, so the escaping of JSON
+        cannot hide a secret from it.
+        """
+        if isinstance(value, str):
+            return self.redact(value)
+        if isinstance(value, list):
+            return [self.redact_value(item) for item in value]
+        if isinstance(value, dict):
+            return {self.redact(key): self.redact_value(item) for key, item in value.items()}
+        return value
+
+    def leaks(self, text: str) -> bool:
+        """Whether ``text`` holds any form of any secret value."""
+        return any(form in text for form in self._forms)
 
 
 def _retry_after(headers: Mapping[str, str]) -> float | None:
@@ -120,8 +155,9 @@ class HttpClient:
                             status=response.status,
                         ) from error
                     return parsed, attempt
-                text = response.body.decode("utf-8", "replace")[:ERROR_BODY_LIMIT]
-                failure = f"HTTP {response.status}: {text}"
+                # Redacted before it is cut, so that the cut cannot leave part of a key.
+                text = self.secrets.redact(response.body.decode("utf-8", "replace"))
+                failure = f"HTTP {response.status}: {text[:ERROR_BODY_LIMIT]}"
                 if response.status not in TRANSIENT:
                     raise ModelError(self.secrets.redact(failure), status=response.status)
                 waited = _retry_after(response.headers)
