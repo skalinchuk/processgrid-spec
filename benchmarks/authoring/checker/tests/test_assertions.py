@@ -9,7 +9,7 @@ import pytest
 
 from authoring_checker import check_solution
 from authoring_checker.assertions import CronError, assertion_problem, cron_times, released
-from authoring_checker.instance import SchemaError, problem
+from authoring_checker.instances import problem
 from authoring_checker.task import Assertion
 
 from .conftest import dump, write_task
@@ -61,40 +61,40 @@ GOOD: dict[str, Any] = {"sampleId": "S-000101", "hazardClass": 4}
     ],
 )
 def test_a_type_accepts(value: Any) -> None:
-    assert problem(INPUT, value) is None
+    assert problem(value, INPUT) is None
 
 
 @pytest.mark.parametrize(
-    ("value", "reason"),
+    ("value", "where", "reason"),
     [
-        ({"hazardClass": 1}, "no member 'sampleId'"),
-        ({**GOOD, "sampleId": "S-00101"}, "shorter"),
-        ({**GOOD, "sampleId": "S-0001011"}, "longer"),
-        ({**GOOD, "sampleId": "X-000101"}, "does not match"),
-        ({**GOOD, "hazardClass": 5}, "greater than 4"),
-        ({**GOOD, "hazardClass": -1}, "less than 0"),
-        ({**GOOD, "hazardClass": 2.5}, "is number, not integer"),
-        ({**GOOD, "hazardClass": True}, "is boolean"),
-        ({**GOOD, "matrix": "urine"}, "enum"),
-        ({**GOOD, "takenAt": "yesterday"}, "not a date-time"),
-        ({**GOOD, "volume": 0}, "not greater than 0"),
-        ({**GOOD, "volume": 10}, "not less than 10"),
-        ({**GOOD, "volume": 0.25}, "multiple"),
-        ({**GOOD, "tags": []}, "fewer than 1"),
-        ({**GOOD, "tags": ["a", "b", "c"]}, "more than 2"),
-        ({**GOOD, "tags": ["a", "a"]}, "twice"),
-        ({**GOOD, "tags": [1]}, "/tags/0 is integer"),
-        ({**GOOD, "pair": ["x", "y"]}, "more than 1 items"),
-        ({**GOOD, "kind": "other"}, "is not 'sample'"),
-        ({**GOOD, "extra": {"abcd": 1}}, "not a valid name"),
-        ({**GOOD, "extra": {"a": "b"}}, "/extra/a is string"),
-        ({**GOOD, "either": 3}, "no branch"),
-        ({**GOOD, "unknown": 1}, "not allowed"),
+        ({"hazardClass": 1}, "", "'sampleId' is required"),
+        ({**GOOD, "sampleId": "S-00101"}, "/sampleId", "at least 8 characters"),
+        ({**GOOD, "sampleId": "S-0001011"}, "/sampleId", "at most 8 characters"),
+        ({**GOOD, "sampleId": "X-000101"}, "/sampleId", "pattern"),
+        ({**GOOD, "hazardClass": 5}, "/hazardClass", "at most 4"),
+        ({**GOOD, "hazardClass": -1}, "/hazardClass", "at least 0"),
+        ({**GOOD, "hazardClass": 2.5}, "/hazardClass", "not integer"),
+        ({**GOOD, "hazardClass": True}, "/hazardClass", "a boolean"),
+        ({**GOOD, "matrix": "urine"}, "/matrix", "one of"),
+        ({**GOOD, "takenAt": "yesterday"}, "/takenAt", "a date-time"),
+        ({**GOOD, "volume": 0}, "/volume", "greater than 0"),
+        ({**GOOD, "volume": 10}, "/volume", "less than 10"),
+        ({**GOOD, "volume": 0.25}, "/volume", "multiple"),
+        ({**GOOD, "tags": []}, "/tags", "at least 1 items"),
+        ({**GOOD, "tags": ["a", "b", "c"]}, "/tags", "at most 2 items"),
+        ({**GOOD, "tags": ["a", "a"]}, "/tags/1", "unique"),
+        ({**GOOD, "tags": [1]}, "/tags/0", "not string"),
+        ({**GOOD, "pair": ["x", "y"]}, "/pair/1", "no value"),
+        ({**GOOD, "kind": "other"}, "/kind", "must be"),
+        ({**GOOD, "extra": {"abcd": 1}}, "/extra/abcd", "not allowed"),
+        ({**GOOD, "extra": {"a": "b"}}, "/extra/a", "not integer"),
+        ({**GOOD, "either": 3}, "/either", "no branch"),
+        ({**GOOD, "unknown": 1}, "/unknown", "not declared"),
     ],
 )
-def test_a_type_rejects(value: Any, reason: str) -> None:
-    found = problem(INPUT, value)
-    assert found is not None and reason in found, found
+def test_a_type_rejects(value: Any, where: str, reason: str) -> None:
+    found = problem(value, INPUT)
+    assert found is not None and found.pointer == where and reason in found.reason, found
 
 
 @pytest.mark.parametrize(
@@ -113,22 +113,25 @@ def test_a_type_rejects(value: Any, reason: str) -> None:
 )
 def test_formats(form: str, good: str, bad: str) -> None:
     schema: dict[str, Any] = {"type": "string", "format": form}
-    assert problem(schema, good) is None
-    assert problem(schema, bad) is not None
+    assert problem(good, schema) is None
+    assert problem(bad, schema) is not None
 
 
-@pytest.mark.parametrize(
-    "schema", [[], {"$ref": "#/$defs/x"}, {"type": "string", "format": "colour"}]
-)
-def test_a_schema_outside_the_profile_is_reported(schema: Any) -> None:
-    with pytest.raises(SchemaError):
-        problem(schema, "red")
+def test_a_format_outside_the_profile_admits_no_value() -> None:
+    found = problem("red", {"type": "string", "format": "colour"})
+    assert found is not None and "not a format" in found.reason
+
+
+def test_one_of_is_a_union() -> None:
+    union: dict[str, Any] = {"oneOf": [{"type": "string"}, {"type": "boolean"}]}
+    assert problem(True, union) is None
+    assert problem(3, union) is not None
 
 
 def test_the_type_null_and_a_record_without_members() -> None:
-    assert problem({"type": "null"}, None) is None
-    assert problem({"type": "object", "additionalProperties": True}, {"a": 1}) is None
-    assert problem({"type": "boolean"}, True) is None
+    assert problem(None, {"type": "null"}) is None
+    assert problem({"a": 1}, {"type": "object", "additionalProperties": True}) is None
+    assert problem(True, {"type": "boolean"}) is None
 
 
 @pytest.mark.parametrize(
@@ -215,7 +218,8 @@ def test_assertion_problems_of_each_kind() -> None:
     assert check("rejects", "/input", {}) is None
     assert "accepts" in str(check("rejects", "/input", GOOD))
     assert "does not resolve" in str(check("accepts", "/broken", 1))
-    assert "not a type of the profile" in str(check("accepts", "/odd", "x"))
+    assert "not a format" in str(check("accepts", "/odd", "x"))
+    assert "not a schema" in str(check("accepts", "/uses", "x"))
     assert "nothing is at" in str(check("accepts", "/none", 1))
     assert check("cron", "/cron", "15 6 * * 1,2,3,4,5") is None
     assert "other times" in str(check("cron", "/cron", "15 6 * * 0-4"))

@@ -1,21 +1,46 @@
 """Whether a JSON value is valid against a self-contained schema of the type profile.
 
 Used to compare the values a task's behaviour cases give with the types the checked package
-declares for them. The keywords of the profile are applied as the profile defines them, with
-numbers compared exactly and `pattern` read as a portable regular expression. A `format` is not
-asserted, and a schema that still holds a `$ref` accepts every value there: the types the
-checker builds are self-contained, so neither occurs in what it compares.
+declares for them, and the values the assertions `accepts` and `rejects` of a task give with the
+types a solution declares. The keywords of the profile are applied as the profile defines them,
+with numbers compared exactly, lengths counted in code points, `pattern` read as a portable
+regular expression and every `format` of the profile asserted; a format the profile does not
+recognise admits no value. A schema that still holds a `$ref` accepts every value there: the types
+the checker builds are self-contained, so it does not occur in what it compares.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 
 from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.jsondata import Json, child, json_equal
+
+_DATE = r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])"
+_TIME = r"([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)"
+_DURATION = (
+    r"P((\d+Y(\d+M(\d+D)?)?|\d+M(\d+D)?|\d+D)(T(\d+H(\d+M(\d+S)?)?|\d+M(\d+S)?|\d+S))?"
+    r"|T(\d+H(\d+M(\d+S)?)?|\d+M(\d+S)?|\d+S)|\d+W)"
+)
+_LABEL = r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+_OCTET = r"(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
+# The formats of the type profile. Those of RFC 3339 are matched exactly; the others by their
+# shape, which is enough to tell a value of the format from one that is not.
+FORMATS: Mapping[str, re.Pattern[str]] = {
+    "date": re.compile(f"^{_DATE}$"),
+    "time": re.compile(f"^{_TIME}$"),
+    "date-time": re.compile(f"^{_DATE}[Tt]{_TIME}$"),
+    "duration": re.compile(f"^{_DURATION}$"),
+    "email": re.compile(r"^[^\s@]+@[^\s@]+$"),
+    "uri": re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:[^\s]*$"),
+    "uuid": re.compile(r"^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$"),
+    "ipv4": re.compile(f"^{_OCTET}(\\.{_OCTET}){{3}}$"),
+    "ipv6": re.compile(r"^[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*$"),
+    "hostname": re.compile(f"^{_LABEL}(\\.{_LABEL})*$"),
+}
 
 
 @dataclass(frozen=True)
@@ -37,7 +62,7 @@ def problem(value: Json, schema: Json, pointer: str = "") -> Problem | None:
     allowed = schema.get("enum")
     if isinstance(allowed, list) and not any(json_equal(value, a) for a in allowed):
         return Problem(pointer, f"the value must be one of {_render(allowed)}")
-    branches = schema.get("anyOf")
+    branches = schema.get("anyOf", schema.get("oneOf"))
     if isinstance(branches, list):
         found = [problem(value, branch, pointer) for branch in branches]
         if all(f is not None for f in found):
@@ -130,6 +155,13 @@ def _string(value: str, schema: dict[str, Json], pointer: str) -> Problem | None
     pattern = schema.get("pattern")
     if isinstance(pattern, str) and re.search(portable_regex(pattern), value) is None:
         return Problem(pointer, f"the string must match the pattern {_render(pattern)}")
+    form = schema.get("format")
+    if isinstance(form, str):
+        known = FORMATS.get(form)
+        if known is None:
+            return Problem(pointer, f"'{form}' is not a format of the type profile")
+        if known.match(value) is None:
+            return Problem(pointer, f"the string must be a {form}")
     return None
 
 

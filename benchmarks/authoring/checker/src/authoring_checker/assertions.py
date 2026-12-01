@@ -28,7 +28,7 @@ import re
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from authoring_checker.instance import SchemaError, problem
+from authoring_checker.instances import problem
 from authoring_checker.jsondata import Json, json_equal, resolve
 from authoring_checker.types import inline
 from authoring_checker.versions import Range, Version, parse_range, split_reference
@@ -155,10 +155,10 @@ def assertion_problem(assertion: Assertion, data: Mapping[str, Json]) -> str | N
     schema = inline(value, assertion.file, files)
     if schema is None:
         return f"the type at {assertion.pointer} has a reference that does not resolve"
-    try:
-        reason = problem(schema, assertion.value)
-    except SchemaError as error:
-        return f"the type at {assertion.pointer} is not a type of the profile: {error}"
+    if not isinstance(schema, dict):
+        return f"the type at {assertion.pointer} is not a schema"
+    found = problem(assertion.value, schema)
+    reason = None if found is None else f"{found.pointer or '/'}: {found.reason}"
     rendered = json.dumps(assertion.value, ensure_ascii=False, sort_keys=True)
     if assertion.op == "accepts" and reason is not None:
         return f"it rejects {rendered}: {reason}"
