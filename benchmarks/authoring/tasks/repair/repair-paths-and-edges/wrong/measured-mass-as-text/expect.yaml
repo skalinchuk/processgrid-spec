@@ -1,0 +1,4 @@
+check: validity
+code: PGV021
+pointer: /spec/steps/compare/with/measuredGrams
+because: compare-mass takes measuredGrams as a number; the string heavy is not one.
