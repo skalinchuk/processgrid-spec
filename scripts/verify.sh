@@ -42,7 +42,9 @@ Checks (all of them when none is named):
   benchmarks the authoring benchmark: ruff, pyright, mypy and pytest of the reference
              checker and the runner, the task set's tests, the TypeScript checker, the
              committed eligibility results and conformance result file, and every
-             committed run re-scored from its recordings
+             committed run listed in benchmarks/authoring/results/runs.json replayed
+             at the git tree it was measured at; the summary says how many were
+             replayed and whether a baseline was re-scored at this revision
 
 A check that finds nothing to check fails.
 TEXT
@@ -293,10 +295,18 @@ check_eligibility() {
 
 # check_recorded_runs: every committed run listed in benchmarks/authoring/results/runs.json is
 # there with all its files, every directory there is listed, and every run gives, re-scored from
-# its recordings without calling any model, exactly the numbers of its scores.json.
+# its recordings without calling any model, exactly the numbers of its scores.json. Its last line,
+# which says how many runs were replayed and whether a baseline was checked, is kept in
+# RECORDED_RUNS for the summary.
+RECORDED_RUNS=""
 check_recorded_runs() {
-  (cd "$ROOT/benchmarks/authoring/runner" \
-    && uv run --quiet --locked authoring-run committed --results ../results --bench ..)
+  local output status=0
+  output="$(cd "$ROOT/benchmarks/authoring/runner" \
+    && uv run --quiet --locked authoring-run committed --results ../results --bench .. 2>&1)" \
+    || status=1
+  printf '%s\n' "$output"
+  RECORDED_RUNS="$(printf '%s\n' "$output" | tail -n 1)"
+  return "$status"
 }
 
 check_benchmarks() {
@@ -329,11 +339,11 @@ check_benchmarks() {
   need node || return 1
   "$ROOT/benchmarks/authoring/checker-ts/verify.sh" || broken+=("checker-ts")
   check_eligibility || broken+=("eligibility")
-  check_recorded_runs || broken+=("recorded runs")
+  check_recorded_runs || broken+=("recorded runs (${RECORDED_RUNS})")
   local conformance
   conformance="$(in_checker authoring-check conformance --check 2>&1)" || broken+=("conformance")
   printf '%s\n' "$conformance"
-  conclude "${result}${coverage:+; coverage ${coverage}}; $(printf '%s\n' "$conformance" | tail -n 1)" \
+  conclude "${result}${coverage:+; coverage ${coverage}}; $(printf '%s\n' "$conformance" | tail -n 1); ${RECORDED_RUNS}" \
     "${broken[@]}"
 }
 

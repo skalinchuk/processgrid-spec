@@ -407,6 +407,8 @@ def test_benchmarks_check_runs_every_step(stubbed: Stubbed) -> None:
     assert code == 0, line
     assert line.startswith("PASS  benchmarks  12 passed in 1.00s; coverage 99.50%; ")
     assert "conformance: 12 cases agree" in line
+    # How many committed runs were replayed, and whether a baseline was checked.
+    assert line.endswith(f"; {COMMITTED_VERDICT}")
     calls = stubbed.calls()
     for step in (
         f"{CHECKER} :: run --locked ruff check .",
@@ -436,7 +438,13 @@ BENCHMARK_STEPS: list[tuple[dict[str, str], str]] = [
     ({"STUB_CHECKER_TS_STATUS": "1"}, "failed: checker-ts"),
     ({"STUB_FAIL": "* authoring-check expressions *"}, "failed: eligibility"),
     ({"STUB_ELIGIBILITY_DIFFERS": "1"}, "failed: eligibility"),
-    ({"STUB_FAIL": "* authoring-run committed *"}, "failed: recorded runs"),
+    (
+        {
+            "STUB_FAIL": "* authoring-run committed *",
+            "STUB_FAIL_OUTPUT": "committed runs: 1 failed",
+        },
+        "failed: recorded runs (committed runs: 1 failed)",
+    ),
     ({"STUB_FAIL": "* authoring-check conformance --check"}, "failed: conformance"),
 ]
 

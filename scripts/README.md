@@ -29,7 +29,7 @@ Run it from any directory of the checkout; `make verify` does the same.
 | `shell` | `shellcheck` over `scripts/*.sh` | shellcheck |
 | `workflows` | `actionlint` over `.github/workflows/` | actionlint |
 | `spikes` | the `verify.sh` of every spike in [`spikes/`](../spikes/README.md), one after another, each in its own directory | uv, Node.js and npm, and network access the first time a spike installs its pinned packages |
-| `benchmarks` | the [reference checker of the authoring benchmark](../benchmarks/authoring/checker/README.md): `ruff check`, `ruff format --check`, `pyright`, `mypy`, `pytest` with its coverage floor, and `authoring-check conformance --check`, which runs the validation cases the checker implements and compares the result with `conformance/results/reference-checker.json` | uv |
+| `benchmarks` | the [reference checker of the authoring benchmark](../benchmarks/authoring/checker/README.md): `ruff check`, `ruff format --check`, `pyright`, `mypy`, `pytest` with its coverage floor, and `authoring-check conformance --check`, which runs the validation cases the checker implements and compares the result with `conformance/results/reference-checker.json`; the same checks of the benchmark's runner, the tests of the task set, the TypeScript checker, the committed eligibility results, and `authoring-run committed`, which checks the index of the committed runs, replays every run at the git tree it was measured at and re-scores the baseline, if one is named, at the current revision | uv, Node.js, and the whole git history for the replay |
 
 Each check prints one line, `PASS|FAIL  <name>  <summary>`, and the run ends with a verdict line that names the revision, with `-dirty` when the work tree has changes. The exit status is `0` when every check passed, `1` when a check failed and `2` for an unknown check name. The full output of each check is kept in a log file whose path is printed on failure: under `.verify-logs/` when git ignores that directory, otherwise under `${TMPDIR:-/tmp}`; `VERIFY_LOG_DIR` overrides both.
 
@@ -42,7 +42,9 @@ A check fails when it cannot do its work, and never passes for want of something
 - `shell` fails when there is no script;
 - `workflows` fails when `.github/workflows/ci.yml` is missing;
 - `spikes` fails when there is no spike, and when a spike has no `verify.sh`;
-- `benchmarks` fails when the checker project is missing and when no test passed.
+- `benchmarks` fails when the checker project is missing, when no test passed and when the index of the committed runs lists no run.
+
+The summary of `benchmarks` ends with the verdict of `authoring-run committed`: how many committed runs were replayed at their own trees, and which baseline, if any, was re-scored at the current revision.
 
 The summary of `spikes` names each spike with `PASS` or `FAIL`, and the check passes only when the `verify.sh` of every spike exited with `0`. A spike that keeps logs of its own is given the directory `spikes-<name>` next to the log of the check, through `VERIFY_LOG_DIR`.
 
