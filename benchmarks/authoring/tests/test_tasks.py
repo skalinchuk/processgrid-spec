@@ -307,6 +307,39 @@ def test_the_guides_are_of_comparable_length() -> None:
     assert max(words.values()) <= 1.2 * min(words.values()), words
 
 
+_EXPRESSION = re.compile(r"\$\{\s*(.+?)\s*\}(?!\})")
+_PLAIN_PATH = re.compile(r"[A-Za-z_][\w.\[\]]*")
+
+
+def answers_in(text: str, expressions: set[str]) -> list[str]:
+    """The expressions that appear in ``text``, spaces ignored."""
+    flat = re.sub(r"\s+", "", text)
+    return sorted(e for e in expressions if re.sub(r"\s+", "", e) in flat)
+
+
+def reference_expressions(lang: str) -> set[str]:
+    """Every expression of a reference solution in ``lang`` that is more than a plain path."""
+    found: set[str] = set()
+    for path in TASKS.glob(f"*/*/solutions/{lang}/**/*.yaml"):
+        for match in _EXPRESSION.finditer(path.read_text(encoding="utf-8")):
+            expression = match.group(1)
+            if not _PLAIN_PATH.fullmatch(expression):
+                found.add(expression)
+    return found
+
+
+def test_answers_in_finds_an_expression_whatever_its_spacing() -> None:
+    expressions = {"a - b > 172800000", "c == d"}
+    assert answers_in("Elapsed: `a -  b >172800000`.", expressions) == ["a - b > 172800000"]
+    assert answers_in("Elapsed: `a - b > 86400000`.", expressions) == []
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_no_guide_holds_an_answer_of_a_task(lang: str) -> None:
+    guide = (BENCH / "guides" / f"{lang}.md").read_text(encoding="utf-8")
+    assert answers_in(guide, reference_expressions(lang)) == []
+
+
 def test_the_guides_have_the_same_sections() -> None:
     def headings(lang: str) -> list[str]:
         text = (BENCH / "guides" / f"{lang}.md").read_text(encoding="utf-8")

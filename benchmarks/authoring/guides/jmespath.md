@@ -24,7 +24,7 @@ A field that the schema does not list in `required` may be absent; reading it gi
 
 ## Lists
 
-- filter: ``input.samples[?discarded == `false`]``, `input.samples[?!discarded]`; inside the brackets, field names refer to the item, and only the item is visible;
+- filter: ``input.vials[?cracked == `false`]``, `input.vials[?!cracked]`; inside the brackets, field names refer to the item, and only the item is visible;
 - project: `input.samples[*].sampleId`; filter then project: `steps.all.output[?!ok].sampleId`; a filter or projection always gives a list, also of one item or of none;
 - any, every: `` length(xs[?value > upper]) > `0` ``, `` length(xs[?!ok]) == `0` ``;
 - count: `length(xs[?ok])`; size and emptiness: `length(xs)`, `` length(xs) == `0` ``;
@@ -48,11 +48,11 @@ There are no timestamps and no durations. Times are strings, and strings do not 
 
 ## Building objects
 
-A multiselect hash builds an object: ``{sampleId: input.sampleId, factor: steps.plan.output.factor, needsDilution: steps.plan.output.factor > `1`}``; keys are bare names. In a manifest the same can often be written as a YAML object whose members are whole values, which is simpler. `merge(a, b)` merges objects.
+A multiselect hash builds an object: ``{vialId: input.vialId, volume: steps.measure.output.volume, needsTopUp: steps.measure.output.volume < `5`}``; keys are bare names. In a manifest the same can often be written as a YAML object whose members are whole values, which is simpler. `merge(a, b)` merges objects.
 
 ## Unions
 
-A value whose schema is an `anyOf` of objects told apart by a `const` member (the tag) is a union. Test the tag before relying on a field of one variant: `steps.read.output.status == 'fault' && starts_with(steps.read.output.faultCode, 'E9')`. When the left side of `&&` is false the right side is not evaluated, so a function is never given the `null` of a missing field. Reading a field that the current variant does not have gives `null` rather than an error, so a forgotten tag test is not reported.
+A value whose schema is an `anyOf` of objects told apart by a `const` member (the tag) is a union. Test the tag before relying on a field of one variant: `steps.scan.output.state == 'error' && starts_with(steps.scan.output.errorCode, 'W')`. When the left side of `&&` is false the right side is not evaluated, so a function is never given the `null` of a missing field. Reading a field that the current variant does not have gives `null` rather than an error, so a forgotten tag test is not reported.
 
 ## What the language cannot do
 

@@ -24,9 +24,9 @@ A field that the schema does not list in `required` may be absent; reading it gi
 
 ## Lists
 
-- filter: `input.samples[discarded = false]`; inside the brackets, field names refer to the item, and `$$` to the document: `input.samples[grams >= $$.input.minimumGrams]`;
+- filter: `input.vials[cracked = false]`; inside the brackets, field names refer to the item, and `$$` to the document: `input.samples[grams >= $$.input.minimumGrams]`;
 - project: `input.samples.sampleId`; filter then project: `steps.all.output[ok = false].sampleId`;
-- **one item is not a list**: a path or a filter that selects exactly one item gives that item, not an array of one, and selecting none gives no value, not `[]`. Where a list is required — the `items` of a map, a member of type array — wrap the expression in an array constructor: `[input.samples[discarded = false]]`, `[xs[ok = false].sampleId]`; that gives `[]`, `[x]` or `[x, y]`;
+- **one item is not a list**: a path or a filter that selects exactly one item gives that item, not an array of one, and selecting none gives no value, not `[]`. Where a list is required — the `items` of a map, a member of type array — wrap the expression in an array constructor: `[input.vials[cracked = false]]`, `[xs[ok = false].sampleId]`; that gives `[]`, `[x]` or `[x, y]`;
 - any, every: `$count(xs[value > upper]) > 0`; `$count(xs[$not(ok)]) = 0`; for a list of strings, `$` is the item: `$count(input.expected[$not($ in $$.state.received)]) = 0`;
 - count: `$count(xs[ok])`; size and emptiness: `$count(xs)`, `$count(xs) = 0`;
 - index: `xs[0]`, `xs[-1]` for the last; an index beyond the end gives no value;
@@ -43,15 +43,15 @@ Numbers are binary floating point: `0.1 + 0.2 = 0.3` is `false`. Money is an int
 
 ## Timestamps and durations
 
-There is no timestamp type. Convert an RFC 3339 string to milliseconds since 1970 with `$toMillis(input.receivedAt)`; that compares instants correctly across offsets. Durations are numbers of milliseconds: 48 hours is `172800000`. Elapsed time: `$toMillis(input.receivedAt) - $toMillis(input.collectedAt) > 172800000`. Back to a string: `$fromMillis(ms)` gives a UTC time with milliseconds, `2026-03-01T10:00:00.000Z`. Never compare the strings themselves: times with different offsets do not sort as text.
+There is no timestamp type. Convert an RFC 3339 string to milliseconds since 1970 with `$toMillis(input.receivedAt)`; that compares instants across offsets, but only to the millisecond: digits of the seconds after the third decimal are dropped, so two times less than a millisecond apart become equal. Durations are numbers of milliseconds: 24 hours is `86400000`. Elapsed time: `$toMillis(input.receivedAt) - $toMillis(input.collectedAt) > 86400000`, exact when neither time has more than three decimals. Back to a string: `$fromMillis(ms)` gives a UTC time with milliseconds, `2026-03-01T10:00:00.000Z`. Never compare the strings themselves: times with different offsets do not sort as text.
 
 ## Building objects
 
-An object constructor builds an object: `{"sampleId": input.sampleId, "factor": steps.plan.output.factor, "needsDilution": steps.plan.output.factor > 1}`; keys are quoted strings. A member whose value is undefined is left out of the object. In a manifest the same can often be written as a YAML object whose members are whole values, which is simpler. `$merge([a, b])` merges objects.
+An object constructor builds an object: `{"vialId": input.vialId, "volume": steps.measure.output.volume, "needsTopUp": steps.measure.output.volume < 5}`; keys are quoted strings. A member whose value is undefined is left out of the object. In a manifest the same can often be written as a YAML object whose members are whole values, which is simpler. `$merge([a, b])` merges objects.
 
 ## Unions
 
-A value whose schema is an `anyOf` of objects told apart by a `const` member (the tag) is a union. Test the tag before relying on a field of one variant: `steps.read.output.status = "fault" and $substring(steps.read.output.faultCode, 0, 2) = "E9"`. Reading a field that the current variant does not have gives no value rather than an error, so a forgotten tag test is not reported; it silently gives `false` or no value.
+A value whose schema is an `anyOf` of objects told apart by a `const` member (the tag) is a union. Test the tag before relying on a field of one variant: `steps.scan.output.state = "error" and $substring(steps.scan.output.errorCode, 0, 1) = "W"`. Reading a field that the current variant does not have gives no value rather than an error, so a forgotten tag test is not reported; it silently gives `false` or no value.
 
 ## What the language cannot do
 
@@ -67,6 +67,7 @@ Exact decimal arithmetic cannot be written: numbers are binary floating point, a
 - `$exists()` is `true` for `null`.
 - Inside a filter a bare name is a field of the item; reach the scopes with `$$`.
 - Comparing timestamps as strings; use `$toMillis()`.
+- Trusting `$toMillis()` below a millisecond: it drops the further digits of the seconds.
 - `+` does not join strings: use `&`.
 
 ## Idioms
@@ -86,6 +87,6 @@ Exact decimal arithmetic cannot be written: numbers are binary floating point, a
 | Largest value | `$max(xs.value)` |
 | Sum of a list | `$sum([xs.value])` |
 | Starts with | `$substring(input.code, 0, 5) = "TEMP-"` |
-| Elapsed time | `$toMillis(input.end) - $toMillis(input.start) > 172800000` |
+| Elapsed time | `$toMillis(input.end) - $toMillis(input.start) > 86400000` |
 | Field of a union variant | `r.status = "fault" and r.faultCode = "E1"` |
 | New object | `{"id": input.id, "ok": steps.check.output.ok}` |

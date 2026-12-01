@@ -26,7 +26,7 @@ A field that the schema does not list in `required` may be absent, and reading i
 
 The comprehension macros take an iteration variable as their first argument:
 
-- filter: `input.samples.filter(s, !s.discarded)`;
+- filter: `input.vials.filter(v, !v.cracked)`;
 - project: `input.samples.map(s, s.sampleId)`; filter then project: `xs.filter(r, !r.ok).map(r, r.sampleId)`;
 - any, every: `xs.exists(r, r.value > r.upper)`, `xs.all(id, id in state.receivedIds)`; `all` of an empty list is `true`;
 - count: `xs.filter(r, r.ok).size()`; size and emptiness: `size(xs)`, `xs.size() == 0`;
@@ -47,15 +47,15 @@ Inside a predicate the other scopes stay visible: `input.samples.filter(s, s.gra
 
 ## Timestamps and durations
 
-A string in RFC 3339 becomes a timestamp with `timestamp(input.receivedAt)`; durations are written `duration('48h')`, `duration('90s')`, `duration('1h30m')`. Timestamps compare across offsets as instants: `timestamp(a) < timestamp(b)`. Subtracting two timestamps gives a duration: `timestamp(input.receivedAt) - timestamp(input.collectedAt) > duration('48h')`. Add a duration to a timestamp: `timestamp(input.createdAt) + duration('24h')`. There are no accessors for the year, the day of the week or the hour, and no clock.
+A string in RFC 3339 becomes a timestamp with `timestamp(input.receivedAt)`; durations are written `duration('24h')`, `duration('90s')`, `duration('1h30m')`. Timestamps compare across offsets as instants: `timestamp(a) < timestamp(b)`. Subtracting two timestamps gives a duration: `timestamp(input.receivedAt) - timestamp(input.collectedAt) > duration('24h')`. Add a duration to a timestamp: `timestamp(input.createdAt) + duration('12h')`. There are no accessors for the year, the day of the week or the hour, and no clock.
 
 ## Building objects
 
-A map literal with string-literal keys builds an object: `{'sampleId': input.sampleId, 'factor': steps.plan.output.factor, 'needsDilution': steps.plan.output.factor > 1}`. In a manifest the same can often be written as a YAML object whose members are whole values, which is simpler. An object cannot be merged with another: write it field by field.
+A map literal with string-literal keys builds an object: `{'vialId': input.vialId, 'volume': steps.measure.output.volume, 'needsTopUp': steps.measure.output.volume < 5}`. In a manifest the same can often be written as a YAML object whose members are whole values, which is simpler. An object cannot be merged with another: write it field by field.
 
 ## Unions
 
-A value whose schema is an `anyOf` of objects told apart by a `const` member (the tag) is a union. The tag and the fields common to every variant can be read directly; a field of only some variants must be guarded by a test of the tag first: `steps.read.output.status == 'fault' && steps.read.output.faultCode.startsWith('E9')`, or `p.method == 'card' ? p.last4 : p.iban`. Reading a variant's field without the test is reported before running.
+A value whose schema is an `anyOf` of objects told apart by a `const` member (the tag) is a union. The tag and the fields common to every variant can be read directly; a field of only some variants must be guarded by a test of the tag first: `steps.scan.output.state == 'error' && steps.scan.output.errorCode.startsWith('W')`, or `p.method == 'card' ? p.last4 : p.iban`. Reading a variant's field without the test is reported before running.
 
 ## What the language cannot do
 
@@ -91,6 +91,6 @@ There is no sum and no fold: the total of a list of numbers cannot be computed i
 | Largest value | `math.greatest(xs.map(r, r.value))` |
 | Sum of a list | not expressible |
 | Starts with | `input.code.startsWith('TEMP-')` |
-| Elapsed time | `timestamp(input.end) - timestamp(input.start) > duration('48h')` |
+| Elapsed time | `timestamp(input.end) - timestamp(input.start) > duration('24h')` |
 | Field of a union variant | `r.status == 'fault' && r.faultCode == 'E1'` |
 | New object | `{'id': input.id, 'ok': steps.check.output.ok}` |
