@@ -70,3 +70,30 @@ def test_what_is_not_a_version_or_range() -> None:
     assert not parse_range("^1").empty  # type: ignore[union-attr]
     assert split_reference("name") is None
     assert split_reference("name@^1") == ("name", "^1")
+
+
+@pytest.mark.parametrize(
+    ("text", "empty"),
+    [
+        (">=2.0.0 <1.0.0", True),
+        # No version without a pre-release lies between, and the range names no pre-release.
+        (">1.0.0 <1.0.1", True),
+        ("<0.0.0", True),
+        (">=1.0.0 <1.0.0", True),
+        ("<=1.0.0 >1.0.0", True),
+        (">1.0.0 <1.0.2", False),
+        (">=1.0.0 <1.0.1", False),
+        ("<0.0.1", False),
+        ("<0.0.0-alpha", False),
+        (">=1.0.1-rc.1 <1.0.1", False),
+        (">1.0.0-rc.1 <1.0.0-rc.2", False),
+        (">=1.0.0-rc.2 <1.0.0-rc.1", True),
+        (">=1.0.0-rc.1 <1.0.0", False),
+        ("^1", False),
+        ("<1.0.0", False),
+    ],
+)
+def test_a_range_is_empty_when_no_admissible_version_lies_in_it(text: str, empty: bool) -> None:
+    found = parse_range(text)
+    assert found is not None
+    assert found.empty is empty

@@ -1,0 +1,91 @@
+formatVersion: 1
+id: validation-reference-range-between-adjacent-versions
+type: validation
+title: A range between two adjacent versions
+description: "`>1.0.0 <1.0.1` admits no version: no version without a pre-release lies above `1.0.0` and below `1.0.1`, and the range names no pre-release, so none of those can satisfy it either. The range is empty whatever versions the package holds, and the reference is also unresolved: both are reported at `uses`."
+tags:
+  - references
+rules:
+  - PGV014
+  - PGV015
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@>1.0.0 <1.0.1
+            with:
+              vialId: "${ input.vialId }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV014
+      pointer: "/spec/steps/measure/uses"
+      source: processes/check-vial.yaml
+      severity: error
+    - code: PGV015
+      pointer: "/spec/steps/measure/uses"
+      source: processes/check-vial.yaml
+      severity: error

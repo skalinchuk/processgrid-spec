@@ -4110,6 +4110,14 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-reference-range-below-the-least-version",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-reference-range-between-adjacent-versions",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-reference-to-another-kind",
       "outcome": "pass"
     },
@@ -4842,8 +4850,8 @@
     }
   ],
   "totals": {
-    "cases": 988,
-    "pass": 106,
+    "cases": 990,
+    "pass": 108,
     "fail": 0,
     "skip": 882,
     "error": 0

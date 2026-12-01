@@ -100,6 +100,26 @@ def test_long_name_and_empty_range() -> None:
     ]
 
 
+@pytest.mark.parametrize("range_", [">1.0.0 <1.0.1", "<0.0.0"])
+def test_a_range_without_an_admissible_version_is_empty_whatever_the_package_holds(
+    range_: str,
+) -> None:
+    steps = {"first": {"kind": "skill", "uses": f"measure@{range_}", "next": "done"}}
+    steps["done"] = end({})
+    assert codes(run({"p.yaml": process(steps), "s.yaml": MEASURE})) == [
+        ("PGV014", "/spec/steps/first/uses"),
+        ("PGV015", "/spec/steps/first/uses"),
+    ]
+
+
+def test_a_range_with_an_admissible_version_is_not_empty() -> None:
+    steps = {"first": {"kind": "skill", "uses": "measure@>1.0.0 <1.0.2", "next": "done"}}
+    steps["done"] = end({})
+    assert codes(run({"p.yaml": process(steps), "s.yaml": MEASURE})) == [
+        ("PGV015", "/spec/steps/first/uses"),
+    ]
+
+
 def test_unchecked_manifest_is_not_reported() -> None:
     steps = {"first": {"kind": "skill", "uses": "measure@^1", "next": "done"}, "done": end({})}
     result = check_static(

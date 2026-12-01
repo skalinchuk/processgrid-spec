@@ -4122,6 +4122,16 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV014, PGV015"
     },
     {
+      "id": "validation-reference-range-below-the-least-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV014, PGV015"
+    },
+    {
+      "id": "validation-reference-range-between-adjacent-versions",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV014, PGV015"
+    },
+    {
       "id": "validation-reference-to-another-kind",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV016"
@@ -4861,10 +4871,10 @@
     }
   ],
   "totals": {
-    "cases": 988,
+    "cases": 990,
     "pass": 87,
     "fail": 0,
-    "skip": 901,
+    "skip": 903,
     "error": 0
   }
 }

@@ -60,10 +60,22 @@ class Range:
 
     @property
     def empty(self) -> bool:
-        """Whether the bounds admit no version at all: a lower bound not below an upper one."""
-        lows = [b.version.key() for b in self.bounds if b.lower]
-        highs = [b.version.key() for b in self.bounds if not b.lower]
-        return bool(lows and highs and max(lows) >= min(highs))
+        """Whether no version at all satisfies the range, under the rule for pre-releases.
+
+        The bounds are a lower bound, closed, and upper bounds, open, so the range admits a
+        version exactly when it admits the least candidate of each kind at its lower end: the
+        least version without a pre-release that is not below the lower bound (`0.0.0` when
+        there is none), and, for each core whose pre-release the range names, the least
+        version with that core and a pre-release that is not below the lower bound.
+        """
+        lows = [b.version for b in self.bounds if b.lower]
+        # Without a lower bound, the least version of all: `0.0.0-0`.
+        low = max(lows, key=Version.key) if lows else Version(0, 0, 0, ("0",))
+        candidates = [Version(*low.core)]
+        for core in self.pre_cores:
+            least = Version(*core, ("0",))
+            candidates.append(low if low.pre and low.core == core else least)
+        return not any(self.admits(c) for c in candidates)
 
     def admits(self, version: Version) -> bool:
         """Whether a version satisfies the range."""

@@ -292,6 +292,70 @@
       ]
     },
     {
+      "id": "validation-reference-range-below-the-least-version",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV014",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        },
+        {
+          "code": "PGV015",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV014",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        },
+        {
+          "code": "PGV015",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-reference-range-between-adjacent-versions",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV014",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        },
+        {
+          "code": "PGV015",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV014",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        },
+        {
+          "code": "PGV015",
+          "pointer": "/spec/steps/measure/uses",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-reference-to-another-kind",
       "outcome": "pass",
       "expected": [
