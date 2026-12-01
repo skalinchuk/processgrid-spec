@@ -74,3 +74,69 @@ checks:
         - uses: check-order@^1
           check: output
       because: check-order checks the output.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/description
+      op: exists
+      because: The agent is described.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        reagent: acetonitrile
+        quantity: 1
+      because: A quantity of 1 is valid.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        reagent: acetonitrile
+        quantity: 0
+      because: The quantity is at least 1.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        reagent: acetonitrile
+        quantity: 1.5
+      because: The quantity is an integer.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        reagent: acetonitrile
+        quantity: 1
+        grade: HPLC
+      because: The input has no other members.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/output
+      op: accepts
+      value:
+        orderId: O-1
+        supplier: Example
+        totalCents: 0
+      because: A total of 0 is valid.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        orderId: O-1
+        supplier: Example
+        totalCents: -1
+      because: The total is at least 0.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        orderId: O-1
+        supplier: Example
+      because: The total is required.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/skills
+      op: contains
+      value: place-order@^2
+      because: It may call place-order, any 2.x version.
+    - file: agents/reagent-buyer.yaml
+      pointer: /spec/skills
+      op: contains
+      value: search-catalogue@^1
+      because: It may call search-catalogue, any 1.x version.

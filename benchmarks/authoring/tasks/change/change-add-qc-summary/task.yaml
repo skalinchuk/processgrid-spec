@@ -59,6 +59,16 @@ checks:
           controlLot: ${ input.controlLot }
         next: done
       because: measure is unchanged.
+    - file: processes/qc-run.yaml
+      pointer: /spec/output/properties/outOfRange
+      op: rejects
+      value: -1
+      because: outOfRange is at least 0.
+    - file: processes/qc-run.yaml
+      pointer: /spec/output/properties/outOfRange
+      op: accepts
+      value: 0
+      because: outOfRange may be 0.
   behaviour:
     - file: processes/qc-run.yaml
       pointer: /spec/steps/done/output/outOfRange

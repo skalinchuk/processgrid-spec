@@ -1,0 +1,2 @@
+check: assertions
+because: The quantity is at least 1.

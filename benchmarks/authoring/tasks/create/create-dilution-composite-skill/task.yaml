@@ -40,8 +40,8 @@ checks:
       because: The first element is measure.
     - file: skills/prepare-dilution.yaml
       pointer: /spec/implementation/steps/0/uses
-      op: matches
-      value: ^measure-concentration@
+      op: reference
+      value: measure-concentration@^1
       because: measure calls measure-concentration.
     - file: skills/prepare-dilution.yaml
       pointer: /spec/implementation/steps/1/id
@@ -50,8 +50,8 @@ checks:
       because: The second element is plan.
     - file: skills/prepare-dilution.yaml
       pointer: /spec/implementation/steps/1/uses
-      op: matches
-      value: ^compute-dilution@
+      op: reference
+      value: compute-dilution@^1
       because: plan calls compute-dilution.
     - file: skills/prepare-dilution.yaml
       pointer: /spec/implementation/steps/1/with/mgPerLitre
@@ -64,6 +64,84 @@ checks:
       value:
         - network.read
       because: The elements have exactly the effect network.read.
+    - file: skills/prepare-dilution.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.0.0
+      because: The version asked for is 1.0.0.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/description
+      op: exists
+      because: The skill has a description.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        sampleId: S-1
+        targetMgPerLitre: 0.001
+      because: Any target above 0 is valid.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-1
+        targetMgPerLitre: 0
+      because: The target is greater than 0.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-1
+      because: The target is required.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-1
+        targetMgPerLitre: 1
+        unit: mg/l
+      because: The input has no other members.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/output
+      op: accepts
+      value:
+        sampleId: S-1
+        factor: 1
+        needsDilution: false
+      because: A factor of 1 is valid.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        sampleId: S-1
+        factor: 0
+        needsDilution: false
+      because: The factor is at least 1.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        sampleId: S-1
+        factor: 1.5
+        needsDilution: true
+      because: The factor is an integer.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        sampleId: S-1
+        factor: 2
+      because: needsDilution is required.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/0/with/sampleId
+      op: matches
+      value: ^\$\{\s*input\.sampleId\s*\}$
+      because: measure passes the sample identifier of the input.
+    - file: skills/prepare-dilution.yaml
+      pointer: /spec/implementation/steps/1/with/targetMgPerLitre
+      op: matches
+      value: ^\$\{\s*input\.targetMgPerLitre\s*\}$
+      because: plan passes the target of the input.
   behaviour:
     - file: skills/prepare-dilution.yaml
       pointer: /spec/implementation/result

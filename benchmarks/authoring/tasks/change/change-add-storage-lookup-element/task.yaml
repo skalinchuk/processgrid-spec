@@ -41,8 +41,8 @@ checks:
       because: The second element is storage.
     - file: skills/label-sample.yaml
       pointer: /spec/implementation/steps/1/uses
-      op: matches
-      value: ^lookup-storage@
+      op: reference
+      value: lookup-storage@^1
       because: storage calls lookup-storage.
     - file: skills/label-sample.yaml
       pointer: /spec/implementation/steps/1/with/matrix

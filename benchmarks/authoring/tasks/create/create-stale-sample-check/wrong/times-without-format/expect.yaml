@@ -1,0 +1,2 @@
+check: assertions
+because: collectedAt and receivedAt are RFC 3339 date-times, not any string.

@@ -60,14 +60,83 @@ checks:
       because: reject fails with sample-too-old.
     - file: processes/sample-logging.yaml
       pointer: /spec/steps/log/uses
-      op: matches
-      value: ^log-sample@
+      op: reference
+      value: log-sample@^1
       because: log calls log-sample.
     - file: processes/sample-logging.yaml
       pointer: /spec/steps/done/output/labNumber
       op: matches
       value: ^\$\{\s*steps\.log\.output\.labNumber\s*\}$
       because: done returns the lab number.
+    - file: processes/sample-logging.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.0.0
+      because: The version asked for is 1.0.0.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/errors/sample-too-old/description
+      op: exists
+      because: sample-too-old is described.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        sampleId: S-000401
+        collectedAt: '2026-05-01T10:00:00Z'
+        receivedAt: '2026-05-03T10:00:00+02:00'
+      because: RFC 3339 times with any offset are valid.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000401
+        collectedAt: '2026-05-01T10:00:00Z'
+        receivedAt: 2026-05-03 10:00
+      because: A time is an RFC 3339 date-time.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000401
+        collectedAt: 1 May 2026
+        receivedAt: '2026-05-03T10:00:00+02:00'
+      because: A time is an RFC 3339 date-time.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000401
+        collectedAt: '2026-05-01T10:00:00Z'
+      because: receivedAt is required.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        sampleId: S-000401
+        collectedAt: '2026-05-01T10:00:00Z'
+        receivedAt: '2026-05-03T10:00:00+02:00'
+        courier: X
+      because: The input has no other members.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/output
+      op: rejects
+      value: {}
+      because: labNumber is required.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/log/with/sampleId
+      op: matches
+      value: ^\$\{\s*input\.sampleId\s*\}$
+      because: log passes the sample identifier.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/log/with/collectedAt
+      op: matches
+      value: ^\$\{\s*input\.collectedAt\s*\}$
+      because: log passes the time of collection.
+    - file: processes/sample-logging.yaml
+      pointer: /spec/steps/log/with/receivedAt
+      op: matches
+      value: ^\$\{\s*input\.receivedAt\s*\}$
+      because: log passes the time of receipt.
   behaviour:
     - file: processes/sample-logging.yaml
       pointer: /spec/steps/checkAge/cases/0/when

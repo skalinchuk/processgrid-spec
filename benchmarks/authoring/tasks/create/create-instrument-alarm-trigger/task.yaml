@@ -70,6 +70,56 @@ checks:
       op: matches
       value: ^\$\{\s*trigger\.payload\.severity\s*\}$
       because: The input takes the severity from the payload.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: accepts
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+      because: An alarm without acknowledged is valid.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: accepts
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+        acknowledged: true
+      because: An acknowledged alarm is valid.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: minor
+      because: The severity is info, warning or critical.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        severity: warning
+      because: The code is required.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+        acknowledged: 'yes'
+      because: acknowledged is a boolean.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+        room: B2
+      because: The payload has no other members.
   behaviour:
     - file: triggers/instrument-alarms.yaml
       pointer: /spec/filter

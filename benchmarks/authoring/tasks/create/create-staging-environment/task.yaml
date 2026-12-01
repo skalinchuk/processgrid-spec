@@ -97,9 +97,33 @@ checks:
       value: 2
       because: Exactly two effects are allowed.
     - file: environments/staging.yaml
-      pointer: /spec/payloadCapture
+      pointer: /spec/payloadCapture/inputs
       op: equals
-      value:
-        inputs: full
-        outputs: digest
-      because: Inputs in full, outputs as digests.
+      value: full
+      default: full
+      because: Inputs are kept in full.
+    - file: environments/staging.yaml
+      pointer: /spec/payloadCapture/outputs
+      op: equals
+      value: digest
+      because: Outputs are kept only as digests.
+    - file: connections/staging-model.yaml
+      pointer: /spec/configuration/provider
+      op: equals
+      value: example
+      because: The provider is example.
+    - file: connections/staging-model.yaml
+      pointer: /spec/configuration/endpoint
+      op: equals
+      value: https://models.example.com/v1
+      because: The endpoint is https://models.example.com/v1.
+    - file: environments/staging.yaml
+      pointer: /spec/effects/allow
+      op: contains
+      value: database.read
+      because: Reading databases is allowed.
+    - file: environments/staging.yaml
+      pointer: /spec/effects/allow
+      op: contains
+      value: model.invoke
+      because: Invoking a model is allowed.

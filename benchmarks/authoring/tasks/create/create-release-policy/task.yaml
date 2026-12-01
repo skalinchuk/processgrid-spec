@@ -69,3 +69,9 @@ checks:
       pointer: /spec/gates/simulation
       op: absent
       because: No simulation gate is asked for.
+    - file: policies/prod-release.yaml
+      pointer: /spec/allowUnreleased
+      op: equals
+      value: false
+      default: false
+      because: Unreleased versions are not allowed.

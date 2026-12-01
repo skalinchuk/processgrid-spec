@@ -35,8 +35,8 @@ checks:
       because: The run starts with register.
     - file: processes/sample-intake.yaml
       pointer: /spec/steps/register/uses
-      op: matches
-      value: ^register-sample@
+      op: reference
+      value: register-sample@^1
       because: register calls register-sample.
     - file: processes/sample-intake.yaml
       pointer: /spec/steps/screen/kind
@@ -60,8 +60,8 @@ checks:
       because: Every other sample is scheduled.
     - file: processes/sample-intake.yaml
       pointer: /spec/steps/schedule/uses
-      op: matches
-      value: ^schedule-analysis@
+      op: reference
+      value: schedule-analysis@^1
       because: schedule calls schedule-analysis.
     - file: processes/sample-intake.yaml
       pointer: /spec/steps/schedule/with/labNumber

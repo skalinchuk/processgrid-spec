@@ -49,6 +49,16 @@ checks:
       op: matches
       value: ^\$\{\s*steps\.collect\.output\.poolId\s*\}$
       because: The pool is still passed on.
+    - file: processes/pooling.yaml
+      pointer: /spec/output/properties/totalVolumeMicrolitres
+      op: rejects
+      value: -1
+      because: The total is at least 0.
+    - file: processes/pooling.yaml
+      pointer: /spec/output/properties/totalVolumeMicrolitres
+      op: accepts
+      value: 0
+      because: The total may be 0.
   behaviour:
     - file: processes/pooling.yaml
       pointer: /spec/steps/done/output/totalVolumeMicrolitres

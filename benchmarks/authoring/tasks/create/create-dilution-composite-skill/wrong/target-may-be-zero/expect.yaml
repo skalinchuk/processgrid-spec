@@ -1,0 +1,2 @@
+check: assertions
+because: The target is greater than 0; a target of 0 cannot be diluted to.

@@ -26,8 +26,8 @@ checks:
       because: The target is an agent.
     - file: evals/peak-identification.yaml
       pointer: /spec/target/uses
-      op: matches
-      value: ^spectrum-reader@
+      op: reference
+      value: spectrum-reader@^2
       because: The target is spectrum-reader.
     - file: evals/peak-identification.yaml
       pointer: /spec/dataset/file
@@ -83,3 +83,13 @@ checks:
         channel: stable
         maxRegression: 0.01
       because: The baseline is stable with 0.01.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/peak-match/uses
+      op: reference
+      value: match-peak@^1
+      because: peak-match is scored by match-peak, any 1.x version.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/explanation-sound/uses
+      op: reference
+      value: judge-explanation@^1
+      because: explanation-sound is scored by judge-explanation, any 1.x version.

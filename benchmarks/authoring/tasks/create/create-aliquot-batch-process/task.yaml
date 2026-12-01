@@ -51,8 +51,8 @@ checks:
       because: The body starts with prepare.
     - file: processes/aliquot-batch.yaml
       pointer: /spec/steps/prepareAll/body/steps/prepare/uses
-      op: matches
-      value: ^prepare-aliquot@
+      op: reference
+      value: prepare-aliquot@^1
       because: prepare calls prepare-aliquot.
     - file: processes/aliquot-batch.yaml
       pointer: /spec/steps/prepareAll/body/steps/prepare/with/sampleId
@@ -74,25 +74,142 @@ checks:
       op: matches
       value: ^\$\{\s*input\.batchId\s*\}$
       because: done returns the batch identifier.
+    - file: processes/aliquot-batch.yaml
+      pointer: /metadata/version
+      op: equals
+      value: 1.0.0
+      because: The version asked for is 1.0.0.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        batchId: B-1
+        samples:
+          - &id001
+            sampleId: S-1
+            volumeMicrolitres: 1
+            discarded: false
+      because: A batch of one sample of 1 microlitre is a valid input.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: accepts
+      value:
+        batchId: B-1
+        samples: []
+      because: A batch without samples is a valid input.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        batchId: B-1
+        samples:
+          - sampleId: S-1
+            volumeMicrolitres: 0
+            discarded: false
+      because: A volume is at least 1.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        batchId: B-1
+        samples:
+          - sampleId: S-1
+            volumeMicrolitres: 1.5
+            discarded: false
+      because: A volume is an integer.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        batchId: B-1
+        samples:
+          - sampleId: S-1
+            volumeMicrolitres: 1
+      because: discarded is required.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        batchId: B-1
+        samples:
+          - sampleId: S-1
+            volumeMicrolitres: 1
+            discarded: false
+            rack: R1
+      because: A sample has no other members.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/input
+      op: rejects
+      value:
+        samples:
+          - *id001
+      because: batchId is required.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/output
+      op: accepts
+      value:
+        batchId: B-1
+        preparedCount: 0
+        failedSampleIds: []
+      because: No sample prepared, none failed is a valid output.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        batchId: B-1
+        preparedCount: -1
+        failedSampleIds: []
+      because: preparedCount is at least 0.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        batchId: B-1
+        preparedCount: 1
+        failedSampleIds:
+          - 1
+      because: failedSampleIds is a list of strings.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/output
+      op: rejects
+      value:
+        batchId: B-1
+        preparedCount: 1
+      because: failedSampleIds is required.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/body/steps/prepare/with/volumeMicrolitres
+      op: matches
+      value: ^\$\{\s*sample\.volumeMicrolitres\s*\}$
+      because: prepare passes the volume of the current sample.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/prepareAll/body/steps/prepared/kind
+      op: equals
+      value: end
+      because: prepared is an end step.
+    - file: processes/aliquot-batch.yaml
+      pointer: /spec/steps/done/kind
+      op: equals
+      value: end
+      because: done is an end step.
   behaviour:
     - file: processes/aliquot-batch.yaml
       pointer: /spec/steps/prepareAll/items
       types:
-        input: &id002
+        input: &id003
           type: object
           properties:
-            batchId: &id001
+            batchId: &id002
               type: string
             samples:
               type: array
               items:
                 type: object
                 properties:
-                  sampleId: *id001
+                  sampleId: *id002
                   volumeMicrolitres:
                     type: integer
                     minimum: 1
-                  discarded: &id003
+                  discarded: &id004
                     type: boolean
                 required:
                   - sampleId
@@ -156,8 +273,8 @@ checks:
     - file: processes/aliquot-batch.yaml
       pointer: /spec/steps/done/output/preparedCount
       types:
-        input: *id002
-        steps: &id004
+        input: *id003
+        steps: &id005
           type: object
           properties:
             prepareAll:
@@ -168,9 +285,9 @@ checks:
                   items:
                     type: object
                     properties:
-                      sampleId: *id001
-                      aliquotId: *id001
-                      ok: *id003
+                      sampleId: *id002
+                      aliquotId: *id002
+                      ok: *id004
                     required:
                       - sampleId
                       - aliquotId
@@ -245,8 +362,8 @@ checks:
     - file: processes/aliquot-batch.yaml
       pointer: /spec/steps/done/output/failedSampleIds
       types:
-        input: *id002
-        steps: *id004
+        input: *id003
+        steps: *id005
       cases:
         - scope:
             input:

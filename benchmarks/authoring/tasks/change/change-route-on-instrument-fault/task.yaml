@@ -79,6 +79,30 @@ checks:
           reading: ${ steps.read.output }
         next: done
       because: record is unchanged.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/form
+      op: accepts
+      value:
+        serviced: true
+      because: The form has the boolean serviced.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/form
+      op: rejects
+      value: {}
+      because: serviced is required.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/form
+      op: rejects
+      value:
+        serviced: 'yes'
+      because: serviced is a boolean.
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/form
+      op: rejects
+      value:
+        serviced: true
+        note: x
+      because: The form has nothing else.
   behaviour:
     - file: processes/titration.yaml
       pointer: /spec/steps/checkReading/cases/0/when
@@ -216,3 +240,23 @@ checks:
                   status: fault
                   faultCode: E901
           expect: true
+    - file: processes/titration.yaml
+      pointer: /spec/steps/callService/title
+      types:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+      cases:
+        - scope:
+            input:
+              sampleId: T-0042
+          expect: 'Service the titrator: hardware fault for T-0042'
+        - scope:
+            input:
+              sampleId: ''
+          expect: 'Service the titrator: hardware fault for '

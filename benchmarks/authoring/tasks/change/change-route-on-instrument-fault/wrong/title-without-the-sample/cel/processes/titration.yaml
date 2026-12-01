@@ -1,0 +1,71 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: titration
+  version: 1.1.0
+  description: Titrates a sample and records the end point.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      recordId:
+        type: string
+    required:
+      - recordId
+    additionalProperties: false
+  errors:
+    titration-failed:
+      description: The titrator reported a fault that is not a hardware fault.
+  start: read
+  steps:
+    read:
+      kind: skill
+      uses: run-titration@^1
+      with:
+        sampleId: ${ input.sampleId }
+      next: checkReading
+    checkReading:
+      kind: branch
+      cases:
+        - when: ${ steps.read.output.status == 'fault' && steps.read.output.faultCode.startsWith('E9') }
+          next: callService
+        - when: ${ steps.read.output.status == 'fault' }
+          next: failRun
+      default: record
+    callService:
+      kind: human
+      title: 'Service the titrator: hardware fault'
+      form:
+        type: object
+        properties:
+          serviced:
+            type: boolean
+        required:
+          - serviced
+        additionalProperties: false
+      assignees:
+        - group:instrument-service
+      next: failRun
+    failRun:
+      kind: end
+      fail:
+        error: titration-failed
+    record:
+      kind: skill
+      uses: record-endpoint@^1
+      with:
+        sampleId: ${ input.sampleId }
+        reading: ${ steps.read.output }
+      next: done
+    done:
+      kind: end
+      output:
+        recordId: ${ steps.record.output.recordId }

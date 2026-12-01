@@ -36,8 +36,8 @@ checks:
       because: It starts freezer-alarm through stable.
     - file: triggers/freezer-f12-warm.yaml
       pointer: /spec/source/uses
-      op: matches
-      value: ^read-freezer@
+      op: reference
+      value: read-freezer@^1
       because: It polls read-freezer.
     - file: triggers/freezer-f12-warm.yaml
       pointer: /spec/source/with

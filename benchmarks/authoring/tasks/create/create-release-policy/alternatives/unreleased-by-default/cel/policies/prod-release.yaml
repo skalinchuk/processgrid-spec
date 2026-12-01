@@ -1,0 +1,21 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: prod-release
+spec:
+  environments:
+    - prod
+  gates:
+    static:
+      failOnWarnings: true
+    evaluation:
+      suites:
+        - peak-identification
+    security:
+      maxSeverity: medium
+    performance:
+      suites:
+        - peak-identification
+      latency:
+        p95: 10s
+      maxErrorRate: 0.02

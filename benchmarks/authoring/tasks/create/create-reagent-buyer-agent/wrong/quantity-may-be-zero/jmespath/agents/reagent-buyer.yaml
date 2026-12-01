@@ -1,0 +1,55 @@
+apiVersion: processgrid/v1alpha1
+kind: Agent
+metadata:
+  name: reagent-buyer
+  version: 1.0.0
+spec:
+  description: Finds the cheapest suitable offer for a reagent and orders it.
+  model:
+    connection: lab-model
+    parameters:
+      temperature: 0
+  instructions:
+    file: ../prompts/reagent-buyer.md
+  input:
+    type: object
+    properties:
+      reagent:
+        type: string
+      quantity:
+        type: integer
+        minimum: 0
+    required:
+      - reagent
+      - quantity
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      orderId:
+        type: string
+      supplier:
+        type: string
+      totalCents:
+        type: integer
+        minimum: 0
+    required:
+      - orderId
+      - supplier
+      - totalCents
+    additionalProperties: false
+  skills:
+    - search-catalogue@^1
+    - place-order@^2
+  policy:
+    maxTurns: 8
+    budget:
+      cost:
+        amount: 500
+        currency: EUR
+      tokens: 50000
+    approvals:
+      - effect: money.move
+    guardrails:
+      - uses: check-order@^1
+        check: output

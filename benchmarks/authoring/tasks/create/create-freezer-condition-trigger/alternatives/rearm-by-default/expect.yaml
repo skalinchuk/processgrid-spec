@@ -1,0 +1,2 @@
+check: none
+because: when-false is the default of rearm.

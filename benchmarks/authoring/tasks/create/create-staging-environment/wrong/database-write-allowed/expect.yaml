@@ -1,0 +1,2 @@
+check: assertions
+because: Reading databases is allowed, not writing to them.

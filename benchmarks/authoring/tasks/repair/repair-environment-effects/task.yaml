@@ -39,3 +39,18 @@ checks:
           sample-intake:
             next: 2.0.0-beta.3
       because: The channels are unchanged.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/effects/deny
+      op: contains
+      value: money.move
+      because: Nothing may move money.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/effects/allow
+      op: contains
+      value: network.read
+      because: Reading the network is allowed.
+    - file: environments/lab-dev.yaml
+      pointer: /spec/effects/allow
+      op: contains
+      value: database.read
+      because: Reading databases is allowed.
