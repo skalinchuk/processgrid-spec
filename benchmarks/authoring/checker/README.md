@@ -29,7 +29,7 @@ result: CheckResult = check_solution(task_dir, "cel", {"processes/route-sample.y
 result.solved, result.checks["validity"], result.diagnostics
 ```
 
-`files` maps package-relative paths to text; the start files of the task are added for every path it does not give, and a file it gives replaces a start file.
+`files` maps package-relative paths to text. Only the files of the task's `outputs` are taken from it, and the start files of the task are added for every other path. A file that is not one of the `outputs` is ignored: the preamble asks for the files the task names and nothing else, and the task is checked on exactly its `outputs` with the start files ([the task format](../README.md)), so an extra file can neither replace a start file nor fail an answer. An output that `files` does not give is missing (`PGB001`) even when a start file has its path: that start file stays in the package so that the other files are checked as usual, but nothing is reported about it and no assertion or behaviour entry is run on it.
 
 ## What is checked
 

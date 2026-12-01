@@ -10,7 +10,7 @@ import pytest
 from authoring_checker import check_solution
 from authoring_checker.check import CheckResult
 
-from .conftest import assert_diagnostics, dump
+from .conftest import TASKS, assert_diagnostics, dump
 
 OUT = "processes/p.yaml"
 
@@ -255,3 +255,39 @@ def test_result_as_json(tmp_path: Path) -> None:
         "checks": {"validity": True, "assertions": True, "behaviour": True},
         "diagnostics": [],
     }
+
+
+CHANGE = TASKS / "change" / "flag-acidic-vial"
+CHANGED = "processes/check-vial.yaml"
+
+
+def solution_files(directory: Path, language: str = "cel") -> dict[str, str]:
+    root = directory / "solutions" / language
+    return {
+        str(p.relative_to(root)): p.read_text(encoding="utf-8")
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_an_empty_answer_to_a_change_task_is_a_missing_output_not_the_start_file() -> None:
+    result = check_solution(CHANGE, "cel", {})
+    assert_diagnostics(list(result.diagnostics))
+    assert not result.solved
+    assert [(d["code"], d["source"]) for d in result.diagnostics] == [("PGB001", CHANGED)]
+
+
+def test_a_returned_output_of_a_change_task_is_checked() -> None:
+    result = check_solution(CHANGE, "cel", solution_files(CHANGE))
+    assert result.solved, result.diagnostics
+
+
+def test_a_file_that_is_not_an_output_does_not_replace_a_start_file() -> None:
+    files = solution_files(CHANGE)
+    measure = (CHANGE / "start" / "skills" / "measure-ph.yaml").read_text(encoding="utf-8")
+    # A replacement that would break the process if it were taken: the output loses `ph`.
+    files["skills/measure-ph.yaml"] = measure.replace("ph:", "pH:")
+    files["skills/extra.yaml"] = "kind: [\n"
+    result = check_solution(CHANGE, "cel", files)
+    assert result.solved, result.diagnostics
+    assert result.diagnostics == ()

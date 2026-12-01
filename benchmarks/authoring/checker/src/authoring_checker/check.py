@@ -136,14 +136,15 @@ def check_solution(
 ) -> CheckResult:
     """Check the files a model returned for a task, in one expression language.
 
-    `files` maps package-relative paths to text; the start files of the task are added for the
-    paths it does not give.
+    `files` maps package-relative paths to text. Only the task's outputs are taken from it: a
+    file that is not an output is ignored and never replaces a start file. An output that it
+    does not give is missing (PGB001), whether or not a start file has its path.
     """
     if language not in LANGUAGES:
         raise ValueError(f"unknown language '{language}'")
     task = load_task(task_dir)
     root = spec_root or find_spec_root(task_dir)
-    return _Checker(task, language, root).check({**task.start_files(), **dict(files)})
+    return _Checker(task, language, root).check(task.start_files(), files)
 
 
 class _Checker:
@@ -153,7 +154,7 @@ class _Checker:
         self.language: Language = language(language_name)
         self.spec_root = spec_root
 
-    def check(self, files: dict[str, str]) -> CheckResult:
+    def check(self, start: Mapping[str, str], submitted: Mapping[str, str]) -> CheckResult:
         task = self.task
         if self.language_name in task.inexpressible:
             diagnostic = make(
@@ -173,9 +174,18 @@ class _Checker:
                 fix=f"Return the file '{path}' as a fenced block with path={path}.",
             )
             for path in task.outputs
-            if path not in files
+            if path not in submitted
         ]
+        absent = {str(d["source"]) for d in missing}
+        returned = {p: text for p, text in submitted.items() if p in task.outputs}
+        files = {**start, **returned}
         validity = check_files(files, self.language_name, self.spec_root, given_scopes(task))
+        # A start file in the place of a missing output keeps the package whole for the other
+        # files, but it is not the model's answer: nothing is reported about it or checked in it.
+        validity.diagnostics = [d for d in validity.diagnostics if d["source"] not in absent]
+        for path in absent:
+            validity.data.pop(path, None)
+            validity.valid.discard(path)
         validity_diagnostics = sorted([*missing, *validity.diagnostics], key=sort_key)
         valid = not any(d.get("severity") == "error" for d in validity_diagnostics)
         assertion_diagnostics, assertions_ok = self.assertions(validity)
