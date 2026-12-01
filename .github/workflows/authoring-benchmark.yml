@@ -3,7 +3,11 @@ name: authoring-benchmark
 # A measured run of the authoring benchmark against the vendors' models. It spends money, so it
 # runs only when started by hand by someone with write access, never on a push or a pull request;
 # the keys come from the repository's secrets, which a fork never receives. The results are
-# uploaded as an artifact, to be reviewed and committed under benchmarks/authoring/results/.
+# uploaded as an artifact, to be reviewed and committed under benchmarks/authoring/results/ and
+# listed in its runs.json. The run writes there, beside the committed runs, because they share
+# one budget, and records in provenance.json the tree of the checkout that measured it: commit
+# the run on top of that revision, so that the tree stays in the history and the run can be
+# replayed at it.
 
 on:
   workflow_dispatch:
