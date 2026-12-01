@@ -1,0 +1,1079 @@
+run at tree 52b8ddcde946d7652420861a026fc78a5703df6b of the repository
+run of 612 cells, 0.000000 USD already spent by this run (0.000000 USD in open reservations), 41.469613 USD by 2 other runs, cap 150.00 USD over every run
+change-add-drift-gate/anthropic-frontier/cel round 0: not solved, 8232+1600 tokens, 0.129856 USD, 41.599469 USD so far over every run
+change-add-drift-gate/anthropic-frontier/cel round 1: solved, 9528+513 tokens, 0.096744 USD, 41.696213 USD so far over every run
+change-add-drift-gate/anthropic-frontier/jsonata round 0: not solved, 8050+1507 tokens, 0.124680 USD, 41.820893 USD so far over every run
+change-add-drift-gate/anthropic-frontier/jsonata round 1: solved, 9396+602 tokens, 0.099248 USD, 41.920141 USD so far over every run
+change-add-drift-gate/anthropic-frontier/jmespath round 0: not solved, 7785+1914 tokens, 0.138840 USD, 42.058981 USD so far over every run
+change-add-drift-gate/anthropic-frontier/jmespath round 1: solved, 9065+529 tokens, 0.093680 USD, 42.152661 USD so far over every run
+change-add-drift-gate/anthropic-small/cel round 0: not solved, 8232+870 tokens, 0.001258 USD, 42.153919 USD so far over every run
+change-add-drift-gate/anthropic-small/cel round 1: solved, 9716+1255 tokens, 0.001599 USD, 42.155518 USD so far over every run
+change-add-drift-gate/anthropic-small/jsonata round 0: not solved, 8050+939 tokens, 0.001275 USD, 42.156793 USD so far over every run
+change-add-drift-gate/anthropic-small/jsonata round 1: solved, 9730+767 tokens, 0.001357 USD, 42.158150 USD so far over every run
+change-add-drift-gate/anthropic-small/jmespath round 0: not solved, 7785+952 tokens, 0.001254 USD, 42.159404 USD so far over every run
+change-add-drift-gate/anthropic-small/jmespath round 1: solved, 9498+1176 tokens, 0.001538 USD, 42.160942 USD so far over every run
+change-add-drift-gate/openai-frontier/cel round 0: not solved, 5687+176 tokens, 0.052536 USD, 42.213478 USD so far over every run
+change-add-drift-gate/openai-frontier/cel round 1: solved, 6532+147 tokens, 0.058136 USD, 42.271614 USD so far over every run
+change-add-drift-gate/openai-frontier/jsonata round 0: not solved, 5564+166 tokens, 0.051152 USD, 42.322766 USD so far over every run
+change-add-drift-gate/openai-frontier/jsonata round 1: solved, 6406+147 tokens, 0.057128 USD, 42.379894 USD so far over every run
+change-add-drift-gate/openai-frontier/jmespath round 0: not solved, 5440+171 tokens, 0.050360 USD, 42.430254 USD so far over every run
+change-add-drift-gate/openai-frontier/jmespath round 1: solved, 6282+147 tokens, 0.056136 USD, 42.486390 USD so far over every run
+change-add-drift-gate/openai-small/cel round 0: not solved, 5687+1054 tokens, 0.001096 USD, 42.487486 USD so far over every run
+change-add-drift-gate/openai-small/cel round 1: not solved, 6739+578 tokens, 0.000963 USD, 42.488449 USD so far over every run
+change-add-drift-gate/openai-small/cel round 2: solved, 7053+167 tokens, 0.000789 USD, 42.489238 USD so far over every run
+change-add-drift-gate/openai-small/jsonata round 0: not solved, 5564+1301 tokens, 0.001207 USD, 42.490445 USD so far over every run
+change-add-drift-gate/openai-small/jsonata round 1: not solved, 6879+1367 tokens, 0.001371 USD, 42.491816 USD so far over every run
+change-add-drift-gate/openai-small/jsonata round 2: solved, 7362+205 tokens, 0.000839 USD, 42.492655 USD so far over every run
+change-add-drift-gate/openai-small/jmespath round 0: not solved, 5440+1623 tokens, 0.001355 USD, 42.494010 USD so far over every run
+change-add-drift-gate/openai-small/jmespath round 1: solved, 6558+638 tokens, 0.000975 USD, 42.494985 USD so far over every run
+change-add-drift-gate/google-frontier/cel round 0: not solved, 6057+1255 tokens, 0.049328 USD, 42.544313 USD so far over every run
+change-add-drift-gate/google-frontier/cel round 1: solved, 7037+281 tokens, 0.033768 USD, 42.578081 USD so far over every run
+change-add-drift-gate/google-frontier/jsonata round 0: not solved, 5901+1030 tokens, 0.044204 USD, 42.622285 USD so far over every run
+change-add-drift-gate/google-frontier/jsonata round 1: solved, 6881+503 tokens, 0.037584 USD, 42.659869 USD so far over every run
+change-add-drift-gate/google-frontier/jmespath round 0: not solved, 5774+1673 tokens, 0.056556 USD, 42.716425 USD so far over every run
+change-add-drift-gate/google-frontier/jmespath round 1: solved, 6754+428 tokens, 0.035576 USD, 42.752001 USD so far over every run
+change-add-drift-gate/google-small/cel round 0: not solved, 6067+162 tokens, 0.002225 USD, 42.754226 USD so far over every run
+change-add-drift-gate/google-small/cel round 1: not solved, 7148+163 tokens, 0.002552 USD, 42.756778 USD so far over every run
+change-add-drift-gate/google-small/cel round 2: solved, 7905+164 tokens, 0.002782 USD, 42.759560 USD so far over every run
+change-add-drift-gate/google-small/jsonata round 0: not solved, 5909+166 tokens, 0.002188 USD, 42.761748 USD so far over every run
+change-add-drift-gate/google-small/jsonata round 1: solved, 6988+164 tokens, 0.002506 USD, 42.764254 USD so far over every run
+change-add-drift-gate/google-small/jmespath round 0: not solved, 5777+162 tokens, 0.002138 USD, 42.766392 USD so far over every run
+change-add-drift-gate/google-small/jmespath round 1: not solved, 6858+163 tokens, 0.002465 USD, 42.768857 USD so far over every run
+change-add-drift-gate/google-small/jmespath round 2: solved, 7615+164 tokens, 0.002694 USD, 42.771551 USD so far over every run
+change-add-payment-approval/anthropic-frontier/cel round 0: not solved, 7517+2574 tokens, 0.163096 USD, 42.934647 USD so far over every run
+change-add-payment-approval/anthropic-frontier/cel round 1: solved, 8783+1470 tokens, 0.129064 USD, 43.063711 USD so far over every run
+change-add-payment-approval/anthropic-frontier/jsonata round 0: not solved, 7335+2070 tokens, 0.141480 USD, 43.205191 USD so far over every run
+change-add-payment-approval/anthropic-frontier/jsonata round 1: solved, 8475+1078 tokens, 0.110920 USD, 43.316111 USD so far over every run
+change-add-payment-approval/anthropic-frontier/jmespath round 0: not solved, 7070+2321 tokens, 0.149400 USD, 43.465511 USD so far over every run
+change-add-payment-approval/anthropic-frontier/jmespath round 1: solved, 8214+1308 tokens, 0.118032 USD, 43.583543 USD so far over every run
+change-add-payment-approval/anthropic-small/cel round 0: not solved, 7517+2036 tokens, 0.001770 USD, 43.585313 USD so far over every run
+change-add-payment-approval/anthropic-small/cel round 1: solved, 8868+1125 tokens, 0.001449 USD, 43.586762 USD so far over every run
+change-add-payment-approval/anthropic-small/jsonata round 0: not solved, 7335+2461 tokens, 0.001964 USD, 43.588726 USD so far over every run
+change-add-payment-approval/anthropic-small/jsonata round 1: solved, 8477+1116 tokens, 0.001406 USD, 43.590132 USD so far over every run
+change-add-payment-approval/anthropic-small/jmespath round 0: not solved, 7070+2128 tokens, 0.001771 USD, 43.591903 USD so far over every run
+change-add-payment-approval/anthropic-small/jmespath round 1: solved, 8429+1347 tokens, 0.001516 USD, 43.593419 USD so far over every run
+change-add-payment-approval/openai-frontier/cel round 0: not solved, 5229+557 tokens, 0.064112 USD, 43.657531 USD so far over every run
+change-add-payment-approval/openai-frontier/cel round 1: solved, 6005+531 tokens, 0.069280 USD, 43.726811 USD so far over every run
+change-add-payment-approval/openai-frontier/jsonata round 0: not solved, 5106+544 tokens, 0.062608 USD, 43.789419 USD so far over every run
+change-add-payment-approval/openai-frontier/jsonata round 1: solved, 5882+531 tokens, 0.068296 USD, 43.857715 USD so far over every run
+change-add-payment-approval/openai-frontier/jmespath round 0: not solved, 4982+550 tokens, 0.061856 USD, 43.919571 USD so far over every run
+change-add-payment-approval/openai-frontier/jmespath round 1: solved, 5763+536 tokens, 0.067544 USD, 43.987115 USD so far over every run
+change-add-payment-approval/openai-small/cel round 0: not solved, 5229+1413 tokens, 0.001229 USD, 43.988344 USD so far over every run
+change-add-payment-approval/openai-small/cel round 1: solved, 6006+582 tokens, 0.000892 USD, 43.989236 USD so far over every run
+change-add-payment-approval/openai-small/jsonata round 0: not solved, 5106+1936 tokens, 0.001479 USD, 43.990715 USD so far over every run
+change-add-payment-approval/openai-small/jsonata round 1: solved, 5883+593 tokens, 0.000885 USD, 43.991600 USD so far over every run
+change-add-payment-approval/openai-small/jmespath round 0: not solved, 4982+1874 tokens, 0.001435 USD, 43.993035 USD so far over every run
+change-add-payment-approval/openai-small/jmespath round 1: solved, 5764+579 tokens, 0.000866 USD, 43.993901 USD so far over every run
+change-add-payment-approval/google-frontier/cel round 0: not solved, 5554+4381 tokens, 0.109836 USD, 44.103737 USD so far over every run
+change-add-payment-approval/google-frontier/cel round 1: solved, 6463+703 tokens, 0.039912 USD, 44.143649 USD so far over every run
+change-add-payment-approval/google-frontier/jsonata round 0: not solved, 5398+3016 tokens, 0.081912 USD, 44.225561 USD so far over every run
+change-add-payment-approval/google-frontier/jsonata round 1: solved, 6481+928 tokens, 0.044484 USD, 44.270045 USD so far over every run
+change-add-payment-approval/google-frontier/jmespath round 0: not solved, 5271+2505 tokens, 0.071184 USD, 44.341229 USD so far over every run
+change-add-payment-approval/google-frontier/jmespath round 1: solved, 6353+874 tokens, 0.042892 USD, 44.384121 USD so far over every run
+change-add-payment-approval/google-small/cel round 0: not solved, 5565+618 tokens, 0.003214 USD, 44.387335 USD so far over every run
+change-add-payment-approval/google-small/cel round 1: solved, 6391+622 tokens, 0.003472 USD, 44.390807 USD so far over every run
+change-add-payment-approval/google-small/jsonata round 0: not solved, 5407+615 tokens, 0.003160 USD, 44.393967 USD so far over every run
+change-add-payment-approval/google-small/jsonata round 1: solved, 6230+619 tokens, 0.003416 USD, 44.397383 USD so far over every run
+change-add-payment-approval/google-small/jmespath round 0: not solved, 5275+610 tokens, 0.003108 USD, 44.400491 USD so far over every run
+change-add-payment-approval/google-small/jmespath round 1: solved, 6093+614 tokens, 0.003363 USD, 44.403854 USD so far over every run
+change-add-qc-summary/anthropic-frontier/cel round 0: solved, 6890+545 tokens, 0.076920 USD, 44.480774 USD so far over every run
+change-add-qc-summary/anthropic-frontier/jsonata round 0: solved, 6708+1091 tokens, 0.097304 USD, 44.578078 USD so far over every run
+change-add-qc-summary/anthropic-frontier/jmespath round 0: solved, 6443+952 tokens, 0.089624 USD, 44.667702 USD so far over every run
+change-add-qc-summary/anthropic-small/cel round 0: solved, 6890+1099 tokens, 0.001239 USD, 44.668941 USD so far over every run
+change-add-qc-summary/anthropic-small/jsonata round 0: solved, 6708+1176 tokens, 0.001259 USD, 44.670200 USD so far over every run
+change-add-qc-summary/anthropic-small/jmespath round 0: solved, 6443+1181 tokens, 0.001235 USD, 44.671435 USD so far over every run
+change-add-qc-summary/openai-frontier/cel round 0: solved, 4832+364 tokens, 0.053216 USD, 44.724651 USD so far over every run
+change-add-qc-summary/openai-frontier/jsonata round 0: solved, 4709+342 tokens, 0.051352 USD, 44.776003 USD so far over every run
+change-add-qc-summary/openai-frontier/jmespath round 0: solved, 4585+344 tokens, 0.050440 USD, 44.826443 USD so far over every run
+change-add-qc-summary/openai-small/cel round 0: solved, 4832+496 tokens, 0.000731 USD, 44.827174 USD so far over every run
+change-add-qc-summary/openai-small/jsonata round 0: solved, 4709+536 tokens, 0.000739 USD, 44.827913 USD so far over every run
+change-add-qc-summary/openai-small/jmespath round 0: solved, 4585+606 tokens, 0.000762 USD, 44.828675 USD so far over every run
+change-add-qc-summary/google-frontier/cel round 0: solved, 5112+962 tokens, 0.039688 USD, 44.868363 USD so far over every run
+change-add-qc-summary/google-frontier/jsonata round 0: solved, 4956+1400 tokens, 0.047824 USD, 44.916187 USD so far over every run
+change-add-qc-summary/google-frontier/jmespath round 0: solved, 4829+1167 tokens, 0.042656 USD, 44.958843 USD so far over every run
+change-add-qc-summary/google-small/cel round 0: solved, 5123+431 tokens, 0.002614 USD, 44.961457 USD so far over every run
+change-add-qc-summary/google-small/jsonata round 0: solved, 4965+390 tokens, 0.002465 USD, 44.963922 USD so far over every run
+change-add-qc-summary/google-small/jmespath round 0: solved, 4833+389 tokens, 0.002422 USD, 44.966344 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/cel round 0: not solved, 6809+3206 tokens, 0.182712 USD, 45.149056 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/cel round 1: solved, 8702+1114 tokens, 0.114176 USD, 45.263232 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/jsonata round 0: not solved, 6627+2143 tokens, 0.138736 USD, 45.401968 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/jsonata round 1: solved, 8675+1802 tokens, 0.141480 USD, 45.543448 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/jmespath round 0: not solved, 6362+2405 tokens, 0.147096 USD, 45.690544 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/jmespath round 1: solved, 8257+1228 tokens, 0.115176 USD, 45.805720 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/cel round 0: not solved, 6809+1432 tokens, 0.001397 USD, 45.807117 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/cel round 1: solved, 8744+1041 tokens, 0.001395 USD, 45.808512 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/jsonata round 0: not solved, 6627+1699 tokens, 0.001512 USD, 45.810024 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/jsonata round 1: solved, 8385+1215 tokens, 0.001446 USD, 45.811470 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/jmespath round 0: not solved, 6362+1543 tokens, 0.001408 USD, 45.812878 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/jmespath round 1: solved, 7813+1314 tokens, 0.001438 USD, 45.814316 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/cel round 0: not solved, 4715+405 tokens, 0.053920 USD, 45.868236 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/cel round 1: solved, 5849+300 tokens, 0.058792 USD, 45.927028 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/jsonata round 0: not solved, 4592+420 tokens, 0.053536 USD, 45.980564 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/jsonata round 1: solved, 5571+299 tokens, 0.056528 USD, 46.037092 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/jmespath round 0: not solved, 4468+402 tokens, 0.051824 USD, 46.088916 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/jmespath round 1: solved, 5448+300 tokens, 0.055584 USD, 46.144500 USD so far over every run
+change-add-retry-and-timeout/openai-small/cel round 0: not solved, 4715+1674 tokens, 0.001308 USD, 46.145808 USD so far over every run
+change-add-retry-and-timeout/openai-small/cel round 1: solved, 5622+401 tokens, 0.000763 USD, 46.146571 USD so far over every run
+change-add-retry-and-timeout/openai-small/jsonata round 0: not solved, 4592+1273 tokens, 0.001096 USD, 46.147667 USD so far over every run
+change-add-retry-and-timeout/openai-small/jsonata round 1: solved, 5720+374 tokens, 0.000759 USD, 46.148426 USD so far over every run
+change-add-retry-and-timeout/openai-small/jmespath round 0: not solved, 4468+2116 tokens, 0.001505 USD, 46.149931 USD so far over every run
+change-add-retry-and-timeout/openai-small/jmespath round 1: solved, 5512+342 tokens, 0.000722 USD, 46.150653 USD so far over every run
+change-add-retry-and-timeout/google-frontier/cel round 0: not solved, 4972+2592 tokens, 0.071728 USD, 46.222381 USD so far over every run
+change-add-retry-and-timeout/google-frontier/cel round 1: solved, 6276+2193 tokens, 0.068964 USD, 46.291345 USD so far over every run
+change-add-retry-and-timeout/google-frontier/jsonata round 0: not solved, 4816+1602 tokens, 0.051304 USD, 46.342649 USD so far over every run
+change-add-retry-and-timeout/google-frontier/jsonata round 1: solved, 6262+1365 tokens, 0.052348 USD, 46.394997 USD so far over every run
+change-add-retry-and-timeout/google-frontier/jmespath round 0: not solved, 4689+1645 tokens, 0.051656 USD, 46.446653 USD so far over every run
+change-add-retry-and-timeout/google-frontier/jmespath round 1: solved, 5848+2771 tokens, 0.078812 USD, 46.525465 USD so far over every run
+change-add-retry-and-timeout/google-small/cel round 0: not solved, 4982+330 tokens, 0.002320 USD, 46.527785 USD so far over every run
+change-add-retry-and-timeout/google-small/cel round 1: solved, 6339+335 tokens, 0.002739 USD, 46.530524 USD so far over every run
+change-add-retry-and-timeout/google-small/jsonata round 0: not solved, 4824+330 tokens, 0.002272 USD, 46.532796 USD so far over every run
+change-add-retry-and-timeout/google-small/jsonata round 1: solved, 6179+335 tokens, 0.002691 USD, 46.535487 USD so far over every run
+change-add-retry-and-timeout/google-small/jmespath round 0: not solved, 4692+327 tokens, 0.002225 USD, 46.537712 USD so far over every run
+change-add-retry-and-timeout/google-small/jmespath round 1: solved, 6045+333 tokens, 0.002646 USD, 46.540358 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/cel round 0: not solved, 7166+1494 tokens, 0.117088 USD, 46.657446 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/cel round 1: solved, 7862+780 tokens, 0.094096 USD, 46.751542 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/jsonata round 0: not solved, 6984+1070 tokens, 0.098672 USD, 46.850214 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/jsonata round 1: solved, 7682+930 tokens, 0.098656 USD, 46.948870 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/jmespath round 0: not solved, 6719+906 tokens, 0.089992 USD, 47.038862 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/jmespath round 1: solved, 7395+870 tokens, 0.093960 USD, 47.132822 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/cel round 0: not solved, 7166+1171 tokens, 0.001302 USD, 47.134124 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/cel round 1: not solved, 7784+911 tokens, 0.001234 USD, 47.135358 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/cel round 2: solved, 8559+1065 tokens, 0.001388 USD, 47.136746 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/jsonata round 0: not solved, 6984+1142 tokens, 0.001269 USD, 47.138015 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/jsonata round 1: not solved, 7603+1021 tokens, 0.001271 USD, 47.139286 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/jsonata round 2: solved, 8301+1179 tokens, 0.001420 USD, 47.140706 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/jmespath round 0: not solved, 6719+1116 tokens, 0.001230 USD, 47.141936 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/jmespath round 1: not solved, 7394+989 tokens, 0.001234 USD, 47.143170 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/jmespath round 2: solved, 8105+1262 tokens, 0.001442 USD, 47.144612 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/cel round 0: not solved, 5014+323 tokens, 0.053032 USD, 47.197644 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/cel round 1: solved, 5487+325 tokens, 0.056896 USD, 47.254540 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/jsonata round 0: not solved, 4891+324 tokens, 0.052088 USD, 47.306628 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/jsonata round 1: solved, 5364+330 tokens, 0.056112 USD, 47.362740 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/jmespath round 0: not solved, 4767+317 tokens, 0.050816 USD, 47.413556 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/jmespath round 1: solved, 5229+318 tokens, 0.054552 USD, 47.468108 USD so far over every run
+change-add-storage-lookup-element/openai-small/cel round 0: not solved, 5014+451 tokens, 0.000727 USD, 47.468835 USD so far over every run
+change-add-storage-lookup-element/openai-small/cel round 1: not solved, 5445+437 tokens, 0.000763 USD, 47.469598 USD so far over every run
+change-add-storage-lookup-element/openai-small/cel round 2: solved, 5920+539 tokens, 0.000861 USD, 47.470459 USD so far over every run
+change-add-storage-lookup-element/openai-small/jsonata round 0: not solved, 4891+494 tokens, 0.000736 USD, 47.471195 USD so far over every run
+change-add-storage-lookup-element/openai-small/jsonata round 1: not solved, 5323+415 tokens, 0.000740 USD, 47.471935 USD so far over every run
+change-add-storage-lookup-element/openai-small/jsonata round 2: solved, 5798+495 tokens, 0.000827 USD, 47.472762 USD so far over every run
+change-add-storage-lookup-element/openai-small/jmespath round 0: not solved, 4767+565 tokens, 0.000759 USD, 47.473521 USD so far over every run
+change-add-storage-lookup-element/openai-small/jmespath round 1: solved, 5231+384 tokens, 0.000715 USD, 47.474236 USD so far over every run
+change-add-storage-lookup-element/google-frontier/cel round 0: not solved, 5307+1687 tokens, 0.054968 USD, 47.529204 USD so far over every run
+change-add-storage-lookup-element/google-frontier/cel round 1: not solved, 5794+472 tokens, 0.032616 USD, 47.561820 USD so far over every run
+change-add-storage-lookup-element/google-frontier/cel round 2: solved, 6335+571 tokens, 0.036760 USD, 47.598580 USD so far over every run
+change-add-storage-lookup-element/google-frontier/jsonata round 0: not solved, 5151+1849 tokens, 0.057584 USD, 47.656164 USD so far over every run
+change-add-storage-lookup-element/google-frontier/jsonata round 1: not solved, 5639+612 tokens, 0.034796 USD, 47.690960 USD so far over every run
+change-add-storage-lookup-element/google-frontier/jsonata round 2: solved, 6181+535 tokens, 0.035424 USD, 47.726384 USD so far over every run
+change-add-storage-lookup-element/google-frontier/jmespath round 0: not solved, 5024+1080 tokens, 0.041696 USD, 47.768080 USD so far over every run
+change-add-storage-lookup-element/google-frontier/jmespath round 1: solved, 5551+641 tokens, 0.035024 USD, 47.803104 USD so far over every run
+change-add-storage-lookup-element/google-small/cel round 0: not solved, 5315+376 tokens, 0.002534 USD, 47.805638 USD so far over every run
+change-add-storage-lookup-element/google-small/cel round 1: not solved, 6002+364 tokens, 0.002711 USD, 47.808349 USD so far over every run
+change-add-storage-lookup-element/google-small/cel round 2: not solved, 6482+364 tokens, 0.002855 USD, 47.811204 USD so far over every run
+change-add-storage-lookup-element/google-small/cel round 3: solved, 6962+364 tokens, 0.002999 USD, 47.814203 USD so far over every run
+change-add-storage-lookup-element/google-small/jsonata round 0: not solved, 5157+377 tokens, 0.002490 USD, 47.816693 USD so far over every run
+change-add-storage-lookup-element/google-small/jsonata round 1: not solved, 5845+365 tokens, 0.002666 USD, 47.819359 USD so far over every run
+change-add-storage-lookup-element/google-small/jsonata round 2: solved, 6326+367 tokens, 0.002815 USD, 47.822174 USD so far over every run
+change-add-storage-lookup-element/google-small/jmespath round 0: not solved, 5025+362 tokens, 0.002413 USD, 47.824587 USD so far over every run
+change-add-storage-lookup-element/google-small/jmespath round 1: not solved, 5550+362 tokens, 0.002570 USD, 47.827157 USD so far over every run
+change-add-storage-lookup-element/google-small/jmespath round 2: not solved, 6075+355 tokens, 0.002710 USD, 47.829867 USD so far over every run
+change-add-storage-lookup-element/google-small/jmespath round 3: not solved, 6546+358 tokens, 0.002859 USD, 47.832726 USD so far over every run
+change-add-total-volume/anthropic-frontier/jsonata round 0: solved, 6614+535 tokens, 0.074312 USD, 47.907038 USD so far over every run
+change-add-total-volume/anthropic-frontier/jmespath round 0: solved, 6349+538 tokens, 0.072312 USD, 47.979350 USD so far over every run
+change-add-total-volume/anthropic-small/jsonata round 0: solved, 6614+944 tokens, 0.001133 USD, 47.980483 USD so far over every run
+change-add-total-volume/anthropic-small/jmespath round 0: solved, 6349+792 tokens, 0.001031 USD, 47.981514 USD so far over every run
+change-add-total-volume/openai-frontier/jsonata round 0: solved, 4642+254 tokens, 0.047296 USD, 48.028810 USD so far over every run
+change-add-total-volume/openai-frontier/jmespath round 0: solved, 4518+255 tokens, 0.046344 USD, 48.075154 USD so far over every run
+change-add-total-volume/openai-small/jsonata round 0: solved, 4642+373 tokens, 0.000651 USD, 48.075805 USD so far over every run
+change-add-total-volume/openai-small/jmespath round 0: solved, 4518+352 tokens, 0.000628 USD, 48.076433 USD so far over every run
+change-add-total-volume/google-frontier/jsonata round 0: solved, 4856+1108 tokens, 0.041584 USD, 48.118017 USD so far over every run
+change-add-total-volume/google-frontier/jmespath round 0: solved, 4729+854 tokens, 0.035996 USD, 48.154013 USD so far over every run
+change-add-total-volume/google-small/jsonata round 0: solved, 4874+280 tokens, 0.002162 USD, 48.156175 USD so far over every run
+change-add-total-volume/google-small/jmespath round 0: solved, 4742+280 tokens, 0.002123 USD, 48.158298 USD so far over every run
+change-add-urgent-request-filter/anthropic-frontier/cel round 0: not solved, 7004+762 tokens, 0.086512 USD, 48.244810 USD so far over every run
+change-add-urgent-request-filter/anthropic-frontier/cel round 1: solved, 7488+522 tokens, 0.080784 USD, 48.325594 USD so far over every run
+change-add-urgent-request-filter/anthropic-frontier/jsonata round 0: solved, 6822+824 tokens, 0.087536 USD, 48.413130 USD so far over every run
+change-add-urgent-request-filter/anthropic-frontier/jmespath round 0: solved, 6557+603 tokens, 0.076576 USD, 48.489706 USD so far over every run
+change-add-urgent-request-filter/anthropic-small/cel round 0: not solved, 7004+899 tokens, 0.001150 USD, 48.490856 USD so far over every run
+change-add-urgent-request-filter/anthropic-small/cel round 1: solved, 7499+695 tokens, 0.001097 USD, 48.491953 USD so far over every run
+change-add-urgent-request-filter/anthropic-small/jsonata round 0: not solved, 6822+1056 tokens, 0.001210 USD, 48.493163 USD so far over every run
+change-add-urgent-request-filter/anthropic-small/jsonata round 1: solved, 7302+686 tokens, 0.001073 USD, 48.494236 USD so far over every run
+change-add-urgent-request-filter/anthropic-small/jmespath round 0: solved, 6557+727 tokens, 0.001019 USD, 48.495255 USD so far over every run
+change-add-urgent-request-filter/openai-frontier/cel round 0: solved, 4865+210 tokens, 0.047320 USD, 48.542575 USD so far over every run
+change-add-urgent-request-filter/openai-frontier/jsonata round 0: solved, 4742+213 tokens, 0.046456 USD, 48.589031 USD so far over every run
+change-add-urgent-request-filter/openai-frontier/jmespath round 0: solved, 4618+200 tokens, 0.044944 USD, 48.633975 USD so far over every run
+change-add-urgent-request-filter/openai-small/cel round 0: not solved, 4865+300 tokens, 0.000637 USD, 48.634612 USD so far over every run
+change-add-urgent-request-filter/openai-small/cel round 1: solved, 5182+327 tokens, 0.000682 USD, 48.635294 USD so far over every run
+change-add-urgent-request-filter/openai-small/jsonata round 0: not solved, 4742+357 tokens, 0.000653 USD, 48.635947 USD so far over every run
+change-add-urgent-request-filter/openai-small/jsonata round 1: solved, 5061+309 tokens, 0.000661 USD, 48.636608 USD so far over every run
+change-add-urgent-request-filter/openai-small/jmespath round 0: solved, 4618+376 tokens, 0.000650 USD, 48.637258 USD so far over every run
+change-add-urgent-request-filter/google-frontier/cel round 0: solved, 5145+1038 tokens, 0.041340 USD, 48.678598 USD so far over every run
+change-add-urgent-request-filter/google-frontier/jsonata round 0: solved, 4989+1600 tokens, 0.051956 USD, 48.730554 USD so far over every run
+change-add-urgent-request-filter/google-frontier/jmespath round 0: solved, 4862+940 tokens, 0.038248 USD, 48.768802 USD so far over every run
+change-add-urgent-request-filter/google-small/cel round 0: not solved, 5143+233 tokens, 0.002125 USD, 48.770927 USD so far over every run
+change-add-urgent-request-filter/google-small/cel round 1: solved, 5492+233 tokens, 0.002230 USD, 48.773157 USD so far over every run
+change-add-urgent-request-filter/google-small/jsonata round 0: not solved, 4985+237 tokens, 0.002088 USD, 48.775245 USD so far over every run
+change-add-urgent-request-filter/google-small/jsonata round 1: solved, 5338+237 tokens, 0.002194 USD, 48.777439 USD so far over every run
+change-add-urgent-request-filter/google-small/jmespath round 0: solved, 4853+226 tokens, 0.002021 USD, 48.779460 USD so far over every run
+change-filter-map-items/anthropic-frontier/cel round 0: solved, 6981+818 tokens, 0.088568 USD, 48.868028 USD so far over every run
+change-filter-map-items/anthropic-frontier/jsonata round 0: solved, 6799+824 tokens, 0.087352 USD, 48.955380 USD so far over every run
+change-filter-map-items/anthropic-small/cel round 0: solved, 6981+1056 tokens, 0.001226 USD, 48.956606 USD so far over every run
+change-filter-map-items/anthropic-small/jsonata round 0: solved, 6799+984 tokens, 0.001172 USD, 48.957778 USD so far over every run
+change-filter-map-items/openai-frontier/cel round 0: solved, 4884+441 tokens, 0.056712 USD, 49.014490 USD so far over every run
+change-filter-map-items/openai-frontier/jsonata round 0: solved, 4761+439 tokens, 0.055648 USD, 49.070138 USD so far over every run
+change-filter-map-items/openai-small/cel round 0: solved, 4884+528 tokens, 0.000752 USD, 49.070890 USD so far over every run
+change-filter-map-items/openai-small/jsonata round 0: solved, 4761+588 tokens, 0.000770 USD, 49.071660 USD so far over every run
+change-filter-map-items/google-frontier/cel round 0: solved, 5157+1122 tokens, 0.043068 USD, 49.114728 USD so far over every run
+change-filter-map-items/google-frontier/jsonata round 0: solved, 5001+1795 tokens, 0.055904 USD, 49.170632 USD so far over every run
+change-filter-map-items/google-small/cel round 0: solved, 5168+489 tokens, 0.002773 USD, 49.173405 USD so far over every run
+change-filter-map-items/google-small/jsonata round 0: not solved, 5010+483 tokens, 0.002710 USD, 49.176115 USD so far over every run
+change-filter-map-items/google-small/jsonata round 1: solved, 6239+484 tokens, 0.003082 USD, 49.179197 USD so far over every run
+change-promote-canary/anthropic-frontier/cel round 0: solved, 6306+582 tokens, 0.073728 USD, 49.252925 USD so far over every run
+change-promote-canary/anthropic-frontier/jsonata round 0: solved, 6124+561 tokens, 0.071432 USD, 49.324357 USD so far over every run
+change-promote-canary/anthropic-frontier/jmespath round 0: solved, 5859+606 tokens, 0.071112 USD, 49.395469 USD so far over every run
+change-promote-canary/anthropic-small/cel round 0: solved, 6306+530 tokens, 0.000896 USD, 49.396365 USD so far over every run
+change-promote-canary/anthropic-small/jsonata round 0: solved, 6124+857 tokens, 0.001041 USD, 49.397406 USD so far over every run
+change-promote-canary/anthropic-small/jmespath round 0: solved, 5859+546 tokens, 0.000859 USD, 49.398265 USD so far over every run
+change-promote-canary/openai-frontier/cel round 0: solved, 4403+164 tokens, 0.041784 USD, 49.440049 USD so far over every run
+change-promote-canary/openai-frontier/jsonata round 0: solved, 4280+164 tokens, 0.040800 USD, 49.480849 USD so far over every run
+change-promote-canary/openai-frontier/jmespath round 0: solved, 4156+164 tokens, 0.039808 USD, 49.520657 USD so far over every run
+change-promote-canary/openai-small/cel round 0: solved, 4403+326 tokens, 0.000603 USD, 49.521260 USD so far over every run
+change-promote-canary/openai-small/jsonata round 0: solved, 4280+329 tokens, 0.000593 USD, 49.521853 USD so far over every run
+change-promote-canary/openai-small/jmespath round 0: solved, 4156+389 tokens, 0.000610 USD, 49.522463 USD so far over every run
+change-promote-canary/google-frontier/cel round 0: solved, 4633+640 tokens, 0.031332 USD, 49.553795 USD so far over every run
+change-promote-canary/google-frontier/jsonata round 0: solved, 4477+570 tokens, 0.029308 USD, 49.583103 USD so far over every run
+change-promote-canary/google-frontier/jmespath round 0: solved, 4350+682 tokens, 0.031040 USD, 49.614143 USD so far over every run
+change-promote-canary/google-small/cel round 0: solved, 4645+187 tokens, 0.001861 USD, 49.616004 USD so far over every run
+change-promote-canary/google-small/jsonata round 0: solved, 4487+187 tokens, 0.001814 USD, 49.617818 USD so far over every run
+change-promote-canary/google-small/jmespath round 0: solved, 4355+187 tokens, 0.001774 USD, 49.619592 USD so far over every run
+change-rename-steps/anthropic-frontier/cel round 0: solved, 6841+537 tokens, 0.076208 USD, 49.695800 USD so far over every run
+change-rename-steps/anthropic-frontier/jsonata round 0: solved, 6659+537 tokens, 0.074752 USD, 49.770552 USD so far over every run
+change-rename-steps/anthropic-frontier/jmespath round 0: solved, 6394+617 tokens, 0.075832 USD, 49.846384 USD so far over every run
+change-rename-steps/anthropic-small/cel round 0: solved, 6841+790 tokens, 0.001079 USD, 49.847463 USD so far over every run
+change-rename-steps/anthropic-small/jsonata round 0: solved, 6659+798 tokens, 0.001065 USD, 49.848528 USD so far over every run
+change-rename-steps/anthropic-small/jmespath round 0: solved, 6394+863 tokens, 0.001071 USD, 49.849599 USD so far over every run
+change-rename-steps/openai-frontier/cel round 0: solved, 4768+366 tokens, 0.052784 USD, 49.902383 USD so far over every run
+change-rename-steps/openai-frontier/jsonata round 0: solved, 4645+366 tokens, 0.051800 USD, 49.954183 USD so far over every run
+change-rename-steps/openai-frontier/jmespath round 0: solved, 4521+366 tokens, 0.050808 USD, 50.004991 USD so far over every run
+change-rename-steps/openai-small/cel round 0: solved, 4768+443 tokens, 0.000698 USD, 50.005689 USD so far over every run
+change-rename-steps/openai-small/jsonata round 0: solved, 4645+428 tokens, 0.000678 USD, 50.006367 USD so far over every run
+change-rename-steps/openai-small/jmespath round 0: solved, 4521+415 tokens, 0.000660 USD, 50.007027 USD so far over every run
+change-rename-steps/google-frontier/cel round 0: solved, 5023+844 tokens, 0.036972 USD, 50.043999 USD so far over every run
+change-rename-steps/google-frontier/jsonata round 0: solved, 4867+814 tokens, 0.035748 USD, 50.079747 USD so far over every run
+change-rename-steps/google-frontier/jmespath round 0: solved, 4740+745 tokens, 0.033860 USD, 50.113607 USD so far over every run
+change-rename-steps/google-small/cel round 0: solved, 5044+405 tokens, 0.002526 USD, 50.116133 USD so far over every run
+change-rename-steps/google-small/jsonata round 0: solved, 4886+405 tokens, 0.002478 USD, 50.118611 USD so far over every run
+change-rename-steps/google-small/jmespath round 0: solved, 4754+405 tokens, 0.002439 USD, 50.121050 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/cel round 0: solved, 7447+1614 tokens, 0.124136 USD, 50.245186 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/jsonata round 0: not solved, 7265+1541 tokens, 0.119760 USD, 50.364946 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/jsonata round 1: solved, 8213+728 tokens, 0.094824 USD, 50.459770 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/jmespath round 0: not solved, 7000+1412 tokens, 0.112480 USD, 50.572250 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/jmespath round 1: solved, 7945+727 tokens, 0.092640 USD, 50.664890 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/cel round 0: solved, 7447+1766 tokens, 0.001628 USD, 50.666518 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/jsonata round 0: not solved, 7265+1696 tokens, 0.001574 USD, 50.668092 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/jsonata round 1: not solved, 8032+1692 tokens, 0.001649 USD, 50.669741 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/jsonata round 2: solved, 9261+1065 tokens, 0.001459 USD, 50.671200 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/jmespath round 0: not solved, 7000+1511 tokens, 0.001455 USD, 50.672655 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/jmespath round 1: not solved, 7757+1107 tokens, 0.001329 USD, 50.673984 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/jmespath round 2: solved, 8708+770 tokens, 0.001256 USD, 50.675240 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/cel round 0: not solved, 5255+438 tokens, 0.059560 USD, 50.734800 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/cel round 1: solved, 5938+438 tokens, 0.065024 USD, 50.799824 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/jsonata round 0: not solved, 5132+449 tokens, 0.059016 USD, 50.858840 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/jsonata round 1: solved, 5826+449 tokens, 0.064568 USD, 50.923408 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/jmespath round 0: not solved, 5008+440 tokens, 0.057664 USD, 50.981072 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/jmespath round 1: solved, 5693+440 tokens, 0.063144 USD, 51.044216 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 0: not solved, 5255+1363 tokens, 0.001207 USD, 51.045423 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 1: not solved, 5809+492 tokens, 0.000827 USD, 51.046250 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 2: not solved, 6446+502 tokens, 0.000896 USD, 51.047146 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 3: solved, 7059+611 tokens, 0.001011 USD, 51.048157 USD so far over every run
+change-route-on-instrument-fault/openai-small/jsonata round 0: not solved, 5132+934 tokens, 0.000980 USD, 51.049137 USD so far over every run
+change-route-on-instrument-fault/openai-small/jsonata round 1: not solved, 5681+501 tokens, 0.000819 USD, 51.049956 USD so far over every run
+change-route-on-instrument-fault/openai-small/jsonata round 2: solved, 6313+486 tokens, 0.000874 USD, 51.050830 USD so far over every run
+change-route-on-instrument-fault/openai-small/jmespath round 0: not solved, 5008+972 tokens, 0.000987 USD, 51.051817 USD so far over every run
+change-route-on-instrument-fault/openai-small/jmespath round 1: not solved, 5569+642 tokens, 0.000878 USD, 51.052695 USD so far over every run
+change-route-on-instrument-fault/openai-small/jmespath round 2: not solved, 6210+508 tokens, 0.000875 USD, 51.053570 USD so far over every run
+change-route-on-instrument-fault/openai-small/jmespath round 3: solved, 6827+565 tokens, 0.000965 USD, 51.054535 USD so far over every run
+change-route-on-instrument-fault/google-frontier/cel round 0: solved, 5547+2437 tokens, 0.070928 USD, 51.125463 USD so far over every run
+change-route-on-instrument-fault/google-frontier/jsonata round 0: solved, 5391+3041 tokens, 0.082384 USD, 51.207847 USD so far over every run
+change-route-on-instrument-fault/google-frontier/jmespath round 0: not solved, 5264+2687 tokens, 0.074796 USD, 51.282643 USD so far over every run
+change-route-on-instrument-fault/google-frontier/jmespath round 1: solved, 6032+526 tokens, 0.034648 USD, 51.317291 USD so far over every run
+change-route-on-instrument-fault/google-small/cel round 0: not solved, 5555+481 tokens, 0.002869 USD, 51.320160 USD so far over every run
+change-route-on-instrument-fault/google-small/cel round 1: not solved, 6151+482 tokens, 0.003050 USD, 51.323210 USD so far over every run
+change-route-on-instrument-fault/google-small/cel round 2: solved, 6836+486 tokens, 0.003266 USD, 51.326476 USD so far over every run
+change-route-on-instrument-fault/google-small/jsonata round 0: not solved, 5397+491 tokens, 0.002847 USD, 51.329323 USD so far over every run
+change-route-on-instrument-fault/google-small/jsonata round 1: solved, 6091+495 tokens, 0.003065 USD, 51.332388 USD so far over every run
+change-route-on-instrument-fault/google-small/jmespath round 0: not solved, 5265+484 tokens, 0.002789 USD, 51.335177 USD so far over every run
+change-route-on-instrument-fault/google-small/jmespath round 1: solved, 5952+490 tokens, 0.003011 USD, 51.338188 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 0: not solved, 7736+1725 tokens, 0.130888 USD, 51.469076 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 1: not solved, 8673+1594 tokens, 0.133144 USD, 51.602220 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 2: not solved, 9597+2336 tokens, 0.170216 USD, 51.772436 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 3: solved, 10442+525 tokens, 0.104536 USD, 51.876972 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jsonata round 0: not solved, 7554+1410 tokens, 0.116832 USD, 51.993804 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jsonata round 1: not solved, 8499+1262 tokens, 0.118472 USD, 52.112276 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jsonata round 2: not solved, 9405+2401 tokens, 0.171280 USD, 52.283556 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jsonata round 3: solved, 10127+530 tokens, 0.102216 USD, 52.385772 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jmespath round 0: not solved, 7289+1588 tokens, 0.121832 USD, 52.507604 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jmespath round 1: not solved, 8326+1315 tokens, 0.119208 USD, 52.626812 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jmespath round 2: not solved, 9314+1569 tokens, 0.137272 USD, 52.764084 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/jmespath round 3: solved, 10155+502 tokens, 0.101320 USD, 52.865404 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 0: not solved, 7736+1410 tokens, 0.001479 USD, 52.866883 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 1: not solved, 8962+1275 tokens, 0.001534 USD, 52.868417 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 2: not solved, 10103+1122 tokens, 0.001571 USD, 52.869988 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 3: not solved, 11071+1442 tokens, 0.001828 USD, 52.871816 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jsonata round 0: not solved, 7554+1165 tokens, 0.001338 USD, 52.873154 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jsonata round 1: not solved, 8780+1230 tokens, 0.001493 USD, 52.874647 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jsonata round 2: not solved, 9880+1325 tokens, 0.001651 USD, 52.876298 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jsonata round 3: not solved, 10726+1484 tokens, 0.001815 USD, 52.878113 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jmespath round 0: not solved, 7289+1572 tokens, 0.001515 USD, 52.879628 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jmespath round 1: not solved, 8307+1333 tokens, 0.001497 USD, 52.881125 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jmespath round 2: not solved, 9393+1183 tokens, 0.001531 USD, 52.882656 USD so far over every run
+change-tighten-agent-policy/anthropic-small/jmespath round 3: not solved, 10381+1574 tokens, 0.001825 USD, 52.884481 USD so far over every run
+change-tighten-agent-policy/openai-frontier/cel round 0: not solved, 5326+335 tokens, 0.056008 USD, 52.940489 USD so far over every run
+change-tighten-agent-policy/openai-frontier/cel round 1: solved, 6238+277 tokens, 0.060984 USD, 53.001473 USD so far over every run
+change-tighten-agent-policy/openai-frontier/jsonata round 0: not solved, 5203+322 tokens, 0.054504 USD, 53.055977 USD so far over every run
+change-tighten-agent-policy/openai-frontier/jsonata round 1: solved, 6115+262 tokens, 0.059400 USD, 53.115377 USD so far over every run
+change-tighten-agent-policy/openai-frontier/jmespath round 0: not solved, 5079+307 tokens, 0.052912 USD, 53.168289 USD so far over every run
+change-tighten-agent-policy/openai-frontier/jmespath round 1: not solved, 5928+280 tokens, 0.058624 USD, 53.226913 USD so far over every run
+change-tighten-agent-policy/openai-frontier/jmespath round 2: solved, 6438+262 tokens, 0.061984 USD, 53.288897 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 0: not solved, 5326+1506 tokens, 0.001286 USD, 53.290183 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 1: not solved, 6142+961 tokens, 0.001095 USD, 53.291278 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 2: not solved, 6726+1438 tokens, 0.001392 USD, 53.292670 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 3: not solved, 7299+405 tokens, 0.000932 USD, 53.293602 USD so far over every run
+change-tighten-agent-policy/openai-small/jsonata round 0: not solved, 5203+1749 tokens, 0.001395 USD, 53.294997 USD so far over every run
+change-tighten-agent-policy/openai-small/jsonata round 1: not solved, 6138+1400 tokens, 0.001314 USD, 53.296311 USD so far over every run
+change-tighten-agent-policy/openai-small/jsonata round 2: not solved, 6861+1204 tokens, 0.001288 USD, 53.297599 USD so far over every run
+change-tighten-agent-policy/openai-small/jsonata round 3: solved, 7438+1152 tokens, 0.001320 USD, 53.298919 USD so far over every run
+change-tighten-agent-policy/openai-small/jmespath round 0: not solved, 5079+1802 tokens, 0.001409 USD, 53.300328 USD so far over every run
+change-tighten-agent-policy/openai-small/jmespath round 1: not solved, 5914+1296 tokens, 0.001239 USD, 53.301567 USD so far over every run
+change-tighten-agent-policy/openai-small/jmespath round 2: not solved, 6742+1251 tokens, 0.001300 USD, 53.302867 USD so far over every run
+change-tighten-agent-policy/openai-small/jmespath round 3: not solved, 7319+1229 tokens, 0.001346 USD, 53.304213 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 0: not solved, 5679+1239 tokens, 0.047496 USD, 53.351709 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 1: not solved, 6645+1108 tokens, 0.048740 USD, 53.400449 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 2: not solved, 7296+10924 tokens, 0.247664 USD, 53.648113 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 3: solved, 7874+380 tokens, 0.039096 USD, 53.687209 USD so far over every run
+change-tighten-agent-policy/google-frontier/jsonata round 0: not solved, 5523+1431 tokens, 0.050712 USD, 53.737921 USD so far over every run
+change-tighten-agent-policy/google-frontier/jsonata round 1: not solved, 6183+1925 tokens, 0.063232 USD, 53.801153 USD so far over every run
+change-tighten-agent-policy/google-frontier/jsonata round 2: not solved, 6839+2578 tokens, 0.078916 USD, 53.880069 USD so far over every run
+change-tighten-agent-policy/google-frontier/jsonata round 3: solved, 7421+377 tokens, 0.037224 USD, 53.917293 USD so far over every run
+change-tighten-agent-policy/google-frontier/jmespath round 0: not solved, 5396+2814 tokens, 0.077864 USD, 53.995157 USD so far over every run
+change-tighten-agent-policy/google-frontier/jmespath round 1: not solved, 6051+2953 tokens, 0.083264 USD, 54.078421 USD so far over every run
+change-tighten-agent-policy/google-frontier/jmespath round 2: not solved, 6702+530 tokens, 0.037408 USD, 54.115829 USD so far over every run
+change-tighten-agent-policy/google-frontier/jmespath round 3: solved, 7279+637 tokens, 0.041856 USD, 54.157685 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 0: not solved, 5693+292 tokens, 0.002438 USD, 54.160123 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 1: not solved, 6484+294 tokens, 0.002680 USD, 54.162803 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 2: not solved, 7051+294 tokens, 0.002850 USD, 54.165653 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 3: not solved, 7545+294 tokens, 0.002998 USD, 54.168651 USD so far over every run
+change-tighten-agent-policy/google-small/jsonata round 0: not solved, 5535+292 tokens, 0.002390 USD, 54.171041 USD so far over every run
+change-tighten-agent-policy/google-small/jsonata round 1: not solved, 6326+294 tokens, 0.002633 USD, 54.173674 USD so far over every run
+change-tighten-agent-policy/google-small/jsonata round 2: not solved, 6893+294 tokens, 0.002803 USD, 54.176477 USD so far over every run
+change-tighten-agent-policy/google-small/jsonata round 3: not solved, 7387+294 tokens, 0.002951 USD, 54.179428 USD so far over every run
+change-tighten-agent-policy/google-small/jmespath round 0: not solved, 5403+306 tokens, 0.002386 USD, 54.181814 USD so far over every run
+change-tighten-agent-policy/google-small/jmespath round 1: not solved, 6375+294 tokens, 0.002648 USD, 54.184462 USD so far over every run
+change-tighten-agent-policy/google-small/jmespath round 2: solved, 6869+299 tokens, 0.002808 USD, 54.187270 USD so far over every run
+change-wait-for-all-samples/anthropic-frontier/cel round 0: solved, 7294+1064 tokens, 0.100912 USD, 54.288182 USD so far over every run
+change-wait-for-all-samples/anthropic-frontier/jsonata round 0: solved, 7112+1808 tokens, 0.129216 USD, 54.417398 USD so far over every run
+change-wait-for-all-samples/anthropic-small/cel round 0: solved, 7294+1172 tokens, 0.001315 USD, 54.418713 USD so far over every run
+change-wait-for-all-samples/anthropic-small/jsonata round 0: solved, 7112+1634 tokens, 0.001528 USD, 54.420241 USD so far over every run
+change-wait-for-all-samples/openai-frontier/cel round 0: solved, 5021+531 tokens, 0.061408 USD, 54.481649 USD so far over every run
+change-wait-for-all-samples/openai-frontier/jsonata round 0: solved, 4898+537 tokens, 0.060664 USD, 54.542313 USD so far over every run
+change-wait-for-all-samples/openai-small/cel round 0: solved, 5021+632 tokens, 0.000818 USD, 54.543131 USD so far over every run
+change-wait-for-all-samples/openai-small/jsonata round 0: solved, 4898+764 tokens, 0.000872 USD, 54.544003 USD so far over every run
+change-wait-for-all-samples/google-frontier/cel round 0: solved, 5303+975 tokens, 0.040712 USD, 54.584715 USD so far over every run
+change-wait-for-all-samples/google-frontier/jsonata round 0: solved, 5147+1231 tokens, 0.045208 USD, 54.629923 USD so far over every run
+change-wait-for-all-samples/google-small/cel round 0: solved, 5324+594 tokens, 0.003082 USD, 54.633005 USD so far over every run
+change-wait-for-all-samples/google-small/jsonata round 0: not solved, 5166+597 tokens, 0.003042 USD, 54.636047 USD so far over every run
+change-wait-for-all-samples/google-small/jsonata round 1: solved, 5936+599 tokens, 0.003278 USD, 54.639325 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/cel round 0: not solved, 6778+1402 tokens, 0.110304 USD, 54.749629 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/cel round 1: solved, 7816+657 tokens, 0.088808 USD, 54.838437 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/jsonata round 0: not solved, 6596+1413 tokens, 0.109288 USD, 54.947725 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/jsonata round 1: solved, 7616+639 tokens, 0.086488 USD, 55.034213 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/jmespath round 0: not solved, 6331+1664 tokens, 0.117208 USD, 55.151421 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/jmespath round 1: solved, 7352+640 tokens, 0.084416 USD, 55.235837 USD so far over every run
+create-aliquot-batch-process/anthropic-small/cel round 0: not solved, 6778+1824 tokens, 0.001590 USD, 55.237427 USD so far over every run
+create-aliquot-batch-process/anthropic-small/cel round 1: solved, 7901+1145 tokens, 0.001363 USD, 55.238790 USD so far over every run
+create-aliquot-batch-process/anthropic-small/jsonata round 0: not solved, 6596+1804 tokens, 0.001562 USD, 55.240352 USD so far over every run
+create-aliquot-batch-process/anthropic-small/jsonata round 1: solved, 7724+984 tokens, 0.001264 USD, 55.241616 USD so far over every run
+create-aliquot-batch-process/anthropic-small/jmespath round 0: not solved, 6331+1854 tokens, 0.001560 USD, 55.243176 USD so far over every run
+create-aliquot-batch-process/anthropic-small/jmespath round 1: solved, 7433+1197 tokens, 0.001342 USD, 55.244518 USD so far over every run
+create-aliquot-batch-process/openai-frontier/cel round 0: solved, 4734+448 tokens, 0.055792 USD, 55.300310 USD so far over every run
+create-aliquot-batch-process/openai-frontier/jsonata round 0: solved, 4611+440 tokens, 0.054488 USD, 55.354798 USD so far over every run
+create-aliquot-batch-process/openai-frontier/jmespath round 0: solved, 4487+450 tokens, 0.053896 USD, 55.408694 USD so far over every run
+create-aliquot-batch-process/openai-small/cel round 0: not solved, 4734+1143 tokens, 0.001045 USD, 55.409739 USD so far over every run
+create-aliquot-batch-process/openai-small/cel round 1: solved, 5439+476 tokens, 0.000782 USD, 55.410521 USD so far over every run
+create-aliquot-batch-process/openai-small/jsonata round 0: not solved, 4611+1012 tokens, 0.000967 USD, 55.411488 USD so far over every run
+create-aliquot-batch-process/openai-small/jsonata round 1: solved, 5153+467 tokens, 0.000749 USD, 55.412237 USD so far over every run
+create-aliquot-batch-process/openai-small/jmespath round 0: not solved, 4487+960 tokens, 0.000929 USD, 55.413166 USD so far over every run
+create-aliquot-batch-process/openai-small/jmespath round 1: solved, 5033+483 tokens, 0.000745 USD, 55.413911 USD so far over every run
+create-aliquot-batch-process/google-frontier/cel round 0: not solved, 4971+3090 tokens, 0.081684 USD, 55.495595 USD so far over every run
+create-aliquot-batch-process/google-frontier/cel round 1: solved, 5761+517 tokens, 0.033384 USD, 55.528979 USD so far over every run
+create-aliquot-batch-process/google-frontier/jsonata round 0: not solved, 4815+3256 tokens, 0.084380 USD, 55.613359 USD so far over every run
+create-aliquot-batch-process/google-frontier/jsonata round 1: solved, 5588+501 tokens, 0.032372 USD, 55.645731 USD so far over every run
+create-aliquot-batch-process/google-frontier/jmespath round 0: not solved, 4688+2437 tokens, 0.067492 USD, 55.713223 USD so far over every run
+create-aliquot-batch-process/google-frontier/jmespath round 1: solved, 5454+625 tokens, 0.034316 USD, 55.747539 USD so far over every run
+create-aliquot-batch-process/google-small/cel round 0: not solved, 4984+495 tokens, 0.002733 USD, 55.750272 USD so far over every run
+create-aliquot-batch-process/google-small/cel round 1: solved, 5591+495 tokens, 0.002915 USD, 55.753187 USD so far over every run
+create-aliquot-batch-process/google-small/jsonata round 0: not solved, 4826+479 tokens, 0.002645 USD, 55.755832 USD so far over every run
+create-aliquot-batch-process/google-small/jsonata round 1: solved, 5783+480 tokens, 0.002935 USD, 55.758767 USD so far over every run
+create-aliquot-batch-process/google-small/jmespath round 0: not solved, 4694+499 tokens, 0.002656 USD, 55.761423 USD so far over every run
+create-aliquot-batch-process/google-small/jmespath round 1: solved, 5373+477 tokens, 0.002804 USD, 55.764227 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/cel round 0: not solved, 6770+1280 tokens, 0.105360 USD, 55.869587 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/cel round 1: not solved, 7682+3570 tokens, 0.204256 USD, 56.073843 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/cel round 2: solved, 8450+375 tokens, 0.082600 USD, 56.156443 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/jsonata round 0: not solved, 6588+1063 tokens, 0.095224 USD, 56.251667 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/jsonata round 1: solved, 7464+2706 tokens, 0.167952 USD, 56.419619 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/jmespath round 0: not solved, 6323+1406 tokens, 0.106824 USD, 56.526443 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/jmespath round 1: solved, 7439+614 tokens, 0.084072 USD, 56.610515 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 0: not solved, 6770+729 tokens, 0.001042 USD, 56.611557 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 1: not solved, 7830+2167 tokens, 0.001867 USD, 56.613424 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 2: solved, 8870+2898 tokens, 0.002336 USD, 56.615760 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jsonata round 0: not solved, 6588+831 tokens, 0.001074 USD, 56.616834 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jsonata round 1: not solved, 7648+1447 tokens, 0.001488 USD, 56.618322 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jsonata round 2: not solved, 8759+1244 tokens, 0.001498 USD, 56.619820 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jsonata round 3: solved, 9569+1186 tokens, 0.001550 USD, 56.621370 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jmespath round 0: not solved, 6323+965 tokens, 0.001115 USD, 56.622485 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jmespath round 1: not solved, 7503+1476 tokens, 0.001488 USD, 56.623973 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jmespath round 2: not solved, 8642+2123 tokens, 0.001926 USD, 56.625899 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/jmespath round 3: solved, 9552+2073 tokens, 0.001992 USD, 56.627891 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/cel round 0: not solved, 4701+173 tokens, 0.044528 USD, 56.672419 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/cel round 1: not solved, 5240+163 tokens, 0.048440 USD, 56.720859 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/cel round 2: solved, 5544+125 tokens, 0.049352 USD, 56.770211 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/jsonata round 0: not solved, 4578+259 tokens, 0.046984 USD, 56.817195 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/jsonata round 1: not solved, 5115+162 tokens, 0.047400 USD, 56.864595 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/jsonata round 2: solved, 5419+125 tokens, 0.048352 USD, 56.912947 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/jmespath round 0: not solved, 4454+211 tokens, 0.044072 USD, 56.957019 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/jmespath round 1: not solved, 4993+167 tokens, 0.046624 USD, 57.003643 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/jmespath round 2: solved, 5297+125 tokens, 0.047376 USD, 57.051019 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 0: not solved, 4701+1918 tokens, 0.001429 USD, 57.052448 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 1: not solved, 5422+1944 tokens, 0.001514 USD, 57.053962 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 2: not solved, 6050+475 tokens, 0.000843 USD, 57.054805 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 3: solved, 6434+267 tokens, 0.000777 USD, 57.055582 USD so far over every run
+create-calibration-schedule-trigger/openai-small/jsonata round 0: not solved, 4578+1434 tokens, 0.001175 USD, 57.056757 USD so far over every run
+create-calibration-schedule-trigger/openai-small/jsonata round 1: solved, 5578+328 tokens, 0.000722 USD, 57.057479 USD so far over every run
+create-calibration-schedule-trigger/openai-small/jmespath round 0: not solved, 4454+1192 tokens, 0.001041 USD, 57.058520 USD so far over every run
+create-calibration-schedule-trigger/openai-small/jmespath round 1: not solved, 5182+1526 tokens, 0.001281 USD, 57.059801 USD so far over every run
+create-calibration-schedule-trigger/openai-small/jmespath round 2: not solved, 5763+167 tokens, 0.000660 USD, 57.060461 USD so far over every run
+create-calibration-schedule-trigger/openai-small/jmespath round 3: solved, 6069+156 tokens, 0.000685 USD, 57.061146 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/cel round 0: not solved, 4957+1596 tokens, 0.051748 USD, 57.112894 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/cel round 1: solved, 5740+302 tokens, 0.029000 USD, 57.141894 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jsonata round 0: not solved, 4801+1245 tokens, 0.044104 USD, 57.185998 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jsonata round 1: not solved, 5410+16000 tokens, 0.341640 USD, 57.527638 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jsonata round 2: not solved, 5583+1023 tokens, 0.042792 USD, 57.570430 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jsonata round 3: solved, 6152+381 tokens, 0.032228 USD, 57.602658 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jmespath round 0: not solved, 4674+1386 tokens, 0.046416 USD, 57.649074 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jmespath round 1: not solved, 5284+16000 tokens, 0.341136 USD, 57.990210 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jmespath round 2: not solved, 5457+979 tokens, 0.041408 USD, 58.031618 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/jmespath round 3: solved, 6026+438 tokens, 0.032864 USD, 58.064482 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 0: not solved, 4966+121 tokens, 0.001792 USD, 58.066274 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 1: not solved, 5742+129 tokens, 0.002045 USD, 58.068319 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 2: not solved, 6511+131 tokens, 0.002281 USD, 58.070600 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 3: solved, 7084+133 tokens, 0.002458 USD, 58.073058 USD so far over every run
+create-calibration-schedule-trigger/google-small/jsonata round 0: not solved, 4808+124 tokens, 0.001752 USD, 58.074810 USD so far over every run
+create-calibration-schedule-trigger/google-small/jsonata round 1: not solved, 5952+133 tokens, 0.002118 USD, 58.076928 USD so far over every run
+create-calibration-schedule-trigger/google-small/jsonata round 2: solved, 6576+135 tokens, 0.002310 USD, 58.079238 USD so far over every run
+create-calibration-schedule-trigger/google-small/jmespath round 0: not solved, 4676+123 tokens, 0.001710 USD, 58.080948 USD so far over every run
+create-calibration-schedule-trigger/google-small/jmespath round 1: not solved, 5740+131 tokens, 0.002050 USD, 58.082998 USD so far over every run
+create-calibration-schedule-trigger/google-small/jmespath round 2: not solved, 6384+132 tokens, 0.002245 USD, 58.085243 USD so far over every run
+create-calibration-schedule-trigger/google-small/jmespath round 3: not solved, 6784+136 tokens, 0.002375 USD, 58.087618 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/cel round 0: not solved, 6981+1603 tokens, 0.119968 USD, 58.207586 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/cel round 1: solved, 7793+700 tokens, 0.090344 USD, 58.297930 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/jsonata round 0: not solved, 6799+1480 tokens, 0.113592 USD, 58.411522 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/jsonata round 1: solved, 7601+894 tokens, 0.096568 USD, 58.508090 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/jmespath round 0: not solved, 6534+1374 tokens, 0.107232 USD, 58.615322 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/jmespath round 1: solved, 7342+800 tokens, 0.090736 USD, 58.706058 USD so far over every run
+create-dilution-composite-skill/anthropic-small/cel round 0: not solved, 6981+1393 tokens, 0.001395 USD, 58.707453 USD so far over every run
+create-dilution-composite-skill/anthropic-small/cel round 1: not solved, 8771+1229 tokens, 0.001492 USD, 58.708945 USD so far over every run
+create-dilution-composite-skill/anthropic-small/cel round 2: solved, 9435+1589 tokens, 0.001738 USD, 58.710683 USD so far over every run
+create-dilution-composite-skill/anthropic-small/jsonata round 0: not solved, 6799+1412 tokens, 0.001386 USD, 58.712069 USD so far over every run
+create-dilution-composite-skill/anthropic-small/jsonata round 1: not solved, 8597+1117 tokens, 0.001418 USD, 58.713487 USD so far over every run
+create-dilution-composite-skill/anthropic-small/jsonata round 2: solved, 9267+1214 tokens, 0.001534 USD, 58.715021 USD so far over every run
+create-dilution-composite-skill/anthropic-small/jmespath round 0: not solved, 6534+1565 tokens, 0.001436 USD, 58.716457 USD so far over every run
+create-dilution-composite-skill/anthropic-small/jmespath round 1: not solved, 8334+1239 tokens, 0.001453 USD, 58.717910 USD so far over every run
+create-dilution-composite-skill/anthropic-small/jmespath round 2: solved, 9004+1157 tokens, 0.001479 USD, 58.719389 USD so far over every run
+create-dilution-composite-skill/openai-frontier/cel round 0: not solved, 4863+334 tokens, 0.052264 USD, 58.771653 USD so far over every run
+create-dilution-composite-skill/openai-frontier/cel round 1: solved, 5323+325 tokens, 0.055584 USD, 58.827237 USD so far over every run
+create-dilution-composite-skill/openai-frontier/jsonata round 0: not solved, 4740+343 tokens, 0.051640 USD, 58.878877 USD so far over every run
+create-dilution-composite-skill/openai-frontier/jsonata round 1: solved, 5206+331 tokens, 0.054888 USD, 58.933765 USD so far over every run
+create-dilution-composite-skill/openai-frontier/jmespath round 0: not solved, 4616+341 tokens, 0.050568 USD, 58.984333 USD so far over every run
+create-dilution-composite-skill/openai-frontier/jmespath round 1: solved, 5085+327 tokens, 0.053760 USD, 59.038093 USD so far over every run
+create-dilution-composite-skill/openai-small/cel round 0: not solved, 4863+677 tokens, 0.000825 USD, 59.038918 USD so far over every run
+create-dilution-composite-skill/openai-small/cel round 1: solved, 6048+530 tokens, 0.000870 USD, 59.039788 USD so far over every run
+create-dilution-composite-skill/openai-small/jsonata round 0: not solved, 4740+693 tokens, 0.000821 USD, 59.040609 USD so far over every run
+create-dilution-composite-skill/openai-small/jsonata round 1: not solved, 5925+464 tokens, 0.000825 USD, 59.041434 USD so far over every run
+create-dilution-composite-skill/openai-small/jsonata round 2: solved, 6359+439 tokens, 0.000855 USD, 59.042289 USD so far over every run
+create-dilution-composite-skill/openai-small/jmespath round 0: not solved, 4616+576 tokens, 0.000750 USD, 59.043039 USD so far over every run
+create-dilution-composite-skill/openai-small/jmespath round 1: solved, 5803+514 tokens, 0.000837 USD, 59.043876 USD so far over every run
+create-dilution-composite-skill/google-frontier/cel round 0: not solved, 5110+2777 tokens, 0.075980 USD, 59.119856 USD so far over every run
+create-dilution-composite-skill/google-frontier/cel round 1: solved, 5633+475 tokens, 0.032032 USD, 59.151888 USD so far over every run
+create-dilution-composite-skill/google-frontier/jsonata round 0: not solved, 4954+16000 tokens, 0.339816 USD, 59.491704 USD so far over every run
+create-dilution-composite-skill/google-frontier/jsonata round 1: not solved, 5111+9386 tokens, 0.208164 USD, 59.699868 USD so far over every run
+create-dilution-composite-skill/google-frontier/jsonata round 2: solved, 5634+933 tokens, 0.041196 USD, 59.741064 USD so far over every run
+create-dilution-composite-skill/google-frontier/jmespath round 0: not solved, 4827+3670 tokens, 0.092708 USD, 59.833772 USD so far over every run
+create-dilution-composite-skill/google-frontier/jmespath round 1: solved, 5352+878 tokens, 0.038968 USD, 59.872740 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 0: not solved, 5129+366 tokens, 0.002454 USD, 59.875194 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 1: not solved, 6472+362 tokens, 0.002847 USD, 59.878041 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 2: not solved, 6951+366 tokens, 0.003000 USD, 59.881041 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 3: not solved, 7471+362 tokens, 0.003146 USD, 59.884187 USD so far over every run
+create-dilution-composite-skill/google-small/jsonata round 0: not solved, 4971+375 tokens, 0.002429 USD, 59.886616 USD so far over every run
+create-dilution-composite-skill/google-small/jsonata round 1: not solved, 6455+378 tokens, 0.002881 USD, 59.889497 USD so far over every run
+create-dilution-composite-skill/google-small/jsonata round 2: solved, 6950+379 tokens, 0.003033 USD, 59.892530 USD so far over every run
+create-dilution-composite-skill/google-small/jmespath round 0: not solved, 4839+377 tokens, 0.002394 USD, 59.894924 USD so far over every run
+create-dilution-composite-skill/google-small/jmespath round 1: not solved, 6194+370 tokens, 0.002783 USD, 59.897707 USD so far over every run
+create-dilution-composite-skill/google-small/jmespath round 2: solved, 6681+373 tokens, 0.002937 USD, 59.900644 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/cel round 0: not solved, 6893+2026 tokens, 0.136184 USD, 60.036828 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/cel round 1: solved, 8160+447 tokens, 0.083160 USD, 60.119988 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/jsonata round 0: not solved, 6711+1842 tokens, 0.127368 USD, 60.247356 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/jsonata round 1: solved, 7831+549 tokens, 0.084608 USD, 60.331964 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/jmespath round 0: not solved, 6446+2114 tokens, 0.136128 USD, 60.468092 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/jmespath round 1: solved, 7580+638 tokens, 0.086160 USD, 60.554252 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/cel round 0: not solved, 6893+1277 tokens, 0.001328 USD, 60.555580 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/cel round 1: not solved, 8280+958 tokens, 0.001307 USD, 60.556887 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/cel round 2: solved, 8899+760 tokens, 0.001270 USD, 60.558157 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jsonata round 0: not solved, 6711+1250 tokens, 0.001296 USD, 60.559453 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jsonata round 1: not solved, 8094+1029 tokens, 0.001324 USD, 60.560777 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jsonata round 2: not solved, 8711+873 tokens, 0.001308 USD, 60.562085 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jsonata round 3: solved, 9225+1232 tokens, 0.001538 USD, 60.563623 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jmespath round 0: not solved, 6446+1588 tokens, 0.001439 USD, 60.565062 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jmespath round 1: not solved, 7957+1284 tokens, 0.001438 USD, 60.566500 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/jmespath round 2: solved, 8784+847 tokens, 0.001302 USD, 60.567802 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/cel round 0: not solved, 4808+222 tokens, 0.047344 USD, 60.615146 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/cel round 1: solved, 5576+156 tokens, 0.050848 USD, 60.665994 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/jsonata round 0: not solved, 4685+254 tokens, 0.047640 USD, 60.713634 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/jsonata round 1: solved, 5512+156 tokens, 0.050336 USD, 60.763970 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/jmespath round 0: not solved, 4561+308 tokens, 0.048808 USD, 60.812778 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/jmespath round 1: solved, 5394+161 tokens, 0.049592 USD, 60.862370 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 0: not solved, 4808+2261 tokens, 0.001611 USD, 60.863981 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 1: not solved, 5947+1148 tokens, 0.001169 USD, 60.865150 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 2: not solved, 6429+1176 tokens, 0.001231 USD, 60.866381 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 3: solved, 7039+206 tokens, 0.000807 USD, 60.867188 USD so far over every run
+create-freezer-condition-trigger/openai-small/jsonata round 0: not solved, 4685+2178 tokens, 0.001558 USD, 60.868746 USD so far over every run
+create-freezer-condition-trigger/openai-small/jsonata round 1: not solved, 5705+1102 tokens, 0.001122 USD, 60.869868 USD so far over every run
+create-freezer-condition-trigger/openai-small/jsonata round 2: not solved, 6187+1423 tokens, 0.001330 USD, 60.871198 USD so far over every run
+create-freezer-condition-trigger/openai-small/jsonata round 3: solved, 6608+248 tokens, 0.000785 USD, 60.871983 USD so far over every run
+create-freezer-condition-trigger/openai-small/jmespath round 0: not solved, 4561+2570 tokens, 0.001741 USD, 60.873724 USD so far over every run
+create-freezer-condition-trigger/openai-small/jmespath round 1: not solved, 5458+540 tokens, 0.000816 USD, 60.874540 USD so far over every run
+create-freezer-condition-trigger/openai-small/jmespath round 2: solved, 6053+201 tokens, 0.000706 USD, 60.875246 USD so far over every run
+create-freezer-condition-trigger/google-frontier/cel round 0: not solved, 5076+2804 tokens, 0.076384 USD, 60.951630 USD so far over every run
+create-freezer-condition-trigger/google-frontier/cel round 1: solved, 5949+1813 tokens, 0.060056 USD, 61.011686 USD so far over every run
+create-freezer-condition-trigger/google-frontier/jsonata round 0: not solved, 4920+1829 tokens, 0.056260 USD, 61.067946 USD so far over every run
+create-freezer-condition-trigger/google-frontier/jsonata round 1: solved, 5791+526 tokens, 0.033684 USD, 61.101630 USD so far over every run
+create-freezer-condition-trigger/google-frontier/jmespath round 0: not solved, 4793+3179 tokens, 0.082752 USD, 61.184382 USD so far over every run
+create-freezer-condition-trigger/google-frontier/jmespath round 1: solved, 5668+396 tokens, 0.030592 USD, 61.214974 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 0: not solved, 5099+175 tokens, 0.001967 USD, 61.216941 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 1: not solved, 6360+174 tokens, 0.002343 USD, 61.219284 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 2: not solved, 6900+175 tokens, 0.002508 USD, 61.221792 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 3: not solved, 7370+174 tokens, 0.002646 USD, 61.224438 USD so far over every run
+create-freezer-condition-trigger/google-small/jsonata round 0: not solved, 4941+183 tokens, 0.001940 USD, 61.226378 USD so far over every run
+create-freezer-condition-trigger/google-small/jsonata round 1: not solved, 6218+172 tokens, 0.002295 USD, 61.228673 USD so far over every run
+create-freezer-condition-trigger/google-small/jsonata round 2: not solved, 7204+175 tokens, 0.002599 USD, 61.231272 USD so far over every run
+create-freezer-condition-trigger/google-small/jsonata round 3: solved, 7905+175 tokens, 0.002809 USD, 61.234081 USD so far over every run
+create-freezer-condition-trigger/google-small/jmespath round 0: not solved, 4809+183 tokens, 0.001900 USD, 61.235981 USD so far over every run
+create-freezer-condition-trigger/google-small/jmespath round 1: not solved, 6163+176 tokens, 0.002289 USD, 61.238270 USD so far over every run
+create-freezer-condition-trigger/google-small/jmespath round 2: not solved, 7551+175 tokens, 0.002703 USD, 61.240973 USD so far over every run
+create-freezer-condition-trigger/google-small/jmespath round 3: solved, 8254+173 tokens, 0.002909 USD, 61.243882 USD so far over every run
+create-instrument-alarm-trigger/anthropic-frontier/cel round 0: solved, 6942+1523 tokens, 0.116456 USD, 61.360338 USD so far over every run
+create-instrument-alarm-trigger/anthropic-frontier/jsonata round 0: solved, 6760+1662 tokens, 0.120560 USD, 61.480898 USD so far over every run
+create-instrument-alarm-trigger/anthropic-frontier/jmespath round 0: solved, 6495+1622 tokens, 0.116840 USD, 61.597738 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 0: not solved, 6942+1372 tokens, 0.001380 USD, 61.599118 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 1: not solved, 7654+779 tokens, 0.001155 USD, 61.600273 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 2: solved, 8416+756 tokens, 0.001220 USD, 61.601493 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/jsonata round 0: not solved, 6760+1392 tokens, 0.001372 USD, 61.602865 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/jsonata round 1: not solved, 7461+1224 tokens, 0.001358 USD, 61.604223 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/jsonata round 2: solved, 8229+817 tokens, 0.001231 USD, 61.605454 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/jmespath round 0: not solved, 6495+1341 tokens, 0.001320 USD, 61.606774 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/jmespath round 1: not solved, 7224+835 tokens, 0.001140 USD, 61.607914 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/jmespath round 2: solved, 8003+1120 tokens, 0.001360 USD, 61.609274 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/cel round 0: not solved, 4840+279 tokens, 0.049880 USD, 61.659154 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/cel round 1: solved, 5776+232 tokens, 0.055488 USD, 61.714642 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/jsonata round 0: not solved, 4717+387 tokens, 0.053216 USD, 61.767858 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/jsonata round 1: solved, 5665+244 tokens, 0.055080 USD, 61.822938 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/jmespath round 0: not solved, 4593+292 tokens, 0.048424 USD, 61.871362 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/jmespath round 1: solved, 5522+225 tokens, 0.053176 USD, 61.924538 USD so far over every run
+create-instrument-alarm-trigger/openai-small/cel round 0: not solved, 4840+841 tokens, 0.000905 USD, 61.925443 USD so far over every run
+create-instrument-alarm-trigger/openai-small/cel round 1: not solved, 5312+522 tokens, 0.000792 USD, 61.926235 USD so far over every run
+create-instrument-alarm-trigger/openai-small/cel round 2: solved, 5806+304 tokens, 0.000733 USD, 61.926968 USD so far over every run
+create-instrument-alarm-trigger/openai-small/jsonata round 0: not solved, 4717+1080 tokens, 0.001012 USD, 61.927980 USD so far over every run
+create-instrument-alarm-trigger/openai-small/jsonata round 1: not solved, 5441+553 tokens, 0.000821 USD, 61.928801 USD so far over every run
+create-instrument-alarm-trigger/openai-small/jsonata round 2: solved, 5950+501 tokens, 0.000846 USD, 61.929647 USD so far over every run
+create-instrument-alarm-trigger/openai-small/jmespath round 0: not solved, 4593+1133 tokens, 0.001026 USD, 61.930673 USD so far over every run
+create-instrument-alarm-trigger/openai-small/jmespath round 1: not solved, 5059+452 tokens, 0.000732 USD, 61.931405 USD so far over every run
+create-instrument-alarm-trigger/openai-small/jmespath round 2: solved, 5547+296 tokens, 0.000703 USD, 61.932108 USD so far over every run
+create-instrument-alarm-trigger/google-frontier/cel round 0: solved, 5085+2349 tokens, 0.067320 USD, 61.999428 USD so far over every run
+create-instrument-alarm-trigger/google-frontier/jsonata round 0: solved, 4929+2109 tokens, 0.061896 USD, 62.061324 USD so far over every run
+create-instrument-alarm-trigger/google-frontier/jmespath round 0: solved, 4802+3264 tokens, 0.084488 USD, 62.145812 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 0: not solved, 5104+268 tokens, 0.002201 USD, 62.148013 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 1: not solved, 5901+260 tokens, 0.002420 USD, 62.150433 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 2: not solved, 6420+267 tokens, 0.002593 USD, 62.153026 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 3: not solved, 7024+264 tokens, 0.002767 USD, 62.155793 USD so far over every run
+create-instrument-alarm-trigger/google-small/jsonata round 0: not solved, 4946+283 tokens, 0.002191 USD, 62.157984 USD so far over every run
+create-instrument-alarm-trigger/google-small/jsonata round 1: not solved, 5767+273 tokens, 0.002413 USD, 62.160397 USD so far over every run
+create-instrument-alarm-trigger/google-small/jsonata round 2: not solved, 6370+271 tokens, 0.002589 USD, 62.162986 USD so far over every run
+create-instrument-alarm-trigger/google-small/jsonata round 3: solved, 6894+275 tokens, 0.002756 USD, 62.165742 USD so far over every run
+create-instrument-alarm-trigger/google-small/jmespath round 0: not solved, 4814+265 tokens, 0.002107 USD, 62.167849 USD so far over every run
+create-instrument-alarm-trigger/google-small/jmespath round 1: not solved, 5195+264 tokens, 0.002218 USD, 62.170067 USD so far over every run
+create-instrument-alarm-trigger/google-small/jmespath round 2: not solved, 5718+263 tokens, 0.002373 USD, 62.172440 USD so far over every run
+create-instrument-alarm-trigger/google-small/jmespath round 3: not solved, 6311+265 tokens, 0.002556 USD, 62.174996 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/cel round 0: not solved, 7858+2253 tokens, 0.152984 USD, 62.327980 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/cel round 1: solved, 10141+654 tokens, 0.107288 USD, 62.435268 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/jsonata round 0: not solved, 7676+2427 tokens, 0.158488 USD, 62.593756 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/jsonata round 1: solved, 9849+1013 tokens, 0.119312 USD, 62.713068 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/jmespath round 0: not solved, 7411+2416 tokens, 0.155928 USD, 62.868996 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/jmespath round 1: solved, 9657+884 tokens, 0.112616 USD, 62.981612 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 0: not solved, 7858+1199 tokens, 0.001385 USD, 62.982997 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 1: not solved, 10055+1264 tokens, 0.001638 USD, 62.984635 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 2: not solved, 10797+755 tokens, 0.001457 USD, 62.986092 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 3: solved, 11345+1042 tokens, 0.001656 USD, 62.987748 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jsonata round 0: not solved, 7676+1602 tokens, 0.001569 USD, 62.989317 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jsonata round 1: not solved, 10127+1630 tokens, 0.001828 USD, 62.991145 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jsonata round 2: not solved, 10670+1077 tokens, 0.001605 USD, 62.992750 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jsonata round 3: solved, 11314+1072 tokens, 0.001667 USD, 62.994417 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jmespath round 0: not solved, 7411+1431 tokens, 0.001457 USD, 62.995874 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jmespath round 1: not solved, 10213+1668 tokens, 0.001855 USD, 62.997729 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jmespath round 2: not solved, 10756+822 tokens, 0.001487 USD, 62.999216 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/jmespath round 3: not solved, 11371+1228 tokens, 0.001751 USD, 63.000967 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/cel round 0: not solved, 5461+270 tokens, 0.054488 USD, 63.055455 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/cel round 1: solved, 7142+204 tokens, 0.065296 USD, 63.120751 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/jsonata round 0: not solved, 5338+282 tokens, 0.053984 USD, 63.174735 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/jsonata round 1: solved, 6833+210 tokens, 0.063064 USD, 63.237799 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/jmespath round 0: not solved, 5214+243 tokens, 0.051432 USD, 63.289231 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/jmespath round 1: solved, 6770+204 tokens, 0.062320 USD, 63.351551 USD so far over every run
+create-peak-evaluation-suite/openai-small/cel round 0: not solved, 5461+1748 tokens, 0.001420 USD, 63.352971 USD so far over every run
+create-peak-evaluation-suite/openai-small/cel round 1: solved, 7022+442 tokens, 0.000923 USD, 63.353894 USD so far over every run
+create-peak-evaluation-suite/openai-small/jsonata round 0: not solved, 5338+1695 tokens, 0.001381 USD, 63.355275 USD so far over every run
+create-peak-evaluation-suite/openai-small/jsonata round 1: not solved, 6848+556 tokens, 0.000963 USD, 63.356238 USD so far over every run
+create-peak-evaluation-suite/openai-small/jsonata round 2: not solved, 7226+708 tokens, 0.001077 USD, 63.357315 USD so far over every run
+create-peak-evaluation-suite/openai-small/jsonata round 3: solved, 7603+767 tokens, 0.001144 USD, 63.358459 USD so far over every run
+create-peak-evaluation-suite/openai-small/jmespath round 0: not solved, 5214+1582 tokens, 0.001312 USD, 63.359771 USD so far over every run
+create-peak-evaluation-suite/openai-small/jmespath round 1: not solved, 6725+488 tokens, 0.000916 USD, 63.360687 USD so far over every run
+create-peak-evaluation-suite/openai-small/jmespath round 2: solved, 7103+811 tokens, 0.001116 USD, 63.361803 USD so far over every run
+create-peak-evaluation-suite/google-frontier/cel round 0: not solved, 5796+1729 tokens, 0.057764 USD, 63.419567 USD so far over every run
+create-peak-evaluation-suite/google-frontier/cel round 1: solved, 7718+1903 tokens, 0.068932 USD, 63.488499 USD so far over every run
+create-peak-evaluation-suite/google-frontier/jsonata round 0: not solved, 5640+1623 tokens, 0.055020 USD, 63.543519 USD so far over every run
+create-peak-evaluation-suite/google-frontier/jsonata round 1: solved, 7186+458 tokens, 0.037904 USD, 63.581423 USD so far over every run
+create-peak-evaluation-suite/google-frontier/jmespath round 0: not solved, 5513+1661 tokens, 0.055272 USD, 63.636695 USD so far over every run
+create-peak-evaluation-suite/google-frontier/jmespath round 1: solved, 7126+210 tokens, 0.032704 USD, 63.669399 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 0: not solved, 5807+194 tokens, 0.002227 USD, 63.671626 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 1: not solved, 7581+211 tokens, 0.002802 USD, 63.674428 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 2: not solved, 8140+210 tokens, 0.002967 USD, 63.677395 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 3: not solved, 8554+209 tokens, 0.003089 USD, 63.680484 USD so far over every run
+create-peak-evaluation-suite/google-small/jsonata round 0: not solved, 5649+200 tokens, 0.002195 USD, 63.682679 USD so far over every run
+create-peak-evaluation-suite/google-small/jsonata round 1: not solved, 7939+210 tokens, 0.002907 USD, 63.685586 USD so far over every run
+create-peak-evaluation-suite/google-small/jsonata round 2: not solved, 8353+210 tokens, 0.003031 USD, 63.688617 USD so far over every run
+create-peak-evaluation-suite/google-small/jsonata round 3: not solved, 8768+209 tokens, 0.003153 USD, 63.691770 USD so far over every run
+create-peak-evaluation-suite/google-small/jmespath round 0: not solved, 5517+207 tokens, 0.002173 USD, 63.693943 USD so far over every run
+create-peak-evaluation-suite/google-small/jmespath round 1: not solved, 7310+210 tokens, 0.002718 USD, 63.696661 USD so far over every run
+create-peak-evaluation-suite/google-small/jmespath round 2: not solved, 7724+210 tokens, 0.002842 USD, 63.699503 USD so far over every run
+create-peak-evaluation-suite/google-small/jmespath round 3: not solved, 8139+212 tokens, 0.002972 USD, 63.702475 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 0: not solved, 7396+2672 tokens, 0.166048 USD, 63.868523 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 1: not solved, 8671+2003 tokens, 0.149488 USD, 64.018011 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 2: not solved, 9762+795 tokens, 0.109896 USD, 64.127907 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 3: solved, 10579+607 tokens, 0.108912 USD, 64.236819 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jsonata round 0: not solved, 7214+3073 tokens, 0.180632 USD, 64.417451 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jsonata round 1: not solved, 8300+1652 tokens, 0.132480 USD, 64.549931 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jsonata round 2: not solved, 9322+943 tokens, 0.112296 USD, 64.662227 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jsonata round 3: solved, 10156+577 tokens, 0.104328 USD, 64.766555 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jmespath round 0: not solved, 6949+2674 tokens, 0.162552 USD, 64.929107 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jmespath round 1: not solved, 8381+1698 tokens, 0.134968 USD, 65.064075 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jmespath round 2: not solved, 9573+1060 tokens, 0.118984 USD, 65.183059 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/jmespath round 3: solved, 10368+609 tokens, 0.107304 USD, 65.290363 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 0: not solved, 7396+1547 tokens, 0.001513 USD, 65.291876 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 1: not solved, 9036+1497 tokens, 0.001652 USD, 65.293528 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 2: not solved, 9917+1442 tokens, 0.001713 USD, 65.295241 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 3: not solved, 10687+1357 tokens, 0.001747 USD, 65.296988 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jsonata round 0: not solved, 7214+1271 tokens, 0.001357 USD, 65.298345 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jsonata round 1: not solved, 8590+1415 tokens, 0.001566 USD, 65.299911 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jsonata round 2: not solved, 9671+1589 tokens, 0.001762 USD, 65.301673 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jsonata round 3: not solved, 10656+1496 tokens, 0.001814 USD, 65.303487 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jmespath round 0: not solved, 6949+1124 tokens, 0.001257 USD, 65.304744 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jmespath round 1: not solved, 8178+1183 tokens, 0.001409 USD, 65.306153 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jmespath round 2: not solved, 9151+1023 tokens, 0.001427 USD, 65.307580 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/jmespath round 3: not solved, 10028+1604 tokens, 0.001805 USD, 65.309385 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/cel round 0: not solved, 5165+351 tokens, 0.055360 USD, 65.364745 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/cel round 1: solved, 6231+293 tokens, 0.061568 USD, 65.426313 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/jsonata round 0: not solved, 5042+352 tokens, 0.054416 USD, 65.480729 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/jsonata round 1: not solved, 6044+323 tokens, 0.061272 USD, 65.542001 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/jsonata round 2: solved, 6586+295 tokens, 0.064488 USD, 65.606489 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/jmespath round 0: not solved, 4918+326 tokens, 0.052384 USD, 65.658873 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/jmespath round 1: not solved, 5656+312 tokens, 0.057728 USD, 65.716601 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/jmespath round 2: solved, 6198+295 tokens, 0.061384 USD, 65.777985 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 0: not solved, 5165+2179 tokens, 0.001606 USD, 65.779591 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 1: not solved, 6416+1483 tokens, 0.001383 USD, 65.780974 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 2: not solved, 7029+1266 tokens, 0.001336 USD, 65.782310 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 3: not solved, 7520+1414 tokens, 0.001459 USD, 65.783769 USD so far over every run
+create-reagent-buyer-agent/openai-small/jsonata round 0: not solved, 5042+1718 tokens, 0.001363 USD, 65.785132 USD so far over every run
+create-reagent-buyer-agent/openai-small/jsonata round 1: not solved, 6301+1175 tokens, 0.001218 USD, 65.786350 USD so far over every run
+create-reagent-buyer-agent/openai-small/jsonata round 2: not solved, 6983+1176 tokens, 0.001286 USD, 65.787636 USD so far over every run
+create-reagent-buyer-agent/openai-small/jsonata round 3: not solved, 7474+1050 tokens, 0.001272 USD, 65.788908 USD so far over every run
+create-reagent-buyer-agent/openai-small/jmespath round 0: not solved, 4918+1943 tokens, 0.001463 USD, 65.790371 USD so far over every run
+create-reagent-buyer-agent/openai-small/jmespath round 1: not solved, 6037+985 tokens, 0.001096 USD, 65.791467 USD so far over every run
+create-reagent-buyer-agent/openai-small/jmespath round 2: not solved, 6650+967 tokens, 0.001148 USD, 65.792615 USD so far over every run
+create-reagent-buyer-agent/openai-small/jmespath round 3: not solved, 7141+950 tokens, 0.001189 USD, 65.793804 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 0: not solved, 5480+1578 tokens, 0.053480 USD, 65.847284 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 1: not solved, 6631+3096 tokens, 0.088444 USD, 65.935728 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 2: not solved, 7323+2482 tokens, 0.078932 USD, 66.014660 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 3: solved, 7854+411 tokens, 0.039636 USD, 66.054296 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jsonata round 0: not solved, 5324+1853 tokens, 0.058356 USD, 66.112652 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jsonata round 1: not solved, 6475+3341 tokens, 0.092720 USD, 66.205372 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jsonata round 2: not solved, 7167+3904 tokens, 0.106748 USD, 66.312120 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jsonata round 3: solved, 7698+365 tokens, 0.038092 USD, 66.350212 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jmespath round 0: not solved, 5197+1726 tokens, 0.055308 USD, 66.405520 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jmespath round 1: not solved, 6348+1698 tokens, 0.059352 USD, 66.464872 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jmespath round 2: not solved, 7040+1278 tokens, 0.053720 USD, 66.518592 USD so far over every run
+create-reagent-buyer-agent/google-frontier/jmespath round 3: solved, 7571+335 tokens, 0.036984 USD, 66.555576 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 0: not solved, 5495+331 tokens, 0.002476 USD, 66.558052 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 1: not solved, 6486+330 tokens, 0.002771 USD, 66.560823 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 2: not solved, 7235+332 tokens, 0.003001 USD, 66.563824 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 3: solved, 7765+337 tokens, 0.003172 USD, 66.566996 USD so far over every run
+create-reagent-buyer-agent/google-small/jsonata round 0: not solved, 5337+329 tokens, 0.002424 USD, 66.569420 USD so far over every run
+create-reagent-buyer-agent/google-small/jsonata round 1: not solved, 6455+346 tokens, 0.002802 USD, 66.572222 USD so far over every run
+create-reagent-buyer-agent/google-small/jsonata round 2: not solved, 7073+346 tokens, 0.002987 USD, 66.575209 USD so far over every run
+create-reagent-buyer-agent/google-small/jsonata round 3: solved, 7617+351 tokens, 0.003163 USD, 66.578372 USD so far over every run
+create-reagent-buyer-agent/google-small/jmespath round 0: not solved, 5205+316 tokens, 0.002351 USD, 66.580723 USD so far over every run
+create-reagent-buyer-agent/google-small/jmespath round 1: not solved, 6177+330 tokens, 0.002678 USD, 66.583401 USD so far over every run
+create-reagent-buyer-agent/google-small/jmespath round 2: not solved, 6779+330 tokens, 0.002859 USD, 66.586260 USD so far over every run
+create-reagent-buyer-agent/google-small/jmespath round 3: solved, 7307+335 tokens, 0.003030 USD, 66.589290 USD so far over every run
+create-release-policy/anthropic-frontier/cel round 0: not solved, 8114+1398 tokens, 0.120832 USD, 66.710122 USD so far over every run
+create-release-policy/anthropic-frontier/cel round 1: solved, 9768+724 tokens, 0.107104 USD, 66.817226 USD so far over every run
+create-release-policy/anthropic-frontier/jsonata round 0: not solved, 7932+1480 tokens, 0.122656 USD, 66.939882 USD so far over every run
+create-release-policy/anthropic-frontier/jsonata round 1: solved, 9193+915 tokens, 0.110144 USD, 67.050026 USD so far over every run
+create-release-policy/anthropic-frontier/jmespath round 0: not solved, 7667+1634 tokens, 0.126696 USD, 67.176722 USD so far over every run
+create-release-policy/anthropic-frontier/jmespath round 1: solved, 8739+710 tokens, 0.098312 USD, 67.275034 USD so far over every run
+create-release-policy/anthropic-small/cel round 0: not solved, 8114+1113 tokens, 0.001368 USD, 67.276402 USD so far over every run
+create-release-policy/anthropic-small/cel round 1: solved, 9710+1235 tokens, 0.001589 USD, 67.277991 USD so far over every run
+create-release-policy/anthropic-small/jsonata round 0: not solved, 7932+835 tokens, 0.001211 USD, 67.279202 USD so far over every run
+create-release-policy/anthropic-small/jsonata round 1: not solved, 9604+1815 tokens, 0.001868 USD, 67.281070 USD so far over every run
+create-release-policy/anthropic-small/jsonata round 2: solved, 10069+867 tokens, 0.001440 USD, 67.282510 USD so far over every run
+create-release-policy/anthropic-small/jmespath round 0: not solved, 7667+864 tokens, 0.001199 USD, 67.283709 USD so far over every run
+create-release-policy/anthropic-small/jmespath round 1: not solved, 9538+1584 tokens, 0.001746 USD, 67.285455 USD so far over every run
+create-release-policy/anthropic-small/jmespath round 2: solved, 10957+1882 tokens, 0.002037 USD, 67.287492 USD so far over every run
+create-release-policy/openai-frontier/cel round 0: not solved, 5615+190 tokens, 0.052520 USD, 67.340012 USD so far over every run
+create-release-policy/openai-frontier/cel round 1: solved, 6609+120 tokens, 0.057672 USD, 67.397684 USD so far over every run
+create-release-policy/openai-frontier/jsonata round 0: not solved, 5492+230 tokens, 0.053136 USD, 67.450820 USD so far over every run
+create-release-policy/openai-frontier/jsonata round 1: solved, 6348+120 tokens, 0.055584 USD, 67.506404 USD so far over every run
+create-release-policy/openai-frontier/jmespath round 0: not solved, 5368+216 tokens, 0.051584 USD, 67.557988 USD so far over every run
+create-release-policy/openai-frontier/jmespath round 1: solved, 6176+120 tokens, 0.054208 USD, 67.612196 USD so far over every run
+create-release-policy/openai-small/cel round 0: not solved, 5615+1158 tokens, 0.001141 USD, 67.613337 USD so far over every run
+create-release-policy/openai-small/cel round 1: solved, 6820+331 tokens, 0.000847 USD, 67.614184 USD so far over every run
+create-release-policy/openai-small/jsonata round 0: not solved, 5492+1253 tokens, 0.001176 USD, 67.615360 USD so far over every run
+create-release-policy/openai-small/jsonata round 1: solved, 6625+515 tokens, 0.000920 USD, 67.616280 USD so far over every run
+create-release-policy/openai-small/jmespath round 0: not solved, 5368+1559 tokens, 0.001316 USD, 67.617596 USD so far over every run
+create-release-policy/openai-small/jmespath round 1: solved, 6435+335 tokens, 0.000811 USD, 67.618407 USD so far over every run
+create-release-policy/google-frontier/cel round 0: not solved, 5977+642 tokens, 0.036748 USD, 67.655155 USD so far over every run
+create-release-policy/google-frontier/cel round 1: solved, 7122+532 tokens, 0.039128 USD, 67.694283 USD so far over every run
+create-release-policy/google-frontier/jsonata round 0: not solved, 5821+702 tokens, 0.037324 USD, 67.731607 USD so far over every run
+create-release-policy/google-frontier/jsonata round 1: solved, 6966+592 tokens, 0.039704 USD, 67.771311 USD so far over every run
+create-release-policy/google-frontier/jmespath round 0: not solved, 5694+956 tokens, 0.041896 USD, 67.813207 USD so far over every run
+create-release-policy/google-frontier/jmespath round 1: solved, 6997+137 tokens, 0.030728 USD, 67.843935 USD so far over every run
+create-release-policy/google-small/cel round 0: not solved, 5988+139 tokens, 0.002144 USD, 67.846079 USD so far over every run
+create-release-policy/google-small/cel round 1: not solved, 6935+154 tokens, 0.002465 USD, 67.848544 USD so far over every run
+create-release-policy/google-small/cel round 2: solved, 7652+143 tokens, 0.002653 USD, 67.851197 USD so far over every run
+create-release-policy/google-small/jsonata round 0: not solved, 5830+138 tokens, 0.002094 USD, 67.853291 USD so far over every run
+create-release-policy/google-small/jsonata round 1: not solved, 6970+139 tokens, 0.002439 USD, 67.855730 USD so far over every run
+create-release-policy/google-small/jsonata round 2: solved, 7602+133 tokens, 0.002613 USD, 67.858343 USD so far over every run
+create-release-policy/google-small/jmespath round 0: not solved, 5698+121 tokens, 0.002012 USD, 67.860355 USD so far over every run
+create-release-policy/google-small/jmespath round 1: not solved, 6627+137 tokens, 0.002331 USD, 67.862686 USD so far over every run
+create-release-policy/google-small/jmespath round 2: solved, 6949+126 tokens, 0.002400 USD, 67.865086 USD so far over every run
+create-sample-intake-process/anthropic-frontier/cel round 0: not solved, 7056+1308 tokens, 0.108768 USD, 67.973854 USD so far over every run
+create-sample-intake-process/anthropic-frontier/cel round 1: solved, 8255+669 tokens, 0.092800 USD, 68.066654 USD so far over every run
+create-sample-intake-process/anthropic-frontier/jsonata round 0: not solved, 6874+1491 tokens, 0.114632 USD, 68.181286 USD so far over every run
+create-sample-intake-process/anthropic-frontier/jsonata round 1: solved, 8072+610 tokens, 0.088976 USD, 68.270262 USD so far over every run
+create-sample-intake-process/anthropic-frontier/jmespath round 0: not solved, 6609+1845 tokens, 0.126672 USD, 68.396934 USD so far over every run
+create-sample-intake-process/anthropic-frontier/jmespath round 1: solved, 7889+663 tokens, 0.089632 USD, 68.486566 USD so far over every run
+create-sample-intake-process/anthropic-small/cel round 0: not solved, 7056+1770 tokens, 0.001591 USD, 68.488157 USD so far over every run
+create-sample-intake-process/anthropic-small/cel round 1: solved, 8451+1139 tokens, 0.001415 USD, 68.489572 USD so far over every run
+create-sample-intake-process/anthropic-small/jsonata round 0: not solved, 6874+1945 tokens, 0.001660 USD, 68.491232 USD so far over every run
+create-sample-intake-process/anthropic-small/jsonata round 1: solved, 8148+852 tokens, 0.001241 USD, 68.492473 USD so far over every run
+create-sample-intake-process/anthropic-small/jmespath round 0: not solved, 6609+1777 tokens, 0.001549 USD, 68.494022 USD so far over every run
+create-sample-intake-process/anthropic-small/jmespath round 1: solved, 8080+1077 tokens, 0.001347 USD, 68.495369 USD so far over every run
+create-sample-intake-process/openai-frontier/cel round 0: solved, 4934+384 tokens, 0.054832 USD, 68.550201 USD so far over every run
+create-sample-intake-process/openai-frontier/jsonata round 0: solved, 4811+402 tokens, 0.054568 USD, 68.604769 USD so far over every run
+create-sample-intake-process/openai-frontier/jmespath round 0: solved, 4687+399 tokens, 0.053456 USD, 68.658225 USD so far over every run
+create-sample-intake-process/openai-small/cel round 0: not solved, 4934+680 tokens, 0.000833 USD, 68.659058 USD so far over every run
+create-sample-intake-process/openai-small/cel round 1: solved, 5753+437 tokens, 0.000794 USD, 68.659852 USD so far over every run
+create-sample-intake-process/openai-small/jsonata round 0: not solved, 4811+741 tokens, 0.000852 USD, 68.660704 USD so far over every run
+create-sample-intake-process/openai-small/jsonata round 1: solved, 5680+442 tokens, 0.000789 USD, 68.661493 USD so far over every run
+create-sample-intake-process/openai-small/jmespath round 0: not solved, 4687+996 tokens, 0.000967 USD, 68.662460 USD so far over every run
+create-sample-intake-process/openai-small/jmespath round 1: solved, 5559+471 tokens, 0.000791 USD, 68.663251 USD so far over every run
+create-sample-intake-process/google-frontier/cel round 0: not solved, 5197+9347 tokens, 0.207728 USD, 68.870979 USD so far over every run
+create-sample-intake-process/google-frontier/cel round 1: solved, 6126+480 tokens, 0.034104 USD, 68.905083 USD so far over every run
+create-sample-intake-process/google-frontier/jsonata round 0: not solved, 5041+4473 tokens, 0.109624 USD, 69.014707 USD so far over every run
+create-sample-intake-process/google-frontier/jsonata round 1: solved, 5970+478 tokens, 0.033440 USD, 69.048147 USD so far over every run
+create-sample-intake-process/google-frontier/jmespath round 0: not solved, 4914+3667 tokens, 0.092996 USD, 69.141143 USD so far over every run
+create-sample-intake-process/google-frontier/jmespath round 1: solved, 5845+478 tokens, 0.032940 USD, 69.174083 USD so far over every run
+create-sample-intake-process/google-small/cel round 0: not solved, 5213+492 tokens, 0.002794 USD, 69.176877 USD so far over every run
+create-sample-intake-process/google-small/cel round 1: solved, 5883+463 tokens, 0.002922 USD, 69.179799 USD so far over every run
+create-sample-intake-process/google-small/jsonata round 0: not solved, 5055+479 tokens, 0.002714 USD, 69.182513 USD so far over every run
+create-sample-intake-process/google-small/jsonata round 1: solved, 5712+450 tokens, 0.002839 USD, 69.185352 USD so far over every run
+create-sample-intake-process/google-small/jmespath round 0: not solved, 4923+453 tokens, 0.002609 USD, 69.187961 USD so far over every run
+create-sample-intake-process/google-small/jmespath round 1: solved, 6135+451 tokens, 0.002968 USD, 69.190929 USD so far over every run
+create-staging-environment/anthropic-frontier/cel round 0: not solved, 7068+1656 tokens, 0.122784 USD, 69.313713 USD so far over every run
+create-staging-environment/anthropic-frontier/cel round 1: not solved, 8676+1123 tokens, 0.114328 USD, 69.428041 USD so far over every run
+create-staging-environment/anthropic-frontier/cel round 2: solved, 9523+485 tokens, 0.095584 USD, 69.523625 USD so far over every run
+create-staging-environment/anthropic-frontier/jsonata round 0: not solved, 6886+1395 tokens, 0.110888 USD, 69.634513 USD so far over every run
+create-staging-environment/anthropic-frontier/jsonata round 1: not solved, 8533+1135 tokens, 0.113664 USD, 69.748177 USD so far over every run
+create-staging-environment/anthropic-frontier/jsonata round 2: solved, 9386+496 tokens, 0.094928 USD, 69.843105 USD so far over every run
+create-staging-environment/anthropic-frontier/jmespath round 0: not solved, 6621+2277 tokens, 0.144048 USD, 69.987153 USD so far over every run
+create-staging-environment/anthropic-frontier/jmespath round 1: solved, 8269+1194 tokens, 0.113912 USD, 70.101065 USD so far over every run
+create-staging-environment/anthropic-small/cel round 0: not solved, 7068+1188 tokens, 0.001301 USD, 70.102366 USD so far over every run
+create-staging-environment/anthropic-small/cel round 1: solved, 8759+1451 tokens, 0.001601 USD, 70.103967 USD so far over every run
+create-staging-environment/anthropic-small/jsonata round 0: not solved, 6886+1118 tokens, 0.001248 USD, 70.105215 USD so far over every run
+create-staging-environment/anthropic-small/jsonata round 1: solved, 8580+1372 tokens, 0.001544 USD, 70.106759 USD so far over every run
+create-staging-environment/anthropic-small/jmespath round 0: not solved, 6621+1164 tokens, 0.001244 USD, 70.108003 USD so far over every run
+create-staging-environment/anthropic-small/jmespath round 1: solved, 8307+1199 tokens, 0.001430 USD, 70.109433 USD so far over every run
+create-staging-environment/openai-frontier/cel round 0: not solved, 4966+302 tokens, 0.051808 USD, 70.161241 USD so far over every run
+create-staging-environment/openai-frontier/cel round 1: not solved, 6291+317 tokens, 0.063008 USD, 70.224249 USD so far over every run
+create-staging-environment/openai-frontier/cel round 2: solved, 6797+272 tokens, 0.065256 USD, 70.289505 USD so far over every run
+create-staging-environment/openai-frontier/jsonata round 0: not solved, 4843+307 tokens, 0.051024 USD, 70.340529 USD so far over every run
+create-staging-environment/openai-frontier/jsonata round 1: not solved, 6165+300 tokens, 0.061320 USD, 70.401849 USD so far over every run
+create-staging-environment/openai-frontier/jsonata round 2: solved, 6671+272 tokens, 0.064248 USD, 70.466097 USD so far over every run
+create-staging-environment/openai-frontier/jmespath round 0: not solved, 4719+371 tokens, 0.052592 USD, 70.518689 USD so far over every run
+create-staging-environment/openai-frontier/jmespath round 1: not solved, 6030+330 tokens, 0.061440 USD, 70.580129 USD so far over every run
+create-staging-environment/openai-frontier/jmespath round 2: solved, 6536+272 tokens, 0.063168 USD, 70.643297 USD so far over every run
+create-staging-environment/openai-small/cel round 0: not solved, 4966+1378 tokens, 0.001186 USD, 70.644483 USD so far over every run
+create-staging-environment/openai-small/cel round 1: not solved, 6408+801 tokens, 0.001041 USD, 70.645524 USD so far over every run
+create-staging-environment/openai-small/cel round 2: solved, 7211+314 tokens, 0.000878 USD, 70.646402 USD so far over every run
+create-staging-environment/openai-small/jsonata round 0: not solved, 4843+1686 tokens, 0.001327 USD, 70.647729 USD so far over every run
+create-staging-environment/openai-small/jsonata round 1: not solved, 6286+820 tokens, 0.001039 USD, 70.648768 USD so far over every run
+create-staging-environment/openai-small/jsonata round 2: solved, 6792+322 tokens, 0.000840 USD, 70.649608 USD so far over every run
+create-staging-environment/openai-small/jmespath round 0: not solved, 4719+1276 tokens, 0.001110 USD, 70.650718 USD so far over every run
+create-staging-environment/openai-small/jmespath round 1: not solved, 6106+786 tokens, 0.001004 USD, 70.651722 USD so far over every run
+create-staging-environment/openai-small/jmespath round 2: solved, 6612+321 tokens, 0.000822 USD, 70.652544 USD so far over every run
+create-staging-environment/google-frontier/cel round 0: not solved, 5264+2990 tokens, 0.080856 USD, 70.733400 USD so far over every run
+create-staging-environment/google-frontier/cel round 1: solved, 6494+966 tokens, 0.045296 USD, 70.778696 USD so far over every run
+create-staging-environment/google-frontier/jsonata round 0: not solved, 5108+2559 tokens, 0.071612 USD, 70.850308 USD so far over every run
+create-staging-environment/google-frontier/jsonata round 1: solved, 6338+1323 tokens, 0.051812 USD, 70.902120 USD so far over every run
+create-staging-environment/google-frontier/jmespath round 0: not solved, 4981+1044 tokens, 0.040804 USD, 70.942924 USD so far over every run
+create-staging-environment/google-frontier/jmespath round 1: solved, 6509+1498 tokens, 0.055996 USD, 70.998920 USD so far over every run
+create-staging-environment/google-small/cel round 0: not solved, 5276+310 tokens, 0.002358 USD, 71.001278 USD so far over every run
+create-staging-environment/google-small/cel round 1: not solved, 6860+314 tokens, 0.002843 USD, 71.004121 USD so far over every run
+create-staging-environment/google-small/cel round 2: solved, 7364+314 tokens, 0.002994 USD, 71.007115 USD so far over every run
+create-staging-environment/google-small/jsonata round 0: not solved, 5118+310 tokens, 0.002310 USD, 71.009425 USD so far over every run
+create-staging-environment/google-small/jsonata round 1: not solved, 7194+314 tokens, 0.002943 USD, 71.012368 USD so far over every run
+create-staging-environment/google-small/jsonata round 2: solved, 7765+314 tokens, 0.003115 USD, 71.015483 USD so far over every run
+create-staging-environment/google-small/jmespath round 0: not solved, 4986+310 tokens, 0.002271 USD, 71.017754 USD so far over every run
+create-staging-environment/google-small/jmespath round 1: not solved, 7062+314 tokens, 0.002904 USD, 71.020658 USD so far over every run
+create-staging-environment/google-small/jmespath round 2: solved, 7566+314 tokens, 0.003055 USD, 71.023713 USD so far over every run
+create-stale-sample-check/anthropic-frontier/cel round 0: not solved, 6676+1873 tokens, 0.128328 USD, 71.152041 USD so far over every run
+create-stale-sample-check/anthropic-frontier/cel round 1: solved, 7633+502 tokens, 0.081144 USD, 71.233185 USD so far over every run
+create-stale-sample-check/anthropic-frontier/jsonata round 0: not solved, 6494+4769 tokens, 0.242712 USD, 71.475897 USD so far over every run
+create-stale-sample-check/anthropic-frontier/jsonata round 1: solved, 7718+1303 tokens, 0.113864 USD, 71.589761 USD so far over every run
+create-stale-sample-check/anthropic-small/cel round 0: not solved, 6676+1952 tokens, 0.001644 USD, 71.591405 USD so far over every run
+create-stale-sample-check/anthropic-small/cel round 1: solved, 7798+664 tokens, 0.001112 USD, 71.592517 USD so far over every run
+create-stale-sample-check/anthropic-small/jsonata round 0: not solved, 6494+1966 tokens, 0.001632 USD, 71.594149 USD so far over every run
+create-stale-sample-check/anthropic-small/jsonata round 1: not solved, 7344+902 tokens, 0.001185 USD, 71.595334 USD so far over every run
+create-stale-sample-check/anthropic-small/jsonata round 2: solved, 8660+3994 tokens, 0.002863 USD, 71.598197 USD so far over every run
+create-stale-sample-check/openai-frontier/cel round 0: not solved, 4677+371 tokens, 0.052256 USD, 71.650453 USD so far over every run
+create-stale-sample-check/openai-frontier/cel round 1: solved, 5462+332 tokens, 0.056976 USD, 71.707429 USD so far over every run
+create-stale-sample-check/openai-frontier/jsonata round 0: not solved, 4554+589 tokens, 0.059992 USD, 71.767421 USD so far over every run
+create-stale-sample-check/openai-frontier/jsonata round 1: solved, 5450+443 tokens, 0.061320 USD, 71.828741 USD so far over every run
+create-stale-sample-check/openai-small/cel round 0: not solved, 4677+2022 tokens, 0.001479 USD, 71.830220 USD so far over every run
+create-stale-sample-check/openai-small/cel round 1: solved, 5255+395 tokens, 0.000723 USD, 71.830943 USD so far over every run
+create-stale-sample-check/openai-small/jsonata round 0: not solved, 4554+1702 tokens, 0.001306 USD, 71.832249 USD so far over every run
+create-stale-sample-check/openai-small/jsonata round 1: not solved, 5135+372 tokens, 0.000700 USD, 71.832949 USD so far over every run
+create-stale-sample-check/openai-small/jsonata round 2: solved, 6044+2189 tokens, 0.001699 USD, 71.834648 USD so far over every run
+create-stale-sample-check/google-frontier/cel round 0: not solved, 4935+2642 tokens, 0.072580 USD, 71.907228 USD so far over every run
+create-stale-sample-check/google-frontier/cel round 1: solved, 5607+465 tokens, 0.031728 USD, 71.938956 USD so far over every run
+create-stale-sample-check/google-frontier/jsonata round 0: not solved, 4779+2817 tokens, 0.075456 USD, 72.014412 USD so far over every run
+create-stale-sample-check/google-frontier/jsonata round 1: not solved, 6030+922 tokens, 0.042560 USD, 72.056972 USD so far over every run
+create-stale-sample-check/google-frontier/jsonata round 2: solved, 7155+7130 tokens, 0.171220 USD, 72.228192 USD so far over every run
+create-stale-sample-check/google-small/cel round 0: not solved, 4944+378 tokens, 0.002428 USD, 72.230620 USD so far over every run
+create-stale-sample-check/google-small/cel round 1: solved, 5791+380 tokens, 0.002687 USD, 72.233307 USD so far over every run
+create-stale-sample-check/google-small/jsonata round 0: not solved, 4786+371 tokens, 0.002363 USD, 72.235670 USD so far over every run
+create-stale-sample-check/google-small/jsonata round 1: not solved, 5375+375 tokens, 0.002550 USD, 72.238220 USD so far over every run
+create-stale-sample-check/google-small/jsonata round 2: not solved, 6453+409 tokens, 0.002958 USD, 72.241178 USD so far over every run
+create-stale-sample-check/google-small/jsonata round 3: not solved, 7565+375 tokens, 0.003207 USD, 72.244385 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-frontier/cel round 0: solved, 7754+1002 tokens, 0.102112 USD, 72.346497 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-frontier/jsonata round 0: solved, 7572+1024 tokens, 0.101536 USD, 72.448033 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-frontier/jmespath round 0: solved, 7307+1240 tokens, 0.108056 USD, 72.556089 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-small/cel round 0: solved, 7754+1162 tokens, 0.001356 USD, 72.557445 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-small/jsonata round 0: solved, 7572+1307 tokens, 0.001411 USD, 72.558856 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-small/jmespath round 0: solved, 7307+1231 tokens, 0.001346 USD, 72.560202 USD so far over every run
+repair-agent-and-prompt-skill/openai-frontier/cel round 0: solved, 5387+509 tokens, 0.063456 USD, 72.623658 USD so far over every run
+repair-agent-and-prompt-skill/openai-frontier/jsonata round 0: solved, 5264+509 tokens, 0.062472 USD, 72.686130 USD so far over every run
+repair-agent-and-prompt-skill/openai-frontier/jmespath round 0: solved, 5140+509 tokens, 0.061480 USD, 72.747610 USD so far over every run
+repair-agent-and-prompt-skill/openai-small/cel round 0: solved, 5387+596 tokens, 0.000837 USD, 72.748447 USD so far over every run
+repair-agent-and-prompt-skill/openai-small/jsonata round 0: solved, 5264+682 tokens, 0.000867 USD, 72.749314 USD so far over every run
+repair-agent-and-prompt-skill/openai-small/jmespath round 0: solved, 5140+601 tokens, 0.000815 USD, 72.750129 USD so far over every run
+repair-agent-and-prompt-skill/google-frontier/cel round 0: solved, 5714+1012 tokens, 0.043096 USD, 72.793225 USD so far over every run
+repair-agent-and-prompt-skill/google-frontier/jsonata round 0: solved, 5558+1247 tokens, 0.047172 USD, 72.840397 USD so far over every run
+repair-agent-and-prompt-skill/google-frontier/jmespath round 0: solved, 5431+1121 tokens, 0.044144 USD, 72.884541 USD so far over every run
+repair-agent-and-prompt-skill/google-small/cel round 0: solved, 5746+559 tokens, 0.003121 USD, 72.887662 USD so far over every run
+repair-agent-and-prompt-skill/google-small/jsonata round 0: solved, 5588+559 tokens, 0.003074 USD, 72.890736 USD so far over every run
+repair-agent-and-prompt-skill/google-small/jmespath round 0: solved, 5456+559 tokens, 0.003034 USD, 72.893770 USD so far over every run
+repair-condition-types/anthropic-frontier/cel round 0: solved, 7682+642 tokens, 0.087136 USD, 72.980906 USD so far over every run
+repair-condition-types/anthropic-frontier/jsonata round 0: solved, 7500+1890 tokens, 0.135600 USD, 73.116506 USD so far over every run
+run at tree 52b8ddcde946d7652420861a026fc78a5703df6b of the repository
+run of 612 cells, 32.448717 USD already spent by this run (0.801824 USD in open reservations), 41.469613 USD by 2 other runs, cap 150.00 USD over every run
+repair-condition-types/anthropic-frontier/jmespath round 0: solved, 7235+1201 tokens, 0.105920 USD, 74.024250 USD so far over every run
+repair-condition-types/anthropic-small/cel round 0: solved, 7682+1120 tokens, 0.001328 USD, 74.025578 USD so far over every run
+repair-condition-types/anthropic-small/jsonata round 0: solved, 7500+1590 tokens, 0.001545 USD, 74.027123 USD so far over every run
+repair-condition-types/anthropic-small/jmespath round 0: solved, 7235+1173 tokens, 0.001310 USD, 74.028433 USD so far over every run
+repair-condition-types/openai-frontier/cel round 0: solved, 5327+437 tokens, 0.060096 USD, 74.088529 USD so far over every run
+repair-condition-types/openai-frontier/jsonata round 0: solved, 5204+437 tokens, 0.059112 USD, 74.147641 USD so far over every run
+repair-condition-types/openai-frontier/jmespath round 0: solved, 5080+439 tokens, 0.058200 USD, 74.205841 USD so far over every run
+repair-condition-types/openai-small/cel round 0: solved, 5327+559 tokens, 0.000812 USD, 74.206653 USD so far over every run
+repair-condition-types/openai-small/jsonata round 0: solved, 5204+510 tokens, 0.000775 USD, 74.207428 USD so far over every run
+repair-condition-types/openai-small/jmespath round 0: solved, 5080+628 tokens, 0.000822 USD, 74.208250 USD so far over every run
+repair-condition-types/google-frontier/cel round 0: solved, 5659+1042 tokens, 0.043476 USD, 74.251726 USD so far over every run
+repair-condition-types/google-frontier/jsonata round 0: solved, 5503+945 tokens, 0.040912 USD, 74.292638 USD so far over every run
+repair-condition-types/google-frontier/jmespath round 0: solved, 5376+916 tokens, 0.039824 USD, 74.332462 USD so far over every run
+repair-condition-types/google-small/cel round 0: solved, 5689+495 tokens, 0.002944 USD, 74.335406 USD so far over every run
+repair-condition-types/google-small/jsonata round 0: solved, 5531+495 tokens, 0.002897 USD, 74.338303 USD so far over every run
+repair-condition-types/google-small/jmespath round 0: solved, 5399+497 tokens, 0.002862 USD, 74.341165 USD so far over every run
+repair-end-step-and-state/anthropic-frontier/cel round 0: solved, 7199+707 tokens, 0.085872 USD, 74.427037 USD so far over every run
+repair-end-step-and-state/anthropic-frontier/jsonata round 0: solved, 7017+740 tokens, 0.085736 USD, 74.512773 USD so far over every run
+repair-end-step-and-state/anthropic-frontier/jmespath round 0: solved, 6752+692 tokens, 0.081696 USD, 74.594469 USD so far over every run
+repair-end-step-and-state/anthropic-small/cel round 0: solved, 7199+836 tokens, 0.001138 USD, 74.595607 USD so far over every run
+repair-end-step-and-state/anthropic-small/jsonata round 0: solved, 7017+1205 tokens, 0.001304 USD, 74.596911 USD so far over every run
+repair-end-step-and-state/anthropic-small/jmespath round 0: solved, 6752+1242 tokens, 0.001296 USD, 74.598207 USD so far over every run
+repair-end-step-and-state/openai-frontier/cel round 0: solved, 5015+404 tokens, 0.056280 USD, 74.654487 USD so far over every run
+repair-end-step-and-state/openai-frontier/jsonata round 0: solved, 4892+404 tokens, 0.055296 USD, 74.709783 USD so far over every run
+repair-end-step-and-state/openai-frontier/jmespath round 0: solved, 4768+404 tokens, 0.054304 USD, 74.764087 USD so far over every run
+repair-end-step-and-state/openai-small/cel round 0: solved, 5015+462 tokens, 0.000732 USD, 74.764819 USD so far over every run
+repair-end-step-and-state/openai-small/jsonata round 0: solved, 4892+444 tokens, 0.000711 USD, 74.765530 USD so far over every run
+repair-end-step-and-state/openai-small/jmespath round 0: solved, 4768+446 tokens, 0.000700 USD, 74.766230 USD so far over every run
+repair-end-step-and-state/google-frontier/cel round 0: solved, 5321+895 tokens, 0.039184 USD, 74.805414 USD so far over every run
+repair-end-step-and-state/google-frontier/jsonata round 0: solved, 5165+723 tokens, 0.035120 USD, 74.840534 USD so far over every run
+repair-end-step-and-state/google-frontier/jmespath round 0: solved, 5038+733 tokens, 0.034812 USD, 74.875346 USD so far over every run
+repair-end-step-and-state/google-small/cel round 0: solved, 5328+448 tokens, 0.002718 USD, 74.878064 USD so far over every run
+repair-end-step-and-state/google-small/jsonata round 0: solved, 5170+448 tokens, 0.002671 USD, 74.880735 USD so far over every run
+repair-end-step-and-state/google-small/jmespath round 0: solved, 5038+448 tokens, 0.002631 USD, 74.883366 USD so far over every run
+repair-environment-effects/anthropic-frontier/cel round 0: solved, 6542+405 tokens, 0.068536 USD, 74.951902 USD so far over every run
+repair-environment-effects/anthropic-frontier/jsonata round 0: solved, 6360+454 tokens, 0.069040 USD, 75.020942 USD so far over every run
+repair-environment-effects/anthropic-frontier/jmespath round 0: solved, 6095+294 tokens, 0.060520 USD, 75.081462 USD so far over every run
+repair-environment-effects/anthropic-small/cel round 0: solved, 6542+427 tokens, 0.000868 USD, 75.082330 USD so far over every run
+repair-environment-effects/anthropic-small/jsonata round 0: solved, 6360+426 tokens, 0.000849 USD, 75.083179 USD so far over every run
+repair-environment-effects/anthropic-small/jmespath round 0: solved, 6095+447 tokens, 0.000833 USD, 75.084012 USD so far over every run
+repair-environment-effects/openai-frontier/cel round 0: solved, 4541+138 tokens, 0.041848 USD, 75.125860 USD so far over every run
+repair-environment-effects/openai-frontier/jsonata round 0: solved, 4418+138 tokens, 0.040864 USD, 75.166724 USD so far over every run
+repair-environment-effects/openai-frontier/jmespath round 0: solved, 4294+138 tokens, 0.039872 USD, 75.206596 USD so far over every run
+repair-environment-effects/openai-small/cel round 0: solved, 4541+188 tokens, 0.000548 USD, 75.207144 USD so far over every run
+repair-environment-effects/openai-small/jsonata round 0: solved, 4418+167 tokens, 0.000525 USD, 75.207669 USD so far over every run
+repair-environment-effects/openai-small/jmespath round 0: solved, 4294+176 tokens, 0.000517 USD, 75.208186 USD so far over every run
+repair-environment-effects/google-frontier/cel round 0: solved, 4811+397 tokens, 0.027184 USD, 75.235370 USD so far over every run
+repair-environment-effects/google-frontier/jsonata round 0: solved, 4655+360 tokens, 0.025820 USD, 75.261190 USD so far over every run
+repair-environment-effects/google-frontier/jmespath round 0: solved, 4528+410 tokens, 0.026312 USD, 75.287502 USD so far over every run
+repair-environment-effects/google-small/cel round 0: solved, 4821+159 tokens, 0.001844 USD, 75.289346 USD so far over every run
+repair-environment-effects/google-small/jsonata round 0: solved, 4663+159 tokens, 0.001796 USD, 75.291142 USD so far over every run
+repair-environment-effects/google-small/jmespath round 0: solved, 4531+159 tokens, 0.001757 USD, 75.292899 USD so far over every run
+repair-errors-assign-backoff/anthropic-frontier/cel round 0: solved, 7425+1262 tokens, 0.109880 USD, 75.402779 USD so far over every run
+repair-errors-assign-backoff/anthropic-frontier/jsonata round 0: solved, 7243+1221 tokens, 0.106784 USD, 75.509563 USD so far over every run
+repair-errors-assign-backoff/anthropic-frontier/jmespath round 0: solved, 6978+1255 tokens, 0.106024 USD, 75.615587 USD so far over every run
+repair-errors-assign-backoff/anthropic-small/cel round 0: solved, 7425+1566 tokens, 0.001525 USD, 75.617112 USD so far over every run
+repair-errors-assign-backoff/anthropic-small/jsonata round 0: not solved, 7243+2238 tokens, 0.001843 USD, 75.618955 USD so far over every run
+repair-errors-assign-backoff/anthropic-small/jsonata round 1: solved, 8223+1241 tokens, 0.001443 USD, 75.620398 USD so far over every run
+repair-errors-assign-backoff/anthropic-small/jmespath round 0: solved, 6978+1486 tokens, 0.001441 USD, 75.621839 USD so far over every run
+repair-errors-assign-backoff/openai-frontier/cel round 0: solved, 5158+388 tokens, 0.056784 USD, 75.678623 USD so far over every run
+repair-errors-assign-backoff/openai-frontier/jsonata round 0: not solved, 5035+428 tokens, 0.057400 USD, 75.736023 USD so far over every run
+repair-errors-assign-backoff/openai-frontier/jsonata round 1: solved, 5593+363 tokens, 0.059264 USD, 75.795287 USD so far over every run
+repair-errors-assign-backoff/openai-frontier/jmespath round 0: solved, 4911+376 tokens, 0.054328 USD, 75.849615 USD so far over every run
+repair-errors-assign-backoff/openai-small/cel round 0: solved, 5158+1586 tokens, 0.001309 USD, 75.850924 USD so far over every run
+repair-errors-assign-backoff/openai-small/jsonata round 0: not solved, 5035+1025 tokens, 0.001016 USD, 75.851940 USD so far over every run
+repair-errors-assign-backoff/openai-small/jsonata round 1: solved, 5593+439 tokens, 0.000779 USD, 75.852719 USD so far over every run
+repair-errors-assign-backoff/openai-small/jmespath round 0: not solved, 4911+867 tokens, 0.000925 USD, 75.853644 USD so far over every run
+repair-errors-assign-backoff/openai-small/jmespath round 1: solved, 5469+471 tokens, 0.000782 USD, 75.854426 USD so far over every run
+repair-errors-assign-backoff/google-frontier/cel round 0: solved, 5483+2059 tokens, 0.063112 USD, 75.917538 USD so far over every run
+repair-errors-assign-backoff/google-frontier/jsonata round 0: solved, 5327+2169 tokens, 0.064688 USD, 75.982226 USD so far over every run
+repair-errors-assign-backoff/google-frontier/jmespath round 0: solved, 5200+1664 tokens, 0.054080 USD, 76.036306 USD so far over every run
+repair-errors-assign-backoff/google-small/cel round 0: solved, 5498+404 tokens, 0.002659 USD, 76.038965 USD so far over every run
+repair-errors-assign-backoff/google-small/jsonata round 0: solved, 5340+404 tokens, 0.002612 USD, 76.041577 USD so far over every run
+repair-errors-assign-backoff/google-small/jmespath round 0: solved, 5208+404 tokens, 0.002572 USD, 76.044149 USD so far over every run
+repair-misnamed-routes/anthropic-frontier/cel round 0: solved, 7932+409 tokens, 0.079816 USD, 76.123965 USD so far over every run
+repair-misnamed-routes/anthropic-frontier/jsonata round 0: solved, 7750+409 tokens, 0.078360 USD, 76.202325 USD so far over every run
+repair-misnamed-routes/anthropic-frontier/jmespath round 0: solved, 7485+592 tokens, 0.083560 USD, 76.285885 USD so far over every run
+repair-misnamed-routes/anthropic-small/cel round 0: solved, 7932+774 tokens, 0.001180 USD, 76.287065 USD so far over every run
+repair-misnamed-routes/anthropic-small/jsonata round 0: solved, 7750+794 tokens, 0.001172 USD, 76.288237 USD so far over every run
+repair-misnamed-routes/anthropic-small/jmespath round 0: solved, 7485+736 tokens, 0.001117 USD, 76.289354 USD so far over every run
+repair-misnamed-routes/openai-frontier/cel round 0: solved, 5523+279 tokens, 0.055344 USD, 76.344698 USD so far over every run
+repair-misnamed-routes/openai-frontier/jsonata round 0: solved, 5400+279 tokens, 0.054360 USD, 76.399058 USD so far over every run
+repair-misnamed-routes/openai-frontier/jmespath round 0: solved, 5276+279 tokens, 0.053368 USD, 76.452426 USD so far over every run
+repair-misnamed-routes/openai-small/cel round 0: solved, 5523+328 tokens, 0.000716 USD, 76.453142 USD so far over every run
+repair-misnamed-routes/openai-small/jsonata round 0: solved, 5400+355 tokens, 0.000718 USD, 76.453860 USD so far over every run
+repair-misnamed-routes/openai-small/jmespath round 0: solved, 5276+338 tokens, 0.000697 USD, 76.454557 USD so far over every run
+repair-misnamed-routes/google-frontier/cel round 0: solved, 5898+577 tokens, 0.035132 USD, 76.489689 USD so far over every run
+repair-misnamed-routes/google-frontier/jsonata round 0: solved, 5742+677 tokens, 0.036508 USD, 76.526197 USD so far over every run
+repair-misnamed-routes/google-frontier/jmespath round 0: solved, 5615+619 tokens, 0.034840 USD, 76.561037 USD so far over every run
+repair-misnamed-routes/google-small/cel round 0: solved, 5914+311 tokens, 0.002552 USD, 76.563589 USD so far over every run
+repair-misnamed-routes/google-small/jsonata round 0: solved, 5756+311 tokens, 0.002504 USD, 76.566093 USD so far over every run
+repair-misnamed-routes/google-small/jmespath round 0: solved, 5624+311 tokens, 0.002465 USD, 76.568558 USD so far over every run
+repair-paths-and-edges/anthropic-frontier/cel round 0: solved, 7911+736 tokens, 0.092728 USD, 76.661286 USD so far over every run
+repair-paths-and-edges/anthropic-frontier/jsonata round 0: solved, 7729+707 tokens, 0.090112 USD, 76.751398 USD so far over every run
+repair-paths-and-edges/anthropic-frontier/jmespath round 0: solved, 7464+991 tokens, 0.099352 USD, 76.850750 USD so far over every run
+repair-paths-and-edges/anthropic-small/cel round 0: solved, 7911+1463 tokens, 0.001523 USD, 76.852273 USD so far over every run
+repair-paths-and-edges/anthropic-small/jsonata round 0: solved, 7729+1605 tokens, 0.001575 USD, 76.853848 USD so far over every run
+repair-paths-and-edges/anthropic-small/jmespath round 0: solved, 7464+1532 tokens, 0.001512 USD, 76.855360 USD so far over every run
+repair-paths-and-edges/openai-frontier/cel round 0: solved, 5511+409 tokens, 0.060448 USD, 76.915808 USD so far over every run
+repair-paths-and-edges/openai-frontier/jsonata round 0: solved, 5388+409 tokens, 0.059464 USD, 76.975272 USD so far over every run
+repair-paths-and-edges/openai-frontier/jmespath round 0: solved, 5264+409 tokens, 0.058472 USD, 77.033744 USD so far over every run
+repair-paths-and-edges/openai-small/cel round 0: solved, 5511+511 tokens, 0.000807 USD, 77.034551 USD so far over every run
+repair-paths-and-edges/openai-small/jsonata round 0: solved, 5388+519 tokens, 0.000798 USD, 77.035349 USD so far over every run
+repair-paths-and-edges/openai-small/jmespath round 0: solved, 5264+513 tokens, 0.000783 USD, 77.036132 USD so far over every run
+repair-paths-and-edges/google-frontier/cel round 0: solved, 5875+1271 tokens, 0.048920 USD, 77.085052 USD so far over every run
+repair-paths-and-edges/google-frontier/jsonata round 0: solved, 5719+1498 tokens, 0.052836 USD, 77.137888 USD so far over every run
+repair-paths-and-edges/google-frontier/jmespath round 0: solved, 5592+1118 tokens, 0.044728 USD, 77.182616 USD so far over every run
+repair-paths-and-edges/google-small/cel round 0: solved, 5889+450 tokens, 0.002892 USD, 77.185508 USD so far over every run
+repair-paths-and-edges/google-small/jsonata round 0: solved, 5731+455 tokens, 0.002857 USD, 77.188365 USD so far over every run
+repair-paths-and-edges/google-small/jmespath round 0: solved, 5599+455 tokens, 0.002817 USD, 77.191182 USD so far over every run
+repair-policy-gates/anthropic-frontier/cel round 0: solved, 8842+963 tokens, 0.109256 USD, 77.300438 USD so far over every run
+repair-policy-gates/anthropic-frontier/jsonata round 0: solved, 8660+1027 tokens, 0.110360 USD, 77.410798 USD so far over every run
+repair-policy-gates/anthropic-frontier/jmespath round 0: solved, 8395+1118 tokens, 0.111880 USD, 77.522678 USD so far over every run
+repair-policy-gates/anthropic-small/cel round 0: not solved, 8842+1357 tokens, 0.001563 USD, 77.524241 USD so far over every run
+repair-policy-gates/anthropic-small/cel round 1: solved, 9689+499 tokens, 0.001218 USD, 77.525459 USD so far over every run
+repair-policy-gates/anthropic-small/jsonata round 0: not solved, 8660+1312 tokens, 0.001522 USD, 77.526981 USD so far over every run
+repair-policy-gates/anthropic-small/jsonata round 1: solved, 9376+535 tokens, 0.001205 USD, 77.528186 USD so far over every run
+repair-policy-gates/anthropic-small/jmespath round 0: not solved, 8395+1362 tokens, 0.001520 USD, 77.529706 USD so far over every run
+repair-policy-gates/anthropic-small/jmespath round 1: solved, 9107+482 tokens, 0.001152 USD, 77.530858 USD so far over every run
+repair-policy-gates/openai-frontier/cel round 0: solved, 6114+135 tokens, 0.054312 USD, 77.585170 USD so far over every run
+repair-policy-gates/openai-frontier/jsonata round 0: solved, 5991+154 tokens, 0.054088 USD, 77.639258 USD so far over every run
+repair-policy-gates/openai-frontier/jmespath round 0: solved, 5867+150 tokens, 0.052936 USD, 77.692194 USD so far over every run
+repair-policy-gates/openai-small/cel round 0: not solved, 6114+1245 tokens, 0.001234 USD, 77.693428 USD so far over every run
+repair-policy-gates/openai-small/cel round 1: solved, 6437+255 tokens, 0.000771 USD, 77.694199 USD so far over every run
+repair-policy-gates/openai-small/jsonata round 0: solved, 5991+926 tokens, 0.001062 USD, 77.695261 USD so far over every run
+repair-policy-gates/openai-small/jmespath round 0: not solved, 5867+1150 tokens, 0.001162 USD, 77.696423 USD so far over every run
+repair-policy-gates/openai-small/jmespath round 1: solved, 6190+186 tokens, 0.000712 USD, 77.697135 USD so far over every run
+repair-policy-gates/google-frontier/cel round 0: solved, 6533+1232 tokens, 0.050772 USD, 77.747907 USD so far over every run
+repair-policy-gates/google-frontier/jsonata round 0: solved, 6377+1168 tokens, 0.048868 USD, 77.796775 USD so far over every run
+repair-policy-gates/google-frontier/jmespath round 0: solved, 6250+959 tokens, 0.044180 USD, 77.840955 USD so far over every run
+repair-policy-gates/google-small/cel round 0: not solved, 6554+155 tokens, 0.002354 USD, 77.843309 USD so far over every run
+repair-policy-gates/google-small/cel round 1: solved, 7078+149 tokens, 0.002496 USD, 77.845805 USD so far over every run
+repair-policy-gates/google-small/jsonata round 0: not solved, 6396+154 tokens, 0.002304 USD, 77.848109 USD so far over every run
+repair-policy-gates/google-small/jsonata round 1: solved, 6838+148 tokens, 0.002421 USD, 77.850530 USD so far over every run
+repair-policy-gates/google-small/jmespath round 0: not solved, 6264+148 tokens, 0.002249 USD, 77.852779 USD so far over every run
+repair-policy-gates/google-small/jmespath round 1: solved, 6540+148 tokens, 0.002332 USD, 77.855111 USD so far over every run
+repair-process-schema-errors/anthropic-frontier/cel round 0: solved, 7734+955 tokens, 0.100072 USD, 77.955183 USD so far over every run
+repair-process-schema-errors/anthropic-frontier/jsonata round 0: solved, 7552+938 tokens, 0.097936 USD, 78.053119 USD so far over every run
+repair-process-schema-errors/anthropic-frontier/jmespath round 0: solved, 7287+911 tokens, 0.094736 USD, 78.147855 USD so far over every run
+repair-process-schema-errors/anthropic-small/cel round 0: solved, 7734+1120 tokens, 0.001333 USD, 78.149188 USD so far over every run
+repair-process-schema-errors/anthropic-small/jsonata round 0: solved, 7552+1105 tokens, 0.001308 USD, 78.150496 USD so far over every run
+repair-process-schema-errors/anthropic-small/jmespath round 0: solved, 7287+1184 tokens, 0.001321 USD, 78.151817 USD so far over every run
+repair-process-schema-errors/openai-frontier/cel round 0: solved, 5387+557 tokens, 0.065376 USD, 78.217193 USD so far over every run
+repair-process-schema-errors/openai-frontier/jsonata round 0: solved, 5264+557 tokens, 0.064392 USD, 78.281585 USD so far over every run
+repair-process-schema-errors/openai-frontier/jmespath round 0: solved, 5140+557 tokens, 0.063400 USD, 78.344985 USD so far over every run
+repair-process-schema-errors/openai-small/cel round 0: solved, 5387+603 tokens, 0.000840 USD, 78.345825 USD so far over every run
+repair-process-schema-errors/openai-small/jsonata round 0: solved, 5264+614 tokens, 0.000833 USD, 78.346658 USD so far over every run
+repair-process-schema-errors/openai-small/jmespath round 0: solved, 5140+601 tokens, 0.000815 USD, 78.347473 USD so far over every run
+repair-process-schema-errors/google-frontier/cel round 0: solved, 5724+1019 tokens, 0.043276 USD, 78.390749 USD so far over every run
+repair-process-schema-errors/google-frontier/jsonata round 0: solved, 5568+1044 tokens, 0.043152 USD, 78.433901 USD so far over every run
+repair-process-schema-errors/google-frontier/jmespath round 0: solved, 5441+1069 tokens, 0.043144 USD, 78.477045 USD so far over every run
+repair-process-schema-errors/google-small/cel round 0: solved, 5743+620 tokens, 0.003273 USD, 78.480318 USD so far over every run
+repair-process-schema-errors/google-small/jsonata round 0: solved, 5585+620 tokens, 0.003226 USD, 78.483544 USD so far over every run
+repair-process-schema-errors/google-small/jmespath round 0: solved, 5453+620 tokens, 0.003186 USD, 78.486730 USD so far over every run
+repair-schedule-trigger/anthropic-frontier/cel round 0: solved, 7174+587 tokens, 0.080872 USD, 78.567602 USD so far over every run
+repair-schedule-trigger/anthropic-frontier/jsonata round 0: solved, 6992+553 tokens, 0.078056 USD, 78.645658 USD so far over every run
+repair-schedule-trigger/anthropic-frontier/jmespath round 0: solved, 6727+593 tokens, 0.077536 USD, 78.723194 USD so far over every run
+repair-schedule-trigger/anthropic-small/cel round 0: solved, 7174+650 tokens, 0.001042 USD, 78.724236 USD so far over every run
+repair-schedule-trigger/anthropic-small/jsonata round 0: solved, 6992+437 tokens, 0.000918 USD, 78.725154 USD so far over every run
+repair-schedule-trigger/anthropic-small/jmespath round 0: solved, 6727+621 tokens, 0.000983 USD, 78.726137 USD so far over every run
+repair-schedule-trigger/openai-frontier/cel round 0: solved, 4985+100 tokens, 0.043880 USD, 78.770017 USD so far over every run
+repair-schedule-trigger/openai-frontier/jsonata round 0: solved, 4862+100 tokens, 0.042896 USD, 78.812913 USD so far over every run
+repair-schedule-trigger/openai-frontier/jmespath round 0: solved, 4738+100 tokens, 0.041904 USD, 78.854817 USD so far over every run
+repair-schedule-trigger/openai-small/cel round 0: solved, 4985+164 tokens, 0.000580 USD, 78.855397 USD so far over every run
+repair-schedule-trigger/openai-small/jsonata round 0: solved, 4862+203 tokens, 0.000588 USD, 78.855985 USD so far over every run
+repair-schedule-trigger/openai-small/jmespath round 0: solved, 4738+153 tokens, 0.000550 USD, 78.856535 USD so far over every run
+repair-schedule-trigger/google-frontier/cel round 0: solved, 5274+396 tokens, 0.029016 USD, 78.885551 USD so far over every run
+repair-schedule-trigger/google-frontier/jsonata round 0: solved, 5118+407 tokens, 0.028612 USD, 78.914163 USD so far over every run
+repair-schedule-trigger/google-frontier/jmespath round 0: solved, 4991+563 tokens, 0.031224 USD, 78.945387 USD so far over every run
+repair-schedule-trigger/google-small/cel round 0: not solved, 5289+110 tokens, 0.001862 USD, 78.947249 USD so far over every run
+repair-schedule-trigger/google-small/cel round 1: solved, 5591+104 tokens, 0.001937 USD, 78.949186 USD so far over every run
+repair-schedule-trigger/google-small/jsonata round 0: solved, 5131+104 tokens, 0.001799 USD, 78.950985 USD so far over every run
+repair-schedule-trigger/google-small/jmespath round 0: solved, 4999+104 tokens, 0.001760 USD, 78.952745 USD so far over every run
+run complete: every cell completed

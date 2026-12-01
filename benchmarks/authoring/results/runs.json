@@ -1,11 +1,12 @@
 {
-  "baseline": null,
+  "baseline": "2026-12-01",
   "format": 1,
   "not_runs": {
     "eligibility": "the expression jobs of the task set and the eligibility of each expression language under the Python and the TypeScript checkers; not a run"
   },
   "runs": [
     "2026-11-30-pilot",
-    "2026-11-30"
+    "2026-11-30",
+    "2026-12-01"
   ]
 }
