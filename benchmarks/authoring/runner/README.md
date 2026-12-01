@@ -105,7 +105,7 @@ A run depends on code that keeps changing: the tasks, guides and preamble, the c
 
 `authoring-run committed --results ../results --bench ..` is the repository's check of the committed runs:
 
-- The index and the directories agree: every directory is a listed run or listed as not a run, every listed run holds `config.yaml`, `run.json`, `scores.json`, `provenance.json` and at least one recorded round, and at least one run is listed.
+- The index and the directories agree: every directory is a listed run or listed as not a run, every listed run holds `config.yaml`, `run.json`, `scores.json`, `provenance.json` and at least one recorded round (and `spend.jsonl`, for a run whose tree was recorded when it started), and at least one run is listed.
 - Every recorded round agrees with its response body, as the current runner reads it (no checker is involved).
 - Every run is **replayed at its own tree**: the tree is extracted from git into a temporary directory and that tree's runner, with that tree's checker, re-scores the run with `rescore --check`. A result edited by hand or a recording edited after the run fails it; a later change of the checker does not, because the run stands for what it measured. The tree must be in the clone: a shallow clone fails with a message saying to fetch the whole history.
 - The run the index names as the **baseline**, if any, must also re-score exactly at the current revision, with the current checker. The baseline is the run whose numbers the repository stands behind now; the index may name none (`"baseline": null`), and the verdict line says which was checked.

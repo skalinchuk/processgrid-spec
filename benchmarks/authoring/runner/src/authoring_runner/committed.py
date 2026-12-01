@@ -30,7 +30,8 @@ from pathlib import Path
 from typing import TextIO
 
 from .jsonvalue import DataError, as_int, as_list, as_object, as_str, read_json
-from .provenance import PROVENANCE, Provenance
+from .provenance import AT_START, PROVENANCE, Provenance
+from .spend import LEDGER
 
 INDEX = "runs.json"
 FORMAT = 1
@@ -131,6 +132,11 @@ def _provenance(results: Path, index: Index, problems: list[str]) -> dict[str, P
                 provenance[name] = Provenance.read(results / name)
             except DataError as error:
                 problems.append(f"{name}/{error}")
+                continue
+            # A run that recorded its tree when it started was measured with the spend ledger;
+            # the runs before both have neither.
+            if provenance[name].recorded == AT_START and not (results / name / LEDGER).is_file():
+                problems.append(f"{name}/{LEDGER} is missing")
     return provenance
 
 

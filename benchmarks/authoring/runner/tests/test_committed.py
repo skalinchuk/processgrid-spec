@@ -172,6 +172,16 @@ def test_a_run_whose_response_was_changed_fails_before_its_replay(committed: Pat
     assert out[-1].startswith("committed runs: 1 failed: first; ")
 
 
+def test_a_run_measured_with_its_tree_needs_its_spend_ledger(committed: Path) -> None:
+    assert (committed / "first" / "spend.jsonl").is_file()
+    (committed / "first" / "spend.jsonl").unlink()
+    code, out = check(committed)
+    assert (code, "committed runs: first/spend.jsonl is missing" in out) == (1, True)
+    tree = Provenance.read(committed / "first").tree
+    Provenance(tree, ASSIGNED, "measured before the ledger").write(committed / "first")
+    assert check(committed)[0] == 0
+
+
 def test_a_run_without_its_provenance_fails(committed: Path) -> None:
     (committed / "first" / "provenance.json").unlink()
     code, out = check(committed)
