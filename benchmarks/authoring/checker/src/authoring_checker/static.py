@@ -6,7 +6,8 @@ identifiers and routes of the graphs of a process (PGV029, PGV030, PGV031, PGV03
 every expression of a process and of a skill, as scope introspection defines it, and the
 expression check against it (the codes of the area X for CEL; the names-only check for JSONata
 and JMESPath), with the rules of steps that are not certain to have completed (PGV025, PGV026);
-and, for CEL, the type a position requires of its expression (PGV023).
+and the type a position requires of its expression (PGV023): for CEL the type its checker gives,
+for JSONata and JMESPath the type `inference` gives, or else the values on the behaviour cases.
 
 Expressions in manifests of the other kinds, whose scope the checker does not derive, are only
 parsed. Nothing here is an engine: the checker exists to score the authoring benchmark.
@@ -23,6 +24,7 @@ from typing import cast
 from authoring_checker.expressions.cel import celtypes as t
 from authoring_checker.expressions.common.diagnostics import Diagnostic, closest
 from authoring_checker.expressions.common.embedding import Embedded
+from authoring_checker.inference import REQUIRED_NAMES, fits, infer
 from authoring_checker.jsondata import Json, child
 from authoring_checker.languages import Checked, Language
 from authoring_checker.report import JsonDiagnostic, from_expression, make
@@ -99,6 +101,8 @@ class Site:
     untyped: frozenset[str] = frozenset()
     checked: Checked | None = None
     ok: bool = False
+    # The type its position requires is checked on the values the expression gives.
+    deferred: bool = False
 
 
 @dataclass
@@ -325,8 +329,11 @@ class _Context:
         rewritten = self._scope_rules(site, found)
         self._emit_json(rewritten)
         site.ok = not rewritten
-        if site.ok and site.required is not None and self.language.name == "cel":
-            self._position_type(site, checked)
+        if site.ok and site.required is not None:
+            if self.language.name == "cel":
+                self._position_type(site, checked)
+            else:
+                self._inferred_position_type(site, checked)
         return site
 
     def _emit(self, site: Site, found: list[Diagnostic]) -> None:
@@ -428,6 +435,39 @@ class _Context:
             )
         )
 
+    def _inferred_position_type(self, site: Site, checked: Checked) -> None:
+        """PGV023 for JSONata and JMESPath, on the kind inferred from the syntax tree.
+
+        A whole value whose kind cannot be inferred is left to the behaviour cases, which check
+        the value it gives (`Site.deferred`).
+        """
+        required = site.required or ""
+        expression = next((p for p in checked.parts if isinstance(p, Embedded)), None)
+        if expression is None or not checked.whole:
+            # As for CEL, the rule is applied to a whole value.
+            return
+        found = infer(self.language.name, expression.expression, checked.schema)
+        if found is None:
+            site.deferred = True
+            return
+        if fits(found, required):
+            return
+        start = expression.offset
+        end = start + len(expression.expression)
+        names = REQUIRED_NAMES
+        self.result.diagnostics.append(
+            make(
+                "PGV023",
+                f"The expression has the type {found}, but {names[required]} is required here.",
+                site.source,
+                site.pointer,
+                span=(start, end),
+                expected=names[required],
+                actual=found,
+                fix=f"Write an expression of type {names[required]}.",
+            )
+        )
+
     def parse_everything(self, value: Json, pointer: str) -> None:
         """Check every expression below a value whose scope is not derived in the given scope.
 
@@ -435,7 +475,19 @@ class _Context:
         """
         scope = dict(self.given_scope) if self.given_scope is not None else None
         for where, text, member in strings(value, pointer):
-            self.check_site(Site(self.source, where, text, scope, member))
+            required = self._required(where)
+            site = Site(self.source, where, text, scope, member and required is None, required)
+            self.check_site(site)
+
+    def _required(self, pointer: str) -> str | None:
+        """The type a position outside a process requires: a trigger's filter and condition."""
+        if self.manifest.kind != "Trigger":
+            return None
+        if pointer == "/spec/filter":
+            return "bool"
+        if pointer == "/spec/condition" and self.manifest.spec.get("type") == "condition":
+            return "bool"
+        return None
 
 
 def mentions(value: str, names: frozenset[str]) -> bool:

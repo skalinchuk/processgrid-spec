@@ -10,6 +10,7 @@ from typing import cast
 
 from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.expressions.cel.nodes import path_of
+from authoring_checker.inference import REQUIRED_NAMES, fits, kind_of_result
 from authoring_checker.instances import problem
 from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
 from authoring_checker.languages import (
@@ -300,6 +301,15 @@ class _Checker:
             return ("PGB004", f"With {given} the expression gives {_render(result)}, not an error.")
         if absent:
             return ("PGB003", f"With {given} the value is absent and the member is left out.")
+        if site.deferred and site.required is not None:
+            found = kind_of_result(result)
+            if not fits(found, site.required):
+                wanted = REQUIRED_NAMES[site.required]
+                return (
+                    "PGV023",
+                    f"With {given} the expression gives {_render(result)}, of the type {found}, "
+                    f"but {wanted} is required here.",
+                )
         if not json_equal(result, case.expect):
             return (
                 "PGB003",
