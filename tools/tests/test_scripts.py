@@ -180,23 +180,24 @@ PASSING_SPIKE = 'test "$(basename "$PWD")" = passing && echo "==> PASS  passing 
 FAILING_SPIKE = 'echo "==> FAIL  failing spike"\nexit 1'
 
 
+# The checks `tests` and `benchmarks` are left out: each runs for many minutes and CI runs each
+# once on this tree in a job of its own. Their logic is tested below on a repository of stand-ins
+# (`stubbed`). A copy of this repository has the same content as the tree CI checks, so running
+# them here again proved nothing more, and `tests` running inside `tests` doubled the stage.
+SLOW_CHECKS = ("tests", "benchmarks")
+
+
 @outermost
 def test_committed_tree_is_green(seeded: Checkout) -> None:
-    # The benchmark checker compares its promoted copy with the real expression spike, so it
-    # runs before the spikes are replaced by a fake one, which the spikes check verifies.
-    benchmarks = seeded.verify("benchmarks")
-    assert benchmarks.returncode == 0, benchmarks.stdout + benchmarks.stderr
-    assert lines(benchmarks)[0].startswith("PASS  benchmarks  ")
-    assert "conformance: " in lines(benchmarks)[0]
     seeded.spikes(passing=PASSING_SPIKE)
-    others = [name for name in CHECKS if name != "benchmarks"]
+    others = [name for name in CHECKS if name not in SLOW_CHECKS]
     completed = seeded.verify(*others)
     output = lines(completed)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert [line.split()[:2] for line in output[:-1]] == [["PASS", name] for name in others]
     assert output[-2].endswith("  passing PASS")
-    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  7 passed, 0 failed", output[-1])
-    for name in CHECKS:
+    assert re.fullmatch(r"==> PASS  [0-9a-f]{7,40}-dirty  6 passed, 0 failed", output[-1])
+    for name in others:
         assert (Path(seeded.environment["VERIFY_LOG_DIR"]) / f"{name}.log").is_file()
 
 
@@ -210,13 +211,6 @@ def seed_format(checkout: Checkout) -> None:
 
 def seed_pyright_and_mypy(checkout: Checkout) -> None:
     checkout.write("tools/src/pgspec/seeded.py", '"""Seeded."""\n\nVALUE: int = "text"\n')
-
-
-def seed_tests(checkout: Checkout) -> None:
-    checkout.write(
-        "tools/tests/test_seeded.py",
-        '"""Seeded."""\n\n\ndef test_seeded() -> None:\n    assert 1 + 1 == 3\n',
-    )
 
 
 def seed_spec(checkout: Checkout) -> None:
@@ -265,13 +259,6 @@ def seed_workflows(checkout: Checkout) -> None:
     checkout.write(".github/workflows/seeded.yml", "on: push\njobs:\n  broken:\n    steps: []\n")
 
 
-def seed_benchmarks(checkout: Checkout) -> None:
-    checkout.write(
-        f"{CHECKER}/tests/test_seeded.py",
-        '"""Seeded."""\n\n\ndef test_seeded() -> None:\n    assert 1 + 1 == 3\n',
-    )
-
-
 def seed_spikes(checkout: Checkout) -> None:
     checkout.spikes(failing=FAILING_SPIKE, passing=PASSING_SPIKE)
 
@@ -280,7 +267,6 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("lint", seed_lint, "failed: ruff check"),
     ("lint", seed_format, "failed: ruff format --check"),
     ("types", seed_pyright_and_mypy, "failed: pyright, mypy"),
-    ("tests", seed_tests, "1 failed"),
     ("spec", seed_spec, "pgspec check: 4 findings"),
     ("spec", seed_out_of_profile, "pgspec check: 1 findings"),
     ("spec", seed_wrong_expected_code, "pgspec check: 2 findings"),
@@ -292,9 +278,177 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),
-    ("benchmarks", seed_benchmarks, "failed: pytest"),
-    ("benchmarks", seed_wrong_expected_code, "conformance"),
 ]
+
+
+# The checks `tests` and `benchmarks` run whole test suites and re-score every committed run of
+# the benchmark: each takes many minutes, and CI runs each of them once, on the real tree, in a
+# job of its own. Their logic in verify.sh (reading the result line and the coverage, naming the
+# failed steps, refusing a run where nothing passed) is tested here on a small repository of
+# stand-ins instead: a `uv` and a `node` that answer each command the checks run.
+STUB_UV = r"""#!/usr/bin/env bash
+# A stand-in for uv and node: answers by the directory it runs in and the command.
+call="${PWD#"$STUB_ROOT"/} :: $*"
+printf '%s\n' "$call" >>"$STUB_ROOT/calls.log"
+if [[ -n "${STUB_FAIL:-}" && "$call" == $STUB_FAIL ]]; then
+  printf '%s\n' "${STUB_FAIL_OUTPUT:-failed}"
+  exit 1
+fi
+out="" previous=""
+for argument in "$@"; do
+  [[ "$previous" == --out ]] && out="$argument"
+  previous="$argument"
+done
+case "$call" in
+  *"authoring-check expressions"* | *"authoring-check eligibility"* | *" eligibility --jobs"*)
+    cp "$STUB_ROOT/benchmarks/authoring/results/eligibility/$(basename "$out")" "$out"
+    [[ -n "${STUB_ELIGIBILITY_DIFFERS:-}" && "$out" == *typescript.json ]] && echo changed >>"$out"
+    ;;
+  *"authoring-run committed"*) printf '%s\n' "$STUB_COMMITTED" ;;
+  *"authoring-check conformance"*) echo "conformance: 12 cases agree" ;;
+  *pytest*) printf '%s\n' "${STUB_PYTEST:-3 passed in 0.01s}" ;;
+esac
+exit "${STUB_STATUS:-0}"
+"""
+COMMITTED_VERDICT = (
+    "committed runs: 2 runs replayed at their own trees (1 trees); "
+    "no baseline named, none re-scored at this revision"
+)
+
+
+class Stubbed:
+    """A repository of only verify.sh and the files its checks look for, with stand-in tools."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        stubs = root / ".stubs"
+        stubs.mkdir()
+        for tool in ("uv", "node"):
+            (stubs / tool).write_text(STUB_UV, encoding="utf-8")
+            (stubs / tool).chmod(0o755)
+        self.environment = script_environment(
+            **{
+                NESTED: "1",
+                "VERIFY_LOG_DIR": str(root / ".logs"),
+                "PATH": os.pathsep.join([str(stubs), os.environ["PATH"]]),
+                "STUB_ROOT": str(root),
+                "STUB_COMMITTED": COMMITTED_VERDICT,
+            }
+        )
+
+    def verify(self, check: str, **stub: str) -> tuple[int, str]:
+        completed = run(
+            self.root, str(self.root / VERIFY), check, environment={**self.environment, **stub}
+        )
+        output = lines(completed)
+        assert len(output) == 2, completed.stdout + completed.stderr
+        return completed.returncode, output[0]
+
+    def calls(self) -> list[str]:
+        return (self.root / "calls.log").read_text(encoding="utf-8").splitlines()
+
+
+@pytest.fixture
+def stubbed(tmp_path: Path) -> Stubbed:
+    root = tmp_path / "repo"
+    files = {
+        VERIFY: (REPOSITORY_ROOT / VERIFY).read_text(encoding="utf-8"),
+        "tools/pyproject.toml": "",
+        f"{CHECKER}/pyproject.toml": "",
+        "benchmarks/authoring/runner/pyproject.toml": "",
+        "benchmarks/authoring/checker-ts/verify.sh": (
+            '#!/usr/bin/env bash\nexit "${STUB_CHECKER_TS_STATUS:-0}"\n'
+        ),
+    }
+    for name in ("expression-jobs", "python", "typescript"):
+        files[f"benchmarks/authoring/results/eligibility/{name}.json"] = f'{{"{name}": 1}}\n'
+    for name, content in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(content, encoding="utf-8")
+    for script in (VERIFY, "benchmarks/authoring/checker-ts/verify.sh"):
+        (root / script).chmod(0o755)
+    for arguments in (["init", "--quiet"], ["add", "--all"], ["commit", "--quiet", "-m", "s"]):
+        subprocess.run(["git", *arguments], cwd=root, env=script_environment(), check=True)
+    return Stubbed(root)
+
+
+PYTEST_PASSED = "TOTAL  10  0  100%\nTotal coverage: 99.50%\n12 passed in 1.00s"
+
+
+def test_tests_check_reports_the_result_line_and_the_coverage(stubbed: Stubbed) -> None:
+    assert stubbed.verify("tests", STUB_PYTEST=PYTEST_PASSED) == (
+        0,
+        "PASS  tests      12 passed in 1.00s; coverage 99.50%",
+    )
+    assert stubbed.calls() == ["tools :: run --locked pytest"]
+
+
+@pytest.mark.parametrize(
+    ("pytest_output", "status", "summary"),
+    [
+        # Was covered by seeding a failing test into a copy of the repository and running the
+        # whole suite in it: verify.sh only reads the exit status and the result line.
+        ("FAILED tests/test_a.py::test_a\n1 failed, 11 passed in 1.00s", "1", "1 failed, 11"),
+        ("1 skipped in 0.01s", "0", "no tests passed: 1 skipped in 0.01s"),
+        ("no tests ran in 0.01s", "5", "no tests passed: no tests ran"),
+    ],
+)
+def test_tests_check_fails_on_a_failed_or_empty_run(
+    stubbed: Stubbed, pytest_output: str, status: str, summary: str
+) -> None:
+    code, line = stubbed.verify("tests", STUB_PYTEST=pytest_output, STUB_STATUS=status)
+    assert code == 1
+    assert line.startswith("FAIL  tests      ")
+    assert summary in line
+
+
+def test_benchmarks_check_runs_every_step(stubbed: Stubbed) -> None:
+    code, line = stubbed.verify("benchmarks", STUB_PYTEST=PYTEST_PASSED)
+    assert code == 0, line
+    assert line.startswith("PASS  benchmarks  12 passed in 1.00s; coverage 99.50%; ")
+    assert "conformance: 12 cases agree" in line
+    calls = stubbed.calls()
+    for step in (
+        f"{CHECKER} :: run --locked ruff check .",
+        f"{CHECKER} :: run --locked mypy",
+        f"{CHECKER} :: run --locked pytest",
+        "benchmarks/authoring/runner :: run --locked pytest -q",
+        "benchmarks/authoring/runner :: run --quiet --locked authoring-run committed "
+        "--results ../results --bench ..",
+        f"{CHECKER} :: run --locked authoring-check conformance --check",
+    ):
+        assert step in calls
+
+
+# Each step of the benchmarks check, made to fail alone, and the name the summary gives it. The
+# failing checker test and the wrong expected code were seeded into a copy of the repository
+# before, which ran every step of the check for real, re-scoring of the committed runs included.
+BENCHMARK_STEPS: list[tuple[dict[str, str], str]] = [
+    ({"STUB_FAIL": f"{CHECKER} :: run --locked ruff check ."}, "failed: ruff check"),
+    ({"STUB_FAIL": f"{CHECKER} :: run --locked ruff format --check ."}, "ruff format --check"),
+    ({"STUB_FAIL": f"{CHECKER} :: run --locked pyright"}, "failed: pyright"),
+    ({"STUB_FAIL": f"{CHECKER} :: run --locked mypy"}, "failed: mypy"),
+    ({"STUB_FAIL": f"{CHECKER} :: run --locked pytest"}, "failed: pytest"),
+    ({"STUB_PYTEST": "no tests ran in 0.01s"}, "failed: pytest"),
+    ({"STUB_FAIL": "benchmarks/authoring/runner :: run --locked mypy"}, "failed: runner"),
+    ({"STUB_FAIL": "benchmarks/authoring/runner :: run --locked pytest -q"}, "failed: runner"),
+    ({"STUB_FAIL": "* --no-cov benchmarks/authoring/tests"}, "failed: task set"),
+    ({"STUB_CHECKER_TS_STATUS": "1"}, "failed: checker-ts"),
+    ({"STUB_FAIL": "* authoring-check expressions *"}, "failed: eligibility"),
+    ({"STUB_ELIGIBILITY_DIFFERS": "1"}, "failed: eligibility"),
+    ({"STUB_FAIL": "* authoring-run committed *"}, "failed: recorded runs"),
+    ({"STUB_FAIL": "* authoring-check conformance --check"}, "failed: conformance"),
+]
+
+
+@pytest.mark.parametrize(("stub", "summary"), BENCHMARK_STEPS)
+def test_benchmarks_check_names_the_step_that_failed(
+    stubbed: Stubbed, stub: dict[str, str], summary: str
+) -> None:
+    code, line = stubbed.verify("benchmarks", **{"STUB_PYTEST": PYTEST_PASSED, **stub})
+    assert code == 1
+    assert line.startswith("FAIL  benchmarks  ")
+    assert summary in line
 
 
 @outermost
@@ -522,8 +676,14 @@ def test_workflow_jobs_only_check_out_install_and_call_a_script() -> None:
     assert "run: |" not in workflow
     for action in re.findall(r"^\s+- uses: (.*)$", workflow, re.MULTILINE):
         assert re.fullmatch(r"[\w-]+/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action)
-    listed = re.findall(r"^          - ([a-z]+)$", workflow, re.MULTILINE)
+    listed = re.findall(r"^          - check: ([a-z]+)\b", workflow, re.MULTILINE)
     assert listed == CHECKS
+    # Every check has a timeout of its own, in whole minutes, and the job uses it.
+    entry = r"^          - check: [a-z]+.*\n            timeout: (\d+)$"
+    timeouts = re.findall(entry, workflow, re.MULTILINE)
+    assert len(timeouts) == len(CHECKS)
+    assert all(10 <= int(minutes) <= 120 for minutes in timeouts)
+    assert "    timeout-minutes: ${{ matrix.timeout }}\n" in workflow
 
 
 def test_hooks_call_the_verification_script_for_every_check() -> None:
