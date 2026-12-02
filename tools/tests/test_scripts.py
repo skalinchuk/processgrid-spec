@@ -934,6 +934,48 @@ def release_name(root: Path) -> str:
     return f"processgrid-spec-{match.group(1)}"
 
 
+CONSUMING = "docs/consuming-the-spec.md"
+HOLDS = "## What the artefact holds"
+BACKTICKED = re.compile(r"`([^`]+)`")
+
+
+def documented_roots(chapter: str) -> tuple[set[str], set[str]]:
+    """Return the paths that the chapter on consuming documents as included and as left out.
+
+    Both come from the section on what the artefact holds: the included ones from the first
+    column of its table, the left-out ones from its list. A directory loses its trailing slash.
+    """
+    section = chapter.split(f"\n{HOLDS}\n", 1)[1].split("\n## ", 1)[0]
+    included: set[str] = set()
+    excluded: set[str] = set()
+    for line in section.splitlines():
+        if line.startswith("| ") and not line.startswith("| Path |"):
+            first = line.split("|")[1]
+            included.update(path.rstrip("/") for path in BACKTICKED.findall(first))
+        elif line.startswith("- "):
+            excluded.update(path.rstrip("/") for path in BACKTICKED.findall(line))
+    return included, excluded
+
+
+def undocumented_release_paths(chapter: str, paths: list[str]) -> list[str]:
+    """Return what is wrong with the list of the artefact against the chapter on consuming.
+
+    The top-level roots of the list must be exactly the paths of the table of what is included,
+    and no path of the list may be, or lie under, a path that the chapter leaves out.
+    """
+    included, excluded = documented_roots(chapter)
+    roots = {path.split("/")[0] for path in paths}
+    problems = [f"documented but not listed: {root}" for root in sorted(included - roots)]
+    problems += [f"listed but not documented: {root}" for root in sorted(roots - included)]
+    problems += [
+        f"listed but left out: {path}"
+        for path in paths
+        if any(path == left or path.startswith(f"{left}/") for left in excluded)
+    ]
+    problems += [f"both included and left out: {path}" for path in sorted(included & excluded)]
+    return problems
+
+
 def clone(checkout: Checkout, target: Path) -> Path:
     """Clone the committed copy of this repository, sharing no files with it."""
     run(
@@ -1060,6 +1102,9 @@ def test_the_artefact_holds_exactly_the_listed_files_and_their_manifest(
     assert {member.name.split("/")[0] for member in members} == {name}
     assert all(member.isfile() or member.isdir() for member in members)
     assert sorted(contents) == expected
+    # The roots of the archive against the chapter, which does not depend on the list.
+    included, _ = documented_roots((root / CONSUMING).read_text(encoding="utf-8"))
+    assert {path.split("/")[0] for path in contents if path != "SHA256SUMS"} == included
     for path in release_paths(root):
         assert path in contents or any(file.startswith(f"{path}/") for file in contents), path
     manifest = contents.pop("SHA256SUMS").decode("utf-8").splitlines()
@@ -1079,6 +1124,7 @@ def test_the_artefact_holds_exactly_the_listed_files_and_their_manifest(
         "scripts/",
         ".github/",
         "AGENTS.md",
+        "Makefile",
     ):
         assert not any(path.startswith(left_out) for path in contents), left_out
 
@@ -1149,10 +1195,39 @@ def test_build_release_usage_errors(tmp_path: Path) -> None:
         assert "Usage: scripts/build-release.sh" in completed.stderr
 
 
-def test_the_consuming_chapter_names_every_path_of_the_artefact() -> None:
-    chapter = (REPOSITORY_ROOT / "docs" / "consuming-the-spec.md").read_text(encoding="utf-8")
-    for path in release_paths(REPOSITORY_ROOT):
-        assert f"`{path}`" in chapter or f"`{path}/`" in chapter, path
+def test_the_list_of_the_artefact_is_the_documented_inclusion_table() -> None:
+    chapter = (REPOSITORY_ROOT / CONSUMING).read_text(encoding="utf-8")
+    included, excluded = documented_roots(chapter)
+    # The table and the list of what is left out are found, and say what they say today.
+    assert {"schemas", "conformance", "LICENSE"} <= included
+    assert {"tools", "scripts", "Makefile", "benchmarks"} <= excluded
+    assert undocumented_release_paths(chapter, release_paths(REPOSITORY_ROOT)) == []
+
+
+@pytest.mark.parametrize(
+    ("removed", "added", "problem"),
+    [
+        ("schemas", None, "documented but not listed: schemas"),
+        (None, "Makefile", "listed but not documented: Makefile"),
+        (None, "tools/src", "listed but left out: tools/src"),
+        ("schemas", "Makefile", "documented but not listed: schemas"),
+        ("schemas", "Makefile", "listed but not documented: Makefile"),
+    ],
+)
+def test_a_list_of_the_artefact_that_is_not_the_documented_one_is_reported(
+    removed: str | None, added: str | None, problem: str
+) -> None:
+    chapter = (REPOSITORY_ROOT / CONSUMING).read_text(encoding="utf-8")
+    paths = [path for path in release_paths(REPOSITORY_ROOT) if path != removed]
+    paths += [added] if added is not None else []
+    assert problem in undocumented_release_paths(chapter, paths)
+
+
+def test_a_path_in_the_left_out_list_is_not_counted_as_included() -> None:
+    chapter = (REPOSITORY_ROOT / CONSUMING).read_text(encoding="utf-8")
+    included, excluded = documented_roots(chapter)
+    assert "Makefile" not in included
+    assert "Makefile" in excluded
 
 
 # ------------------------------------------------------------------- scripts directory
