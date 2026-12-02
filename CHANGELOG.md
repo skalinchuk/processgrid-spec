@@ -4,23 +4,20 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [Unreleased]
 
-### Added
-
-- The area `B` of diagnostic codes, `PGB001`–`PGB006`, and the reporter `benchmark` in the registry of codes ([schemas/common/diagnostic-codes.json](schemas/common/diagnostic-codes.json)): the outcomes of the checks of the authoring benchmark, reported only by its reference checker ([benchmarks/authoring/checker/README.md](benchmarks/authoring/checker/README.md#codes)), never by an engine.
-
 ## [0.1.0] — in preparation
 
-The first version of the specification: the nine manifest kinds, the type and expression profiles, the execution semantics, the static rules and the first conformance cases. It is not released yet; its date and the digest of its release artefact are added when it is.
+The first version of the specification: the nine manifest kinds, the type and expression profiles, the execution semantics, the static rules and the first conformance cases. It is not released yet. At the release, the maintainer replaces "in preparation" with the date in the commit that is released, and adds the SHA-256 of the release artefact to this section in the commit after it, because the digest cannot be inside the archive it describes ([Recording the digest of a release](docs/consuming-the-spec.md#recording-the-digest-of-a-release)).
 
 ### Added
 
+- The release artefact `processgrid-spec-<version>.tar.gz`, built by [scripts/build-release.sh](scripts/build-release.sh) from a commit: one top-level directory with the schemas, profiles, semantics, chapters, conformance suite and examples listed in [scripts/release-contents.txt](scripts/release-contents.txt), and the manifest `SHA256SUMS`; the build is reproducible, and its digest is written beside the archive. How an engine pins, verifies and unpacks a release, where the suite is in it and what a conformance result satisfies ([docs/consuming-the-spec.md](docs/consuming-the-spec.md)).
+- The area `B` of diagnostic codes, `PGB001`–`PGB006`, and the reporter `benchmark` in the registry of codes ([schemas/common/diagnostic-codes.json](schemas/common/diagnostic-codes.json)): the outcomes of the checks of the authoring benchmark, reported only by its reference checker ([benchmarks/authoring/checker/README.md](benchmarks/authoring/checker/README.md#codes)), never by an engine.
 - Code skills name their code by its bytes: `function` and either `source`, the files of the package that enter the skill's digest, or `artifact`, an external implementation with its content digest; an executor verifies them before it runs the code ([docs/manifests/skill.md](docs/manifests/skill.md), [docs/versioning.md](docs/versioning.md)).
 - `principals` of an `Environment` ([docs/manifests/environment.md](docs/manifests/environment.md#principals)) and `adapters` of a package descriptor ([docs/manifests/package.md](docs/manifests/package.md)); the schemas of an observation and of the input of a metric ([schemas/evals/](schemas/evals/)).
 - Package-qualified run pins: a resolution in `run.started` records the package that wrote the reference and the package it resolved to ([semantics/interpreter.md](semantics/interpreter.md#run-start)).
 - Redaction records for retained histories, keyed by the JSON pointer of each reduced value ([semantics/events.md](semantics/events.md#payloads-secrets-and-redaction)); bounds of identifiers and the core error type `limit-exceeded` ([semantics/events.md](semantics/events.md#identifiers)).
 - The commands `pgspec validate`, which validates documents against the schemas with a JSON report, and `pgspec pins`, which computes the pins of decide cases from their manifests ([tools/README.md](tools/README.md)).
 - Expression cases for templates and for values outside their declared type (`given.form`, `valueOutsideType` in the case format).
-
 - The context beyond the manifests that a validation case can give, as data ([conformance/README.md](conformance/README.md#context-beyond-the-manifests)): the files of the packages (`files`, as text, bytes or symbolic links), the environment the manifests are checked for (`environment`, with the secrets of its store and its principals), the registry they are applied to (`registry`, with the states of its versions and a requested transition) and the time of the check (`now`). A context that is left out is not given, and the rules that need it are not checked. How the names of the manifests and files of a case place them in packages.
 - The first validation cases of the suite, in `conformance/cases/validation/`: cases that schema validation alone decides for every kind, a case for every static rule `PGV001`–`PGV122` that data can exercise and for every static code of expressions, and one case for every assignability pair of the type profile, generated from the pairs. [conformance/COVERAGE.md](conformance/COVERAGE.md) lists the codes and rules the cases cover and the engine-specific codes that no case can cover.
 - The checker executes the schema-level validation cases of the suite (`PGC006`) and writes its result in the conformance result format to [conformance/results/schema-level.json](conformance/results/schema-level.json); `pgspec generate` writes the generated cases, that file and the coverage report, and `scripts/verify.sh` fails when they are not what it writes.
