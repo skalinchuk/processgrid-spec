@@ -78,9 +78,13 @@ make verify
 
 `scripts/verify.sh` does the same without `make`. The checks cover the schemas, the examples — every valid example must pass its schema and every invalid example must fail with the diagnostic it records — and formatting. A change is ready for review when this command passes.
 
+## Using a release
+
+Each release of the specification is published as one archive, `processgrid-spec-<version>.tar.gz`, with its SHA-256 beside it. [Consuming the specification](docs/consuming-the-spec.md) describes what it holds, how an engine pins, verifies and unpacks it, where the conformance suite is in it, and how the maintainer builds it.
+
 ## Status
 
-Early draft. The specification is at version 0.x: nothing is stable yet, any part may change without notice between versions. The nine manifest kinds have schemas and chapters ([docs/README.md](docs/README.md)), and the execution semantics are written as numbered rules ([semantics/](semantics/README.md)); the static rules beyond schema validity are catalogued with their diagnostic codes ([docs/validation.md](docs/validation.md)); the conformance cases are still to come. The manifest API version is `processgrid/v1alpha1`.
+Early draft. The specification is at version 0.x: nothing is stable yet, any part may change without notice between versions. The nine manifest kinds have schemas and chapters ([docs/README.md](docs/README.md)), and the execution semantics are written as numbered rules ([semantics/](semantics/README.md)); the static rules beyond schema validity are catalogued with their diagnostic codes ([docs/validation.md](docs/validation.md)); and the conformance suite has its first cases ([conformance/](conformance/README.md)). The manifest API version is `processgrid/v1alpha1`.
 
 ## Contributing
 

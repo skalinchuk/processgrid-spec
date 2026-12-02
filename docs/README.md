@@ -41,7 +41,8 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 5. [Versions of manifests](versioning.md) — digests, immutability, compatibility, the lifecycle and channels.
 6. [Semantics](../semantics/README.md): [events](../semantics/events.md), [commands](../semantics/commands.md), [the interpreter](../semantics/interpreter.md) and the [step kinds](#semantics) — what running a process means, rule by rule.
 7. [Conformance](../conformance/README.md) — the case format, how a run of the suite is reported, and how conformance is claimed.
-8. [The worked example](../examples/packages/sample-reception/README.md) — a package an engine should load, verify and run.
+8. [Consuming the specification](consuming-the-spec.md) — how an engine pins a release, verifies and unpacks it, and finds the suite in it.
+9. [The worked example](../examples/packages/sample-reception/README.md) — a package an engine should load, verify and run.
 
 ## Conventions and versions
 
@@ -50,6 +51,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Diagnostics](diagnostics.md) — how diagnostics are used across the specification: the format, the codes by area, the registry, message and fix templates, positions inside expressions.
 - [Expressions in manifests](expressions.md) — where expressions appear in each kind, which scopes each position sees, whole values, templates and plain paths, spans and limits.
 - [Versions of manifests](versioning.md) — identity by version and digest, the digest rule with worked examples, immutability, compatibility, the lifecycle of a version and channels.
+- [Consuming the specification](consuming-the-spec.md) — the release artefact: what it holds, how an engine pins, verifies and unpacks it, where the conformance suite is in it, and how it is built and its digest recorded.
 
 ## Manifests
 

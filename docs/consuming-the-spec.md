@@ -1,0 +1,137 @@
+# Consuming the specification
+
+How an engine takes a release of the specification: what the release artefact holds, how an engine pins it, verifies it and unpacks it, where it finds the conformance suite, and what its result of a run of the suite has to satisfy. The last section is for the maintainer: how the artefact is built and how its digest is recorded.
+
+This chapter is informative. The conditions for claiming conformance, and the format of a result, are defined in [Conformance](../conformance/README.md); this chapter points to them and adds nothing to them.
+
+## Contents
+
+- [The release artefact](#the-release-artefact)
+- [What the artefact holds](#what-the-artefact-holds)
+- [Pinning a release](#pinning-a-release)
+- [Verifying and unpacking](#verifying-and-unpacking)
+- [The conformance suite in the artefact](#the-conformance-suite-in-the-artefact)
+- [What a conformance result satisfies](#what-a-conformance-result-satisfies)
+- [Building the artefact](#building-the-artefact)
+- [Recording the digest of a release](#recording-the-digest-of-a-release)
+
+## The release artefact
+
+Every release of the specification is published as one file, `processgrid-spec-<version>.tar.gz`: a gzip-compressed tar archive whose entries are all inside one top-level directory, `processgrid-spec-<version>/`. `<version>` is the [version of the specification](conventions.md#versioning), such as `0.1.0`.
+
+Beside the archive, the release publishes `processgrid-spec-<version>.tar.gz.sha256`, one line in the form that `sha256sum --check` reads: the SHA-256 of the archive in lower-case hexadecimal, two spaces and the name of the archive. The same digest is recorded in the entry of the version in [`CHANGELOG.md`](../CHANGELOG.md), as described [below](#recording-the-digest-of-a-release).
+
+Inside the top-level directory, the file `SHA256SUMS` lists every other file of the archive, one to a line, with its SHA-256, two spaces and its path relative to the top-level directory, in byte order of the paths. It is in the same form, so `sha256sum --check SHA256SUMS` verifies the unpacked files.
+
+## What the artefact holds
+
+The artefact holds what an engine author needs to implement the specification and to run its conformance suite, and nothing else. Its contents are listed, path by path, in [`scripts/release-contents.txt`](../scripts/release-contents.txt): the archive holds every file that git tracks under those paths at the commit of the release, and `SHA256SUMS`. The build fails when the archive would hold anything else or miss a listed path, and a test of the repository checks the same.
+
+| Path | Why it is included |
+| --- | --- |
+| `LICENSE`, `NOTICE` | The terms under which the specification is distributed. |
+| `README.md` | What the specification is and how it is laid out. |
+| `CHANGELOG.md` | What each version changed, and which changes are breaking. |
+| `schemas/` | The schemas of the manifest kinds, the shared definitions, the registry of diagnostic codes and the schemas of events and commands. |
+| `profiles/` | The type profile, the assignability algorithm and the expression profile. |
+| `semantics/` | The execution semantics: events, commands, the interpreter and the step kinds. |
+| `docs/` | The conventions, the chapters on manifests, static validation, versions, diagnostics and expressions, and this chapter. |
+| `conformance/` | The case format, the result format, the cases of the suite, the self-tests of the format, the coverage report and the result files of the checkers of this repository, which are examples of the result format. |
+| `examples/` | Valid and invalid examples of every schema, each invalid one with its expected diagnostic, and the worked packages. An engine can use them as tests beyond the suite. |
+
+Left out, because an engine needs none of it to implement the specification or to run the suite:
+
+- `benchmarks/` — the authoring benchmarks, which measure AI models writing manifests, with their checkers, runner and recorded runs.
+- `spikes/` — experiments that informed the profiles; non-normative evidence, not part of the specification.
+- `rfcs/` — proposals for change. An accepted proposal is already in the specification it changed.
+- `tools/`, `scripts/` and `Makefile` — the checker and the scripts that verify this repository. The specification requires no code of this repository to be executed.
+- The files of the project rather than of the specification: the contribution and governance documents, the rules for coding agents, the configuration of CI, of editors and of git hooks.
+
+Some chapters link to these parts. In the artefact such a link does not resolve; the part is in the repository, at the commit of the release.
+
+## Pinning a release
+
+An engine pins a release by three values, kept together in its own repository:
+
+| Value | Example | Meaning |
+| --- | --- | --- |
+| `version` | `0.1.0` | The version of the specification the engine implements and claims conformance to. |
+| `url` | the address of `processgrid-spec-0.1.0.tar.gz` as the release publishes it | Where the archive is downloaded from. |
+| `sha256` | the 64 hexadecimal digits of the `.sha256` file | The digest of the archive, from the `.sha256` file or the changelog entry of the version. |
+
+The digest is the pin. A release is never rebuilt: the bytes of the published archive are the release, and an engine verifies the archive it downloaded against the digest it pinned, not against an archive it built itself.
+
+## Verifying and unpacking
+
+The steps, in order. Each must succeed before the next is taken.
+
+1. Download the archive from `url`.
+2. Compute the SHA-256 of the archive file itself and compare it with `sha256`. On a mismatch, stop: the file is not the release.
+3. Unpack the archive, stripping its single top-level directory, which is `processgrid-spec-<version>/` for the pinned `version`.
+4. Verify every unpacked file against `SHA256SUMS`.
+5. Check that `conformance/cases/` and `conformance/result.schema.json` are there.
+
+In a POSIX shell with GNU coreutils and tar:
+
+```sh
+version=0.1.0
+url=...      # the pinned address of the archive
+sha256=...   # the pinned digest
+curl --fail --location --silent --show-error --output spec.tar.gz "$url"
+echo "$sha256  spec.tar.gz" | sha256sum --check --strict
+mkdir spec
+tar --extract --gzip --file spec.tar.gz --directory spec --strip-components 1 "processgrid-spec-$version/"
+(cd spec && sha256sum --check --strict --quiet SHA256SUMS)
+test -d spec/conformance/cases && test -f spec/conformance/result.schema.json
+```
+
+Naming the top-level directory in step 3 makes tar fail when the archive is of another version. On macOS, `shasum -a 256 -c` reads the same lines as `sha256sum --check`.
+
+## The conformance suite in the artefact
+
+The paths below are relative to the unpacked top-level directory.
+
+- `conformance/README.md` — the case format, the comparison rules of each case type, how a run is reported and how conformance is claimed.
+- `conformance/case.schema.json` — the schema of a case.
+- `conformance/cases/` — the suite: every file under it is a case, in the subdirectories `validation/`, `expression/` and `decide/`. The suite is the content of this directory and nothing else.
+- `conformance/result.schema.json` — the schema of the result file a run writes.
+- `conformance/selftest/` — self-tests of the case format. They are not part of the suite and are not counted in a result.
+- `conformance/COVERAGE.md` — which codes and rules the cases cover.
+
+## What a conformance result satisfies
+
+A run of the suite writes one result file, and an engine may claim conformance to the pinned version only under the conditions of [Claiming conformance](../conformance/README.md#claiming-conformance). In short:
+
+- The file validates against `conformance/result.schema.json`, and its `specVersion` is the pinned version.
+- It has exactly one entry for every case under `conformance/cases/` of that version, run unchanged, and no entry for anything else.
+- Every entry has the outcome `pass`: 100 % of the cases. A `skip` counts against conformance like a `fail` or an `error`, and no case is optional.
+- `totals` agree with the entries.
+
+An engine that does not meet them reports [partial conformance](../conformance/README.md#partial-conformance), in the form given there.
+
+## Building the artefact
+
+The maintainer builds the artefact with [`scripts/build-release.sh`](../scripts/build-release.sh), from the root of a clone:
+
+```sh
+scripts/build-release.sh [--out DIRECTORY] [REVISION]
+```
+
+It builds from `REVISION`, by default `HEAD`, writes the archive and its `.sha256` file into `DIRECTORY`, by default `dist/`, and prints the line of the `.sha256` file. The build:
+
+- takes the version from one place: the first heading of a version in `CHANGELOG.md`, `## [X.Y.Z]`, as the file is at the commit. `## [Unreleased]` is not a version and is passed over;
+- takes the list of paths from `scripts/release-contents.txt`, and the files, from the commit with `git archive`: changes that are not committed and files that git does not track never enter the archive. It checks that the files git wrote out are the bytes of the commit, by their object ids;
+- writes `SHA256SUMS`, then the archive, and checks that the archive holds exactly the listed files and `SHA256SUMS` under one top-level directory.
+
+The archive is a function of the commit: every entry has the time of the commit, the owner `root` and the modes `0644` and `0755`, entries are in the order of the paths, and gzip writes no name and no time. The umask, the time zone, the user, the configuration of git, the modification times and the order of the file system do not change it, and two builds of one commit, from separate clones, give the same bytes. A test of the repository builds twice to check it. The bytes do depend on the versions of git and gzip: a rebuild gives the published digest with the same versions, which is why the published archive, not a rebuild, is the release.
+
+## Recording the digest of a release
+
+The digest of the archive cannot be inside the archive, nor in the commit it is built from, because writing it there would change the archive. The maintainer records it in this order:
+
+1. In a commit, gives the section of the version in `CHANGELOG.md` its date in place of "in preparation", with every change under "Unreleased" moved into it. This is the commit of the release.
+2. Builds the artefact from that commit, and builds it again from a separate clone to confirm the digest.
+3. Tags that commit and publishes the archive and its `.sha256` file with the release, with the digest in the notes of the release.
+4. In the next commit, adds the digest to the section of the version in `CHANGELOG.md`, as a line `Release artefact: processgrid-spec-<version>.tar.gz, SHA-256 <digest>.`
+
+The changelog inside an archive therefore never holds that archive's own digest; the changelog of every later commit, and of every later release, does.
