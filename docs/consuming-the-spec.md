@@ -71,18 +71,25 @@ The steps, in order. Each must succeed before the next is taken.
 4. Verify every unpacked file against `SHA256SUMS`.
 5. Check that `conformance/cases/` and `conformance/result.schema.json` are there.
 
-In a POSIX shell with GNU coreutils and tar:
+In a POSIX shell with GNU coreutils and tar, the steps below stop at the first one that fails, with a non-zero exit status. They work in a new temporary directory, which is removed on exit, and move the unpacked release to `spec` only when every step has passed: after a failure there is no `spec`, and nothing that was not verified is left behind.
 
 ```sh
+set -eu
 version=0.1.0
 url=...      # the pinned address of the archive
 sha256=...   # the pinned digest
-curl --fail --location --silent --show-error --output spec.tar.gz "$url"
-echo "$sha256  spec.tar.gz" | sha256sum --check --strict
-mkdir spec
-tar --extract --gzip --file spec.tar.gz --directory spec --strip-components 1 "processgrid-spec-$version/"
-(cd spec && sha256sum --check --strict --quiet SHA256SUMS)
-test -d spec/conformance/cases && test -f spec/conformance/result.schema.json
+test ! -e spec || { echo "spec already exists" >&2; exit 1; }
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+curl --fail --location --silent --show-error --output "$work/spec.tar.gz" "$url" || exit 1
+(cd "$work" && echo "$sha256  spec.tar.gz" | sha256sum --check --strict) || exit 1
+mkdir "$work/spec"
+tar --extract --gzip --file "$work/spec.tar.gz" --directory "$work/spec" \
+  --strip-components 1 "processgrid-spec-$version/" || exit 1
+(cd "$work/spec" && sha256sum --check --strict --quiet SHA256SUMS) || exit 1
+test -d "$work/spec/conformance/cases" || exit 1
+test -f "$work/spec/conformance/result.schema.json" || exit 1
+mv "$work/spec" spec
 ```
 
 Naming the top-level directory in step 3 makes tar fail when the archive is of another version. On macOS, `shasum -a 256 -c` reads the same lines as `sha256sum --check`.

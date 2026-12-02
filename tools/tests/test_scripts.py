@@ -1,9 +1,11 @@
 """The repository scripts: verification, the forbidden-terms check and the release build."""
 
 import hashlib
+import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tarfile
@@ -1228,6 +1230,141 @@ def test_a_path_in_the_left_out_list_is_not_counted_as_included() -> None:
     included, excluded = documented_roots(chapter)
     assert "Makefile" not in included
     assert "Makefile" in excluded
+
+
+VERIFYING = "## Verifying and unpacking"
+
+
+def verifying_block(chapter: str) -> str:
+    """Return the shell block of the section on verifying and unpacking, whole."""
+    section = chapter.split(f"\n{VERIFYING}\n", 1)[1].split("\n## ", 1)[0]
+    blocks = re.findall(r"^```sh\n(.*?)^```$", section, flags=re.MULTILINE | re.DOTALL)
+    assert len(blocks) == 1
+    return str(blocks[0])
+
+
+def pinned(block: str, **values: str) -> str:
+    """Return the block with the pinned values put in place of its placeholders."""
+    for name, value in values.items():
+        block, count = re.subn(
+            rf"^{name}=.*$", f"{name}={shlex.quote(value)}".replace("\\", "\\\\"), block, flags=re.M
+        )
+        assert count == 1, name
+    return block
+
+
+def repacked(archive: Path, target: Path, change: Callable[[str, bytes], bytes | None]) -> Path:
+    """Write a copy of the archive in which ``change`` replaces or (with None) drops each entry.
+
+    A directory is passed to ``change`` as its path with a trailing slash and no bytes.
+    """
+    with tarfile.open(archive, "r:gz") as source, tarfile.open(target, "w:gz") as copy:
+        for member in source.getmembers():
+            path = member.name.rstrip("/").partition("/")[2]
+            extracted = source.extractfile(member) if member.isfile() else None
+            if extracted is None:
+                if change(f"{path}/", b"") is not None:
+                    copy.addfile(member)
+                continue
+            data = change(path, extracted.read())
+            if data is not None:
+                member.size = len(data)
+                copy.addfile(member, io.BytesIO(data))
+    return target
+
+
+def tampered(path: str, data: bytes) -> bytes:
+    return data + b"\n" if path == "conformance/result.schema.json" else data
+
+
+def is_removed(path: str, removed: str) -> bool:
+    """Tell whether ``path`` is the file ``removed`` or lies under the directory ``removed``."""
+    return path == removed or (removed.endswith("/") and path.startswith(removed))
+
+
+def without(removed: str) -> Callable[[str, bytes], bytes | None]:
+    """Return a change that drops a file, or a directory with a trailing slash, and its sums."""
+
+    def change(path: str, data: bytes) -> bytes | None:
+        if is_removed(path, removed):
+            return None
+        if path == "SHA256SUMS":
+            kept = [
+                line
+                for line in data.splitlines()
+                if not is_removed(line.decode("utf-8").split("  ", 1)[1], removed)
+            ]
+            return b"".join(line + b"\n" for line in kept)
+        return data
+
+    return change
+
+
+@pytest.mark.parametrize(
+    ("case", "succeeds"),
+    [
+        ("the release", True),
+        ("a wrong digest", False),
+        ("another version", False),
+        ("no archive at the address", False),
+        ("a file that differs from SHA256SUMS", False),
+        ("no conformance cases", False),
+        ("no result schema", False),
+        ("spec already there", False),
+    ],
+)
+def test_the_consuming_chapter_unpacks_only_a_verified_release(
+    release: tuple[Path, Path, str], tmp_path: Path, *, case: str, succeeds: bool
+) -> None:
+    """Run the shell block of the chapter, whole, as an engine would, against a built archive.
+
+    It succeeds with the release pinned right; on every other case it stops with a non-zero
+    status before ``spec`` is created, and leaves nothing behind.
+    """
+    root, archive, _ = release
+    version = release_name(root).removeprefix("processgrid-spec-")
+    if case == "a file that differs from SHA256SUMS":
+        archive = repacked(archive, tmp_path / "tampered.tar.gz", tampered)
+    elif case == "no conformance cases":
+        archive = repacked(archive, tmp_path / "changed.tar.gz", without("conformance/cases/"))
+    elif case == "no result schema":
+        archive = repacked(
+            archive, tmp_path / "changed.tar.gz", without("conformance/result.schema.json")
+        )
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    url = archive.as_uri()
+    if case == "a wrong digest":
+        digest = f"{(int(digest[0], 16) + 1) % 16:x}{digest[1:]}"
+    elif case == "another version":
+        version = "0.0.0-other"
+    elif case == "no archive at the address":
+        url = (tmp_path / "missing.tar.gz").as_uri()
+    chapter = (REPOSITORY_ROOT / CONSUMING).read_text(encoding="utf-8")
+    script = tmp_path / "script" / "verify.sh"
+    script.parent.mkdir()
+    script.write_text(
+        pinned(verifying_block(chapter), version=version, url=url, sha256=digest), encoding="utf-8"
+    )
+    consumer, temporary = tmp_path / "consumer", tmp_path / "tmp"
+    consumer.mkdir()
+    temporary.mkdir()
+    if case == "spec already there":
+        (consumer / "spec").mkdir()
+        (consumer / "spec" / "mine").write_text("kept\n", encoding="utf-8")
+    completed = run(
+        consumer, "sh", str(script), environment=script_environment(TMPDIR=str(temporary))
+    )
+    left = sorted(str(path.relative_to(consumer)) for path in consumer.rglob("*"))
+    assert list(temporary.iterdir()) == []
+    if succeeds:
+        assert completed.returncode == 0, completed.stdout + completed.stderr
+        assert (consumer / "spec" / "conformance" / "cases").is_dir()
+        assert (consumer / "spec" / "conformance" / "result.schema.json").is_file()
+        assert (consumer / "spec" / "SHA256SUMS").is_file()
+        assert [path for path in left if "/" not in path] == ["spec"]
+    else:
+        assert completed.returncode != 0, completed.stdout + completed.stderr
+        assert left == (["spec", "spec/mine"] if case == "spec already there" else [])
 
 
 # ------------------------------------------------------------------- scripts directory
