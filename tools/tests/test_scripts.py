@@ -1,10 +1,12 @@
-"""The repository scripts: the verification script and the forbidden-terms script."""
+"""The repository scripts: verification, the forbidden-terms check and the release build."""
 
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
+import tarfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -529,7 +531,9 @@ def spec_without_invalid_examples(checkout: Checkout) -> None:
 
 
 def empty_shell(checkout: Checkout) -> None:
-    checkout.remove("scripts/ci-install-tools.sh", "scripts/forbidden-terms.sh")
+    checkout.remove(
+        "scripts/build-release.sh", "scripts/ci-install-tools.sh", "scripts/forbidden-terms.sh"
+    )
     # The script still has to run: under a name the check does not look for.
     (checkout.root / "scripts/verify.sh").rename(checkout.root / RENAMED_VERIFY)
 
@@ -905,6 +909,226 @@ def test_scripts_and_workflow_name_no_terms_of_their_own() -> None:
     assert "FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}" in (
         REPOSITORY_ROOT / ".github/workflows/ci.yml"
     ).read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------- release script
+
+BUILD_RELEASE = "scripts/build-release.sh"
+RELEASE_CONTENTS = "scripts/release-contents.txt"
+RELEASE_VERSION = re.compile(
+    r"^## \[(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\](?:[^0-9A-Za-z].*)?$", re.M
+)
+
+
+def release_paths(root: Path) -> list[str]:
+    """Return the paths that the list of the release artefact names."""
+    text = (root / RELEASE_CONTENTS).read_text(encoding="utf-8")
+    return [
+        line.split("#", 1)[0].strip() for line in text.splitlines() if line.split("#", 1)[0].strip()
+    ]
+
+
+def release_name(root: Path) -> str:
+    match = RELEASE_VERSION.search((root / "CHANGELOG.md").read_text(encoding="utf-8"))
+    assert match is not None
+    return f"processgrid-spec-{match.group(1)}"
+
+
+def clone(checkout: Checkout, target: Path) -> Path:
+    """Clone the committed copy of this repository, sharing no files with it."""
+    run(
+        target.parent,
+        "git",
+        "clone",
+        "--quiet",
+        "--no-hardlinks",
+        str(checkout.root),
+        str(target),
+        environment=script_environment(),
+    ).check_returncode()
+    return target
+
+
+def build(
+    root: Path, out: Path, *, umask: str = "022", **extra: str
+) -> subprocess.CompletedProcess[str]:
+    return run(
+        root,
+        "sh",
+        "-c",
+        f'umask {umask} && exec "$0" "$@"',
+        str(root / BUILD_RELEASE),
+        "--out",
+        str(out),
+        environment=script_environment(**extra),
+    )
+
+
+def built(root: Path, out: Path, **extra: str) -> tuple[Path, str]:
+    """Build the artefact and return the archive and the line the script printed."""
+    completed = build(root, out, **extra)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    return out / f"{release_name(root)}.tar.gz", completed.stdout
+
+
+@pytest.fixture(scope="module")
+def release(checkout: Checkout, tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, str]:
+    """Build the artefact once from a clone of the committed copy; the tests only read it."""
+    base = tmp_path_factory.mktemp("release")
+    root = clone(checkout, base / "repo")
+    archive, line = built(root, base / "out")
+    return root, archive, line
+
+
+def test_two_builds_from_separate_clones_are_identical_whatever_the_machine(
+    release: tuple[Path, Path, str], checkout: Checkout, tmp_path: Path
+) -> None:
+    _, first, first_line = release
+    root = clone(checkout, tmp_path / "other")
+    # Another time zone, umask, user, home and git configuration, and other modification times.
+    for path in root.rglob("*"):
+        if ".git" not in path.parts and path.is_file():
+            os.utime(path, (1_000_000_000, 1_000_000_000))
+    config = tmp_path / "gitconfig"
+    config.write_text("[core]\n\tautocrlf = true\n[tar]\n\tumask = user\n", encoding="utf-8")
+    second, second_line = built(
+        root,
+        tmp_path / "out",
+        umask="077",
+        TZ="Pacific/Kiritimati",
+        USER="someone-else",
+        LOGNAME="someone-else",
+        HOME=str(tmp_path),
+        GIT_CONFIG_GLOBAL=str(config),
+    )
+    assert second.read_bytes() == first.read_bytes()
+    assert second_line == first_line
+    digest = hashlib.sha256(first.read_bytes()).hexdigest()
+    assert first_line == f"{digest}  {first.name}\n"
+    assert (first.parent / f"{first.name}.sha256").read_text(encoding="utf-8") == first_line
+    assert (tmp_path / "out" / f"{first.name}.sha256").read_text(encoding="utf-8") == first_line
+
+
+def test_the_artefact_holds_exactly_the_listed_files_and_their_manifest(
+    release: tuple[Path, Path, str],
+) -> None:
+    root, archive, _ = release
+    name = release_name(root)
+    tracked = git(
+        root,
+        "ls-tree",
+        "-r",
+        "-z",
+        "--name-only",
+        "--full-tree",
+        "HEAD",
+        "--",
+        *release_paths(root),
+    )
+    expected = sorted([*filter(None, tracked.split("\0")), "SHA256SUMS"])
+    with tarfile.open(archive, "r:gz") as opened:
+        members = opened.getmembers()
+        contents: dict[str, bytes] = {}
+        for member in members:
+            extracted = opened.extractfile(member) if member.isfile() else None
+            if extracted is not None:
+                contents[member.name.removeprefix(f"{name}/")] = extracted.read()
+    assert {member.name.split("/")[0] for member in members} == {name}
+    assert all(member.isfile() or member.isdir() for member in members)
+    assert sorted(contents) == expected
+    for path in release_paths(root):
+        assert path in contents or any(file.startswith(f"{path}/") for file in contents), path
+    manifest = contents.pop("SHA256SUMS").decode("utf-8").splitlines()
+    assert manifest == [
+        f"{hashlib.sha256(data).hexdigest()}  {path}" for path, data in sorted(contents.items())
+    ]
+    for path, data in contents.items():
+        assert data == (root / path).read_bytes(), path
+    # What an engine's CI needs, and what is left out.
+    assert "conformance/result.schema.json" in contents
+    assert any(path.startswith("conformance/cases/") for path in contents)
+    for left_out in (
+        "benchmarks/",
+        "spikes/",
+        "rfcs/",
+        "tools/",
+        "scripts/",
+        ".github/",
+        "AGENTS.md",
+    ):
+        assert not any(path.startswith(left_out) for path in contents), left_out
+
+
+def test_files_that_are_not_committed_never_enter_the_artefact(
+    release: tuple[Path, Path, str], checkout: Checkout, tmp_path: Path
+) -> None:
+    _, first, _ = release
+    root = clone(checkout, tmp_path / "dirty")
+    (root / "schemas" / "untracked.schema.json").write_text("{}\n", encoding="utf-8")
+    with (root / "README.md").open("a", encoding="utf-8") as readme:
+        readme.write("\nA change that is not committed.\n")
+    with (root / RELEASE_CONTENTS).open("a", encoding="utf-8") as listing:
+        listing.write("benchmarks\n")
+    second, _ = built(root, tmp_path / "out")
+    assert second.read_bytes() == first.read_bytes()
+
+
+def committed_change(root: Path, path: str, pattern: str, replacement: str) -> None:
+    """Replace what ``pattern`` matches in a file of ``root`` and commit the change."""
+    target = root / path
+    changed = re.sub(pattern, replacement, target.read_text(encoding="utf-8"))
+    target.write_text(changed, encoding="utf-8")
+    environment = script_environment()
+    run(
+        root,
+        "git",
+        "commit",
+        "--quiet",
+        "--all",
+        "--message",
+        "chore: change",
+        environment=environment,
+    ).check_returncode()
+
+
+@pytest.mark.parametrize(
+    ("path", "pattern", "replacement", "message"),
+    [
+        (RELEASE_CONTENTS, r"\Z", "no-such-path\n", "'no-such-path' does not exist"),
+        (RELEASE_CONTENTS, r"\Z", "../outside\n", "not a plain relative path"),
+        (RELEASE_CONTENTS, r"(?m)^[^#\n].*$", "", "lists no path"),
+        ("CHANGELOG.md", r"(?m)^## \[", "## ", "has no heading"),
+    ],
+)
+def test_a_build_that_cannot_be_right_fails(
+    checkout: Checkout,
+    tmp_path: Path,
+    *,
+    path: str,
+    pattern: str,
+    replacement: str,
+    message: str,
+) -> None:
+    root = clone(checkout, tmp_path / "repo")
+    committed_change(root, path, pattern, replacement)
+    completed = build(root, tmp_path / "out")
+    assert completed.returncode == 1
+    assert message in completed.stderr
+    assert not (tmp_path / "out").exists() or list((tmp_path / "out").iterdir()) == []
+
+
+def test_build_release_usage_errors(tmp_path: Path) -> None:
+    script = str(REPOSITORY_ROOT / BUILD_RELEASE)
+    for arguments in (["--unknown"], ["--out"], ["HEAD", "HEAD"]):
+        completed = run(tmp_path, script, *arguments, environment=script_environment())
+        assert completed.returncode == 2, arguments
+        assert "Usage: scripts/build-release.sh" in completed.stderr
+
+
+def test_the_consuming_chapter_names_every_path_of_the_artefact() -> None:
+    chapter = (REPOSITORY_ROOT / "docs" / "consuming-the-spec.md").read_text(encoding="utf-8")
+    for path in release_paths(REPOSITORY_ROOT):
+        assert f"`{path}`" in chapter or f"`{path}/`" in chapter, path
 
 
 # ------------------------------------------------------------------- scripts directory
