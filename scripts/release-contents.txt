@@ -1,0 +1,26 @@
+# The contents of the release artefact of the specification.
+#
+# scripts/build-release.sh puts into the archive every file that git tracks at the built
+# commit under the paths below, and nothing else but the manifest SHA256SUMS that it writes.
+# A path is a file or a directory, relative to the root of the repository; it must exist
+# at the commit. Blank lines and text after # are ignored.
+#
+# What is left out, and why, is described in docs/consuming-the-spec.md.
+
+# The licence and the record of changes.
+LICENSE
+NOTICE
+README.md
+CHANGELOG.md
+
+# The specification: the schemas, the profiles, the execution semantics and the chapters.
+schemas
+profiles
+semantics
+docs
+
+# The conformance suite: the case format, the result format and the cases.
+conformance
+
+# Valid and invalid examples of every schema, and the worked packages.
+examples

@@ -9,6 +9,7 @@ The shell scripts that verify the repository, locally and in CI. They are the en
 | [`verify.sh`](verify.sh) | The local verification entry point and the one definition of green. The git hooks and the CI workflow call it and add nothing of their own. |
 | [`ci-install-tools.sh`](ci-install-tools.sh) | Installs the pinned command-line tools that `verify.sh` needs and that the CI image does not provide. |
 | [`forbidden-terms.sh`](forbidden-terms.sh) | Fails when the repository contains one of the terms the maintainers do not want in the repository. |
+| [`build-release.sh`](build-release.sh) | Builds the release artefact of the specification from a commit, with the paths listed in [`release-contents.txt`](release-contents.txt). |
 
 ## `verify.sh`
 
@@ -68,9 +69,20 @@ A match is reported as `path:line`, as a path or as a commit hash. The script ne
 
 This check is separate from `verify.sh`, because it depends on a list that is not in the repository.
 
+## `build-release.sh`
+
+```sh
+scripts/build-release.sh [--out DIRECTORY] [REVISION]    # default: dist/ and HEAD
+```
+
+Builds `processgrid-spec-<version>.tar.gz` from the commit `REVISION`: one top-level directory `processgrid-spec-<version>/` with every file git tracks at the commit under the paths of [`release-contents.txt`](release-contents.txt), and the manifest `SHA256SUMS` of those files. The version is the first heading `## [X.Y.Z]` of `CHANGELOG.md` at the commit. It writes the archive and `<archive>.sha256` into `DIRECTORY` and prints the line of the `.sha256` file. The archive depends on the commit alone, not on the umask, the time zone, the user, the configuration of git, modification times or the order of the file system; it fails when the archive would hold anything but the listed files and the manifest. The exit status is `0` when the archive was built, `1` when it could not be and `2` for a usage error. What the artefact holds and why, and how a release records its digest, are in [Consuming the specification](../docs/consuming-the-spec.md).
+
+The script is not part of `verify.sh`: it builds a release and checks nothing about the repository. Its tests, in the `tests` check, build the artefact twice from separate clones under different settings and compare the bytes, and compare its contents with the list.
+
 ## What belongs here
 
-- Entry points that a contributor, a git hook or the CI workflow calls, written as shell scripts that pass `shellcheck`.
+- Entry points that a contributor, a maintainer, a git hook or the CI workflow calls, written as shell scripts that pass `shellcheck`.
+- The list of the contents of the release artefact, [`release-contents.txt`](release-contents.txt), which `build-release.sh` reads.
 - A test for the behaviour of every script, in [`tools/tests/test_scripts.py`](../tools/tests/test_scripts.py).
 
 ## What does not belong here
