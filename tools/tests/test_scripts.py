@@ -985,7 +985,8 @@ def test_two_builds_from_separate_clones_are_identical_whatever_the_machine(
 ) -> None:
     _, first, first_line = release
     root = clone(checkout, tmp_path / "other")
-    # Another time zone, umask, user, home and git configuration, and other modification times.
+    # Another time zone, umask, user, home and git configuration, options of the compressor in
+    # the environment, and other modification times.
     for path in root.rglob("*"):
         if ".git" not in path.parts and path.is_file():
             os.utime(path, (1_000_000_000, 1_000_000_000))
@@ -1000,6 +1001,8 @@ def test_two_builds_from_separate_clones_are_identical_whatever_the_machine(
         LOGNAME="someone-else",
         HOME=str(tmp_path),
         GIT_CONFIG_GLOBAL=str(config),
+        GZIP="--rsyncable",
+        PIGZ="--rsyncable",
     )
     assert second.read_bytes() == first.read_bytes()
     assert second_line == first_line

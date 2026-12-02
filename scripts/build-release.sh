@@ -15,7 +15,8 @@
 # that are not committed, and files that git does not track, never enter the archive.
 #
 # The archive is a function of the commit alone: the umask, the time zone, the user, the
-# modification times and the order of the file system do not enter it. Its bytes depend on the
+# modification times, the options of gzip in the environment and the order of the file system
+# do not enter it. Its bytes depend on the
 # versions of git and gzip that build it, so a check of reproducibility uses the same ones.
 #
 # Exit status: 0 the archive was built and checked, 1 it could not be, 2 a usage error.
@@ -96,6 +97,9 @@ main() {
   ((${#positional[@]} == 0)) || revision="${positional[0]}"
 
   export LC_ALL=C TZ=UTC
+  # gzip takes options from GZIP (and pigz, installed as gzip on some systems, from PIGZ too):
+  # an option such as --rsyncable there would change the bytes of the archive.
+  unset GZIP PIGZ
   umask 0022
   find_sha256
 
