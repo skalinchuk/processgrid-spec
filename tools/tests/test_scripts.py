@@ -1012,6 +1012,27 @@ def test_two_builds_from_separate_clones_are_identical_whatever_the_machine(
     assert (tmp_path / "out" / f"{first.name}.sha256").read_text(encoding="utf-8") == first_line
 
 
+def test_the_digest_is_64_hexadecimal_digits_whatever_the_output_directory(
+    release: tuple[Path, Path, str], tmp_path: Path
+) -> None:
+    root, first, first_line = release
+    out = tmp_path / "release\\candidate dir"
+    second, second_line = built(root, out)
+    assert second.read_bytes() == first.read_bytes()
+    assert second_line == first_line
+    assert re.fullmatch(rf"[0-9a-f]{{64}}  {re.escape(first.name)}\n", second_line)
+    assert (out / f"{first.name}.sha256").read_text(encoding="utf-8") == first_line
+    checked = run(
+        out,
+        "sha256sum",
+        "--check",
+        "--strict",
+        f"{first.name}.sha256",
+        environment=script_environment(),
+    )
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+
+
 def test_the_artefact_holds_exactly_the_listed_files_and_their_manifest(
     release: tuple[Path, Path, str],
 ) -> None:

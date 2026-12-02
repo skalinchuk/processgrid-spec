@@ -191,8 +191,14 @@ main() {
     fail "the archive has an entry outside $name/"
   fi
 
+  # The digest, read from standard input: given a file name, sha256sum escapes its line when the
+  # name holds a backslash or a new line, and the first field would not be the digest alone.
   local digest
-  digest="$("${SHA256[@]}" "$archive" | cut -d ' ' -f 1)"
+  digest="$("${SHA256[@]}" <"$archive" | cut -d ' ' -f 1)"
+  if ! [[ "$digest" =~ ^[0-9a-f]{64}$ ]]; then
+    rm -f "$archive"
+    fail "the SHA-256 of the archive is not 64 lower-case hexadecimal digits: '$digest'"
+  fi
   printf '%s  %s\n' "$digest" "$name.tar.gz" >"$out/$name.tar.gz.sha256"
   echo "build-release: built $name.tar.gz from $commit with $(wc -l <"$work/expected" | tr -d ' ') files" >&2
   printf '%s  %s\n' "$digest" "$name.tar.gz"
