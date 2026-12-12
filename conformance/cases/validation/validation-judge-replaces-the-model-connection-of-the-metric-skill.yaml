@@ -1,0 +1,131 @@
+formatVersion: 1
+id: validation-judge-replaces-the-model-connection-of-the-metric-skill
+type: validation
+title: A judged skill whose own model connection is not bound
+description: "The suite runs in `bench` through the evaluation gate of its policy, and its model-judged metric calls its model through the judge connection `judge`, which `bench` binds. The skill of the metric names its own model connection `analyser`, which `bench` does not bind: the judge replaces it for every call the suite makes, so it need not be bound, and no diagnostic is reported."
+tags:
+  - connections
+  - environment
+  - valid
+rules:
+  - PGV047
+given:
+  manifests:
+    policies/bench-promotion.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          evaluation:
+            suites:
+              - ph-accuracy
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: "1.0.0"
+      spec:
+        description: Asks a model whether a reading of a vial is plausible.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Is the reading of the vial plausible? Answer with a score."
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    connections/judge-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: judge-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-large-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+          judge:
+            connection: judge-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment:
+    name: bench
+expect:
+  outcome: valid

@@ -1,0 +1,55 @@
+formatVersion: 1
+id: validation-skill-code-source-path-relative-to-the-package-root
+type: validation
+title: An entry module written relative to the root of the package
+description: "The paths of `manifests` in the descriptor are relative to the root of the package, but `source.file` is a file reference and is resolved against the directory of the manifest: `src/lab_skills/weighing.py`, written from `skills/`, names `skills/src/lab_skills/weighing.py`, which does not exist. Written `../src/lab_skills/weighing.py`, it names the file."
+tags:
+  - skills
+rules:
+  - PGV019
+given:
+  manifests:
+    lab-bench/skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: weigh_sample
+          source:
+            file: src/lab_skills/weighing.py
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec:
+        manifests:
+          - skills
+  files:
+    lab-bench/src/lab_skills/weighing.py: "def weigh_sample(balance):\n    return balance.read()\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV019
+      pointer: "/spec/implementation/source/file"
+      source: lab-bench/skills/weigh-sample.yaml
+      severity: error

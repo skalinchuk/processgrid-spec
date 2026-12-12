@@ -188,6 +188,17 @@ def test_similar_names_are_not_exempt(path: str) -> None:
     assert not is_exempt(path)
 
 
+def test_the_lockfile_of_a_package_is_formatted(repo: Repo) -> None:
+    # Unlike the lockfiles of other tools, `processgrid.lock` is YAML in canonical form.
+    path = "lab-bench/processgrid.lock"
+    assert not is_exempt(path)
+    repo.write(path, "packages:\n    lab-bench: {}\n")
+    codes = [f.code.value for f in run_format(repo.root, rewrite=False).sorted_findings()]
+    assert codes == ["PGF005"]
+    repo.write(path, "packages:\n  lab-bench: {}\n")
+    assert run_format(repo.root, rewrite=False).sorted_findings() == []
+
+
 def test_files_git_ignores_are_not_checked(repo: Repo) -> None:
     repo.write(".gitignore", "build/\n")
     repo.write("build/out.json", "{")

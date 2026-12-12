@@ -3735,6 +3735,16 @@
       "reason": "cites rules the reference checker does not implement: PGV012"
     },
     {
+      "id": "validation-judge-connection-not-bound",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-judge-replaces-the-model-connection-of-the-metric-skill",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
       "id": "validation-lockfile-matches",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
@@ -4489,7 +4499,17 @@
       "reason": "cites rules the reference checker does not implement: PGV120"
     },
     {
+      "id": "validation-skill-code-function-missing-from-the-code-is-not-static",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
       "id": "validation-skill-code-include-missing",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-skill-code-source-path-relative-to-the-package-root",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
     },
@@ -4700,10 +4720,10 @@
     }
   ],
   "totals": {
-    "cases": 1012,
+    "cases": 1016,
     "pass": 368,
     "fail": 0,
-    "skip": 644,
+    "skip": 648,
     "error": 0
   }
 }

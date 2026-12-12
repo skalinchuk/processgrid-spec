@@ -60,7 +60,7 @@ A valid case: [`examples/valid/conformance-case/expression-example-absent.yaml`]
 
 Every existing case keeps its meaning and its result; the change adds a form and an outcome. `formatVersion` stays `1`: a runner that does not know the new values does not read a case wrongly, because the schema it validates cases with rejects them, and it reports such a case with the outcome `error` as it would any case it cannot read. A runner that claims conformance to a release with these cases has to support both, since the suite of that release contains them. Manifests are not affected.
 
-The change is not breaking for manifests or engines. For runners it is an addition they must implement to pass the new cases; a release that contains it is a minor release.
+The change is not breaking for manifests or engines. For runners it is an addition they must implement to pass the new cases; no existing case or existing runner becomes incorrect, so by [the conventions](../docs/conventions.md#conformance-suite) it is not breaking, and while the major version is 0 it needs no more than a patch release.
 
 ## Alternatives
 

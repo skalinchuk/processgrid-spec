@@ -4002,6 +4002,16 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV012, PGV015"
     },
     {
+      "id": "validation-judge-connection-not-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
+      "id": "validation-judge-replaces-the-model-connection-of-the-metric-skill",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
+    },
+    {
       "id": "validation-lockfile-matches",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
@@ -4770,7 +4780,17 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV120"
     },
     {
+      "id": "validation-skill-code-function-missing-from-the-code-is-not-static",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-skill-code-include-missing",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-skill-code-source-path-relative-to-the-package-root",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
@@ -4981,10 +5001,10 @@
     }
   ],
   "totals": {
-    "cases": 1012,
+    "cases": 1016,
     "pass": 87,
     "fail": 0,
-    "skip": 925,
+    "skip": 929,
     "error": 0
   }
 }
