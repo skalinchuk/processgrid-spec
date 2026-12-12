@@ -1,0 +1,28 @@
+formatVersion: 1
+id: expression-empty-list-from-a-schema
+type: expression
+title: A schema that admits only the empty list has the type of the empty list
+description: 'The schema of `labels`, `{type: array, maxItems: 0}` without `items`, converts to the profile type of the empty list, which has a common type with every list. Concatenated with a list of strings it gives a list of strings: the type of `labels` is not rejected as a schema without a type (PGX217), and it does not narrow the result to the empty list.'
+tags:
+  - empty-list
+  - types
+rules:
+  - profiles/expression-cel.md#from-json-schema-to-profile-types
+  - profiles/expression-cel.md#operators-and-calls
+given:
+  language: cel
+  expression: "labels + ['urgent']"
+  variables:
+    labels:
+      type:
+        type: array
+        maxItems: 0
+      value: []
+expect:
+  outcome: value
+  value:
+    - urgent
+  type:
+    type: array
+    items:
+      type: string

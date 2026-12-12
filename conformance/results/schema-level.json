@@ -642,12 +642,22 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "expression-empty-list-array-without-items-has-no-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "expression-empty-list-concatenation-of-two",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
       "id": "expression-empty-list-field-of-an-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-empty-list-from-a-schema",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
@@ -5242,10 +5252,10 @@
     }
   ],
   "totals": {
-    "cases": 1065,
+    "cases": 1067,
     "pass": 91,
     "fail": 0,
-    "skip": 974,
+    "skip": 976,
     "error": 0
   }
 }

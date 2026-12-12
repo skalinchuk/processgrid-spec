@@ -642,12 +642,22 @@
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
     {
+      "id": "expression-empty-list-array-without-items-has-no-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
       "id": "expression-empty-list-concatenation-of-two",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
     {
       "id": "expression-empty-list-field-of-an-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-empty-list-from-a-schema",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
@@ -4940,10 +4950,10 @@
     }
   ],
   "totals": {
-    "cases": 1065,
+    "cases": 1067,
     "pass": 393,
     "fail": 0,
-    "skip": 672,
+    "skip": 674,
     "error": 0
   }
 }

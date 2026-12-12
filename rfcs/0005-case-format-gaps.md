@@ -29,7 +29,7 @@ In [`conformance/case.schema.json`](../conformance/case.schema.json):
 - `given.form` of an expression case accepts a third value, `member`: the string is written as the value of a member of an object in a manifest. It is read as with `manifest-string` — a whole value, a template or a literal — and the exception of the profile for absent values applies to it.
 - `expect` of an expression case accepts a fourth shape, `absentExpect`: `outcome: absent` and `type`, and no other member. `value` is not allowed with it.
 
-No change is made to the type profile or to the expression profile.
+No change is made to the type profile. The [expression profile](../profiles/expression-cel.md#from-cel-values-and-types-back-to-json) gains the conversion of the empty list's type in both directions: the type of `[]`, the **empty list**, converts to `{type: array, maxItems: 0}`, and a schema `{type: array, maxItems: 0}` without `items` and without `prefixItems` converts back to it; any other array without `items` still has no type (`PGX217`). Rules 4 and 5 of [The schema of an expression](../profiles/expression-cel.md#the-schema-of-an-expression), which give a computed value no bounds, state the exception: where the profile type is the empty list, its schema is that conversion, whose `maxItems: 0` is not a bound taken from an operand. This settles the question that the first draft of this RFC left open; see [Unresolved questions](#unresolved-questions).
 
 ### Semantics
 
@@ -49,6 +49,7 @@ New expression cases, under `conformance/cases/expression/`:
 - `expression-absent-optional-field-present` and `expression-absent-null-is-not-absent` expect a value of a member, the second `null`;
 - `expression-absent-not-for-a-larger-expression` and `expression-absent-not-in-a-template` expect `PGX205` for a member that is not a plain path, and `expression-absent-not-in-a-whole-position` for a plain path of the form `manifest-string`;
 - `expression-empty-list-literal-type`, `expression-empty-list-concatenation-of-two`, `expression-empty-list-item-of-a-list` and `expression-empty-list-field-of-an-object` expect the type of the empty list.
+- `expression-empty-list-from-a-schema` reads a variable of the schema `{type: array, maxItems: 0}`, which converts to the type of the empty list, and `expression-empty-list-array-without-items-has-no-type` expects `PGX217` for `{type: array}` without `items`, which converts to no type.
 
 A self-test, `expression-selftest-expects-absent`, exercises the new shape. No existing case changes its expected result.
 
@@ -64,14 +65,14 @@ Every existing case keeps its meaning and its result; manifests and engines are 
 
 **`formatVersion` stays `1`.** Increasing it would make an old runner report every case of the suite as `error`, the hundreds it reads correctly included, for two values that appear in a dozen cases; and no member that a case of the previous format can hold changes its meaning. The case format says so: `formatVersion` increases when the meaning of what the previous format admitted changes, and a change that only adds members or values is a breaking change for runners instead ([`formatVersion`](../conformance/README.md#envelope)). The same choice was made for the member `expected` of an expected diagnostic ([RFC 0003](0003-discriminator-diagnostic.md)).
 
-The type of an empty list, `{type: array, maxItems: 0}`, needs no new member: it is a type within the type profile, which an existing runner already compares by equivalence.
+The type of an empty list, `{type: array, maxItems: 0}`, needs no new member: it is a type within the type profile, which an existing runner already compares by equivalence. In the expression profile, the conversion of the empty list's type had no entry before, so giving it one requires nothing that was required. Its reverse gives a type to a schema that had none: an expression that reads a value of the schema `{type: array, maxItems: 0}` without `items` was `PGX217` and is now well-typed. That is a change of the outcome of type checking, and so part of what is breaking in this change.
 
 ## Alternatives
 
 - **`expect.value` with a marker for absence**, such as a reserved string or `{"$absent": true}`. A marker is a value that some expression could produce, and it puts a convention inside data that is compared by equality.
 - **Expecting the whole object around the member.** A case would give a map literal and expect the object without the member. But a map literal is not a member of an object in a manifest, and the exception does not apply to it: the case would test something the profile does not say.
 - **An `items` of the empty list's choice**, such as `{}` or `false`. `{}` claims a list of any value, and `items: false` without `prefixItems` is outside the type profile.
-- **Defining the empty list's schema in the expression profile.** That is where a conversion of types belongs, and it may move there later; the case format needs a written form now, and the form chosen is the one the profile would most naturally adopt.
+- **Defining the empty list's schema in the case format only.** The first draft did so and left the profile without it. The profile's own rules then contradicted the cases: rules 4 and 5 give `[]` and `[] + []` the schema of their profile type without bounds, and the conversion of types had no entry for a list without an element type, nor for `{type: array}` without `items` in the other direction. A verifier and a case would have had no shared schema. Rejected in favour of the conversion in the profile.
 - **Increasing `formatVersion` to 2.** An old runner would refuse every case instead of only the new ones; see [Compatibility](#compatibility).
 - **Doing nothing.** The exception for absent values would stay without a case, and an engine that writes `null` for an absent value, or rejects the exception, would pass the suite.
 
@@ -81,7 +82,7 @@ None. The change concerns the format of test data.
 
 ## Unresolved questions
 
-- Whether the expression profile should state `{type: array, maxItems: 0}` as the conversion of the empty list's type, so that a verifier and a case use the same schema.
+None. The one question of the first draft, whether the expression profile should state `{type: array, maxItems: 0}` as the conversion of the empty list's type so that a verifier and a case use the same schema, is resolved: it does, in both directions, and rules 4 and 5 of [The schema of an expression](../profiles/expression-cel.md#the-schema-of-an-expression) state the exception ([Schemas and profiles](#schemas-and-profiles)).
 
 ## Decision
 

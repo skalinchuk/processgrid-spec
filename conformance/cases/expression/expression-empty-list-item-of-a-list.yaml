@@ -9,6 +9,8 @@ tags:
 rules:
   - profiles/expression-cel.md#operators-and-calls
   - conformance/README.md#the-type-of-an-empty-list
+  - profiles/expression-cel.md#from-cel-values-and-types-back-to-json
+  - profiles/expression-cel.md#the-schema-of-an-expression
 given:
   language: cel
   expression: '[[]]'

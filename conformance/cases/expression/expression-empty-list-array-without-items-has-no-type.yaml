@@ -1,0 +1,21 @@
+formatVersion: 1
+id: expression-empty-list-array-without-items-has-no-type
+type: expression
+title: 'Type error: an array without items that may hold items has no type'
+description: 'The schema of `labels` is `{type: array}`: it has no `items`, and without `maxItems: 0` it admits lists of any values, so it is not the empty list and matches no rule of the mapping from JSON Schema to profile types. Reading it is PGX217, whatever its value; only `{type: array, maxItems: 0}` without `items` converts to the type of the empty list.'
+tags:
+  - empty-list
+  - type-error
+rules:
+  - profiles/expression-cel.md#from-json-schema-to-profile-types
+given:
+  language: cel
+  expression: size(labels)
+  variables:
+    labels:
+      type:
+        type: array
+      value: []
+expect:
+  outcome: type-error
+  code: PGX217
