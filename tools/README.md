@@ -247,6 +247,17 @@ A `$ref` is resolved the way the validator resolves it, and must end at a schema
 
 All of these are reported as `PGM006` at the keyword, unless said otherwise.
 
+### Normalisation pairs
+
+[`profiles/normalisation-pairs.yaml`](../profiles/normalisation-pairs.yaml) holds the test pairs of the [normalisation of derived schemas](../profiles/normalisation.md#test-pairs): an emitted schema with the profile schema that normalisation gives and the rules that give it, or with a rejection and its code. The check (`src/pgspec/normalisation.py`) reads the rules and rejections from the anchors `p-norm-<n>` and `p-reject-<n>` of `profiles/normalisation.md`, and reports
+
+- a `normalised` schema that is not a profile schema: invalid under the meta-schema of the profile, or breaking a rule the meta-schema cannot express (`PGM009`);
+- a `code` that is not in [`schemas/common/diagnostic-codes.json`](../schemas/common/diagnostic-codes.json) (`PGM010`);
+- a missing or empty file of pairs, a file without pairs, a pair without the members of its form or with an `id` already used, and a missing chapter, registry or meta-schema (`PGM011`);
+- a rule or rejection that no pair cites, a pair that cites one the chapter does not number, and a rejection whose emitted schema is a profile schema, which would need no rejection (`PGM012`).
+
+A tree that holds neither the chapter nor the file of pairs, such as a test repository built for another check, is not checked; once either is present, all four files are required. The summary line of `pgspec check` ends with the number of pairs, of rejections among them and of rules cited. Whether a normalised schema accepts exactly the instances of the emitted one is the claim of the rules, which the tests of the schema-profile spike sample; the check does not decide it.
+
 ### Examples
 
 `schemas/index.json` maps an example directory name to a schema:
@@ -600,6 +611,10 @@ and is checked and rewritten as every other YAML file is.
 | `PGM006` | `$ref` does not resolve to a valid schema inside the repository, or a dynamic reference keyword is used |
 | `PGM007` | `format` value the checker does not assert |
 | `PGM008` | schema under `schemas/`, `conformance/` or `benchmarks/` is outside the type profile |
+| `PGM009` | `normalised` schema of a normalisation pair is outside the type profile |
+| `PGM010` | `code` of a normalisation pair is not in the registry of diagnostic codes |
+| `PGM011` | the normalisation pairs, or a file they are checked against, are missing, empty or malformed, or there are no pairs |
+| `PGM012` | a rule or rejection of normalisation is cited by no pair, a pair cites one the chapter does not number, or the emitted schema of a rejection is a profile schema |
 | `PGE001` | example is not in a directory listed in the index |
 | `PGE002` | the index is malformed or names a missing or invalid schema |
 | `PGE003` | valid example violates its schema |

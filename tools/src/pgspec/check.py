@@ -9,6 +9,8 @@ from pgspec.documents import JsonValue
 from pgspec.examples import Outcome, check_cases, check_examples, load_index
 from pgspec.findings import Code, Finding
 from pgspec.formatting import check_file, format_file, is_data
+from pgspec.normalisation import PairReport
+from pgspec.normalisation import run as check_normalisation_pairs
 from pgspec.packages import check_packages
 from pgspec.pins import check_pins
 from pgspec.repo import RepositoryError, list_files
@@ -24,6 +26,7 @@ class Report:
     schemas: int = 0
     formatted_files: int = 0
     rewritten: list[str] = field(default_factory=list[str])
+    pairs: PairReport | None = None
 
     def count(self, kind: str) -> int:
         """Return the number of examples or cases of ``kind``."""
@@ -46,6 +49,7 @@ class Report:
             f"{self.count('case')} cases, "
             f"{self.formatted_files} formatted files, "
             f"{self.count('package-file')} package files"
+            + (f", {self.pairs.summary()}" if self.pairs is not None else "")
         )
 
     def records(self) -> list[dict[str, JsonValue]]:
@@ -97,6 +101,9 @@ def run_check(root: Path) -> Report:
     report.outcomes.extend(check_packages(root, files, schemas, index, table))
     for outcome in report.outcomes:
         report.findings.extend(outcome.findings)
+    report.pairs = check_normalisation_pairs(root, table)
+    if report.pairs is not None:
+        report.findings.extend(report.pairs.findings)
     # The table is only needed once there is something to diagnose; a table that exists
     # but is malformed is reported regardless.
     missing = any(problem.message.endswith("is missing") for problem in table_problems)

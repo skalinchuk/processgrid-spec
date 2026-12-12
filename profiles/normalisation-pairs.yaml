@@ -1,0 +1,1652 @@
+pairs:
+  - id: pydantic-string
+    library: pydantic
+    shape: string
+    emitted:
+      type: string
+    rules:
+      - P-NORM-1
+    normalised:
+      type: string
+  - id: zod-tuple
+    library: zod
+    shape: tuple
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: array
+      prefixItems:
+        - type: string
+        - type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+      items: false
+      minItems: 2
+      maxItems: 2
+    rules:
+      - P-NORM-1
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: array
+      prefixItems:
+        - type: string
+        - type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+      items: false
+      minItems: 2
+      maxItems: 2
+  - id: typebox-string-enum
+    library: typebox
+    shape: string-enum
+    emitted:
+      enum:
+        - red
+        - green
+        - blue
+    rules:
+      - P-NORM-1
+    normalised:
+      enum:
+        - red
+        - green
+        - blue
+  - id: pydantic-object-required-fields
+    library: pydantic
+    shape: object-required-fields
+    emitted:
+      properties:
+        name:
+          title: Name
+          type: string
+        age:
+          title: Age
+          type: integer
+      required:
+        - name
+        - age
+      title: Person
+      type: object
+    rules:
+      - P-NORM-10
+    normalised:
+      properties:
+        name:
+          title: Name
+          type: string
+        age:
+          title: Age
+          type: integer
+      required:
+        - name
+        - age
+      title: Person
+      type: object
+      additionalProperties: true
+  - id: zod-optional-field
+    library: zod
+    shape: optional-field
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+        nickname:
+          type: string
+      required:
+        - name
+    rules:
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+        nickname:
+          type: string
+      required:
+        - name
+      additionalProperties: true
+  - id: typebox-nested-object
+    library: typebox
+    shape: nested-object
+    emitted:
+      type: object
+      required:
+        - name
+        - address
+      properties:
+        name:
+          type: string
+        address:
+          type: object
+          required:
+            - street
+            - city
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+    rules:
+      - P-NORM-10
+    normalised:
+      type: object
+      required:
+        - name
+        - address
+      properties:
+        name:
+          type: string
+        address:
+          type: object
+          required:
+            - street
+            - city
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+          additionalProperties: true
+      additionalProperties: true
+  - id: pydantic-recursive-tree
+    library: pydantic
+    shape: recursive-tree
+    emitted:
+      $defs:
+        TreeNode:
+          properties:
+            value:
+              title: Value
+              type: integer
+            children:
+              items:
+                $ref: '#/$defs/TreeNode'
+              title: Children
+              type: array
+          required:
+            - value
+            - children
+          title: TreeNode
+          type: object
+      $ref: '#/$defs/TreeNode'
+    rules:
+      - P-NORM-10
+    normalised:
+      $defs:
+        TreeNode:
+          properties:
+            value:
+              title: Value
+              type: integer
+            children:
+              items:
+                $ref: '#/$defs/TreeNode'
+              title: Children
+              type: array
+          required:
+            - value
+            - children
+          title: TreeNode
+          type: object
+          additionalProperties: true
+      $ref: '#/$defs/TreeNode'
+  - id: zod-array-of-objects
+    library: zod
+    shape: array-of-objects
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: array
+      items:
+        type: object
+        properties:
+          sku:
+            type: string
+          quantity:
+            type: integer
+            minimum: -9007199254740991
+            maximum: 9007199254740991
+        required:
+          - sku
+          - quantity
+    rules:
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: array
+      items:
+        type: object
+        properties:
+          sku:
+            type: string
+          quantity:
+            type: integer
+            minimum: -9007199254740991
+            maximum: 9007199254740991
+        required:
+          - sku
+          - quantity
+        additionalProperties: true
+  - id: pydantic-money
+    library: pydantic
+    shape: money
+    emitted:
+      properties:
+        amount:
+          anyOf:
+            - type: number
+            - type: string
+          title: Amount
+        currency:
+          pattern: ^[A-Z]{3}$
+          title: Currency
+          type: string
+      required:
+        - amount
+        - currency
+      title: Money
+      type: object
+    rules:
+      - P-NORM-10
+    normalised:
+      properties:
+        amount:
+          anyOf:
+            - type: number
+            - type: string
+          title: Amount
+        currency:
+          pattern: ^[A-Z]{3}$
+          title: Currency
+          type: string
+      required:
+        - amount
+        - currency
+      title: Money
+      type: object
+      additionalProperties: true
+  - id: zod-map-of-objects
+    library: zod
+    shape: map-of-objects
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      propertyNames:
+        type: string
+      additionalProperties:
+        type: object
+        properties:
+          sku:
+            type: string
+          quantity:
+            type: integer
+            minimum: -9007199254740991
+            maximum: 9007199254740991
+        required:
+          - sku
+          - quantity
+    rules:
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      propertyNames:
+        type: string
+      additionalProperties:
+        type: object
+        properties:
+          sku:
+            type: string
+          quantity:
+            type: integer
+            minimum: -9007199254740991
+            maximum: 9007199254740991
+        required:
+          - sku
+          - quantity
+        additionalProperties: true
+  - id: pydantic-multiple-of
+    library: pydantic
+    shape: multiple-of
+    emitted:
+      properties:
+        step:
+          multipleOf: 5
+          title: Step
+          type: integer
+        price:
+          multipleOf: 0.01
+          title: Price
+          type: number
+      required:
+        - step
+        - price
+      title: Steps
+      type: object
+    rules:
+      - P-NORM-10
+    normalised:
+      properties:
+        step:
+          multipleOf: 5
+          title: Step
+          type: integer
+        price:
+          multipleOf: 0.01
+          title: Price
+          type: number
+      required:
+        - step
+        - price
+      title: Steps
+      type: object
+      additionalProperties: true
+  - id: zod-unknown-value
+    library: zod
+    shape: unknown-value
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        kind:
+          type: string
+        payload: {}
+      required:
+        - kind
+        - payload
+    rules:
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        kind:
+          type: string
+        payload: {}
+      required:
+        - kind
+        - payload
+      additionalProperties: true
+  - id: pydantic-nullable-field
+    library: pydantic
+    shape: nullable-field
+    emitted:
+      properties:
+        name:
+          title: Name
+          type: string
+        middleName:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Middlename
+      required:
+        - name
+        - middleName
+      title: NullableField
+      type: object
+    rules:
+      - P-NORM-10
+      - P-NORM-15
+    normalised:
+      properties:
+        name:
+          title: Name
+          type: string
+        middleName:
+          type:
+            - string
+            - 'null'
+          title: Middlename
+      required:
+        - name
+        - middleName
+      title: NullableField
+      type: object
+      additionalProperties: true
+  - id: typebox-optional-nullable-field
+    library: typebox
+    shape: optional-nullable-field
+    emitted:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        middleName:
+          anyOf:
+            - type: string
+            - type: 'null'
+    rules:
+      - P-NORM-10
+      - P-NORM-15
+    normalised:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        middleName:
+          type:
+            - string
+            - 'null'
+      additionalProperties: true
+  - id: zod-nullable-nested-object
+    library: zod
+    shape: nullable-nested-object
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          anyOf:
+            - type: object
+              properties:
+                street:
+                  type: string
+                city:
+                  type: string
+              required:
+                - street
+                - city
+            - type: 'null'
+      required:
+        - name
+        - address
+    rules:
+      - P-NORM-10
+      - P-NORM-15
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type:
+            - object
+            - 'null'
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+          required:
+            - street
+            - city
+          additionalProperties: true
+      required:
+        - name
+        - address
+      additionalProperties: true
+  - id: pydantic-generic-page
+    library: pydantic
+    shape: generic-page
+    emitted:
+      $defs:
+        Item:
+          properties:
+            sku:
+              title: Sku
+              type: string
+            quantity:
+              title: Quantity
+              type: integer
+          required:
+            - sku
+            - quantity
+          title: Item
+          type: object
+      properties:
+        items:
+          items:
+            $ref: '#/$defs/Item'
+          title: Items
+          type: array
+        total:
+          title: Total
+          type: integer
+        nextCursor:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Nextcursor
+      required:
+        - items
+        - total
+        - nextCursor
+      title: Page[Item]
+      type: object
+    rules:
+      - P-NORM-10
+      - P-NORM-15
+    normalised:
+      $defs:
+        Item:
+          properties:
+            sku:
+              title: Sku
+              type: string
+            quantity:
+              title: Quantity
+              type: integer
+          required:
+            - sku
+            - quantity
+          title: Item
+          type: object
+          additionalProperties: true
+      properties:
+        items:
+          items:
+            $ref: '#/$defs/Item'
+          title: Items
+          type: array
+        total:
+          title: Total
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+          title: Nextcursor
+      required:
+        - items
+        - total
+        - nextCursor
+      title: Page[Item]
+      type: object
+      additionalProperties: true
+  - id: pydantic-deprecated-field
+    library: pydantic
+    shape: deprecated-field
+    emitted:
+      properties:
+        name:
+          title: Name
+          type: string
+        legacyCode:
+          anyOf:
+            - type: string
+            - type: 'null'
+          default: null
+          deprecated: true
+          title: Legacycode
+      required:
+        - name
+      title: WithDeprecated
+      type: object
+    rules:
+      - P-NORM-10
+      - P-NORM-15
+    normalised:
+      properties:
+        name:
+          title: Name
+          type: string
+        legacyCode:
+          type:
+            - string
+            - 'null'
+          default: null
+          deprecated: true
+          title: Legacycode
+      required:
+        - name
+      title: WithDeprecated
+      type: object
+      additionalProperties: true
+  - id: pydantic-discriminated-union
+    library: pydantic
+    shape: discriminated-union
+    emitted:
+      $defs:
+        Cat:
+          properties:
+            kind:
+              const: cat
+              title: Kind
+              type: string
+            lives:
+              title: Lives
+              type: integer
+          required:
+            - kind
+            - lives
+          title: Cat
+          type: object
+        Dog:
+          properties:
+            kind:
+              const: dog
+              title: Kind
+              type: string
+            good:
+              title: Good
+              type: boolean
+          required:
+            - kind
+            - good
+          title: Dog
+          type: object
+      discriminator:
+        mapping:
+          cat: '#/$defs/Cat'
+          dog: '#/$defs/Dog'
+        propertyName: kind
+      oneOf:
+        - $ref: '#/$defs/Cat'
+        - $ref: '#/$defs/Dog'
+    rules:
+      - P-NORM-5
+      - P-NORM-10
+      - P-NORM-16
+    normalised:
+      $defs:
+        Cat:
+          properties:
+            kind:
+              const: cat
+              title: Kind
+              type: string
+            lives:
+              title: Lives
+              type: integer
+          required:
+            - kind
+            - lives
+          title: Cat
+          type: object
+          additionalProperties: true
+        Dog:
+          properties:
+            kind:
+              const: dog
+              title: Kind
+              type: string
+            good:
+              title: Good
+              type: boolean
+          required:
+            - kind
+            - good
+          title: Dog
+          type: object
+          additionalProperties: true
+      anyOf:
+        - $ref: '#/$defs/Cat'
+        - $ref: '#/$defs/Dog'
+  - id: pydantic-discriminated-union-field
+    library: pydantic
+    shape: discriminated-union-field
+    emitted:
+      $defs:
+        Created:
+          properties:
+            type:
+              const: created
+              title: Type
+              type: string
+            id:
+              title: Id
+              type: string
+          required:
+            - type
+            - id
+          title: Created
+          type: object
+        Deleted:
+          properties:
+            type:
+              const: deleted
+              title: Type
+              type: string
+            id:
+              title: Id
+              type: string
+            reason:
+              title: Reason
+              type: string
+          required:
+            - type
+            - id
+            - reason
+          title: Deleted
+          type: object
+      properties:
+        at:
+          format: date-time
+          title: At
+          type: string
+        event:
+          discriminator:
+            mapping:
+              created: '#/$defs/Created'
+              deleted: '#/$defs/Deleted'
+            propertyName: type
+          oneOf:
+            - $ref: '#/$defs/Created'
+            - $ref: '#/$defs/Deleted'
+          title: Event
+      required:
+        - at
+        - event
+      title: EventRecord
+      type: object
+    rules:
+      - P-NORM-5
+      - P-NORM-10
+      - P-NORM-16
+    normalised:
+      $defs:
+        Created:
+          properties:
+            type:
+              const: created
+              title: Type
+              type: string
+            id:
+              title: Id
+              type: string
+          required:
+            - type
+            - id
+          title: Created
+          type: object
+          additionalProperties: true
+        Deleted:
+          properties:
+            type:
+              const: deleted
+              title: Type
+              type: string
+            id:
+              title: Id
+              type: string
+            reason:
+              title: Reason
+              type: string
+          required:
+            - type
+            - id
+            - reason
+          title: Deleted
+          type: object
+          additionalProperties: true
+      properties:
+        at:
+          format: date-time
+          title: At
+          type: string
+        event:
+          anyOf:
+            - $ref: '#/$defs/Created'
+            - $ref: '#/$defs/Deleted'
+          title: Event
+      required:
+        - at
+        - event
+      title: EventRecord
+      type: object
+      additionalProperties: true
+  - id: zod-discriminated-union
+    library: zod
+    shape: discriminated-union
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: cat
+            lives:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+          required:
+            - kind
+            - lives
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: dog
+            good:
+              type: boolean
+          required:
+            - kind
+            - good
+    rules:
+      - P-NORM-10
+      - P-NORM-16
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      anyOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: cat
+            lives:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+          required:
+            - kind
+            - lives
+          additionalProperties: true
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: dog
+            good:
+              type: boolean
+          required:
+            - kind
+            - good
+          additionalProperties: true
+  - id: typebox-discriminated-union
+    library: typebox
+    shape: discriminated-union
+    emitted:
+      anyOf:
+        - type: object
+          required:
+            - kind
+            - lives
+          properties:
+            kind:
+              type: string
+              const: cat
+            lives:
+              type: integer
+        - type: object
+          required:
+            - kind
+            - good
+          properties:
+            kind:
+              type: string
+              const: dog
+            good:
+              type: boolean
+    rules:
+      - P-NORM-10
+    normalised:
+      anyOf:
+        - type: object
+          required:
+            - kind
+            - lives
+          properties:
+            kind:
+              type: string
+              const: cat
+            lives:
+              type: integer
+          additionalProperties: true
+        - type: object
+          required:
+            - kind
+            - good
+          properties:
+            kind:
+              type: string
+              const: dog
+            good:
+              type: boolean
+          additionalProperties: true
+  - id: pydantic-bytes
+    library: pydantic
+    shape: bytes
+    emitted:
+      format: binary
+      type: string
+    rules:
+      - P-NORM-6
+    normalised:
+      type: string
+  - id: zod-bytes
+    library: zod
+    shape: bytes
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: string
+      format: base64
+      contentEncoding: base64
+      pattern: ^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$
+    rules:
+      - P-NORM-6
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: string
+      contentEncoding: base64
+      pattern: ^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$
+  - id: zod-extra-allowed
+    library: zod
+    shape: extra-allowed
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name
+      additionalProperties: {}
+    rules:
+      - P-NORM-9
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name
+      additionalProperties: true
+  - id: typebox-tuple
+    library: typebox
+    shape: tuple
+    emitted:
+      type: array
+      additionalItems: false
+      items:
+        - type: string
+        - type: integer
+      minItems: 2
+    rules:
+      - P-NORM-7
+    normalised:
+      type: array
+      minItems: 2
+      prefixItems:
+        - type: string
+        - type: integer
+      items: false
+  - id: zod-recursive-tree
+    library: zod
+    shape: recursive-tree
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        value:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        children:
+          type: array
+          items:
+            $ref: '#'
+      required:
+        - value
+        - children
+    rules:
+      - P-NORM-2
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      $defs:
+        Root:
+          type: object
+          properties:
+            value:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            children:
+              type: array
+              items:
+                $ref: '#/$defs/Root'
+          required:
+            - value
+            - children
+          additionalProperties: true
+      $ref: '#/$defs/Root'
+  - id: zod-recursive-linked-list
+    library: zod
+    shape: recursive-linked-list
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        value:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        next:
+          anyOf:
+            - $ref: '#'
+            - type: 'null'
+      required:
+        - value
+        - next
+    rules:
+      - P-NORM-2
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      $defs:
+        Root:
+          type: object
+          properties:
+            value:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            next:
+              anyOf:
+                - $ref: '#/$defs/Root'
+                - type: 'null'
+          required:
+            - value
+            - next
+          additionalProperties: true
+      $ref: '#/$defs/Root'
+  - id: typebox-recursive-tree
+    library: typebox
+    shape: recursive-tree
+    emitted:
+      $defs:
+        TreeNode:
+          type: object
+          required:
+            - value
+            - children
+          properties:
+            value:
+              type: integer
+            children:
+              type: array
+              items:
+                $ref: TreeNode
+          $id: TreeNode
+      $ref: TreeNode
+    rules:
+      - P-NORM-3
+      - P-NORM-10
+    normalised:
+      $defs:
+        TreeNode:
+          type: object
+          required:
+            - value
+            - children
+          properties:
+            value:
+              type: integer
+            children:
+              type: array
+              items:
+                $ref: '#/$defs/TreeNode'
+          additionalProperties: true
+      $ref: '#/$defs/TreeNode'
+  - id: typebox-recursive-linked-list
+    library: typebox
+    shape: recursive-linked-list
+    emitted:
+      $defs:
+        ListNode:
+          type: object
+          required:
+            - value
+            - next
+          properties:
+            value:
+              type: integer
+            next:
+              anyOf:
+                - $ref: ListNode
+                - type: 'null'
+          $id: ListNode
+      $ref: ListNode
+    rules:
+      - P-NORM-3
+      - P-NORM-10
+    normalised:
+      $defs:
+        ListNode:
+          type: object
+          required:
+            - value
+            - next
+          properties:
+            value:
+              type: integer
+            next:
+              anyOf:
+                - $ref: '#/$defs/ListNode'
+                - type: 'null'
+          additionalProperties: true
+      $ref: '#/$defs/ListNode'
+  - id: typebox-defaults
+    library: typebox
+    shape: defaults
+    emitted:
+      type: object
+      properties:
+        retries:
+          type: integer
+          default: 3
+        mode:
+          anyOf:
+            - type: string
+              const: fast
+            - type: string
+              const: safe
+          default: fast
+        tags:
+          type: array
+          items:
+            type: string
+          default: []
+    rules:
+      - P-NORM-10
+      - P-NORM-14
+    normalised:
+      type: object
+      properties:
+        retries:
+          type: integer
+          default: 3
+        mode:
+          default: fast
+          type: string
+          enum:
+            - fast
+            - safe
+        tags:
+          type: array
+          items:
+            type: string
+          default: []
+      additionalProperties: true
+  - id: typebox-literal-union-mixed
+    library: typebox
+    shape: literal-union-mixed
+    emitted:
+      anyOf:
+        - type: string
+          const: auto
+        - type: number
+          const: 0
+    rules:
+      - P-NORM-14
+    normalised:
+      enum:
+        - auto
+        - 0
+  - id: typebox-intersection
+    library: typebox
+    shape: intersection
+    emitted:
+      allOf:
+        - type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+        - type: object
+          required:
+            - age
+          properties:
+            age:
+              type: integer
+    rules:
+      - P-NORM-10
+      - P-NORM-12
+    normalised:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+      required:
+        - name
+        - age
+      additionalProperties: true
+  - id: zod-inheritance
+    library: zod
+    shape: inheritance
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        id:
+          type: string
+        created:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+        name:
+          type: string
+      required:
+        - id
+        - created
+        - name
+    rules:
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        id:
+          type: string
+        created:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+        name:
+          type: string
+      required:
+        - id
+        - created
+        - name
+      additionalProperties: true
+  - id: typebox-read-only-field
+    library: typebox
+    shape: read-only-field
+    emitted:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+    rules:
+      - P-NORM-10
+    normalised:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+      additionalProperties: true
+  - id: zod-descriptions-titles
+    library: zod
+    shape: descriptions-titles
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+          title: Name
+          description: The name shown to customers.
+        price:
+          type: number
+          title: Price
+          description: The price in the shop's currency.
+      required:
+        - name
+        - price
+      title: Product
+      description: A product offered for sale.
+    rules:
+      - P-NORM-10
+    normalised:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        name:
+          type: string
+          title: Name
+          description: The name shown to customers.
+        price:
+          type: number
+          title: Price
+          description: The price in the shop's currency.
+      required:
+        - name
+        - price
+      title: Product
+      description: A product offered for sale.
+      additionalProperties: true
+  - id: constructed-match-all-pattern-properties
+    library: pydantic
+    shape: constructed
+    note: A map whose keys are constrained by a pattern that matches every key, `dict[Annotated[str, StringConstraints(pattern='.*')], int]`.
+    emitted:
+      type: object
+      patternProperties:
+        .*:
+          type: integer
+    rules:
+      - P-NORM-8
+    normalised:
+      type: object
+      additionalProperties:
+        type: integer
+  - id: constructed-definition-name
+    library: pydantic
+    shape: constructed
+    note: A model whose generated definition name holds a space and begins with a digit.
+    emitted:
+      $defs:
+        1st item:
+          type: string
+      $ref: '#/$defs/1st item'
+    rules:
+      - P-NORM-4
+    normalised:
+      $defs:
+        D1st_item:
+          type: string
+      $ref: '#/$defs/D1st_item'
+  - id: constructed-allof-single
+    library: pydantic
+    shape: constructed
+    note: A field that refers to a model and adds a description, emitted as `allOf` of the reference.
+    emitted:
+      allOf:
+        - $ref: '#/$defs/Code'
+      description: The code of the sample.
+      $defs:
+        Code:
+          type: string
+          pattern: ^S-[0-9]{6}$
+    rules:
+      - P-NORM-11
+    normalised:
+      $ref: '#/$defs/Code'
+      description: The code of the sample.
+      $defs:
+        Code:
+          type: string
+          pattern: ^S-[0-9]{6}$
+  - id: constructed-flatten-union
+    library: zod
+    shape: constructed
+    note: '`z.union([z.union([z.string(), z.boolean()]), z.null()])`.'
+    emitted:
+      anyOf:
+        - anyOf:
+            - type: string
+            - type: boolean
+        - type: 'null'
+    rules:
+      - P-NORM-13
+    normalised:
+      anyOf:
+        - type: string
+        - type: boolean
+        - type: 'null'
+  - id: constructed-const-within-enum
+    library: typebox
+    shape: constructed
+    note: A literal of an enumeration that also states the enumeration.
+    emitted:
+      type: string
+      const: soil
+      enum:
+        - soil
+        - water
+    rules:
+      - P-NORM-17
+    normalised:
+      type: string
+      const: soil
+  - id: constructed-single-enum-to-const
+    library: pydantic
+    shape: constructed
+    note: An `Enum` with one member.
+    emitted:
+      type: string
+      enum:
+        - only
+      title: Only
+    rules:
+      - P-NORM-18
+    normalised:
+      type: string
+      title: Only
+      const: only
+  - id: pydantic-map-key-pattern
+    library: pydantic
+    shape: map-key-pattern
+    emitted:
+      patternProperties:
+        ^[a-z]+$:
+          type: integer
+      type: object
+    rejection: P-REJECT-3
+    code: PGS019
+  - id: pydantic-untagged-object-union
+    library: pydantic
+    shape: untagged-object-union
+    emitted:
+      $defs:
+        ByEmail:
+          properties:
+            email:
+              title: Email
+              type: string
+          required:
+            - email
+          title: ByEmail
+          type: object
+        ByPhone:
+          properties:
+            phone:
+              title: Phone
+              type: string
+          required:
+            - phone
+          title: ByPhone
+          type: object
+      anyOf:
+        - $ref: '#/$defs/ByEmail'
+        - $ref: '#/$defs/ByPhone'
+    rejection: P-REJECT-2
+    code: PGV005
+  - id: pydantic-string-pattern-unicode
+    library: pydantic
+    shape: string-pattern-unicode
+    emitted:
+      pattern: ^\p{L}+$
+      type: string
+    rejection: P-REJECT-1
+    code: PGS019
+  - id: zod-untagged-object-union
+    library: zod
+    shape: untagged-object-union
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      anyOf:
+        - type: object
+          properties:
+            email:
+              type: string
+          required:
+            - email
+        - type: object
+          properties:
+            phone:
+              type: string
+          required:
+            - phone
+    rejection: P-REJECT-2
+    code: PGV005
+  - id: zod-duration
+    library: zod
+    shape: duration
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: string
+      format: duration
+      pattern: ^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$
+    rejection: P-REJECT-1
+    code: PGS019
+  - id: zod-string-pattern-unicode
+    library: zod
+    shape: string-pattern-unicode
+    emitted:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: string
+      pattern: ^\p{L}+$
+    rejection: P-REJECT-1
+    code: PGS019
+  - id: typebox-tuple-with-rest
+    library: typebox
+    shape: tuple-with-rest
+    emitted:
+      type: array
+      additionalItems: false
+      items:
+        - type: string
+        - type: rest
+          items:
+            type: array
+            items:
+              type: integer
+      minItems: 2
+    rejection: P-REJECT-5
+    code: PGS019
+  - id: typebox-string-map
+    library: typebox
+    shape: string-map
+    emitted:
+      type: object
+      patternProperties:
+        ^.*$:
+          type: integer
+    rejection: P-REJECT-4
+    code: PGS019
+  - id: typebox-map-of-objects
+    library: typebox
+    shape: map-of-objects
+    emitted:
+      type: object
+      patternProperties:
+        ^.*$:
+          type: object
+          required:
+            - sku
+            - quantity
+          properties:
+            sku:
+              type: string
+            quantity:
+              type: integer
+    rejection: P-REJECT-4
+    code: PGS019
+  - id: typebox-map-key-pattern
+    library: typebox
+    shape: map-key-pattern
+    emitted:
+      type: object
+      patternProperties:
+        ^[a-z]+$:
+          type: integer
+    rejection: P-REJECT-3
+    code: PGS019
+  - id: typebox-untagged-object-union
+    library: typebox
+    shape: untagged-object-union
+    emitted:
+      anyOf:
+        - type: object
+          required:
+            - email
+          properties:
+            email:
+              type: string
+        - type: object
+          required:
+            - phone
+          properties:
+            phone:
+              type: string
+    rejection: P-REJECT-2
+    code: PGV005
+  - id: typebox-string-pattern-unicode
+    library: typebox
+    shape: string-pattern-unicode
+    emitted:
+      type: string
+      pattern: ^\p{L}+$
+    rejection: P-REJECT-1
+    code: PGS019
+  - id: constructed-closed-intersection
+    library: zod
+    shape: constructed
+    note: '`z.intersection(z.strictObject({a: z.string()}), z.strictObject({b: z.string()}))`, which no value satisfies unless it is empty of both.'
+    emitted:
+      allOf:
+        - type: object
+          properties:
+            a:
+              type: string
+          required:
+            - a
+          additionalProperties: false
+        - type: object
+          properties:
+            b:
+              type: string
+          required:
+            - b
+          additionalProperties: false
+    rejection: P-REJECT-6
+    code: PGS019
+  - id: constructed-empty-bounds
+    library: zod
+    shape: constructed
+    note: '`z.string().min(5).max(3)`.'
+    emitted:
+      type: string
+      minLength: 5
+      maxLength: 3
+    rejection: P-REJECT-7
+    code: PGV010
+  - id: constructed-const-outside-enum
+    library: typebox
+    shape: constructed
+    note: A literal that is not one of the values of the enumeration beside it.
+    emitted:
+      type: string
+      const: clay
+      enum:
+        - soil
+        - water
+    rejection: P-REJECT-8
+    code: PGV009
+  - id: constructed-negation
+    library: zod
+    shape: constructed
+    note: '`z.never()`.'
+    emitted:
+      not: {}
+    rejection: P-REJECT-9
+    code: PGS019
+  - id: constructed-min-properties
+    library: pydantic
+    shape: constructed
+    note: '`Annotated[dict[str, str], Field(min_length=1)]`.'
+    emitted:
+      type: object
+      additionalProperties:
+        type: string
+      minProperties: 1
+    rejection: P-REJECT-9
+    code: PGS019

@@ -12,7 +12,7 @@ A **profile schema** is a JSON Schema that is valid under the meta-schema [`json
 
 - Every schema in a manifest, and every schema an engine derives from a native type and uses as the type of a manifest element, MUST be a profile schema.
 - An engine MUST reject a schema that is not a profile schema, with a diagnostic at the offending location. It MUST NOT ignore a keyword it does not know, and MUST NOT accept a schema by treating an out-of-profile keyword as an annotation.
-- An engine MAY rewrite a schema that it derives from a native type into a profile schema before it checks it, provided the rewritten schema accepts exactly the instances the library that produced the schema accepts. A schema written in a manifest is never rewritten: it is a profile schema or it is rejected.
+- An engine MAY rewrite a schema that it derives from a native type into a profile schema before it checks it, provided the rewritten schema accepts exactly the instances the library that produced the schema accepts. The rewrites it may apply, and the constructs it rejects, are in [Normalisation of derived schemas](normalisation.md). A schema written in a manifest is never rewritten: it is a profile schema or it is rejected.
 
 ## Schemas and their kinds
 

@@ -522,6 +522,9 @@ def empty_spec(checkout: Checkout) -> None:
         "examples/**/*.json",
         "examples/**/*.yaml",
     )
+    # The normalisation pairs and the chapter that numbers their rules, the data of the
+    # check of the pairs, which requires both once either is present.
+    checkout.remove("profiles/normalisation-pairs.yaml", "profiles/normalisation.md")
 
 
 def spec_without_cases(checkout: Checkout) -> None:
