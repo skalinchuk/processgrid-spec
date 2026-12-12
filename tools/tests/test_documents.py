@@ -73,6 +73,28 @@ def test_yaml_follows_the_1_2_core_schema() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("scalar", "value"),
+    [
+        ("true", True),
+        ("True", True),
+        ("TRUE", True),
+        ("false", False),
+        ("False", False),
+        ("FALSE", False),
+        ("tRUE", "tRUE"),
+        ("fALSE", "fALSE"),
+        ("yes", "yes"),
+        ("Off", "Off"),
+    ],
+)
+def test_yaml_plain_booleans_have_three_spellings_each(scalar: str, value: bool | str) -> None:
+    loaded = load_yaml(f"a: {scalar}\n")
+    assert loaded == {"a": value}
+    assert isinstance(loaded, dict)
+    assert type(loaded["a"]) is type(value)
+
+
 def test_yaml_explicit_tags_of_the_core_schema_are_honoured() -> None:
     assert load_yaml("a: !!float 3\nb: !!str 4\nc: !!int 0x10\n") == {
         "a": 3.0,

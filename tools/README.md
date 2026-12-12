@@ -575,8 +575,8 @@ written. It does not re-indent: indentation and tab findings need a manual edit.
 that would change the data (trailing spaces inside a block scalar) is not applied and the
 finding stays.
 
-YAML is read by the YAML 1.2 core schema: only `true` and `false` are booleans, `yes`,
-`on` and `2024-01-01` are strings, `010` is the integer ten. Content that JSON cannot hold
+YAML is read by the YAML 1.2 core schema: only `true`, `True`, `TRUE`, `false`, `False`
+and `FALSE` are booleans, `yes`, `on`, `tRUE` and `2024-01-01` are strings, `010` is the integer ten. Content that JSON cannot hold
 is an error: keys that are not strings, `.inf`, `.nan`, custom tags and, for examples,
 cases and schemas, more than one document in a file.
 

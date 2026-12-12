@@ -1,0 +1,21 @@
+formatVersion: 1
+id: validation-reading-capitalised-boolean
+type: validation
+title: A boolean written True in a YAML file
+description: 'The policy is a YAML file whose `allowUnreleased`, of the schema `boolean`, is written `True`. The YAML 1.2 core schema reads `true`, `True` and `TRUE`, and `false`, `False` and `FALSE`, as booleans, so the value is the boolean true and the policy is valid. Exercises Reading a manifest (docs/manifests/common.md#reading-a-manifest).'
+tags:
+  - reading
+rules:
+  - docs/manifests/common.md#reading-a-manifest
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    policies/bench-promotion.yaml: "apiVersion: processgrid/v1alpha1\nkind: Policy\nmetadata:\n  name: bench-promotion\nspec:\n  environments:\n    - bench\n  gates:\n    static: {}\n  allowUnreleased: True\n"
+expect:
+  outcome: valid

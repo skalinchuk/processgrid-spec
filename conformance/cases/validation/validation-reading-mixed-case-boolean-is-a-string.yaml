@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-reading-mixed-case-boolean-is-a-string
+type: validation
+title: A boolean written tRUE in a YAML file is a string
+description: 'The negative control of `validation-reading-capitalised-boolean`: `allowUnreleased` is written `tRUE`, which is none of the six spellings of a boolean in the YAML 1.2 core schema. It is the string `tRUE`, and the schema of the policy reports `PGS002` at `allowUnreleased`. Exercises Reading a manifest (docs/manifests/common.md#reading-a-manifest).'
+tags:
+  - reading
+rules:
+  - docs/manifests/common.md#reading-a-manifest
+  - PGS002
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    policies/bench-promotion.yaml: "apiVersion: processgrid/v1alpha1\nkind: Policy\nmetadata:\n  name: bench-promotion\nspec:\n  environments:\n    - bench\n  gates:\n    static: {}\n  allowUnreleased: tRUE\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS002
+      pointer: /spec/allowUnreleased
+      source: policies/bench-promotion.yaml
+      severity: error

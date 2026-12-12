@@ -4120,6 +4120,11 @@
       "reason": "gives context beyond the manifests (files), which is not read"
     },
     {
+      "id": "validation-reading-capitalised-boolean",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
       "id": "validation-reading-colon-outside-expression",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
@@ -4131,6 +4136,11 @@
     },
     {
       "id": "validation-reading-duplicate-key",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reading-mixed-case-boolean-is-a-string",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
     },
@@ -4972,10 +4982,10 @@
     }
   ],
   "totals": {
-    "cases": 1072,
+    "cases": 1074,
     "pass": 396,
     "fail": 0,
-    "skip": 676,
+    "skip": 678,
     "error": 0
   }
 }

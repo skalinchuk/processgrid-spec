@@ -1,7 +1,8 @@
 """Loading JSON and YAML documents into the JSON data model.
 
 Both loaders reject duplicate object keys. The YAML loader follows the YAML 1.2 core
-schema (only ``true``/``false`` are booleans, ``null``/``~``/empty are null) and rejects
+schema (only ``true``/``false`` in their three spellings, such as ``True`` and ``FALSE``, are
+booleans; ``null`` in its three spellings, ``~`` and empty are null) and rejects
 anything the JSON data model cannot hold: non-string keys, non-finite numbers, custom
 tags and multi-document streams.
 

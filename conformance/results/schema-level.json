@@ -4412,6 +4412,11 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
     {
+      "id": "validation-reading-capitalised-boolean",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-reading-colon-outside-expression",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
@@ -4423,6 +4428,11 @@
     },
     {
       "id": "validation-reading-duplicate-key",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-mixed-case-boolean-is-a-string",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
@@ -5277,10 +5287,10 @@
     }
   ],
   "totals": {
-    "cases": 1072,
+    "cases": 1074,
     "pass": 91,
     "fail": 0,
-    "skip": 981,
+    "skip": 983,
     "error": 0
   }
 }

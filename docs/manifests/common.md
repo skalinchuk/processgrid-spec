@@ -30,7 +30,7 @@ The examples of this chapter come from one laboratory that receives, weighs and 
 
 A manifest is a YAML document. JSON is a subset of YAML, so a manifest MAY equally be written in JSON.
 
-- An engine MUST read a manifest by the YAML 1.2 core schema. Only `true` and `false` are booleans and only `null`, `Null`, `NULL`, `~` and the empty scalar are null: `yes`, `no`, `on`, `off` and `y` are strings. A date such as `2026-03-01` is a string. An integer with a leading zero is decimal: `010` is ten.
+- An engine MUST read a manifest by the YAML 1.2 core schema. Only `true`, `True`, `TRUE`, `false`, `False` and `FALSE` are booleans and only `null`, `Null`, `NULL`, `~` and the empty scalar are null: `yes`, `no`, `on`, `off` and `y` are strings. A date such as `2026-03-01` is a string. An integer with a leading zero is decimal: `010` is ten.
 - A file MUST hold exactly one manifest, as one YAML document.
 - The data of a manifest MUST be JSON data. An engine MUST reject a manifest that has a duplicate key in a mapping, a key that is not a string, a tag that is not a tag of the core schema, `.inf`, `-.inf` or `.nan`, or an alias that makes the data recursive. A scalar with an explicit tag of the core schema MUST have the form of that type: `!!int "12"` is an integer, `!!int "twelve"` is an error and not a string.
 - A number keeps the exact value it is written with. An engine MUST NOT round it to a binary floating-point number when it validates the manifest: `0.1` is exactly one tenth.
