@@ -3257,6 +3257,38 @@
       "actual": []
     },
     {
+      "id": "validation-edge-bounds-empty-list-into-list",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-empty-list-into-min-items-zero",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-empty-list-into-non-empty-list",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-edge-bounds-filter-drops-list-bounds",
       "outcome": "pass",
       "expected": [

@@ -1,0 +1,45 @@
+formatVersion: 1
+id: validation-edge-bounds-empty-list-into-list
+type: validation
+title: The empty list into a list of strings without minItems
+description: '`${ [] }` has the schema of the empty list, `{type: array, maxItems: 0}`. The output declares a list of strings without `minItems`, which admits from 0 items: the lengths 0 to 0 of the source lie within, and a source whose maximum is 0 has no item to compare. The edge rule PGV021 finds it assignable, so no diagnostic is reported. Exercises The schema of an expression, rule 5 (profiles/expression-cel.md#the-schema-of-an-expression), Arrays (profiles/assignability.md#arrays) and PGV021.'
+tags:
+  - edges
+  - bounds
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: report-tags
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            label:
+              type: string
+          required:
+            - label
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            tags:
+              type: array
+              items:
+                type: string
+          required:
+            - tags
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              tags: ${ [] }
+expect:
+  outcome: valid

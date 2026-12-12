@@ -3637,6 +3637,21 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
     {
+      "id": "validation-edge-bounds-empty-list-into-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-empty-list-into-min-items-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-empty-list-into-non-empty-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-edge-bounds-filter-drops-list-bounds",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
@@ -5262,10 +5277,10 @@
     }
   ],
   "totals": {
-    "cases": 1069,
+    "cases": 1072,
     "pass": 91,
     "fail": 0,
-    "skip": 978,
+    "skip": 981,
     "error": 0
   }
 }

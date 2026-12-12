@@ -339,6 +339,10 @@ READING: Any = {"type": "number", "minimum": 0, "maximum": 14}
         ("${ input.readings.filter(r, r > 1.0).size() }", {"type": "integer", "minimum": 0}),
         ("${ size(input.readings) - 1 }", {"type": "integer"}),
         ("${ input.readings.map(r, r) }", {"type": "array", "items": {"type": "number"}}),
+        ("${ [] }", {"type": "array", "maxItems": 0}),
+        ("${ [] + [] }", {"type": "array", "maxItems": 0}),
+        ("${ [[]] }", {"type": "array", "items": {"type": "array", "maxItems": 0}}),
+        ("${ [] + [1] }", {"type": "array", "items": {"type": "integer"}}),
     ],
 )
 def test_the_schema_of_a_cel_expression_keeps_declared_bounds(text: str, schema: Any) -> None:
@@ -365,3 +369,19 @@ def test_bounded_schema_falls_back_to_the_cel_type() -> None:
     }
     assert bounded_schema(parse("input.filter(x, true)").node, {"input": {"type": "array"}}) is None
     assert bounded_schema(parse("[1].filter(x, true)").node, scopes) is None
+
+
+@pytest.mark.parametrize(
+    ("target", "assignable"),
+    [
+        ({"type": "array", "items": STRING}, True),
+        ({"type": "array", "items": STRING, "minItems": 0}, True),
+        ({"type": "array", "items": STRING, "minItems": 1}, False),
+    ],
+)
+def test_the_empty_list_is_assignable_where_the_empty_array_is(
+    target: Any, assignable: bool
+) -> None:
+    source = language("cel").check("${ [] }", {}).schema
+    assert source == {"type": "array", "maxItems": 0}
+    assert decide(SPEC_ROOT, [(source, target)])[0].assignable is assignable

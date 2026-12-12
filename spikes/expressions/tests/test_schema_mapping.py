@@ -160,3 +160,13 @@ def test_a_normalised_union_accepts_the_extra_members_its_variants_allow(emitter
     outcome = api.run(checked, schemas, {"input": {"kind": "cat", "lives": 9, "name": "Tom"}})
     assert outcome.error is None, outcome.error.message
     assert outcome.value == 9
+
+
+def test_the_empty_list_converts_to_the_schema_of_exactly_the_empty_list() -> None:
+    empty = api.check("[]", {})
+    assert empty.ok
+    assert t.to_schema(t.ListT(t.NEVER)) == {"type": "array", "maxItems": 0}
+    assert t.to_schema(empty.type) == {"type": "array", "maxItems": 0}
+    nested = t.to_schema(t.ListT(t.ListT(t.NEVER)))
+    assert nested == {"type": "array", "items": {"type": "array", "maxItems": 0}}
+    assert t.to_schema(t.ListT(t.INT)) == {"type": "array", "items": {"type": "integer"}}

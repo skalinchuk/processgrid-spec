@@ -3377,6 +3377,18 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-edge-bounds-empty-list-into-list",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-empty-list-into-min-items-zero",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-empty-list-into-non-empty-list",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-edge-bounds-filter-drops-list-bounds",
       "outcome": "pass"
     },
@@ -4960,8 +4972,8 @@
     }
   ],
   "totals": {
-    "cases": 1069,
-    "pass": 393,
+    "cases": 1072,
+    "pass": 396,
     "fail": 0,
     "skip": 676,
     "error": 0

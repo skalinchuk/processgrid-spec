@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-edge-bounds-empty-list-into-non-empty-list
+type: validation
+title: The empty list into a list of strings with minItems 1
+description: '`${ [] }` has the schema of the empty list, `{type: array, maxItems: 0}`, whose minimum length is 0. The output declares a list of strings with `minItems: 1`: the source minimum is less than the target minimum, so the source is not assignable, although the empty list has a common type with every list type in an expression. The edge rule PGV021 reports it at the `output`. Exercises The schema of an expression, rule 5 (profiles/expression-cel.md#the-schema-of-an-expression), Arrays (profiles/assignability.md#arrays) and PGV021.'
+tags:
+  - edges
+  - bounds
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: report-tags
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            label:
+              type: string
+          required:
+            - label
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            tags:
+              type: array
+              items:
+                type: string
+              minItems: 1
+          required:
+            - tags
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              tags: ${ [] }
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: /spec/steps/done/output
+      severity: error

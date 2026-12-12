@@ -341,6 +341,10 @@ def to_schema(t: Type) -> Json:
     if isinstance(t, EnumT):
         return {"type": "string", "enum": js(sorted(t.values))}
     if isinstance(t, ListT):
+        if t.elem == NEVER:
+            # The empty list has no element type; its schema admits exactly the empty list
+            # (profiles/expression-cel.md, From CEL values and types back to JSON).
+            return {"type": "array", "maxItems": 0}
         return {"type": "array", "items": to_schema(t.elem)}
     if isinstance(t, MapT):
         return {"type": "object", "additionalProperties": to_schema(t.value)}
