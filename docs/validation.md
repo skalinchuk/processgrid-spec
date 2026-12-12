@@ -68,13 +68,36 @@ Many positions hold a **value** that is JSON data in which strings may be [expre
 | an object | A closed record, `additionalProperties: false`, with one property for each member, whose schema is the type of the member's value. Every member is required, except a member whose value is a whole value that may be absent (below). |
 | an array | `{"type": "array", "prefixItems": [...], "items": false, "minItems": n}`, with the type of each element in `prefixItems` and *n* the number of elements; the empty array is `{"type": "array", "maxItems": 0}`. |
 | a whole value that is a [plain path](../profiles/expression-cel.md#plain-paths) | The schema of the location the path addresses, as the scope gives it, unchanged. |
-| any other whole value | The schema that corresponds to the type of the expression ([From CEL values and types back to JSON](../profiles/expression-cel.md#from-cel-values-and-types-back-to-json)). |
+| any other whole value | The [schema of the expression](../profiles/expression-cel.md#the-schema-of-an-expression): a list produced by `filter` keeps the schema of its items, a count is `{"type": "integer", "minimum": 0}`, and a computed arithmetic result and every other computed value carry no bounds. |
 | a template | `{"type": "string"}`. |
 | a literal string, a number, a boolean, `null` | `{"const": v}`, with *v* the value. |
 
 A whole value that is a plain path to an optional field, written as the value of a member of an object, **may be absent**: when the field is absent, the member is left out ([Plain paths](../profiles/expression-cel.md#plain-paths)). Its member is then not required in the record.
 
 A position that is left out has the value its chapter gives it, such as `{}` for a `with` that is not written, and that value has its type as above.
+
+The type of a value keeps the bounds that the schemas of the scopes declare wherever the value is read from them, and gives no bounds to what an expression computes. A worked example: a process whose input type is
+
+```yaml
+type: object
+properties:
+  vialIds: {type: array, items: {type: string, maxLength: 12}}
+  grams: {type: number, minimum: 0, maximum: 500}
+required: [vialIds, grams]
+additionalProperties: false
+```
+
+ends with
+
+```yaml
+output:
+  vials: ${ input.vialIds.filter(v, v.startsWith('V-')) }
+  count: ${ size(input.vialIds) }
+  grams: ${ input.grams }
+  doubled: ${ input.grams * 2.0 }
+```
+
+The type of this `output` is a closed record with the four required members `vials` of `{"type": "array", "items": {"type": "string", "maxLength": 12}}`, `count` of `{"type": "integer", "minimum": 0}`, `grams` of `{"type": "number", "minimum": 0, "maximum": 500}` and `doubled` of `{"type": "number"}`. It is assignable to an output type that declares `vials` with items of at most 12 or of at most 20 characters, `count` with `minimum: 0` and `grams` between 0 and 500 or between 0 and 1000; [PGV021](#pgv021) reports it at the `output` when the output type requires items of at most 8 characters, a `count` of at least 1, `grams` of at most 100, or any bound at all on `doubled`.
 
 ## Scope introspection
 

@@ -141,8 +141,9 @@ _INTEGER_FUNCTIONS = {"jsonata": frozenset({"count", "length"}), "jmespath": fro
 def schema_of(language: str, expression: str) -> Json | None:
     """The type of a JSONata or JMESPath expression as a schema, where it is one type.
 
-    A boolean, a string or null; an integer for an integer literal and for the functions that
-    count, as CEL's `size` is an `int`; a number for any other numeric literal. Otherwise None.
+    A boolean, a string or null; an integer for an integer literal; an integer with the minimum
+    0 for the functions that count, as CEL's `size` is; a number for any other numeric literal.
+    Otherwise None.
     """
     try:
         if language == "jsonata":
@@ -162,7 +163,7 @@ def schema_of(language: str, expression: str) -> Json | None:
     if staged:
         return None
     if counts and function in _INTEGER_FUNCTIONS.get(language, frozenset()):
-        return {"type": "integer"}
+        return {"type": "integer", "minimum": 0}
     if isinstance(literal, bool):
         return {"type": "boolean"}
     if isinstance(literal, int):

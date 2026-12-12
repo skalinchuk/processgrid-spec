@@ -7,7 +7,9 @@ from typing import Any
 import pytest
 
 from authoring_checker.assignability import decide
+from authoring_checker.bounds import bounded_schema
 from authoring_checker.edges import UncheckedError, Written, value_type
+from authoring_checker.expressions.cel.parser import parse
 from authoring_checker.inference import schema_of
 from authoring_checker.languages import language
 from authoring_checker.static import check_static
@@ -260,7 +262,7 @@ COUNTS = {
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_a_count_is_an_integer_without_bounds_in_every_language(lang: str) -> None:
+def test_a_count_is_a_non_negative_integer_in_every_language(lang: str) -> None:
     counted = {
         "type": "object",
         "properties": {"items": {"type": "array", "items": STRING}},
@@ -270,8 +272,12 @@ def test_a_count_is_an_integer_without_bounds_in_every_language(lang: str) -> No
     steps = {"first": {"kind": "end", "output": {"n": COUNTS[lang]}}}
     any_count = process(steps, input=counted, output=record(n={"type": "integer"}))
     assert run({"p.yaml": any_count}, lang) == []
-    bounded = process(steps, input=counted, output=record(n={"type": "integer", "minimum": 0}))
-    assert run({"p.yaml": bounded}, lang) == [("PGV021", "/spec/steps/first/output")]
+    counts = process(steps, input=counted, output=record(n={"type": "integer", "minimum": 0}))
+    assert run({"p.yaml": counts}, lang) == []
+    positive = process(steps, input=counted, output=record(n={"type": "integer", "minimum": 1}))
+    assert run({"p.yaml": positive}, lang) == [("PGV021", "/spec/steps/first/output")]
+    capped = process(steps, input=counted, output=record(n={"type": "integer", "maximum": 9}))
+    assert run({"p.yaml": capped}, lang) == [("PGV021", "/spec/steps/first/output")]
 
 
 @pytest.mark.parametrize(
@@ -280,7 +286,7 @@ def test_a_count_is_an_integer_without_bounds_in_every_language(lang: str) -> No
         ("jsonata", "7", {"type": "integer"}),
         ("jsonata", "7.5", {"type": "number"}),
         ("jsonata", "7.0", {"type": "integer"}),
-        ("jsonata", "$count(x)", {"type": "integer"}),
+        ("jsonata", "$count(x)", {"type": "integer", "minimum": 0}),
         ("jsonata", "$count(x)[0]", None),
         ("jsonata", "x = 1", {"type": "boolean"}),
         ("jsonata", '"a"', {"type": "string"}),
@@ -289,10 +295,73 @@ def test_a_count_is_an_integer_without_bounds_in_every_language(lang: str) -> No
         ("jmespath", "`7`", {"type": "integer"}),
         ("jmespath", "`7.5`", {"type": "number"}),
         ("jmespath", "`true`", {"type": "boolean"}),
-        ("jmespath", "length(x)", {"type": "integer"}),
+        ("jmespath", "length(x)", {"type": "integer", "minimum": 0}),
         ("jmespath", "`null`", {"type": "null"}),
         ("jmespath", "x", None),
     ],
 )
 def test_the_schema_of_an_expression(lang: str, text: str, schema: Any) -> None:
     assert schema_of(lang, text) == schema
+
+
+BOUNDED_INPUT: Any = {
+    "type": "object",
+    "properties": {
+        "readings": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/reading"}},
+        "maybe": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 1}},
+        "label": {"type": "string", "maxLength": 4},
+        "rates": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+    },
+    "required": ["readings", "maybe", "label", "rates"],
+    "additionalProperties": False,
+    "$defs": {"reading": {"type": "number", "minimum": 0, "maximum": 14}},
+}
+READING: Any = {"type": "number", "minimum": 0, "maximum": 14}
+
+
+@pytest.mark.parametrize(
+    ("text", "schema"),
+    [
+        ("${ input.label }", {"type": "string", "maxLength": 4}),
+        ("${ input.readings.filter(r, r > 1.0) }", {"type": "array", "items": READING}),
+        (
+            "${ input.readings.filter(r, r > 1.0).filter(r, r < 9.0) }",
+            {"type": "array", "items": READING},
+        ),
+        (
+            "${ input.maybe != null ? input.maybe.filter(m, m > 1) : [] }",
+            {"type": "array", "items": {"type": "integer"}},
+        ),
+        ("${ input.rates.filter(k, k != '') }", {"type": "array", "items": {"type": "string"}}),
+        ("${ [1, 2].filter(n, n > 1) }", {"type": "array", "items": {"type": "integer"}}),
+        ("${ size(input.readings) }", {"type": "integer", "minimum": 0}),
+        ("${ input.label.size() }", {"type": "integer", "minimum": 0}),
+        ("${ input.readings.filter(r, r > 1.0).size() }", {"type": "integer", "minimum": 0}),
+        ("${ size(input.readings) - 1 }", {"type": "integer"}),
+        ("${ input.readings.map(r, r) }", {"type": "array", "items": {"type": "number"}}),
+    ],
+)
+def test_the_schema_of_a_cel_expression_keeps_declared_bounds(text: str, schema: Any) -> None:
+    checked = language("cel").check(text, {"input": BOUNDED_INPUT})
+    assert checked.diagnostics == []
+    assert checked.schema == schema
+
+
+def test_bounded_schema_falls_back_to_the_cel_type() -> None:
+    scopes = {"input": BOUNDED_INPUT}
+    assert bounded_schema(parse("size(1, 2)").node, scopes) is None
+    assert bounded_schema(parse("input.label.filter(c, true)").node, scopes) is None
+    assert bounded_schema(parse("input.unknown.filter(c, true)").node, scopes) is None
+    assert bounded_schema(parse("input.rates.filter(k, true)").node, scopes) is None
+    odd: Any = {"input": {"type": "array", "items": {"$ref": "#/$defs/missing"}}}
+    assert bounded_schema(parse("input.filter(x, true)").node, odd) == {
+        "type": "array",
+        "items": {"$ref": "#/$defs/missing"},
+    }
+    nested: Any = {"input": {"type": "array", "items": {"$ref": "#/a/b"}, "a": 1}}
+    assert bounded_schema(parse("input.filter(x, true)").node, nested) == {
+        "type": "array",
+        "items": {"$ref": "#/a/b"},
+    }
+    assert bounded_schema(parse("input.filter(x, true)").node, {"input": {"type": "array"}}) is None
+    assert bounded_schema(parse("[1].filter(x, true)").node, scopes) is None

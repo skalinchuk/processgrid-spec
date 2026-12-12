@@ -2,7 +2,7 @@ formatVersion: 1
 id: expression-intent-count-matching-items
 type: expression
 title: Count the items of a list that satisfy a condition
-description: 'From the equivalent expression set: count the items of a list that satisfy a condition.'
+description: 'From the equivalent expression set: count the items of a list that satisfy a condition. A count has the schema `{type: integer, minimum: 0}` (profiles/expression-cel.md#the-schema-of-an-expression, rule 3).'
 tags:
   - intent
 rules:
@@ -56,3 +56,4 @@ expect:
   value: 1
   type:
     type: integer
+    minimum: 0

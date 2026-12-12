@@ -3133,6 +3133,286 @@
       ]
     },
     {
+      "id": "validation-edge-bounds-arithmetic-into-same-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-arithmetic-into-unbounded",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-arithmetic-on-count",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-conditional-into-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-count-into-non-negative",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-count-into-positive",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-count-into-upper-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-count-into-wider",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-count-of-filter-into-non-negative",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-filter-drops-list-bounds",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-filter-narrower-item-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-filter-same-item-bound",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-filter-unbounded-items",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-filter-wider-item-bound",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-map-result-into-item-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-path-list-item-bound",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-path-narrower-bound",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-path-narrower-max-length",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-path-same-bound",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-path-same-max-length",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-path-wider-bound",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
       "id": "validation-edge-composite-result",
       "outcome": "pass",
       "expected": [
@@ -5994,6 +6274,22 @@
       "decide-wait-until-timestamp-in-utc"
     ],
     "a case of the type `expression`: the reference checker only executes validation cases": [
+      "expression-bounds-arithmetic-double-drops-bounds",
+      "expression-bounds-arithmetic-drops-operand-bounds",
+      "expression-bounds-arithmetic-on-count",
+      "expression-bounds-conditional-drops-bounds",
+      "expression-bounds-count-of-filter",
+      "expression-bounds-filter-chained",
+      "expression-bounds-filter-drops-list-bounds",
+      "expression-bounds-filter-keeps-item-schema",
+      "expression-bounds-filter-keeps-scalar-item-bounds",
+      "expression-bounds-filter-map-keys",
+      "expression-bounds-map-result-drops-bounds",
+      "expression-bounds-path-keeps-declared-bounds",
+      "expression-bounds-size-of-list",
+      "expression-bounds-size-of-map",
+      "expression-bounds-size-of-string-method",
+      "expression-bounds-unary-minus-drops-bounds",
       "expression-evaluation-division-by-zero",
       "expression-evaluation-division-by-zero-in-filter",
       "expression-evaluation-division-by-zero-in-macro",

@@ -1,0 +1,108 @@
+formatVersion: 1
+id: expression-bounds-filter-drops-list-bounds
+type: expression
+title: A list produced by filter does not keep the bounds of the list
+description: '`input.items` has `maxItems: 10`; `filter` keeps the schema of the items but not the bounds of the list, so the type is `{type: array, items: …}` without `maxItems`. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression).'
+tags:
+  - types
+  - bounds
+rules:
+  - profiles/expression-cel.md#the-schema-of-an-expression
+given:
+  language: cel
+  expression: input.items.filter(i, i.quantity > 5)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                  maxLength: 12
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 99
+              required:
+                - sku
+                - quantity
+              additionalProperties: false
+            maxItems: 10
+          tags:
+            type: array
+            items:
+              type: string
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+              minimum: 0
+          note:
+            type: string
+            maxLength: 40
+          aliquots:
+            type: integer
+            minimum: 1
+            maximum: 9
+          grams:
+            type: number
+            minimum: 0
+            maximum: 500
+          readings:
+            type: array
+            items:
+              type: number
+              minimum: 0
+              maximum: 14
+        required:
+          - items
+          - tags
+          - rates
+          - note
+          - aliquots
+          - grams
+          - readings
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+          - sku: B-2
+            quantity: 1
+        tags:
+          - cold
+          - fragile
+        rates:
+          EUR: 1.0
+          USD: 1.1
+        note: deliver before noon
+        aliquots: 3
+        grams: 120.5
+        readings:
+          - 6.5
+          - 7.25
+          - 8.0
+expect:
+  outcome: value
+  value: []
+  type:
+    type: array
+    items:
+      type: object
+      properties:
+        sku:
+          type: string
+          maxLength: 12
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+      required:
+        - sku
+        - quantity
+      additionalProperties: false

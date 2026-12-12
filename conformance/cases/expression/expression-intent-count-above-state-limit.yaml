@@ -2,7 +2,7 @@ formatVersion: 1
 id: expression-intent-count-above-state-limit
 type: expression
 title: Count the readings above a limit held in the state
-description: 'From the equivalent expression set: count the readings above a limit held in the state.'
+description: 'From the equivalent expression set: count the readings above a limit held in the state. A count has the schema `{type: integer, minimum: 0}` (profiles/expression-cel.md#the-schema-of-an-expression, rule 3).'
 tags:
   - intent
 rules:
@@ -55,3 +55,4 @@ expect:
   value: 2
   type:
     type: integer
+    minimum: 0

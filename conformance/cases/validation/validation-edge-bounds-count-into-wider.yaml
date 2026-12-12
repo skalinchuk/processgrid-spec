@@ -1,0 +1,67 @@
+formatVersion: 1
+id: validation-edge-bounds-count-into-wider
+type: validation
+title: A count into a target that admits negative integers
+description: '`${ input.label.size() }` is a count, `{type: integer, minimum: 0}`; the output admits integers from -1, a wider bound. The edge rule PGV021 compares it with the output type: it is assignable, so no diagnostic is reported. Exercises The schema of an expression, rule 3 (profiles/expression-cel.md#the-schema-of-an-expression) and PGV021.'
+tags:
+  - edges
+  - bounds
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: report-readings
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+              minimum: 0
+              maximum: 14
+            label:
+              type: string
+              maxLength: 20
+            readings:
+              type: array
+              items:
+                type: number
+                minimum: 0
+                maximum: 14
+            tags:
+              type: array
+              items:
+                type: string
+            aliquots:
+              type: integer
+              minimum: 1
+              maximum: 9
+          required:
+            - ph
+            - label
+            - readings
+            - tags
+            - aliquots
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            r:
+              type: integer
+              minimum: -1
+          required:
+            - r
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              r: ${ input.label.size() }
+expect:
+  outcome: valid

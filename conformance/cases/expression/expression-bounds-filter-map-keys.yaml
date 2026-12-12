@@ -1,0 +1,97 @@
+formatVersion: 1
+id: expression-bounds-filter-map-keys
+type: expression
+title: The keys of a map produced by filter are strings without bounds
+description: '`filter` over a map produces the list of its keys, `{type: array, items: {type: string}}`; the bounds of the values of the map do not apply to the keys. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression).'
+tags:
+  - types
+  - bounds
+rules:
+  - profiles/expression-cel.md#the-schema-of-an-expression
+given:
+  language: cel
+  expression: input.rates.filter(k, input.rates[k] > 1.0)
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                  maxLength: 12
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 99
+              required:
+                - sku
+                - quantity
+              additionalProperties: false
+            maxItems: 10
+          tags:
+            type: array
+            items:
+              type: string
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+              minimum: 0
+          note:
+            type: string
+            maxLength: 40
+          aliquots:
+            type: integer
+            minimum: 1
+            maximum: 9
+          grams:
+            type: number
+            minimum: 0
+            maximum: 500
+          readings:
+            type: array
+            items:
+              type: number
+              minimum: 0
+              maximum: 14
+        required:
+          - items
+          - tags
+          - rates
+          - note
+          - aliquots
+          - grams
+          - readings
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+          - sku: B-2
+            quantity: 1
+        tags:
+          - cold
+          - fragile
+        rates:
+          EUR: 1.0
+          USD: 1.1
+        note: deliver before noon
+        aliquots: 3
+        grams: 120.5
+        readings:
+          - 6.5
+          - 7.25
+          - 8.0
+expect:
+  outcome: value
+  value:
+    - USD
+  type:
+    type: array
+    items:
+      type: string

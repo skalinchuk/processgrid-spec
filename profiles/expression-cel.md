@@ -73,7 +73,7 @@ A **plain path** is an expression that consists only of the name of a scope foll
 
 A plain path is an ordinary expression and is checked and evaluated like any other. In addition:
 
-- The type of a plain path that is a whole value is the JSON Schema of the location it addresses, taken unchanged from the schema of the scope, keywords such as `enum`, `format`, `minimum` and `description` included; this is the type that a verifier compares with the schema of the field that receives the value. The type of any other expression is the JSON Schema that corresponds to its CEL type, as given in [Types](#types).
+- The type of a plain path is the JSON Schema of the location it addresses, taken unchanged from the schema of the scope, keywords such as `enum`, `format`, `minimum` and `description` included; this is the type that a verifier compares with the schema of the field that receives the value. The type of any other expression is given by [The schema of an expression](#the-schema-of-an-expression).
 - **Through a union.** A plain path that selects a field of a value of a [union type](#types), such as `input.payment.method` where `payment` is a discriminated union, does not address one location: the field has a schema in each variant, and the schemas may differ in their constraints and annotations. The type of such a path is the JSON Schema of its profile type, as for any other expression. For the tag of the union this is the string enumeration of the tags, `{type: string, enum: [card, bank, voucher]}`; for a field of every variant with one and the same profile type, it is the schema of that type: `{type: string}` for a string field whose `maxLength` differs between the variants. A plain path that ends at the union itself, `input.payment`, addresses one location and keeps its schema.
 - An engine MAY evaluate a plain path without a CEL implementation, by following the path through the data. It MUST report the same diagnostics as for any other expression.
 - **Absent values.** A plain path that is a whole value and is the value of a member of an object in a manifest MAY read a field that may be absent without a presence test: the exception to [`PGX205`](#names-fields-and-indexes). When a field on the path is absent, the value is **absent**, and the member that holds the whole value is left out of the object, as if it had not been written. Everywhere else — a plain path that is the whole of a position, an item of a list, a part of a larger expression — reading a field that may be absent requires a presence test (`PGX205`). A nullable field is not absent when it is `null`: its value is `null`.
@@ -210,7 +210,7 @@ A value of a scope is converted to a CEL value according to its schema: `integer
 
 The value of an expression is converted to JSON: `bool`, `int`, `double`, `string` and `null` to the JSON value; a list to an array; a map or object to an object; a `timestamp` to its RFC 3339 string in UTC with the suffix `Z` and with the fractional seconds that are not zero, as by `string(t)`; a `duration` to its string as by `string(d)`. A `double` that is not finite cannot be converted and is an evaluation error (`PGX307`).
 
-The type of an expression that is not a plain path is converted to a JSON Schema: `bool` to `{type: boolean}`, `int` to `{type: integer}`, `double` to `{type: number}`, `string` to `{type: string}`, a string enumeration to `{type: string, enum: […]}`, `null_type` to `{type: "null"}`, `list(T)` to `{type: array, items: …}`, `map(T)` to `{type: object, additionalProperties: …}`, an object to an object schema with its `properties` and `required` and with `additionalProperties` `false` when it is closed and `true` when it is open, a union to a `oneOf` of the object schemas of its variants, each with the schema of its tag written `{type: string, const: …}` with its one string, as the type profile requires of a [discriminated union](json-schema-profile.md#unions), `T?` as described below, `timestamp` to `{type: string, format: date-time}` and `duration` to `{type: string}`. An `int` is therefore acceptable where a `number` is required, and a `double` is not acceptable where an `integer` is required.
+The type of an expression is converted to a JSON Schema as follows; [The schema of an expression](#the-schema-of-an-expression) says where an expression has a more precise schema than this conversion gives: `bool` to `{type: boolean}`, `int` to `{type: integer}`, `double` to `{type: number}`, `string` to `{type: string}`, a string enumeration to `{type: string, enum: […]}`, `null_type` to `{type: "null"}`, `list(T)` to `{type: array, items: …}`, `map(T)` to `{type: object, additionalProperties: …}`, an object to an object schema with its `properties` and `required` and with `additionalProperties` `false` when it is closed and `true` when it is open, a union to a `oneOf` of the object schemas of its variants, each with the schema of its tag written `{type: string, const: …}` with its one string, as the type profile requires of a [discriminated union](json-schema-profile.md#unions), `T?` as described below, `timestamp` to `{type: string, format: date-time}` and `duration` to `{type: string}`. An `int` is therefore acceptable where a `number` is required, and a `double` is not acceptable where an `integer` is required.
 
 The schema of a type admits exactly the JSON values of the type. For a nullable type `T?` it therefore admits the values of `T` and `null`, and is written in one of three forms, by the kind of `T`:
 
@@ -219,6 +219,40 @@ The schema of a type admits exactly the JSON values of the type. For a nullable 
 - any other type: the schema of `T` with `"null"` added to its `type`. Its other keywords (`items`, `properties`, `format` and the like) apply only to values of the type they belong to, and do not reject `null`.
 
 Each form is within the [type profile](json-schema-profile.md) and maps back to `T?` by the table of [From JSON Schema to profile types](#from-json-schema-to-profile-types). For example, `input.retained ? input.stage : null`, with `stage` of the schema `{type: string, const: received}`, has the nullable form of the string enumeration of `received`, whose schema is `{type: [string, "null"], enum: [received, null]}`: both the value `"received"` and the value `null` are valid against it.
+
+### The schema of an expression
+
+The **schema of an expression** is the JSON Schema that the checker gives the value of an expression: the type that an [expression case](../conformance/README.md#expression) compares with `expect.type`, and the source that the [edge rule](../docs/validation.md#type-check-of-every-edge) compares with the schema that receives a whole value. It keeps the constraints that the schemas of the scopes declare wherever the value is one that a schema declares, and gives no bounds to a value that the expression computes. It is decided by the first rule that applies:
+
+1. **A value read by a path** — a [plain path](#plain-paths) from a scope, or from an iteration variable, that does not select a field through a union — has the schema of the field it reads, as the schema of the scope gives it: `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `format`, `minItems`, `maxItems`, `enum`, `const` and every other keyword included. A path that selects a field through a union has the schema of its profile type ([Plain paths](#plain-paths)).
+2. **A list produced by `filter`.** `e.filter(x, p)`, where `e` is a list, has the schema `{type: array, items: I}`, where `I` is the `items` of the schema of `e` by these rules, with its references resolved: the elements that remain are elements of `e`, so they keep their schema. The bounds of `e` itself (`minItems`, `maxItems`) are not kept, because `filter` can remove any number of elements. `e.filter(k, p)` where `e` is a map has the schema `{type: array, items: {type: string}}`.
+3. **A count.** `size(e)` and `e.size()`, of a string, a list or a map, have the schema `{type: integer, minimum: 0}`: a count is never negative.
+4. **A computed arithmetic result.** The value of `+`, `-`, `*`, `/`, `%` and of the unary `-` has the schema of its profile type and carries no bounds, whatever the bounds of its operands: `input.aliquots + 1` is `{type: integer}` when `aliquots` is `{type: integer, minimum: 1}`, and `size(input.tags) - 1` is `{type: integer}`.
+5. **Every other expression** has the schema of its profile type, converted as described above, without bounds: a conditional, a list or map literal, a selection from a map literal, `map`, `slice`, `distinct`, `math.greatest`, `math.least` and every conversion and comparison. `input.items.map(i, i.quantity)` is `{type: array, items: {type: integer}}` even when `quantity` has a `minimum`.
+
+A worked example. Let `input` have the schema
+
+```yaml
+type: object
+properties:
+  readings:
+    type: array
+    maxItems: 50
+    items: {type: number, minimum: 0, maximum: 14}
+  label: {type: string, maxLength: 20}
+required: [readings, label]
+additionalProperties: false
+```
+
+| Expression | Its schema | By |
+| --- | --- | --- |
+| `input.label` | `{type: string, maxLength: 20}` | rule 1 |
+| `input.readings.filter(r, r > 7.0)` | `{type: array, items: {type: number, minimum: 0, maximum: 14}}`; `maxItems` is not kept | rule 2 |
+| `input.readings.filter(r, r > 7.0).size()` | `{type: integer, minimum: 0}` | rule 3 |
+| `input.label.size() + 1` | `{type: integer}` | rule 4 |
+| `input.readings.map(r, r * 2.0)` | `{type: array, items: {type: number}}` | rule 5 |
+
+So `${ input.readings.filter(r, r > 7.0) }` can be passed where `{type: array, items: {type: number, minimum: 0, maximum: 14}}` is required, or where the items may lie between -100 and 100, but not where they must lie between 0 and 10: the declared bound of the readings is wider than that ([PGV021](../docs/validation.md#pgv021)).
 
 ## Scopes
 

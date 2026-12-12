@@ -2,7 +2,7 @@ formatVersion: 1
 id: expression-literal-unicode-escape-size
 type: expression
 title: A unicode escape is one code point
-description: '`\u00e9` denotes one code point, and size counts code points: the string has three.'
+description: '`\u00e9` denotes one code point, and size counts code points: the string has three. A count has the schema `{type: integer, minimum: 0}` (profiles/expression-cel.md#the-schema-of-an-expression, rule 3).'
 tags:
   - lexis
   - functions
@@ -16,3 +16,4 @@ expect:
   value: 3
   type:
     type: integer
+    minimum: 0

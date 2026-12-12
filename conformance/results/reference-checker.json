@@ -472,6 +472,86 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "expression-bounds-arithmetic-double-drops-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-arithmetic-drops-operand-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-arithmetic-on-count",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-conditional-drops-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-count-of-filter",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-filter-chained",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-filter-drops-list-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-filter-keeps-item-schema",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-filter-keeps-scalar-item-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-filter-map-keys",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-map-result-drops-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-path-keeps-declared-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-size-of-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-size-of-map",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-size-of-string-method",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-bounds-unary-minus-drops-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
       "id": "expression-evaluation-division-by-zero",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
@@ -3141,6 +3221,90 @@
       "reason": "cites rules the reference checker does not implement: PGV037"
     },
     {
+      "id": "validation-edge-bounds-arithmetic-into-same-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-arithmetic-into-unbounded",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-arithmetic-on-count",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-conditional-into-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-non-negative",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-positive",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-upper-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-wider",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-count-of-filter-into-non-negative",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-filter-drops-list-bounds",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-filter-narrower-item-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-filter-same-item-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-filter-unbounded-items",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-filter-wider-item-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-map-result-into-item-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-path-list-item-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-path-narrower-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-path-narrower-max-length",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-path-same-bound",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-path-same-max-length",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-bounds-path-wider-bound",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-edge-composite-result",
       "outcome": "pass"
     },
@@ -4590,10 +4754,10 @@
     }
   ],
   "totals": {
-    "cases": 990,
-    "pass": 368,
+    "cases": 1027,
+    "pass": 389,
     "fail": 0,
-    "skip": 622,
+    "skip": 638,
     "error": 0
   }
 }

@@ -472,6 +472,86 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "expression-bounds-arithmetic-double-drops-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-arithmetic-drops-operand-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-arithmetic-on-count",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-conditional-drops-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-count-of-filter",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-filter-chained",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-filter-drops-list-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-filter-keeps-item-schema",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-filter-keeps-scalar-item-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-filter-map-keys",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-map-result-drops-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-path-keeps-declared-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-size-of-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-size-of-map",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-size-of-string-method",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-unary-minus-drops-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "expression-evaluation-division-by-zero",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
@@ -3392,6 +3472,111 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV037"
     },
     {
+      "id": "validation-edge-bounds-arithmetic-into-same-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-arithmetic-into-unbounded",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-arithmetic-on-count",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-conditional-into-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-non-negative",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-positive",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-upper-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-count-into-wider",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-count-of-filter-into-non-negative",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-filter-drops-list-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-filter-narrower-item-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-filter-same-item-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-filter-unbounded-items",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-filter-wider-item-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-map-result-into-item-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-path-list-item-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-path-narrower-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-path-narrower-max-length",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-path-same-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-path-same-max-length",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-path-wider-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-edge-composite-result",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
@@ -4871,10 +5056,10 @@
     }
   ],
   "totals": {
-    "cases": 990,
+    "cases": 1027,
     "pass": 87,
     "fail": 0,
-    "skip": 903,
+    "skip": 940,
     "error": 0
   }
 }

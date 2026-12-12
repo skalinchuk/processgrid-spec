@@ -1,0 +1,94 @@
+formatVersion: 1
+id: expression-bounds-arithmetic-double-drops-bounds
+type: expression
+title: A product of doubles carries no bounds
+description: '`grams` lies between 0 and 500, but `input.grams * 2.0` is computed: `{type: number}`, without bounds. Exercises The schema of an expression, rule 4 (profiles/expression-cel.md#the-schema-of-an-expression).'
+tags:
+  - types
+  - bounds
+rules:
+  - profiles/expression-cel.md#the-schema-of-an-expression
+given:
+  language: cel
+  expression: input.grams * 2.0
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                  maxLength: 12
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 99
+              required:
+                - sku
+                - quantity
+              additionalProperties: false
+            maxItems: 10
+          tags:
+            type: array
+            items:
+              type: string
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+              minimum: 0
+          note:
+            type: string
+            maxLength: 40
+          aliquots:
+            type: integer
+            minimum: 1
+            maximum: 9
+          grams:
+            type: number
+            minimum: 0
+            maximum: 500
+          readings:
+            type: array
+            items:
+              type: number
+              minimum: 0
+              maximum: 14
+        required:
+          - items
+          - tags
+          - rates
+          - note
+          - aliquots
+          - grams
+          - readings
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+          - sku: B-2
+            quantity: 1
+        tags:
+          - cold
+          - fragile
+        rates:
+          EUR: 1.0
+          USD: 1.1
+        note: deliver before noon
+        aliquots: 3
+        grams: 120.5
+        readings:
+          - 6.5
+          - 7.25
+          - 8.0
+expect:
+  outcome: value
+  value: 241.0
+  type:
+    type: number

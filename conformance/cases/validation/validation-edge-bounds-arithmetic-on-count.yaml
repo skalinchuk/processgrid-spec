@@ -1,0 +1,71 @@
+formatVersion: 1
+id: validation-edge-bounds-arithmetic-on-count
+type: validation
+title: A count minus one into a target that admits integers from 0
+description: '`${ size(input.tags) - 1 }` is a computed arithmetic result, `{type: integer}`: it does not keep the `minimum: 0` of the count, and it is -1 for an empty list. The output requires `minimum: 0`. The edge rule PGV021 compares it with the output type: it is not assignable, reported at the `output`. Exercises The schema of an expression, rule 4 (profiles/expression-cel.md#the-schema-of-an-expression) and PGV021.'
+tags:
+  - edges
+  - bounds
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: report-readings
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+              minimum: 0
+              maximum: 14
+            label:
+              type: string
+              maxLength: 20
+            readings:
+              type: array
+              items:
+                type: number
+                minimum: 0
+                maximum: 14
+            tags:
+              type: array
+              items:
+                type: string
+            aliquots:
+              type: integer
+              minimum: 1
+              maximum: 9
+          required:
+            - ph
+            - label
+            - readings
+            - tags
+            - aliquots
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            r:
+              type: integer
+              minimum: 0
+          required:
+            - r
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              r: ${ size(input.tags) - 1 }
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: /spec/steps/done/output
+      severity: error

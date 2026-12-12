@@ -14,6 +14,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from authoring_checker import celext, jsonataext
+from authoring_checker.bounds import bounded_schema
 from authoring_checker.expressions.cel import api as cel
 from authoring_checker.expressions.cel import celtypes as t
 from authoring_checker.expressions.cel.nodes import Node, is_plain_path
@@ -125,6 +126,8 @@ class Cel(Language):
             out.plain_path = only.node is not None and is_plain_path(only.node)
             if out.plain_path and only.node is not None:
                 out.schema = cel.plain_path_schema(only.node, schemas)
+            if out.schema is None and only.ok and only.node is not None:
+                out.schema = bounded_schema(only.node, schemas)
             if out.schema is None and only.ok:
                 out.schema = found.schema
         return out

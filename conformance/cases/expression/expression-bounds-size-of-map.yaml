@@ -1,0 +1,95 @@
+formatVersion: 1
+id: expression-bounds-size-of-map
+type: expression
+title: The size of a map is a non-negative integer
+description: '`input.rates.size()` is the count of the entries of a map: `{type: integer, minimum: 0}`. Exercises The schema of an expression, rule 3 (profiles/expression-cel.md#the-schema-of-an-expression).'
+tags:
+  - types
+  - bounds
+rules:
+  - profiles/expression-cel.md#the-schema-of-an-expression
+given:
+  language: cel
+  expression: input.rates.size()
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                  maxLength: 12
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 99
+              required:
+                - sku
+                - quantity
+              additionalProperties: false
+            maxItems: 10
+          tags:
+            type: array
+            items:
+              type: string
+          rates:
+            type: object
+            additionalProperties:
+              type: number
+              minimum: 0
+          note:
+            type: string
+            maxLength: 40
+          aliquots:
+            type: integer
+            minimum: 1
+            maximum: 9
+          grams:
+            type: number
+            minimum: 0
+            maximum: 500
+          readings:
+            type: array
+            items:
+              type: number
+              minimum: 0
+              maximum: 14
+        required:
+          - items
+          - tags
+          - rates
+          - note
+          - aliquots
+          - grams
+          - readings
+        additionalProperties: false
+      value:
+        items:
+          - sku: A-1
+            quantity: 2
+          - sku: B-2
+            quantity: 1
+        tags:
+          - cold
+          - fragile
+        rates:
+          EUR: 1.0
+          USD: 1.1
+        note: deliver before noon
+        aliquots: 3
+        grams: 120.5
+        readings:
+          - 6.5
+          - 7.25
+          - 8.0
+expect:
+  outcome: value
+  value: 2
+  type:
+    type: integer
+    minimum: 0
