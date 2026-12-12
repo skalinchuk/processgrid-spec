@@ -1,7 +1,7 @@
 # RFC 0005: Absent values and the type of an empty list in expression cases
 
 - Status: proposed
-- Authors: The maintainer of the specification
+- Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-12
 - Decided: —
 - Supersedes: —
