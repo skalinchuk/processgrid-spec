@@ -12,15 +12,19 @@ import pytest
 from pgspec.canonical import inexact_numbers, survives
 from pgspec.cli import main
 from pgspec.conformance import (
+    ABSENT,
     ENVELOPE_SCHEMA,
+    Absent,
     Entry,
     Reported,
     awaiting,
     compare,
+    distinct,
     entry_for,
     execute,
     expected_codes,
     result_document,
+    same_expected,
     schema_level_execution,
     schema_of,
 )
@@ -258,6 +262,101 @@ def test_the_self_test_of_the_expected_member_fails_a_runner_that_ignores_it() -
     assert isinstance(stated, dict)
     del stated["expected"]
     assert compare(ignoring, reported("colour: one of red")).passed
+
+
+def _stating(expected: JsonValue) -> dict[str, JsonValue]:
+    """A case of one manifest that expects one diagnostic with the given `expected`."""
+    item: dict[str, JsonValue] = {"code": "PGS019", "pointer": "/spec", "expected": expected}
+    return validation({"m.yaml": {}}, {"outcome": "invalid", "diagnostics": [item]})
+
+
+def _found(*expected: JsonValue | Absent) -> dict[str, list[Reported]]:
+    """What a checker reports: one diagnostic at `/spec` of `m.yaml` for each `expected`."""
+    return {"m.yaml": [Reported("m.yaml", "/spec", "PGS019", "", value) for value in expected]}
+
+
+NESTED: JsonValue = {"kind": ["cron", {"every": Decimal("1.0"), "at": None}], "strict": True}
+
+
+@pytest.mark.parametrize(
+    ("stated", "reported"),
+    [
+        (None, None),
+        ([], []),
+        (["cron", 1, Decimal("2.5")], ["cron", Decimal("1.0"), Decimal("2.50")]),
+        ({}, {}),
+        ({"a": 1, "b": "x"}, {"b": "x", "a": Decimal("1.0")}),
+        (NESTED, {"strict": True, "kind": ["cron", {"at": None, "every": 1}]}),
+    ],
+)
+def test_a_stated_expected_of_any_json_value_matches_an_equal_one(
+    stated: JsonValue, reported: JsonValue
+) -> None:
+    execution = compare(_stating(stated), _found(reported))
+    assert execution.passed, execution.differences
+    assert execution.reported[0].as_record()["expected"] == reported
+
+
+@pytest.mark.parametrize(
+    ("stated", "reported"),
+    [
+        (None, False),
+        (None, ""),
+        (None, []),
+        ([], {}),
+        (["a", "b"], ["b", "a"]),
+        ([1], [1, 1]),
+        ([True], [1]),
+        ({"a": 1}, {"a": 1, "b": 2}),
+        ({"a": 1}, {"a": Decimal("1.5")}),
+        ({"a": None}, {}),
+        (NESTED, {"strict": True, "kind": ["cron", {"every": 1}]}),
+        (NESTED, {"strict": 1, "kind": ["cron", {"at": None, "every": 1}]}),
+    ],
+)
+def test_a_stated_expected_does_not_match_an_unequal_one(
+    stated: JsonValue, reported: JsonValue
+) -> None:
+    assert not compare(_stating(stated), _found(reported)).passed
+    assert not compare(_stating(reported), _found(stated)).passed
+
+
+def test_an_absent_expected_is_not_null_either_way() -> None:
+    assert not same_expected(ABSENT, None)
+    assert not same_expected(None, ABSENT)
+    assert same_expected(ABSENT, ABSENT)
+    assert same_expected(None, None)
+    assert Reported("m.yaml", "/spec", "PGS019", "") != Reported(
+        "m.yaml", "/spec", "PGS019", "", None
+    )
+    # The case states `null`: a diagnostic without `expected` does not match it.
+    absent = compare(_stating(None), _found(ABSENT))
+    assert not absent.passed
+    assert "without `expected` equal to None" in absent.differences[0]
+    # The diagnostic has `expected: null`; the case states another value, or none.
+    assert not compare(_stating("colour: one of red"), _found(None)).passed
+    unstated = validation(
+        {"m.yaml": {}},
+        {"outcome": "invalid", "diagnostics": [{"code": "PGS019", "pointer": "/spec"}]},
+    )
+    assert compare(unstated, _found(None)).passed
+    assert compare(unstated, _found(ABSENT)).passed
+    # Written out, an absent `expected` is left out and `null` is kept.
+    assert "expected" not in Reported("m.yaml", "/spec", "PGS019", "").as_record()
+    assert Reported("m.yaml", "/spec", "PGS019", "", None).as_record()["expected"] is None
+
+
+def test_reported_diagnostics_are_a_set_whatever_their_expected() -> None:
+    # An object or an array as `expected` cannot be hashed; the set of reported
+    # diagnostics is formed without hashing it, and equal ones count once.
+    twice = compare(_stating(NESTED), _found(NESTED, copy.deepcopy(NESTED), ["x"], ["x"]))
+    assert [r.expected for r in twice.reported if r.expected == NESTED] == [NESTED]
+    assert len(twice.reported) == 2
+    # Equal as JSON data counts once; absent and `null` are two diagnostics.
+    assert len(distinct([*_found({"a": 1}, {"a": Decimal("1.0")})["m.yaml"]])) == 1
+    assert len(distinct([*_found(ABSENT, None, ABSENT, None)["m.yaml"]])) == 2
+    assert len(distinct([*_found(1, True)["m.yaml"]])) == 2
+    assert len({*_found({"a": [1]}, {"a": [1]})["m.yaml"]}) == 1
 
 
 def test_only_schema_level_validation_cases_are_executed(

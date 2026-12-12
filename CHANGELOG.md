@@ -25,6 +25,7 @@ The second version of the specification. Four changes are breaking: static types
 
 ### Fixed
 
+- The checker of this repository compares the `expected` member of a diagnostic as JSON data for every JSON value, as [the case format](conformance/README.md#comparing-json-values) requires: an absent `expected` is no longer taken for `null`, a stated `null` matches a reported `null`, and a reported `expected` that is an object or an array no longer stops the comparison with an error.
 - A file reference in a manifest, the entry module of a code skill included, is written from the directory of the manifest; only the `manifests` of a package descriptor are written from its root ([docs/manifests/package.md](docs/manifests/package.md)). Validation cases for the judge connection of an evaluation suite and for the source of a code skill settle what the worked example and the chapters left inconsistent.
 
 ## [0.1.0] — in preparation

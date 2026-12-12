@@ -12,7 +12,10 @@ expects, and awaits an engine like every other case.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
+from enum import Enum
+from typing import Final
 
 from pgspec.canonical import inexact_numbers
 from pgspec.config import MANIFEST_KINDS, SCHEMA_DIAGNOSTIC_AREA
@@ -99,12 +102,16 @@ def _diagnose(
     """Return what schema validation reports for each manifest of ``case``, by its name."""
     reported: dict[str, list[Reported]] = {}
     for name, manifest in _manifests(case).items():
-        found = {
+        found = distinct(
             Reported(
-                name, diagnostic.pointer, diagnostic.code, diagnostic.message, diagnostic.expected
+                name,
+                diagnostic.pointer,
+                diagnostic.code,
+                diagnostic.message,
+                ABSENT if diagnostic.expected is None else diagnostic.expected,
             )
             for diagnostic in schemas.diagnose(schema_of(manifest), manifest, table)
-        }
+        )
         reported[name] = sorted(found, key=lambda r: (r.pointer, r.code, r.message))
     return reported
 
@@ -144,15 +151,50 @@ def awaiting(case: dict[str, JsonValue], schemas: SchemaSet, table: DiagnosticTa
     return _awaiting(case, _diagnose(case, schemas, table))
 
 
-@dataclass(frozen=True)
+class Absent(Enum):
+    """The type of `ABSENT`: a diagnostic that has no `expected` member at all."""
+
+    ABSENT = "absent"
+
+    def __repr__(self) -> str:
+        """Show the marker as its name, as messages quote it."""
+        return "ABSENT"
+
+
+# A reported diagnostic without `expected`, which is not one whose `expected` is JSON `null`.
+ABSENT: Final = Absent.ABSENT
+
+
+@dataclass(frozen=True, eq=False)
 class Reported:
-    """A diagnostic the checker reports for one manifest of a case."""
+    """A diagnostic the checker reports for one manifest of a case.
+
+    Two reported diagnostics are the same diagnostic when their source, pointer, code and
+    message are equal and their `expected` members are both absent or equal as JSON data.
+    The hash leaves `expected` out, because a JSON object or array has none and because
+    values that are equal as JSON data (`1` and `1.0`) need not hash alike in Python.
+    """
 
     source: str
     pointer: str
     code: str
     message: str
-    expected: JsonValue = None
+    expected: JsonValue | Absent = ABSENT
+
+    def _identity(self) -> tuple[str, str, str, str]:
+        return (self.source, self.pointer, self.code, self.message)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare as diagnostics: `expected` as JSON data, absent apart from `null`."""
+        if not isinstance(other, Reported):
+            return NotImplemented
+        return self._identity() == other._identity() and same_expected(
+            self.expected, other.expected
+        )
+
+    def __hash__(self) -> int:
+        """Hash without `expected`, which equality compares as JSON data."""
+        return hash(self._identity())
 
     def as_record(self) -> dict[str, JsonValue]:
         """Return the diagnostic in the format of the specification, with its source."""
@@ -163,7 +205,7 @@ class Reported:
             "pointer": self.pointer,
             "source": self.source,
         }
-        if self.expected is not None:
+        if not isinstance(self.expected, Absent):
             record["expected"] = self.expected
         return record
 
@@ -209,7 +251,7 @@ def compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Exe
 
 def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Execution:
     manifests = _manifests(case)
-    reported = {item for items in found.values() for item in items}
+    reported = distinct(item for items in found.values() for item in items)
     ordered = tuple(sorted(reported, key=lambda r: (r.source, r.pointer, r.code)))
     only = next(iter(manifests)) if len(manifests) == 1 else None
     expect = case.get("expect")
@@ -249,7 +291,30 @@ def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Ex
 
 def _same_expected(wanted: JsonValue, reported: Reported) -> bool:
     """Whether a reported diagnostic has the `expected` a case states, by JSON equality."""
-    return reported.expected is not None and json_equal(wanted, reported.expected)
+    return same_expected(wanted, reported.expected)
+
+
+def same_expected(one: JsonValue | Absent, two: JsonValue | Absent) -> bool:
+    """Whether two `expected` members are both absent, or both present and equal as JSON data.
+
+    Absent and `null` differ: a diagnostic without `expected` does not have the `expected`
+    `null`, nor the reverse.
+    """
+    if isinstance(one, Absent) or isinstance(two, Absent):
+        return one is two
+    return json_equal(one, two)
+
+
+def distinct(items: Iterable[Reported]) -> list[Reported]:
+    """Return ``items`` without repetitions, in their order: a diagnostic reported twice
+    counts once. Equality of `Reported` compares `expected` as JSON data, so a list of
+    diagnostics whose `expected` is an object or an array is reduced as well.
+    """
+    kept: list[Reported] = []
+    for item in items:
+        if item not in kept:
+            kept.append(item)
+    return kept
 
 
 # The code of a number that does not survive the round trip of canonical JSON.
