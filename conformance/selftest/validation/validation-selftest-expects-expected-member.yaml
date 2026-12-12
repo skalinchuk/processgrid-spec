@@ -1,0 +1,25 @@
+formatVersion: 1
+id: validation-selftest-expects-expected-member
+type: validation
+title: "Self-test: a validation case that states the expected member of a diagnostic"
+description: >-
+  Exercises the case format only. The expected diagnostic states `expected`, so a reported
+  diagnostic matches it only when it has the same code, pointer and source and an `expected`
+  member equal to the stated one. A report of `PGZ003` at `/selftestShape` with the `expected`
+  "colour: one of blue, red" passes this case; the same report with another `expected`, or
+  with none, fails it. A runner that ignores `expected` would pass both, and so would pass a
+  report that this case rejects.
+tags:
+  - selftest
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestShape:
+        hue: blue
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGZ003
+      pointer: /selftestShape
+      severity: error
+      expected: "colour: one of blue, red"

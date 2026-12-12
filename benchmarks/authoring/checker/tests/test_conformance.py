@@ -9,7 +9,7 @@ from typing import Any
 
 import jsonschema
 
-from authoring_checker.conformance import DETAILS_PATH, RESULT_PATH, render, run_suite
+from authoring_checker.conformance import DETAILS_PATH, RESULT_PATH, json_equal, render, run_suite
 from authoring_checker.static import IMPLEMENTED_RULES
 
 from .conftest import SPEC_ROOT
@@ -67,3 +67,32 @@ def test_a_wrong_expected_code_fails_the_run(tmp_path: Path) -> None:
     assert entry["outcome"] == "fail"
     assert {d["code"] for d in entry["actual"]["diagnostics"]} == {"PGV015"}
     assert "PGV016" in entry["message"]
+
+
+def test_a_wrong_expected_member_fails_the_run(tmp_path: Path) -> None:
+    cases = tmp_path / "cases"
+    (cases / "validation").mkdir(parents=True)
+    name = "validation-schema-trigger-unknown-type.yaml"
+    source = (CASES / "validation" / name).read_text("utf-8")
+    assert "expected: " in source
+    (cases / "validation" / name).write_text(source, "utf-8")
+    assert run_suite(SPEC_ROOT, cases).failed == []
+    wrong = source.replace("expected: 'type: one of ", "expected: 'kind: one of ")
+    assert wrong != source
+    (cases / "validation" / name).write_text(wrong, "utf-8")
+    failed = run_suite(SPEC_ROOT, cases).failed
+    assert [o.id for o in failed] == ["validation-schema-trigger-unknown-type"]
+    assert failed[0].actual[0]["expected"] == (
+        "type: one of api, channel, condition, event, manual, schedule, state, webhook"
+    )
+
+
+def test_json_equality() -> None:
+    assert json_equal({"a": [1, 2.0]}, {"a": [1.0, 2]})
+    assert not json_equal(True, 1)
+    assert not json_equal(1, True)
+    assert json_equal(False, False)
+    assert not json_equal({"a": 1}, {"b": 1})
+    assert not json_equal([1], [1, 2])
+    assert not json_equal("1", 1)
+    assert json_equal(None, None)

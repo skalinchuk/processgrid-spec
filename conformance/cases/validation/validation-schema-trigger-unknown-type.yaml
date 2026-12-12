@@ -2,7 +2,7 @@ formatVersion: 1
 id: validation-schema-trigger-unknown-type
 type: validation
 title: A trigger of an unknown type
-description: "The eight trigger types are told apart by `type`; `cron` selects none of them: `PGS019` at `/spec`."
+description: "The eight trigger types are told apart by `type`; `cron` selects none of them: `PGS019` at `/spec`. The diagnostic names the discriminator and its allowed values in `expected`, as the definition of `PGS019` fixes it."
 tags:
   - schema
 given:
@@ -24,3 +24,4 @@ expect:
     - code: PGS019
       pointer: "/spec"
       severity: error
+      expected: 'type: one of api, channel, condition, event, manual, schedule, state, webhook'

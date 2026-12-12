@@ -1,0 +1,31 @@
+formatVersion: 1
+id: validation-schema-trigger-schedule-type-under-another-name
+type: validation
+title: A schedule whose discriminator is written under another name
+description: 'The schedule writes `kind: cron` where `type: cron` is meant. `kind` is not a member of any form, and without `type` no branch is selected, so the union is reported at the schedule; the message says that `kind` is not the discriminator, and the fix renames it to `type`, which the case format does not compare. `expected` names the discriminator and its allowed values, `type: one of cron, interval, once`. Exercises PGS019 and the reduction of an unmatched discriminated union (docs/diagnostics.md#the-diagnostic-of-an-unmatched-union).'
+tags:
+  - schema
+  - unions
+given:
+  manifests:
+    triggers/nightly-calibration.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-calibration
+      spec:
+        type: schedule
+        target:
+          process: balance-calibration
+          channel: stable
+        schedule:
+          kind: cron
+          cron: 30 2 * * 1-5
+        timeZone: Europe/Lisbon
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS019
+      pointer: /spec/schedule
+      severity: error
+      expected: 'type: one of cron, interval, once'

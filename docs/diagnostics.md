@@ -1,6 +1,6 @@
 # Diagnostics
 
-How the specification reports mistakes, and how the parts that report them fit together. This chapter is explanatory and adds no requirement, except the section [Quoting an expression](#quoting-an-expression), which defines the fix of one diagnostic. The format of a diagnostic, the meaning of its fields and the stability of codes are defined in [the conventions](conventions.md#diagnostics); the rules that diagnostics report are defined where the chapter on each area says.
+How the specification reports mistakes, and how the parts that report them fit together. This chapter is explanatory and adds no requirement, except two sections that define what one diagnostic carries: [The diagnostic of an unmatched union](#the-diagnostic-of-an-unmatched-union) and [Quoting an expression](#quoting-an-expression). The format of a diagnostic, the meaning of its fields and the stability of codes are defined in [the conventions](conventions.md#diagnostics); the rules that diagnostics report are defined where the chapter on each area says.
 
 ## One format for every mistake
 
@@ -64,6 +64,34 @@ An expression lives in a string of a manifest, so `pointer` names that string: `
 ```
 
 The positions count the string as data, `${` and the surrounding text of a template included, so a span is the same whether the manifest was written in YAML or in JSON. The same member serves the other strings with an inner structure: a version range in a reference, a field of a `cron` expression, a placeholder in an inline prompt template.
+
+## The diagnostic of an unmatched union
+
+A discriminated union is told apart by one member, its **discriminator**: `type` of a trigger or of a schedule, `kind` of a step or of an implementation. When an object matches none of the branches because its discriminator is missing, has a value that no branch allows, or is written under another name, the diagnostic is `PGS019` at the object, by the reduction rules in [`tools/README.md`](../tools/README.md#diagnostics-of-a-schema-violation). A bare "does not match any of the alternatives" tells the author nothing they can act on, so the shape of its `expected` is fixed.
+
+When an `anyOf` is reduced to `PGS019` at a value that is an object, and the branches of the `anyOf` that admit an object — those that a `type` failure of the value does not rule out — are two or more and have a discriminator in the sense of the reduction rules:
+
+- the diagnostic MUST carry `expected`, a string: the name of the discriminator, `: one of `, and the values that the branches allow it, separated by `, `. A value that is a string is written as it is; any other value as its JSON text. The values are in ascending order of their Unicode code points, so that the string does not depend on the order of the branches. If the branches have more than one discriminator, the first in that order is named. For a schedule: `"type: one of cron, interval, once"`.
+- when the object has another member, not an object or an array, whose value is one of those values — the discriminator written under another name, such as `kind: cron` for `type: cron` — the `message` MUST say that this member is not the discriminator and name the discriminator, and the diagnostic MUST carry a `fix` that says to write the member under the name of the discriminator. When the object has no discriminator member, the fix carries a `replacement` of the object with that member renamed. When there are several such members, the first in code point order is named.
+
+A [validation case](../conformance/README.md#the-expected-member-of-a-diagnostic) can state this `expected`, and a runner compares it. In every other situation the shape of `expected` of an `S` code is not fixed.
+
+```json
+{
+  "code": "PGS019",
+  "severity": "error",
+  "pointer": "/spec/schedule",
+  "message": "The discriminator 'type' is missing; it must be one of cron, interval, once; 'kind' is not the discriminator, 'type' is.",
+  "expected": "type: one of cron, interval, once",
+  "fix": {
+    "description": "Write 'kind' as 'type': the union is told apart by 'type'.",
+    "replacement": {
+      "pointer": "/spec/schedule",
+      "value": {"type": "cron", "cron": "30 2 * * 1-5"}
+    }
+  }
+}
+```
 
 ## Quoting an expression
 

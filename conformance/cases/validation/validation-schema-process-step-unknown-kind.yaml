@@ -2,7 +2,7 @@ formatVersion: 1
 id: validation-schema-process-step-unknown-kind
 type: validation
 title: A step of a kind that does not exist
-description: "The ten step kinds are told apart by `kind`; `loop` selects none of them, so every branch of the union is ruled out by its discriminator and the union itself is reported: `PGS019` at the step."
+description: "The ten step kinds are told apart by `kind`; `loop` selects none of them, so every branch of the union is ruled out by its discriminator and the union itself is reported: `PGS019` at the step. The diagnostic names the discriminator and its allowed values in `expected`, as the definition of `PGS019` fixes it."
 tags:
   - schema
 given:
@@ -48,3 +48,4 @@ expect:
     - code: PGS019
       pointer: "/spec/steps/measure"
       severity: error
+      expected: 'kind: one of agent, branch, end, human, map, parallel, set, skill, subprocess, wait'

@@ -14,7 +14,9 @@ from pgspec.cli import main
 from pgspec.conformance import (
     ENVELOPE_SCHEMA,
     Entry,
+    Reported,
     awaiting,
+    compare,
     entry_for,
     execute,
     expected_codes,
@@ -195,6 +197,67 @@ def test_outcome_source_and_severity_are_compared(
     warning: dict[str, JsonValue] = {"outcome": "invalid", "diagnostics": [
         {"code": "PGS005", "pointer": "/spec/region", "severity": "warning"}]}  # fmt: skip
     assert not execute(validation({"e.yaml": with_region()}, warning), schemas, table).passed
+
+
+def schedule_trigger(schedule: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    return {
+        "apiVersion": "processgrid/v1alpha1",
+        "kind": "Trigger",
+        "metadata": {"name": "nightly"},
+        "spec": {
+            "type": "schedule",
+            "target": {"process": "calibrate", "channel": "stable"},
+            "schedule": schedule,
+        },
+    }
+
+
+SCHEDULE_EXPECTED = "type: one of cron, interval, once"
+
+
+def test_a_stated_expected_member_is_compared_by_equality(
+    schemas: SchemaSet, table: DiagnosticTable
+) -> None:
+    manifest = schedule_trigger({"kind": "cron", "cron": "30 2 * * 1-5"})
+
+    def case(**stated: JsonValue) -> dict[str, JsonValue]:
+        item: dict[str, JsonValue] = {"code": "PGS019", "pointer": "/spec/schedule", **stated}
+        return validation({"t.yaml": manifest}, {"outcome": "invalid", "diagnostics": [item]})
+
+    assert execute(case(), schemas, table).passed
+    execution = execute(case(expected=SCHEDULE_EXPECTED), schemas, table)
+    assert execution.passed
+    assert execution.reported[0].expected == SCHEDULE_EXPECTED
+    assert execution.reported[0].as_record()["expected"] == SCHEDULE_EXPECTED
+    wrong_member = execute(case(expected="kind: one of cron, interval, once"), schemas, table)
+    assert wrong_member.differences == (
+        "expected PGS019 at '/spec/schedule' of t.yaml is reported without `expected` equal "
+        "to 'kind: one of cron, interval, once'",
+        "PGS019 at '/spec/schedule' of t.yaml is reported but not expected",
+    )
+    assert not execute(case(expected=["cron", "interval", "once"]), schemas, table).passed
+
+
+def test_the_self_test_of_the_expected_member_fails_a_runner_that_ignores_it() -> None:
+    path = REPOSITORY_ROOT / "conformance/selftest/validation"
+    case = load_document(path / "validation-selftest-expects-expected-member.yaml")
+    assert isinstance(case, dict)
+
+    def reported(expected: JsonValue) -> dict[str, list[Reported]]:
+        found = Reported("selftest/only.yaml", "/selftestShape", "PGZ003", "", expected)
+        return {"selftest/only.yaml": [found]}
+
+    assert compare(case, reported("colour: one of blue, red")).passed
+    assert not compare(case, reported("colour: one of red")).passed
+    assert not compare(case, reported(None)).passed
+    # Without the comparison of `expected`, the report the case rejects would pass.
+    ignoring = copy.deepcopy(case)
+    expect = ignoring["expect"]
+    assert isinstance(expect, dict) and isinstance(expect["diagnostics"], list)
+    stated = expect["diagnostics"][0]
+    assert isinstance(stated, dict)
+    del stated["expected"]
+    assert compare(ignoring, reported("colour: one of red")).passed
 
 
 def test_only_schema_level_validation_cases_are_executed(

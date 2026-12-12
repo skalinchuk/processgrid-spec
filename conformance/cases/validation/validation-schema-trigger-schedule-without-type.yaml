@@ -1,0 +1,30 @@
+formatVersion: 1
+id: validation-schema-trigger-schedule-without-type
+type: validation
+title: A schedule without its discriminator
+description: 'The schedule gives `cron` but no `type`. No branch is ruled out by its discriminator, several remain, and the union is reported at the schedule. `expected` names the discriminator and its allowed values, `type: one of cron, interval, once`. Exercises PGS019 and the reduction of an unmatched discriminated union (docs/diagnostics.md#the-diagnostic-of-an-unmatched-union).'
+tags:
+  - schema
+  - unions
+given:
+  manifests:
+    triggers/nightly-calibration.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: nightly-calibration
+      spec:
+        type: schedule
+        target:
+          process: balance-calibration
+          channel: stable
+        schedule:
+          cron: 30 2 * * 1-5
+        timeZone: Europe/Lisbon
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS019
+      pointer: /spec/schedule
+      severity: error
+      expected: 'type: one of cron, interval, once'

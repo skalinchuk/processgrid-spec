@@ -90,7 +90,8 @@
       "title": "Value does not match exactly one of the alternatives"
     },
     "PGS019": {
-      "title": "Value does not match any of the alternatives"
+      "title": "Value does not match any of the alternatives",
+      "expected": "For an anyOf at an object whose branches that admit objects are discriminated: the string '<discriminator>: one of <values>', the values in code point order. Defined in docs/diagnostics.md, The diagnostic of an unmatched union. Not fixed otherwise."
     },
     "PGS020": {
       "title": "Value matches a schema it must not match"

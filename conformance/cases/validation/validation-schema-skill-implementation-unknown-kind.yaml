@@ -2,7 +2,7 @@ formatVersion: 1
 id: validation-schema-skill-implementation-unknown-kind
 type: validation
 title: An implementation of an unknown kind
-description: "The four implementations are told apart by `kind`; `script` selects none of them: `PGS019` at `/spec/implementation`."
+description: "The four implementations are told apart by `kind`; `script` selects none of them: `PGS019` at `/spec/implementation`. The diagnostic names the discriminator and its allowed values in `expected`, as the definition of `PGS019` fixes it."
 tags:
   - schema
 given:
@@ -44,3 +44,4 @@ expect:
     - code: PGS019
       pointer: "/spec/implementation"
       severity: error
+      expected: 'kind: one of code, composite, prompt, remote'

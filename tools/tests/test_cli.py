@@ -306,6 +306,22 @@ def test_validate_reports_the_diagnostics_of_its_sidecar(
     assert {d["severity"] for d in invalid["diagnostics"]} == {"error"}
 
 
+def test_validate_reports_the_expected_member_and_fix_of_an_unmatched_union(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    renamed = REPOSITORY_ROOT / "examples/invalid/trigger/schedule-type-under-another-name.yaml"
+    status, report = validated(capsys, str(renamed))
+    assert status == 1
+    (found,) = report["files"][0]["diagnostics"]
+    assert found["code"] == "PGS019"
+    assert found["pointer"] == "/spec/schedule"
+    assert found["expected"] == "type: one of cron, interval, once"
+    assert found["fix"]["replacement"] == {
+        "pointer": "/spec/schedule",
+        "value": {"type": "cron", "cron": "30 2 * * 1-5"},
+    }
+
+
 def test_validate_exits_zero_when_every_file_is_valid(capsys: pytest.CaptureFixture[str]) -> None:
     status, report = validated(capsys, str(VALID_AGENT))
     assert status == 0

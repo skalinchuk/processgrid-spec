@@ -80,14 +80,17 @@ def validate_file(
     selected = schema or schema_of(document)
     report = FileReport(str(path), selected)
     for diagnostic in schemas.diagnose(selected, document, table):
-        report.diagnostics.append(
-            {
-                "code": diagnostic.code,
-                "severity": "error",
-                "message": diagnostic.message or "the value violates its schema",
-                "pointer": diagnostic.pointer,
-            }
-        )
+        found: dict[str, JsonValue] = {
+            "code": diagnostic.code,
+            "severity": "error",
+            "message": diagnostic.message or "the value violates its schema",
+            "pointer": diagnostic.pointer,
+        }
+        if diagnostic.expected is not None:
+            found["expected"] = diagnostic.expected
+        if diagnostic.fix is not None:
+            found["fix"] = diagnostic.fix
+        report.diagnostics.append(found)
     report.diagnostics.sort(key=lambda d: (str(d["pointer"]), str(d["code"])))
     return report
 

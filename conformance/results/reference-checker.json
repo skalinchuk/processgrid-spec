@@ -4452,6 +4452,18 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-schema-trigger-schedule-type-under-another-name",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-schedule-unknown-type",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-trigger-schedule-without-type",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-schema-trigger-state-unknown-event",
       "outcome": "pass"
     },
@@ -4784,8 +4796,8 @@
     }
   ],
   "totals": {
-    "cases": 1033,
-    "pass": 389,
+    "cases": 1036,
+    "pass": 392,
     "fail": 0,
     "skip": 644,
     "error": 0

@@ -5,6 +5,7 @@ The reduction of a validation outcome to a set of diagnostics is defined here an
 in ``tools/README.md``.
 """
 
+import json
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -39,6 +40,10 @@ class Diagnostic:
     pointer: str
     code: str
     message: str = field(default="", compare=False)
+    # What the rule requires at the location, where the definition of the code fixes it.
+    expected: str | None = field(default=None, compare=False)
+    # A suggested correction: the `fix` member of the diagnostic format.
+    fix: dict[str, JsonValue] | None = field(default=None, compare=False)
 
     def as_record(self) -> dict[str, JsonValue]:
         """Return the code and pointer as plain data."""
@@ -272,14 +277,23 @@ def _discriminators(branches: list[dict[str, list[JsonValue]]]) -> list[str]:
     )
 
 
+def _union_branches(
+    error: ValidationError, context: SchemaContext
+) -> list[dict[str, list[JsonValue]]] | None:
+    """Return the fixed properties of each branch of a failed union, or ``None``."""
+    path = list(error.absolute_schema_path)
+    union = _locate(context.schema, context.resolver, path, error.validator_value)
+    if union is None or not isinstance(union.schema, list):
+        return None
+    return [_fixed_properties(SchemaContext(branch, union.resolver)) for branch in union.schema]
+
+
 def _excluded_by_discriminator(error: ValidationError, context: SchemaContext) -> set[int]:
     """Return the branches of a failed union that a discriminator of the instance excludes."""
     instance = cast("JsonValue", error.instance)
-    path = list(error.absolute_schema_path)
-    union = _locate(context.schema, context.resolver, path, error.validator_value)
-    if union is None or not isinstance(union.schema, list) or not isinstance(instance, dict):
+    branches = _union_branches(error, context)
+    if branches is None or not isinstance(instance, dict):
         return set()
-    branches = [_fixed_properties(SchemaContext(branch, union.resolver)) for branch in union.schema]
     excluded: set[int] = set()
     for name in _discriminators(branches):
         if name in instance:
@@ -289,6 +303,63 @@ def _excluded_by_discriminator(error: ValidationError, context: SchemaContext) -
                 if not any(json_equal(instance[name], value) for value in branch[name])
             )
     return excluded
+
+
+def _written(value: JsonValue) -> str:
+    """A value of a discriminator as `expected` writes it: a string as it is, else as JSON."""
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+
+def _unmatched_union(
+    error: ValidationError,
+    context: SchemaContext,
+    ruled_out_by_type: set[str | int],
+    table: DiagnosticTable,
+) -> Diagnostic | None:
+    """The diagnostic of an `anyOf` whose discriminator matches no branch, or ``None``.
+
+    The discriminator is that of the branches that admit an object (those not ruled out by
+    a `type` failure of the value), the first in code point order if there are several.
+    `expected` names it and its allowed values in code point order; a member of the value
+    that holds one of those values under another name is said not to be the discriminator.
+    """
+    instance = cast("JsonValue", error.instance)
+    if error.validator != "anyOf" or not isinstance(instance, dict):
+        return None
+    branches = _union_branches(error, context)
+    if branches is None:
+        return None
+    admitting = [b for i, b in enumerate(branches) if i not in ruled_out_by_type]
+    names = _discriminators(admitting) if len(admitting) > 1 else []
+    if not names:
+        return None
+    name = names[0]
+    allowed = sorted({_written(value) for branch in admitting for value in branch[name]})
+    expected = f"{name}: one of {', '.join(allowed)}"
+    if name in instance:
+        shown = _written(instance[name])
+        message = f"{name!r} is {shown!r}, but must be one of {', '.join(allowed)}"
+    else:
+        message = f"the discriminator {name!r} is missing; it must be one of {', '.join(allowed)}"
+    fix: dict[str, JsonValue] | None = None
+    aliases = sorted(
+        member
+        for member, value in instance.items()
+        if member != name
+        and not isinstance(value, dict | list)
+        and any(json_equal(value, v) for branch in admitting for v in branch[name])
+    )
+    pointer = pointer_of(error.absolute_path)
+    if aliases:
+        alias = aliases[0]
+        message += f"; {alias!r} is not the discriminator, {name!r} is"
+        fix = {"description": f"Write {alias!r} as {name!r}: the union is told apart by {name!r}."}
+        if name not in instance:
+            renamed: dict[str, JsonValue] = {
+                (name if member == alias else member): value for member, value in instance.items()
+            }
+            fix["replacement"] = {"pointer": pointer, "value": renamed}
+    return Diagnostic(pointer, table.code_for("anyOf"), message, expected, fix)
 
 
 def _undeclared_members(error: ValidationError) -> list[str]:
@@ -318,18 +389,25 @@ def _reduce(
             branch = child.relative_schema_path[0] if child.relative_schema_path else -1
             branches.setdefault(branch, []).append(child)
         excluded = _excluded_by_discriminator(error, context)
+        # A `type` failure of the value itself: the branch is for another kind of value.
+        typed_out = {
+            branch
+            for branch, failures in branches.items()
+            if any(f.validator == "type" and not f.relative_path for f in failures)
+        }
         candidates = [
             failures
             for branch, failures in branches.items()
-            if branch not in excluded
-            # A `type` failure of the value itself: the branch is for another kind of value.
-            and not any(f.validator == "type" and not f.relative_path for f in failures)
+            if branch not in excluded and branch not in typed_out
         ]
         if len(candidates) == 1:
             reduced: set[Diagnostic] = set()
             for failure in candidates[0]:
                 reduced |= _reduce(failure, table, context)
             return reduced
+        unmatched = _unmatched_union(error, context, typed_out, table)
+        if unmatched is not None:
+            return {unmatched}
     pointer = pointer_of(error.absolute_path)
     keyword = _keyword(error)
     if keyword == "additionalProperties" and error.validator_value is False:

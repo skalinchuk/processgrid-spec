@@ -2,7 +2,7 @@ formatVersion: 1
 id: validation-schema-process-wait-until-unknown-type
 type: validation
 title: A wait step that waits for an unknown type
-description: "`until.type` selects what a wait waits for; `forever` selects no branch of the union, so the union is reported: `PGS019` at `until`."
+description: "`until.type` selects what a wait waits for; `forever` selects no branch of the union, so the union is reported: `PGS019` at `until`. The diagnostic names the discriminator and its allowed values in `expected`, as the definition of `PGS019` fixes it."
 tags:
   - schema
 given:
@@ -47,3 +47,4 @@ expect:
     - code: PGS019
       pointer: "/spec/steps/settle/until"
       severity: error
+      expected: 'type: one of condition, duration, signal, timestamp'

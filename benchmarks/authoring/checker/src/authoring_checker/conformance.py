@@ -208,14 +208,15 @@ def _execute(
     for name, manifest in manifests.items():
         report = reports[f"{case_id}/{name}"]
         for found in report.diagnostics:
-            actual.append(
-                {
-                    "code": found["code"],
-                    "pointer": found.get("pointer", ""),
-                    "source": name,
-                    "severity": found.get("severity", "error"),
-                }
-            )
+            entry: dict[str, Json] = {
+                "code": found["code"],
+                "pointer": found.get("pointer", ""),
+                "source": name,
+                "severity": found.get("severity", "error"),
+            }
+            if "expected" in found:
+                entry["expected"] = found["expected"]
+            actual.append(entry)
         if report.diagnostics:
             metadata = manifest.get("metadata") if isinstance(manifest, dict) else None
             if isinstance(metadata, dict) and isinstance(metadata.get("name"), str):
@@ -243,6 +244,19 @@ def _execute(
     return _compare(case_id, case, manifests, actual, rules)
 
 
+def json_equal(left: Json, right: Json) -> bool:
+    """Equality of JSON data: numbers by value, a boolean never equal to a number."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return isinstance(left, bool) and isinstance(right, bool) and left == right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(json_equal(left[k], right[k]) for k in left)
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(map(json_equal, left, right))
+    if isinstance(left, int | float) and isinstance(right, int | float):
+        return left == right
+    return type(left) is type(right) and left == right
+
+
 def _compare(
     case_id: str,
     case: dict[str, Json],
@@ -263,6 +277,8 @@ def _compare(
             }
             if "severity" in item:
                 entry["severity"] = item["severity"]
+            if "expected" in item:
+                entry["expected"] = item["expected"]
             expected.append(entry)
     unique: list[dict[str, Json]] = []
     for item in sorted(actual, key=lambda d: (str(d["source"]), str(d["pointer"]), str(d["code"]))):
@@ -277,6 +293,10 @@ def _compare(
 
     def matches(wanted: dict[str, Json], found: dict[str, Json]) -> bool:
         same = all(wanted[k] == found[k] for k in ("code", "pointer", "source"))
+        if "expected" in wanted and not (
+            "expected" in found and json_equal(wanted["expected"], found["expected"])
+        ):
+            return False
         return same and ("severity" not in wanted or wanted["severity"] == found["severity"])
 
     for wanted in expected:

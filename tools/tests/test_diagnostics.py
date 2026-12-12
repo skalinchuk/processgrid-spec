@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from pgspec.config import DIAGNOSTICS_PATH
-from pgspec.diagnostics import DiagnosticTable, TableError, load_table, parse_table
+from pgspec.diagnostics import Diagnostic, DiagnosticTable, TableError, load_table, parse_table
 from pgspec.documents import JsonValue, load_json
 from pgspec.schemas import SchemaSet
 
@@ -516,3 +516,71 @@ def test_reduction_does_not_depend_on_the_order_of_branches(table: DiagnosticTab
 def test_committed_table_is_canonical_json() -> None:
     text = (REPOSITORY_ROOT / DIAGNOSTICS_PATH).read_text(encoding="utf-8")
     assert text == json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n"
+
+
+SHAPES: dict[str, Any] = {
+    "anyOf": [
+        {"type": "null"},
+        {
+            "type": "object",
+            "properties": {"kind": {"const": "square"}, "side": {"type": "number"}},
+            "required": ["kind", "side"],
+        },
+        {
+            "type": "object",
+            "properties": {"kind": {"enum": ["circle", "disc"]}, "radius": {"type": "number"}},
+            "required": ["kind", "radius"],
+        },
+        {
+            "type": "object",
+            "properties": {"kind": {"const": 3}, "sides": {"type": "integer"}},
+            "required": ["kind"],
+        },
+    ]
+}
+
+
+def unmatched(
+    instance: JsonValue, table: DiagnosticTable, schema: dict[str, Any] | None = None
+) -> Diagnostic:
+    schemas = SchemaSet.of({"s.schema.json": schema or SHAPES})
+    found = schemas.diagnose("s.schema.json", instance, table)
+    assert len(found) == 1
+    return found[0]
+
+
+def test_an_unmatched_discriminated_any_of_names_its_discriminator(table: DiagnosticTable) -> None:
+    wrong = unmatched({"kind": "triangle", "side": 1}, table)
+    assert (wrong.code, wrong.pointer) == ("PGS019", "")
+    assert wrong.expected == "kind: one of 3, circle, disc, square"
+    assert wrong.fix is None
+    assert "'triangle'" in wrong.message
+    missing = unmatched({"side": 1}, table)
+    assert missing.expected == "kind: one of 3, circle, disc, square"
+    assert "missing" in missing.message
+    assert missing.fix is None
+
+
+def test_a_member_that_holds_a_value_of_the_discriminator_is_said_not_to_be_it(
+    table: DiagnosticTable,
+) -> None:
+    renamed = unmatched({"shape": "disc", "radius": 2}, table)
+    assert renamed.expected == "kind: one of 3, circle, disc, square"
+    assert "'shape' is not the discriminator" in renamed.message
+    assert renamed.fix == {
+        "description": "Write 'shape' as 'kind': the union is told apart by 'kind'.",
+        "replacement": {"pointer": "", "value": {"kind": "disc", "radius": 2}},
+    }
+    both = unmatched({"kind": "cube", "type": 3}, table)
+    assert both.fix is not None and "replacement" not in both.fix
+    assert "'type' is not the discriminator" in both.message
+    nested = unmatched({"shape": {"kind": "disc"}}, table)
+    assert nested.fix is None
+
+
+def test_the_expected_member_is_only_for_a_discriminated_any_of(table: DiagnosticTable) -> None:
+    assert unmatched(5, table).expected is None
+    undiscriminated = {"anyOf": [{"type": "object", "required": ["a"]}, {"required": ["b"]}]}
+    assert unmatched({}, table, undiscriminated).expected is None
+    exclusive = {"oneOf": SHAPES["anyOf"][1:]}
+    assert unmatched({"kind": "x"}, table, exclusive).expected is None

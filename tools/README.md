@@ -511,6 +511,12 @@ diagnostics by these rules, which do not depend on the order of anything in the 
      a member that is not a discriminator included, is reported with its own code at its
      own location. Otherwise (no branch or several branches remain) the diagnostic is the
      code of `oneOf`/`anyOf` at the location of the value.
+   - When an `anyOf` is reported as `PGS019` at an object, and the branches that a `type`
+     failure of the value does not rule out are two or more and have a discriminator, the
+     diagnostic names the discriminator and its allowed values in `expected`, and says
+     when a member of the object is the discriminator written under another name, as
+     [The diagnostic of an unmatched union](../docs/diagnostics.md#the-diagnostic-of-an-unmatched-union)
+     requires. `pgspec validate` reports `expected` and `fix` where it gives them.
    - A union without a discriminator is not an error for the checker: only the `type`
      rule can then rule a branch out, so unless the branches differ in `type` the
      diagnostic is the code of `oneOf`/`anyOf` at the location of the value. The same

@@ -133,15 +133,19 @@ expect:
 | `expect.diagnostics` | when the outcome is `invalid` | The diagnostics that must be reported, in any order. Which diagnostics the list can hold depends on the outcome; see [Expectations that cannot be met](#expectations-that-cannot-be-met). |
 | `expect.additionalDiagnostics` | no | `forbidden` (the default) or `allowed`. |
 
-An expected diagnostic has a `code` and a `pointer`, and optionally a `source` and a `severity`. The `source` is the name of one of the given manifests. It MAY be left out when the case gives exactly one manifest, and MUST be present when the case gives more than one.
+An expected diagnostic has a `code` and a `pointer`, and optionally a `source`, a `severity` and an `expected`. The `source` is the name of one of the given manifests. It MAY be left out when the case gives exactly one manifest, and MUST be present when the case gives more than one. The `expected` is the [`expected` member](#the-expected-member-of-a-diagnostic) the reported diagnostic must have.
 
 The engine validates the given manifests statically, without executing anything. The case passes when all of the following hold:
 
 1. **Outcome.** With `valid`, the engine reports no diagnostic of severity `error`. With `invalid`, it reports at least one.
-2. **Expected diagnostics.** For every expected diagnostic, the engine reports a diagnostic with the same `code`, the same `pointer` and the same `source`. Where the expected diagnostic gives a `severity`, the reported one has that severity too.
+2. **Expected diagnostics.** For every expected diagnostic, the engine reports a diagnostic with the same `code`, the same `pointer` and the same `source`. Where the expected diagnostic gives a `severity`, the reported one has that severity too. Where it gives an `expected`, the reported one has an `expected` member that is [equal](#comparing-json-values) to it.
 3. **No others.** With `additionalDiagnostics: forbidden`, every reported diagnostic of severity `error` or `warning` is matched by an expected diagnostic in the sense of rule 2. With `allowed`, this rule does not apply.
 
-In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; a runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `expected`, `actual` and `fix` of a diagnostic are never compared. Diagnostics of severity `info` are never a reason for a case to fail.
+In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; a runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `actual` and `fix` of a diagnostic are never compared, and `expected` only where the case states it. Diagnostics of severity `info` are never a reason for a case to fail.
+
+#### The `expected` member of a diagnostic
+
+Where the definition of a code fixes the shape of the [`expected` member](../docs/conventions.md#fields) of its diagnostics, a validation case MAY state it in an expected diagnostic. It is then part of what the case requires: a reported diagnostic matches only if it has an `expected` member equal to the stated one as JSON data, and a diagnostic without `expected`, or with another, does not match. A runner MUST compare it; a runner that ignores a stated `expected` passes cases that its engine fails and is not conforming. A case MUST NOT state `expected` for a code whose definition does not fix its shape. The self-test [`validation-selftest-expects-expected-member`](selftest/validation/validation-selftest-expects-expected-member.yaml) shows the comparison.
 
 #### Context beyond the manifests
 
@@ -293,7 +297,7 @@ The checker of this repository is not an engine, but it validates documents agai
 
 ## Self-tests
 
-[`selftest/`](selftest) holds two cases for each active type, and one for the context a validation case can give. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
+[`selftest/`](selftest) holds two cases for each active type, one for the context a validation case can give and one for the `expected` member of a diagnostic. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
 
 - Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
 - Their expectations are arbitrary. No engine could produce them, and none is asked to.

@@ -5100,7 +5100,8 @@
           "code": "PGS019",
           "pointer": "/spec/steps/measure",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "kind: one of agent, branch, end, human, map, parallel, set, skill, subprocess, wait"
         }
       ],
       "actual": [
@@ -5108,7 +5109,8 @@
           "code": "PGS019",
           "pointer": "/spec/steps/measure",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "kind: one of agent, branch, end, human, map, parallel, set, skill, subprocess, wait"
         }
       ]
     },
@@ -5180,7 +5182,8 @@
           "code": "PGS019",
           "pointer": "/spec/steps/settle/until",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "type: one of condition, duration, signal, timestamp"
         }
       ],
       "actual": [
@@ -5188,7 +5191,8 @@
           "code": "PGS019",
           "pointer": "/spec/steps/settle/until",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "type: one of condition, duration, signal, timestamp"
         }
       ]
     },
@@ -5320,7 +5324,8 @@
           "code": "PGS019",
           "pointer": "/spec/implementation",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "kind: one of code, composite, prompt, remote"
         }
       ],
       "actual": [
@@ -5328,7 +5333,8 @@
           "code": "PGS019",
           "pointer": "/spec/implementation",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "kind: one of code, composite, prompt, remote"
         }
       ]
     },
@@ -5633,6 +5639,72 @@
       ]
     },
     {
+      "id": "validation-schema-trigger-schedule-type-under-another-name",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGS019",
+          "pointer": "/spec/schedule",
+          "source": "triggers/nightly-calibration.yaml",
+          "severity": "error",
+          "expected": "type: one of cron, interval, once"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGS019",
+          "pointer": "/spec/schedule",
+          "source": "triggers/nightly-calibration.yaml",
+          "severity": "error",
+          "expected": "type: one of cron, interval, once"
+        }
+      ]
+    },
+    {
+      "id": "validation-schema-trigger-schedule-unknown-type",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGS019",
+          "pointer": "/spec/schedule",
+          "source": "triggers/nightly-calibration.yaml",
+          "severity": "error",
+          "expected": "type: one of cron, interval, once"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGS019",
+          "pointer": "/spec/schedule",
+          "source": "triggers/nightly-calibration.yaml",
+          "severity": "error",
+          "expected": "type: one of cron, interval, once"
+        }
+      ]
+    },
+    {
+      "id": "validation-schema-trigger-schedule-without-type",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGS019",
+          "pointer": "/spec/schedule",
+          "source": "triggers/nightly-calibration.yaml",
+          "severity": "error",
+          "expected": "type: one of cron, interval, once"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGS019",
+          "pointer": "/spec/schedule",
+          "source": "triggers/nightly-calibration.yaml",
+          "severity": "error",
+          "expected": "type: one of cron, interval, once"
+        }
+      ]
+    },
+    {
       "id": "validation-schema-trigger-state-unknown-event",
       "outcome": "pass",
       "expected": [
@@ -5680,7 +5752,8 @@
           "code": "PGS019",
           "pointer": "/spec",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "type: one of api, channel, condition, event, manual, schedule, state, webhook"
         }
       ],
       "actual": [
@@ -5688,7 +5761,8 @@
           "code": "PGS019",
           "pointer": "/spec",
           "source": "manifests/vial.yaml",
-          "severity": "error"
+          "severity": "error",
+          "expected": "type: one of api, channel, condition, event, manual, schedule, state, webhook"
         }
       ]
     },

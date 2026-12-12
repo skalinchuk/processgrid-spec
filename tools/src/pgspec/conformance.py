@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pgspec.canonical import inexact_numbers
 from pgspec.config import MANIFEST_KINDS, SCHEMA_DIAGNOSTIC_AREA
 from pgspec.diagnostics import DiagnosticTable
-from pgspec.documents import JsonValue
+from pgspec.documents import JsonValue, json_equal
 from pgspec.schemas import SchemaSet
 
 # The schema each kind selects, and the envelope for a document that names no kind.
@@ -100,7 +100,9 @@ def _diagnose(
     reported: dict[str, list[Reported]] = {}
     for name, manifest in _manifests(case).items():
         found = {
-            Reported(name, diagnostic.pointer, diagnostic.code, diagnostic.message)
+            Reported(
+                name, diagnostic.pointer, diagnostic.code, diagnostic.message, diagnostic.expected
+            )
             for diagnostic in schemas.diagnose(schema_of(manifest), manifest, table)
         }
         reported[name] = sorted(found, key=lambda r: (r.pointer, r.code, r.message))
@@ -150,16 +152,20 @@ class Reported:
     pointer: str
     code: str
     message: str
+    expected: JsonValue = None
 
     def as_record(self) -> dict[str, JsonValue]:
         """Return the diagnostic in the format of the specification, with its source."""
-        return {
+        record: dict[str, JsonValue] = {
             "code": self.code,
             "severity": "error",
             "message": self.message or "the value violates its schema",
             "pointer": self.pointer,
             "source": self.source,
         }
+        if self.expected is not None:
+            record["expected"] = self.expected
+        return record
 
 
 @dataclass(frozen=True)
@@ -196,6 +202,11 @@ def schema_level_execution(
     return None if _awaiting(case, found) is not None else _compare(case, found)
 
 
+def compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Execution:
+    """Compare what was reported for each manifest, by its name, with what ``case`` expects."""
+    return _compare(case, found)
+
+
 def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Execution:
     manifests = _manifests(case)
     reported = {item for items in found.values() for item in items}
@@ -215,6 +226,15 @@ def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Ex
         source = item.get("source", only)
         key = (str(source), str(item.get("pointer")), str(item.get("code")))
         if key in keys and item.get("severity", "error") == "error":
+            if "expected" in item and not any(
+                (r.source, r.pointer, r.code) == key and _same_expected(item["expected"], r)
+                for r in ordered
+            ):
+                differences.append(
+                    f"expected {key[2]} at {key[1]!r} of {key[0]} is reported without "
+                    f"`expected` equal to {item['expected']!r}"
+                )
+                continue
             matched.add(key)
         else:
             differences.append(f"expected {key[2]} at {key[1]!r} of {key[0]} is not reported")
@@ -225,6 +245,11 @@ def _compare(case: dict[str, JsonValue], found: dict[str, list[Reported]]) -> Ex
             if (r.source, r.pointer, r.code) not in matched
         )
     return Execution(not differences, ordered, tuple(differences))
+
+
+def _same_expected(wanted: JsonValue, reported: Reported) -> bool:
+    """Whether a reported diagnostic has the `expected` a case states, by JSON equality."""
+    return reported.expected is not None and json_equal(wanted, reported.expected)
 
 
 # The code of a number that does not survive the round trip of canonical JSON.

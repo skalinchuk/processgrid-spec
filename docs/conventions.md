@@ -204,7 +204,7 @@ A diagnostic has no other fields: the object is closed like every other.
 
 **`message`.** One sentence in English that can be read without the other fields. It does not replace them: whatever a program needs is in `code`, `pointer`, `expected`, `actual` and `fix`.
 
-**`expected` and `actual`.** Any JSON values, in forms that can be compared with each other: the name of the required type and the name of the type found; the list of allowed values and the value found. The definition of a code MAY fix their shape; a program MAY rely on the shape only where it does. The codes of the area `S` do not fix a shape yet.
+**`expected` and `actual`.** Any JSON values, in forms that can be compared with each other: the name of the required type and the name of the type found; the list of allowed values and the value found. The definition of a code MAY fix their shape; a program MAY rely on the shape only where it does. Of the codes of the area `S`, only `PGS019` fixes a shape, for a [discriminated union that no branch matches](diagnostics.md#the-diagnostic-of-an-unmatched-union).
 
 ### Suggested fixes
 
