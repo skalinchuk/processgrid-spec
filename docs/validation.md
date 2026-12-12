@@ -272,7 +272,7 @@ A manifest MUST be read as [Reading a manifest](manifests/common.md#reading-a-ma
 
 | Code | Severity | Needs | Rule | At | Message | Fix |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="pgv001"></a>`PGV001` | error | P | A file of manifests holds exactly one YAML document that can be parsed. | `""` | The file is not one YAML document: {reason}. | Write exactly one YAML document in the file. |
+| <a id="pgv001"></a>`PGV001` | error | P | A file of manifests holds exactly one YAML document that can be parsed. | `""` | The file is not one YAML document: {reason}. | Write exactly one YAML document in the file; when the error is on a line that holds `${`, quote the expression ([Quoting an expression](diagnostics.md#quoting-an-expression)). |
 | <a id="pgv002"></a>`PGV002` | error | — | A mapping has no duplicate key. | the mapping | The key '{key}' appears more than once. | Remove one of the members named '{key}'. |
 | <a id="pgv003"></a>`PGV003` | error | — | The data is JSON data: every key is a string; no tag outside the core schema; no `.inf`, `-.inf` or `.nan`; no alias that makes the data recursive; a scalar with a tag of the core schema has the form of that type. | the value | The value is not JSON data: {reason}. | Write the value as JSON data: {suggestion}. |
 | <a id="pgv004"></a>`PGV004` | error | — | Every `pattern` of a type, a `propertyNames` pattern included, parses under the grammar of the [portable subset](../profiles/json-schema-profile.md#portable-regular-expressions). | the pattern, with `span` at the first offending construct | The pattern is not in the portable subset of regular expressions: {reason}. | Rewrite '{construct}' with the constructs of the portable subset. |

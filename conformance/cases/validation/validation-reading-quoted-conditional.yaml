@@ -1,0 +1,22 @@
+formatVersion: 1
+id: validation-reading-quoted-conditional
+type: validation
+title: A quoted conditional expression
+description: 'The same process as `validation-reading-unquoted-conditional`, with the expression between double quotes: `"${ input.urgent ? ''high'' : ''normal'' }"`. The file is read, the expression is a string of type `string`, and the process is valid. Exercises Quoting expressions in YAML (docs/manifests/common.md#reading-a-manifest).'
+tags:
+  - reading
+  - expressions
+rules:
+  - docs/manifests/common.md#reading-a-manifest
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    processes/prioritise-vial.yaml: "apiVersion: processgrid/v1alpha1\nkind: Process\nmetadata:\n  name: prioritise-vial\n  version: \"1.0.0\"\nspec:\n  input:\n    type: object\n    properties:\n      urgent:\n        type: boolean\n    required:\n      - urgent\n    additionalProperties: false\n  output:\n    type: object\n    properties:\n      priority:\n        type: string\n    required:\n      - priority\n    additionalProperties: false\n  start: done\n  steps:\n    done:\n      kind: end\n      output:\n        priority: \"${ input.urgent ? 'high' : 'normal' }\"\n"
+expect:
+  outcome: valid

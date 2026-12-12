@@ -37,6 +37,16 @@ A manifest is a YAML document. JSON is a subset of YAML, so a manifest MAY equal
 
 Anchors and aliases MAY be used. The manifest is the data after every alias is replaced by the value it names.
 
+**Quoting expressions.** In YAML, `: ` (a colon followed by a space) inside a plain, unquoted scalar starts a mapping value, and inside a flow collection — a `[ … ]` or `{ … }` written in YAML — the characters `{`, `}`, `[`, `]` and `,` are part of the YAML syntax. A string of a manifest written in YAML that holds an [expression](#expressions-templates-and-plain-paths) MUST therefore be quoted when the string contains `: ` or is written inside a flow collection. A conditional `c ? a : b` and a map literal `{'k': v}` contain `: ` and are the usual cases. Unquoted, such a string either makes the file impossible to parse ([PGV001](../validation.md#pgv001)) or is read as data other than the string that was meant.
+
+```yaml
+when: "${ input.urgent ? steps.weigh.output.grams > 0.5 : false }"   # quoted: one string
+output: '${ {''vialId'': input.vialId, ''grams'': steps.weigh.output.grams} }'
+with: {sampleId: "${ input.sampleId }"}                                  # inside a flow mapping
+```
+
+Double quotes are the simpler choice, because the expression language writes its own strings between single quotes; inside a single-quoted YAML scalar each `'` is written twice. In a JSON manifest every string is quoted already. When a file cannot be parsed and the error falls on a line that holds `${`, the diagnostic suggests quoting the expression ([Quoting an expression](../diagnostics.md#quoting-an-expression)).
+
 A manifest is addressed as the JSON data it stands for. A [diagnostic](../conventions.md#diagnostics) about it points into that data with a JSON pointer, never into the text.
 
 ## The envelope

@@ -4,7 +4,7 @@ The expressions inside `${ … }` are written in JMESPath, as its specification 
 
 ## Where expressions go
 
-Write the expression between `${` and `}`; spaces around it are ignored. A whole value has the value of its expression: `` ${ steps.weigh.output.grams > `0.5` } `` is a boolean, `${ input.samples[*].sampleId }` a list of strings. In a template, each embedded expression must give a string, a number or a boolean; numbers are written in the shortest form (`0.5`, `100`), booleans as `true` and `false`. Never put an object or a list into a template; build the text with `join()` or `to_string()` instead. A condition must give `true` or `false`; a string, a number or `null` is not a condition.
+Write the expression between `${` and `}`; spaces around it are ignored. A whole value has the value of its expression: `` ${ steps.weigh.output.grams > `0.5` } `` is a boolean, `${ input.samples[*].sampleId }` a list of strings. In a template, each embedded expression must give a string, a number or a boolean; numbers are written in the shortest form (`0.5`, `100`), booleans as `true` and `false`. Never put an object or a list into a template; build the text with `join()` or `to_string()` instead. A condition must give `true` or `false`; a string, a number or `null` is not a condition. In YAML, quote the string when the expression contains `: `, as a multiselect hash does, or sits inside a YAML flow collection: `output: "${ {vialId: input.vialId} }"`; unquoted, the `: ` ends the YAML string and the file cannot be read.
 
 ## Scopes
 

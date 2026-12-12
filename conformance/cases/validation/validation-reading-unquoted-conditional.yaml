@@ -1,0 +1,27 @@
+formatVersion: 1
+id: validation-reading-unquoted-conditional
+type: validation
+title: An unquoted conditional expression
+description: 'The value `${ input.urgent ? ''high'' : ''normal'' }` is written without quotes. Its ` : ` ends the plain scalar and starts a mapping value, which YAML does not allow there, so the file cannot be parsed: reported at its root (PGV001). The error falls on a line that holds `${`, so the diagnostic carries a fix that says to quote the expression; the case format does not compare `fix`. Exercises Quoting expressions in YAML (docs/manifests/common.md#reading-a-manifest) and PGV001.'
+tags:
+  - reading
+  - expressions
+rules:
+  - PGV001
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    processes/prioritise-vial.yaml: "apiVersion: processgrid/v1alpha1\nkind: Process\nmetadata:\n  name: prioritise-vial\n  version: \"1.0.0\"\nspec:\n  input:\n    type: object\n    properties:\n      urgent:\n        type: boolean\n    required:\n      - urgent\n    additionalProperties: false\n  output:\n    type: object\n    properties:\n      priority:\n        type: string\n    required:\n      - priority\n    additionalProperties: false\n  start: done\n  steps:\n    done:\n      kind: end\n      output:\n        priority: ${ input.urgent ? 'high' : 'normal' }\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV001
+      pointer: ''
+      source: processes/prioritise-vial.yaml
+      severity: error

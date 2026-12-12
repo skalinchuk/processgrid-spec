@@ -4,7 +4,7 @@ The expressions inside `${ … }` are written in a restricted profile of CEL, th
 
 ## Where expressions go
 
-Write the expression between `${` and `}`; spaces around it are ignored. A whole value has the type of its expression: `${ steps.weigh.output.grams > 0.5 }` is a boolean, `${ input.samples.map(s, s.sampleId) }` a list of strings. In a template, each embedded expression must be a `string`, `int`, `double`, `bool` or string enumeration; an `int` or `bool` is written as by `string(x)`, a `double` in the shortest form (`0.5`, `100`). Lists, objects, `null`, timestamps and durations are never put into a template; convert them explicitly with `string(…)` where a conversion exists. A condition must have the type `bool`; nothing else counts as true.
+Write the expression between `${` and `}`; spaces around it are ignored. A whole value has the type of its expression: `${ steps.weigh.output.grams > 0.5 }` is a boolean, `${ input.samples.map(s, s.sampleId) }` a list of strings. In a template, each embedded expression must be a `string`, `int`, `double`, `bool` or string enumeration; an `int` or `bool` is written as by `string(x)`, a `double` in the shortest form (`0.5`, `100`). Lists, objects, `null`, timestamps and durations are never put into a template; convert them explicitly with `string(…)` where a conversion exists. A condition must have the type `bool`; nothing else counts as true. In YAML, quote the string when the expression contains `: `, as a conditional and a map literal do, or sits inside a YAML flow collection: `priority: "${ input.urgent ? 'high' : 'normal' }"`, `output: "${ {'vialId': input.vialId} }"`; unquoted, the `: ` ends the YAML string and the file cannot be read.
 
 ## Scopes
 

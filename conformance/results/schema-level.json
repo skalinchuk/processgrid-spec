@@ -4262,6 +4262,11 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
     {
+      "id": "validation-reading-colon-outside-expression",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-reading-custom-tag",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
@@ -4277,7 +4282,32 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
     {
+      "id": "validation-reading-quoted-conditional",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-quoted-object-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-reading-two-documents",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-unquoted-conditional",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-unquoted-expression-in-flow-mapping",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-unquoted-object-literal",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
@@ -5056,10 +5086,10 @@
     }
   ],
   "totals": {
-    "cases": 1027,
+    "cases": 1033,
     "pass": 87,
     "fail": 0,
-    "skip": 940,
+    "skip": 946,
     "error": 0
   }
 }

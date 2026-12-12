@@ -1,6 +1,6 @@
 # Diagnostics
 
-How the specification reports mistakes, and how the parts that report them fit together. This chapter is explanatory: it adds no requirement. The format of a diagnostic, the meaning of its fields and the stability of codes are defined in [the conventions](conventions.md#diagnostics); the rules that diagnostics report are defined where the chapter on each area says.
+How the specification reports mistakes, and how the parts that report them fit together. This chapter is explanatory and adds no requirement, except the section [Quoting an expression](#quoting-an-expression), which defines the fix of one diagnostic. The format of a diagnostic, the meaning of its fields and the stability of codes are defined in [the conventions](conventions.md#diagnostics); the rules that diagnostics report are defined where the chapter on each area says.
 
 ## One format for every mistake
 
@@ -64,6 +64,25 @@ An expression lives in a string of a manifest, so `pointer` names that string: `
 ```
 
 The positions count the string as data, `${` and the surrounding text of a template included, so a span is the same whether the manifest was written in YAML or in JSON. The same member serves the other strings with an inner structure: a version range in a reference, a field of a `cron` expression, a placeholder in an inline prompt template.
+
+## Quoting an expression
+
+The most common reason that a YAML manifest cannot be read at all is an expression written without quotes: the `: ` of a conditional or of a map literal ends the plain scalar, and an expression inside a flow collection breaks the collection ([Quoting expressions](manifests/common.md#reading-a-manifest)). The YAML error that results names a mapping or a flow collection, not the expression, so the fix of this diagnostic is defined here.
+
+When a file of manifests cannot be parsed as YAML ([PGV001](validation.md#pgv001)) and the line on which the YAML parser reports the error holds `${`, the diagnostic MUST carry a `fix` whose `description` says to quote the string that holds the expression on that line, and names the line. It carries no `replacement`: the document has no data that a pointer could address. When the line holds no `${`, the fix MUST NOT say to quote an expression; the fix of `PGV001` then stays the one its rule gives.
+
+```json
+{
+  "code": "PGV001",
+  "severity": "error",
+  "pointer": "",
+  "source": "processes/prioritise-vial.yaml",
+  "message": "The file is not one YAML document: mapping values are not allowed here (line 24, column 48).",
+  "fix": {
+    "description": "Quote the string that holds the expression on line 24: write \"${ input.urgent ? 'high' : 'normal' }\" between double quotes."
+  }
+}
+```
 
 ## Where a diagnostic points
 

@@ -30,6 +30,8 @@ An expression reads variables, called scopes: `input`, the input of the run; `st
 
 Every expression is checked before anything runs: each field it reads must exist in the type of its scope.
 
+In YAML, quote a string that holds an expression when it contains `: ` (a colon and a space) or is written inside a YAML flow collection (`[ … ]` or `{ … }`): `when: "${ … ? … : … }"`. Unquoted, the `: ` ends the YAML string and the file cannot be read. Double quotes are simplest.
+
 ## How to answer
 
 Return every file the task asks for, complete, as one fenced block per file whose opening fence is followed by the path of the file in the package:
