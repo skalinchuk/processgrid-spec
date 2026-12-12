@@ -1,0 +1,20 @@
+formatVersion: 1
+id: expression-empty-list-literal-type
+type: expression
+title: The type of the empty list literal
+description: '`[]` has a list type without an element type, which a case writes as the schema that admits exactly the empty list.'
+tags:
+  - empty-list
+  - types
+rules:
+  - profiles/expression-cel.md#operators-and-calls
+  - conformance/README.md#the-type-of-an-empty-list
+given:
+  language: cel
+  expression: '[]'
+expect:
+  outcome: value
+  value: []
+  type:
+    type: array
+    maxItems: 0

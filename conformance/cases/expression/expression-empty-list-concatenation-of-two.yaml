@@ -1,0 +1,21 @@
+formatVersion: 1
+id: expression-empty-list-concatenation-of-two
+type: expression
+title: Two empty list literals concatenated have the type of the empty list
+description: 'Neither operand of `+` has an element type, so the result has none either: its type is that of the empty list literal, and its value is the empty list.'
+tags:
+  - empty-list
+  - operators
+  - types
+rules:
+  - profiles/expression-cel.md#operators-and-calls
+  - conformance/README.md#the-type-of-an-empty-list
+given:
+  language: cel
+  expression: '[] + []'
+expect:
+  outcome: value
+  value: []
+  type:
+    type: array
+    maxItems: 0

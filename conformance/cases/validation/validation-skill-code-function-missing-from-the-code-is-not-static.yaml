@@ -1,0 +1,49 @@
+formatVersion: 1
+id: validation-skill-code-function-missing-from-the-code-is-not-static
+type: validation
+title: A function that the entry module does not define
+description: "`function` names `weigh_sample`, which the entry module does not define. Only the form of `function` is a static rule; whether the function exists is known once the code is loaded, and is checked by the executor before it runs the code, as an `execution-failed` attempt. No static diagnostic."
+tags:
+  - skills
+  - valid
+rules:
+  - PGV090
+given:
+  manifests:
+    lab-bench/skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: "1.2.0"
+      spec:
+        description: Weighs a sample on the bench balance and returns its mass in grams.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: number
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: weigh_sample
+          source:
+            file: ../src/lab_skills/weighing.py
+    lab-bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: lab-bench
+        version: "1.0.0"
+      spec: {}
+  files:
+    lab-bench/src/lab_skills/weighing.py: "def tare(balance):\n    return balance.zero()\n"
+expect:
+  outcome: valid

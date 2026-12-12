@@ -1,0 +1,18 @@
+formatVersion: 1
+id: expression-selftest-expects-absent
+type: expression
+title: "Self-test: an expression case that expects an absent value"
+description: >-
+  Exercises the case format only: a string of the form `member` whose value is absent, with
+  the type that type checking assigns and no value. The language does not exist, so no engine
+  is expected to run this case.
+tags:
+  - selftest
+given:
+  language: selftest-language
+  expression: "<<not an expression: synthetic text>>"
+  form: member
+expect:
+  outcome: absent
+  type:
+    type: string

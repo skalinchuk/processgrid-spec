@@ -1,0 +1,56 @@
+formatVersion: 1
+id: expression-absent-not-in-a-template
+type: expression
+title: A plain path embedded in a template needs a presence test
+description: 'A template is a string, not a whole value: its embedded expressions are parts of a larger value, so the optional field must be tested for presence, and reading it without a test is PGX205, although the string is the value of a member.'
+tags:
+  - absent
+  - plain-paths
+  - embedding
+rules:
+  - profiles/expression-cel.md#plain-paths
+  - conformance/README.md#absent-values
+given:
+  language: cel
+  expression: 'Note: ${ input.note }'
+  form: member
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          note:
+            type: string
+            maxLength: 200
+          courier:
+            type: object
+            properties:
+              name:
+                type: string
+              trackingId:
+                type: string
+            required:
+              - name
+            additionalProperties: false
+          closedAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          urgent:
+            type: boolean
+        required:
+          - sampleId
+          - closedAt
+          - urgent
+        additionalProperties: false
+      value:
+        sampleId: S-004211
+        closedAt: null
+        urgent: false
+        note: Keep cold.
+expect:
+  outcome: type-error
+  code: PGX205

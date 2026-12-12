@@ -69,3 +69,60 @@ def test_an_expected_value_is_a_value_of_the_expected_type(
     violations, valid = _problems(f"{path.name}/expect", expect["type"], expect["value"], table)
     assert violations == []
     assert valid
+
+
+def _absent_problems(case: dict[str, JsonValue]) -> list[str]:
+    """Return what is wrong with a case that expects an absent value; empty when nothing is."""
+    expect = cast("dict[str, JsonValue]", case["expect"])
+    if expect["outcome"] != "absent":
+        return []
+    given = cast("dict[str, JsonValue]", case["given"])
+    problems: list[str] = []
+    if given.get("form") != "member":
+        problems.append("an absent value is expected, but the form is not `member`")
+    uri = "urn:pgspec:case:absent"
+    problems.extend(str(v) for v in lint(uri, expect["type"], Documents({uri: expect["type"]})))
+    return problems
+
+
+@pytest.mark.parametrize("path", CASES, ids=[p.stem for p in CASES])
+def test_an_absent_value_is_expected_only_of_a_member(path: Path) -> None:
+    assert _absent_problems(_case(path)) == []
+
+
+def test_the_suite_expects_absent_values_and_empty_lists() -> None:
+    cases = [_case(path) for path in CASES]
+    absent = [c for c in cases if cast("dict[str, JsonValue]", c["expect"])["outcome"] == "absent"]
+    empty: JsonValue = {"type": "array", "maxItems": 0}
+    typed = [
+        c
+        for c in cases
+        if empty in json_values(cast("dict[str, JsonValue]", c["expect"]).get("type"))
+    ]
+    assert len(absent) >= 3
+    assert len(typed) >= 3
+
+
+def test_an_absent_value_outside_a_member_is_reported() -> None:
+    case: dict[str, JsonValue] = {
+        "given": {"language": "cel", "expression": "${ input.note }", "form": "manifest-string"},
+        "expect": {"outcome": "absent", "type": {"type": "string"}},
+    }
+    assert _absent_problems(case) == ["an absent value is expected, but the form is not `member`"]
+    given = cast("dict[str, JsonValue]", case["given"])
+    given["form"] = "member"
+    assert _absent_problems(case) == []
+    case["expect"] = {"outcome": "absent", "type": {"type": "string", "maxItems": 1}}
+    assert _absent_problems(case) != []
+
+
+def json_values(value: JsonValue) -> list[JsonValue]:
+    """Return ``value`` and every value nested in it, depth first."""
+    found: list[JsonValue] = [value]
+    if isinstance(value, dict):
+        for item in value.values():
+            found.extend(json_values(item))
+    elif isinstance(value, list):
+        for item in value:
+            found.extend(json_values(item))
+    return found

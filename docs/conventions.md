@@ -97,6 +97,19 @@ Changing the expected result of an existing conformance case is breaking, unless
 
 Enforcement: review-only. The [RFC process](../rfcs/README.md#when-an-rfc-is-required) says which of these changes need an RFC.
 
+### Defects found by an engine
+
+An engine that runs the suite can find a case whose expected result it believes is wrong. Such a report is handled as follows.
+
+- **What the engine reports.** The report gives the `id` of the case, the output the engine produced for it, and the requirement the engine reads, by its identifier or the link to its anchor, with the reading that leads to its output. A report without the requirement is a question, not a defect.
+- **Who decides.** The maintainer decides whether the case, the requirement or the engine is wrong, as [GOVERNANCE.md](../GOVERNANCE.md) says. No engine's result settles the question: the requirement does.
+- **What needs an RFC.** A case that plainly contradicts the requirement it states is corrected as a defect, without an RFC: the requirement stays as written and the case is brought into agreement with it. Any other change of the expected result of a case needs an RFC ([`rfcs/README.md`](../rfcs/README.md#when-an-rfc-is-required)), and is a [breaking change](#conformance-suite).
+- **What version the correction gets.** The correction ships in the next release: a patch release when it is not breaking, and a release that increases the minor version when it is, as [Versioning](#versioning) says while the major version is 0. Every such release is published with the digest of its artefact ([Recording the digest of a release](consuming-the-spec.md#recording-the-digest-of-a-release)), and its changelog entry names the corrected case.
+- **What an engine pins meanwhile.** Until the corrected release is published, an engine pins the release whose suite it passes, and moves to the corrected release once it is published. Engines do not patch cases locally: a case that an engine changed, skipped or replaced is a case it did not pass, and an engine that does not pass every active case of a release can claim no more than [partial conformance](../conformance/README.md#partial-conformance) to it ([Claiming conformance](../conformance/README.md#claiming-conformance)).
+- **No case is weakened.** A correction never deletes a case and never makes it accept more than the requirement allows, for example by turning an exact comparison into a subset or by removing an expected diagnostic. When the requirement changes, the case changes with it and the new requirement gets cases of its own.
+
+Enforcement: review-only.
+
 ## Writing schemas
 
 ### Dialect, identifier and location
@@ -316,3 +329,4 @@ Enforcement: `scripts/verify.sh` checks that what is in the repository is consis
 | Schema-level validation cases are met by schema validation | `PGC006` |
 | A validation case expects `PGV058` for every number of a manifest that canonical JSON changes | `PGC010` |
 | A change brings its cases, examples and changelog entry | Review-only |
+| Handling of a defect that an engine finds in a case | Review-only |

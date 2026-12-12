@@ -102,6 +102,11 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-agent-tools-of-two-packages-resolve-a-private-name-apart",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-branch-condition-evaluation-fails",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
@@ -212,6 +217,16 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-map-cancellation-during-the-fan-out",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-concurrency-of-one-starts-a-single-item",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-map-entry-starts-up-to-its-concurrency",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
@@ -222,7 +237,22 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-map-failing-item-handled-in-the-body",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-failing-item-without-on-error-fails-the-run",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-map-item-completes-and-the-next-starts",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-item-completes-while-every-item-has-started",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
@@ -233,6 +263,11 @@
     },
     {
       "id": "decide-map-over-an-empty-list-completes-at-once",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-map-over-an-empty-step-output-routes-on",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
@@ -342,7 +377,22 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-set-adds-a-member-from-a-step-output",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-set-assignment-evaluation-fails",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-set-assignments-read-the-state-before-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-set-in-map-items-sees-the-state-of-the-item-before",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
@@ -472,6 +522,46 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "expression-absent-last-field-of-a-present-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-not-for-a-larger-expression",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-not-in-a-template",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-not-in-a-whole-position",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-null-is-not-absent",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-object-on-the-path",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-optional-field-left-out",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-absent-optional-field-present",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
       "id": "expression-bounds-arithmetic-double-drops-bounds",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
@@ -548,6 +638,26 @@
     },
     {
       "id": "expression-bounds-unary-minus-drops-bounds",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-empty-list-concatenation-of-two",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-empty-list-field-of-an-object",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-empty-list-item-of-a-list",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-empty-list-literal-type",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
@@ -3794,6 +3904,16 @@
       "reason": "cites rules the reference checker does not implement: PGV012"
     },
     {
+      "id": "validation-judge-connection-not-bound",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
+      "id": "validation-judge-replaces-the-model-connection-of-the-metric-skill",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment), which is not read"
+    },
+    {
       "id": "validation-lockfile-matches",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
@@ -4594,7 +4714,17 @@
       "reason": "cites rules the reference checker does not implement: PGV120"
     },
     {
+      "id": "validation-skill-code-function-missing-from-the-code-is-not-static",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
       "id": "validation-skill-code-include-missing",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-skill-code-source-path-relative-to-the-package-root",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
     },
@@ -4810,10 +4940,10 @@
     }
   ],
   "totals": {
-    "cases": 1039,
+    "cases": 1065,
     "pass": 393,
     "fail": 0,
-    "skip": 646,
+    "skip": 672,
     "error": 0
   }
 }

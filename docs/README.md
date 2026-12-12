@@ -89,6 +89,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [The type profile](../profiles/json-schema-profile.md) — the subset of JSON Schema 2020-12 in which every type is written, its portable regular expressions, and assignability.
 - [The expression profile](../profiles/expression-cel.md) — the restricted CEL of expressions: grammar, types, scopes, functions, evaluation and diagnostics.
 - [Assignability](../profiles/assignability.md) — normative: the algorithm that decides whether one type is assignable to another, its conservative cases and its limits.
+- [Normalisation of derived schemas](../profiles/normalisation.md) — normative: how an engine rewrites a schema that a library derives from a native type into a profile schema, and what it rejects, with the code and the fix for each rejection.
 - [`json-schema-profile.schema.json`](../profiles/json-schema-profile.schema.json) — the meta-schema of the type profile.
 
 ## Conformance

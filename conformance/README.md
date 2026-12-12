@@ -203,10 +203,11 @@ expect:
 | --- | --- | --- |
 | `given.language` | yes | The identifier of the expression language, in kebab-case. |
 | `given.expression` | yes | The text of the expression. |
-| `given.form` | no | `expression`, the default: `given.expression` is one expression without `${` and `}`. `manifest-string`: it is a string as written in a manifest, a whole value, a template or a literal. |
+| `given.form` | no | `expression`, the default: `given.expression` is one expression without `${` and `}`. `manifest-string`: it is a string as written in a manifest, a whole value, a template or a literal. `member`: it is such a string written as the value of a member of an object in a manifest. |
 | `given.variables` | no | A map from the name of each variable to its `type` and its `value`, and `valueOutsideType: true` for a value that is deliberately not of its type. |
-| `expect.outcome` | yes | `value`, `type-error` or `evaluation-error`. |
-| `expect.value`, `expect.type` | with the outcome `value` | The value the expression evaluates to, and the type that type checking assigns to the expression. |
+| `expect.outcome` | yes | `value`, `absent`, `type-error` or `evaluation-error`. |
+| `expect.value` | with the outcome `value` | The value the expression evaluates to. |
+| `expect.type` | with the outcome `value` or `absent` | The type that type checking assigns to the expression. |
 | `expect.code` | with an error outcome | The code of the diagnostic that reports the error. |
 
 The case format does not define an expression language. The language is a field, and the expression is an opaque string that only an engine that knows the language interprets. The identifiers of languages are assigned by the expression-language profile in [`profiles/`](../profiles/README.md) once it is published. By default the expression is given without the `${` and `}` that mark an expression inside a manifest: those belong to manifests, not to the language. A case that tests the embedding itself — a template, an unclosed `${`, a value interpolated into text — sets `form: manifest-string` and gives the string as a manifest holds it; the profile of the language defines how such a string is divided. Its type and value are those of the manifest field that holds it: the string of a template, the value of a whole value.
@@ -216,10 +217,21 @@ A `type`, of a variable or of the expected value, is a JSON Schema within the ty
 The engine first type-checks the expression in an environment in which each variable has its declared type, without looking at any value, and then, if that succeeds, evaluates it with the given values. The case passes when:
 
 - **`value`**: type checking succeeds, the type it assigns to the expression is equivalent to `expect.type` — each is assignable to the other under the type profile — and evaluation yields a value that is equal to `expect.value`.
+- **`absent`**: type checking succeeds, the type it assigns is equivalent to `expect.type` as for `value`, and evaluation yields no value: the member that holds the string is left out of its object.
 - **`type-error`**: type checking rejects the expression and reports a diagnostic with the code `expect.code`. This is a static error: the engine MUST report it from the declared types alone, and it would report it whatever the values were.
 - **`evaluation-error`**: type checking succeeds, and evaluation with the given values fails and reports a diagnostic with the code `expect.code`. This is a run-time error: it depends on the values.
 
 An engine that reports the right code at the wrong stage fails the case. Only the code of an error is compared. A pointer is not, because an expression is a string and not a document.
+
+#### Absent values
+
+A whole value that is a plain path and is the value of a member of an object in a manifest may read a field that may be absent, and its value is then **absent**: the member is left out of the object, as if it had not been written ([Plain paths](../profiles/expression-cel.md#plain-paths)). Absent is not a JSON value, and in particular it is not `null`, so `expect.value` cannot state it. A case states it with the outcome `absent`, which has a `type` and no `value`.
+
+Whether a value can be absent depends on where the string stands, so a case that expects `absent` MUST set `form: member`: the string is then the value of a member of an object in a manifest, read as with `manifest-string`, and the exception of the profile for absent fields applies to it. A string of the form `member` that is a template or a literal, or a whole value that is not a plain path, is checked and evaluated as with `manifest-string`; its result is a value or an error, never `absent`. With the forms `expression` and `manifest-string` the position is the whole of a position, in which a field that may be absent is read only after a presence test. The schema cannot relate `expect.outcome` to `given.form`; the tests of the checking tools check the rule for every case of the suite.
+
+#### The type of an empty list
+
+The empty list literal `[]` has a list type without an element type: it has a common type with every list ([Operators and calls](../profiles/expression-cel.md#operators-and-calls)), and the conversion of types to JSON Schema in the profile gives it no `items`. A case writes that type, the type of an expression whose only value is the empty list, as `{type: array, maxItems: 0}`: the schema that admits exactly the empty list and is assignable to every list type. A runner compares it with the type its engine assigns as with any other type: the engine's type of an empty list is equivalent to it when each is assignable to the other. An expression whose type is a list with a known element type, such as `input.items.slice(2, 2)`, has that type, even when its value is the empty list.
 
 ### `decide`
 
@@ -297,7 +309,7 @@ The checker of this repository is not an engine, but it validates documents agai
 
 ## Self-tests
 
-[`selftest/`](selftest) holds two cases for each active type, one for the context a validation case can give and one for the `expected` member of a diagnostic. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
+[`selftest/`](selftest) holds two cases for each active type, plus three: one for the context a validation case can give, one for the `expected` member of a diagnostic, and one for an expression case that expects an absent value. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
 
 - Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
 - Their expectations are arbitrary. No engine could produce them, and none is asked to.

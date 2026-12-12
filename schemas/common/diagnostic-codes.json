@@ -1374,6 +1374,30 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGM009": {
+      "title": "Normalisation pair gives a schema outside the type profile",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM010": {
+      "title": "Normalisation pair names a code that is not registered",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM011": {
+      "title": "Normalisation pairs are missing, empty or malformed",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGM012": {
+      "title": "Normalisation pairs and the rules of normalisation disagree",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGE001": {
       "title": "Example is not in a directory listed in the index",
       "severity": "error",

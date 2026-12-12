@@ -14,6 +14,17 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Ho
 
 The maintainer reviews pull requests and decides whether they are merged. Expect questions and requests for changes; that is the normal course of a review, not a rejection.
 
+## When an engine fails a conformance case
+
+An engine that fails a case of the suite may have found a defect in the engine, in the case or in the requirement the case exercises. The procedure is in [Defects found by an engine](docs/conventions.md#defects-found-by-an-engine). In short:
+
+1. **Report it in an issue**, with the `id` of the case, the output the engine produced (the diagnostics, the value or the commands, in the form the result format gives them), and the requirement the engine reads, by its identifier or the link to its anchor, with the reason it reads it that way.
+2. **The maintainer decides**, as [GOVERNANCE.md](GOVERNANCE.md) says, whether the case or the engine is wrong. A case that plainly contradicts the requirement it states is corrected by pull request, without an RFC. Any other change of an expected result needs an [RFC](rfcs/README.md).
+3. **The correction is released** with the digest of its artefact, in a patch release, or in a minor release when it is breaking.
+4. **Meanwhile the engine pins the release it passes**, and moves to the corrected release once it is published. An engine does not change, skip or replace a case of the release it pins.
+
+A case is never weakened or deleted to settle such a report: it is corrected so that it asks what the requirement says, and a requirement that changes gets cases of its own.
+
 ## Writing
 
 The conventions for schemas, naming, diagnostics and versioning are in [`docs/conventions.md`](docs/conventions.md).

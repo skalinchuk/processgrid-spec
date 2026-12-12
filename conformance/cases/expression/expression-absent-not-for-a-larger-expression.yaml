@@ -1,0 +1,56 @@
+formatVersion: 1
+id: expression-absent-not-for-a-larger-expression
+type: expression
+title: A member that is not a plain path needs a presence test
+description: The exception for absent values holds for a whole value that is a plain path only. `input.note + '!'` is a larger expression, so reading the optional field without a presence test is the type error PGX205, although the string is the value of a member.
+tags:
+  - absent
+  - plain-paths
+  - types
+rules:
+  - profiles/expression-cel.md#plain-paths
+  - conformance/README.md#absent-values
+given:
+  language: cel
+  expression: ${ input.note + '!' }
+  form: member
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          note:
+            type: string
+            maxLength: 200
+          courier:
+            type: object
+            properties:
+              name:
+                type: string
+              trackingId:
+                type: string
+            required:
+              - name
+            additionalProperties: false
+          closedAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          urgent:
+            type: boolean
+        required:
+          - sampleId
+          - closedAt
+          - urgent
+        additionalProperties: false
+      value:
+        sampleId: S-004211
+        closedAt: null
+        urgent: false
+        note: Keep cold.
+expect:
+  outcome: type-error
+  code: PGX205

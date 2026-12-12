@@ -1,0 +1,16 @@
+formatVersion: 1
+id: expression-example-absent-with-value
+type: expression
+title: "Example: an absent value that is also given a value"
+description: >-
+  An example of a document the case format rejects. Absent is not a value: an expectation of
+  an absent value has a type and no value, not even null.
+given:
+  language: example-language
+  expression: "<<not an expression: synthetic text>>"
+  form: member
+expect:
+  outcome: absent
+  value: null
+  type:
+    type: string

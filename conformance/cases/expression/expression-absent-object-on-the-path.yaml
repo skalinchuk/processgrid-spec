@@ -1,0 +1,55 @@
+formatVersion: 1
+id: expression-absent-object-on-the-path
+type: expression
+title: An absent object on the path makes the whole value absent
+description: The plain path `input.courier.trackingId` passes through the optional object `courier`, which is absent. A field on the path is absent, so the value of the member is absent, not an error and not null.
+tags:
+  - absent
+  - plain-paths
+rules:
+  - profiles/expression-cel.md#plain-paths
+  - conformance/README.md#absent-values
+given:
+  language: cel
+  expression: ${ input.courier.trackingId }
+  form: member
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          note:
+            type: string
+            maxLength: 200
+          courier:
+            type: object
+            properties:
+              name:
+                type: string
+              trackingId:
+                type: string
+            required:
+              - name
+            additionalProperties: false
+          closedAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          urgent:
+            type: boolean
+        required:
+          - sampleId
+          - closedAt
+          - urgent
+        additionalProperties: false
+      value:
+        sampleId: S-004211
+        closedAt: null
+        urgent: false
+expect:
+  outcome: absent
+  type:
+    type: string

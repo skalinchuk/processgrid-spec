@@ -1,0 +1,58 @@
+formatVersion: 1
+id: expression-absent-optional-field-present
+type: expression
+title: A member whose plain path reads a present optional field has its value
+description: 'The same member as in `expression-absent-optional-field-left-out`, with the optional field present: the value is the field''s value, and the type is the schema of the location.'
+tags:
+  - absent
+  - plain-paths
+rules:
+  - profiles/expression-cel.md#plain-paths
+  - conformance/README.md#absent-values
+given:
+  language: cel
+  expression: ${ input.note }
+  form: member
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          note:
+            type: string
+            maxLength: 200
+          courier:
+            type: object
+            properties:
+              name:
+                type: string
+              trackingId:
+                type: string
+            required:
+              - name
+            additionalProperties: false
+          closedAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          urgent:
+            type: boolean
+        required:
+          - sampleId
+          - closedAt
+          - urgent
+        additionalProperties: false
+      value:
+        sampleId: S-004211
+        closedAt: null
+        urgent: false
+        note: Keep cold.
+expect:
+  outcome: value
+  value: Keep cold.
+  type:
+    type: string
+    maxLength: 200

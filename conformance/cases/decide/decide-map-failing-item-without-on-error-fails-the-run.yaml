@@ -1,0 +1,304 @@
+formatVersion: 1
+id: decide-map-failing-item-without-on-error-fails-the-run
+type: decide
+title: An item failure that nothing handles fails the map step and the run
+description: 'Item 1''s skill fails finally; neither the body nor the map step has `onError`. The item''s scope instance fails, the running item 2 is cancelled with the reason `join`, join-map counts one completed, one failed and one cancelled, and the map step fails with the item''s error unchanged. That failure is final: the map''s timeout timer is cancelled and, without `onError`, the root scope instance fails, so the run fails with the same error.'
+tags:
+  - map
+  - failure
+  - cancellation
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-2
+  - I-STATE-3
+  - I-MAP-2
+  - I-SCOPE-2
+  - I-ERROR-1
+  - I-CANCEL-1
+  - I-MAP-4
+  - I-MAP-7
+  - I-MAP-8
+  - I-FINAL-1
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: map
+            items: ${ input.aliquots }
+            as: aliquotId
+            concurrency: 2
+            body:
+              start: prep
+              steps:
+                prep:
+                  kind: skill
+                  uses: prepare-aliquot@^2
+                  with:
+                    aliquotId: ${ aliquotId }
+                  next: itemDone
+                itemDone:
+                  kind: end
+                  output: ${ steps.prep.output }
+            next: accept
+            timeout: 1h
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/prepare-aliquot.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: prepare-aliquot
+        version: 2.0.1
+      spec:
+        description: Prepares one aliquot of a sample.
+        input:
+          type: object
+          properties:
+            aliquotId:
+              type: string
+          required:
+            - aliquotId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            aliquotId:
+              type: string
+            volumeMl:
+              type: number
+          required:
+            - aliquotId
+            - volumeMl
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:3c9d831ba0ee2c9c5e605e9f360580b9aea8a07fb8afd241927ae85fce2c362a
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.prepare_aliquot
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:551e3562561df149696e88c928581ef5f70b43972ca81adcfacda417c25116f4
+      input:
+        sampleId: S-004211
+        matrix: soil
+        aliquots:
+          - S-004211-A
+          - S-004211-B
+          - S-004211-C
+      pins:
+        - from: lab-analysis
+          reference: prepare-aliquot@^2
+          kind: Skill
+          package: lab-analysis
+          name: prepare-aliquot
+          version: 2.0.1
+          digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1
+      attempt: 1
+      kind: map
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: measure#1/timeout
+      duration: 3600000
+      fireAt: '2026-03-02T10:15:00Z'
+    - type: map.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1
+      items:
+        - S-004211-A
+        - S-004211-B
+        - S-004211-C
+      concurrency: 2
+    - type: step.scheduled
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1[0]/prep#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      input:
+        aliquotId: S-004211-A
+      invocation:
+        idempotencyKey: run-7c41a2/measure#1[0]/prep#1
+    - type: step.scheduled
+      sequence: 6
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1[1]/prep#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      input:
+        aliquotId: S-004211-B
+      invocation:
+        idempotencyKey: run-7c41a2/measure#1[1]/prep#1
+    - type: step.completed
+      sequence: 7
+      time: '2026-03-02T09:15:01Z'
+      activation: measure#1[0]/prep#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-A
+        volumeMl: 1.5
+    - type: step.scheduled
+      sequence: 8
+      time: '2026-03-02T09:15:01Z'
+      cause: 7
+      activation: measure#1[0]/itemDone#1
+      attempt: 1
+      kind: end
+    - type: step.completed
+      sequence: 9
+      time: '2026-03-02T09:15:01Z'
+      cause: 7
+      activation: measure#1[0]/itemDone#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-A
+        volumeMl: 1.5
+    - type: step.scheduled
+      sequence: 10
+      time: '2026-03-02T09:15:01Z'
+      cause: 9
+      activation: measure#1[2]/prep#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      input:
+        aliquotId: S-004211-C
+      invocation:
+        idempotencyKey: run-7c41a2/measure#1[2]/prep#1
+    - type: step.failed
+      sequence: 11
+      time: '2026-03-02T09:15:02Z'
+      activation: measure#1[1]/prep#1
+      attempt: 1
+      error:
+        type: execution-failed
+        message: The pipette jammed.
+expect:
+  commands:
+    - type: cancel-step
+      cause: 11
+      activation: measure#1[2]/prep#1
+      reason: join
+    - type: join-map
+      cause: 11
+      activation: measure#1
+      completed: 1
+      failed: 1
+      cancelled: 1
+    - type: fail-step
+      cause: 11
+      activation: measure#1
+      attempt: 1
+      error:
+        type: execution-failed
+        message: The pipette jammed.
+    - type: cancel-timer
+      cause: 14
+      timer: measure#1/timeout
+    - type: fail-run
+      cause: 14
+      error:
+        type: execution-failed
+        message: The pipette jammed.
+  order: ordered
