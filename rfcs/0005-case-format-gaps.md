@@ -9,7 +9,7 @@
 
 ## Summary
 
-An expression case of the conformance suite cannot state two results that the expression profile defines: a whole value whose plain path reads an absent field, which is absent rather than `null`, and the static type of the empty list literal, which has no element type. This RFC adds to the case format the form `member` of `given.form` and the outcome `absent` of `expect`, and fixes how a case writes the type of an empty list. It affects authors of conformance cases and the runners of engines, for which it is breaking.
+An expression case of the conformance suite cannot state two results that the expression profile defines: a whole value whose plain path reads an absent field, which is absent rather than `null`, and the static type of the empty list literal, which has no element type. This RFC adds to the case format the form `member` of `given.form` and the outcome `absent` of `expect`, and fixes how a case writes the type of an empty list. It affects authors of conformance cases and the runners of engines, for which it is breaking. It also records a change of the same release to how a reported diagnostic without `source` is compared, which changes the verdict of a case that gives files beside its one manifest ([Compatibility](#a-reported-diagnostic-without-source)).
 
 ## Motivation
 
@@ -59,13 +59,23 @@ A valid case: [`examples/valid/conformance-case/expression-example-absent.yaml`]
 
 ## Compatibility
 
-Every existing case keeps its meaning and its result; manifests and engines are not affected.
+Every existing case keeps its meaning and its expected result; manifests and engines are not affected. One rule of the comparison of a reported diagnostic changes the verdict of a case shape that 0.1.0 admitted; see [A reported diagnostic without `source`](#a-reported-diagnostic-without-source).
 
 **Breaking for runners.** A runner validates cases with the [`case.schema.json`](../conformance/case.schema.json) of the release it runs ([The case format](../conformance/README.md#the-case-format)), and the schema of this release accepts `form: member` and `outcome: absent`. A runner written for 0.1.0 therefore reads the new cases without an error and decides them by the logic it has: it may treat `member` as one of the forms it knows and `absent` as some outcome it knows, and so pass an engine that writes `null` for an absent value, or fail one that leaves the member out. Nothing in the format makes it refuse a value it does not implement. An existing runner is then no longer correct, which [the conventions](../docs/conventions.md#conformance-suite) define as a breaking change of the conformance suite; the change is marked **Breaking**, and while the major version is 0 it increases the minor version. A runner that claims conformance to a release with these cases has to implement both values before it runs the suite of that release.
 
 **`formatVersion` stays `1`.** Increasing it would make an old runner report every case of the suite as `error`, the hundreds it reads correctly included, for two values that appear in a dozen cases; and no member that a case of the previous format can hold changes its meaning. The case format says so: `formatVersion` increases when the meaning of what the previous format admitted changes, and a change that only adds members or values is a breaking change for runners instead ([`formatVersion`](../conformance/README.md#envelope)). The same choice was made for the member `expected` of an expected diagnostic ([RFC 0003](0003-discriminator-diagnostic.md)).
 
 The type of an empty list, `{type: array, maxItems: 0}`, needs no new member: it is a type within the type profile, which an existing runner already compares by equivalence. In the expression profile, the conversion of the empty list's type had no entry before, so giving it one requires nothing that was required. Its reverse gives a type to a schema that had none: an expression that reads a value of the schema `{type: array, maxItems: 0}` without `items` was `PGX217` and is now well-typed. That is a change of the outcome of type checking, and so part of what is breaking in this change.
+
+### A reported diagnostic without `source`
+
+The same release settles how a reported diagnostic without a `source` is compared ([Validation](../conformance/README.md#validation)): it is taken to be about the only document of the case, counting manifests and files of [`given.files`](../conformance/README.md#context-beyond-the-manifests) together, and when the case gives more than one document it matches no expected diagnostic. In 0.1.0 it was taken to be about the only *manifest*, whatever files the case also gave.
+
+**The verdict of an admissible case changes.** A case gives one manifest, `processes/report.yaml`, and one file, `skills/measure.yaml`, and expects an error on the manifest with `source: processes/report.yaml`. An engine reports the same code at the same pointer without `source`. Under 0.1.0 the runner takes the diagnostic to be about the only manifest, and the case passes; under 0.2.0 the case gives two documents, the diagnostic matches nothing, and the case fails — and, with `additionalDiagnostics: forbidden`, the diagnostic is also one that is not expected. A runner that applies the rule of 0.1.0 passes an engine that the suite of 0.2.0 fails, so the rule is **Breaking for runners**, and an engine that leaves out `source` in such a case has to add it.
+
+The rule of 0.1.0 is not kept. Defaulting to the only manifest can credit a diagnostic about a file to the manifest: when the engine reports, without `source`, a problem it found in `skills/measure.yaml` at a pointer that the manifest happens to share, the runner of 0.1.0 matches it with the expected error on the manifest, and the case passes for the wrong document.
+
+`formatVersion` stays `1` for this rule as well. What a case states, and what it means, is unchanged; only the scoring of an engine's output against it changes, as with the new values of `expect` of expression cases ([`formatVersion`](../conformance/README.md#envelope)).
 
 ## Alternatives
 
