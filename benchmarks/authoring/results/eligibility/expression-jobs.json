@@ -12388,14 +12388,15 @@
             "matrix": {
               "type": "string",
               "enum": [
-                "air",
-                "food",
+                "water",
                 "soil",
-                "water"
+                "air",
+                "food"
               ]
             },
             "grams": {
-              "type": "number"
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [
@@ -12511,14 +12512,15 @@
             "matrix": {
               "type": "string",
               "enum": [
-                "air",
-                "food",
+                "water",
                 "soil",
-                "water"
+                "air",
+                "food"
               ]
             },
             "grams": {
-              "type": "number"
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [
@@ -21612,7 +21614,8 @@
               "type": "string"
             },
             "volumeMicrolitres": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "discarded": {
               "type": "boolean"
@@ -21690,7 +21693,8 @@
               "type": "string"
             },
             "volumeMicrolitres": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "discarded": {
               "type": "boolean"
@@ -21800,7 +21804,8 @@
               "type": "string"
             },
             "volumeMicrolitres": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "discarded": {
               "type": "boolean"
@@ -22215,7 +22220,8 @@
               "type": "string"
             },
             "volumeMicrolitres": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "discarded": {
               "type": "boolean"
@@ -22293,7 +22299,8 @@
               "type": "string"
             },
             "volumeMicrolitres": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "discarded": {
               "type": "boolean"
@@ -22403,7 +22410,8 @@
               "type": "string"
             },
             "volumeMicrolitres": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "discarded": {
               "type": "boolean"
