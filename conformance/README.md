@@ -89,7 +89,7 @@ A case cannot refer to a manifest in another file. Embedding was chosen over ref
 
 ### Comparing JSON values
 
-Where this document says that two values are **equal**, it means equality of JSON data: `null`, booleans and strings are equal when they are identical; numbers are equal when they are mathematically equal, so `1` and `1.0` are equal; arrays are equal when they have the same length and equal items at each position; objects are equal when they have the same member names and equal values for each name, whatever the order of the members.
+Where this document says that two values are **equal**, it means equality of JSON data: `null` and booleans are equal when they are identical; strings are equal when they are the same sequence of Unicode code points, with no normalisation, so a composed and a decomposed form of one character are not equal; numbers are equal when they are mathematically equal, so `1` and `1.0` are equal; arrays are equal when they have the same length and equal items at each position; objects are equal when they have the same member names and equal values for each name, whatever the order of the members.
 
 ### `validation`
 
@@ -141,7 +141,7 @@ The engine validates the given manifests statically, without executing anything.
 2. **Expected diagnostics.** For every expected diagnostic, the engine reports a diagnostic with the same `code`, the same `pointer` and the same `source`. Where the expected diagnostic gives a `severity`, the reported one has that severity too. Where it gives an `expected`, the reported one has an `expected` member that is [equal](#comparing-json-values) to it.
 3. **No others.** With `additionalDiagnostics: forbidden`, every reported diagnostic of severity `error` or `warning` is matched by an expected diagnostic in the sense of rule 2. With `allowed`, this rule does not apply.
 
-In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; a runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `actual` and `fix` of a diagnostic are never compared, and `expected` only where the case states it. Diagnostics of severity `info` are never a reason for a case to fail.
+In these rules the `code` and the `pointer` are compared as strings. A reported diagnostic without a `source` is taken to be about the only manifest of the case; when the case gives more than one manifest, such a diagnostic matches no expected diagnostic. A runner maps whatever its engine uses to identify a document to the name of the manifest. The reported diagnostics are compared as a set: a diagnostic that is reported twice counts once. The `message`, `actual` and `fix` of a diagnostic are never compared, and `expected` only where the case states it. A reported diagnostic of severity `info` is never a reason for a case to fail: rule 3 does not count it. An expected diagnostic of severity `info` is still compared by rule 2, and the case fails when it is not reported.
 
 #### The `expected` member of a diagnostic
 
@@ -221,7 +221,7 @@ The engine first type-checks the expression in an environment in which each vari
 - **`type-error`**: type checking rejects the expression and reports a diagnostic with the code `expect.code`. This is a static error: the engine MUST report it from the declared types alone, and it would report it whatever the values were.
 - **`evaluation-error`**: type checking succeeds, and evaluation with the given values fails and reports a diagnostic with the code `expect.code`. This is a run-time error: it depends on the values.
 
-An engine that reports the right code at the wrong stage fails the case. Only the code of an error is compared. A pointer is not, because an expression is a string and not a document.
+An engine that reports the right code at the wrong stage fails the case. Only the code of an error is compared: the case passes when one of the diagnostics the engine reports at that stage has the code, whatever else it reports. A pointer is not, because an expression is a string and not a document.
 
 #### Absent values
 
