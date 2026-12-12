@@ -4128,6 +4128,11 @@
       "reason": "gives context beyond the manifests (files), which is not read"
     },
     {
+      "id": "validation-reading-quoted-comment-in-expression",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
       "id": "validation-reading-quoted-conditional",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
@@ -4139,6 +4144,11 @@
     },
     {
       "id": "validation-reading-two-documents",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-reading-unquoted-comment-in-expression",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
     },
@@ -4950,10 +4960,10 @@
     }
   ],
   "totals": {
-    "cases": 1067,
+    "cases": 1069,
     "pass": 393,
     "fail": 0,
-    "skip": 674,
+    "skip": 676,
     "error": 0
   }
 }

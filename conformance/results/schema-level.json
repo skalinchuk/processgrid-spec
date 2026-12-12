@@ -4417,6 +4417,11 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
     {
+      "id": "validation-reading-quoted-comment-in-expression",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-reading-quoted-conditional",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
@@ -4428,6 +4433,11 @@
     },
     {
       "id": "validation-reading-two-documents",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-unquoted-comment-in-expression",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
@@ -5252,10 +5262,10 @@
     }
   ],
   "totals": {
-    "cases": 1067,
+    "cases": 1069,
     "pass": 91,
     "fail": 0,
-    "skip": 976,
+    "skip": 978,
     "error": 0
   }
 }

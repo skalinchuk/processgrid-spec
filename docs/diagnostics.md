@@ -95,7 +95,7 @@ A [validation case](../conformance/README.md#the-expected-member-of-a-diagnostic
 
 ## Quoting an expression
 
-The most common reason that a YAML manifest cannot be read at all is an expression written without quotes: the `: ` of a conditional or of a map literal ends the plain scalar, and an expression inside a flow collection breaks the collection ([Quoting expressions](manifests/common.md#reading-a-manifest)). The YAML error that results names a mapping or a flow collection, not the expression, so the fix of this diagnostic is defined here.
+The most common reason that a YAML manifest cannot be read at all is an expression written without quotes: the `: ` of a conditional or of a map literal ends the plain scalar, and an expression inside a flow collection breaks the collection ([Quoting expressions](manifests/common.md#reading-a-manifest)). The YAML error that results names a mapping or a flow collection, not the expression, so the fix of this diagnostic is defined here. An unquoted ` #` does not stop the file from being read: YAML takes the rest of the line as a comment, and the expression that is cut off is a `${` without its closing `}`, reported as [`PGX007`](../profiles/expression-cel.md#codes) at the string; no fix is defined for that case.
 
 When a file of manifests cannot be parsed as YAML ([PGV001](validation.md#pgv001)) and the line on which the YAML parser reports the error holds `${`, the diagnostic MUST carry a `fix` whose `description` says to quote the string that holds the expression on that line, and names the line. It carries no `replacement`: the document has no data that a pointer could address. When the line holds no `${`, the fix MUST NOT say to quote an expression; the fix of `PGV001` then stays the one its rule gives.
 

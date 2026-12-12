@@ -30,7 +30,7 @@ An expression reads variables, called scopes: `input`, the input of the run; `st
 
 Every expression is checked before anything runs: each field it reads must exist in the type of its scope.
 
-In YAML, quote a string that holds an expression when it contains `: ` (a colon and a space) or is written inside a YAML flow collection (`[ … ]` or `{ … }`): `when: "${ … ? … : … }"`. Unquoted, the `: ` ends the YAML string and the file cannot be read. Double quotes are simplest.
+In YAML, quote a string that holds an expression when it contains `: ` (a colon and a space) or ` #` (a space and a hash), or is written inside a YAML flow collection (`[ … ]` or `{ … }`): `when: "${ … ? … : … }"`, `label: "${ … '#' … }"`. Unquoted, the `: ` ends the YAML string and the file cannot be read, and the ` #` starts a comment that cuts the expression off. Double quotes are simplest.
 
 ## How to answer
 

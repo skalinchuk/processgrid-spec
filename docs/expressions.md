@@ -26,7 +26,7 @@ A string of a manifest is one of three things ([Embedding in manifests](../profi
 | `Write $${ x } literally` | a literal, with the escape `$${` | the string `Write ${ x } literally` |
 | `ready for analysis` | a literal | itself |
 
-A string that holds an expression is quoted in YAML when it contains `: ` or is written inside a YAML flow collection: `when: "${ input.urgent ? 'high' : 'normal' }"`, `output: "${ {'vialId': input.vialId} }"`. Without the quotes the `: ` of a conditional or a map literal ends the YAML scalar and the file cannot be read ([Quoting expressions](manifests/common.md#reading-a-manifest)).
+A string that holds an expression is quoted in YAML when it contains `: ` or ` #`, or is written inside a YAML flow collection: `when: "${ input.urgent ? 'high' : 'normal' }"`, `output: "${ {'vialId': input.vialId} }"`, `label: "${ 'vial #' + input.vialId }"`. Without the quotes the `: ` of a conditional or a map literal ends the YAML scalar and the file cannot be read, and a ` #` starts a YAML comment that cuts the expression off, leaving a `${` without its `}` (`PGX007`) ([Quoting expressions](manifests/common.md#reading-a-manifest)).
 
 A template interpolates strings, integers, numbers, booleans and values of a string enumeration only; an object or a list in a template is a static error (`PGX216`), and is converted explicitly where a conversion exists. A number is written as [`string(double)`](../profiles/expression-cel.md#conversions) writes it, in the form of ECMAScript and RFC 8785, so that a template gives the same text on every engine: `0.5`, `100`, `1e+21`.
 

@@ -1,0 +1,28 @@
+formatVersion: 1
+id: validation-reading-unquoted-comment-in-expression
+type: validation
+title: An unquoted expression that contains a space and a hash
+description: 'The value `${ ''vial #'' + input.vialId }` is written without quotes. In a plain YAML scalar, ` #` starts a comment, so the file is read without an error and the value of `label` is the string `${ ''vial`. That string holds a `${` without its closing `}`, a syntax error of the embedding reported at the string (PGX007). The file can be parsed, so PGV001 is not reported and no quoting fix is defined. Exercises Quoting expressions in YAML (docs/manifests/common.md#reading-a-manifest) and PGX007.'
+tags:
+  - reading
+  - expressions
+rules:
+  - docs/manifests/common.md#reading-a-manifest
+  - PGX007
+given:
+  manifests:
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+  files:
+    processes/label-vial.yaml: "apiVersion: processgrid/v1alpha1\nkind: Process\nmetadata:\n  name: label-vial\n  version: \"1.0.0\"\nspec:\n  input:\n    type: object\n    properties:\n      vialId:\n        type: string\n    required:\n      - vialId\n    additionalProperties: false\n  output:\n    type: object\n    properties:\n      label:\n        type: string\n    required:\n      - label\n    additionalProperties: false\n  start: done\n  steps:\n    done:\n      kind: end\n      output:\n        label: ${ 'vial #' + input.vialId }\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGX007
+      pointer: /spec/steps/done/output/label
+      source: processes/label-vial.yaml
+      severity: error
