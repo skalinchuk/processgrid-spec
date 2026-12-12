@@ -1501,7 +1501,7 @@
       "definedIn": "tools/README.md#finding-codes"
     },
     "PGC004": {
-      "title": "Expected diagnostic of a validation case does not name a manifest of the case",
+      "title": "Expected diagnostic of a validation case does not name a manifest or file of the case",
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"

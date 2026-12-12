@@ -638,7 +638,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC001` | conformance case violates the case schema, or cannot be checked because the case schema is missing or not valid |
 | `PGC002` | conformance case has the `id` of another case |
 | `PGC003` | case of the suite does not lie at `cases/<type>/<id>.yaml` |
-| `PGC004` | expected diagnostic of a validation case does not name a manifest of the case |
+| `PGC004` | expected diagnostic of a validation case does not name a manifest or file of the case |
 | `PGC005` | conformance case gives an empty map of manifests |
 | `PGC006` | schema-level validation case of the suite is not met by schema validation |
 | `PGC007` | packages of a decide case do not put every manifest into exactly one package |

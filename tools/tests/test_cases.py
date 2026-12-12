@@ -238,6 +238,25 @@ def test_expected_diagnostic_of_a_single_manifest_needs_no_source(repo: Repo) ->
     assert repo.codes() == []
 
 
+def test_files_count_with_the_manifests_for_the_source_of_a_diagnostic(repo: Repo) -> None:
+    # One manifest and one file are two documents: `source` is required, and may name either.
+    given = "given:\n  manifests:\n    one.yaml: {}\n  files:\n    prompt.md: text\n"
+    diagnostics = (
+        "expect:\n  outcome: invalid\n  diagnostics:\n"
+        "    - code: PGZ001\n      pointer: ''\n      source: prompt.md\n"
+        "    - code: PGZ002\n      pointer: ''\n      source: one.yaml\n"
+    )
+    path = "conformance/selftest/validation/validation-a.yaml"
+    suite(repo).write(path, case("validation-a", extra=given + diagnostics))
+    assert repo.codes() == []
+    without = diagnostics + "    - code: PGZ003\n      pointer: ''\n"
+    repo.write(path, case("validation-a", extra=given + without))
+    assert repo.codes() == [
+        f"{path}#/expect/diagnostics/2: PGC004 `source` is required: the case gives more than "
+        "one manifest or file"
+    ]
+
+
 @pytest.mark.parametrize("kind", ["validation", "decide"])
 def test_case_must_give_at_least_one_manifest(repo: Repo, kind: str) -> None:
     path = f"conformance/selftest/{kind}/{kind}-a.yaml"

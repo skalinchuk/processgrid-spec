@@ -234,7 +234,7 @@
           "$ref": "../schemas/common/diagnostic.schema.json#/$defs/pointer"
         },
         "source": {
-          "description": "The name of the manifest the diagnostic is about, as it is written in `given.manifests`. It may be left out only when the case gives exactly one manifest.",
+          "description": "The name of the manifest or file the diagnostic is about, as it is written in `given.manifests` or `given.files`. It may be left out only when the case gives exactly one document, its manifests and its files counted together.",
           "$ref": "#/$defs/manifestName"
         },
         "severity": {
@@ -262,7 +262,7 @@
           "$ref": "../schemas/common/diagnostic.schema.json#/$defs/pointer"
         },
         "source": {
-          "description": "The name of the manifest the diagnostic is about, as it is written in `given.manifests`. It may be left out only when the case gives exactly one manifest.",
+          "description": "The name of the manifest or file the diagnostic is about, as it is written in `given.manifests` or `given.files`. It may be left out only when the case gives exactly one document, its manifests and its files counted together.",
           "$ref": "#/$defs/manifestName"
         },
         "severity": {
@@ -291,7 +291,7 @@
           "$ref": "../schemas/common/diagnostic.schema.json#/$defs/pointer"
         },
         "source": {
-          "description": "The name of the manifest the diagnostic is about, as it is written in `given.manifests`. It may be left out only when the case gives exactly one manifest.",
+          "description": "The name of the manifest or file the diagnostic is about, as it is written in `given.manifests` or `given.files`. It may be left out only when the case gives exactly one document, its manifests and its files counted together.",
           "$ref": "#/$defs/manifestName"
         },
         "severity": {
