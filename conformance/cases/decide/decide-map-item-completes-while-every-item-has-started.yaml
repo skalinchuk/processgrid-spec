@@ -1,0 +1,343 @@
+formatVersion: 1
+id: decide-map-item-completes-while-every-item-has-started
+type: decide
+title: An item that completes when every item has started starts nothing and does not join
+description: 'Three items with a concurrency of 2: items 0 and 1 started at the entry, and item 2 when item 0 completed, so the concurrency limit is reached and no item is left to start. Item 1''s skill completes and its end step completes the item''s scope instance. While the map activation is active, an item that completes starts the next item not yet started, and there is none; item 2 has not completed, so there is no join either. The reaction ends with the item''s end step.'
+tags:
+  - map
+  - concurrency
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-2
+  - I-STATE-3
+  - I-MAP-2
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-END-1
+  - I-END-3
+  - I-MAP-3
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: measure
+        steps:
+          measure:
+            kind: map
+            items: ${ input.aliquots }
+            as: aliquotId
+            concurrency: 2
+            body:
+              start: prep
+              steps:
+                prep:
+                  kind: skill
+                  uses: prepare-aliquot@^2
+                  with:
+                    aliquotId: ${ aliquotId }
+                  next: itemDone
+                itemDone:
+                  kind: end
+                  output: ${ steps.prep.output }
+            onError: reportFault
+            next: accept
+            timeout: 1h
+          reportFault:
+            kind: skill
+            uses: notify-submitter@^1
+            with:
+              sampleId: ${ input.sampleId }
+              message: 'Aliquot preparation failed: ${ steps.measure.error.type }'
+            next: closeOut
+          closeOut:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: false
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/prepare-aliquot.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: prepare-aliquot
+        version: 2.0.1
+      spec:
+        description: Prepares one aliquot of a sample.
+        input:
+          type: object
+          properties:
+            aliquotId:
+              type: string
+          required:
+            - aliquotId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            aliquotId:
+              type: string
+            volumeMl:
+              type: number
+          required:
+            - aliquotId
+            - volumeMl
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:3c9d831ba0ee2c9c5e605e9f360580b9aea8a07fb8afd241927ae85fce2c362a
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.prepare_aliquot
+    skills/notify-submitter.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: notify-submitter
+        version: 1.0.0
+      spec:
+        description: Sends a message to the person who submitted a sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            message:
+              type: string
+          required:
+            - sampleId
+            - message
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sent:
+              type: boolean
+          required:
+            - sent
+          additionalProperties: false
+        effects:
+          - message.send
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:fd785e89d2358f9baaadc7471352a41608670a69e2aa23bb762ac61cbd54cd02
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.notify_submitter
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:bd84932ff5256235bb8d9693473062fec2ad931cbcfd8e7e18ae0597aed24e37
+      input:
+        sampleId: S-004211
+        matrix: soil
+        aliquots: &id001
+          - S-004211-A
+          - S-004211-B
+          - S-004211-C
+      pins:
+        - from: lab-analysis
+          reference: prepare-aliquot@^2
+          kind: Skill
+          package: lab-analysis
+          name: prepare-aliquot
+          version: 2.0.1
+          digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+        - from: lab-analysis
+          reference: notify-submitter@^1
+          kind: Skill
+          package: lab-analysis
+          name: notify-submitter
+          version: 1.0.0
+          digest: sha256:d049f24dcdeb6fc5f404fd1da78894e214ac9b04ff5fd1fd6634d749fc77f713
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1
+      attempt: 1
+      kind: map
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: measure#1/timeout
+      duration: 3600000
+      fireAt: '2026-03-02T10:15:00Z'
+    - type: map.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1
+      items: *id001
+      concurrency: 2
+    - type: step.scheduled
+      sequence: 5
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1[0]/prep#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      input:
+        aliquotId: S-004211-A
+      invocation:
+        idempotencyKey: run-7c41a2/measure#1[0]/prep#1
+    - type: step.scheduled
+      sequence: 6
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: measure#1[1]/prep#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      input:
+        aliquotId: S-004211-B
+      invocation:
+        idempotencyKey: run-7c41a2/measure#1[1]/prep#1
+    - type: step.completed
+      sequence: 7
+      time: '2026-03-02T09:15:01Z'
+      activation: measure#1[0]/prep#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-A
+        volumeMl: 1.5
+    - type: step.scheduled
+      sequence: 8
+      time: '2026-03-02T09:15:01Z'
+      cause: 7
+      activation: measure#1[0]/itemDone#1
+      attempt: 1
+      kind: end
+    - type: step.completed
+      sequence: 9
+      time: '2026-03-02T09:15:01Z'
+      cause: 7
+      activation: measure#1[0]/itemDone#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-A
+        volumeMl: 1.5
+    - type: step.scheduled
+      sequence: 10
+      time: '2026-03-02T09:15:01Z'
+      cause: 9
+      activation: measure#1[2]/prep#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: prepare-aliquot
+        version: 2.0.1
+        digest: sha256:593bc5743e0d1b3c392879bd4ad970f49a7b16491848d07a83c73dbf2991244a
+      input:
+        aliquotId: S-004211-C
+      invocation:
+        idempotencyKey: run-7c41a2/measure#1[2]/prep#1
+    - type: step.completed
+      sequence: 11
+      time: '2026-03-02T09:15:02Z'
+      activation: measure#1[1]/prep#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-B
+        volumeMl: 2.0
+expect:
+  commands:
+    - type: schedule-step
+      cause: 11
+      activation: measure#1[1]/itemDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 11
+      activation: measure#1[1]/itemDone#1
+      attempt: 1
+      output:
+        aliquotId: S-004211-B
+        volumeMl: 2.0
+  order: ordered

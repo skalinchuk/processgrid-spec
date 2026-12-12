@@ -102,6 +102,11 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-agent-tools-of-two-packages-resolve-a-private-name-apart",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-branch-condition-evaluation-fails",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -212,6 +217,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-map-cancellation-during-the-fan-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-map-concurrency-of-one-starts-a-single-item",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-map-entry-starts-up-to-its-concurrency",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -222,7 +237,22 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-map-failing-item-handled-in-the-body",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-map-failing-item-without-on-error-fails-the-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-map-item-completes-and-the-next-starts",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-map-item-completes-while-every-item-has-started",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -233,6 +263,11 @@
     },
     {
       "id": "decide-map-over-an-empty-list-completes-at-once",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-map-over-an-empty-step-output-routes-on",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -342,7 +377,22 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-set-adds-a-member-from-a-step-output",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-set-assignment-evaluation-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-set-assignments-read-the-state-before-the-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-set-in-map-items-sees-the-state-of-the-item-before",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -470,6 +520,66 @@
       "id": "decide-wait-until-timestamp-in-utc",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-last-field-of-a-present-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-not-for-a-larger-expression",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-not-in-a-template",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-not-in-a-whole-position",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-null-is-not-absent",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-object-on-the-path",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-optional-field-left-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-absent-optional-field-present",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-empty-list-concatenation-of-two",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-empty-list-field-of-an-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-empty-list-item-of-a-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-empty-list-literal-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
       "id": "expression-evaluation-division-by-zero",
@@ -4871,10 +4981,10 @@
     }
   ],
   "totals": {
-    "cases": 990,
+    "cases": 1012,
     "pass": 87,
     "fail": 0,
-    "skip": 903,
+    "skip": 925,
     "error": 0
   }
 }

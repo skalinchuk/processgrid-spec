@@ -1,0 +1,21 @@
+formatVersion: 1
+id: expression-example-absent
+type: expression
+title: "Example: the value of a member that is absent"
+description: >-
+  An example of the case format, not a case of the suite. The string is the value of a member
+  of an object, and its value is absent: the case states the type and no value. The language
+  does not exist and the expression is synthetic text.
+tags:
+  - example
+rules:
+  - example/no-such-rule
+given:
+  language: example-language
+  expression: "<<not an expression: synthetic text>>"
+  form: member
+expect:
+  outcome: absent
+  type:
+    type: array
+    maxItems: 0

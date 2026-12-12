@@ -1,0 +1,408 @@
+formatVersion: 1
+id: decide-agent-tools-of-two-packages-resolve-a-private-name-apart
+type: decide
+title: Two agents of different packages call a same-named private skill, each its own
+description: 'The root of the package `lab-analysis` runs `soil-advisor` of `lab-soil` and then `water-advisor` of `lab-water`. Each agent lists `normalise@^1` among its skills, and each package resolves it to a private skill of its own: 1.1.0 in `lab-soil`, 1.2.0 in `lab-water`. The run has two resolutions of the same reference and kind, told apart by `from`. The soil agent''s tool call was made with the skill of `lab-soil`. When the water agent''s model asks for the tool `normalise`, the skill is the resolution of the water agent''s `skills` — the one whose `from` is `lab-water` — so the call is made with 1.2.0, although a skill of the same name was called earlier in the run.'
+tags:
+  - agent
+  - tools
+  - pinning
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - E-KEY-1
+  - I-RUN-1
+  - I-RUN-2
+  - I-DECIDE-5
+  - I-STATE-4
+  - I-AGENT-3
+  - I-AGENT-4
+  - I-AGENT-9
+given:
+  manifests:
+    lab-analysis/processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: soilAdvice
+        steps:
+          soilAdvice:
+            kind: agent
+            uses: soil-advisor@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: waterAdvice
+          waterAdvice:
+            kind: agent
+            uses: water-advisor@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    lab-soil/agents/soil-advisor.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: soil-advisor
+        version: 1.0.0
+      spec:
+        description: Advises on the treatment of a soil sample.
+        model:
+          connection: assistant-model
+        instructions: Advise on the treatment of the soil sample. Normalise its reading first.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            advice:
+              type: string
+          required:
+            - advice
+          additionalProperties: false
+        skills:
+          - normalise@^1
+        policy:
+          maxTurns: 3
+    lab-soil/skills/normalise.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: normalise
+        version: 1.1.0
+      spec:
+        description: Normalises the reading of a sample to the reference conditions of the soil laboratory.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:08334ec5c3ce7bb3715a5bf8159f3eb1471962bd07340b5cd14365410ae7a6c0
+            name: lab-soil
+            version: 1.0.0
+            module: lab_soil.normalise
+    lab-water/agents/water-advisor.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: water-advisor
+        version: 1.0.0
+      spec:
+        description: Advises on the treatment of a water sample.
+        model:
+          connection: assistant-model
+        instructions: Advise on the treatment of the water sample. Normalise its reading first.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            advice:
+              type: string
+          required:
+            - advice
+          additionalProperties: false
+        skills:
+          - normalise@^1
+        policy:
+          maxTurns: 3
+    lab-water/skills/normalise.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: normalise
+        version: 1.2.0
+      spec:
+        description: Normalises the reading of a sample to the reference conditions of the water laboratory.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:cbb74ddcfccf003d19daf4756f525445693614c36604a57863c7a124d2b1a2a9
+            name: lab-water
+            version: 1.0.0
+            module: lab_water.normalise
+  packages:
+    lab-analysis:
+      - lab-analysis/processes/sample-analysis.yaml
+    lab-soil:
+      - lab-soil/agents/soil-advisor.yaml
+      - lab-soil/skills/normalise.yaml
+    lab-water:
+      - lab-water/agents/water-advisor.yaml
+      - lab-water/skills/normalise.yaml
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:7d5b70634c608a7aef71634f4f916fef2f83468633497e71e6314ab09cfe7e6e
+      input:
+        sampleId: S-004211
+      pins:
+        - from: lab-analysis
+          reference: soil-advisor@^1
+          kind: Agent
+          package: lab-soil
+          name: soil-advisor
+          version: 1.0.0
+          digest: sha256:eb99e20472a9439eb8008fed4ca7d78e3a6dfca8764a27704d012186f631095f
+        - from: lab-soil
+          reference: normalise@^1
+          kind: Skill
+          package: lab-soil
+          name: normalise
+          version: 1.1.0
+          digest: sha256:f35e9b0c02d49fb6065039adf89340c62e577b4b545e1b8ebef2b3d836ca8dad
+        - from: lab-analysis
+          reference: water-advisor@^1
+          kind: Agent
+          package: lab-water
+          name: water-advisor
+          version: 1.0.0
+          digest: sha256:e8c6d4507a83f52ebe9ef37399a732c7f616950b0f6fa113dda6440671ef1d1b
+        - from: lab-water
+          reference: normalise@^1
+          kind: Skill
+          package: lab-water
+          name: normalise
+          version: 1.2.0
+          digest: sha256:f4dd1e6eb25167572e47c822468424863a78f2c10244fc5da6d293ecf04086f0
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: soilAdvice#1
+      attempt: 1
+      kind: agent
+      uses:
+        kind: Agent
+        package: lab-soil
+        name: soil-advisor
+        version: 1.0.0
+        digest: sha256:eb99e20472a9439eb8008fed4ca7d78e3a6dfca8764a27704d012186f631095f
+      input:
+        sampleId: S-004211
+    - type: agent.model-call-requested
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: soilAdvice#1
+      turn: 1
+      attempt: 1
+      idempotencyKey: run-7c41a2/soilAdvice#1/model-1
+    - type: agent.model-call-completed
+      sequence: 4
+      time: '2026-03-02T09:15:01Z'
+      activation: soilAdvice#1
+      turn: 1
+      attempt: 1
+      toolCalls:
+        - name: normalise
+          arguments:
+            sampleId: S-004211
+      usage:
+        inputTokens: 900
+        outputTokens: 40
+    - type: agent.tool-call-requested
+      sequence: 5
+      time: '2026-03-02T09:15:01Z'
+      cause: 4
+      activation: soilAdvice#1
+      turn: 1
+      index: 0
+      skill:
+        kind: Skill
+        package: lab-soil
+        name: normalise
+        version: 1.1.0
+        digest: sha256:f35e9b0c02d49fb6065039adf89340c62e577b4b545e1b8ebef2b3d836ca8dad
+      arguments:
+        sampleId: S-004211
+      idempotencyKey: run-7c41a2/soilAdvice#1/tool-1.0
+    - type: agent.tool-call-completed
+      sequence: 6
+      time: '2026-03-02T09:15:02Z'
+      activation: soilAdvice#1
+      turn: 1
+      index: 0
+      output:
+        reading: 4.25
+    - type: agent.model-call-requested
+      sequence: 7
+      time: '2026-03-02T09:15:02Z'
+      cause: 6
+      activation: soilAdvice#1
+      turn: 2
+      attempt: 1
+      idempotencyKey: run-7c41a2/soilAdvice#1/model-2
+    - type: agent.model-call-completed
+      sequence: 8
+      time: '2026-03-02T09:15:04Z'
+      activation: soilAdvice#1
+      turn: 2
+      attempt: 1
+      output:
+        advice: Dry at 40 degrees before sieving.
+      usage:
+        inputTokens: 900
+        outputTokens: 40
+    - type: step.completed
+      sequence: 9
+      time: '2026-03-02T09:15:04Z'
+      cause: 8
+      activation: soilAdvice#1
+      attempt: 1
+      output:
+        advice: Dry at 40 degrees before sieving.
+    - type: step.scheduled
+      sequence: 10
+      time: '2026-03-02T09:15:04Z'
+      cause: 8
+      activation: waterAdvice#1
+      attempt: 1
+      kind: agent
+      uses:
+        kind: Agent
+        package: lab-water
+        name: water-advisor
+        version: 1.0.0
+        digest: sha256:e8c6d4507a83f52ebe9ef37399a732c7f616950b0f6fa113dda6440671ef1d1b
+      input:
+        sampleId: S-004211
+    - type: agent.model-call-requested
+      sequence: 11
+      time: '2026-03-02T09:15:04Z'
+      cause: 8
+      activation: waterAdvice#1
+      turn: 1
+      attempt: 1
+      idempotencyKey: run-7c41a2/waterAdvice#1/model-1
+    - type: agent.model-call-completed
+      sequence: 12
+      time: '2026-03-02T09:15:06Z'
+      activation: waterAdvice#1
+      turn: 1
+      attempt: 1
+      toolCalls:
+        - name: normalise
+          arguments:
+            sampleId: S-004211
+      usage:
+        inputTokens: 900
+        outputTokens: 40
+expect:
+  commands:
+    - type: call-tool
+      cause: 12
+      activation: waterAdvice#1
+      turn: 1
+      index: 0
+      skill:
+        kind: Skill
+        package: lab-water
+        name: normalise
+        version: 1.2.0
+        digest: sha256:f4dd1e6eb25167572e47c822468424863a78f2c10244fc5da6d293ecf04086f0
+      arguments:
+        sampleId: S-004211
+      idempotencyKey: run-7c41a2/waterAdvice#1/tool-1.0
+  order: ordered

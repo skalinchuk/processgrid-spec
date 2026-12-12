@@ -1,0 +1,57 @@
+formatVersion: 1
+id: expression-absent-last-field-of-a-present-object
+type: expression
+title: An absent last field under a present object makes the value absent
+description: 'The optional object `courier` is present but has no `trackingId`, the optional field the path ends at: the value of the member is absent.'
+tags:
+  - absent
+  - plain-paths
+rules:
+  - profiles/expression-cel.md#plain-paths
+  - conformance/README.md#absent-values
+given:
+  language: cel
+  expression: ${ input.courier.trackingId }
+  form: member
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          note:
+            type: string
+            maxLength: 200
+          courier:
+            type: object
+            properties:
+              name:
+                type: string
+              trackingId:
+                type: string
+            required:
+              - name
+            additionalProperties: false
+          closedAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          urgent:
+            type: boolean
+        required:
+          - sampleId
+          - closedAt
+          - urgent
+        additionalProperties: false
+      value:
+        sampleId: S-004211
+        closedAt: null
+        urgent: false
+        courier:
+          name: Swift Lab Couriers
+expect:
+  outcome: absent
+  type:
+    type: string

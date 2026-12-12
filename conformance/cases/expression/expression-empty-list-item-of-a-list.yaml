@@ -1,0 +1,23 @@
+formatVersion: 1
+id: expression-empty-list-item-of-a-list
+type: expression
+title: A list whose only item is the empty list
+description: The elements of a list literal have a common type, here the type of the empty list, so `[[]]` is a list of empty lists.
+tags:
+  - empty-list
+  - types
+rules:
+  - profiles/expression-cel.md#operators-and-calls
+  - conformance/README.md#the-type-of-an-empty-list
+given:
+  language: cel
+  expression: '[[]]'
+expect:
+  outcome: value
+  value:
+    - []
+  type:
+    type: array
+    items:
+      type: array
+      maxItems: 0

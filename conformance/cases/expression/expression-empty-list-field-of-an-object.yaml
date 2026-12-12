@@ -1,0 +1,67 @@
+formatVersion: 1
+id: expression-empty-list-field-of-an-object
+type: expression
+title: A map literal with an empty list as the value of a field
+description: A map literal with string-literal keys is a closed object with one required field per key; the field `labels` has the type of the empty list.
+tags:
+  - empty-list
+  - types
+rules:
+  - profiles/expression-cel.md#operators-and-calls
+  - conformance/README.md#the-type-of-an-empty-list
+given:
+  language: cel
+  expression: '{''sampleId'': input.sampleId, ''labels'': []}'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          sampleId:
+            type: string
+          note:
+            type: string
+            maxLength: 200
+          courier:
+            type: object
+            properties:
+              name:
+                type: string
+              trackingId:
+                type: string
+            required:
+              - name
+            additionalProperties: false
+          closedAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          urgent:
+            type: boolean
+        required:
+          - sampleId
+          - closedAt
+          - urgent
+        additionalProperties: false
+      value:
+        sampleId: S-004211
+        closedAt: null
+        urgent: false
+expect:
+  outcome: value
+  value:
+    sampleId: S-004211
+    labels: []
+  type:
+    type: object
+    properties:
+      sampleId:
+        type: string
+      labels:
+        type: array
+        maxItems: 0
+    required:
+      - sampleId
+      - labels
+    additionalProperties: false

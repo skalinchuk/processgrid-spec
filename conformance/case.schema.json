@@ -366,10 +366,11 @@
           "minLength": 1
         },
         "form": {
-          "description": "What `expression` holds. `expression`, the default when the member is left out: one expression on its own, without `${` and `}`. `manifest-string`: a string as it is written in a manifest, which the expression language divides into a whole value, a template or a literal with its embedded expressions delimited by `${` and `}`, so that a case can test the embedding itself.",
+          "description": "What `expression` holds. `expression`, the default when the member is left out: one expression on its own, without `${` and `}`. `manifest-string`: a string as it is written in a manifest, which the expression language divides into a whole value, a template or a literal with its embedded expressions delimited by `${` and `}`, so that a case can test the embedding itself. `member`: such a string written as the value of a member of an object in a manifest, the one position in which a whole value can be absent.",
           "enum": [
             "expression",
-            "manifest-string"
+            "manifest-string",
+            "member"
           ],
           "default": "expression"
         },
@@ -415,10 +416,13 @@
       "additionalProperties": true
     },
     "expressionExpect": {
-      "description": "The expected result of an expression case: a value, or an error identified by its diagnostic code.",
+      "description": "The expected result of an expression case: a value, an absent value, or an error identified by its diagnostic code.",
       "anyOf": [
         {
           "$ref": "#/$defs/valueExpect"
+        },
+        {
+          "$ref": "#/$defs/absentExpect"
         },
         {
           "$ref": "#/$defs/typeErrorExpect"
@@ -447,6 +451,25 @@
       "required": [
         "outcome",
         "value",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "absentExpect": {
+      "description": "The expression is well-typed and its value is absent: the member that holds it is left out of its object. Only a string of the form `member` can have this outcome.",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "description": "`absent`: type checking succeeds and evaluation yields no value, because a field on the plain path that is the whole value is absent. Absent is not `null`.",
+          "const": "absent"
+        },
+        "type": {
+          "description": "The type that type checking assigns to the expression, which an absent value does not change.",
+          "$ref": "#/$defs/dataType"
+        }
+      },
+      "required": [
+        "outcome",
         "type"
       ],
       "additionalProperties": false

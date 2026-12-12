@@ -1,0 +1,228 @@
+formatVersion: 1
+id: decide-set-in-map-items-sees-the-state-of-the-item-before
+type: decide
+title: Set steps in the items of a map step each see the state the one before left
+description: 'A map step with a concurrency of 1 enters the set step `tally` of item 0 in its entry; the step completes at once with count 1. Its completion is routed to the item''s end step, which completes the item, and the map then starts item 1 in the same reaction. Item 1''s set step reads the state as item 0''s set step left it, count 1, and completes with count 2: the state that a set step reads is the state before it in the history, including the events of the commands emitted so far in the call. When item 1 completes, every item has completed, the map joins and completes with the items in index order, and the end step of the process reads the final count.'
+tags:
+  - set
+  - map
+  - state
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-8
+  - I-RUN-4
+  - I-RUN-5
+  - I-ENTER-1
+  - I-SET-1
+  - I-SET-3
+  - I-ROUTE-1
+  - I-END-1
+  - I-END-3
+  - I-SCOPE-1
+  - I-FINAL-1
+  - I-WAIT-8
+  - I-REACT-3
+  - I-STATE-3
+  - I-MAP-1
+  - I-MAP-2
+  - I-MAP-3
+  - I-MAP-5
+  - I-MAP-7
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+            - aliquots
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            count:
+              type: integer
+          required:
+            - count
+          additionalProperties: false
+        initialState:
+          count: 0
+        start: measure
+        steps:
+          measure:
+            kind: map
+            items: ${ input.aliquots }
+            as: aliquotId
+            concurrency: 1
+            body:
+              start: tally
+              steps:
+                tally:
+                  kind: set
+                  assign:
+                    count: ${ state.count + 1 }
+                  next: itemDone
+                itemDone:
+                  kind: end
+                  output: ${ aliquotId }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: ${ state.count == size(input.aliquots) }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:beec34ffa81b2d6dd89528c4cc37c4882679513429e6ececc4d06a1bd2fd1fcb
+      input:
+        sampleId: S-004211
+        matrix: soil
+        aliquots:
+          - S-004211-A
+          - S-004211-B
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: measure#1
+      attempt: 1
+      kind: map
+    - type: start-map
+      cause: 1
+      activation: measure#1
+      items:
+        - S-004211-A
+        - S-004211-B
+      concurrency: 1
+    - type: schedule-step
+      cause: 1
+      activation: measure#1[0]/tally#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 1
+      activation: measure#1[0]/tally#1
+      attempt: 1
+      state:
+        count: 1
+    - type: schedule-step
+      cause: 5
+      activation: measure#1[0]/itemDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 5
+      activation: measure#1[0]/itemDone#1
+      attempt: 1
+      output: S-004211-A
+    - type: schedule-step
+      cause: 7
+      activation: measure#1[1]/tally#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 7
+      activation: measure#1[1]/tally#1
+      attempt: 1
+      state:
+        count: 2
+    - type: schedule-step
+      cause: 9
+      activation: measure#1[1]/itemDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 9
+      activation: measure#1[1]/itemDone#1
+      attempt: 1
+      output: S-004211-B
+    - type: join-map
+      cause: 11
+      activation: measure#1
+      completed: 2
+      failed: 0
+      cancelled: 0
+    - type: complete-step
+      cause: 11
+      activation: measure#1
+      attempt: 1
+      output:
+        - S-004211-A
+        - S-004211-B
+    - type: schedule-step
+      cause: 13
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 13
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 15
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

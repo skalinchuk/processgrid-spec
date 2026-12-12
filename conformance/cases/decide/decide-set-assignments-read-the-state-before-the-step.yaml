@@ -1,0 +1,156 @@
+formatVersion: 1
+id: decide-set-assignments-read-the-state-before-the-step
+type: decide
+title: The assignments of a set step all read the state before the step
+description: 'The initial state is {first: S-004211, second: soil}. The set step assigns `first` from `state.second` and `second` from `state.first`. Every assignment reads the state as it was before the step, so the two values are swapped rather than both becoming the same; the order in which the assignments are written has no meaning. The end step reads the new state.'
+tags:
+  - set
+  - state
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-8
+  - I-RUN-4
+  - I-RUN-5
+  - I-ENTER-1
+  - I-SET-1
+  - I-SET-3
+  - I-ROUTE-1
+  - I-END-1
+  - I-END-3
+  - I-SCOPE-1
+  - I-FINAL-1
+  - I-WAIT-8
+  - I-DECIDE-4
+  - I-REACT-3
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            first:
+              type: string
+            second:
+              type: string
+          required:
+            - first
+            - second
+          additionalProperties: false
+        initialState:
+          first: ${ input.sampleId }
+          second: ${ input.matrix }
+        start: swap
+        steps:
+          swap:
+            kind: set
+            assign:
+              second: ${ state.first }
+              first: ${ state.second }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ state.second }
+              accepted: ${ state.first == 'soil' }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:5da48823cb5e676360e900e6e6e093a7c7a5ff2678238e8eba125b7113c77c0d
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: swap#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 1
+      activation: swap#1
+      attempt: 1
+      state:
+        first: soil
+        second: S-004211
+    - type: schedule-step
+      cause: 3
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 3
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 5
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

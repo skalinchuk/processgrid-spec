@@ -1,0 +1,223 @@
+formatVersion: 1
+id: decide-set-adds-a-member-from-a-step-output
+type: decide
+title: A set step after a skill adds a member of the state from the skill's output
+description: 'The skill `weigh` completes with 2.5 grams. Routing enters the set step, which reads `steps.weigh.output` and assigns `grams`, a member the state does not have yet: it is added, and `sampleId` keeps its value. The step completes in the reaction in which it is entered, with the whole new state and without output, and the end step reads the member that was added.'
+tags:
+  - set
+  - state
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-8
+  - I-RUN-4
+  - I-RUN-5
+  - I-ENTER-1
+  - I-SET-1
+  - I-SET-3
+  - I-ROUTE-1
+  - I-END-1
+  - I-END-3
+  - I-SCOPE-1
+  - I-FINAL-1
+  - I-WAIT-8
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+          required:
+            - sampleId
+          additionalProperties: false
+        initialState:
+          sampleId: ${ input.sampleId }
+        start: weigh
+        steps:
+          weigh:
+            kind: skill
+            uses: weigh-sample@^1
+            with:
+              sampleId: ${ input.sampleId }
+            next: record
+          record:
+            kind: set
+            assign:
+              grams: ${ steps.weigh.output.grams }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ state.sampleId }
+              accepted: ${ has(state.grams) }
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: 1.2.0
+      spec:
+        description: Weighs a sample on the laboratory balance.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            grams:
+              type: number
+          required:
+            - grams
+          additionalProperties: false
+        effects:
+          - device.read
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:8a6c4e2b0d8f6a4c2e0b8d6f4a2c0e8b6d4f2a0c8e6b4d2f0a8c6e4b2d0f8a6c
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.weigh_sample
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:cbb55ef02274ed2e8fd6a4f181962e4b983f9d9c64e252a823ed4e2d95faaef7
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - from: lab-analysis
+          reference: weigh-sample@^1
+          kind: Skill
+          package: lab-analysis
+          name: weigh-sample
+          version: 1.2.0
+          digest: sha256:4acb9640c4f789018cc34ed9c7a7a8f3d5a59e07047a494a805704904463e8ce
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: weigh#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: weigh-sample
+        version: 1.2.0
+        digest: sha256:4acb9640c4f789018cc34ed9c7a7a8f3d5a59e07047a494a805704904463e8ce
+      input:
+        sampleId: S-004211
+      invocation:
+        idempotencyKey: run-7c41a2/weigh#1
+    - type: step.completed
+      sequence: 3
+      time: '2026-03-02T09:15:01Z'
+      activation: weigh#1
+      attempt: 1
+      output:
+        grams: 2.5
+expect:
+  commands:
+    - type: schedule-step
+      cause: 3
+      activation: record#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 3
+      activation: record#1
+      attempt: 1
+      state:
+        sampleId: S-004211
+        grams: 2.5
+    - type: schedule-step
+      cause: 5
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 5
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 7
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered
