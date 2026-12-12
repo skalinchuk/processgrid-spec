@@ -130,6 +130,16 @@
   source: {type: integer, minimum: 0}
   target: {anyOf: [{type: integer}, {const: 0.5}]}
   expected: true
+- name: enumerable-number-split-across-integer-and-fraction-branches
+  source: {type: number, multipleOf: 0.5, minimum: 0, maximum: 1}
+  target: {anyOf: [{type: integer}, {type: number, enum: [0.5]}]}
+  expected: false
+  conservative: true
+  note: The source has only the values 0, 0.5 and 1, each valid against the target, but numbers that a target union splits between an integer branch and another branch are decided only when every number of the source is an integer, even when the source can be enumerated.
+- name: integral-step-number-into-integer-branch
+  source: {type: number, multipleOf: 1, minimum: 0, maximum: 1}
+  target: {anyOf: [{type: integer}, {type: number, enum: [0.5]}]}
+  expected: true
 - name: point-above-one-into-maximum-one
   source: {type: number, minimum: 1.00000000000000000000000000001, maximum: 1.00000000000000000000000000001}
   target: {type: number, maximum: 1}

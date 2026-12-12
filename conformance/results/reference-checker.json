@@ -2493,6 +2493,10 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-assignability-numbers-enumerable-number-split-across-integer-and-fraction-branches",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-assignability-numbers-exact-decimal-bounds",
       "outcome": "pass"
     },
@@ -2554,6 +2558,10 @@
     },
     {
       "id": "validation-assignability-numbers-integral-number-into-integer",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-assignability-numbers-integral-step-number-into-integer-branch",
       "outcome": "pass"
     },
     {
@@ -4982,8 +4990,8 @@
     }
   ],
   "totals": {
-    "cases": 1074,
-    "pass": 396,
+    "cases": 1076,
+    "pass": 398,
     "fail": 0,
     "skip": 678,
     "error": 0

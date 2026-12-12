@@ -2557,6 +2557,11 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
     {
+      "id": "validation-assignability-numbers-enumerable-number-split-across-integer-and-fraction-branches",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-assignability-numbers-exact-decimal-bounds",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
@@ -2633,6 +2638,11 @@
     },
     {
       "id": "validation-assignability-numbers-integral-number-into-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-assignability-numbers-integral-step-number-into-integer-branch",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
@@ -5287,10 +5297,10 @@
     }
   ],
   "totals": {
-    "cases": 1074,
+    "cases": 1076,
     "pass": 91,
     "fail": 0,
-    "skip": 983,
+    "skip": 985,
     "error": 0
   }
 }

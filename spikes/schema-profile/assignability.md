@@ -49,7 +49,7 @@ Let *m* and *n* be the numbers of subschemas of the source and the target. The s
 - branch selection in a target union, linear in its branches;
 - pattern inclusion, which is PSPACE-complete in general: the subset construction can be exponential in the size of the patterns. The product is bounded by the budget, and the patterns emitters produce are small: the largest in the corpus, Zod's date pattern, is compared with a date pattern in under 5 ms.
 
-On the pair corpus, all 251 verdicts take 0.03 s together.
+On the pair corpus, all 253 verdicts take 0.03 s together.
 
 ## Conservative cases
 
@@ -66,7 +66,7 @@ In each case below the inclusion holds, the algorithm answers false, and a pair 
 | Enumeration stops at 1000 values. | `{type: integer, minimum: 0, maximum: 1000}` into an `enum` that lists all 1001 integers | — |
 | Patterns beyond the unrolling limit or the state budget. | `{pattern: "^a{500}$"}` into `{pattern: "^a+$"}` | `tests/test_assignable.py` |
 | Emptiness is decided only for numbers, lengths and item counts. A source whose part cannot be inhabited for another reason (a pattern with an empty language, such as `a^`) is treated as inhabited. | `{type: array, items: {type: string, pattern: "a^"}}` into `{type: array, maxItems: 0}` | — |
-| The numbers of a source split between an integer branch and a branch of non-integer literals are not decided, unless the source is enumerable or all integers. | a lattice of more than 1000 multiples of 0.5 into `anyOf: [{type: integer}, {enum: […]}]` | — |
+| The numbers of a source split between an integer branch and a branch of other numbers are not decided unless every number of the source is an integer, even when the source can be enumerated. | `{type: number, multipleOf: 0.5, minimum: 0, maximum: 1}` into `anyOf: [{type: integer}, {type: number, enum: [0.5]}]` | `numbers:enumerable-number-split-across-integer-and-fraction-branches` |
 
 ## What is undecidable or deliberately left out
 
@@ -78,7 +78,7 @@ In each case below the inclusion holds, the algorithm answers false, and a pair 
 
 ## Results
 
-- 251 pairs in [`pairs/`](pairs), 136 with verdict true and 115 with verdict false, of which 7 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
-- The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 142 pairs that are true or conservative, except for 17 whose sources have fewer instances, which are then all drawn; [`pairs-report.md`](pairs-report.md) gives the draws and the distinct values of each pair. None is rejected by the target.
-- For all 107 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 7 conservative pairs was one found.
+- 253 pairs in [`pairs/`](pairs), 137 with verdict true and 116 with verdict false, of which 8 are conservative. The algorithm agrees with the expected verdict on all of them ([`tests/test_assignable.py`](tests/test_assignable.py)), and every assertion keyword of the profile occurs in a true and in a false pair.
+- The property test ([`tests/test_property.py`](tests/test_property.py)) draws at least 200 instances from the source of each of the 145 pairs that are true or conservative, except for 17 whose sources have fewer instances, which are then all drawn; [`pairs-report.md`](pairs-report.md) gives the draws and the distinct values of each pair. None is rejected by the target.
+- For all 108 false verdicts that are not conservative, a counterexample instance was found by sampling ([`pairs-report.md`](pairs-report.md) lists them, shrunk); for none of the 8 conservative pairs was one found.
 - Across emitters ([`cross-emitter.md`](cross-emitter.md)): of the 314 ordered pairs of libraries over the shapes both of them can use, 258 are assignable. Most of the 56 that are not are real differences between the libraries: Zod bounds integers to the safe range, Zod's `date-time` requires the offset `Z`, Pydantic's `Decimal` also accepts numbers, Zod's `bytes` is a base64 pattern; the rest are the format-and-pattern conservative case above.

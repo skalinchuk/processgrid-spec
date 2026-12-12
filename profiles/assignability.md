@@ -48,7 +48,7 @@ The answer is either **assignable**, or **not assignable** with:
 - a reason, one sentence for a human reader;
 - for a failure of numbers, of a pattern or of a finite set of values, a counterexample: a value that the source accepts and the target rejects, when the step that fails has one.
 
-A "not assignable" answer whose reason begins "not decided" is a [conservative case](#conservative-cases) of resolution or a [limit](#limits): the algorithm did not complete its comparison, and the answer is "not assignable" all the same. An interrupted comparison never answers "assignable".
+A "not assignable" answer whose reason begins "not decided" is a [conservative case](#conservative-cases) of numbers split between two branches of a union or of resolution, or a [limit](#limits): the algorithm did not complete its comparison, and the answer is "not assignable" all the same. An interrupted comparison never answers "assignable".
 
 ## The algorithm
 
@@ -132,12 +132,12 @@ In each case below the inclusion holds, or may hold, and the algorithm answers "
 | A map is never compared with a closed record, even when its keys form a finite set of the record's names. | `{propertyNames: {pattern: "^(a\|b)$"}, additionalProperties: …}` into a closed record of `a` and `b` |
 | Enumeration stops at 1000 values. | `{type: integer, minimum: 0, maximum: 1000}` into an `enum` that lists all 1001 integers |
 | Emptiness is decided only for numbers, lengths and numbers of items. A source part that cannot be inhabited for another reason, such as a pattern with an empty language (`a^`), is treated as inhabited. | `{type: array, items: {type: string, pattern: "a^"}}` into `{type: array, maxItems: 0}` |
-| The numbers of a source that a target union splits between an integer branch and a branch of non-integer literals are not decided, unless the source is enumerable or all integers. | more than 1000 multiples of 0.5 into `anyOf: [{type: integer}, {enum: […]}]` |
+| The numbers of a source that a target union splits between an integer branch and a branch of other numbers are not decided unless every number the source admits is an integer (its type is `integer`, or its `multipleOf` is an integer), even when the source can be enumerated and each of its values is valid against the target. | `{type: number, multipleOf: 0.5, minimum: 0, maximum: 1}` into `anyOf: [{type: integer}, {type: number, enum: [0.5]}]` |
 | A reference that does not resolve, or a chain of references that never names a schema, is not decided. Such schemas are outside the profile and are rejected by it in any case. | `{$ref: "#/$defs/missing"}` |
 | A repetition in a pattern whose count, the lower or the upper one of `{m,n}`, is greater than 200 is not decided. | `{pattern: "^a{500}$"}` into `{pattern: "^a+$"}` |
 | A comparison nested more than 256 levels deep — `check` within `check` — is not decided. | a source and a target nested 300 records deep |
 
-The last three answer with the reason "not decided".
+The last four answer with the reason "not decided".
 
 ## Limits
 
@@ -145,8 +145,8 @@ The limits of the algorithm are fixed numbers, not minimums, so that every engin
 
 ## Complexity
 
-This section is informative. Let *m* and *n* be the numbers of subschemas of the source and the target. The structural walk visits each pair of positions at most once for each narrowing by a discriminator value, so it does O(*m* · *n* · *d*) comparisons, *d* being the number of discriminator values involved (1 without tagged unions). Each comparison is linear in the keywords of the two schemas, except enumeration, up to 1000 values each validated against the target; branch selection, linear in the branches of the target; and pattern inclusion, which is PSPACE-complete in general: the subset construction can be exponential in the size of the patterns. The patterns that the emitters of common libraries produce are small, and the prototype decides 251 pairs, patterns included, in a few hundredths of a second.
+This section is informative. Let *m* and *n* be the numbers of subschemas of the source and the target. The structural walk visits each pair of positions at most once for each narrowing by a discriminator value, so it does O(*m* · *n* · *d*) comparisons, *d* being the number of discriminator values involved (1 without tagged unions). Each comparison is linear in the keywords of the two schemas, except enumeration, up to 1000 values each validated against the target; branch selection, linear in the branches of the target; and pattern inclusion, which is PSPACE-complete in general: the subset construction can be exponential in the size of the patterns. The patterns that the emitters of common libraries produce are small, and the prototype decides 253 pairs, patterns included, in a few hundredths of a second.
 
 ## Test pairs
 
-The prototype of this algorithm and 251 pairs of schemas with their expected answers, 7 of them conservative, are kept as evidence in [`spikes/schema-profile/`](../spikes/schema-profile/assignability.md). Those pairs become conformance cases of the suite, which bind engines; until then the pairs themselves bind nothing, and where a pair and this document disagree, this document is right.
+The prototype of this algorithm and 253 pairs of schemas with their expected answers, 8 of them conservative, are kept as evidence in [`spikes/schema-profile/`](../spikes/schema-profile/assignability.md). Those pairs become conformance cases of the suite, which bind engines; until then the pairs themselves bind nothing, and where a pair and this document disagree, this document is right.

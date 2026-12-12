@@ -849,6 +849,26 @@
       "actual": []
     },
     {
+      "id": "validation-assignability-numbers-enumerable-number-split-across-integer-and-fraction-branches",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/policy/guardrails/0/uses",
+          "source": "agents/check-value.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-assignability-numbers-exact-decimal-bounds",
       "outcome": "pass",
       "expected": [],
@@ -1024,6 +1044,12 @@
     },
     {
       "id": "validation-assignability-numbers-integral-number-into-integer",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-assignability-numbers-integral-step-number-into-integer-branch",
       "outcome": "pass",
       "expected": [],
       "actual": []
