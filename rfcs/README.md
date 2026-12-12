@@ -9,6 +9,19 @@ An RFC is not normative. Once an RFC is accepted, the specification is changed a
 - RFCs, one file each, named `NNNN-short-title.md`.
 - The template, [0000-template.md](0000-template.md).
 
+## Index
+
+| RFC | Title | Status |
+| --- | --- | --- |
+| [0001](0001-types-keep-declared-bounds.md) | Static types keep their declared bounds | proposed |
+| [0002](0002-quote-expressions.md) | Quote expressions that contain a colon and a space | proposed |
+| [0003](0003-discriminator-diagnostic.md) | The diagnostic of an unmatched discriminated union | proposed |
+| [0004](0004-webhook-filter.md) | `filter` on webhook triggers | proposed |
+| [0005](0005-case-format-gaps.md) | Absent values and the type of an empty list in expression cases | proposed |
+| [0006](0006-normalisation-catalogue.md) | An exhaustive catalogue of normalisation rewrites | proposed |
+
+The `Status` line of each RFC is authoritative; this index follows it.
+
 ## What does not belong here
 
 - The specification itself. An accepted RFC is carried out by changes to the other directories.

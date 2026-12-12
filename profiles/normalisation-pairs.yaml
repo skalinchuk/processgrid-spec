@@ -1639,6 +1639,16 @@ pairs:
       not: {}
     rejection: P-REJECT-9
     code: PGS019
+  - id: constructed-double-negation
+    library: zod
+    shape: constructed
+    note: 'A string type that an emitter writes as the negation of its negation. The schema accepts exactly the strings, but no rule removes `not`, and P-NORM-PROC-3 forbids the exact rewrite to `{type: string}` (RFC 0006).'
+    emitted:
+      not:
+        not:
+          type: string
+    rejection: P-REJECT-9
+    code: PGS019
   - id: constructed-min-properties
     library: pydantic
     shape: constructed
