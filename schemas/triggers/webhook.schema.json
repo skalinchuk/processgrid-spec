@@ -28,6 +28,9 @@
       "description": "The type of the body of a request. A request whose body does not have it is rejected and starts no run. Without it the body may be any JSON value.",
       "$ref": "../common/type-reference.schema.json"
     },
+    "filter": {
+      "$ref": "../trigger.schema.json#/$defs/filter"
+    },
     "input": {
       "$ref": "../trigger.schema.json#/$defs/input"
     }

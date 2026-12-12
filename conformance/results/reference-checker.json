@@ -3674,6 +3674,11 @@
       "reason": "gives manifests of kinds whose rules are not checked: Trigger"
     },
     {
+      "id": "validation-expression-trigger-webhook-filter-not-a-bool",
+      "outcome": "skip",
+      "reason": "gives manifests of kinds whose rules are not checked: Trigger"
+    },
+    {
       "id": "validation-expression-wait-timestamp-a-plain-string",
       "outcome": "pass"
     },
@@ -4480,6 +4485,10 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-schema-trigger-webhook-filter-not-an-expression",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-schema-valid-agent-without-skills",
       "outcome": "skip",
       "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
@@ -4730,6 +4739,11 @@
       "reason": "cites rules the reference checker does not implement: PGV104"
     },
     {
+      "id": "validation-trigger-webhook-filter",
+      "outcome": "skip",
+      "reason": "gives manifests of kinds whose rules are not checked: Trigger"
+    },
+    {
       "id": "validation-type-bounds-admit-nothing",
       "outcome": "skip",
       "reason": "cites rules the reference checker does not implement: PGV010"
@@ -4796,10 +4810,10 @@
     }
   ],
   "totals": {
-    "cases": 1036,
-    "pass": 392,
+    "cases": 1039,
+    "pass": 393,
     "fail": 0,
-    "skip": 644,
+    "skip": 646,
     "error": 0
   }
 }

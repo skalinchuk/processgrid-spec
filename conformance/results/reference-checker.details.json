@@ -5787,6 +5787,26 @@
       ]
     },
     {
+      "id": "validation-schema-trigger-webhook-filter-not-an-expression",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGS014",
+          "pointer": "/spec/filter",
+          "source": "triggers/courier-delivery.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGS014",
+          "pointer": "/spec/filter",
+          "source": "triggers/courier-delivery.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-scope-error-read-after-completion",
       "outcome": "pass",
       "expected": [
@@ -6767,7 +6787,9 @@
       "validation-edge-trigger-input-into-process",
       "validation-edge-trigger-payload-into-process",
       "validation-expression-trigger-filter-not-a-bool",
-      "validation-reference-trigger-target-unresolved"
+      "validation-expression-trigger-webhook-filter-not-a-bool",
+      "validation-reference-trigger-target-unresolved",
+      "validation-trigger-webhook-filter"
     ]
   }
 }

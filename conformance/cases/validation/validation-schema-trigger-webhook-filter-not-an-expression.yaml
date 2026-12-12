@@ -1,0 +1,41 @@
+formatVersion: 1
+id: validation-schema-trigger-webhook-filter-not-an-expression
+type: validation
+title: A webhook trigger filter written without ${ }
+description: 'The `filter` of a webhook trigger is a whole-value expression, as for the other push types; `trigger.payload.urgent` without `${` and `}` does not have its shape: `PGS014` at `/spec/filter`. The trigger takes part in no other rule.'
+tags:
+  - schema
+given:
+  manifests:
+    triggers/courier-delivery.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: courier-delivery
+      spec:
+        type: webhook
+        target:
+          process: batch-analysis
+          channel: stable
+        signature:
+          scheme: none
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+            urgent:
+              type: boolean
+          required:
+            - batch
+            - urgent
+          additionalProperties: false
+        filter: trigger.payload.urgent
+        input:
+          batchId: ${ trigger.payload.batch }
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: /spec/filter
+      severity: error

@@ -3957,6 +3957,11 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
     },
     {
+      "id": "validation-expression-trigger-webhook-filter-not-a-bool",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
+    },
+    {
       "id": "validation-expression-wait-timestamp-a-plain-string",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
@@ -4777,6 +4782,10 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-schema-trigger-webhook-filter-not-an-expression",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-schema-valid-agent-without-skills",
       "outcome": "skip",
       "reason": "awaits an engine: a manifest valid under its schema takes part in the static rules, which only an engine checks: `agents/ph-reader.yaml`"
@@ -5032,6 +5041,11 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV104"
     },
     {
+      "id": "validation-trigger-webhook-filter",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
+    },
+    {
       "id": "validation-type-bounds-admit-nothing",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV010"
@@ -5098,10 +5112,10 @@
     }
   ],
   "totals": {
-    "cases": 1036,
-    "pass": 90,
+    "cases": 1039,
+    "pass": 91,
     "fail": 0,
-    "skip": 946,
+    "skip": 948,
     "error": 0
   }
 }

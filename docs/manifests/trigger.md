@@ -91,6 +91,8 @@ A run starts when another system posts a request to a URL that the environment g
 | `payload` | no | The type of the body; a request whose body does not have it is rejected. |
 | `input`, `filter` | no | See above. |
 
+The `filter` reads `trigger.payload` with the declared `payload` type, so it is evaluated only for a request that has been verified and whose body has that type; a request for which it is false starts no run, as an event of the other types does. Schema: the member `filter` of [`triggers/webhook.schema.json`](../../schemas/triggers/webhook.schema.json), as for `event`, `state` and `channel`.
+
 With `scheme: hmac` the request carries an HMAC of its exact body, computed with `algorithm` (`sha256` or `sha512`) and the shared `secret`, a [secret reference](common.md#secret-references), in the header `header`, written in `encoding` (`hex`, the default, or `base64`) after an optional `prefix`. An engine MUST compare the signature in constant time and MUST reject a request whose signature does not verify, before it reads the body any further. `scheme: none` accepts requests without verification; it exists so that an unsigned webhook is a stated choice and never an omission. A request that is rejected starts no run and is answered with an error.
 
 ### `schedule`

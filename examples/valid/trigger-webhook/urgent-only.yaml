@@ -1,0 +1,20 @@
+type: webhook
+target:
+  process: batch-analysis
+  channel: stable
+signature:
+  scheme: none
+payload:
+  type: object
+  properties:
+    batch:
+      type: string
+    urgent:
+      type: boolean
+  required:
+    - batch
+    - urgent
+  additionalProperties: false
+filter: ${ trigger.payload.urgent }
+input:
+  batchId: ${ trigger.payload.batch }

@@ -1,0 +1,68 @@
+formatVersion: 1
+id: validation-trigger-webhook-filter
+type: validation
+title: A webhook trigger with a boolean filter
+description: 'A `webhook` trigger MAY have a `filter`, as the other push types `event`, `state` and `channel` do (docs/manifests/trigger.md). `${ trigger.payload.urgent }` is a whole-value expression of type `bool` over the context of a webhook, whose `payload` has the declared payload type: the trigger is valid. Exercises the schema of a webhook trigger and PGV023.'
+tags:
+  - triggers
+rules:
+  - PGV023
+given:
+  manifests:
+    triggers/courier-delivery.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: courier-delivery
+      spec:
+        type: webhook
+        target:
+          process: batch-analysis
+          channel: stable
+        signature:
+          scheme: none
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+            urgent:
+              type: boolean
+          required:
+            - batch
+            - urgent
+          additionalProperties: false
+        filter: ${ trigger.payload.urgent }
+        input:
+          batchId: ${ trigger.payload.batch }
+    processes/batch-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: batch-analysis
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            batchId:
+              type: string
+          required:
+            - batchId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            analysed:
+              type: boolean
+          required:
+            - analysed
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              analysed: true
+expect:
+  outcome: valid

@@ -1,0 +1,73 @@
+formatVersion: 1
+id: validation-expression-trigger-webhook-filter-not-a-bool
+type: validation
+title: A webhook trigger filter that is a string
+description: 'The `filter` of a trigger must be a `bool`, for a webhook as for an event (`validation-expression-trigger-filter-not-a-bool`); `trigger.payload.batch` is a `string`: PGV023 at `filter`, the same code as for the other push types.'
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    triggers/courier-delivery.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: courier-delivery
+      spec:
+        type: webhook
+        target:
+          process: batch-analysis
+          channel: stable
+        signature:
+          scheme: none
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+            urgent:
+              type: boolean
+          required:
+            - batch
+            - urgent
+          additionalProperties: false
+        filter: ${ trigger.payload.batch }
+        input:
+          batchId: ${ trigger.payload.batch }
+    processes/batch-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: batch-analysis
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            batchId:
+              type: string
+          required:
+            - batchId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            analysed:
+              type: boolean
+          required:
+            - analysed
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              analysed: true
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: /spec/filter
+      source: triggers/courier-delivery.yaml
+      severity: error
