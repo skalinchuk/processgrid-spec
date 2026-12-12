@@ -9,7 +9,7 @@
 
 ## Summary
 
-An expression case of the conformance suite cannot state two results that the expression profile defines: a whole value whose plain path reads an absent field, which is absent rather than `null`, and the static type of the empty list literal, which has no element type. This RFC adds to the case format the form `member` of `given.form` and the outcome `absent` of `expect`, and fixes how a case writes the type of an empty list. It affects authors of conformance cases and the runners of engines.
+An expression case of the conformance suite cannot state two results that the expression profile defines: a whole value whose plain path reads an absent field, which is absent rather than `null`, and the static type of the empty list literal, which has no element type. This RFC adds to the case format the form `member` of `given.form` and the outcome `absent` of `expect`, and fixes how a case writes the type of an empty list. It affects authors of conformance cases and the runners of engines, for which it is breaking.
 
 ## Motivation
 
@@ -58,9 +58,13 @@ A valid case: [`examples/valid/conformance-case/expression-example-absent.yaml`]
 
 ## Compatibility
 
-Every existing case keeps its meaning and its result; the change adds a form and an outcome. `formatVersion` stays `1`: a runner that does not know the new values does not read a case wrongly, because the schema it validates cases with rejects them, and it reports such a case with the outcome `error` as it would any case it cannot read. A runner that claims conformance to a release with these cases has to support both, since the suite of that release contains them. Manifests are not affected.
+Every existing case keeps its meaning and its result; manifests and engines are not affected.
 
-The change is not breaking for manifests or engines. For runners it is an addition they must implement to pass the new cases; no existing case or existing runner becomes incorrect, so by [the conventions](../docs/conventions.md#conformance-suite) it is not breaking, and while the major version is 0 it needs no more than a patch release.
+**Breaking for runners.** A runner validates cases with the [`case.schema.json`](../conformance/case.schema.json) of the release it runs ([The case format](../conformance/README.md#the-case-format)), and the schema of this release accepts `form: member` and `outcome: absent`. A runner written for 0.1.0 therefore reads the new cases without an error and decides them by the logic it has: it may treat `member` as one of the forms it knows and `absent` as some outcome it knows, and so pass an engine that writes `null` for an absent value, or fail one that leaves the member out. Nothing in the format makes it refuse a value it does not implement. An existing runner is then no longer correct, which [the conventions](../docs/conventions.md#conformance-suite) define as a breaking change of the conformance suite; the change is marked **Breaking**, and while the major version is 0 it increases the minor version. A runner that claims conformance to a release with these cases has to implement both values before it runs the suite of that release.
+
+**`formatVersion` stays `1`.** Increasing it would make an old runner report every case of the suite as `error`, the hundreds it reads correctly included, for two values that appear in a dozen cases; and no member that a case of the previous format can hold changes its meaning. The case format says so: `formatVersion` increases when the meaning of what the previous format admitted changes, and a change that only adds members or values is a breaking change for runners instead ([`formatVersion`](../conformance/README.md#envelope)). The same choice was made for the member `expected` of an expected diagnostic ([RFC 0003](0003-discriminator-diagnostic.md)).
+
+The type of an empty list, `{type: array, maxItems: 0}`, needs no new member: it is a type within the type profile, which an existing runner already compares by equivalence.
 
 ## Alternatives
 
@@ -68,6 +72,7 @@ The change is not breaking for manifests or engines. For runners it is an additi
 - **Expecting the whole object around the member.** A case would give a map literal and expect the object without the member. But a map literal is not a member of an object in a manifest, and the exception does not apply to it: the case would test something the profile does not say.
 - **An `items` of the empty list's choice**, such as `{}` or `false`. `{}` claims a list of any value, and `items: false` without `prefixItems` is outside the type profile.
 - **Defining the empty list's schema in the expression profile.** That is where a conversion of types belongs, and it may move there later; the case format needs a written form now, and the form chosen is the one the profile would most naturally adopt.
+- **Increasing `formatVersion` to 2.** An old runner would refuse every case instead of only the new ones; see [Compatibility](#compatibility).
 - **Doing nothing.** The exception for absent values would stay without a case, and an engine that writes `null` for an absent value, or rejects the exception, would pass the suite.
 
 ## Security and privacy

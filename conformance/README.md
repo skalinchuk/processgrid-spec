@@ -61,7 +61,7 @@ Every case, of every type, has the same envelope:
 
 The envelope is closed: a case has no other fields.
 
-**`formatVersion`.** The number increases when the format changes so that an existing runner would read a case wrongly. A runner MUST report a case whose `formatVersion` it does not know with the outcome `error` and MUST NOT guess at its meaning.
+**`formatVersion`.** The number increases when the format changes the meaning of a case that the previous format admitted, so that an existing runner would read such a case wrongly. A change that only adds members or values to the format leaves it as it is; it is a [breaking change](../docs/conventions.md#conformance-suite) for runners, which have to implement the additions before they run the suite of a release that uses them. A runner MUST report a case whose `formatVersion` it does not know with the outcome `error` and MUST NOT guess at its meaning.
 
 **`id`.** The identifier is written in kebab-case, matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, is at most 100 characters long and begins with the type of the case and a hyphen: `validation-`, `expression-` or `decide-`. The rest says what is tested, most general part first, for example `decide-map-empty-collection`. The schema enforces the form and the prefix. An `id` MUST be unique among all cases of the repository, MUST NOT change once a release contains the case, and MUST NOT be reused after a case is removed: results refer to a case by its `id` alone. The checker reports two cases that share an `id` (`PGC002`) and a suite case that does not lie at `cases/<type>/<id>.yaml` (`PGC003`). Stability across releases is checked in review.
 
