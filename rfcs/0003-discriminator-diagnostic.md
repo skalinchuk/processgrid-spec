@@ -58,7 +58,7 @@ None.
 ## Alternatives
 
 - **`expected` as data**, `{"type": ["cron", "interval", "once"]}`, instead of a string. Easier for a program, but the string is what the person or model reads, and it is just as comparable. The string was preferred because it is the form in which the requirement was stated; a later RFC can add a structured `actual`.
-- **Increase `formatVersion`** to 2, so that an old runner refuses every case instead of ignoring the member. Correct in principle, but it changes every case of the suite for one optional member that appears in seven of them. Rejected; the member is optional, the schema of the format is closed, and a runner that validates cases rejects it.
+- **Increase `formatVersion`** to 2, so that an old runner refuses every case instead of ignoring the member. Correct in principle, but it changes every case of the suite for one optional member that appears in seven of them. Rejected: the change is marked Breaking instead, as [Conventions](../docs/conventions.md#conformance-suite) defines for a change that makes an existing runner incorrect. A runner validates cases with the schema of the release it runs, which accepts the member, so validation does not protect an old runner; only comparing `expected` does.
 - **Compare `actual` or `fix` too.** The wording of a fix is not stable, and `actual` has no fixed shape. Left out.
 - **The same for `oneOf` (`PGS018`).** The schemas of the specification write their unions with `anyOf`; a `oneOf` union is a matter of the type profile's schemas only. Left out until needed.
 
