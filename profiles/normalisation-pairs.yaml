@@ -1609,6 +1609,87 @@ pairs:
           additionalProperties: false
     rejection: P-REJECT-6
     code: PGS019
+  - id: constructed-intersection-of-nullable-objects
+    library: zod
+    shape: constructed
+    note: '`z.intersection(z.object({a: z.string()}).nullable(), z.object({b: z.number()}).nullable())`, after P-NORM-15 has made each nullable union a nullable object. Both members admit `null`, so the intersection does too, and the merged `type: object` would not: P-NORM-12 does not apply.'
+    emitted:
+      allOf:
+        - type:
+            - object
+            - "null"
+          properties:
+            a:
+              type: string
+          required:
+            - a
+          additionalProperties: true
+        - type:
+            - object
+            - "null"
+          properties:
+            b:
+              type: number
+          required:
+            - b
+          additionalProperties: true
+    rejection: P-REJECT-6
+    code: PGS019
+  - id: constructed-intersection-of-nullable-and-plain-object
+    library: zod
+    shape: constructed
+    note: '`z.intersection(z.object({a: z.string()}).nullable(), z.object({b: z.number()}))`, after P-NORM-15. Only one member admits `null`; P-NORM-12 still requires `type: object` of every member, so it does not apply.'
+    emitted:
+      allOf:
+        - type:
+            - object
+            - "null"
+          properties:
+            a:
+              type: string
+          required:
+            - a
+          additionalProperties: true
+        - type: object
+          properties:
+            b:
+              type: number
+          required:
+            - b
+          additionalProperties: true
+    rejection: P-REJECT-6
+    code: PGS019
+  - id: constructed-intersection-of-objects-typed-by-a-list
+    library: typebox
+    shape: constructed
+    note: 'An intersection of two open objects, one of which writes its type as the list `[object]`. That is exactly `type: object`, so P-NORM-12 merges them.'
+    emitted:
+      allOf:
+        - type:
+            - object
+          properties:
+            a:
+              type: string
+          required:
+            - a
+          additionalProperties: true
+        - type: object
+          properties:
+            b:
+              type: number
+    rules:
+      - P-NORM-10
+      - P-NORM-12
+    normalised:
+      type: object
+      properties:
+        a:
+          type: string
+        b:
+          type: number
+      required:
+        - a
+      additionalProperties: true
   - id: constructed-empty-bounds
     library: zod
     shape: constructed
