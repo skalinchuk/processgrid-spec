@@ -4,6 +4,29 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [Unreleased]
 
+## [0.2.0] — in preparation
+
+The second version of the specification. Two changes are breaking: static types that keep their declared bounds, and the `expected` member of `PGS019`. It is not released yet; at the release, the maintainer replaces "in preparation" with the date, as for 0.1.0.
+
+### Changed
+
+- **Breaking.** The type that type checking gives an expression keeps the constraints that the schemas of its scopes declare wherever the value is one they declare: a path has the schema of the field it reads, a list produced by `filter` keeps the schema of its items, and a count is an integer with `minimum: 0`; every other computed value carries no bounds ([RFC 0001](rfcs/0001-types-keep-declared-bounds.md), [profiles/expression-cel.md](profiles/expression-cel.md), [docs/validation.md](docs/validation.md)). Three expression cases expect the new count type, and new validation and expression cases cover paths, filters, counts and arithmetic.
+- **Breaking.** When an object matches no branch of a discriminated `anyOf`, `PGS019` names the discriminating member and its allowed values in the new member `expected` of a diagnostic, and offers to rename a member that holds a value of the discriminator under another name ([RFC 0003](rfcs/0003-discriminator-diagnostic.md), [docs/diagnostics.md](docs/diagnostics.md)). An expected diagnostic of a case may state `expected`, which is then compared by equality; the four existing cases of discriminated unions state it.
+- A string of a manifest that holds an expression must be quoted when it contains `: ` or stands inside a YAML flow collection; when such a file cannot be read, `PGV001` carries a fix that says to quote the expression ([RFC 0002](rfcs/0002-quote-expressions.md), [docs/diagnostics.md](docs/diagnostics.md#quoting-an-expression)).
+- The comparison of results with cases is settled where it was open: strings are compared by Unicode code points without normalisation; a reported diagnostic without a `source` matches nothing when a case gives several manifests; an expected diagnostic of severity `info` must be reported, while an unexpected one never fails a case; and an error outcome of an expression case passes when one of the diagnostics of its stage has the code ([conformance/README.md](conformance/README.md)).
+
+### Added
+
+- `filter` on `webhook` triggers, as on the other push trigger types ([RFC 0004](rfcs/0004-webhook-filter.md), [docs/manifests/trigger.md](docs/manifests/trigger.md)).
+- In the case format, the form `member` of an expression and the outcome `absent`, and the type of the empty list, `{type: array, maxItems: 0}` ([RFC 0005](rfcs/0005-case-format-gaps.md), [conformance/README.md](conformance/README.md#absent-values)), with expression cases for both and a self-test for each new member of the format.
+- The normalisation of schemas that a library derives from native types into the type profile: numbered rules and rejections ([profiles/normalisation.md](profiles/normalisation.md)), and test pairs of an emitted schema and its normalised form or rejection ([profiles/normalisation-pairs.yaml](profiles/normalisation-pairs.yaml)), which `pgspec check` checks with the codes `PGM009`–`PGM012`.
+- Decide cases for `map` (cancellation during the fan-out, a concurrency of one, failing items with and without `onError`, an empty list) and for `set` (assignments read the state before the step, and inside `map` items).
+- How a defect that an engine finds in the specification is reported and corrected ([CONTRIBUTING.md](CONTRIBUTING.md), [docs/conventions.md](docs/conventions.md)).
+
+### Fixed
+
+- A file reference in a manifest, the entry module of a code skill included, is written from the directory of the manifest; only the `manifests` of a package descriptor are written from its root ([docs/manifests/package.md](docs/manifests/package.md)). Validation cases for the judge connection of an evaluation suite and for the source of a code skill settle what the worked example and the chapters left inconsistent.
+
 ## [0.1.0] — in preparation
 
 The first version of the specification: the nine manifest kinds, the type and expression profiles, the execution semantics, the static rules and the first conformance cases. It is not released yet. At the release, the maintainer replaces "in preparation" with the date in the commit that is released, and adds the SHA-256 of the release artefact to this section in the commit after it, because the digest cannot be inside the archive it describes ([Recording the digest of a release](docs/consuming-the-spec.md#recording-the-digest-of-a-release)).
