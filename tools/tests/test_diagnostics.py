@@ -584,3 +584,42 @@ def test_the_expected_member_is_only_for_a_discriminated_any_of(table: Diagnosti
     assert unmatched({}, table, undiscriminated).expected is None
     exclusive = {"oneOf": SHAPES["anyOf"][1:]}
     assert unmatched({"kind": "x"}, table, exclusive).expected is None
+
+
+SCHEMA_DIAGNOSTICS_SECTION = "## Diagnostics of a schema violation\n"
+JSON_BLOCK = re.compile(r"^```json\n(?P<body>.*?)^```$", re.DOTALL | re.MULTILINE)
+
+
+def worked_examples() -> list[dict[str, Any]]:
+    """The worked examples of the chapter's section on schema violations, in their order."""
+    text = (REPOSITORY_ROOT / "docs" / "diagnostics.md").read_text(encoding="utf-8")
+    start = text.index(SCHEMA_DIAGNOSTICS_SECTION)
+    section = text[start : text.index("\n## ", start + len(SCHEMA_DIAGNOSTICS_SECTION))]
+    examples: list[dict[str, Any]] = []
+    for block in JSON_BLOCK.finditer(section):
+        example = load_json(block["body"])
+        assert isinstance(example, dict) and set(example) == {"schema", "instance", "diagnostics"}
+        examples.append(example)
+    return examples
+
+
+def as_pairs(diagnostics: list[dict[str, str]]) -> list[tuple[str, str]]:
+    return sorted((d["code"], d["pointer"]) for d in diagnostics)
+
+
+def test_the_worked_examples_of_the_specification_are_what_the_reduction_gives(
+    table: DiagnosticTable,
+) -> None:
+    examples = worked_examples()
+    # Closed objects twice, property names, two keywords, unions three times.
+    assert len(examples) == 7
+    for example in examples:
+        assert sorted(diagnose(example["schema"], example["instance"], table)) == as_pairs(
+            example["diagnostics"]
+        ), example
+
+
+def test_a_worked_example_with_a_wrong_expectation_is_told_apart(table: DiagnosticTable) -> None:
+    example = worked_examples()[0]
+    wrong = [{"code": d["code"], "pointer": ""} for d in example["diagnostics"]]
+    assert sorted(diagnose(example["schema"], example["instance"], table)) != as_pairs(wrong)

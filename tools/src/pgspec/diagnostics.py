@@ -1,8 +1,8 @@
 """Schema violations as diagnostics: a code and the JSON pointer of the instance location.
 
 The mapping from JSON Schema keyword to code is data (``schemas/common/schema-diagnostics.json``).
-The reduction of a validation outcome to a set of diagnostics is defined here and described
-in ``tools/README.md``.
+The reduction of a validation outcome to a set of diagnostics implements the rules of
+``docs/diagnostics.md``, section "Diagnostics of a schema violation".
 """
 
 import json

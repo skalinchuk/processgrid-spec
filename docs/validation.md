@@ -268,7 +268,7 @@ The machine-readable list of every code, with its title and severity, is [`schem
 
 ### Reading and schema validity
 
-A manifest MUST be read as [Reading a manifest](manifests/common.md#reading-a-manifest) describes, and MUST be valid under the schema of its kind. A violation of the schema is reported with the codes of the area `S`, at the locations [`tools/README.md`](../tools/README.md#diagnostics-of-a-schema-violation) fixes; the codes are listed in [`schema-diagnostics.json`](../schemas/common/schema-diagnostics.json). The value of every [type position](manifests/common.md#types) MUST in addition satisfy the rules of the [type profile](../profiles/json-schema-profile.md#the-rules-the-meta-schema-cannot-express) that its meta-schema cannot express, below.
+A manifest MUST be read as [Reading a manifest](manifests/common.md#reading-a-manifest) describes, and MUST be valid under the schema of its kind. A violation of the schema is reported with the codes of the area `S`, at the locations that [Diagnostics of a schema violation](diagnostics.md#diagnostics-of-a-schema-violation) fixes; the codes are listed in [`schema-diagnostics.json`](../schemas/common/schema-diagnostics.json). The value of every [type position](manifests/common.md#types) MUST in addition satisfy the rules of the [type profile](../profiles/json-schema-profile.md#the-rules-the-meta-schema-cannot-express) that its meta-schema cannot express, below.
 
 | Code | Severity | Needs | Rule | At | Message | Fix |
 | --- | --- | --- | --- | --- | --- | --- |

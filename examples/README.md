@@ -104,7 +104,7 @@ examples/invalid/process/missing-name.yaml.expected.json
 ]
 ```
 
-`<schema-name>` is mapped to its schema file by `schemas/index.json`. The rules the checker applies, including which pointer is reported for each kind of violation, are in [`tools/README.md`](../tools/README.md).
+`<schema-name>` is mapped to its schema file by `schemas/index.json`. Which code and which pointer a violation gives is specified in [Diagnostics of a schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation); the other rules the checker applies to examples are in [`tools/README.md`](../tools/README.md).
 
 ## What does not belong here
 

@@ -95,8 +95,9 @@ the envelope, `schemas/common/envelope.schema.json`, when it is not an object or
 kind; with `--kind KIND`, that of the kind `KIND` (`Process`, `EvalSuite`, …); with
 `--schema PATH`, the schema file at `PATH`, a path in the repository such as
 `schemas/lockfile.schema.json`. Only schema validity is checked, with the codes of
-the area `S` at the locations [below](#diagnostics-of-a-schema-violation); the static
-rules beyond it ([`docs/validation.md`](../docs/validation.md)) are an engine's.
+the area `S` at the locations that
+[Diagnostics of a schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation)
+fixes; the static rules beyond it ([`docs/validation.md`](../docs/validation.md)) are an engine's.
 
 The report, printed to standard output, is one JSON document:
 
@@ -479,63 +480,19 @@ multiple of `0.1`, and `1e400` is an ordinary finite number.
 
 ## Diagnostics of a schema violation
 
-A diagnostic is a pair of a code and a JSON pointer.
+A diagnostic is a pair of a code and a JSON pointer. Which diagnostics a schema violation
+gives — the code of each violated keyword, the value each points at, and the reduction of
+the failures of a validator, unions included, to one diagnostic for each mistake — is
+specified in
+[Diagnostics of a schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation).
+The checker applies those rules wherever it validates a document against a schema: to
+the invalid examples and their sidecars, to the validation cases it executes, and in
+`pgspec validate`. The codes are read from `schemas/common/schema-diagnostics.json`.
 
-**Code.** `schemas/common/schema-diagnostics.json` maps the JSON Schema keyword that was
-violated to a code (`keywords`), names the code for anything else (`fallback`) and gives
-each code a title (`codes`). Codes have the form `PG` + area letter + three digits;
-schema-level codes use the area `S`.
-
-**Pointer.** The pointer is the *instance location* of the violation: the JSON pointer
-(RFC 6901) of the value in the example that the failing keyword was applied to. The root
-is the empty string. In particular:
-
-| Violation | Pointer |
-| --- | --- |
-| `required` | the object that lacks the property |
-| `additionalProperties: false` | each property the object may not have, one diagnostic per property |
-| `unevaluatedProperties` | the object that has the extra property |
-| `propertyNames` (any failure of its subschema, `propertyNames: false` included) | the object that has the property |
-| `dependentRequired`, `minProperties`, `maxProperties` | the object |
-| `items: false`, `unevaluatedItems`, `contains`, `minItems`, `maxItems`, `uniqueItems` | the array |
-| any other schema that is `false` (for example `properties: {x: false}`, or `dependentSchemas: {x: false}`, which forbids the object that has `x`) | the value it forbids; the code is the fallback |
-| every other keyword (`type`, `enum`, `const`, `pattern`, `minimum`, …) | the offending value |
-
-**Reduction.** Validation produces a tree of failures; it is reduced to a set of
-diagnostics by these rules, which do not depend on the order of anything in the schema:
-
-1. Failures of subschemas reached through `allOf`, `$ref`, `if`/`then`/`else`,
-   `dependentSchemas`, `properties`, `items` and the like are reported directly, each as
-   (code of its keyword, its instance location).
-2. A failing `oneOf` or `anyOf` is looked at branch by branch.
-   - A *discriminator* of the union is a property that every branch requires (`required`)
-     and fixes to a `const` or to the values of an `enum` (under `properties`), where no
-     value is allowed by two branches; `kind` is the usual one. These keywords are read
-     from the branch itself and from the schemas it applies unconditionally through
-     `$ref` and `allOf`, and the same holds for the schema of the property. Values are
-     compared as JSON data, so `1` and `1.0` are one value.
-   - A branch is *ruled out* if its own failures include a `type` failure of the value
-     itself, or if the value is an object that has a discriminator property whose value
-     the branch does not allow. Nothing else rules a branch out.
-   - If exactly one branch is not ruled out, the diagnostics are those of that branch,
-     reduced by these same rules: every failure inside it, a `const` or `enum` failure of
-     a member that is not a discriminator included, is reported with its own code at its
-     own location. Otherwise (no branch or several branches remain) the diagnostic is the
-     code of `oneOf`/`anyOf` at the location of the value.
-   - When an `anyOf` is reported as `PGS019` at an object, and the branches that a `type`
-     failure of the value does not rule out are two or more and have a discriminator, the
-     diagnostic names the discriminator and its allowed values in `expected`, and says
-     when a member of the object is the discriminator written under another name, as
-     [The diagnostic of an unmatched union](../docs/diagnostics.md#the-diagnostic-of-an-unmatched-union)
-     requires. `pgspec validate` reports `expected` and `fix` where it gives them.
-   - A union without a discriminator is not an error for the checker: only the `type`
-     rule can then rule a branch out, so unless the branches differ in `type` the
-     diagnostic is the code of `oneOf`/`anyOf` at the location of the value. The same
-     holds where the union is reached through `$dynamicRef`, which is not inspected.
-3. A `oneOf` that fails because more than one branch matches is the code of `oneOf` at
-   the location of the value.
-4. Equal (code, pointer) pairs are reported once. Two missing required properties of one
-   object are therefore one diagnostic.
+When an `anyOf` is reported as `PGS019` at an object, the checker gives `expected` and
+`fix` as
+[The diagnostic of an unmatched union](../docs/diagnostics.md#the-diagnostic-of-an-unmatched-union)
+requires, and `pgspec validate` reports them.
 
 ## Canonical form
 
