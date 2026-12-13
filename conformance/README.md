@@ -197,6 +197,12 @@ expect:
     selftest: true
   type:
     type: object
+    properties:
+      selftest:
+        type: boolean
+    required:
+      - selftest
+    additionalProperties: false
 ```
 
 | Field | Required | Meaning |
