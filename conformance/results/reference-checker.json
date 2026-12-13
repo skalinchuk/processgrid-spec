@@ -1262,7 +1262,17 @@
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
     {
+      "id": "expression-limit-length-leading-whitespace",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
       "id": "expression-limit-length-over-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-limit-length-trailing-whitespace",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
@@ -1948,6 +1958,16 @@
     },
     {
       "id": "expression-template-whole-value-with-braces",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-tuple-prefix-read-has-no-type",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-tuple-tail-read-has-no-type",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
@@ -4990,10 +5010,10 @@
     }
   ],
   "totals": {
-    "cases": 1076,
+    "cases": 1080,
     "pass": 398,
     "fail": 0,
-    "skip": 678,
+    "skip": 682,
     "error": 0
   }
 }

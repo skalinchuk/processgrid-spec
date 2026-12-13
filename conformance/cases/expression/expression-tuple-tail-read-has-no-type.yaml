@@ -1,0 +1,26 @@
+formatVersion: 1
+id: expression-tuple-tail-read-has-no-type
+type: expression
+title: 'Type error: an array with prefixItems has no type, read after the prefix'
+description: 'The schema of `pair` has `prefixItems`, and `items` applies only to the positions after the prefix. Reading a position after the prefix is PGX217 too: the array has no type, whatever its `items`.'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#from-json-schema-to-profile-types
+given:
+  language: cel
+  expression: pair[1] + 1
+  variables:
+    pair:
+      type:
+        type: array
+        prefixItems:
+          - type: string
+        items:
+          type: integer
+      value:
+        - a
+        - 3
+expect:
+  outcome: type-error
+  code: PGX217

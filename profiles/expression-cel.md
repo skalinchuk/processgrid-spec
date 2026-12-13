@@ -192,7 +192,7 @@ The types of the values an expression reads come from JSON Schemas. A schema is 
 | `type: number` | `double` |
 | `type: boolean` | `bool` |
 | `type: "null"` | `null_type` |
-| `type: array` with `items: S` | `list(T)` with `T` the type of `S` |
+| `type: array` with `items: S` and without `prefixItems` | `list(T)` with `T` the type of `S` |
 | `type: array` without `items` and without `prefixItems`, with `maxItems: 0` | empty list |
 | `type: object` with `properties`, with `additionalProperties: false` | closed object; a field is required when it is in `required` |
 | `type: object` with `properties`, with `additionalProperties: true` or absent | open object, with the fields of a closed object; absent means `true` in JSON Schema, and the type profile requires the keyword to be stated |
@@ -202,7 +202,7 @@ The types of the values an expression reads come from JSON Schemas. A schema is 
 
 Keywords that constrain values without changing their kind (`minimum`, `maxLength`, `pattern`, `format`, `description` and the like) do not change the type. An `enum` or `const` of a type other than `string` is ignored for typing.
 
-A schema that matches no rule — no `type`, an array without `items` and without `prefixItems` whose `maxItems` is not 0, a `type` list other than one type and `"null"`, an `anyOf` or `oneOf` that is neither a union of tagged objects nor such a union or one other schema beside a branch of `null`, a schema with both `anyOf` and `oneOf`, an object with both `properties` and an `additionalProperties` schema, a recursive `$ref` — has no type in this profile. An expression that reads a value of such a schema is rejected with `PGX217` at the place where it reads it. Schemas of manifests are written within the type profile, which is expected to keep them within these rules; if it does not, this table is extended, and this profile never falls back to an untyped value.
+A schema that matches no rule — no `type`, an array without `items` and without `prefixItems` whose `maxItems` is not 0, an array with `prefixItems`, a `type` list other than one type and `"null"`, an `anyOf` or `oneOf` that is neither a union of tagged objects nor such a union or one other schema beside a branch of `null`, a schema with both `anyOf` and `oneOf`, an object with both `properties` and an `additionalProperties` schema, a recursive `$ref` — has no type in this profile. An expression that reads a value of such a schema is rejected with `PGX217` at the place where it reads it. An array with `prefixItems` has no type because its positions may have different schemas, and `items` applies only to the positions after the prefix: no `list(T)` describes every element of it. For such an `input`, `input[0]` and `size(input)` are both `PGX217`. Schemas of manifests are written within the type profile, which is expected to keep them within these rules; if it does not, this table is extended, and this profile never falls back to an untyped value.
 
 ### From JSON values to CEL values
 
@@ -560,6 +560,8 @@ The parser recognises `===`, `!==`, `?.`, `??`, `=>`, the backtick, a single `=`
 ## Limits
 
 An engine MUST reject an expression longer than 4,096 code points, or nested more than 32 deep, with `PGX005`. These numbers are fixed, not minimums, so that every engine accepts the same expressions.
+
+The **length** of an expression is the number of code points of its source. The source of an embedded expression is the text between `${` and its closing `}`, without the whitespace around the expression there, which is insignificant ([Embedding](#embedding)). The source of an expression given on its own, as in an expression case of the conformance suite, is the whole text given, whitespace before and after the expression included: `1` preceded by 4,096 spaces is 4,097 code points long and is rejected.
 
 The **depth** of an expression is the depth of its syntax tree, counted in nodes:
 

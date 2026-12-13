@@ -1262,7 +1262,17 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "expression-limit-length-leading-whitespace",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "expression-limit-length-over-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-limit-length-trailing-whitespace",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
@@ -1948,6 +1958,16 @@
     },
     {
       "id": "expression-template-whole-value-with-braces",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-tuple-prefix-read-has-no-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-tuple-tail-read-has-no-type",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
@@ -5297,10 +5317,10 @@
     }
   ],
   "totals": {
-    "cases": 1076,
+    "cases": 1080,
     "pass": 91,
     "fail": 0,
-    "skip": 985,
+    "skip": 989,
     "error": 0
   }
 }

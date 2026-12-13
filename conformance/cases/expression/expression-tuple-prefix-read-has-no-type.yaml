@@ -1,0 +1,26 @@
+formatVersion: 1
+id: expression-tuple-prefix-read-has-no-type
+type: expression
+title: 'Type error: an array with prefixItems has no type, read at a prefix position'
+description: 'The schema of `pair` has `prefixItems`: its first position holds a string and the positions after the prefix integers. No `list(T)` describes every element, so the schema matches no rule of the mapping from JSON Schema to profile types, and reading it is PGX217 even at a position whose schema is known.'
+tags:
+  - type-error
+rules:
+  - profiles/expression-cel.md#from-json-schema-to-profile-types
+given:
+  language: cel
+  expression: pair[0]
+  variables:
+    pair:
+      type:
+        type: array
+        prefixItems:
+          - type: string
+        items:
+          type: integer
+      value:
+        - a
+        - 3
+expect:
+  outcome: type-error
+  code: PGX217
