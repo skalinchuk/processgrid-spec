@@ -12,6 +12,6 @@ given:
   expression: '''Ab-Z ÉTÉ''.lowerAscii()'
 expect:
   outcome: value
-  value: ab-z ÉTÉ
+  value: ab-z ÉtÉ
   type:
     type: string

@@ -2,14 +2,30 @@ formatVersion: 1
 id: expression-extension-distinct-objects
 type: expression
 title: distinct compares by the equality of ==
-description: 'Objects are compared key by key and numbers on one number line, so {a: 1} and {a: 1.0} are equal.'
+description: "Objects are compared key by key and numbers on one number line, so {a: 1} and {a: 1.0} are equal. The list is a variable whose items have a member `a` of type number: list literals of {'a': 1} and {'a': 1.0} would have no common element type. The result has the schema of its profile type."
 tags:
   - extension-functions
 rules:
   - profiles/expression-cel.md#functions-of-the-extension-libraries
 given:
   language: cel
-  expression: '[{''a'': 1}, {''a'': 1.0}, {''a'': 2}].distinct()'
+  expression: input.distinct()
+  variables:
+    input:
+      type:
+        type: array
+        items:
+          type: object
+          properties:
+            a:
+              type: number
+          required:
+            - a
+          additionalProperties: false
+      value:
+        - a: 1
+        - a: 1.0
+        - a: 2
 expect:
   outcome: value
   value:
@@ -21,7 +37,7 @@ expect:
       type: object
       properties:
         a:
-          type: integer
+          type: number
       required:
         - a
       additionalProperties: false
