@@ -4141,6 +4141,11 @@
       "reason": "cites rules the reference checker does not implement: PGV085"
     },
     {
+      "id": "validation-profile-bounds-hold-no-integer",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV010"
+    },
+    {
       "id": "validation-prompt-placeholder-and-variable",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
@@ -5018,10 +5023,10 @@
     }
   ],
   "totals": {
-    "cases": 1082,
+    "cases": 1083,
     "pass": 400,
     "fail": 0,
-    "skip": 682,
+    "skip": 683,
     "error": 0
   }
 }

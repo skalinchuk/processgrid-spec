@@ -5979,6 +5979,7 @@
       "validation-type-enum-null-without-nullable-type"
     ],
     "PGV010": [
+      "validation-profile-bounds-hold-no-integer",
       "validation-type-bounds-admit-nothing",
       "validation-type-lengths-admit-nothing"
     ],

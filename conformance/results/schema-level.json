@@ -4437,6 +4437,11 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV085"
     },
     {
+      "id": "validation-profile-bounds-hold-no-integer",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV010, PGV021"
+    },
+    {
       "id": "validation-prompt-placeholder-and-variable",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
@@ -5327,10 +5332,10 @@
     }
   ],
   "totals": {
-    "cases": 1082,
+    "cases": 1083,
     "pass": 91,
     "fail": 0,
-    "skip": 991,
+    "skip": 992,
     "error": 0
   }
 }

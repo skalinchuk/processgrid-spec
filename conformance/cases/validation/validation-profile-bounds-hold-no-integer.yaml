@@ -1,0 +1,75 @@
+formatVersion: 1
+id: validation-profile-bounds-hold-no-integer
+type: validation
+title: "Bounds whose interval holds no integer are a profile schema"
+description: 'The input type of the agent and of its input guardrail is an integer between 1.5 and 1.7. Only the interval of the bounds is checked by `PGV010`, and it is not empty, so the type is a profile schema although it admits no integer; the two types are the same, so the edge holds and no diagnostic is reported.'
+tags:
+  - assignability
+  - numbers
+  - profile
+rules:
+  - PGV010
+  - PGV021
+given:
+  manifests:
+    agents/check-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: check-value
+        version: "1.0.0"
+      spec:
+        description: "Reads a value of the source type; its guardrail screens the value first."
+        model:
+          connection: reader
+        instructions: Say whether the value is complete.
+        input:
+          type: integer
+          minimum: 1.5
+          maximum: 1.7
+        output:
+          type: object
+          properties:
+            complete:
+              type: boolean
+          required:
+            - complete
+          additionalProperties: false
+        policy:
+          maxTurns: 1
+          guardrails:
+            - uses: screen-value@^1
+              check: input
+    skills/screen-value.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: screen-value
+        version: "1.0.0"
+      spec:
+        description: Screens a value of the target type before the agent reads it.
+        input:
+          type: integer
+          minimum: 1.5
+          maximum: 1.7
+        output:
+          type: object
+          properties:
+            pass:
+              type: boolean
+            reason:
+              type: string
+          required:
+            - pass
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          screener: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: screener
+          template: Decide whether the value may be given to the laboratory assistant.
+expect:
+  outcome: valid

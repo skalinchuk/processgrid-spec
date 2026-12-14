@@ -64,7 +64,7 @@ A single value SHOULD be written as `const`, not as an `enum` of one.
 
 `minimum`, `maximum`, `exclusiveMinimum` and `exclusiveMaximum` are numbers; `multipleOf` is a number greater than zero. They MUST be interpreted as the exact decimal values they are written with. An engine MUST decide `multipleOf` and the bounds exactly, and MUST NOT decide them in binary floating point: `0.3` is a multiple of `0.1`.
 
-The bounds of a schema MUST admit at least one value; so MUST `minLength` with `maxLength` and `minItems` with `maxItems`.
+The bounds of a schema MUST admit at least one value; so MUST `minLength` with `maxLength` and `minItems` with `maxItems`. Only the interval of the bounds is checked: the lower bound is not above the upper one, and they are not equal when either is exclusive. Neither the type `integer` nor `multipleOf` takes part, so `{type: integer, minimum: 1, exclusiveMaximum: 2, multipleOf: 3}`, which admits no number, is a profile schema; [assignability](assignability.md#numbers) decides such a schema by the numbers it admits.
 
 ### Strings
 
