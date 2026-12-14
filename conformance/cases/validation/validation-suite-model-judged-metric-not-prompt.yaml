@@ -76,7 +76,7 @@ given:
           steps:
             - id: judge
               uses: score-reading@^1
-              with: "${ input }"
+              with: {}
           result: "${ steps.judge.output }"
     skills/score-reading.yaml:
       apiVersion: processgrid/v1alpha1

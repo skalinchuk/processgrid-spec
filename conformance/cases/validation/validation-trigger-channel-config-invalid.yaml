@@ -53,6 +53,7 @@ given:
           channel: stable
         channel: lab-bench/bell
         config: {}
+        input: {}
     lab-bench/processes/log-reading.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Process
