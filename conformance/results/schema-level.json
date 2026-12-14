@@ -3757,6 +3757,16 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
     {
+      "id": "validation-edge-finite-source-into-format-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-finite-source-with-format-into-itself",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-edge-guardrail-output-not-a-verdict",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
@@ -5317,10 +5327,10 @@
     }
   ],
   "totals": {
-    "cases": 1080,
+    "cases": 1082,
     "pass": 91,
     "fail": 0,
-    "skip": 989,
+    "skip": 991,
     "error": 0
   }
 }

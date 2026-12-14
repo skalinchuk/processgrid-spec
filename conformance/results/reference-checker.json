@@ -3477,6 +3477,14 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-edge-finite-source-into-format-fails",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-finite-source-with-format-into-itself",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-edge-guardrail-output-not-a-verdict",
       "outcome": "pass"
     },
@@ -5010,8 +5018,8 @@
     }
   ],
   "totals": {
-    "cases": 1080,
-    "pass": 398,
+    "cases": 1082,
+    "pass": 400,
     "fail": 0,
     "skip": 682,
     "error": 0
