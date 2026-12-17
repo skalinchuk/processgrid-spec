@@ -128,7 +128,7 @@ given:
             - grams
           additionalProperties: false
         effects:
-          - device.read
+          - network.read
         implementation:
           kind: code
           runtime: python
@@ -158,7 +158,7 @@ given:
           package: lab-analysis
           name: weigh-sample
           version: 1.2.0
-          digest: sha256:4acb9640c4f789018cc34ed9c7a7a8f3d5a59e07047a494a805704904463e8ce
+          digest: sha256:7be617b888d7530ef8bd71c1487b17bc5fffe1b3faabbd794b7d28b00c52bc8b
       environment: staging
       trigger:
         name: sample-registered
@@ -177,7 +177,7 @@ given:
         package: lab-analysis
         name: weigh-sample
         version: 1.2.0
-        digest: sha256:4acb9640c4f789018cc34ed9c7a7a8f3d5a59e07047a494a805704904463e8ce
+        digest: sha256:7be617b888d7530ef8bd71c1487b17bc5fffe1b3faabbd794b7d28b00c52bc8b
       input:
         sampleId: S-004211
       invocation:

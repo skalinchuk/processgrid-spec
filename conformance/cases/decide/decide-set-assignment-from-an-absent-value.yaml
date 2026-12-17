@@ -1,0 +1,149 @@
+formatVersion: 1
+id: decide-set-assignment-from-an-absent-value
+type: decide
+title: An assignment whose value is absent leaves the state as it was
+description: 'The run has no `note` and no `label`. The set step assigns both from the input, where they are optional, and assigns `operator` a value that is there. The assignments of absent values are as if they had not been written: `note` keeps its initial value and `label` stays missing; `operator` is replaced.'
+tags:
+  - set
+  - state
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-8
+  - I-RUN-5
+  - I-ROUTE-1
+  - I-SET-1
+  - I-SET-3
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            note:
+              type: string
+            label:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - submittedBy
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            note:
+              type: string
+            label:
+              type: string
+            operator:
+              type: string
+          required:
+            - note
+            - operator
+          additionalProperties: false
+        initialState:
+          note: Received.
+          operator: user:reception
+        start: record
+        steps:
+          record:
+            kind: set
+            assign:
+              note: ${ input.note }
+              label: ${ input.label }
+              operator: ${ input.submittedBy }
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: ${ !has(state.label) }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:685002d577bd0cf188e5d37f9a1c3f3d4c84b6f5d86b9022ac1bf77470e996e3
+      input:
+        sampleId: S-004211
+        matrix: soil
+        submittedBy: user:avery.lab
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: record#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 1
+      activation: record#1
+      attempt: 1
+      state:
+        note: Received.
+        operator: user:avery.lab
+    - type: schedule-step
+      cause: 3
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 3
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 5
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

@@ -2,7 +2,7 @@ formatVersion: 1
 id: decide-wait-until-timestamp-in-utc
 type: decide
 title: A wait until a timestamp starts a timer for the instant in UTC
-description: 'The timestamp is an expression whose value, 08:00 at +01:00, is written in UTC as the expression profile converts a timestamp to JSON: 07:00Z. The timer is started with `at`. The step has no timeout.'
+description: 'The timestamp is an expression whose value, 08:00 at +01:00, is written in UTC: 07:00Z. The timer is started with `at`. The step has no timeout.'
 tags:
   - wait
   - timer
@@ -50,6 +50,7 @@ given:
           required:
             - sampleId
             - matrix
+            - collectAt
           additionalProperties: false
         output:
           type: object
@@ -84,7 +85,7 @@ given:
         package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:2c3b31fedb577727e6df313d92083ae50b63bcd5744e7e82b814e6a3ef1c4745
+        digest: sha256:405c21e79b2fe9912810d4c0238f5336f79373f2d8a4c0d8f9fb10f0fa3d9cd1
       input:
         sampleId: S-004211
         matrix: soil

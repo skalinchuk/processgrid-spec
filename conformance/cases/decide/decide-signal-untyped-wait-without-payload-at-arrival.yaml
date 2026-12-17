@@ -2,7 +2,7 @@ formatVersion: 1
 id: decide-signal-untyped-wait-without-payload-at-arrival
 type: decide
 title: A signal without a payload completes an untyped wait with the empty object
-description: The signal of the name carries no payload. The wait step, which declares no payload type, completes with the output `{}`, which its static output type `{}` admits, and the run completes with it.
+description: The signal of the name carries no payload. The wait step, which declares no payload type, completes with the output `{}`, which its static output type `{}` admits, and the run completes.
 tags:
   - wait
   - signal
@@ -16,7 +16,6 @@ rules:
   - I-DECIDE-2
   - I-DECIDE-3
   - I-DECIDE-6
-  - I-DECIDE-7
   - I-REACT-1
   - I-REACT-2
   - I-STATE-4
@@ -67,10 +66,8 @@ given:
           properties:
             sampleId:
               type: string
-            delivery: {}
           required:
             - sampleId
-            - delivery
           additionalProperties: false
         start: weigh
         steps:
@@ -92,7 +89,6 @@ given:
             kind: end
             output:
               sampleId: ${ input.sampleId }
-              delivery: ${ steps.awaitDelivery.output }
     skills/weigh-sample.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -139,7 +135,7 @@ given:
         package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:b1736b6d63c92cb5906e2cd7e65a44875fb0916aafa7f5ab29b5f959ba548ae9
+        digest: sha256:88548c4a014b461e07d1b375cc95f4c55aee2baf3543637110d49a1194c23e11
       input:
         sampleId: S-004211
         matrix: soil
@@ -233,10 +229,8 @@ expect:
       attempt: 1
       output:
         sampleId: S-004211
-        delivery: {}
     - type: complete-run
       cause: 12
       output:
         sampleId: S-004211
-        delivery: {}
   order: ordered

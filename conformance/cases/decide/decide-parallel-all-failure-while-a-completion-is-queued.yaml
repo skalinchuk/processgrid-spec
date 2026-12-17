@@ -1,0 +1,197 @@
+formatVersion: 1
+id: decide-parallel-all-failure-while-a-completion-is-queued
+type: decide
+title: A step that completed in a cancelled branch is not routed
+description: 'The weight branch begins with a `branch` step that completes in the entry. Before the interpreter reacts to that completion (sequence 7), it reacts to the failure of the culture branch (sequence 5): the step fails, and the weight branch, which is still running and has no active activation, counts as cancelled. The completion then enters nothing, neither `dryWeight` nor `wetWeight`. The failure of the parallel step is handled by its `onError`.'
+tags:
+  - parallel
+  - failure
+  - branch
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-3
+  - I-ROUTE-1
+  - I-SCOPE-2
+  - I-SCOPE-3
+  - I-ERROR-1
+  - I-END-2
+  - I-END-4
+  - I-BRANCH-1
+  - I-PARALLEL-3
+  - I-PARALLEL-4
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          sample-contaminated:
+            description: The culture shows a contamination.
+        start: checks
+        steps:
+          checks:
+            kind: parallel
+            branches:
+              culture:
+                start: contaminated
+                steps:
+                  contaminated:
+                    kind: end
+                    fail:
+                      error: sample-contaminated
+              weight:
+                start: compare
+                steps:
+                  compare:
+                    kind: branch
+                    cases:
+                      - when: ${ input.matrix == 'soil' }
+                        next: dryWeight
+                    default: wetWeight
+                  dryWeight:
+                    kind: end
+                    output:
+                      dry: true
+                  wetWeight:
+                    kind: end
+                    output:
+                      dry: false
+            join: all
+            next: accept
+            onError: closeOut
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+          closeOut:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: false
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:7f60ec5eae50607e00d86f8539a90546891cf6ffdf0ec6c72ef2c130490d60b6
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: checks#1
+      attempt: 1
+      kind: parallel
+    - type: start-parallel
+      cause: 1
+      activation: checks#1
+      branches:
+        - culture
+        - weight
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.culture/contaminated#1
+      attempt: 1
+      kind: end
+    - type: fail-step
+      cause: 1
+      activation: checks#1.culture/contaminated#1
+      attempt: 1
+      error:
+        type: sample-contaminated
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.weight/compare#1
+      attempt: 1
+      kind: branch
+    - type: complete-step
+      cause: 1
+      activation: checks#1.weight/compare#1
+      attempt: 1
+      next: dryWeight
+    - type: join-parallel
+      cause: 5
+      activation: checks#1
+      join: all
+      completed: []
+      failed:
+        - culture
+      cancelled:
+        - weight
+    - type: fail-step
+      cause: 5
+      activation: checks#1
+      attempt: 1
+      error:
+        type: sample-contaminated
+    - type: schedule-step
+      cause: 9
+      activation: closeOut#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 9
+      activation: closeOut#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: false
+    - type: complete-run
+      cause: 11
+      output:
+        sampleId: S-004211
+        accepted: false
+  order: ordered

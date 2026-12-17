@@ -62,6 +62,7 @@ given:
           required:
             - sampleId
             - matrix
+            - aliquots
           additionalProperties: false
         output:
           type: object
@@ -204,7 +205,7 @@ given:
         package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:dde4843e8c82823c455c87a1e491c83befce6e6906c7138247a053f9777b56bf
+        digest: sha256:6674dee19fa725b1972c7c931beffd82322657a47d50863730c376e2723f13a2
       input:
         sampleId: S-004211
         matrix: soil

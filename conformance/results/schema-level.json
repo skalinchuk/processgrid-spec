@@ -32,6 +32,11 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-agent-guardrail-empty-reason-gives-no-message",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-agent-guardrail-verdict-fails-the-step",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -142,6 +147,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-end-evaluation-follows-the-order-of-names",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-end-failure-with-an-empty-message",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-entry-input-evaluation-fails",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -167,6 +182,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-human-empty-instructions-are-left-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-human-empty-title-fails-the-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-human-entry-creates-the-task",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -177,7 +202,22 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-human-escalation-assignee-fails-to-evaluate",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-human-escalation-assignee-is-not-a-principal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-human-escalation-timeout-fails-the-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-human-timeout-answer-fails-to-evaluate",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -257,6 +297,11 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-map-item-fails-while-a-completion-is-queued",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-map-last-item-joins-in-index-order",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -282,7 +327,17 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-on-error-message-is-cut-to-its-bound",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-on-error-typed-failure-fails-the-scope",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-parallel-all-branches-end-in-the-entry",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -297,12 +352,42 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-parallel-all-failure-while-a-completed-wait-is-queued",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-parallel-all-failure-while-a-completion-is-queued",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-parallel-all-failure-while-a-failed-wait-is-queued",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-parallel-cancels-a-nested-step-with-a-queued-completion",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-parallel-entry-and-a-false-condition",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
       "id": "decide-parallel-first-completes-with-the-first-branch",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-parallel-first-every-branch-completes-in-the-entry",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-parallel-first-every-branch-fails-in-the-entry",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -387,7 +472,17 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-set-assignment-from-an-absent-value",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-set-assignments-read-the-state-before-the-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-set-in-a-cancelled-branch-completes-a-wait-outside-it",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -457,6 +552,16 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-subprocess-child-identifier-too-long-in-a-later-attempt",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-subprocess-child-identifier-too-long-starts-no-timer",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-subprocess-child-uses-the-resolution-of-its-package",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -518,6 +623,11 @@
     },
     {
       "id": "decide-wait-until-timestamp-in-utc",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-wait-until-timestamp-with-a-fraction",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -4362,6 +4472,11 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV118"
     },
     {
+      "id": "validation-process-assign-absent-value-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-process-assign-unknown-field",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV081"
@@ -5332,10 +5447,10 @@
     }
   ],
   "totals": {
-    "cases": 1083,
+    "cases": 1106,
     "pass": 91,
     "fail": 0,
-    "skip": 992,
+    "skip": 1015,
     "error": 0
   }
 }

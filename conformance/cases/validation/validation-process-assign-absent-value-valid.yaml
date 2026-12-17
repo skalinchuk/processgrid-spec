@@ -1,0 +1,99 @@
+formatVersion: 1
+id: validation-process-assign-absent-value-valid
+type: validation
+title: A set step that assigns a value that may be absent
+description: "`operator` is an optional field of the input and a required field of the state. The plain path is the value of a member of `assign`, so it may read the field without a presence test: when it is absent, the assignment changes nothing. Its type, the schema of the field it reads, is assignable to the field of the state: no diagnostic."
+tags:
+  - process
+  - valid
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+            operator:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            operator:
+              type: string
+          required:
+            - operator
+          additionalProperties: false
+        initialState:
+          operator: reception
+        start: measure
+        steps:
+          measure:
+            kind: skill
+            uses: measure-ph@^1
+            with:
+              vialId: "${ input.vialId }"
+            next: count
+          count:
+            kind: set
+            assign:
+              operator: "${ input.operator }"
+            next: done
+          done:
+            kind: end
+            output:
+              ph: 7
+    skills/measure-ph.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: measure-ph
+        version: "1.0.0"
+      spec:
+        description: Asks the laboratory model to measure ph.
+        input:
+          type: object
+          properties:
+            vialId:
+              type: string
+          required:
+            - vialId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Answer for the vial: measure ph."
+expect:
+  outcome: valid

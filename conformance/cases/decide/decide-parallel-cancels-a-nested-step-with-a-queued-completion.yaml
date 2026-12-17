@@ -1,0 +1,286 @@
+formatVersion: 1
+id: decide-parallel-cancels-a-nested-step-with-a-queued-completion
+type: decide
+title: Cancelling a nested parallel step leaves a queued completion inside it without effect
+description: 'The weight branch holds the parallel step `assays`, in whose branch `compare` a `branch` step completes in the entry. The failure of the culture branch (sequence 5) cancels `assays`, depth first: the running skill, then the timeout timer of `assays`, then `assays` itself. The completed `branch` step is not cancelled, because it has ended, and the reaction to its completion (sequence 10) enters nothing: its scope instance was cancelled with `assays`.'
+tags:
+  - parallel
+  - cancellation
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-3
+  - I-SCOPE-2
+  - I-SCOPE-3
+  - I-ERROR-1
+  - I-CANCEL-1
+  - I-END-2
+  - I-END-4
+  - I-BRANCH-1
+  - I-PARALLEL-1
+  - I-PARALLEL-3
+  - I-PARALLEL-4
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          sample-contaminated:
+            description: The culture shows a contamination.
+        start: checks
+        steps:
+          checks:
+            kind: parallel
+            branches:
+              culture:
+                start: contaminated
+                steps:
+                  contaminated:
+                    kind: end
+                    fail:
+                      error: sample-contaminated
+              weight:
+                start: assays
+                steps:
+                  assays:
+                    kind: parallel
+                    branches:
+                      compare:
+                        start: route
+                        steps:
+                          route:
+                            kind: branch
+                            cases:
+                              - when: ${ input.matrix == 'soil' }
+                                next: dry
+                            default: wet
+                          dry:
+                            kind: end
+                            output:
+                              dry: true
+                          wet:
+                            kind: end
+                            output:
+                              dry: false
+                      scale:
+                        start: weigh
+                        steps:
+                          weigh:
+                            kind: skill
+                            uses: weigh-sample@^1
+                            with:
+                              sampleId: ${ input.sampleId }
+                            next: weighed
+                          weighed:
+                            kind: end
+                            output: ${ steps.weigh.output }
+                    join: all
+                    timeout: 1h
+                    next: weightDone
+                  weightDone:
+                    kind: end
+                    output: ${ steps.assays.output }
+            join: all
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: 1.2.0
+      spec:
+        description: Weighs a sample on the laboratory balance.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            grams:
+              type: number
+          required:
+            - grams
+          additionalProperties: false
+        effects:
+          - network.read
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:8a6c4e2b0d8f6a4c2e0b8d6f4a2c0e8b6d4f2a0c8e6b4d2f0a8c6e4b2d0f8a6c
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.weigh_sample
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:89ae702c069e709f0fa1ca4cbc8b7e6ea1fdd112ff6b25987251a391ea0fefb0
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - from: lab-analysis
+          reference: weigh-sample@^1
+          kind: Skill
+          package: lab-analysis
+          name: weigh-sample
+          version: 1.2.0
+          digest: sha256:7be617b888d7530ef8bd71c1487b17bc5fffe1b3faabbd794b7d28b00c52bc8b
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: checks#1
+      attempt: 1
+      kind: parallel
+    - type: start-parallel
+      cause: 1
+      activation: checks#1
+      branches:
+        - culture
+        - weight
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.culture/contaminated#1
+      attempt: 1
+      kind: end
+    - type: fail-step
+      cause: 1
+      activation: checks#1.culture/contaminated#1
+      attempt: 1
+      error:
+        type: sample-contaminated
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.weight/assays#1
+      attempt: 1
+      kind: parallel
+    - type: start-timer
+      cause: 1
+      timer: checks#1.weight/assays#1/timeout
+      duration: 3600000
+    - type: start-parallel
+      cause: 1
+      activation: checks#1.weight/assays#1
+      branches:
+        - compare
+        - scale
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.weight/assays#1.compare/route#1
+      attempt: 1
+      kind: branch
+    - type: complete-step
+      cause: 1
+      activation: checks#1.weight/assays#1.compare/route#1
+      attempt: 1
+      next: dry
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.weight/assays#1.scale/weigh#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: weigh-sample
+        version: 1.2.0
+        digest: sha256:7be617b888d7530ef8bd71c1487b17bc5fffe1b3faabbd794b7d28b00c52bc8b
+      input:
+        sampleId: S-004211
+      invocation:
+        idempotencyKey: run-7c41a2/checks#1.weight/assays#1.scale/weigh#1
+    - type: cancel-step
+      cause: 5
+      activation: checks#1.weight/assays#1.scale/weigh#1
+      reason: join
+    - type: cancel-timer
+      cause: 5
+      timer: checks#1.weight/assays#1/timeout
+    - type: cancel-step
+      cause: 5
+      activation: checks#1.weight/assays#1
+      reason: join
+    - type: join-parallel
+      cause: 5
+      activation: checks#1
+      join: all
+      completed: []
+      failed:
+        - culture
+      cancelled:
+        - weight
+    - type: fail-step
+      cause: 5
+      activation: checks#1
+      attempt: 1
+      error:
+        type: sample-contaminated
+    - type: fail-run
+      cause: 16
+      error:
+        type: sample-contaminated
+  order: ordered

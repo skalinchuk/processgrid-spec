@@ -1,0 +1,304 @@
+formatVersion: 1
+id: decide-set-in-a-cancelled-branch-completes-a-wait-outside-it
+type: decide
+title: A state recorded in a cancelled branch still completes a condition wait elsewhere
+description: The loader branch holds a parallel step whose branches both end or complete a step in the entry. The failure of its branch `check` (sequence 9) fails `load`, and its branch `free`, whose set step has completed but was not routed, counts as cancelled. In the reaction to the completion of the set step (sequence 11) `freeDone` is not entered, but the event has `state`, so the condition wait of the bench branch is evaluated again and completes. The failure of `load` is routed to `notLoaded`, and both branches of `prepare` complete.
+tags:
+  - parallel
+  - wait
+  - condition
+  - set
+  - state
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-3
+  - I-STATE-8
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-SCOPE-2
+  - I-SCOPE-3
+  - I-ERROR-1
+  - I-END-3
+  - I-END-4
+  - I-PARALLEL-2
+  - I-PARALLEL-3
+  - I-PARALLEL-4
+  - I-WAIT-7
+  - I-WAIT-8
+  - I-WAIT-10
+  - I-SET-3
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        state:
+          type: object
+          properties:
+            centrifugeFree:
+              type: boolean
+          required:
+            - centrifugeFree
+          additionalProperties: false
+        initialState:
+          centrifugeFree: false
+        errors:
+          tray-missing:
+            description: The tray of the centrifuge is missing.
+        start: prepare
+        steps:
+          prepare:
+            kind: parallel
+            branches:
+              bench:
+                start: waitFree
+                steps:
+                  waitFree:
+                    kind: wait
+                    until:
+                      type: condition
+                      condition: ${ state.centrifugeFree }
+                    timeout: 2h
+                    next: benchDone
+                  benchDone:
+                    kind: end
+                    output:
+                      waited: true
+              loader:
+                start: load
+                steps:
+                  load:
+                    kind: parallel
+                    branches:
+                      check:
+                        start: trayMissing
+                        steps:
+                          trayMissing:
+                            kind: end
+                            fail:
+                              error: tray-missing
+                      free:
+                        start: markFree
+                        steps:
+                          markFree:
+                            kind: set
+                            assign:
+                              centrifugeFree: true
+                            next: freeDone
+                          freeDone:
+                            kind: end
+                            output:
+                              free: true
+                    join: all
+                    next: loaded
+                    onError: notLoaded
+                  loaded:
+                    kind: end
+                    output:
+                      loaded: true
+                  notLoaded:
+                    kind: end
+                    output:
+                      loaded: false
+            join: all
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:d4d21af751e3edef2b7ca94f4fb7c36c7d668c215525d9f735fe54a116455431
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: prepare#1
+      attempt: 1
+      kind: parallel
+    - type: start-parallel
+      cause: 1
+      activation: prepare#1
+      branches:
+        - bench
+        - loader
+    - type: schedule-step
+      cause: 1
+      activation: prepare#1.bench/waitFree#1
+      attempt: 1
+      kind: wait
+    - type: start-timer
+      cause: 1
+      timer: prepare#1.bench/waitFree#1/timeout
+      duration: 7200000
+    - type: schedule-step
+      cause: 1
+      activation: prepare#1.loader/load#1
+      attempt: 1
+      kind: parallel
+    - type: start-parallel
+      cause: 1
+      activation: prepare#1.loader/load#1
+      branches:
+        - check
+        - free
+    - type: schedule-step
+      cause: 1
+      activation: prepare#1.loader/load#1.check/trayMissing#1
+      attempt: 1
+      kind: end
+    - type: fail-step
+      cause: 1
+      activation: prepare#1.loader/load#1.check/trayMissing#1
+      attempt: 1
+      error:
+        type: tray-missing
+    - type: schedule-step
+      cause: 1
+      activation: prepare#1.loader/load#1.free/markFree#1
+      attempt: 1
+      kind: set
+    - type: complete-step
+      cause: 1
+      activation: prepare#1.loader/load#1.free/markFree#1
+      attempt: 1
+      state:
+        centrifugeFree: true
+    - type: join-parallel
+      cause: 9
+      activation: prepare#1.loader/load#1
+      join: all
+      completed: []
+      failed:
+        - check
+      cancelled:
+        - free
+    - type: fail-step
+      cause: 9
+      activation: prepare#1.loader/load#1
+      attempt: 1
+      error:
+        type: tray-missing
+    - type: complete-step
+      cause: 11
+      activation: prepare#1.bench/waitFree#1
+      attempt: 1
+      output: {}
+    - type: schedule-step
+      cause: 13
+      activation: prepare#1.loader/notLoaded#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 13
+      activation: prepare#1.loader/notLoaded#1
+      attempt: 1
+      output:
+        loaded: false
+    - type: cancel-timer
+      cause: 14
+      timer: prepare#1.bench/waitFree#1/timeout
+    - type: schedule-step
+      cause: 14
+      activation: prepare#1.bench/benchDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 14
+      activation: prepare#1.bench/benchDone#1
+      attempt: 1
+      output:
+        waited: true
+    - type: join-parallel
+      cause: 19
+      activation: prepare#1
+      join: all
+      completed:
+        - bench
+        - loader
+      failed: []
+      cancelled: []
+    - type: complete-step
+      cause: 19
+      activation: prepare#1
+      attempt: 1
+      output:
+        bench:
+          waited: true
+        loader:
+          loaded: false
+    - type: schedule-step
+      cause: 21
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 21
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 23
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

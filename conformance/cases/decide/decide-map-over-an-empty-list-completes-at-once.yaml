@@ -2,7 +2,7 @@ formatVersion: 1
 id: decide-map-over-an-empty-list-completes-at-once
 type: decide
 title: A map step over an empty list completes at its entry
-description: With no items the entry joins at once with every count 0 and completes with []; routing cancels the timeout timer started at the entry.
+description: With no items the entry joins at once with every count 0 and completes with []. The step has a timeout, but an entry that completes the step starts no timer, so routing has none to cancel.
 tags:
   - map
 rules:
@@ -16,6 +16,7 @@ rules:
   - I-DECIDE-6
   - I-REACT-1
   - I-REACT-2
+  - I-ENTER-3
   - I-ROUTE-1
   - I-MAP-1
   - I-MAP-5
@@ -52,6 +53,7 @@ given:
           required:
             - sampleId
             - matrix
+            - aliquots
           additionalProperties: false
         output:
           type: object
@@ -188,7 +190,7 @@ given:
         package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:bd84932ff5256235bb8d9693473062fec2ad931cbcfd8e7e18ae0597aed24e37
+        digest: sha256:cb23a0be1b3d9f5c8289161666e7bc7985b61f45b731d6614fb479af758e405a
       input:
         sampleId: S-004211
         matrix: soil
@@ -221,10 +223,6 @@ expect:
       activation: measure#1
       attempt: 1
       kind: map
-    - type: start-timer
-      cause: 1
-      timer: measure#1/timeout
-      duration: 3600000
     - type: start-map
       cause: 1
       activation: measure#1
@@ -241,23 +239,20 @@ expect:
       activation: measure#1
       attempt: 1
       output: []
-    - type: cancel-timer
-      cause: 6
-      timer: measure#1/timeout
     - type: schedule-step
-      cause: 6
+      cause: 5
       activation: accept#1
       attempt: 1
       kind: end
     - type: complete-step
-      cause: 6
+      cause: 5
       activation: accept#1
       attempt: 1
       output:
         sampleId: S-004211
         accepted: true
     - type: complete-run
-      cause: 9
+      cause: 7
       output:
         sampleId: S-004211
         accepted: true

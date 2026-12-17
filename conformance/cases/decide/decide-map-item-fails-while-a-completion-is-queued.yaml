@@ -1,0 +1,223 @@
+formatVersion: 1
+id: decide-map-item-fails-while-a-completion-is-queued
+type: decide
+title: An item whose end is still in the queue counts as cancelled when another fails
+description: 'Items 0 and 1 of three are started, with a concurrency of 2, and each is routed by a `branch` step to an `end` step. The failure of item 0 (sequence 9) is before the completion of the end step of item 1 (sequence 11) in the queue: at the join item 1 is still running, so it counts as cancelled, as does item 2, which was never started. The completion of the end step of item 1 then leads to nothing, and item 2 is not started.'
+tags:
+  - map
+  - failure
+  - branch
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-3
+  - I-ROUTE-1
+  - I-SCOPE-2
+  - I-SCOPE-3
+  - I-ERROR-1
+  - I-END-1
+  - I-END-2
+  - I-END-4
+  - I-BRANCH-1
+  - I-MAP-1
+  - I-MAP-2
+  - I-MAP-4
+  - I-MAP-7
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            aliquots:
+              type: array
+              items:
+                type: string
+          required:
+            - sampleId
+            - matrix
+            - aliquots
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          aliquot-spoiled:
+            description: An aliquot cannot be used.
+        start: measure
+        steps:
+          measure:
+            kind: map
+            items: ${ input.aliquots }
+            as: aliquotId
+            concurrency: 2
+            body:
+              start: check
+              steps:
+                check:
+                  kind: branch
+                  cases:
+                    - when: ${ aliquotId == 'A-1' }
+                      next: spoiled
+                  default: usable
+                spoiled:
+                  kind: end
+                  fail:
+                    error: aliquot-spoiled
+                usable:
+                  kind: end
+                  output:
+                    aliquotId: ${ aliquotId }
+            next: accept
+            onError: closeOut
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+          closeOut:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: false
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:4fbbd1def694db38aad6037784afafcaacff09054b7e8a3f1e45514b7a3a2152
+      input:
+        sampleId: S-004211
+        matrix: soil
+        aliquots:
+          - A-1
+          - A-2
+          - A-3
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: measure#1
+      attempt: 1
+      kind: map
+    - type: start-map
+      cause: 1
+      activation: measure#1
+      items:
+        - A-1
+        - A-2
+        - A-3
+      concurrency: 2
+    - type: schedule-step
+      cause: 1
+      activation: measure#1[0]/check#1
+      attempt: 1
+      kind: branch
+    - type: complete-step
+      cause: 1
+      activation: measure#1[0]/check#1
+      attempt: 1
+      next: spoiled
+    - type: schedule-step
+      cause: 1
+      activation: measure#1[1]/check#1
+      attempt: 1
+      kind: branch
+    - type: complete-step
+      cause: 1
+      activation: measure#1[1]/check#1
+      attempt: 1
+      next: usable
+    - type: schedule-step
+      cause: 5
+      activation: measure#1[0]/spoiled#1
+      attempt: 1
+      kind: end
+    - type: fail-step
+      cause: 5
+      activation: measure#1[0]/spoiled#1
+      attempt: 1
+      error:
+        type: aliquot-spoiled
+    - type: schedule-step
+      cause: 7
+      activation: measure#1[1]/usable#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 7
+      activation: measure#1[1]/usable#1
+      attempt: 1
+      output:
+        aliquotId: A-2
+    - type: join-map
+      cause: 9
+      activation: measure#1
+      completed: 0
+      failed: 1
+      cancelled: 2
+    - type: fail-step
+      cause: 9
+      activation: measure#1
+      attempt: 1
+      error:
+        type: aliquot-spoiled
+    - type: schedule-step
+      cause: 13
+      activation: closeOut#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 13
+      activation: closeOut#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: false
+    - type: complete-run
+      cause: 15
+      output:
+        sampleId: S-004211
+        accepted: false
+  order: ordered

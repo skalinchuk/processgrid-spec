@@ -1,0 +1,123 @@
+formatVersion: 1
+id: decide-human-empty-title-fails-the-step
+type: decide
+title: A task whose evaluated title is empty is not created
+description: The title is the value of `input.note`, the empty string. A task cannot be without a title, so the step fails at its entry with input-invalid; no task is created and no timer is started.
+tags:
+  - human
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-DECIDE-8
+  - I-REACT-1
+  - I-REACT-2
+  - I-ENTER-3
+  - I-ERROR-1
+  - I-ERROR-3
+  - I-HUMAN-1
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            note:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - note
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: review
+        steps:
+          review:
+            kind: human
+            title: ${ input.note }
+            form:
+              type: object
+              properties:
+                accept:
+                  type: boolean
+              required:
+                - accept
+              additionalProperties: false
+            assignees:
+              - group:lab-technicians
+            timeout: 1d
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:787d67cfeb9effe9eb9d71ec011e5dd099d1355149956f0782b39bf9d8e2b961
+      input:
+        sampleId: S-004211
+        matrix: soil
+        note: ''
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: review#1
+      attempt: 1
+      kind: human
+    - type: fail-step
+      cause: 1
+      activation: review#1
+      attempt: 1
+      error:
+        type: input-invalid
+    - type: fail-run
+      cause: 3
+      error:
+        type: input-invalid
+  order: ordered

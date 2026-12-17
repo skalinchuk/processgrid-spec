@@ -1,0 +1,178 @@
+formatVersion: 1
+id: decide-parallel-first-every-branch-completes-in-the-entry
+type: decide
+title: With join first, the first of several completions in one reaction wins
+description: 'Both branches consist of an `end` step with `output`. At the completion of the culture branch (sequence 5) the weight branch is still running, because the event of its end is in the queue: the culture branch wins and the weight branch counts as cancelled, with no activation left to cancel. The completion of the end step of the weight branch (sequence 7) then leads to nothing.'
+tags:
+  - parallel
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-STATE-3
+  - I-ROUTE-1
+  - I-SCOPE-1
+  - I-SCOPE-3
+  - I-END-1
+  - I-END-3
+  - I-PARALLEL-1
+  - I-PARALLEL-2
+  - I-PARALLEL-4
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: checks
+        steps:
+          checks:
+            kind: parallel
+            branches:
+              culture:
+                start: cultureDone
+                steps:
+                  cultureDone:
+                    kind: end
+                    output:
+                      clean: true
+              weight:
+                start: weightDone
+                steps:
+                  weightDone:
+                    kind: end
+                    output:
+                      enough: true
+            join: first
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:f813ee5c3ebcb3260060deed59dfb34b4d05f6f2c59e2728aca1d154afef6a92
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: checks#1
+      attempt: 1
+      kind: parallel
+    - type: start-parallel
+      cause: 1
+      activation: checks#1
+      branches:
+        - culture
+        - weight
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.culture/cultureDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 1
+      activation: checks#1.culture/cultureDone#1
+      attempt: 1
+      output:
+        clean: true
+    - type: schedule-step
+      cause: 1
+      activation: checks#1.weight/weightDone#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 1
+      activation: checks#1.weight/weightDone#1
+      attempt: 1
+      output:
+        enough: true
+    - type: join-parallel
+      cause: 5
+      activation: checks#1
+      join: first
+      completed:
+        - culture
+      failed: []
+      cancelled:
+        - weight
+    - type: complete-step
+      cause: 5
+      activation: checks#1
+      attempt: 1
+      output:
+        branch: culture
+        output:
+          clean: true
+    - type: schedule-step
+      cause: 9
+      activation: accept#1
+      attempt: 1
+      kind: end
+    - type: complete-step
+      cause: 9
+      activation: accept#1
+      attempt: 1
+      output:
+        sampleId: S-004211
+        accepted: true
+    - type: complete-run
+      cause: 11
+      output:
+        sampleId: S-004211
+        accepted: true
+  order: ordered

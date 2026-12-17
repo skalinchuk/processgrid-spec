@@ -2,7 +2,7 @@ formatVersion: 1
 id: decide-signal-untyped-wait-delivers-a-scalar-payload
 type: decide
 title: A wait without a payload type completes with a scalar payload as it arrives
-description: 'The wait on `batch-delivered` declares no payload type, so every signal of the name is available to it, whatever its payload. The signal carries the number 7: the step completes with 7 as its output and the signal''s sequence as `signal`. The static output type of such a wait is the unconstrained schema `{}`, so the end step that reads `steps.awaitDelivery.output` was type-checked against a type that admits 7, and the run completes with it.'
+description: 'The wait on `batch-delivered` declares no payload type, so every signal of the name is available to it, whatever its payload. The signal carries the number 7: the step completes with 7 as its output and the signal''s sequence as `signal`. The static output type of such a wait is the unconstrained schema `{}`, which no expression can read: the output is recorded, the end step does not use it, and the run completes.'
 tags:
   - wait
   - signal
@@ -16,7 +16,6 @@ rules:
   - I-DECIDE-2
   - I-DECIDE-3
   - I-DECIDE-6
-  - I-DECIDE-7
   - I-REACT-1
   - I-REACT-2
   - I-STATE-4
@@ -67,10 +66,8 @@ given:
           properties:
             sampleId:
               type: string
-            delivery: {}
           required:
             - sampleId
-            - delivery
           additionalProperties: false
         start: weigh
         steps:
@@ -92,7 +89,6 @@ given:
             kind: end
             output:
               sampleId: ${ input.sampleId }
-              delivery: ${ steps.awaitDelivery.output }
     skills/weigh-sample.yaml:
       apiVersion: processgrid/v1alpha1
       kind: Skill
@@ -139,7 +135,7 @@ given:
         package: lab-analysis
         name: sample-analysis
         version: 1.4.0
-        digest: sha256:b1736b6d63c92cb5906e2cd7e65a44875fb0916aafa7f5ab29b5f959ba548ae9
+        digest: sha256:88548c4a014b461e07d1b375cc95f4c55aee2baf3543637110d49a1194c23e11
       input:
         sampleId: S-004211
         matrix: soil
@@ -234,10 +230,8 @@ expect:
       attempt: 1
       output:
         sampleId: S-004211
-        delivery: 7
     - type: complete-run
       cause: 12
       output:
         sampleId: S-004211
-        delivery: 7
   order: ordered

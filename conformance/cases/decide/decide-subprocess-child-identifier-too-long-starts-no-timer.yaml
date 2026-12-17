@@ -1,0 +1,173 @@
+formatVersion: 1
+id: decide-subprocess-child-identifier-too-long-starts-no-timer
+type: decide
+title: A child identifier that is too long at the entry starts no timer and is not retried
+description: 'The identifier of the first child would have 129 characters. The step has a timeout and a retry: `schedule-step` is as for a step that is started, but the entry fails the step at once, so no timer is started, and no child run was started, so the failure is not retried although attempts are left.'
+tags:
+  - subprocess
+  - failure
+  - retry
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-2
+  - E-ID-10
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ENTER-3
+  - I-ERROR-1
+  - I-RETRY-2
+  - I-SUB-1
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: report
+        steps:
+          report:
+            kind: subprocess
+            uses: assay-report@~0.4
+            with:
+              sampleId: ${ input.sampleId }
+              grams: 1.5
+            retry:
+              maxAttempts: 12
+            timeout: 1h
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    processes/assay-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: assay-report
+        version: 0.4.2
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reportId:
+              type: string
+          required:
+            - reportId
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reportId: ${ 'R-' + input.sampleId }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2abc
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:377318c8307821b67ac2dfb0c957c3d484402432e4c0238348aaa24927f6f781
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - from: lab-analysis
+          reference: assay-report@~0.4
+          kind: Process
+          package: lab-analysis
+          name: assay-report
+          version: 0.4.2
+          digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: report#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: fail-step
+      cause: 1
+      activation: report#1
+      attempt: 1
+      error:
+        type: execution-failed
+    - type: fail-run
+      cause: 3
+      error:
+        type: execution-failed
+  order: ordered

@@ -1,0 +1,714 @@
+formatVersion: 1
+id: decide-subprocess-child-identifier-too-long-in-a-later-attempt
+type: decide
+title: A later attempt whose child identifier is too long fails without another retry
+description: 'The run identifier has 126 characters, so the identifiers of nine children fit in 128 and that of the tenth does not. The retry timer of attempt 10 fires: the attempt is scheduled with the input of the first and fails at once with execution-failed. No child run was started for it, so it is not retried although the step allows 12 attempts; the failure is final and the timeout timer is cancelled.'
+tags:
+  - subprocess
+  - failure
+  - retry
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ID-2
+  - E-ID-10
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ERROR-1
+  - I-RETRY-2
+  - I-RETRY-4
+  - I-SUB-4
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: report
+        steps:
+          report:
+            kind: subprocess
+            uses: assay-report@~0.4
+            with:
+              sampleId: ${ input.sampleId }
+              grams: 1.5
+            retry:
+              maxAttempts: 12
+            timeout: 1h
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    processes/assay-report.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: assay-report
+        version: 0.4.2
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reportId:
+              type: string
+          required:
+            - reportId
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reportId: ${ 'R-' + input.sampleId }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:377318c8307821b67ac2dfb0c957c3d484402432e4c0238348aaa24927f6f781
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - from: lab-analysis
+          reference: assay-report@~0.4
+          kind: Process
+          package: lab-analysis
+          name: assay-report
+          version: 0.4.2
+          digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+    - type: step.scheduled
+      sequence: 2
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: report#1
+      attempt: 1
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: timer.started
+      sequence: 3
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      timer: report#1/timeout
+      duration: 3600000
+      fireAt: '2026-03-02T10:15:00Z'
+    - type: subprocess.started
+      sequence: 4
+      time: '2026-03-02T09:15:00Z'
+      cause: 1
+      activation: report#1
+      attempt: 1
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~1
+    - type: subprocess.failed
+      sequence: 5
+      time: '2026-03-02T09:15:01Z'
+      activation: report#1
+      attempt: 1
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~1
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 6
+      time: '2026-03-02T09:15:01Z'
+      cause: 5
+      activation: report#1
+      attempt: 1
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 7
+      time: '2026-03-02T09:15:01Z'
+      cause: 6
+      activation: report#1
+      attempt: 2
+      delay: 0
+      timer: report#1/retry-2
+      fireAt: '2026-03-02T09:15:01Z'
+    - type: timer.fired
+      sequence: 8
+      time: '2026-03-02T09:15:01Z'
+      timer: report#1/retry-2
+    - type: step.scheduled
+      sequence: 9
+      time: '2026-03-02T09:15:01Z'
+      cause: 8
+      activation: report#1
+      attempt: 2
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 10
+      time: '2026-03-02T09:15:01Z'
+      cause: 8
+      activation: report#1
+      attempt: 2
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~2
+    - type: subprocess.failed
+      sequence: 11
+      time: '2026-03-02T09:15:02Z'
+      activation: report#1
+      attempt: 2
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~2
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 12
+      time: '2026-03-02T09:15:02Z'
+      cause: 11
+      activation: report#1
+      attempt: 2
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 13
+      time: '2026-03-02T09:15:02Z'
+      cause: 12
+      activation: report#1
+      attempt: 3
+      delay: 0
+      timer: report#1/retry-3
+      fireAt: '2026-03-02T09:15:02Z'
+    - type: timer.fired
+      sequence: 14
+      time: '2026-03-02T09:15:02Z'
+      timer: report#1/retry-3
+    - type: step.scheduled
+      sequence: 15
+      time: '2026-03-02T09:15:02Z'
+      cause: 14
+      activation: report#1
+      attempt: 3
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 16
+      time: '2026-03-02T09:15:02Z'
+      cause: 14
+      activation: report#1
+      attempt: 3
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~3
+    - type: subprocess.failed
+      sequence: 17
+      time: '2026-03-02T09:15:03Z'
+      activation: report#1
+      attempt: 3
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~3
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 18
+      time: '2026-03-02T09:15:03Z'
+      cause: 17
+      activation: report#1
+      attempt: 3
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 19
+      time: '2026-03-02T09:15:03Z'
+      cause: 18
+      activation: report#1
+      attempt: 4
+      delay: 0
+      timer: report#1/retry-4
+      fireAt: '2026-03-02T09:15:03Z'
+    - type: timer.fired
+      sequence: 20
+      time: '2026-03-02T09:15:03Z'
+      timer: report#1/retry-4
+    - type: step.scheduled
+      sequence: 21
+      time: '2026-03-02T09:15:03Z'
+      cause: 20
+      activation: report#1
+      attempt: 4
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 22
+      time: '2026-03-02T09:15:03Z'
+      cause: 20
+      activation: report#1
+      attempt: 4
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~4
+    - type: subprocess.failed
+      sequence: 23
+      time: '2026-03-02T09:15:04Z'
+      activation: report#1
+      attempt: 4
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~4
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 24
+      time: '2026-03-02T09:15:04Z'
+      cause: 23
+      activation: report#1
+      attempt: 4
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 25
+      time: '2026-03-02T09:15:04Z'
+      cause: 24
+      activation: report#1
+      attempt: 5
+      delay: 0
+      timer: report#1/retry-5
+      fireAt: '2026-03-02T09:15:04Z'
+    - type: timer.fired
+      sequence: 26
+      time: '2026-03-02T09:15:04Z'
+      timer: report#1/retry-5
+    - type: step.scheduled
+      sequence: 27
+      time: '2026-03-02T09:15:04Z'
+      cause: 26
+      activation: report#1
+      attempt: 5
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 28
+      time: '2026-03-02T09:15:04Z'
+      cause: 26
+      activation: report#1
+      attempt: 5
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~5
+    - type: subprocess.failed
+      sequence: 29
+      time: '2026-03-02T09:15:05Z'
+      activation: report#1
+      attempt: 5
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~5
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 30
+      time: '2026-03-02T09:15:05Z'
+      cause: 29
+      activation: report#1
+      attempt: 5
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 31
+      time: '2026-03-02T09:15:05Z'
+      cause: 30
+      activation: report#1
+      attempt: 6
+      delay: 0
+      timer: report#1/retry-6
+      fireAt: '2026-03-02T09:15:05Z'
+    - type: timer.fired
+      sequence: 32
+      time: '2026-03-02T09:15:05Z'
+      timer: report#1/retry-6
+    - type: step.scheduled
+      sequence: 33
+      time: '2026-03-02T09:15:05Z'
+      cause: 32
+      activation: report#1
+      attempt: 6
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 34
+      time: '2026-03-02T09:15:05Z'
+      cause: 32
+      activation: report#1
+      attempt: 6
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~6
+    - type: subprocess.failed
+      sequence: 35
+      time: '2026-03-02T09:15:06Z'
+      activation: report#1
+      attempt: 6
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~6
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 36
+      time: '2026-03-02T09:15:06Z'
+      cause: 35
+      activation: report#1
+      attempt: 6
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 37
+      time: '2026-03-02T09:15:06Z'
+      cause: 36
+      activation: report#1
+      attempt: 7
+      delay: 0
+      timer: report#1/retry-7
+      fireAt: '2026-03-02T09:15:06Z'
+    - type: timer.fired
+      sequence: 38
+      time: '2026-03-02T09:15:06Z'
+      timer: report#1/retry-7
+    - type: step.scheduled
+      sequence: 39
+      time: '2026-03-02T09:15:06Z'
+      cause: 38
+      activation: report#1
+      attempt: 7
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 40
+      time: '2026-03-02T09:15:06Z'
+      cause: 38
+      activation: report#1
+      attempt: 7
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~7
+    - type: subprocess.failed
+      sequence: 41
+      time: '2026-03-02T09:15:07Z'
+      activation: report#1
+      attempt: 7
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~7
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 42
+      time: '2026-03-02T09:15:07Z'
+      cause: 41
+      activation: report#1
+      attempt: 7
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 43
+      time: '2026-03-02T09:15:07Z'
+      cause: 42
+      activation: report#1
+      attempt: 8
+      delay: 0
+      timer: report#1/retry-8
+      fireAt: '2026-03-02T09:15:07Z'
+    - type: timer.fired
+      sequence: 44
+      time: '2026-03-02T09:15:07Z'
+      timer: report#1/retry-8
+    - type: step.scheduled
+      sequence: 45
+      time: '2026-03-02T09:15:07Z'
+      cause: 44
+      activation: report#1
+      attempt: 8
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 46
+      time: '2026-03-02T09:15:07Z'
+      cause: 44
+      activation: report#1
+      attempt: 8
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~8
+    - type: subprocess.failed
+      sequence: 47
+      time: '2026-03-02T09:15:08Z'
+      activation: report#1
+      attempt: 8
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~8
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 48
+      time: '2026-03-02T09:15:08Z'
+      cause: 47
+      activation: report#1
+      attempt: 8
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 49
+      time: '2026-03-02T09:15:08Z'
+      cause: 48
+      activation: report#1
+      attempt: 9
+      delay: 0
+      timer: report#1/retry-9
+      fireAt: '2026-03-02T09:15:08Z'
+    - type: timer.fired
+      sequence: 50
+      time: '2026-03-02T09:15:08Z'
+      timer: report#1/retry-9
+    - type: step.scheduled
+      sequence: 51
+      time: '2026-03-02T09:15:08Z'
+      cause: 50
+      activation: report#1
+      attempt: 9
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: subprocess.started
+      sequence: 52
+      time: '2026-03-02T09:15:08Z'
+      cause: 50
+      activation: report#1
+      attempt: 9
+      process:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      mode: sync
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~9
+    - type: subprocess.failed
+      sequence: 53
+      time: '2026-03-02T09:15:09Z'
+      activation: report#1
+      attempt: 9
+      runId: run-7c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a27c41a2ab~9
+      error:
+        type: unavailable
+    - type: step.failed
+      sequence: 54
+      time: '2026-03-02T09:15:09Z'
+      cause: 53
+      activation: report#1
+      attempt: 9
+      error:
+        type: unavailable
+    - type: step.retry-scheduled
+      sequence: 55
+      time: '2026-03-02T09:15:09Z'
+      cause: 54
+      activation: report#1
+      attempt: 10
+      delay: 0
+      timer: report#1/retry-10
+      fireAt: '2026-03-02T09:15:09Z'
+    - type: timer.fired
+      sequence: 56
+      time: '2026-03-02T09:15:09Z'
+      timer: report#1/retry-10
+expect:
+  commands:
+    - type: schedule-step
+      cause: 56
+      activation: report#1
+      attempt: 10
+      kind: subprocess
+      uses:
+        kind: Process
+        package: lab-analysis
+        name: assay-report
+        version: 0.4.2
+        digest: sha256:48e708b67738b3d79796ec16510a1f52744978828b79170682901552074135d2
+      input:
+        sampleId: S-004211
+        grams: 1.5
+    - type: fail-step
+      cause: 56
+      activation: report#1
+      attempt: 10
+      error:
+        type: execution-failed
+    - type: cancel-timer
+      cause: 58
+      timer: report#1/timeout
+    - type: fail-run
+      cause: 58
+      error:
+        type: execution-failed
+  order: ordered
