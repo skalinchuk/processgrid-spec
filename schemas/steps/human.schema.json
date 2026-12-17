@@ -14,13 +14,13 @@
       "$ref": "../process.schema.json#/$defs/stepDescription"
     },
     "title": {
-      "description": "The title of the task as the assignees see it. It may be a template.",
+      "description": "The title of the task as the assignees see it. It may be a template, or a whole-value expression of a type that a template can embed.",
       "type": "string",
       "minLength": 1,
       "maxLength": 256
     },
     "instructions": {
-      "description": "What the assignees are asked to do, for a human reader. It may be a template.",
+      "description": "What the assignees are asked to do, for a human reader. It may be a template, or a whole-value expression of a type that a template can embed.",
       "type": "string",
       "minLength": 1,
       "maxLength": 16384

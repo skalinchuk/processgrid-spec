@@ -43,12 +43,12 @@ The positions below may hold expressions; every other string of a manifest is li
 | | the `when` of a case of a `branch` step | a whole value |
 | | the `items` of a `map` step | a whole value |
 | | the `timestamp` and the `condition` of a `wait` step | a whole value |
-| | the `title` and the `instructions` of a `human` step | a template |
+| | the `title` and the `instructions` of a `human` step | a template, or a whole value of a type that a template can embed |
 | | an assignee of a `human` step, and of an escalation | a whole value, or a literal `user:` or `group:` name |
 | | the `answer` of an `onTimeout` | a value |
 | | the values of `assign` of a `set` step | a value |
 | | the `output` of an `end` step | a value |
-| | the `message` and the `payload` of a failure, in an `end` or an `onError` | a template; a value |
+| | the `message` and the `payload` of a failure, in an `end` or an `onError` | as for a `title`; a value |
 | `Skill` | the `with` of an element of a composite skill | a whole value, or a value |
 | | the `result` of a composite skill | a whole value |
 | | the values of `variables` of a prompt implementation | a whole value, a template or a literal |
@@ -121,7 +121,7 @@ Where the value is not a member of an object — an item of a list, a whole `wit
 
 A position either has a type of its own or receives a value of another manifest's type:
 
-- a condition — the `when` of a case, a `wait` condition, a trigger's `filter` — is a `bool`; the `items` of a map a list; a wait `timestamp` a timestamp; an assignee a string. A whole value of another type is [PGV023](validation.md#pgv023);
+- a condition — the `when` of a case, a `wait` condition, a trigger's `filter` — is a `bool`; the `items` of a map a list; a wait `timestamp` a timestamp; an assignee a string; a `title`, `instructions` or a `message` that is a whole value a string, a number, a boolean or a value of a string enumeration. A whole value of another type is [PGV023](validation.md#pgv023);
 - a value passed on — the `with` of a step, the `output` of an `end`, an assignment of a `set` step, `initialState` — has the [type of the value](validation.md#the-type-of-a-value), which is compared with the type that receives it by [assignability](../profiles/assignability.md) ([PGV021](validation.md#pgv021)).
 
 ## Diagnostics inside an expression

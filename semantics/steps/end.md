@@ -8,7 +8,7 @@ This chapter is normative and uses the BCP 14 key words as described in [the int
 
 **I-END-1.** To enter a step with `output`: evaluate it in *X*. When the evaluation succeeds, emit `schedule-step` for attempt 1 with the kind `end`, then `complete-step` for attempt 1 with the value as its output. When it fails, emit `schedule-step`, then `fail-step` for attempt 1 with an error of type `expression-error`.
 
-**I-END-2.** To enter a step with `fail`: evaluate its `message`, a template, and then its `payload` in *X*. Emit `schedule-step` for attempt 1 with the kind `end`, then `fail-step` for attempt 1 with an error whose `type` is the `error` of `fail`, with the `message`, within its bounds ([I-DECIDE-8](../interpreter.md#the-contract)), and the `payload` when `fail` has them. When an evaluation fails, the error of `fail-step` is of type `expression-error` instead.
+**I-END-2.** To enter a step with `fail`: evaluate its `message`, a text ([I-DECIDE-8](../interpreter.md#the-contract)), and then its `payload` in *X*. Emit `schedule-step` for attempt 1 with the kind `end`, then `fail-step` for attempt 1 with an error whose `type` is the `error` of `fail`, with the `message`, within its bounds ([I-DECIDE-8](../interpreter.md#the-contract)), and the `payload` when `fail` has them. When an evaluation fails, the error of `fail-step` is of type `expression-error` instead.
 
 ## Reactions
 

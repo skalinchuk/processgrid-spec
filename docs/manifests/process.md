@@ -92,6 +92,8 @@ An **error type** is a kebab-case name such as `sample-rejected`, optionally pre
 - a skill, an agent or a process that a step calls has error types of its own, declared by its kind, and a step that calls it can fail with them;
 - the **core error types** are defined by the specification and listed, in one place, in [the semantics](../../semantics/events.md#errors): among them `timeout`, the failure of a step whose [timeout](#the-step-policy) has passed, and the failures an engine reports for a step it could not run as written, such as `expression-error` or `input-invalid`.
 
+A `message` is a literal, a template or one whole value, which has a type that a template can embed: a string, a number, a boolean or a value of a string enumeration; it is written as a template writes it. A list, an object, or a value that may be `null` is a static error ([PGV023](../validation.md#text-positions)).
+
 The payload of a failure has the payload type of its error type; an error type without a payload type has no payload. A run that fails ends with a typed failure of an error type the process declares, so that a caller — a `subprocess` step or the caller of an API — can handle every failure by its type. A run fails in two ways: an `end` step with `fail`, and an `onError` that gives a failure. A step failure that no `onError` handles fails the run with the failure of the step unchanged; if its error type is not one the process declares, a caller sees an error type it was not told about, so a process SHOULD handle the failures of its steps that it does not declare.
 
 ## The step policy
@@ -193,8 +195,8 @@ Creates a task for a person and suspends the run until it is answered. Schema: [
 
 | Member | Required | Meaning |
 | --- | --- | --- |
-| `title` | yes | The title of the task as the assignees see it; it may be a template. |
-| `instructions` | no | What the assignees are asked to do; it may be a template. |
+| `title` | yes | The title of the task as the assignees see it; it may be a template, or a whole value of a type that a template can embed ([PGV023](../validation.md#text-positions)). |
+| `instructions` | no | What the assignees are asked to do; it may hold the same as `title`. |
 | `form` | yes | The form type: the type of the answer. |
 | `assignees` | yes | A non-empty list of users and groups who may answer. |
 | `dueIn` | no | When the task is due, counted from its creation. |

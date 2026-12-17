@@ -205,7 +205,7 @@
           "$ref": "#/$defs/errorType"
         },
         "message": {
-          "description": "What went wrong, for a human reader. It may be a template.",
+          "description": "What went wrong, for a human reader. It may be a template, or a whole-value expression of a type that a template can embed.",
           "type": "string",
           "minLength": 1,
           "maxLength": 4096

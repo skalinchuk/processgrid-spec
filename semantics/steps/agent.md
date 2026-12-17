@@ -6,7 +6,7 @@ This chapter is normative and uses the BCP 14 key words as described in [the int
 
 ## Entry
 
-**I-AGENT-1.** To enter the step: evaluate the input ([I-ENTER-2](../interpreter.md#entering-a-step)). When it is valid against the input type of the pinned agent, emit `schedule-step` for attempt 1 with the kind `agent`, `uses` the pinned agent and the `input`; then, when the step has a timeout, `start-timer` for `<A>/timeout`; then, when the policy has a guardrail with `check: input`, the call of the guardrail (`input`, 0) by I-AGENT-14, and otherwise the first turn by I-AGENT-13. When the input cannot be evaluated or is not valid, emit what I-ENTER-2 gives.
+**I-AGENT-1.** To enter the step: evaluate the input ([I-ENTER-2](../interpreter.md#entering-a-step)). When it is valid against the input type of the pinned agent, emit `schedule-step` for attempt 1 with the kind `agent`, `uses` the pinned agent and the `input`; then, when the step has a timeout and the entry does not fail the step, `start-timer` for `<A>/timeout`; then, when the policy has a guardrail with `check: input`, the call of the guardrail (`input`, 0) by I-AGENT-14, and otherwise the first turn by I-AGENT-13. The entry fails the step when it has no input guardrail and I-AGENT-13 finds the budget reached before the first turn, as it does with a budget of 0: it is then `schedule-step` and the `fail-step` of I-AGENT-13, and no timer is started ([I-ENTER-3](../interpreter.md#entering-a-step)). When the input cannot be evaluated or is not valid, emit what I-ENTER-2 gives.
 
 ## The conversation
 
