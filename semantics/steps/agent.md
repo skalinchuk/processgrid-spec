@@ -50,7 +50,7 @@ A single call can take the run beyond its budget, because its usage is known onl
 
 **I-AGENT-15.** On an effective `agent.guardrail-completed` for the guardrail (*c*, *j*):
 
-- when the verdict does not pass: emit `fail-step` for attempt 1 with an error of type `guardrail-failed`, with the `reason` of the verdict as its message when it has one, and the payload `{"guardrail": {"check": c, "index": j}}`, with `reason` beside `guardrail` when the verdict has one;
+- when the verdict does not pass: emit `fail-step` for attempt 1 with an error of type `guardrail-failed`, with the `reason` of the verdict as its message when it has one, within the bounds of a message ([I-DECIDE-8](../interpreter.md#the-contract)), and the payload `{"guardrail": {"check": c, "index": j}}`, with the `reason`, unchanged, beside `guardrail` when the verdict has one;
 - when it passes and the policy has a guardrail (*c*, *j* + 1): call it by I-AGENT-14 with the same value;
 - when it passes and it is the last guardrail of *c*: for `input`, begin turn 1 by I-AGENT-13; for `output`, emit `complete-step` for attempt 1 with the output the guardrails checked.
 

@@ -149,7 +149,7 @@ level   = "0" / "1"
 
 **E-ID-8. Tasks.** A human step has at most one task per activation, and the task is identified by the activation.
 
-**E-ID-9. Principals.** A person is written `user:<id>` and a group of people `group:<id>`, with an identifier as a human step writes its assignees ([`human`](../docs/manifests/process.md#human)): it begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`.
+**E-ID-9. Principals.** A person is written `user:<id>` and a group of people `group:<id>`, with an identifier as a human step writes its assignees ([`human`](../docs/manifests/process.md#human)): it begins with a letter or a digit and consists of letters, digits, `.`, `_`, `@`, `+` and `-`. A principal, `user:` or `group:` included, is at most 255 characters long; a longer string is not a principal.
 
 **E-ID-10. Lengths.** An identifier is counted in characters, and has a bound:
 
@@ -614,7 +614,7 @@ Recorded by the engine from outside the interpreter. Example: [`human-task-claim
 
 ### `human-task.delegated`
 
-The claimant, or an assignee of an unclaimed task, handed the task to someone else, who becomes its claimant.
+The claimant handed the task to another user, who becomes its claimant. A task without a claimant cannot be delegated.
 
 Recorded by the engine from outside the interpreter. Example: [`human-task-delegated.yaml`](../examples/valid/event/human-task-delegated.yaml).
 
@@ -650,7 +650,7 @@ Produced by the command [`escalate-human-task`](commands.md#escalate-human-task)
 
 ### `human-task.timed-out`
 
-The last timeout of the task passed without an answer, and the task was closed. The step then fails with `timeout`, or completes with the answer that `onTimeout` gives.
+A timeout of the task passed without an answer, and the task was closed instead of escalated. The step then completes with the answer that `onTimeout` gives, or fails: with `timeout`, or because the assignees of the escalation or the answer could not be used.
 
 Produced by the command [`time-out-human-task`](commands.md#time-out-human-task). Example: [`human-task-timed-out.yaml`](../examples/valid/event/human-task-timed-out.yaml).
 

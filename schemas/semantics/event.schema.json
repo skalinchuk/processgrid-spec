@@ -875,7 +875,7 @@
       "additionalProperties": false
     },
     "human-task.delegated": {
-      "description": "The claimant, or an assignee of an unclaimed task, handed the task to someone else, who becomes its claimant.",
+      "description": "The claimant handed the task to another user, who becomes its claimant. A task without a claimant cannot be delegated.",
       "type": "object",
       "properties": {
         "type": {
@@ -994,7 +994,7 @@
       "additionalProperties": false
     },
     "human-task.timed-out": {
-      "description": "The last timeout of the task passed without an answer, and the task was closed. The step then fails with `timeout`, or completes with the answer that `onTimeout` gives.",
+      "description": "A timeout of the task passed without an answer, and the task was closed instead of escalated. The step then completes with the answer that `onTimeout` gives, or fails: with `timeout`, or because the assignees of the escalation or the answer could not be used.",
       "type": "object",
       "properties": {
         "type": {

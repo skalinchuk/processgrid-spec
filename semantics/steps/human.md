@@ -6,10 +6,10 @@ This chapter is normative and uses the BCP 14 key words as described in [the int
 
 ## Entry
 
-**I-HUMAN-1.** To enter the step: evaluate the `title` and the `instructions`, which are templates, and each assignee that is an expression. When an evaluation fails, emit `schedule-step` for attempt 1 with the kind `human`, then `fail-step` for attempt 1 with an error of type `expression-error`; when an evaluated assignee is not a principal ([E-ID-9](../events.md#identifiers)), the same with `input-invalid`. Otherwise emit:
+**I-HUMAN-1.** To enter the step: evaluate the `title`, the `instructions`, which are templates, and then each assignee that is an expression, in the order written. When an evaluation fails, emit `schedule-step` for attempt 1 with the kind `human`, then `fail-step` for attempt 1 with an error of type `expression-error`. When every evaluation succeeds but the title is empty or an assignee is not a principal ([E-ID-9](../events.md#identifiers)), emit the same with `input-invalid`. Otherwise emit:
 
 1. `schedule-step` for attempt 1 with the kind `human`;
-2. `create-human-task` with the title, the instructions when the step has them, and the assignees, in the order written, each once: an assignee that appears more than once, written again or evaluated to a principal already listed, keeps the position of its first appearance;
+2. `create-human-task` with the title and, when the step has them, the instructions, both within their bounds ([I-DECIDE-8](../interpreter.md#the-contract)), and the assignees, in the order written, each once: an assignee that appears more than once, written again or evaluated to a principal already listed, keeps the position of its first appearance;
 3. when the step has a `dueIn`: `start-timer` for `<A>/due` with it as its `duration`;
 4. when the step has a `timeout`: `start-timer` for `<A>/deadline-0` with it as its `duration`.
 
@@ -21,9 +21,11 @@ Who may claim, delegate and answer the task, and how its answer is validated, is
 
 **I-HUMAN-3.** On an effective `timer.fired` of `<A>/deadline-<L>`, with the task open:
 
-- when *L* is 0 and `onTimeout` has the action `escalate`: emit `escalate-human-task` with the level 1 and the assignees of the escalation, evaluated as in I-HUMAN-1, then `start-timer` for `<A>/deadline-1` with the escalation's `timeout` as its `duration`;
-- when `onTimeout` has the action `complete` and *L* is 0: emit `time-out-human-task` with the level 0, then `complete-step` for attempt 1 with the `answer` of `onTimeout` as its output;
+- when *L* is 0 and `onTimeout` has the action `escalate`: evaluate the assignees of the escalation and check them as in I-HUMAN-1. When all are principals, emit `escalate-human-task` with the level 1 and the assignees, each once as in I-HUMAN-1, then `start-timer` for `<A>/deadline-1` with the escalation's `timeout` as its `duration`. Otherwise nothing is escalated: emit `time-out-human-task` with the level 0, then `fail-step` for attempt 1 with an error of type `expression-error` when an evaluation fails, and of type `input-invalid` when an assignee is not a principal;
+- when `onTimeout` has the action `complete` and *L* is 0: evaluate the `answer` of `onTimeout`, which may hold expressions, and emit `time-out-human-task` with the level 0, then `complete-step` for attempt 1 with the value as its output or, when the evaluation fails, `fail-step` for attempt 1 with an error of type `expression-error`;
 - otherwise — the action `fail`, which is the default, or the timeout of an escalation: emit `time-out-human-task` with the level *L*, then `fail-step` for attempt 1 with an error of type `timeout`, which `onError` can route ([I-ERROR-1](../interpreter.md#failure-and-onerror)).
+
+The expressions are evaluated with the [values of the scopes](../interpreter.md#the-state-of-a-run) when the timer fires, not when the step was entered.
 
 **I-HUMAN-4.** On `human-task.claimed` and `human-task.delegated`: emit nothing. They change who may answer, which the engine checks ([E-HIST-9](../events.md#the-history)).
 

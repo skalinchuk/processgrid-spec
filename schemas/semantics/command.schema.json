@@ -876,7 +876,7 @@
       "additionalProperties": false
     },
     "time-out-human-task": {
-      "description": "Close an open task whose last timeout passed.",
+      "description": "Close an open task whose timeout passed and that is not escalated.",
       "type": "object",
       "properties": {
         "type": {

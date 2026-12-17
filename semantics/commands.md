@@ -60,7 +60,7 @@ Some commands only record a decision: `complete-step` and `join-map`, for instan
 - `parent` the parent's run identifier, the activation and attempt of the step, and the mode;
 - no `trigger`.
 
-The child run then proceeds as every run does. When the child run cannot be created, the engine records `subprocess.failed` in the parent, with the child's identifier and the error type `unavailable`.
+The child run then proceeds as every run does. When the child run of a step whose mode is `sync` cannot be created, the engine records `subprocess.failed` in the parent, with the child's identifier and the error type `unavailable`; for the mode `detached`, nothing is recorded in the parent ([E-HIST-7](events.md#the-history)).
 
 **C-APPLY-10.** When a child run whose mode is `sync` ends, the engine MUST record in the parent run, for the activation and attempt of the step: `subprocess.completed` with the output of the child for `run.completed`, and `subprocess.failed` with the child's error for `run.failed` and with an error of type `cancelled` for `run.cancelled`. When the mode is `detached`, nothing is recorded in the parent.
 
@@ -375,7 +375,7 @@ Records [`human-task.escalated`](events.md#human-taskescalated). Example: [`esca
 
 ### `time-out-human-task`
 
-Close an open task whose last timeout passed.
+Close an open task whose timeout passed and that is not escalated.
 
 Records [`human-task.timed-out`](events.md#human-tasktimed-out). Example: [`time-out-human-task.yaml`](../examples/valid/command/time-out-human-task.yaml).
 

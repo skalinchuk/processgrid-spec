@@ -144,7 +144,7 @@ So a step reads `steps.<d>.output` where, on every path from the start of the pr
 | `wait` | For `until.type: signal`, the payload type of the signal, or the unconstrained type `{}` when it declares none, because the step then completes with whatever the signal carries, of any JSON type, or with `{}` for a signal without a payload ([I-WAIT-4](../semantics/steps/wait.md#a-signal)); otherwise `{"type": "object", "additionalProperties": false}`, the type of the empty object it completes with. |
 | `human` | The form type. |
 
-A wait on a signal without a payload type therefore gives `steps.<id>.output` a type that only a position of the unconstrained type receives: passing it in the `with` of a skill whose input type is an object is [not assignable](../profiles/assignability.md#the-algorithm) and is reported by [PGV021](#pgv021), as an output of 7 would not be valid there. Declaring the `payload` type of the signal gives the output that type, and the wait then consumes only signals whose payload has it.
+The output of a wait on a signal without a payload type therefore cannot be used in an expression: its schema `{}` has no type in the [expression profile](../profiles/expression-cel.md#from-json-schema-to-profile-types), so reading `steps.<id>.output` is `PGX217`, even where the position that would receive the value admits every value. Such a wait only waits for the signal. Declaring the `payload` type of the signal gives the output that type, so that expressions can read it, and the wait then consumes only signals whose payload has it.
 
 The **result type** of a sub-graph is the type of the `output` of its `end` steps: the type of the one value when they all have values of the same type, compared as JSON data, and otherwise `anyOf` of the distinct types, in the order of the step identifiers by code point. When that union is not a profile schema, the result type is `{}`, and [PGV024](#pgv024) warns about it.
 
@@ -321,6 +321,8 @@ An **edge** is a place where a value produced by one part of the manifests is re
 | the output type of a guardrail | the [verdict type](manifests/agent.md#guardrails) | the guardrail's `uses` |
 | the object of `case` and `observation` that the [metric contract](manifests/eval-suite.md#the-metric-contract) describes | the input type of the metric's skill | the metric's `uses` |
 | the output type of a metric's skill | `{"type": "object", "properties": {"score": {"type": "number", "minimum": 0, "maximum": 1}}, "required": ["score"], "additionalProperties": true}` | the metric's `uses` |
+
+A value of `assign` is the value of a member of an object, so a plain path there may be absent ([The type of a value](#the-type-of-a-value)). Its edge compares the schema of the field the path reads, whether or not the state type requires the assigned field: an absent value assigns nothing, and the state keeps what it had ([`set`](manifests/process.md#set)).
 
 | Code | Severity | Needs | Rule | At | Message | Fix |
 | --- | --- | --- | --- | --- | --- | --- |

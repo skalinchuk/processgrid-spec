@@ -185,7 +185,7 @@ Suspends the run until exactly one thing happens. `until` is an object discrimin
 | `signal` | `signal`, a kebab-case name, and optionally `payload`, its type | a signal of that name is sent to the run with a payload of that type | the payload of the signal |
 | `condition` | `condition`, a boolean whole-value expression | the condition is true; it is evaluated when the step starts and again each time the state of the run changes | the empty object |
 
-A signal sent while no step waits for it is kept by the run and ends the first wait for it that starts later. A signal whose payload does not have the payload type is rejected and ends no wait. A suspended run holds no process and no memory. A `wait` MAY have a `timeout` and an `onError`, so that a wait for a signal or a condition does not last for ever.
+A signal sent while no step waits for it is kept by the run and ends the first wait for it that starts later. A signal whose payload does not have the payload type is rejected and ends no wait. A wait without a `payload` type accepts every payload, but its output then has no type, and no expression can read it ([`PGX217`](../../profiles/expression-cel.md#codes)): declare the type to use the payload. A suspended run holds no process and no memory. A `wait` MAY have a `timeout` and an `onError`, so that a wait for a signal or a condition does not last for ever.
 
 ### `human`
 
@@ -212,11 +212,11 @@ When `dueIn` passes without an answer, the task is overdue: that is recorded and
 | --- | --- | --- |
 | `fail` (the default) | — | The task is closed and the step fails with the error type `timeout`; `onError` decides what follows. |
 | `escalate` | `assignees`, `timeout` | The task is assigned to these assignees in place of the first, with a new timeout counted from the escalation. When it passes too, the step fails with the error type `timeout`. |
-| `complete` | `answer` | The task is closed and the step completes with this answer, which has the form type, as if an assignee had given it. |
+| `complete` | `answer` | The task is closed and the step completes with this answer, which has the form type and may hold expressions, as if an assignee had given it. |
 
 ### `set`
 
-Changes the state of the run, without a side effect. `assign` maps the name of a top-level field of the state to its new value, which may hold expressions. Every expression reads the scopes as they were before the step; then the named fields are replaced at once, and the other fields keep their values. The resulting state MUST have the state type. A `set` step has no output. Schema: [`steps/set.schema.json`](../../schemas/steps/set.schema.json).
+Changes the state of the run, without a side effect. `assign` maps the name of a top-level field of the state to its new value, which may hold expressions. Every expression reads the scopes as they were before the step; then the named fields are replaced at once, and the other fields keep their values. An assignment whose value is [absent](../../profiles/expression-cel.md#plain-paths), because it is a plain path such as `${ input.note }` to an optional field that is not there, is as if it had not been written: the field keeps the value it had, or stays missing. The resulting state MUST have the state type. A `set` step has no output. Schema: [`steps/set.schema.json`](../../schemas/steps/set.schema.json).
 
 ### `end`
 
