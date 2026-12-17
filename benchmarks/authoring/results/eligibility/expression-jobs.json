@@ -19166,7 +19166,7 @@
       "value": "${ steps.scanParcel.output.cancelled }",
       "text": " steps.scanParcel.output.cancelled ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -19267,7 +19267,7 @@
       "value": "${ steps.scanParcel.output.receivedSampleIds }",
       "text": " steps.scanParcel.output.receivedSampleIds ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -19727,7 +19727,7 @@
       "value": "${ steps.scanParcel.output.cancelled }",
       "text": " steps.scanParcel.output.cancelled ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -19828,7 +19828,7 @@
       "value": "${ steps.scanParcel.output.receivedSampleIds }",
       "text": " steps.scanParcel.output.receivedSampleIds ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -20288,7 +20288,7 @@
       "value": "${ steps.scanParcel.output.cancelled }",
       "text": " steps.scanParcel.output.cancelled ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -20389,7 +20389,7 @@
       "value": "${ steps.scanParcel.output.receivedSampleIds }",
       "text": " steps.scanParcel.output.receivedSampleIds ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -20849,7 +20849,7 @@
       "value": "${ steps.scanParcel.output.cancelled }",
       "text": " steps.scanParcel.output.cancelled ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -20950,7 +20950,7 @@
       "value": "${ steps.scanParcel.output.receivedSampleIds }",
       "text": " steps.scanParcel.output.receivedSampleIds ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -34815,7 +34815,7 @@
       "value": "${ steps.measure.output.attempt }",
       "text": " steps.measure.output.attempt ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -35118,7 +35118,7 @@
       "value": "${ steps.measure.output.attempt }",
       "text": " steps.measure.output.attempt ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -35421,7 +35421,7 @@
       "value": "${ steps.measure.output.attempt }",
       "text": " steps.measure.output.attempt ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -35724,7 +35724,7 @@
       "value": "${ steps.measure.output.attempt }",
       "text": " steps.measure.output.attempt ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -36027,7 +36027,7 @@
       "value": "${ steps.measure.output.attempt }",
       "text": " steps.measure.output.attempt ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -36330,7 +36330,7 @@
       "value": "${ steps.measure.output.attempt }",
       "text": " steps.measure.output.attempt ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -36812,7 +36812,7 @@
       "value": "${ steps.book.output.attempts }",
       "text": " steps.book.output.attempts ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -37070,7 +37070,7 @@
       "value": "${ steps.book.output.attempts }",
       "text": " steps.book.output.attempts ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -37328,7 +37328,7 @@
       "value": "${ steps.book.output.attempts }",
       "text": " steps.book.output.attempts ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -37586,7 +37586,7 @@
       "value": "${ steps.book.output.attempts }",
       "text": " steps.book.output.attempts ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -37844,7 +37844,7 @@
       "value": "${ steps.book.output.attempts }",
       "text": " steps.book.output.attempts ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",
@@ -38102,7 +38102,7 @@
       "value": "${ steps.book.output.attempts }",
       "text": " steps.book.output.attempts ",
       "offset": 2,
-      "absentAllowed": false,
+      "absentAllowed": true,
       "scope": {
         "input": {
           "type": "object",

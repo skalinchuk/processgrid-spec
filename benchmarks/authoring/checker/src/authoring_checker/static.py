@@ -55,7 +55,7 @@ IMPLEMENTED_RULES = frozenset(
 COVERED_KINDS = frozenset({"Process", "Skill", "Agent"})
 
 OUTPUT_KINDS = frozenset({"skill", "agent", "map", "parallel", "subprocess", "wait", "human"})
-VALUE_KEYS = frozenset({"with", "output", "payload", "answer", "initialState"})
+VALUE_KEYS = frozenset({"with", "assign", "output", "payload", "answer", "initialState"})
 _CLOSED_EMPTY: Json = {"type": "object", "additionalProperties": False}
 
 type Facts = dict[str, str]

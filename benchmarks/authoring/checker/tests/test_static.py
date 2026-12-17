@@ -273,6 +273,28 @@ def test_position_types() -> None:
     ]
 
 
+def test_a_value_of_assign_may_be_absent_and_a_whole_position_may_not() -> None:
+    note: Any = {**record(note=STRING), "required": []}
+    steps = {
+        "first": {
+            "kind": "set",
+            "assign": {"note": "${ input.note }", "size": "${ size(input.note) }"},
+            "next": "done",
+        },
+        "done": end("${ input.note }"),
+    }
+    main = process(
+        steps,
+        input=note,
+        state=record(note=STRING, size={"type": "integer"}),
+        initialState={"note": "", "size": 0},
+    )
+    assert codes(run({"p.yaml": main})) == [
+        ("PGX205", "/spec/steps/done/output"),
+        ("PGX205", "/spec/steps/first/assign/size"),
+    ]
+
+
 def test_output_types_of_every_kind() -> None:
     sub = process({"first": end({"n": 1})})
     sub["metadata"]["name"] = "child"
