@@ -1,0 +1,114 @@
+formatVersion: 1
+id: decide-wait-until-an-instant-out-of-range
+type: decide
+title: An instant before the year 1 in UTC fails the wait
+description: 'The timestamp, 0001-01-01T00:30:00+01:00, denotes an instant in the year 0 in UTC, before the first timestamp of the expression profile, 0001-01-01T00:00:00Z: the step fails with `expression-error` and the code `PGX308`, as an expression that computes such a timestamp does. No timer is started. Without `onError` the run fails with the error of the step.'
+tags:
+  - wait
+  - timer
+  - failure
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-WAIT-2
+  - I-ERROR-1
+  - I-ERROR-3
+  - I-SCOPE-2
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: collect
+        steps:
+          collect:
+            kind: wait
+            until:
+              type: timestamp
+              timestamp: '0001-01-01T00:30:00+01:00'
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:7a9ed4e17c2a76e0525da4063e9ad52ef455708d8a676f13047e73edfef682bd
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: collect#1
+      attempt: 1
+      kind: wait
+    - type: fail-step
+      cause: 1
+      activation: collect#1
+      attempt: 1
+      error:
+        type: expression-error
+        payload:
+          code: PGX308
+    - type: fail-run
+      cause: 3
+      error:
+        type: expression-error
+        payload:
+          code: PGX308
+  order: ordered

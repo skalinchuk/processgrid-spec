@@ -22,6 +22,11 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-agent-entry-with-a-budget-of-zero-fails-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-agent-every-tool-call-rejected-begins-the-next-turn",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
@@ -152,6 +157,11 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-end-failure-with-a-message-that-is-a-double",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-end-failure-with-an-empty-message",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
@@ -233,6 +243,11 @@
     },
     {
       "id": "decide-human-timeout-fails-by-default",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-human-title-that-is-a-number",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
@@ -618,6 +633,16 @@
     },
     {
       "id": "decide-wait-timer-fires-and-the-run-completes",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-wait-until-a-leap-second-elsewhere",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-wait-until-an-instant-out-of-range",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
@@ -3688,6 +3713,15 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-expression-failure-message-a-nullable-string",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-expression-failure-message-of-an-optional-field",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGX205"
+    },
+    {
       "id": "validation-expression-host-valid",
       "outcome": "skip",
       "reason": "awaits an engine: a manifest is valid under its schema and the case cites no rule the reference checker implements"
@@ -3945,6 +3979,14 @@
       "id": "validation-expression-pgx218-timestamp-literal",
       "outcome": "skip",
       "reason": "cites rules the reference checker does not implement: PGX218"
+    },
+    {
+      "id": "validation-expression-texts-of-numbers-valid",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-expression-title-a-list",
+      "outcome": "pass"
     },
     {
       "id": "validation-expression-trigger-filter-not-a-bool",
@@ -5137,10 +5179,10 @@
     }
   ],
   "totals": {
-    "cases": 1106,
-    "pass": 401,
+    "cases": 1115,
+    "pass": 404,
     "fail": 0,
-    "skip": 705,
+    "skip": 711,
     "error": 0
   }
 }

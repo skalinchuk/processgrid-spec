@@ -1,0 +1,65 @@
+formatVersion: 1
+id: validation-expression-title-a-list
+type: validation
+title: The title of a human step computed as a list
+description: "A text that is a whole value must have a type that a template can embed; `input.tags` is a list: reported at the `title`."
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: confirm-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            tags:
+              type: array
+              items:
+                type: string
+          required:
+            - tags
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        errors:
+          vial-rejected:
+            description: The vial was rejected.
+        start: confirm
+        steps:
+          confirm:
+            kind: human
+            title: "${ input.tags }"
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - group:lab-technicians
+            next: done
+          done:
+            kind: end
+            output:
+              accepted: "${ steps.confirm.output.confirmed }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: "/spec/steps/confirm/title"
+      severity: error

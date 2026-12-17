@@ -1,0 +1,76 @@
+formatVersion: 1
+id: validation-expression-failure-message-a-nullable-string
+type: validation
+title: The message of a failure computed as a string that may be null
+description: "A text that is a whole value must have a type that a template can embed, and a nullable type is none; `input.remark` is a string or null: reported at the `message`."
+tags:
+  - expressions
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: confirm-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            remark:
+              type:
+                - string
+                - "null"
+          required:
+            - remark
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        errors:
+          vial-rejected:
+            description: The vial was rejected.
+        start: confirm
+        steps:
+          confirm:
+            kind: human
+            title: Confirm the vial
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - group:lab-technicians
+            next: check
+          check:
+            kind: branch
+            cases:
+              - when: "${ steps.confirm.output.confirmed }"
+                next: done
+            default: reject
+          reject:
+            kind: end
+            fail:
+              error: vial-rejected
+              message: "${ input.remark }"
+          done:
+            kind: end
+            output:
+              accepted: "${ steps.confirm.output.confirmed }"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV023
+      pointer: "/spec/steps/reject/fail/message"
+      severity: error

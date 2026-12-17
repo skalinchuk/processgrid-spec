@@ -3697,6 +3697,26 @@
       ]
     },
     {
+      "id": "validation-expression-failure-message-a-nullable-string",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV023",
+          "pointer": "/spec/steps/reject/fail/message",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV023",
+          "pointer": "/spec/steps/reject/fail/message",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-expression-map-items-not-a-list",
       "outcome": "pass",
       "expected": [
@@ -3711,6 +3731,32 @@
         {
           "code": "PGV023",
           "pointer": "/spec/steps/eachVial/items",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-expression-texts-of-numbers-valid",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-expression-title-a-list",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV023",
+          "pointer": "/spec/steps/confirm/title",
+          "source": "processes/check-vial.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV023",
+          "pointer": "/spec/steps/confirm/title",
           "source": "processes/check-vial.yaml",
           "severity": "error"
         }
@@ -6320,6 +6366,7 @@
       "validation-expression-pgx204-method-of-another-type"
     ],
     "PGX205": [
+      "validation-expression-failure-message-of-an-optional-field",
       "validation-expression-pgx205-optional-without-presence-test"
     ],
     "PGX206": [
@@ -6367,6 +6414,7 @@
       "decide-agent-approval-granted-calls-the-tool",
       "decide-agent-budget-stops-the-next-model-call",
       "decide-agent-entry-calls-the-input-guardrail",
+      "decide-agent-entry-with-a-budget-of-zero-fails-the-step",
       "decide-agent-every-tool-call-rejected-begins-the-next-turn",
       "decide-agent-guardrail-approval-denied-fails-the-step",
       "decide-agent-guardrail-empty-reason-gives-no-message",
@@ -6393,6 +6441,7 @@
       "decide-condition-wait-completes-when-the-state-changes",
       "decide-empty-history-emits-nothing",
       "decide-end-evaluation-follows-the-order-of-names",
+      "decide-end-failure-with-a-message-that-is-a-double",
       "decide-end-failure-with-an-empty-message",
       "decide-entry-input-evaluation-fails",
       "decide-human-answer-completes-the-step",
@@ -6410,6 +6459,7 @@
       "decide-human-timeout-completes-with-the-default-answer",
       "decide-human-timeout-escalates-once",
       "decide-human-timeout-fails-by-default",
+      "decide-human-title-that-is-a-number",
       "decide-identifier-at-its-bound-is-emitted",
       "decide-identifier-over-its-bound-fails-the-run",
       "decide-last-event-with-cause-emits-nothing",
@@ -6487,6 +6537,8 @@
       "decide-wait-duration-starts-its-timers",
       "decide-wait-timeout-cancels-the-wait-timer",
       "decide-wait-timer-fires-and-the-run-completes",
+      "decide-wait-until-a-leap-second-elsewhere",
+      "decide-wait-until-an-instant-out-of-range",
       "decide-wait-until-timestamp-in-utc",
       "decide-wait-until-timestamp-with-a-fraction"
     ],

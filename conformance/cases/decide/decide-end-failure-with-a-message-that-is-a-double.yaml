@@ -1,0 +1,131 @@
+formatVersion: 1
+id: decide-end-failure-with-a-message-that-is-a-double
+type: decide
+title: A message that is a double is written as a template writes it
+description: 'The message of the failure is the whole value `${ input.tareGrams + input.netGrams }`, a `double`: 0.1 + 0.2. The error has the text that `string(double)` of the expression profile and a template write for it, 0.30000000000000004. The payload is not a text: it keeps the number.'
+tags:
+  - end
+  - failure
+  - expressions
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-DECIDE-8
+  - I-REACT-1
+  - I-REACT-2
+  - I-SCOPE-2
+  - I-END-2
+  - I-END-4
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            tareGrams:
+              type: number
+            netGrams:
+              type: number
+          required:
+            - sampleId
+            - matrix
+            - tareGrams
+            - netGrams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        errors:
+          sample-rejected:
+            description: The sample was rejected.
+            payload:
+              type: object
+              properties:
+                grams:
+                  type: number
+              required:
+                - grams
+              additionalProperties: false
+        start: reject
+        steps:
+          reject:
+            kind: end
+            fail:
+              error: sample-rejected
+              message: ${ input.tareGrams + input.netGrams }
+              payload:
+                grams: ${ input.tareGrams + input.netGrams }
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:bc1c4b06581178391371b1c4ad1105e2b7332d493fea4e6136613c68536b5df3
+      input:
+        sampleId: S-004211
+        matrix: soil
+        tareGrams: 0.1
+        netGrams: 0.2
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: reject#1
+      attempt: 1
+      kind: end
+    - type: fail-step
+      cause: 1
+      activation: reject#1
+      attempt: 1
+      error:
+        type: sample-rejected
+        message: '0.30000000000000004'
+        payload:
+          grams: 0.30000000000000004
+    - type: fail-run
+      cause: 3
+      error:
+        type: sample-rejected
+        message: '0.30000000000000004'
+        payload:
+          grams: 0.30000000000000004
+  order: ordered

@@ -1,0 +1,81 @@
+formatVersion: 1
+id: validation-expression-texts-of-numbers-valid
+type: validation
+title: Texts of a human step and messages computed as numbers and a bool
+description: "The `title` is an `int`, the `instructions` a `bool`, the `message` of the failure in `onError` a `double` and that of the end step an `int`. A template can embed each of these types, so each may be a text that is one whole value: no diagnostic."
+tags:
+  - expressions
+  - valid
+rules:
+  - PGV023
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: confirm-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            rack:
+              type: integer
+            grams:
+              type: number
+            urgent:
+              type: boolean
+          required:
+            - rack
+            - grams
+            - urgent
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+          required:
+            - accepted
+          additionalProperties: false
+        errors:
+          vial-rejected:
+            description: The vial was rejected.
+        start: confirm
+        steps:
+          confirm:
+            kind: human
+            title: "${ input.rack }"
+            instructions: "${ input.urgent }"
+            form:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+                - confirmed
+              additionalProperties: false
+            assignees:
+              - group:lab-technicians
+            next: check
+            onError:
+              error: vial-rejected
+              message: "${ input.grams * 2.0 }"
+          check:
+            kind: branch
+            cases:
+              - when: "${ steps.confirm.output.confirmed }"
+                next: done
+            default: reject
+          reject:
+            kind: end
+            fail:
+              error: vial-rejected
+              message: "${ input.rack + 1 }"
+          done:
+            kind: end
+            output:
+              accepted: "${ steps.confirm.output.confirmed }"
+expect:
+  outcome: valid

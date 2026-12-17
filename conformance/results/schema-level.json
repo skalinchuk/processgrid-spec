@@ -22,6 +22,11 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-agent-entry-with-a-budget-of-zero-fails-the-step",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-agent-every-tool-call-rejected-begins-the-next-turn",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -152,6 +157,11 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "decide-end-failure-with-a-message-that-is-a-double",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "decide-end-failure-with-an-empty-message",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
@@ -233,6 +243,11 @@
     },
     {
       "id": "decide-human-timeout-fails-by-default",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-human-title-that-is-a-number",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -618,6 +633,16 @@
     },
     {
       "id": "decide-wait-timer-fires-and-the-run-completes",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-wait-until-a-leap-second-elsewhere",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "decide-wait-until-an-instant-out-of-range",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
@@ -3977,6 +4002,16 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
     },
     {
+      "id": "validation-expression-failure-message-a-nullable-string",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-expression-failure-message-of-an-optional-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGX205"
+    },
+    {
       "id": "validation-expression-host-valid",
       "outcome": "skip",
       "reason": "awaits an engine: a manifest valid under its schema takes part in the static rules, which only an engine checks: `processes/triage-vial.yaml`"
@@ -4235,6 +4270,16 @@
       "id": "validation-expression-pgx218-timestamp-literal",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGX218"
+    },
+    {
+      "id": "validation-expression-texts-of-numbers-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
+    },
+    {
+      "id": "validation-expression-title-a-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV023"
     },
     {
       "id": "validation-expression-trigger-filter-not-a-bool",
@@ -5447,10 +5492,10 @@
     }
   ],
   "totals": {
-    "cases": 1106,
+    "cases": 1115,
     "pass": 91,
     "fail": 0,
-    "skip": 1015,
+    "skip": 1024,
     "error": 0
   }
 }

@@ -1,0 +1,100 @@
+formatVersion: 1
+id: decide-wait-until-a-leap-second-elsewhere
+type: decide
+title: A second of 60 that is not 23:59:60 in UTC is written as the next minute
+description: 'The timestamp, 2026-06-30T23:59:60+01:00, is 22:59:60 in UTC, where no leap second is inserted: the instant is written as the beginning of the next minute, 23:00:00Z.'
+tags:
+  - wait
+  - timer
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-WAIT-2
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: collect
+        steps:
+          collect:
+            kind: wait
+            until:
+              type: timestamp
+              timestamp: '2026-06-30T23:59:60+01:00'
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:ce2f7db612396ed845cb216f93c89df55262cc3fade513e2c6bcdee726d96ed7
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins: []
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: collect#1
+      attempt: 1
+      kind: wait
+    - type: start-timer
+      cause: 1
+      timer: collect#1/wait
+      at: '2026-06-30T23:00:00Z'
+  order: ordered
