@@ -26,7 +26,13 @@ _DATE_TIME = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})"
 )
 
-REQUIRED_NAMES = {"bool": "bool", "list": "a list", "string": "string", "timestamp": "timestamp"}
+REQUIRED_NAMES = {
+    "bool": "bool",
+    "list": "a list",
+    "string": "string",
+    "timestamp": "timestamp",
+    "text": "string, int, double, bool or an enumeration of strings",
+}
 
 _JSONATA_BOOL = frozenset({"=", "!=", "<", ">", "<=", ">=", "in", "and", "or"})
 _JSONATA_NUMBER = frozenset({"+", "-", "*", "/", "%"})
@@ -126,6 +132,8 @@ def fits(kind: str, required: str) -> bool:
         return kind == "timestamp"
     if required == "string":
         return kind in ("string", "timestamp")
+    if required == "text":
+        return kind in ("string", "timestamp", "number", "bool")
     return kind == required
 
 

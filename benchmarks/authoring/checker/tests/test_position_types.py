@@ -25,8 +25,16 @@ INPUT: Any = {
         "at": {"type": "string", "format": "date-time"},
         "vials": {"type": "array", "items": STRING},
         "flags": {"type": "array", "items": {"type": "boolean"}},
+        "sampler": {
+            "type": "object",
+            "properties": {"name": STRING},
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+        "remark": {"type": ["string", "null"]},
+        "note": STRING,
     },
-    "required": ["ph", "vialId", "group", "at", "vials", "flags"],
+    "required": ["ph", "vialId", "group", "at", "vials", "flags", "sampler", "remark"],
     "additionalProperties": False,
 }
 
@@ -105,6 +113,28 @@ def human(assignee: str) -> Any:
     }
 
 
+def title(expression: str) -> Any:
+    steps = human("group:lab-technicians")
+    steps["first"]["title"] = expression
+    return steps
+
+
+def instructions(expression: str) -> Any:
+    steps = human("group:lab-technicians")
+    steps["first"]["instructions"] = expression
+    return steps
+
+
+def end_message(expression: str) -> Any:
+    return {"first": {"kind": "end", "fail": {"error": "rejected", "message": expression}}}
+
+
+def on_error_message(expression: str) -> Any:
+    steps = wait({"type": "duration", "duration": "1m"})
+    steps["first"]["onError"] = {"error": "rejected", "message": expression}
+    return steps
+
+
 def wait_condition(expression: str) -> Any:
     return wait({"type": "condition", "condition": expression, "every": "1m"})
 
@@ -119,7 +149,12 @@ POSITIONS: list[tuple[str, Any, str]] = [
     ("wait-condition", wait_condition, "/spec/steps/first/until/condition"),
     ("wait-timestamp", wait_timestamp, "/spec/steps/first/until/timestamp"),
     ("assignee", human, "/spec/steps/first/assignees/0"),
+    ("title", title, "/spec/steps/first/title"),
+    ("instructions", instructions, "/spec/steps/first/instructions"),
+    ("end-message", end_message, "/spec/steps/first/fail/message"),
+    ("on-error-message", on_error_message, "/spec/steps/first/onError/message"),
 ]
+TEXTS = ("title", "instructions", "end-message", "on-error-message")
 
 # For each position: expressions that have the type it requires, and expressions that do not.
 FITTING = {
@@ -128,6 +163,7 @@ FITTING = {
     "wait-condition": ["comparison", "@false"],
     "wait-timestamp": ["input.at"],
     "assignee": ["input.group", "string"],
+    **{key: ["input.vialId", "string", "input.ph", "number", "comparison"] for key in TEXTS},
 }
 NOT_FITTING = {
     "branch": ["number", "string", "input.ph", "input.vialId", "list", "sum"],
@@ -135,6 +171,7 @@ NOT_FITTING = {
     "wait-condition": ["number", "input.ph", "string"],
     "wait-timestamp": ["input.vialId", "string", "number"],
     "assignee": ["input.ph", "number", "comparison"],
+    **{key: ["input.vials", "list", "input.sampler", "@null"] for key in TEXTS},
 }
 
 
@@ -184,6 +221,32 @@ def test_the_type_a_position_requires(
         assert found == [], (position, text)
     else:
         assert found == [("PGV023", pointer)], (position, text)
+
+
+TEXT_POSITIONS = [(build, pointer) for name, build, pointer in POSITIONS if name in TEXTS]
+
+
+@pytest.mark.parametrize(("build", "pointer"), TEXT_POSITIONS, ids=TEXTS)
+@pytest.mark.parametrize(
+    ("text", "code"),
+    [
+        ("Vial ${ input.vialId } at ${ input.ph }", None),
+        ("Vials ${ input.vials }", "PGX216"),
+        ("${ input.remark }", "PGV023"),
+        ("${ input.remark == null ? 'none' : input.remark }", None),
+        ("${ timestamp(input.at) }", "PGV023"),
+        ("${ string(timestamp(input.at)) }", None),
+        ("${ input.note }", "PGX205"),
+        ("${ has(input.note) ? input.note : 'none' }", None),
+    ],
+)
+def test_the_types_a_text_admits(build: Any, pointer: str, text: str, code: str | None) -> None:
+    assert run(process(build(text)), "cel") == ([(code, pointer)] if code else [])
+
+
+def test_a_member_of_the_payload_of_a_failure_may_be_absent() -> None:
+    failure = {"error": "rejected", "payload": {"note": "${ input.note }"}}
+    assert run(process({"first": {"kind": "end", "fail": failure}}), "cel") == []
 
 
 TRIGGER_SCOPE: Any = {

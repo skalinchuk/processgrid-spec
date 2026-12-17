@@ -515,6 +515,9 @@ class _Context:
             fits = isinstance(found, t.ListT)
         elif required == "string":
             fits = t.is_string(found)
+        elif required == "text":
+            # What an embedded expression of a template may be.
+            fits = t.is_string(found) or found in (t.INT, t.DOUBLE, t.BOOL)
         else:
             schema = checked.schema
             fits = found == t.TIMESTAMP or (
@@ -524,7 +527,7 @@ class _Context:
             )
         if fits:
             return
-        names = {"bool": "bool", "list": "a list", "string": "string", "timestamp": "timestamp"}
+        names = REQUIRED_NAMES
         expression = next(p for p in checked.parts if isinstance(p, Embedded))
         start = expression.offset
         end = start + len(expression.expression)
@@ -623,6 +626,19 @@ def strings(value: Json, pointer: str, *, member: bool = False) -> Iterator[tupl
             yield from strings(item, child(pointer, key), member=True)
 
 
+def _failure_strings(
+    failure: dict[str, Json], pointer: str
+) -> Iterator[tuple[str, str, bool, str]]:
+    """The expression strings of a typed failure, as `_step_strings` gives them.
+
+    The message is a text, the whole of its position; the payload is a value.
+    """
+    for found, text, _member in strings(failure.get("message"), child(pointer, "message")):
+        yield found, text, False, "text"
+    for found, text, member in strings(failure.get("payload"), child(pointer, "payload")):
+        yield found, text, member, ""
+
+
 def _step_strings(step: dict[str, Json], pointer: str) -> Iterator[tuple[str, str, bool, str]]:
     """The expression strings of a step outside its sub-graphs, types and failure handler.
 
@@ -645,9 +661,14 @@ def _step_strings(step: dict[str, Json], pointer: str) -> Iterator[tuple[str, st
                 for found, text, _member in strings(item, child(where, inner)):
                     yield found, text, False, required
             continue
+        if kind == "end" and key == "fail" and isinstance(value, dict):
+            yield from _failure_strings(value, where)
+            continue
         required = ""
         if kind == "map" and key == "items":
             required = "list"
+        elif kind == "human" and key in ("title", "instructions"):
+            required = "text"
         for found, text, _member in strings(value, where):
             if kind == "branch" and re.fullmatch(r"/cases/[0-9]+/when", found[len(pointer) :]):
                 yield found, text, False, "bool"
@@ -970,8 +991,10 @@ class _ProcessAnalysis:
         failure = step.get("onError")
         if isinstance(failure, dict):
             handler = {**facts, place.id: "error"}
-            for where, text, member in strings(failure, child(place.pointer, "onError")):
-                self._site(place, handler, where, text, member, "")
+            for where, text, member, required in _failure_strings(
+                failure, child(place.pointer, "onError")
+            ):
+                self._site(place, handler, where, text, member, required)
         if target is not None:
             self._call_edge(place, target)
         if kind == "set":
