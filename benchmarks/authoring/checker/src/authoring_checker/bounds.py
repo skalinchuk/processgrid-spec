@@ -2,7 +2,8 @@
 
 `profiles/expression-cel.md` (The schema of an expression) gives a value read by a path the
 schema of the field it reads, a list produced by `filter` the schema of the items of its
-receiver, and a count `{"type": "integer", "minimum": 0}`; every other expression, arithmetic
+receiver, a list produced by `map` the `minItems` and `maxItems` of its receiver, and a count
+`{"type": "integer", "minimum": 0}`; every other expression, arithmetic
 included, has the schema of its CEL type, without bounds. The prototype's checker gives the
 schema of the CEL type only, and the promoted copy stays the spike's code, so the refinement
 lives here.
@@ -12,7 +13,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from authoring_checker.celext import check
 from authoring_checker.expressions.cel import api as cel
+from authoring_checker.expressions.cel import celtypes as t
 from authoring_checker.expressions.cel.nodes import Call, Ident, Index, Node, Select, is_plain_path
 from authoring_checker.jsondata import Json
 
@@ -41,7 +44,25 @@ def bounded_schema(node: Node, schemas: Mapping[str, Json]) -> Json | None:
         if not isinstance(items, dict):
             return None
         return {"type": "array", "items": _resolve(items, schemas, node.target)}
+    if isinstance(node, Call) and node.name == "map" and node.target is not None:
+        receiver = _schema(node.target, schemas) or _converted(node.target, schemas)
+        result = _converted(node, schemas)
+        if not _is_list(receiver) or not _is_list(result):
+            return None
+        kept: dict[str, Json] = {
+            key: receiver[key] for key in ("minItems", "maxItems") if key in receiver
+        }
+        return {**result, **kept}
     return None
+
+
+def _converted(node: Node, schemas: Mapping[str, Json]) -> dict[str, Json]:
+    """The schema of the CEL type of an expression; `{}` when it has none."""
+    found = check("", node, cel.scope_types(schemas))
+    if found.diagnostics:
+        return {}
+    schema = t.to_schema(found.type)
+    return schema if isinstance(schema, dict) else {}
 
 
 def _schema(node: Node, schemas: Mapping[str, Json]) -> dict[str, Json] | None:

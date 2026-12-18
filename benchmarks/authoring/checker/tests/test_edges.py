@@ -307,7 +307,13 @@ def test_the_schema_of_an_expression(lang: str, text: str, schema: Any) -> None:
 BOUNDED_INPUT: Any = {
     "type": "object",
     "properties": {
-        "readings": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/reading"}},
+        "readings": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/reading"},
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": True,
+        },
         "maybe": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 1}},
         "label": {"type": "string", "maxLength": 4},
         "rates": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
@@ -317,6 +323,7 @@ BOUNDED_INPUT: Any = {
     "$defs": {"reading": {"type": "number", "minimum": 0, "maximum": 14}},
 }
 READING: Any = {"type": "number", "minimum": 0, "maximum": 14}
+LENGTHS: Any = {"minItems": 1, "maxItems": 5}
 
 
 @pytest.mark.parametrize(
@@ -338,7 +345,21 @@ READING: Any = {"type": "number", "minimum": 0, "maximum": 14}
         ("${ input.label.size() }", {"type": "integer", "minimum": 0}),
         ("${ input.readings.filter(r, r > 1.0).size() }", {"type": "integer", "minimum": 0}),
         ("${ size(input.readings) - 1 }", {"type": "integer"}),
-        ("${ input.readings.map(r, r) }", {"type": "array", "items": {"type": "number"}}),
+        (
+            "${ input.readings.map(r, r) }",
+            {"type": "array", "items": {"type": "number"}, **LENGTHS},
+        ),
+        (
+            "${ input.readings.map(r, r * 2.0).map(r, r > 1.0) }",
+            {"type": "array", "items": {"type": "boolean"}, **LENGTHS},
+        ),
+        (
+            "${ input.readings.filter(r, r > 1.0).map(r, r) }",
+            {"type": "array", "items": {"type": "number"}},
+        ),
+        ("${ input.rates.map(k, k) }", {"type": "array", "items": {"type": "string"}}),
+        ("${ [1, 2].map(n, n) }", {"type": "array", "items": {"type": "integer"}}),
+        ("${ [].map(n, 1) }", {"type": "array", "maxItems": 0}),
         ("${ [] }", {"type": "array", "maxItems": 0}),
         ("${ [] + [] }", {"type": "array", "maxItems": 0}),
         ("${ [[]] }", {"type": "array", "items": {"type": "array", "maxItems": 0}}),
@@ -369,6 +390,8 @@ def test_bounded_schema_falls_back_to_the_cel_type() -> None:
     }
     assert bounded_schema(parse("input.filter(x, true)").node, {"input": {"type": "array"}}) is None
     assert bounded_schema(parse("[1].filter(x, true)").node, scopes) is None
+    assert bounded_schema(parse("input.label.map(c, c)").node, scopes) is None
+    assert bounded_schema(parse("input.unknown.map(c, c)").node, scopes) is None
 
 
 @pytest.mark.parametrize(
