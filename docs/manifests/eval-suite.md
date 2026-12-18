@@ -107,7 +107,7 @@ The specification defines how a metric is called and what it returns; it defines
 
 ### The metric contract
 
-The skill of a metric is invoked once for each case, after the target has run for that case. Its input type MUST accept every value of the schema [`evals/metric-input.schema.json`](../../schemas/evals/metric-input.schema.json): an object with these members:
+The skill of a metric is invoked once for each case, after the target has run for that case. It receives a value of the schema [`evals/metric-input.schema.json`](../../schemas/evals/metric-input.schema.json), an object with these members:
 
 | Member | Value |
 | --- | --- |
@@ -126,7 +126,17 @@ The **observation** is an object with these members; its schema is [`evals/obser
 | `tokens` | The tokens of every model call of the run, as an object with the integers `input` and `output`; zero when there was none. |
 | `cost` | The cost of the run as the engine accounts for it, an amount of [money](#money). |
 
-Its output type MUST be a record with the member `score`, a number from 0 to 1, where 1 is the best; it MAY have further members, such as an explanation, which are recorded and not interpreted. A score outside 0 to 1 is a failure of the metric. A metric whose skill fails for a case gives that case the score 0, and the failure is recorded with the result.
+**The input type.** The **input of a metric for a target** is the type that the schema of the input of a metric becomes when the types of the target are put in their places; everything else in it stays as it is:
+
+| At | The type |
+| --- | --- |
+| `case.input` | The input type of the target; for an agent without `input`, the closed, empty object. |
+| `case.expected` | The output type of the target; the member stays optional. |
+| `observation.output` | The output type of the target; the member stays optional, because a run can fail. |
+
+This type MUST be [assignable](../../profiles/assignability.md) to the input type of the metric's skill ([PGV021](../validation.md#pgv021)). The values that a metric receives have it: the `input` and the `expected` of every record have the types of the target ([PGV110](../validation.md#pgv110)), and so has the output of a run that completed. A skill can therefore declare the types it reads, and a judge read them in its expressions, where a skill with the input type `{}` accepts the case of every target and can read nothing of it. When the `target` does not resolve, or a type of it cannot be used, the input of the metric is not checked ([How the rules are applied](../validation.md#how-the-rules-are-applied)).
+
+The output type of the skill MUST be a record with the member `score`, a number from 0 to 1, where 1 is the best; it MAY have further members, such as an explanation, which are recorded and not interpreted. A score outside 0 to 1 is a failure of the metric. A metric whose skill fails for a case gives that case the score 0, and the failure is recorded with the result.
 
 A failed run is a case like any other: the metric receives the failure in `observation.error` and decides its score.
 

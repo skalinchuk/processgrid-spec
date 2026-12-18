@@ -68,7 +68,7 @@ Many positions hold a **value** that is JSON data in which strings may be [expre
 | an object | A closed record, `additionalProperties: false`, with one property for each member, whose schema is the type of the member's value. Every member is required, except a member whose value is a whole value that may be absent (below). |
 | an array | `{"type": "array", "prefixItems": [...], "items": false, "minItems": n}`, with the type of each element in `prefixItems` and *n* the number of elements; the empty array is `{"type": "array", "maxItems": 0}`. |
 | a whole value that is a [plain path](../profiles/expression-cel.md#plain-paths) | The schema of the location the path addresses, as the scope gives it, unchanged. |
-| any other whole value | The [schema of the expression](../profiles/expression-cel.md#the-schema-of-an-expression): a list produced by `filter` keeps the schema of its items, a count is `{"type": "integer", "minimum": 0}`, and a computed arithmetic result and every other computed value carry no bounds. |
+| any other whole value | The [schema of the expression](../profiles/expression-cel.md#the-schema-of-an-expression): a list produced by `filter` keeps the schema of its items, a list produced by `map` the `minItems` and `maxItems` of the list it goes through, a count is `{"type": "integer", "minimum": 0}`, and a computed arithmetic result and every other computed value carry no bounds. |
 | a template | `{"type": "string"}`. |
 | a literal string, a number, a boolean, `null` | `{"const": v}`, with *v* the value. |
 
@@ -319,10 +319,12 @@ An **edge** is a place where a value produced by one part of the manifests is re
 | the input type of an agent | the input type of each guardrail with `check: input` | the guardrail's `uses` |
 | the output type of an agent | the input type of each guardrail with `check: output` | the guardrail's `uses` |
 | the output type of a guardrail | the [verdict type](manifests/agent.md#guardrails) | the guardrail's `uses` |
-| the object of `case` and `observation` that the [metric contract](manifests/eval-suite.md#the-metric-contract) describes | the input type of the metric's skill | the metric's `uses` |
+| the [input of a metric for the target of the suite](manifests/eval-suite.md#the-metric-contract), an object of `case` and `observation` with the types of the target in their places | the input type of the metric's skill | the metric's `uses` |
 | the output type of a metric's skill | `{"type": "object", "properties": {"score": {"type": "number", "minimum": 0, "maximum": 1}}, "required": ["score"], "additionalProperties": true}` | the metric's `uses` |
 
 <a id="text-positions"></a>**Texts.** The `title` and the `instructions` of a `human` step, and the `message` of a typed failure, in the `fail` of an `end` step or in an `onError`, are texts for a human reader. No edge receives them. A text is a literal, a template, or one whole value, and a whole value may have a type other than `string`: it then has to have one of the types that an embedded expression of a template may have ([Embedding in manifests](../profiles/expression-cel.md#embedding-in-manifests)), and is written as a template writes it ([I-DECIDE-8](../semantics/interpreter.md#the-contract)). A list, an object, `null`, a nullable type, a timestamp and a duration are [PGV023](#pgv023), where the same expression within a template is `PGX216`. A text is the whole of its position and not the value of a member, so a plain path to a field that may be absent needs a presence test there (`PGX205`).
+
+The edge into the input type of a metric's skill reads the types of the target as well: where the `target` of the suite does not resolve, or its input or output type is not used ([How the rules are applied](#how-the-rules-are-applied)), that edge is not checked.
 
 A value of `assign` is the value of a member of an object, so a plain path there may be absent ([The type of a value](#the-type-of-a-value)). Its edge compares the schema of the field the path reads, whether or not the state type requires the assigned field: an absent value assigns nothing, and the state keeps what it had ([`set`](manifests/process.md#set)).
 

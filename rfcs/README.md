@@ -20,6 +20,7 @@ An RFC is not normative. Once an RFC is accepted, the specification is changed a
 | [0005](0005-case-format-gaps.md) | Absent values and the type of an empty list in expression cases | proposed |
 | [0006](0006-normalisation-catalogue.md) | An exhaustive catalogue of normalisation rewrites | proposed |
 | [0007](0007-scope-ends-empty-maps-and-texts.md) | The end of a branch or an item, the empty map and the type of a text | proposed |
+| [0008](0008-metric-input-and-mapped-lists.md) | The input of a metric and the length of a mapped list | proposed |
 
 The `Status` line of each RFC is authoritative; this index follows it.
 
