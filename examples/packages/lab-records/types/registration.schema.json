@@ -21,8 +21,7 @@
           "description": "The labels on the containers of the samples.",
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "minItems": 1
         }
