@@ -1,0 +1,44 @@
+formatVersion: 1
+id: "expression-bounds-map-chained"
+type: "expression"
+title: "A map of a mapped list keeps the length bounds"
+description: "The receiver of the second `map` is itself a list produced by `map`, which kept the bounds of `readings`; so does the second. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression)."
+tags:
+  - "types"
+  - "bounds"
+rules:
+  - "profiles/expression-cel.md#the-schema-of-an-expression"
+given:
+  language: "cel"
+  expression: "input.readings.map(r, r * 2.0).map(r, r > 7.0)"
+  variables:
+    input:
+      type:
+        type: "object"
+        properties:
+          readings:
+            type: "array"
+            items:
+              type: "number"
+              minimum: 0
+              maximum: 14
+            minItems: 1
+            maxItems: 10
+        required:
+          - "readings"
+        additionalProperties: false
+      value:
+        readings:
+          - 3.0
+          - 7.25
+expect:
+  outcome: "value"
+  value:
+    - false
+    - true
+  type:
+    type: "array"
+    items:
+      type: "boolean"
+    minItems: 1
+    maxItems: 10

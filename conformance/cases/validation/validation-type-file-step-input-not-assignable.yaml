@@ -1,0 +1,170 @@
+formatVersion: 1
+id: "validation-type-file-step-input-not-assignable"
+type: "validation"
+title: "A value that does not have the input type kept in a schema file"
+description: "The types of the process and of its skill are kept in `types/vial.schema.json`. The `with` gives `vialId` the number 7, and the input type of the skill requires a string: reported at the `with`, as for a type written inline."
+tags:
+  - "edges"
+  - "type-profile"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Package"
+      metadata:
+        name: "lab-bench"
+        version: "1.0.0"
+      spec: {}
+    lab-bench/processes/check-vial.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Process"
+      metadata:
+        name: "check-vial"
+        version: "1.0.0"
+      spec:
+        input:
+          "$ref": "../types/vial.schema.json#/$defs/Vial"
+        output:
+          "$ref": "../types/vial.schema.json#/$defs/Reading"
+        state:
+          "$ref": "../types/vial.schema.json#/$defs/Progress"
+        initialState:
+          stage: "received"
+        start: "measure"
+        steps:
+          measure:
+            kind: "skill"
+            uses: "measure-ph@^1"
+            with:
+              vialId: 7
+            next: "mark"
+          mark:
+            kind: "set"
+            assign:
+              stage: "measured"
+            next: "confirm"
+          confirm:
+            kind: "human"
+            title: "Confirm the reading"
+            form:
+              "$ref": "../types/vial.schema.json#/$defs/Confirmation"
+            assignees:
+              - "group:lab-technicians"
+            timeout: "4h"
+            onTimeout:
+              action: "complete"
+              answer:
+                accepted: false
+            next: "done"
+          done:
+            kind: "end"
+            output:
+              ph: "${ steps.measure.output.ph }"
+    lab-bench/skills/measure-ph.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Skill"
+      metadata:
+        name: "measure-ph"
+        version: "1.0.0"
+      spec:
+        description: "Asks the laboratory model to measure ph."
+        input:
+          "$ref": "../types/vial.schema.json#/$defs/Vial"
+        output:
+          "$ref": "../types/vial.schema.json#/$defs/Reading"
+        effects:
+          - "model.invoke"
+        connections:
+          analyser: "model-provider"
+        implementation:
+          kind: "prompt"
+          model:
+            connection: "analyser"
+          template: "Answer for the vial: measure ph."
+  files:
+    lab-bench/types/vial.schema.json: |
+      {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Types of a vial",
+        "description": "The types that the manifests of the case refer to.",
+        "$defs": {
+          "Vial": {
+            "type": "object",
+            "properties": {
+              "vialId": {
+                "type": "string",
+                "maxLength": 12
+              }
+            },
+            "required": [
+              "vialId"
+            ],
+            "additionalProperties": false
+          },
+          "Reading": {
+            "type": "object",
+            "properties": {
+              "ph": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 14
+              }
+            },
+            "required": [
+              "ph"
+            ],
+            "additionalProperties": false
+          },
+          "Progress": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "received",
+                  "measured"
+                ]
+              }
+            },
+            "required": [
+              "stage"
+            ],
+            "additionalProperties": false
+          },
+          "Confirmation": {
+            "type": "object",
+            "properties": {
+              "accepted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "accepted"
+            ],
+            "additionalProperties": false
+          },
+          "Score": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "score"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+expect:
+  outcome: "invalid"
+  diagnostics:
+    - code: "PGV021"
+      pointer: "/spec/steps/measure/with"
+      source: "lab-bench/processes/check-vial.yaml"
+      severity: "error"

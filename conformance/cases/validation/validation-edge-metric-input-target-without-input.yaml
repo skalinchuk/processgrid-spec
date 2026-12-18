@@ -1,0 +1,185 @@
+formatVersion: 1
+id: "validation-edge-metric-input-target-without-input"
+type: "validation"
+title: "A judge of an agent that takes no input"
+description: "The agent leaves `input` out, so its input type is the closed, empty object, and so is `case.input` of the input of its metrics: the judge declares it as such, and there is no diagnostic."
+tags:
+  - "edges"
+  - "suites"
+  - "valid"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "EvalSuite"
+      metadata:
+        name: "ph-accuracy"
+      spec:
+        target:
+          kind: "agent"
+          uses: "ph-reader@^1"
+        dataset:
+          file: "evals/readings.jsonl"
+        judge:
+          connection: "judge"
+        metrics:
+          reading-plausible:
+            class: "model-judged"
+            uses: "judge-reading@^1"
+            threshold: 0.8
+    agents/ph-reader.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Agent"
+      metadata:
+        name: "ph-reader"
+        version: "1.0.0"
+      spec:
+        description: "Reads the pH printed on the label of a vial."
+        model:
+          connection: "reader"
+        instructions: "Read the pH on the label and return it."
+        output:
+          type: "object"
+          properties:
+            ph:
+              type: "number"
+              minimum: 0
+              maximum: 14
+          required:
+            - "ph"
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Skill"
+      metadata:
+        name: "judge-reading"
+        version: "1.0.0"
+      spec:
+        description: "Asks the laboratory model to judge a reading."
+        input:
+          type: "object"
+          properties:
+            case:
+              type: "object"
+              properties:
+                id:
+                  type: "string"
+                input:
+                  type: "object"
+                  additionalProperties: false
+                expected:
+                  type: "object"
+                  properties:
+                    ph:
+                      type: "number"
+                      minimum: 0
+                      maximum: 14
+                  required:
+                    - "ph"
+                  additionalProperties: false
+                metadata:
+                  type: "object"
+                  additionalProperties: {}
+              required:
+                - "id"
+                - "input"
+              additionalProperties: false
+            observation:
+              type: "object"
+              properties:
+                path:
+                  type: "array"
+                  items:
+                    type: "string"
+                toolCalls:
+                  type: "array"
+                  items:
+                    type: "object"
+                    additionalProperties: {}
+                latency:
+                  type: "integer"
+                  minimum: 0
+                tokens:
+                  type: "object"
+                  properties:
+                    input:
+                      type: "integer"
+                      minimum: 0
+                    output:
+                      type: "integer"
+                      minimum: 0
+                  required:
+                    - "input"
+                    - "output"
+                  additionalProperties: false
+                cost:
+                  type: "object"
+                  properties:
+                    amount:
+                      type: "integer"
+                      minimum: 0
+                    currency:
+                      type: "string"
+                  required:
+                    - "amount"
+                    - "currency"
+                  additionalProperties: false
+                output:
+                  type: "object"
+                  properties:
+                    ph:
+                      type: "number"
+                      minimum: 0
+                      maximum: 14
+                  required:
+                    - "ph"
+                  additionalProperties: false
+                error:
+                  type: "object"
+                  properties:
+                    type:
+                      type: "string"
+                    message:
+                      type: "string"
+                    payload: {}
+                  required:
+                    - "type"
+                  additionalProperties: false
+              required:
+                - "path"
+                - "toolCalls"
+                - "latency"
+                - "tokens"
+                - "cost"
+              additionalProperties: false
+          required:
+            - "case"
+            - "observation"
+          additionalProperties: false
+        output:
+          type: "object"
+          properties:
+            score:
+              type: "number"
+              minimum: 0
+              maximum: 1
+          required:
+            - "score"
+          additionalProperties: false
+        effects:
+          - "model.invoke"
+        connections:
+          analyser: "model-provider"
+        implementation:
+          kind: "prompt"
+          model:
+            connection: "analyser"
+          template: "The reading: {{ ph }}. Judge the reading."
+          variables:
+            ph: "${ has(input.observation.output) ? input.observation.output.ph : -1.0 }"
+expect:
+  outcome: "valid"

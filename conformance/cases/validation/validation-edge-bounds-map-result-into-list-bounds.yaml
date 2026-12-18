@@ -1,0 +1,58 @@
+formatVersion: 1
+id: "validation-edge-bounds-map-result-into-list-bounds"
+type: "validation"
+title: "A mapped list into a target with the bounds of the list it goes through"
+description: "`samples` has from 1 to 50 items, and `map` gives one element for each, so the result has the same bounds; the output requires them: no diagnostic. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression) and PGV021."
+tags:
+  - "edges"
+  - "bounds"
+  - "valid"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Process"
+      metadata:
+        name: "report-samples"
+        version: "1.0.0"
+      spec:
+        input:
+          type: "object"
+          properties:
+            samples:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  sampleId:
+                    type: "string"
+                required:
+                  - "sampleId"
+                additionalProperties: false
+              minItems: 1
+              maxItems: 50
+          required:
+            - "samples"
+          additionalProperties: false
+        output:
+          type: "object"
+          properties:
+            labels:
+              type: "array"
+              items:
+                type: "string"
+              minItems: 1
+              maxItems: 50
+          required:
+            - "labels"
+          additionalProperties: false
+        start: "done"
+        steps:
+          done:
+            kind: "end"
+            output:
+              labels: "${ input.samples.map(s, s.sampleId) }"
+expect:
+  outcome: "valid"

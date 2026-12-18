@@ -3407,6 +3407,72 @@
       ]
     },
     {
+      "id": "validation-edge-bounds-map-result-into-list-bounds",
+      "outcome": "pass",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "id": "validation-edge-bounds-map-result-into-unique-items",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-map-result-of-filter",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-edge-bounds-map-result-of-unbounded-list",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGV021",
+          "pointer": "/spec/steps/done/output",
+          "source": "processes/report.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-edge-bounds-path-list-item-bound",
       "outcome": "pass",
       "expected": [],
@@ -6561,6 +6627,10 @@
       "expression-bounds-filter-keeps-item-schema",
       "expression-bounds-filter-keeps-scalar-item-bounds",
       "expression-bounds-filter-map-keys",
+      "expression-bounds-map-chained",
+      "expression-bounds-map-drops-unique-items",
+      "expression-bounds-map-keeps-list-bounds",
+      "expression-bounds-map-of-filter",
       "expression-bounds-map-result-drops-bounds",
       "expression-bounds-path-keeps-declared-bounds",
       "expression-bounds-size-of-list",
@@ -6964,6 +7034,13 @@
       "validation-suite-dataset-input-invalid",
       "validation-suite-dataset-not-a-record",
       "validation-suite-dataset-valid",
+      "validation-type-file-expression-unknown-field",
+      "validation-type-file-form-not-assignable",
+      "validation-type-file-metric-not-assignable",
+      "validation-type-file-metric-valid",
+      "validation-type-file-state-not-assignable",
+      "validation-type-file-step-input-not-assignable",
+      "validation-type-file-valid",
       "validation-type-recursion-not-guarded",
       "validation-type-reference-to-missing-definition",
       "validation-type-reference-to-missing-file"
@@ -6982,6 +7059,13 @@
       "validation-registry-transition-retire-deprecated"
     ],
     "gives manifests of kinds whose rules are not checked: EvalSuite": [
+      "validation-edge-metric-input-of-another-input",
+      "validation-edge-metric-input-of-another-output",
+      "validation-edge-metric-input-requires-an-output",
+      "validation-edge-metric-input-target-not-resolved",
+      "validation-edge-metric-input-target-without-input",
+      "validation-edge-metric-input-target-without-input-read",
+      "validation-edge-metric-input-with-the-types-of-the-target",
       "validation-edge-metric-output-not-a-score"
     ],
     "gives manifests of kinds whose rules are not checked: Trigger": [

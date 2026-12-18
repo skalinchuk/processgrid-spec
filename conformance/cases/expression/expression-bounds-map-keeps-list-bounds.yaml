@@ -1,0 +1,44 @@
+formatVersion: 1
+id: "expression-bounds-map-keeps-list-bounds"
+type: "expression"
+title: "A list produced by map keeps the length bounds of its list"
+description: "`readings` has from 1 to 10 items, and `map` gives one element for each: the type has the same `minItems` and `maxItems`. The items are computed and have no bounds. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression)."
+tags:
+  - "types"
+  - "bounds"
+rules:
+  - "profiles/expression-cel.md#the-schema-of-an-expression"
+given:
+  language: "cel"
+  expression: "input.readings.map(r, r * 2.0)"
+  variables:
+    input:
+      type:
+        type: "object"
+        properties:
+          readings:
+            type: "array"
+            items:
+              type: "number"
+              minimum: 0
+              maximum: 14
+            minItems: 1
+            maxItems: 10
+        required:
+          - "readings"
+        additionalProperties: false
+      value:
+        readings:
+          - 3.5
+          - 7.25
+expect:
+  outcome: "value"
+  value:
+    - 7.0
+    - 14.5
+  type:
+    type: "array"
+    items:
+      type: "number"
+    minItems: 1
+    maxItems: 10

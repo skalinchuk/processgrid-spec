@@ -1,0 +1,59 @@
+formatVersion: 1
+id: "validation-edge-bounds-map-result-into-unique-items"
+type: "validation"
+title: "A mapped list into a target that requires distinct items"
+description: "The items of `samples` are distinct, but the transform can give the same value for two of them, so `map` does not keep `uniqueItems`; the output requires it: not assignable, reported at the `output`. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression) and PGV021."
+tags:
+  - "edges"
+  - "bounds"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Process"
+      metadata:
+        name: "report-samples"
+        version: "1.0.0"
+      spec:
+        input:
+          type: "object"
+          properties:
+            samples:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  sampleId:
+                    type: "string"
+                required:
+                  - "sampleId"
+                additionalProperties: false
+              uniqueItems: true
+          required:
+            - "samples"
+          additionalProperties: false
+        output:
+          type: "object"
+          properties:
+            labels:
+              type: "array"
+              items:
+                type: "string"
+              uniqueItems: true
+          required:
+            - "labels"
+          additionalProperties: false
+        start: "done"
+        steps:
+          done:
+            kind: "end"
+            output:
+              labels: "${ input.samples.map(s, s.sampleId) }"
+expect:
+  outcome: "invalid"
+  diagnostics:
+    - code: "PGV021"
+      pointer: "/spec/steps/done/output"
+      severity: "error"

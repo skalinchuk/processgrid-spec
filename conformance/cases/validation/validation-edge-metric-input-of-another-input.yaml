@@ -1,0 +1,206 @@
+formatVersion: 1
+id: "validation-edge-metric-input-of-another-input"
+type: "validation"
+title: "A judge that expects another input than the target takes"
+description: "The judge requires `case.input` to have the member `image`, and the input of the agent has only `text`: reported at the metric's `uses`."
+tags:
+  - "edges"
+  - "suites"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "EvalSuite"
+      metadata:
+        name: "ph-accuracy"
+      spec:
+        target:
+          kind: "agent"
+          uses: "ph-reader@^1"
+        dataset:
+          file: "evals/readings.jsonl"
+        judge:
+          connection: "judge"
+        metrics:
+          reading-plausible:
+            class: "model-judged"
+            uses: "judge-reading@^1"
+            threshold: 0.8
+    agents/ph-reader.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Agent"
+      metadata:
+        name: "ph-reader"
+        version: "1.0.0"
+      spec:
+        description: "Reads the pH printed on the label of a vial."
+        model:
+          connection: "reader"
+        instructions: "Read the pH on the label and return it."
+        input:
+          type: "object"
+          properties:
+            text:
+              type: "string"
+          required:
+            - "text"
+          additionalProperties: false
+        output:
+          type: "object"
+          properties:
+            ph:
+              type: "number"
+              minimum: 0
+              maximum: 14
+          required:
+            - "ph"
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Skill"
+      metadata:
+        name: "judge-reading"
+        version: "1.0.0"
+      spec:
+        description: "Asks the laboratory model to judge a reading."
+        input:
+          type: "object"
+          properties:
+            case:
+              type: "object"
+              properties:
+                id:
+                  type: "string"
+                input:
+                  type: "object"
+                  properties:
+                    text:
+                      type: "string"
+                    image:
+                      type: "string"
+                  required:
+                    - "text"
+                    - "image"
+                  additionalProperties: false
+                expected:
+                  type: "object"
+                  properties:
+                    ph:
+                      type: "number"
+                      minimum: 0
+                      maximum: 14
+                  required:
+                    - "ph"
+                  additionalProperties: false
+                metadata:
+                  type: "object"
+                  additionalProperties: {}
+              required:
+                - "id"
+                - "input"
+              additionalProperties: false
+            observation:
+              type: "object"
+              properties:
+                path:
+                  type: "array"
+                  items:
+                    type: "string"
+                toolCalls:
+                  type: "array"
+                  items:
+                    type: "object"
+                    additionalProperties: {}
+                latency:
+                  type: "integer"
+                  minimum: 0
+                tokens:
+                  type: "object"
+                  properties:
+                    input:
+                      type: "integer"
+                      minimum: 0
+                    output:
+                      type: "integer"
+                      minimum: 0
+                  required:
+                    - "input"
+                    - "output"
+                  additionalProperties: false
+                cost:
+                  type: "object"
+                  properties:
+                    amount:
+                      type: "integer"
+                      minimum: 0
+                    currency:
+                      type: "string"
+                  required:
+                    - "amount"
+                    - "currency"
+                  additionalProperties: false
+                output:
+                  type: "object"
+                  properties:
+                    ph:
+                      type: "number"
+                      minimum: 0
+                      maximum: 14
+                  required:
+                    - "ph"
+                  additionalProperties: false
+                error:
+                  type: "object"
+                  properties:
+                    type:
+                      type: "string"
+                    message:
+                      type: "string"
+                    payload: {}
+                  required:
+                    - "type"
+                  additionalProperties: false
+              required:
+                - "path"
+                - "toolCalls"
+                - "latency"
+                - "tokens"
+                - "cost"
+              additionalProperties: false
+          required:
+            - "case"
+            - "observation"
+          additionalProperties: false
+        output:
+          type: "object"
+          properties:
+            score:
+              type: "number"
+              minimum: 0
+              maximum: 1
+          required:
+            - "score"
+          additionalProperties: false
+        effects:
+          - "model.invoke"
+        connections:
+          analyser: "model-provider"
+        implementation:
+          kind: "prompt"
+          model:
+            connection: "analyser"
+          template: "The label: {{ label }}. The reading: {{ ph }}. Judge the reading."
+          variables:
+            label: "${ input.case.input.text }"
+            ph: "${ has(input.observation.output) ? input.observation.output.ph : -1.0 }"
+expect:
+  outcome: "invalid"
+  diagnostics:
+    - code: "PGV021"
+      pointer: "/spec/metrics/reading-plausible/uses"
+      source: "evals/ph-accuracy.yaml"
+      severity: "error"

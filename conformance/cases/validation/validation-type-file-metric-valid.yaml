@@ -1,0 +1,277 @@
+formatVersion: 1
+id: "validation-type-file-metric-valid"
+type: "validation"
+title: "A judge whose types are kept in a schema file with those of its target"
+description: "The types of the agent and of the judge are kept in `types/vial.schema.json`, and the input type of the judge refers to those of the agent: the input of the metric is assignable to it, and its output type is a score. No diagnostic."
+tags:
+  - "edges"
+  - "suites"
+  - "type-profile"
+  - "valid"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    lab-bench/processgrid.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Package"
+      metadata:
+        name: "lab-bench"
+        version: "1.0.0"
+      spec: {}
+    lab-bench/evals/ph-accuracy.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "EvalSuite"
+      metadata:
+        name: "ph-accuracy"
+      spec:
+        target:
+          kind: "agent"
+          uses: "ph-reader@^1"
+        dataset:
+          file: "evals/readings.jsonl"
+        judge:
+          connection: "judge"
+        metrics:
+          reading-plausible:
+            class: "model-judged"
+            uses: "judge-reading@^1"
+            threshold: 0.8
+    lab-bench/agents/ph-reader.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Agent"
+      metadata:
+        name: "ph-reader"
+        version: "1.0.0"
+      spec:
+        description: "Reads the pH printed on the label of a vial."
+        model:
+          connection: "reader"
+        instructions: "Read the pH on the label and return it."
+        input:
+          "$ref": "../types/vial.schema.json#/$defs/Vial"
+        output:
+          "$ref": "../types/vial.schema.json#/$defs/Reading"
+        policy:
+          maxTurns: 2
+    lab-bench/skills/judge-reading.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Skill"
+      metadata:
+        name: "judge-reading"
+        version: "1.0.0"
+      spec:
+        description: "Asks the laboratory model to judge a reading."
+        input:
+          "$ref": "../types/vial.schema.json#/$defs/MetricInput"
+        output:
+          "$ref": "../types/vial.schema.json#/$defs/Score"
+        effects:
+          - "model.invoke"
+        connections:
+          analyser: "model-provider"
+        implementation:
+          kind: "prompt"
+          model:
+            connection: "analyser"
+          template: "The reading: {{ ph }}. Judge the reading."
+          variables:
+            ph: "${ has(input.observation.output) ? input.observation.output.ph : -1.0 }"
+  files:
+    lab-bench/types/vial.schema.json: |
+      {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Types of a vial",
+        "description": "The types that the manifests of the case refer to.",
+        "$defs": {
+          "Vial": {
+            "type": "object",
+            "properties": {
+              "vialId": {
+                "type": "string",
+                "maxLength": 12
+              }
+            },
+            "required": [
+              "vialId"
+            ],
+            "additionalProperties": false
+          },
+          "Reading": {
+            "type": "object",
+            "properties": {
+              "ph": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 14
+              }
+            },
+            "required": [
+              "ph"
+            ],
+            "additionalProperties": false
+          },
+          "Progress": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "received",
+                  "measured"
+                ]
+              }
+            },
+            "required": [
+              "stage"
+            ],
+            "additionalProperties": false
+          },
+          "Confirmation": {
+            "type": "object",
+            "properties": {
+              "accepted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "accepted"
+            ],
+            "additionalProperties": false
+          },
+          "Score": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "score"
+            ],
+            "additionalProperties": false
+          },
+          "MetricInput": {
+            "type": "object",
+            "properties": {
+              "case": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "input": {
+                    "$ref": "#/$defs/Vial"
+                  },
+                  "expected": {
+                    "$ref": "#/$defs/Reading"
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "id",
+                  "input"
+                ],
+                "additionalProperties": false
+              },
+              "observation": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "toolCalls": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "latency": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "tokens": {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "output": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "input",
+                      "output"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "cost": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "currency": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "output": {
+                    "$ref": "#/$defs/Reading"
+                  },
+                  "error": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "payload": {}
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "path",
+                  "toolCalls",
+                  "latency",
+                  "tokens",
+                  "cost"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "case",
+              "observation"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    lab-bench/evals/evals/readings.jsonl: "{\"id\": \"r1\", \"input\": {\"vialId\": \"V-1\"}, \"expected\": {\"ph\": 7.2}}\n"
+expect:
+  outcome: "valid"

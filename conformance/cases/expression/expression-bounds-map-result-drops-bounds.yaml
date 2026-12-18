@@ -1,8 +1,8 @@
 formatVersion: 1
 id: expression-bounds-map-result-drops-bounds
 type: expression
-title: A list produced by map carries no bounds
-description: '`i.quantity` reads a bounded field, but `input.items.map(i, i.quantity)` is computed by `map`: `{type: array, items: {type: integer}}`. Exercises The schema of an expression, rule 5 (profiles/expression-cel.md#the-schema-of-an-expression).'
+title: The items of a list produced by map carry no bounds
+description: '`i.quantity` reads a bounded field, but `input.items.map(i, i.quantity)` is computed by `map`, so its items are `{type: integer}`; the list keeps the `maxItems: 10` of `items`. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression).'
 tags:
   - types
   - bounds
@@ -96,3 +96,4 @@ expect:
     type: array
     items:
       type: integer
+    maxItems: 10

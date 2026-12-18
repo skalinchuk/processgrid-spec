@@ -747,6 +747,26 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "expression-bounds-map-chained",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-map-drops-unique-items",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-map-keeps-list-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-bounds-map-of-filter",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "expression-bounds-map-result-drops-bounds",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
@@ -3847,6 +3867,26 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
     {
+      "id": "validation-edge-bounds-map-result-into-list-bounds",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-map-result-into-unique-items",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-map-result-of-filter",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-bounds-map-result-of-unbounded-list",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-edge-bounds-path-list-item-bound",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
@@ -3908,6 +3948,41 @@
     },
     {
       "id": "validation-edge-initial-state-out-of-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-input-of-another-input",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-input-of-another-output",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-input-requires-an-output",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-input-target-not-resolved",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV015"
+    },
+    {
+      "id": "validation-edge-metric-input-target-without-input",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-input-target-without-input-read",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-metric-input-with-the-types-of-the-target",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
@@ -5441,6 +5516,41 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV009"
     },
     {
+      "id": "validation-type-file-expression-unknown-field",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-file-form-not-assignable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-file-metric-not-assignable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-file-metric-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-file-state-not-assignable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-file-step-input-not-assignable",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-type-file-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-type-items-false-without-prefix",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV011"
@@ -5492,10 +5602,10 @@
     }
   ],
   "totals": {
-    "cases": 1115,
+    "cases": 1137,
     "pass": 91,
     "fail": 0,
-    "skip": 1024,
+    "skip": 1046,
     "error": 0
   }
 }

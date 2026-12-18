@@ -1,0 +1,59 @@
+formatVersion: 1
+id: "validation-edge-bounds-map-result-of-filter"
+type: "validation"
+title: "A mapped list of a filtered list into a target that requires an item"
+description: "`samples` has at least one item, but the `filter` before the `map` can remove every one, and its result has no bounds to keep; the output requires at least one item: not assignable, reported at the `output`. Exercises The schema of an expression, rule 2 (profiles/expression-cel.md#the-schema-of-an-expression) and PGV021."
+tags:
+  - "edges"
+  - "bounds"
+rules:
+  - "PGV021"
+given:
+  manifests:
+    processes/report.yaml:
+      apiVersion: "processgrid/v1alpha1"
+      kind: "Process"
+      metadata:
+        name: "report-samples"
+        version: "1.0.0"
+      spec:
+        input:
+          type: "object"
+          properties:
+            samples:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  sampleId:
+                    type: "string"
+                required:
+                  - "sampleId"
+                additionalProperties: false
+              minItems: 1
+          required:
+            - "samples"
+          additionalProperties: false
+        output:
+          type: "object"
+          properties:
+            labels:
+              type: "array"
+              items:
+                type: "string"
+              minItems: 1
+          required:
+            - "labels"
+          additionalProperties: false
+        start: "done"
+        steps:
+          done:
+            kind: "end"
+            output:
+              labels: "${ input.samples.filter(s, s.sampleId != '').map(s, s.sampleId) }"
+expect:
+  outcome: "invalid"
+  diagnostics:
+    - code: "PGV021"
+      pointer: "/spec/steps/done/output"
+      severity: "error"
