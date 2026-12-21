@@ -16,7 +16,7 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 The second version of the specification. Ten changes are breaking: static types that keep their declared bounds, the `expected` member of `PGS019`, the form `member` and the outcome `absent` of expression cases, which a runner has to implement, the closed catalogue of the rewrites by which an engine normalises a derived schema, the comparison of a reported diagnostic without `source` in a case that gives files beside its one manifest, the moment at which a branch or an item ends when several end in one reaction, the entry of a map step over an empty list, which starts no timer, the type of a title, of instructions or of a message that is one whole value, the types that the input of a metric has, and the length bounds of a list produced by `map`. Its release artefact is built from the commit at which this section still says "in preparation"; the maintainer replaces those words with the date of the release when it is published.
 
-Release artefact: processgrid-spec-0.2.0.tar.gz, SHA-256 1cbf950aa662fa86a216c409839bdcd7f0fd53dedbf696c9db8b939d7e741a59.
+Release artefact: processgrid-spec-0.2.0.tar.gz, SHA-256 594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa.
 
 ### Changed
 

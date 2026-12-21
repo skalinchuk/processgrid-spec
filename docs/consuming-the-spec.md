@@ -51,7 +51,7 @@ Some chapters link to these parts. In the artefact such a link does not resolve;
 
 ## Pinning a release
 
-The version to use is **0.2.0**. Its archive is `processgrid-spec-0.2.0.tar.gz`, with the SHA-256 `1cbf950aa662fa86a216c409839bdcd7f0fd53dedbf696c9db8b939d7e741a59`, as its [changelog entry](../CHANGELOG.md) records.
+The version to use is **0.2.0**. Its archive is `processgrid-spec-0.2.0.tar.gz`, with the SHA-256 `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa`, as its [changelog entry](../CHANGELOG.md) records.
 
 An engine pins a release by three values, kept together in its own repository:
 
@@ -59,7 +59,7 @@ An engine pins a release by three values, kept together in its own repository:
 | --- | --- | --- |
 | `version` | `0.2.0` | The version of the specification the engine implements and claims conformance to. |
 | `url` | the address of `processgrid-spec-0.2.0.tar.gz` as the release publishes it | Where the archive is downloaded from. |
-| `sha256` | `1cbf950aa662fa86a216c409839bdcd7f0fd53dedbf696c9db8b939d7e741a59` | The digest of the archive, from the `.sha256` file or the changelog entry of the version. |
+| `sha256` | `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa` | The digest of the archive, from the `.sha256` file or the changelog entry of the version. |
 
 The digest is the pin. A release is never rebuilt: the bytes of the published archive are the release, and an engine verifies the archive it downloaded against the digest it pinned, not against an archive it built itself.
 
@@ -79,7 +79,7 @@ In a POSIX shell with GNU coreutils and tar, the steps below stop at the first o
 set -eu
 version=0.2.0
 url=...      # the pinned address of the archive
-sha256=1cbf950aa662fa86a216c409839bdcd7f0fd53dedbf696c9db8b939d7e741a59
+sha256=594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa
 test ! -e spec || { echo "spec already exists" >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
