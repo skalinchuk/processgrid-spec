@@ -1,0 +1,49 @@
+formatVersion: 1
+id: validation-package-descriptor-file-exports-missing-manifest
+type: validation
+title: A descriptor given as a file that exports a process the package does not hold
+description: "The descriptor `processgrid.yaml` is a file of the case at its root. It exports `weigh-vial`, which is not a process of the package: reported at the name, in the file, as for an embedded descriptor. An engine that does not take the descriptor from the files reports nothing."
+tags:
+  - packages
+rules:
+  - PGV069
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            acidic:
+              type: boolean
+          required:
+            - acidic
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              acidic: "${ input.ph < 7.0 }"
+  files:
+    processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab-bench\n  version: 1.0.0\nspec:\n  exports:\n    processes:\n      - weigh-vial\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV069
+      pointer: "/spec/exports/processes/0"
+      source: processgrid.yaml
+      severity: error

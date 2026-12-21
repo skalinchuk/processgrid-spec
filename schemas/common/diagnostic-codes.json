@@ -1577,6 +1577,12 @@
       "severity": "error",
       "reportedBy": "benchmark",
       "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGB007": {
+      "title": "The checker could not decide: the engine did not answer in time",
+      "severity": "error",
+      "reportedBy": "benchmark",
+      "definedIn": "benchmarks/authoring/checker/README.md#codes"
     }
   }
 }

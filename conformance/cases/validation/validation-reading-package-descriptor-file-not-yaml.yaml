@@ -1,0 +1,50 @@
+formatVersion: 1
+id: validation-reading-package-descriptor-file-not-yaml
+type: validation
+title: A descriptor given as a file that is not YAML
+description: "The descriptor `processgrid.yaml` is a file of the case at its root, and its flow sequence `[lab-bench` is never closed, so the file cannot be parsed: `PGV001` at its root. The file takes part in no other rule, and the case has no descriptor."
+tags:
+  - reading
+  - packages
+rules:
+  - PGV001
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            acidic:
+              type: boolean
+          required:
+            - acidic
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              acidic: "${ input.ph < 7.0 }"
+  files:
+    processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: [lab-bench\n  version: 1.0.0\nspec: {}\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV001
+      pointer: ''
+      source: processgrid.yaml
+      severity: error

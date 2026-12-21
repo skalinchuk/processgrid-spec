@@ -4527,6 +4527,16 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV067"
     },
     {
+      "id": "validation-package-descriptor-file-exports-missing-manifest",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-package-descriptor-file-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
       "id": "validation-package-descriptor-misplaced",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
@@ -4718,6 +4728,11 @@
     },
     {
       "id": "validation-reading-not-a-number",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
+    },
+    {
+      "id": "validation-reading-package-descriptor-file-not-yaml",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
@@ -4977,6 +4992,11 @@
     {
       "id": "validation-schema-package-dependency-range-invalid",
       "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-package-descriptor-file-manifest-path-climbs-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `files`"
     },
     {
       "id": "validation-schema-package-effect-without-description",
@@ -5602,10 +5622,10 @@
     }
   ],
   "totals": {
-    "cases": 1137,
+    "cases": 1141,
     "pass": 91,
     "fail": 0,
-    "skip": 1046,
+    "skip": 1050,
     "error": 0
   }
 }

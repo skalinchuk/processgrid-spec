@@ -6,23 +6,48 @@ import io
 import json
 import subprocess
 import sys
+from collections.abc import Callable
 from decimal import Decimal
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
 from authoring_backend_processgrid.server import answer, dumps, loads, main, serve
 
-DECIDING = {
-    "manifests": {
-        "processes/p.yaml": {
-            "apiVersion": "processgrid/v1alpha1",
-            "kind": "Process",
-            "metadata": {"name": "p", "version": "1.0.0"},
-            "spec": {"start": "done", "steps": {"done": {"kind": "end"}}},
-        }
-    }
+INPUT = {
+    "type": "object",
+    "properties": {"n": {"type": "integer"}},
+    "required": ["n"],
+    "additionalProperties": False,
 }
+OUTPUT = {
+    "type": "object",
+    "properties": {"double": {"type": "integer"}},
+    "required": ["double"],
+    "additionalProperties": False,
+}
+PROCESS = {
+    "apiVersion": "processgrid/v1alpha1",
+    "kind": "Process",
+    "metadata": {"name": "p", "version": "1.0.0"},
+    "spec": {
+        "input": INPUT,
+        "output": OUTPUT,
+        "start": "done",
+        "steps": {"done": {"kind": "end", "output": {"double": "${ input.n * 2 }"}}},
+    },
+}
+VALID = {"manifests": {"processes/p.yaml": PROCESS}}
+
+
+def _changed(change: Callable[[dict[str, Any]], object]) -> dict[str, Any]:
+    """The valid package with its process changed."""
+    package = cast("dict[str, Any]", json.loads(json.dumps(VALID)))
+    change(package["manifests"]["processes/p.yaml"]["spec"])
+    return package
+
+
+INVALID = _changed(lambda spec: spec.update(start="missing"))
 
 
 def _ask(function: str, given: object = None) -> dict[str, object]:
@@ -52,15 +77,58 @@ def test_describe_names_the_installed_engine() -> None:
     assert isinstance(result["version"], str)
 
 
-def test_validate_gives_the_outcome_and_the_diagnostics() -> None:
-    result = _ask("validate", DECIDING)["result"]
-    assert isinstance(result, dict)
-    assert result["outcome"] in ("valid", "invalid")
-    assert isinstance(result["diagnostics"], list)
+def test_validate_finds_a_valid_package_valid() -> None:
+    assert _ask("validate", VALID) == {
+        "id": 1,
+        "result": {"outcome": "valid", "diagnostics": []},
+    }
 
 
-def test_scopes_gives_the_places_of_expressions() -> None:
-    assert isinstance(_ask("scopes", DECIDING)["result"], list)
+def test_validate_gives_the_diagnostics_of_an_invalid_package() -> None:
+    assert _ask("validate", INVALID) == {
+        "id": 1,
+        "result": {
+            "outcome": "invalid",
+            "diagnostics": [
+                {
+                    "code": "PGV030",
+                    "severity": "error",
+                    "pointer": "/spec/start",
+                    "source": "processes/p.yaml",
+                    "message": "No step is named 'missing'.",
+                    "fix": {"description": "Name an existing step: 'done'."},
+                }
+            ],
+        },
+    }
+
+
+def test_scopes_gives_the_places_of_expressions_with_their_variables() -> None:
+    assert _ask("scopes", VALID) == {
+        "id": 1,
+        "result": [
+            {
+                "manifest": "processes/p.yaml",
+                "pointer": "/spec/steps/done/output",
+                "variables": {
+                    "input": INPUT,
+                    "steps": {
+                        "type": "object",
+                        "properties": {},
+                        "required": [],
+                        "additionalProperties": False,
+                    },
+                },
+                "requires": None,
+                "form": "manifest-string",
+            }
+        ],
+    }
+
+
+def test_scopes_of_a_package_without_expressions_is_empty() -> None:
+    package = _changed(lambda spec: spec["steps"]["done"].pop("output"))
+    assert _ask("scopes", package) == {"id": 1, "result": []}
 
 
 def test_evaluate_gives_the_value_with_decimals_exact() -> None:

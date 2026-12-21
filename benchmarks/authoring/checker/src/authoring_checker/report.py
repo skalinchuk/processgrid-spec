@@ -13,7 +13,9 @@ checks with codes of the area `B`, which belong to this benchmark and not to the
   gives a value where it requires an error;
 - `PGB005` the task's behaviour test cannot be run: its location holds no expression, or the
   scope of the expression is not known and the task gives no types;
-- `PGB006` the language of the run cannot express the task.
+- `PGB006` the language of the run cannot express the task;
+- `PGB007` the checker could not decide: the engine of the `processgrid` backend did not answer
+  within its deadline. It is a failure of the checker, not a mistake of the solution.
 """
 
 from __future__ import annotations

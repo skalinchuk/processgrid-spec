@@ -12,7 +12,8 @@ With this backend a solution is checked so:
 
 - **Validity.** Every file of the package goes to `validate` as a file of `given.files`, so that
   the engine reads the manifests itself, and its diagnostics, in the specification's format, are
-  the diagnostics of validity.
+  the diagnostics of validity. The descriptor at the root is given embedded as well, when it can
+  be read (`validation_given`).
 - **Behaviour.** The string a behaviour entry names is found among the places `scopes` gives for
   its file, the innermost place that holds it; the place gives the schema of each variable as
   static validation derives it. Each case goes to `evaluate` as an expression case of the form
@@ -20,17 +21,27 @@ With this backend a solution is checked so:
   otherwise, with the variables the case gives, typed by the place (and by the task's `types`
   where the engine does not know a type), `steps` narrowed to the steps the case gives.
 - **Assertions** are this checker's, as with every backend.
+
+Each request has a deadline, `AUTHORING_CHECKER_ENGINE_TIMEOUT` seconds (`DEFAULT_TIMEOUT` when
+the variable is not set); starting the engine, its first request included, has
+`START_TIMEOUT`. An engine that misses the deadline of a request is killed and started again for
+the next one, and what it was asked is judged by `PGB007`: the checker could not decide, which is
+not a mistake of the solution's. An engine that does not start in time is a `BackendError`.
 """
 
 from __future__ import annotations
 
 import atexit
+import contextlib
 import hashlib
 import json
+import os
+import queue
 import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -41,6 +52,7 @@ import yaml
 
 from authoring_checker.check import (
     Checker,
+    CheckResult,
     Validity,
     disagreement,
     narrow,
@@ -56,11 +68,21 @@ PROJECT = Path("benchmarks") / "authoring" / "backend-processgrid"
 COMMAND = "authoring-backend-processgrid"
 READING = frozenset({"PGV001", "PGV002", "PGV003"})
 MANIFEST_SUFFIXES = (".yaml", ".yml")
+DESCRIPTOR = "processgrid.yaml"
 _REQUIREMENT = re.compile(r"^\s*processgrid\s*==\s*([^\s;,]+)\s*$")
+TIMEOUT_VARIABLE = "AUTHORING_CHECKER_ENGINE_TIMEOUT"
+DEFAULT_TIMEOUT = 5.0
+"""Seconds the engine has to answer one request, unless `AUTHORING_CHECKER_ENGINE_TIMEOUT` says."""
+START_TIMEOUT = 120.0
+"""Seconds the engine has to start and describe itself: uv may install its environment first."""
 
 
 class BackendError(RuntimeError):
     """The engine cannot be used: its pin, its wheel or its process is not as it must be."""
+
+
+class EngineTimeoutError(BackendError):
+    """The engine did not answer a request within its deadline; it has been killed."""
 
 
 class RejectedError(ValueError):
@@ -157,11 +179,13 @@ def sha256_of(path: Path) -> str:
 
 
 def unavailable(project: Path) -> str | None:
-    """Why the engine of a backend project cannot be used here, or None when it can."""
-    try:
-        pin = read_pin(project)
-    except BackendError as error:
-        return str(error)
+    """Why the engine of a backend project cannot be used here, or None when it can.
+
+    Only what this machine lacks is a reason: the wheel the lock names, or uv. A pin that cannot
+    be read, and a wheel whose SHA-256 is not the one the lock pins, are a broken pin, and raise
+    `BackendError`.
+    """
+    pin = read_pin(project)
     if pin.wheel is not None:
         if not pin.wheel.is_file():
             return (
@@ -171,20 +195,55 @@ def unavailable(project: Path) -> str | None:
             )
         found = sha256_of(pin.wheel)
         if found != pin.sha256:
-            return f"{pin.wheel} has the SHA-256 {found}, and the lock pins {pin.sha256}"
+            raise BackendError(
+                f"the pin is broken: {pin.wheel} has the SHA-256 {found}, and the lock pins "
+                f"{pin.sha256}"
+            )
     if shutil.which("uv") is None:
         return "uv is not installed"
     return None
 
 
-class Engine:
-    """The engine's process: started once, asked one request at a time."""
+def timeout_from(environment: Mapping[str, str]) -> float:
+    """The deadline of a request, in seconds: `AUTHORING_CHECKER_ENGINE_TIMEOUT`, or the default.
 
-    def __init__(self, command: list[str], pin: Pin) -> None:
+    Raises `BackendError` when the variable is set to anything but a positive number.
+    """
+    text = environment.get(TIMEOUT_VARIABLE)
+    if text is None or not text.strip():
+        return DEFAULT_TIMEOUT
+    try:
+        seconds = float(text)
+    except ValueError:
+        seconds = 0.0
+    if not 0 < seconds < float("inf"):
+        raise BackendError(f"{TIMEOUT_VARIABLE} is {text!r}, not a positive number of seconds")
+    return seconds
+
+
+class Engine:
+    """The engine's process: started once, asked one request at a time, each with a deadline.
+
+    An engine that misses the deadline of a request is killed, `EngineTimeoutError` is raised,
+    and the next request starts it again.
+    """
+
+    def __init__(
+        self,
+        command: list[str],
+        pin: Pin,
+        *,
+        timeout: float = DEFAULT_TIMEOUT,
+        start_timeout: float = START_TIMEOUT,
+    ) -> None:
         self.command = command
         self.pin = pin
+        self.timeout = timeout
+        self.start_timeout = start_timeout
         self._process: subprocess.Popen[str] | None = None
         self._errors: IO[str] | None = None
+        self._lines: queue.Queue[str] = queue.Queue()
+        self._reader: threading.Thread | None = None
         self._next = 0
         self.version = ""
 
@@ -203,7 +262,15 @@ class Engine:
             )
         except OSError as error:
             raise BackendError(f"the engine cannot be started: {error}") from error
-        described = self._ask("describe", None)
+        self._lines = queue.Queue()
+        self._reader = threading.Thread(
+            target=_read_lines, args=(self._process.stdout, self._lines), daemon=True
+        )
+        self._reader.start()
+        try:
+            described = self._ask("describe", None, self.start_timeout)
+        except EngineTimeoutError as error:
+            raise BackendError(f"the engine did not start: {error}") from error
         version = described.get("version") if isinstance(described, dict) else None
         if version != self.pin.version:
             self.close()
@@ -214,15 +281,17 @@ class Engine:
         return self._process
 
     def call(self, function: str, given: Json) -> Json:
-        """Call a function of `processgrid.checking` with a `given`; return its result."""
-        self._start()
-        return self._ask(function, given)
+        """Call a function of `processgrid.checking` with a `given`; return its result.
 
-    def _ask(self, function: str, given: Json) -> Json:
+        Raises `EngineTimeoutError` when the engine does not answer within `timeout` seconds.
+        """
+        self._start()
+        return self._ask(function, given, self.timeout)
+
+    def _ask(self, function: str, given: Json, deadline: float) -> Json:
         process = self._process
         assert process is not None
         assert process.stdin is not None
-        assert process.stdout is not None
         self._next += 1
         request: dict[str, Json] = {"id": self._next, "function": function}
         if given is not None:
@@ -230,9 +299,16 @@ class Engine:
         try:
             process.stdin.write(json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n")
             process.stdin.flush()
-            line = process.stdout.readline()
         except (OSError, ValueError) as error:
             raise BackendError(f"the engine stopped: {error}; {self._stderr()}") from error
+        try:
+            line = self._lines.get(timeout=deadline)
+        except queue.Empty:
+            self._kill()
+            raise EngineTimeoutError(
+                f"the engine did not answer `{function}` within {deadline:g} seconds "
+                f"({TIMEOUT_VARIABLE}) and was stopped"
+            ) from None
         if not line:
             raise BackendError(f"the engine stopped without an answer; {self._stderr()}")
         try:
@@ -260,12 +336,21 @@ class Engine:
         text = self._errors.read().strip()
         return f"its output: {text[-2000:]}" if text else "no output"
 
+    def _kill(self) -> None:
+        """Kill the process at once; the next request starts another."""
+        process = self._process
+        if process is not None:
+            process.kill()
+        self.close()
+
     def close(self) -> None:
         """End the process."""
         process, self._process = self._process, None
         if process is not None:
             if process.stdin is not None:
-                process.stdin.close()
+                # The pipe of a killed process may be broken.
+                with contextlib.suppress(OSError):
+                    process.stdin.close()
             try:
                 process.wait(timeout=10)
             except (
@@ -273,11 +358,24 @@ class Engine:
             ):  # pragma: no cover - the server ends at its input's end
                 process.kill()
                 process.wait()
+            if self._reader is not None:
+                self._reader.join(timeout=10)
+                self._reader = None
             if process.stdout is not None:
                 process.stdout.close()
         if self._errors is not None:
             self._errors.close()
             self._errors = None
+
+
+def _read_lines(stream: IO[str] | None, lines: queue.Queue[str]) -> None:
+    """Put every line of the engine's output on `lines`, and an empty string at its end."""
+    if stream is not None:
+        # The stream may be closed under the reader when its process is killed.
+        with contextlib.suppress(OSError, ValueError):
+            for line in stream:
+                lines.put(line)
+    lines.put("")
 
 
 ENGINES: dict[Path, Engine] = {}
@@ -294,7 +392,7 @@ def engine_for(spec_root: Path) -> Engine:
     if reason is not None:
         raise BackendError(reason)
     command = ["uv", "run", "--quiet", "--locked", "--project", str(project), COMMAND]
-    engine = Engine(command, read_pin(project))
+    engine = Engine(command, read_pin(project), timeout=timeout_from(os.environ))
     ENGINES[project] = engine
     return engine
 
@@ -303,6 +401,27 @@ def engine_for(spec_root: Path) -> Engine:
 def _close_all() -> None:  # pragma: no cover - runs when the interpreter ends
     for engine in ENGINES.values():
         engine.close()
+
+
+def validation_given(files: Mapping[str, str]) -> dict[str, Json]:
+    """The `given` of the validation of a package: every file, and the descriptor embedded too.
+
+    Every file of the package goes in `files`. The descriptor at the root, `processgrid.yaml`,
+    when it reads as one mapping of JSON data, is also given embedded in `manifests`, so that the
+    rules of packages run with an engine that takes the descriptor only from there; one that
+    cannot be read stays a file alone, for the engine's rules of reading.
+    """
+    manifests: dict[str, Json] = {}
+    text = files.get(DESCRIPTOR)
+    if text is not None:
+        try:
+            data = load_yaml(text)
+            json.dumps(data, allow_nan=False)
+        except (yaml.YAMLError, ValueError, TypeError):
+            data = None
+        if isinstance(data, dict):
+            manifests[DESCRIPTOR] = data
+    return {"manifests": manifests, "files": dict(files)}
 
 
 @dataclass(frozen=True)
@@ -318,11 +437,38 @@ class EngineChecker(Checker):
     """The checks of a task with the engine deciding validity and behaviour."""
 
     places: dict[str, list[Place]]
+    returned: frozenset[str] = frozenset()
+
+    def check(self, start: Mapping[str, str], submitted: Mapping[str, str]) -> CheckResult:
+        """Check the solution; the outputs it returned are where a timeout is reported."""
+        self.returned = frozenset(p for p in self.task.outputs if p in submitted)
+        return super().check(start, submitted)
+
+    def timed_out(self, error: EngineTimeoutError) -> JsonDiagnostic:
+        """`PGB007` for the package: the engine did not decide its validity in time."""
+        source = next(
+            (p for p in self.task.outputs if p in self.returned),
+            self.task.outputs[0] if self.task.outputs else "task.yaml",
+        )
+        return make("PGB007", _undecided(error), source, "")
 
     def validity(self, files: Mapping[str, str]) -> Validity:
-        """Validate the package with the engine and read its places of expressions."""
+        """Validate the package with the engine and read its places of expressions.
+
+        When the engine misses its deadline, the package is judged by `PGB007` alone: no
+        manifest is taken as valid and no data is read, so no assertion or behaviour entry runs.
+        """
+        self.places = {}
+        try:
+            return self._validity(files)
+        except EngineTimeoutError as error:
+            out = Validity()
+            out.diagnostics = [self.timed_out(error)]
+            return out
+
+    def _validity(self, files: Mapping[str, str]) -> Validity:
         engine = engine_for(self.spec_root)
-        given: dict[str, Json] = {"manifests": {}, "files": dict(files)}
+        given = validation_given(files)
         report = engine.call("validate", given)
         found = report.get("diagnostics") if isinstance(report, dict) else None
         if not isinstance(found, list):
@@ -349,7 +495,6 @@ class EngineChecker(Checker):
                 except json.JSONDecodeError:
                     out.data[path] = None
         places = engine.call("scopes", given)
-        self.places = {}
         for place in places if isinstance(places, list) else []:
             if not isinstance(place, dict):
                 continue
@@ -427,6 +572,8 @@ class EngineChecker(Checker):
             result = engine_for(self.spec_root).call("evaluate", given)
         except RejectedError as error:
             return ("PGB005", f"The case with {shown} cannot be checked: {error}")
+        except EngineTimeoutError as error:
+            return ("PGB007", _undecided(error))
         outcome = result.get("outcome") if isinstance(result, dict) else None
         if not isinstance(result, dict) or outcome not in (
             "value",
@@ -460,6 +607,11 @@ def _innermost(places: list[Place], pointer: str) -> Place | None:
     """The innermost place that holds the location `pointer`."""
     holding = [p for p in places if pointer == p.pointer or pointer.startswith(p.pointer + "/")]
     return max(holding, key=lambda p: len(p.pointer), default=None)
+
+
+def _undecided(error: EngineTimeoutError) -> str:
+    """The message of `PGB007`: the checker, not the solution, failed to decide."""
+    return f"The checker could not decide: {error}. This is not a mistake of the solution."
 
 
 def _first(result: Mapping[str, Json]) -> str:

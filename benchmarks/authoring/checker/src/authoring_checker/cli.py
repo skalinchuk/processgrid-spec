@@ -20,7 +20,8 @@ solution, alternative and wrong solution of the task set with a backend, prints 
 every disagreement, and exits 1 when there is one or nothing to judge. `engine` prints the pin of
 the `processgrid` backend and whether its engine can be used here: it exits 0 when it can, 1 when
 it cannot (the wheel is not on this machine, or uv is missing) and 2 when the pin itself is
-broken. Every form exits 2 on a usage error.
+broken: it cannot be read, or the wheel's SHA-256 is not the one the lock pins. Every form exits 2
+on a usage error.
 """
 
 from __future__ import annotations

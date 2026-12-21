@@ -72,6 +72,7 @@ The outcomes of the benchmark's own checks are reported with the codes of the ar
 | `PGB004` | error | An expression ends in an error where the case requires a value, or gives a value where it requires an error. |
 | `PGB005` | error | A behaviour entry cannot be run: its location holds no expression, its scope is not known and the task gives no types, a case does not give a value the expression reads, or the values of a case do not have the types the package declares for their scopes. |
 | `PGB006` | error | The task declares the language of the run inexpressible; the task counts as not solved. |
+| `PGB007` | error | The checker could not decide: the engine of the `processgrid` backend did not answer within its deadline ([the processgrid backend](../README.md#the-processgrid-backend)). It is a failure of the checker, not a mistake of the solution; the task counts as not solved. |
 
 ## Expression jobs and eligibility
 

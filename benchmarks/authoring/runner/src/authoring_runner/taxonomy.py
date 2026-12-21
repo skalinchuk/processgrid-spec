@@ -34,6 +34,7 @@ KINDS: tuple[tuple[str, str], ...] = (
     ("expression-other", "expression: another syntax or type error (`PGX…`)"),
     ("wrong-value", "expression: a wrong value on a case (`PGB003`)"),
     ("case-error", "expression: an error or no value on a case (`PGB004`, `PGB005`)"),
+    ("undecided", "not a mistake: the checker could not decide (`PGB007`)"),
     ("other", "another code"),
 )
 EXPRESSION_KINDS = frozenset(
@@ -84,6 +85,7 @@ def kind_of(diagnostic: Mapping[str, object], files: dict[str, str]) -> str:
         "PGB003": "wrong-value",
         "PGB004": "case-error",
         "PGB005": "case-error",
+        "PGB007": "undecided",
         "PGX201": "unknown-variable",
         "PGX202": "unknown-field",
     }

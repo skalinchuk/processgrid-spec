@@ -1,0 +1,45 @@
+formatVersion: 1
+id: validation-package-descriptor-file-valid
+type: validation
+title: A package whose descriptor is given as a file
+description: "The descriptor `processgrid.yaml` is a file of the case at its root, not an embedded manifest; it is the descriptor all the same, and the process it exports is in the package. Nothing is reported."
+tags:
+  - packages
+rules:
+  - PGV069
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            acidic:
+              type: boolean
+          required:
+            - acidic
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              acidic: "${ input.ph < 7.0 }"
+  files:
+    processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab-bench\n  version: 1.0.0\nspec:\n  exports:\n    processes:\n      - check-vial\n"
+expect:
+  outcome: valid
+  diagnostics: []
