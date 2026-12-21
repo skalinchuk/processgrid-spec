@@ -57,6 +57,7 @@ def test_a_yaml_error_without_a_line_to_read_is_another_cause(message: str, sour
         ("PGB003", "wrong-value"),
         ("PGB004", "case-error"),
         ("PGB005", "case-error"),
+        ("PGB007", "undecided"),
         ("PGX201", "unknown-variable"),
         ("PGX202", "unknown-field"),
         ("PGX204", "expression-other"),

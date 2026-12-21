@@ -1,8 +1,9 @@
 """The `processgrid` backend with the engine itself.
 
 These tests need the engine's wheel in the backend project (benchmarks/authoring/README.md, The
-processgrid backend). On a machine without it they are skipped, with the reason, and pytest
-counts them as skipped.
+processgrid backend). On a machine without it, or without uv, they are skipped, with the reason,
+and pytest counts them as skipped. A broken pin is no reason to skip: a wheel whose SHA-256 is not
+the one the lock pins, or a pin that cannot be read, makes them fail with the cause.
 """
 
 from __future__ import annotations
@@ -12,13 +13,22 @@ from typing import cast
 import pytest
 
 from authoring_checker.backends import PROCESSGRID
-from authoring_checker.engine import engine_for, project_of, read_pin, unavailable
+from authoring_checker.engine import BackendError, engine_for, project_of, read_pin, unavailable
 from authoring_checker.jsondata import Json
 from authoring_checker.taskset import checker_of, judge_task_set
 
 from .conftest import SPEC_ROOT, TASKS
 
-REASON = unavailable(project_of(SPEC_ROOT))
+
+def _reason() -> str | None:
+    """Why these tests are skipped here: only a missing wheel or a missing uv."""
+    try:
+        return unavailable(project_of(SPEC_ROOT))
+    except BackendError:
+        return None  # a broken pin: the tests run, and fail on it
+
+
+REASON = _reason()
 pytestmark = pytest.mark.skipif(
     REASON is not None, reason=f"the processgrid backend is not available here: {REASON}"
 )

@@ -458,8 +458,22 @@ BENCHMARK_STEPS: list[tuple[dict[str, str], str]] = [
     ({"STUB_FAIL": "benchmarks/authoring/runner :: run --locked mypy"}, "failed: runner"),
     ({"STUB_FAIL": "benchmarks/authoring/runner :: run --locked pytest -q"}, "failed: runner"),
     (
-        {"STUB_FAIL": f"{CHECKER} :: run --locked authoring-check engine", "STUB_FAIL_STATUS": "2"},
-        "failed: backend (processgrid backend: the pin cannot be read)",
+        {
+            "STUB_FAIL": f"{CHECKER} :: run --locked authoring-check engine",
+            "STUB_FAIL_STATUS": "2",
+            "STUB_FAIL_OUTPUT": "authoring-check: requires processgrid 0.2.0 and pins 0.1.0",
+        },
+        "failed: backend (processgrid backend failed: authoring-check: requires processgrid 0.2.0",
+    ),
+    # A wheel whose SHA-256 is not the one the lock pins is a broken pin, not a reason to skip.
+    (
+        {
+            "STUB_FAIL": f"{CHECKER} :: run --locked authoring-check engine",
+            "STUB_FAIL_STATUS": "2",
+            "STUB_FAIL_OUTPUT": "authoring-check: the pin is broken: the wheel has another SHA-256",
+        },
+        "failed: backend (processgrid backend failed: authoring-check: the pin is broken: the "
+        "wheel has another SHA-256)",
     ),
     ({"STUB_FAIL": f"{BACKEND} :: run --locked mypy"}, "failed: backend (processgrid backend"),
     ({"STUB_FAIL": f"{BACKEND} :: run --locked pytest"}, "failed: backend (processgrid backend"),

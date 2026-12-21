@@ -4,8 +4,9 @@
 
 `MODE` is `serve` (answers as the protocol says: `validate` echoes its `given`, `evaluate` is
 rejected, any other function is not a request), `old` (reports another version), `die` (ends
-without an answer), `garbage` (answers what is not JSON after describing itself) or `lost`
-(answers another request after describing itself).
+without an answer), `garbage` (answers what is not JSON after describing itself), `lost`
+(answers another request after describing itself), `hang` (serves, but never answers `validate`)
+or `asleep` (never answers at all, not even `describe`).
 """
 
 from __future__ import annotations
@@ -21,6 +22,8 @@ def main() -> int:
         request = json.loads(line)
         ident = request["id"]
         function = request["function"]
+        if mode == "asleep" or (mode == "hang" and function == "validate"):
+            continue
         if mode == "die":
             sys.stderr.write("the engine failed\n")
             return 3
@@ -33,6 +36,8 @@ def main() -> int:
             continue
         elif mode == "lost":
             answer = {"id": ident + 7, "result": None}
+        elif function in ("validate", "scopes") and mode == "hang":
+            answer = {"id": ident, "result": []}
         elif function == "validate":
             answer = {"id": ident, "result": request.get("given")}
         elif function == "evaluate":

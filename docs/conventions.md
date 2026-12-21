@@ -250,7 +250,7 @@ Areas in use:
 | `M` | `PGM001`–`PGM008` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
 | `E` | `PGE001`–`PGE012` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index, and the packages of the examples. |
 | `C` | `PGC001`–`PGC006`, `PGC010` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
-| `B` | `PGB001`–`PGB006` | [`benchmarks/authoring/checker/README.md`](../benchmarks/authoring/checker/README.md#codes) | A solution of a task of the authoring benchmark that fails a check of the benchmark itself: a missing file, an assertion, the behaviour of an expression. |
+| `B` | `PGB001`–`PGB007` | [`benchmarks/authoring/checker/README.md`](../benchmarks/authoring/checker/README.md#codes) | A solution of a task of the authoring benchmark that fails a check of the benchmark itself: a missing file, an assertion, the behaviour of an expression; or a check that could not be decided. |
 
 The codes of the areas `S`, `V` and `X` are part of the specification: they are the diagnostics of a document that violates its schema, of manifests that break a static rule, and of expressions. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them. The codes of the area `B` are reported only by the reference checker of the authoring benchmark, in the diagnostic format, about a model's solution of a task; they are informative like the benchmark, and an engine never reports them.
 

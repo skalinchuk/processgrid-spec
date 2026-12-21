@@ -312,8 +312,10 @@ check_recorded_runs() {
 }
 
 # check_backend: the processgrid backend of the checker. Its pin must always be readable; its own
-# checks need the engine's wheel, and are skipped with the reason on a machine without it. The
-# outcome, checked or skipped and why, is kept in BACKEND for the summary.
+# checks need the engine's wheel and uv, and are skipped with the reason on a machine without one
+# of them (`authoring-check engine` exits 1). A broken pin, one that cannot be read or a wheel
+# whose SHA-256 is not the one the lock pins (exit 2), fails with its cause. The outcome, checked
+# or skipped and why, is kept in BACKEND for the summary.
 BACKEND=""
 check_backend() {
   local output status=0
@@ -324,7 +326,7 @@ check_backend() {
     return 0
   fi
   if ((status != 0)); then
-    BACKEND="processgrid backend: the pin cannot be read"
+    BACKEND="processgrid backend failed: $(printf '%s\n' "$output" | tail -n 1)"
     return 1
   fi
   local tests result passed

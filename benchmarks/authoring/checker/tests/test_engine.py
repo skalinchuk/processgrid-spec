@@ -11,23 +11,29 @@ import hashlib
 import json
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from authoring_checker import check_solution
+from authoring_checker import engine as engine_module
 from authoring_checker.backends import PROCESSGRID, REFERENCE, backend_for, serves
 from authoring_checker.cli import main
 from authoring_checker.engine import (
+    DEFAULT_TIMEOUT,
     ENGINES,
+    TIMEOUT_VARIABLE,
     BackendError,
     Engine,
     EngineChecker,
+    EngineTimeoutError,
     Pin,
     RejectedError,
     engine_for,
     project_of,
     read_pin,
+    timeout_from,
     unavailable,
 )
 from authoring_checker.jsondata import Json
@@ -132,7 +138,8 @@ def test_a_broken_pin_is_refused(tmp_path: Path, change: dict[str, object], mess
     project = _project(tmp_path, **change)  # type: ignore[arg-type]
     with pytest.raises(BackendError, match=message):
         read_pin(project)
-    assert unavailable(project) is not None
+    with pytest.raises(BackendError, match=message):
+        unavailable(project)
 
 
 def test_a_project_without_a_lock_has_no_pin(tmp_path: Path) -> None:
@@ -147,13 +154,27 @@ def test_a_missing_wheel_makes_the_engine_unavailable(tmp_path: Path) -> None:
     assert WHEEL in reason
 
 
-def test_a_wheel_with_another_hash_makes_the_engine_unavailable(tmp_path: Path) -> None:
-    project = _project(tmp_path)
+def test_a_wheel_with_another_hash_is_a_broken_pin(tmp_path: Path) -> None:
+    root = tmp_path / "spec"
+    project = _project(project_of(root))
     (project / "wheels").mkdir()
     (project / "wheels" / WHEEL).write_bytes(b"another wheel")
-    reason = unavailable(project)
-    assert reason is not None
-    assert "the lock pins" in reason
+    found = hashlib.sha256(b"another wheel").hexdigest()
+    with pytest.raises(BackendError, match=f"the pin is broken: .* has the SHA-256 {found}, and"):
+        unavailable(project)
+    with pytest.raises(BackendError, match="the pin is broken"):
+        engine_for(root)
+
+
+def test_without_uv_the_engine_is_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = b"the pinned wheel"
+    project = _project(tmp_path, digest=hashlib.sha256(content).hexdigest())
+    (project / "wheels").mkdir()
+    (project / "wheels" / WHEEL).write_bytes(content)
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    assert unavailable(project) == "uv is not installed"
 
 
 def test_the_wheel_the_lock_pins_makes_the_engine_available(tmp_path: Path) -> None:
@@ -215,6 +236,70 @@ def test_an_engine_that_cannot_start_is_refused(tmp_path: Path) -> None:
     engine = Engine([str(tmp_path / "missing")], Pin("0.1.0", DIGEST, None))
     with pytest.raises(BackendError, match="cannot be started"):
         engine.call("validate", {})
+
+
+def test_an_engine_that_does_not_answer_is_killed_and_started_again() -> None:
+    engine = Engine([sys.executable, str(FAKE), "hang"], Pin("0.1.0", DIGEST, None), timeout=0.5)
+    try:
+        assert engine.call("scopes", {}) == []
+        first = engine._process  # pyright: ignore[reportPrivateUsage]
+        assert first is not None
+        late = r"did not answer `validate` within 0\.5 seconds"
+        with pytest.raises(EngineTimeoutError, match=late):
+            engine.call("validate", {})
+        assert first.poll() is not None
+        assert engine._process is None  # pyright: ignore[reportPrivateUsage]
+        assert engine.call("scopes", {}) == []
+        assert engine._process is not first  # pyright: ignore[reportPrivateUsage]
+    finally:
+        engine.close()
+
+
+def test_an_engine_that_does_not_start_in_time_is_refused() -> None:
+    engine = Engine(
+        [sys.executable, str(FAKE), "asleep"],
+        Pin("0.1.0", DIGEST, None),
+        timeout=5,
+        start_timeout=0.5,
+    )
+    try:
+        late = r"did not start: .* `describe` within 0\.5 seconds"
+        with pytest.raises(BackendError, match=late) as caught:
+            engine.call("validate", {})
+        assert not isinstance(caught.value, EngineTimeoutError)
+    finally:
+        engine.close()
+
+
+@pytest.mark.parametrize(
+    ("text", "seconds"), [(None, DEFAULT_TIMEOUT), ("", DEFAULT_TIMEOUT), ("12.5", 12.5)]
+)
+def test_the_deadline_of_a_request_can_be_set(text: str | None, seconds: float) -> None:
+    environment = {} if text is None else {TIMEOUT_VARIABLE: text}
+    assert timeout_from(environment) == seconds
+
+
+@pytest.mark.parametrize("text", ["0", "-1", "soon", "inf", "nan"])
+def test_a_deadline_that_is_not_a_positive_number_is_refused(text: str) -> None:
+    with pytest.raises(BackendError, match=TIMEOUT_VARIABLE):
+        timeout_from({TIMEOUT_VARIABLE: text})
+
+
+def test_the_engine_of_a_checkout_has_the_deadline_of_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = project_of(SPEC_ROOT).resolve()
+    monkeypatch.setenv(TIMEOUT_VARIABLE, "7")
+
+    def available(_: Path) -> str | None:
+        return None
+
+    monkeypatch.setattr(engine_module, "unavailable", available)
+    monkeypatch.delitem(ENGINES, project, raising=False)
+    try:
+        assert engine_for(SPEC_ROOT).timeout == 7
+    finally:
+        ENGINES.pop(project, None)
 
 
 # A check with the engine, the engine replaced by a stand-in.
@@ -296,7 +381,7 @@ def _by_ph(given: dict[str, Json]) -> Json:
 
 def _check(
     monkeypatch: pytest.MonkeyPatch,
-    stand_in: StandIn,
+    stand_in: Engine,
     files: dict[str, str] | None = None,
 ) -> tuple[bool, dict[str, bool], list[dict[str, Json]]]:
     monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
@@ -503,6 +588,49 @@ def test_a_case_that_requires_an_error(
         assert problem in found[1]
 
 
+def test_a_package_the_engine_does_not_decide_in_time_is_judged_by_pgb007(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hanging = Engine([sys.executable, str(FAKE), "hang"], Pin("0.1.0", DIGEST, None), timeout=0.5)
+    try:
+        solved, checks, diagnostics = _check(monkeypatch, hanging)
+    finally:
+        hanging.close()
+    assert not solved
+    assert checks == {"validity": False, "assertions": False, "behaviour": False}
+    assert [(d["code"], d["source"], d["pointer"]) for d in diagnostics] == [
+        ("PGB007", "processes/check-vial.yaml", "")
+    ]
+    message = str(diagnostics[0]["message"])
+    assert "The checker could not decide: the engine did not answer `validate`" in message
+    assert "not a mistake of the solution" in message
+
+
+def test_a_timeout_is_reported_on_an_output_the_solution_returned() -> None:
+    task = load_task(VIAL)
+    checker = EngineChecker(task, "cel", SPEC_ROOT)
+    checker.task = replace(task, outputs=("processes/other.yaml", *task.outputs))
+    checker.returned = frozenset(task.outputs)
+    assert checker.timed_out(EngineTimeoutError("late"))["source"] == task.outputs[0]
+    checker.returned = frozenset()
+    assert checker.timed_out(EngineTimeoutError("late"))["source"] == "processes/other.yaml"
+    checker.task = replace(task, outputs=())
+    assert checker.timed_out(EngineTimeoutError("late"))["source"] == "task.yaml"
+
+
+def test_a_case_the_engine_does_not_evaluate_in_time_is_pgb007(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def late(_: dict[str, Json]) -> Json:
+        raise EngineTimeoutError("the engine did not answer `evaluate` within 5 s")
+
+    solved, checks, diagnostics = _check(monkeypatch, StandIn([], PLACES, late))
+    assert not solved
+    assert checks == {"validity": True, "assertions": True, "behaviour": False}
+    assert {str(d["code"]) for d in diagnostics} == {"PGB007"}
+    assert all("The checker could not decide" in str(d["message"]) for d in diagnostics)
+
+
 # The command.
 
 
@@ -540,6 +668,36 @@ def test_the_command_fails_on_a_broken_pin(
     _project(project_of(root), required="processgrid==0.2.0")
     assert main(["engine"]) == 2
     assert "requires processgrid 0.2.0" in capsys.readouterr().err
+
+
+def test_the_command_fails_on_a_wheel_with_another_hash(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _root(tmp_path)
+    monkeypatch.setenv("AUTHORING_CHECKER_SPEC_ROOT", str(root))
+    project = _project(project_of(root))
+    (project / "wheels").mkdir()
+    (project / "wheels" / WHEEL).write_bytes(b"another wheel")
+    assert main(["engine"]) == 2
+    captured = capsys.readouterr()
+    assert "processgrid 0.1.0, sha256" in captured.out
+    assert "not available" not in captured.out
+    assert "the pin is broken: " in captured.err
+    assert f"and the lock pins {DIGEST}" in captured.err
+
+
+def test_the_command_skips_without_uv(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _root(tmp_path)
+    monkeypatch.setenv("AUTHORING_CHECKER_SPEC_ROOT", str(root))
+    content = b"the pinned wheel"
+    project = _project(project_of(root), digest=hashlib.sha256(content).hexdigest())
+    (project / "wheels").mkdir()
+    (project / "wheels" / WHEEL).write_bytes(content)
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    assert main(["engine"]) == 1
+    assert capsys.readouterr().out.endswith("not available: uv is not installed\n")
 
 
 def test_a_check_with_the_engine_from_the_command(

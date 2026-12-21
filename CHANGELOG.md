@@ -7,9 +7,11 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 ### Added
 
 - The checker of the authoring benchmark has a backend: `reference`, itself, the default, or `processgrid`, the Python engine of that name, which decides the validity of a solution and the behaviour of its CEL expressions through the functions an engine offers for the formats of the conformance cases ([benchmarks/authoring/README.md](benchmarks/authoring/README.md#the-processgrid-backend)). The engine is pinned by version and by the SHA-256 of its wheel; the runner records the backend and the engine in the `provenance.json` of a run, `authoring-check task-set` judges the task set with a backend, and `authoring-run compare` checks the recorded answers of a run with one. Every committed run is still replayed with the reference checker.
+- `PGB007` in the area `B` of diagnostic codes: the checker of the authoring benchmark could not decide, because the engine of its `processgrid` backend did not answer a request within its deadline (`AUTHORING_CHECKER_ENGINE_TIMEOUT`, 5 seconds by default). The engine is then killed and started again, and the failure taxonomy of a run counts the code apart from the mistakes of the models ([benchmarks/authoring/README.md](benchmarks/authoring/README.md#the-protocol)).
 
 ### Changed
 
+- A wheel of the engine whose SHA-256 is not the one the lock of the `processgrid` backend pins is a broken pin: `authoring-check engine` exits 2, and the checks of the repository fail instead of skipping the backend. Only a missing wheel or a missing uv skips it ([benchmarks/authoring/README.md](benchmarks/authoring/README.md#the-pin)).
 - [Consuming the specification](docs/consuming-the-spec.md#pinning-a-release) names 0.2.0 as the version to use, with the SHA-256 of its release artefact, and its examples pin 0.2.0; the section of 0.2.0 records that digest.
 
 ## [0.2.0] — in preparation

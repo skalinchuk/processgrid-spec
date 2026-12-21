@@ -245,7 +245,7 @@ Every code of [the registry](../schemas/common/diagnostic-codes.json) that an en
 
 ### Codes of the benchmark
 
-6 codes are not covered by cases: each is the outcome of a check of the authoring benchmark, which only its reference checker reports and the tests of that checker cover. `PGB001`, `PGB002`, `PGB003`, `PGB004`, `PGB005`, `PGB006`.
+7 codes are not covered by cases: each is the outcome of a check of the authoring benchmark, which only its reference checker reports and the tests of that checker cover. `PGB001`, `PGB002`, `PGB003`, `PGB004`, `PGB005`, `PGB006`, `PGB007`.
 
 ## Interpreter rules
 
