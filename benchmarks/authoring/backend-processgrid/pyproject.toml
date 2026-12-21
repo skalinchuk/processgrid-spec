@@ -1,0 +1,67 @@
+[project]
+name = "authoring-backend-processgrid"
+version = "0.1.0"
+description = "A backend of the authoring benchmark's checker that asks the Python engine processgrid"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+# The pin of the engine: this requirement and the source below. uv.lock records its version and
+# the SHA-256 of its wheel, and is the one place both are read from; how to move the pin is in
+# benchmarks/authoring/README.md.
+dependencies = [
+    "processgrid==0.1.0",
+]
+
+[project.scripts]
+authoring-backend-processgrid = "authoring_backend_processgrid.server:main"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv.sources]
+# Until the engine is published, its wheel is taken from the git-ignored directory wheels/.
+processgrid = { path = "wheels/processgrid-0.1.0-py3-none-any.whl" }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/authoring_backend_processgrid"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "C4", "SIM", "PTH", "RUF", "ANN", "S", "PL", "T20"]
+ignore = ["PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --cov=authoring_backend_processgrid --cov-report=term-missing:skip-covered --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = false
+source = ["authoring_backend_processgrid"]

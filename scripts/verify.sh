@@ -40,7 +40,9 @@ Checks (all of them when none is named):
   workflows  actionlint over .github/workflows/, which must hold ci.yml
   spikes     the verify.sh of every spike under spikes/, each in its own directory
   benchmarks the authoring benchmark: ruff, pyright, mypy and pytest of the reference
-             checker and the runner, the task set's tests, the TypeScript checker, the
+             checker and the runner, and of the processgrid backend when the engine's
+             wheel is on this machine (skipped with the reason when it is not; the
+             summary says which), the task set's tests, the TypeScript checker, the
              committed eligibility results and conformance result file, and every
              committed run listed in benchmarks/authoring/results/runs.json replayed
              at the git tree it was measured at; the summary says how many were
@@ -309,6 +311,37 @@ check_recorded_runs() {
   return "$status"
 }
 
+# check_backend: the processgrid backend of the checker. Its pin must always be readable; its own
+# checks need the engine's wheel, and are skipped with the reason on a machine without it. The
+# outcome, checked or skipped and why, is kept in BACKEND for the summary.
+BACKEND=""
+check_backend() {
+  local output status=0
+  output="$(in_checker authoring-check engine 2>&1)" || status=$?
+  printf '%s\n' "$output"
+  if ((status == 1)); then
+    BACKEND="processgrid backend skipped: $(printf '%s\n' "$output" | tail -n 1)"
+    return 0
+  fi
+  if ((status != 0)); then
+    BACKEND="processgrid backend: the pin cannot be read"
+    return 1
+  fi
+  local tests result passed
+  status=0
+  tests="$(cd "$ROOT/benchmarks/authoring/backend-processgrid" && uv run --locked ruff check . \
+    && uv run --locked ruff format --check . && uv run --locked pyright && uv run --locked mypy \
+    && uv run --locked pytest 2>&1)" || status=1
+  printf '%s\n' "$tests"
+  result="$(printf '%s\n' "$tests" | tail -n 1)"
+  passed="$(printf '%s\n' "$result" | sed -n 's/^\(.*[^0-9]\)\{0,1\}\([0-9][0-9]*\) passed.*/\2/p')"
+  if ((status != 0)) || [[ -z "$passed" ]] || ((passed == 0)); then
+    BACKEND="processgrid backend failed: ${result}"
+    return 1
+  fi
+  BACKEND="processgrid backend: ${result}"
+}
+
 check_benchmarks() {
   if [[ ! -f "$ROOT/$CHECKER/pyproject.toml" ]]; then
     echo "$CHECKER/pyproject.toml is missing"
@@ -334,6 +367,7 @@ check_benchmarks() {
   (cd "$runner" && uv run --locked ruff check . && uv run --locked ruff format --check . \
     && uv run --locked pyright && uv run --locked mypy && uv run --locked pytest -q) \
     || broken+=("runner")
+  check_backend || broken+=("backend (${BACKEND})")
   (cd "$ROOT" && uv run --locked --project tools pytest -q -p no:cacheprovider --no-cov \
     benchmarks/authoring/tests) || broken+=("task set")
   need node || return 1
@@ -343,7 +377,7 @@ check_benchmarks() {
   local conformance
   conformance="$(in_checker authoring-check conformance --check 2>&1)" || broken+=("conformance")
   printf '%s\n' "$conformance"
-  conclude "${result}${coverage:+; coverage ${coverage}}; $(printf '%s\n' "$conformance" | tail -n 1); ${RECORDED_RUNS}" \
+  conclude "${result}${coverage:+; coverage ${coverage}}; ${BACKEND}; $(printf '%s\n' "$conformance" | tail -n 1); ${RECORDED_RUNS}" \
     "${broken[@]}"
 }
 

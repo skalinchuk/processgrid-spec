@@ -17,7 +17,7 @@ This chapter is informative. The conditions for claiming conformance, and the fo
 
 ## The release artefact
 
-Every release of the specification is published as one file, `processgrid-spec-<version>.tar.gz`: a gzip-compressed tar archive whose entries are all inside one top-level directory, `processgrid-spec-<version>/`. `<version>` is the [version of the specification](conventions.md#versioning), such as `0.1.0`.
+Every release of the specification is published as one file, `processgrid-spec-<version>.tar.gz`: a gzip-compressed tar archive whose entries are all inside one top-level directory, `processgrid-spec-<version>/`. `<version>` is the [version of the specification](conventions.md#versioning), such as `0.2.0`.
 
 Beside the archive, the release publishes `processgrid-spec-<version>.tar.gz.sha256`, one line in the form that `sha256sum --check` reads: the SHA-256 of the archive in lower-case hexadecimal, two spaces and the name of the archive. The same digest is recorded in the entry of the version in [`CHANGELOG.md`](../CHANGELOG.md), as described [below](#recording-the-digest-of-a-release).
 
@@ -51,13 +51,15 @@ Some chapters link to these parts. In the artefact such a link does not resolve;
 
 ## Pinning a release
 
+The version to use is **0.2.0**. Its archive is `processgrid-spec-0.2.0.tar.gz`, with the SHA-256 `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa`, as its [changelog entry](../CHANGELOG.md) records.
+
 An engine pins a release by three values, kept together in its own repository:
 
 | Value | Example | Meaning |
 | --- | --- | --- |
-| `version` | `0.1.0` | The version of the specification the engine implements and claims conformance to. |
-| `url` | the address of `processgrid-spec-0.1.0.tar.gz` as the release publishes it | Where the archive is downloaded from. |
-| `sha256` | the 64 hexadecimal digits of the `.sha256` file | The digest of the archive, from the `.sha256` file or the changelog entry of the version. |
+| `version` | `0.2.0` | The version of the specification the engine implements and claims conformance to. |
+| `url` | the address of `processgrid-spec-0.2.0.tar.gz` as the release publishes it | Where the archive is downloaded from. |
+| `sha256` | `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa` | The digest of the archive, from the `.sha256` file or the changelog entry of the version. |
 
 The digest is the pin. A release is never rebuilt: the bytes of the published archive are the release, and an engine verifies the archive it downloaded against the digest it pinned, not against an archive it built itself.
 
@@ -75,9 +77,9 @@ In a POSIX shell with GNU coreutils and tar, the steps below stop at the first o
 
 ```sh
 set -eu
-version=0.1.0
+version=0.2.0
 url=...      # the pinned address of the archive
-sha256=...   # the pinned digest
+sha256=594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa
 test ! -e spec || { echo "spec already exists" >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

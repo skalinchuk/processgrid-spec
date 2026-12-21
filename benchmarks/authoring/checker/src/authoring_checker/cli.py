@@ -1,18 +1,26 @@
 """The command line: `authoring-check`.
 
-    authoring-check TASK-DIR --language L [--solution DIR]
+    authoring-check TASK-DIR --language L [--solution DIR] [--backend B]
     authoring-check expressions [--tasks DIR] --out FILE
     authoring-check eligibility [--tasks DIR] [--jobs FILE] --out FILE
+    authoring-check task-set --language L [--backend B] [--tasks DIR] [--out FILE]
     authoring-check conformance [--out-dir DIR] [--check]
+    authoring-check engine
 
 The first form checks a solution (by default the reference solution of the language) and prints
-the result as JSON; it exits 0 when the task is solved and 1 when not. `expressions` writes
-every expression of the paired controls with its scope, as jobs (`expression-jobs.schema.json`).
-`eligibility` writes the table of every task and language of the task set, judging the pairs from
-the jobs, derived or read with `--jobs`; it exits 0 when every pair passed and no cell is missing,
-and 1 otherwise. `conformance` runs the validation cases the checker
-implements and writes the result files, or with `--check` compares them with the files of the
-repository; it exits 1 when a case fails or a file differs. Every form exits 2 on a usage error.
+the result as JSON; it exits 0 when the task is solved and 1 when not. `--backend` names what
+decides validity and behaviour: `reference` (the default) or `processgrid`, for CEL.
+`expressions` writes every expression of the paired controls with its scope, as jobs
+(`expression-jobs.schema.json`). `eligibility` writes the table of every task and language of the
+task set, judging the pairs from the jobs, derived or read with `--jobs`; it exits 0 when every
+pair passed and no cell is missing, and 1 otherwise. `conformance` runs the validation cases the
+checker implements and writes the result files, or with `--check` compares them with the files of
+the repository; it exits 1 when a case fails or a file differs. `task-set` judges every reference
+solution, alternative and wrong solution of the task set with a backend, prints the counts and
+every disagreement, and exits 1 when there is one or nothing to judge. `engine` prints the pin of
+the `processgrid` backend and whether its engine can be used here: it exits 0 when it can, 1 when
+it cannot (the wheel is not on this machine, or uv is missing) and 2 when the pin itself is
+broken. Every form exits 2 on a usage error.
 """
 
 from __future__ import annotations
@@ -24,14 +32,17 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
+from authoring_checker.backends import BACKENDS, PROCESSGRID, REFERENCE, serves
 from authoring_checker.check import check_solution
 from authoring_checker.conformance import DETAILS_PATH, RESULT_PATH, render, run_suite
 from authoring_checker.eligibility import eligibility, matrix
+from authoring_checker.engine import BackendError, project_of, read_pin, unavailable
 from authoring_checker.jobs import Job, all_jobs
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import LANGUAGES
 from authoring_checker.spec import SpecError, find_spec_root
 from authoring_checker.task import TaskError, read_tree
+from authoring_checker.taskset import KINDS, EmptyTaskSetError, checker_of, judge_task_set
 
 USAGE = 2
 
@@ -48,6 +59,7 @@ def _check(arguments: Sequence[str]) -> int:
     parser.add_argument("task", type=Path, help="the task directory")
     parser.add_argument("--language", required=True, choices=LANGUAGES)
     parser.add_argument("--solution", type=Path, help="the directory of the solution's files")
+    parser.add_argument("--backend", choices=BACKENDS, default=REFERENCE)
     options = parser.parse_args(arguments)
     task: Path = options.task
     if not (task / "task.yaml").is_file():
@@ -55,7 +67,11 @@ def _check(arguments: Sequence[str]) -> int:
     solution: Path = options.solution or task / "solutions" / options.language
     if not solution.is_dir():
         parser.error(f"{solution} is not a directory")
-    result = check_solution(task, options.language, read_tree(solution))
+    try:
+        serves(options.backend, options.language)
+    except ValueError as error:
+        parser.error(str(error))
+    result = check_solution(task, options.language, read_tree(solution), backend=options.backend)
     print(json.dumps(result.to_json(), indent=2, ensure_ascii=False))  # noqa: T201
     return 0 if result.solved else 1
 
@@ -112,6 +128,68 @@ def _eligibility(arguments: Sequence[str]) -> int:
     return 0 if all(counts["allPassed"] for counts in summary.values()) else 1
 
 
+def _task_set(arguments: Sequence[str]) -> int:
+    parser = _Parser(
+        prog="authoring-check task-set",
+        description="Judge every solution of the task set with a backend.",
+    )
+    parser.add_argument("--language", required=True, choices=LANGUAGES)
+    parser.add_argument("--backend", choices=BACKENDS, default=REFERENCE)
+    parser.add_argument("--tasks", type=Path, help="the directory of the tasks")
+    parser.add_argument("--out", type=Path, help="write the table to this file")
+    options = parser.parse_args(arguments)
+    try:
+        serves(options.backend, options.language)
+    except ValueError as error:
+        parser.error(str(error))
+    root, tasks = _tasks(parser, options.tasks)
+    try:
+        table = judge_task_set(tasks, options.language, checker_of(options.backend, root))
+    except EmptyTaskSetError as error:
+        print(f"authoring-check task-set: nothing to judge: {error}")  # noqa: T201
+        return 1
+    head: dict[str, Json] = {"backend": options.backend}
+    if options.backend == PROCESSGRID:
+        head["engine"] = read_pin(project_of(root)).to_json()
+    table = {**head, **table}
+    if options.out is not None:
+        _write(options.out, table)
+    for row in cast("list[dict[str, Json]]", table["tasks"]):
+        for member in cast("list[dict[str, Json]]", row["members"]):
+            if member.get("problem") is not None:
+                where = f"{row['task']} {member['kind']} {member['name']}"
+                print(f"DISAGREES {where}: {member['problem']}")  # noqa: T201
+    summary = cast("dict[str, Json]", table["summary"])
+    counts = ", ".join(
+        f"{kind} {cast('dict[str, int]', summary[kind])['agree']} of "
+        f"{cast('dict[str, int]', summary[kind])['judged']}"
+        for kind in (*KINDS, "pairs")
+    )
+    print(  # noqa: T201
+        f"task-set {options.language} with {options.backend}: {summary['tasks']} tasks, "
+        f"{summary['inexpressible']} inexpressible; agree: {counts}; "
+        f"{summary['disagreements']} disagreements"
+    )
+    return 0 if summary["eligible"] is True else 1
+
+
+def _engine(arguments: Sequence[str]) -> int:
+    parser = _Parser(
+        prog="authoring-check engine",
+        description="Print the pin of the processgrid backend and whether it can be used here.",
+    )
+    parser.parse_args(arguments)
+    project = project_of(find_spec_root())
+    pin = read_pin(project)
+    print(f"processgrid {pin.version}, sha256 {pin.sha256}, from {pin.to_json()['source']}")  # noqa: T201
+    reason = unavailable(project)
+    if reason is not None:
+        print(f"not available: {reason}")  # noqa: T201
+        return 1
+    print("available")  # noqa: T201
+    return 0
+
+
 def _conformance(arguments: Sequence[str]) -> int:
     parser = _Parser(
         prog="authoring-check conformance",
@@ -153,12 +231,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         "eligibility": _eligibility,
         "expressions": _expressions,
         "conformance": _conformance,
+        "task-set": _task_set,
+        "engine": _engine,
     }
     try:
         if arguments and arguments[0] in commands:
             return commands[arguments[0]](arguments[1:])
         return _check(arguments)
-    except (SpecError, TaskError) as error:
+    except (SpecError, TaskError, BackendError) as error:
         print(f"authoring-check: {error}", file=sys.stderr)  # noqa: T201
         return USAGE
 

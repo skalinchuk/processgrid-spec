@@ -1,4 +1,9 @@
-"""The call of the reference checker, injected so that another checker can stand in for it."""
+"""The call of the checker, injected so that another checker can stand in for it.
+
+The checker has backends (`authoring_checker.backends`): `reference`, the checker itself, and
+`processgrid`, the Python engine of that name, which checks the CEL arm; a run with it checks the
+other arms with the reference checker. What checked a run is recorded in its `provenance.json`.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +11,8 @@ import importlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from types import ModuleType
+from typing import Any, cast
 
 from .jsonvalue import JsonObject, JsonValue, as_object, to_json
 
@@ -14,6 +20,9 @@ type CheckFunction = Callable[[Path, str, Mapping[str, str]], object]
 """``check_solution(task_dir, language, files)``; returns an object shaped as ``CheckResult``."""
 
 CHECKER_MODULE = "authoring_checker"
+REFERENCE = "reference"
+PROCESSGRID = "processgrid"
+BACKENDS = (REFERENCE, PROCESSGRID)
 
 
 class CheckerUnavailableError(RuntimeError):
@@ -66,12 +75,56 @@ def run_check(
     )
 
 
-def load_reference_checker() -> CheckFunction:
-    """``check_solution`` of the reference checker."""
+def _module(name: str) -> ModuleType:
     try:
-        module = importlib.import_module(CHECKER_MODULE)
+        return importlib.import_module(name)
     except ImportError as error:
         raise CheckerUnavailableError(
             f"the reference checker ({CHECKER_MODULE}) is not installed in this environment"
         ) from error
-    return cast(CheckFunction, module.check_solution)
+
+
+def load_reference_checker() -> CheckFunction:
+    """``check_solution`` of the reference checker."""
+    return cast(CheckFunction, _module(CHECKER_MODULE).check_solution)
+
+
+def load_checker(backend: str) -> CheckFunction:
+    """``check_solution`` with a backend: the languages it does not serve go to the reference."""
+    if backend not in BACKENDS:
+        raise CheckerUnavailableError(f"unknown backend {backend!r}; one of {', '.join(BACKENDS)}")
+    check = load_reference_checker()
+    if backend == REFERENCE:
+        return check
+    backends = _module(f"{CHECKER_MODULE}.backends")
+    backend_for = cast(Callable[[str, str], str], backends.backend_for)
+    full = cast(Callable[..., object], check)
+
+    def checked(task_dir: Path, language: str, files: Mapping[str, str]) -> object:
+        return full(task_dir, language, files, backend=backend_for(backend, language))
+
+    return checked
+
+
+def describe_checker(backend: str, bench: Path) -> JsonObject:
+    """What checks a run with a backend, as its provenance records it.
+
+    For ``processgrid``: the languages the engine checks, and the engine's name, version and the
+    SHA-256 of its wheel, read from the pin of the backend project.
+    """
+    if backend == REFERENCE:
+        return {"backend": REFERENCE}
+    if backend not in BACKENDS:
+        raise CheckerUnavailableError(f"unknown backend {backend!r}; one of {', '.join(BACKENDS)}")
+    backends = _module(f"{CHECKER_MODULE}.backends")
+    engine = _module(f"{CHECKER_MODULE}.engine")
+    spec = _module(f"{CHECKER_MODULE}.spec")
+    served = cast(dict[str, tuple[str, ...]], backends.SERVED)[backend]
+    try:
+        root = cast(Callable[[Path], Path], spec.find_spec_root)(bench)
+        project = cast(Callable[[Path], Path], engine.project_of)(root)
+        pin = cast(Callable[[Path], Any], engine.read_pin)(project)
+    except Exception as error:  # the checker's error of a pin that cannot be read
+        raise CheckerUnavailableError(str(error)) from error
+    data = cast(JsonValue, pin.to_json())
+    return {"backend": backend, "languages": list(served), "engine": data}

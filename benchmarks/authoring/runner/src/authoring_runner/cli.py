@@ -1,8 +1,10 @@
-"""The command line: ``authoring-run run``, ``rescore``, ``committed``, ``taxonomy``, ``config``."""
+"""The command line: ``authoring-run run``, ``rescore``, ``compare``, ``committed``, ``taxonomy``,
+``config``."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -11,16 +13,27 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from .checking import CheckerUnavailableError, CheckFunction, load_reference_checker
+from .checking import (
+    BACKENDS,
+    REFERENCE,
+    CheckerUnavailableError,
+    CheckFunction,
+    describe_checker,
+    load_checker,
+)
 from .committed import Checks, check_committed
+from .compare import CompareError, compare_run
 from .config import ConfigError, load_config, readiness_problems
 from .evidence import EvidenceError, RunSpec, recorded_answers
-from .jsonvalue import DataError, JsonObject, as_object, dumps
+from .jsonvalue import DataError, JsonObject, as_list, as_object, dumps
 from .loop import RunError, rescore, run_benchmark
 from .model import Model
 from .provenance import (
+    PROVENANCE,
+    REFERENCE_CHECKER,
     CommandRunner,
     Git,
+    Provenance,
     ProvenanceError,
     Replayer,
     record_start,
@@ -51,6 +64,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--results", type=Path, required=True, help="results directory of the run")
     run.add_argument("--task", action="append", default=[], help="run only this task (repeat)")
+    run.add_argument(
+        "--backend",
+        choices=BACKENDS,
+        default=REFERENCE,
+        help="what checks the answers: the reference checker, or processgrid for CEL",
+    )
     again = commands.add_parser("rescore", help="recompute the numbers of a recorded run")
     again.add_argument("--results", type=Path, required=True, help="results directory of a run")
     again.add_argument("--bench", type=Path, required=True, help="benchmark directory")
@@ -61,6 +80,21 @@ def _parser() -> argparse.ArgumentParser:
         "--check",
         action="store_true",
         help="write nothing; exit 1 unless the numbers are those of the recorded scores.json",
+    )
+    again.add_argument(
+        "--backend",
+        choices=BACKENDS,
+        help="what checks the answers (default: what checked the run, as provenance.json says)",
+    )
+    compare = commands.add_parser(
+        "compare",
+        help="check the recorded answers of a run with another backend and compare the verdicts",
+    )
+    compare.add_argument("--results", type=Path, required=True, help="results directory of a run")
+    compare.add_argument("--bench", type=Path, required=True, help="benchmark directory")
+    compare.add_argument("--backend", choices=BACKENDS, required=True, help="the backend")
+    compare.add_argument(
+        "--output", type=Path, required=True, help="the file to write the comparison to"
     )
     committed = commands.add_parser(
         "committed", help="check the index of the committed runs and re-score every run"
@@ -109,8 +143,12 @@ def main(
     err: TextIO | None = None,
     git: Git = run_git,
     command: CommandRunner = run_command,
+    describe: Callable[[str, Path], JsonObject] = describe_checker,
 ) -> int:
-    """Run a command; the keyword arguments stand in for the world in tests."""
+    """Run a command; the keyword arguments stand in for the world in tests.
+
+    ``check`` stands in for the checker of every backend.
+    """
     stdout = out if out is not None else sys.stdout
     stderr = err if err is not None else sys.stderr
     args = _parser().parse_args(argv)
@@ -132,11 +170,16 @@ def main(
                 stderr.write(f"{error}\n")
                 return EXIT_USAGE
             return EXIT_OK
-        checker = check if check is not None else load_reference_checker()
         secrets = Secrets()
         recorder = Recorder(args.results, secrets, stream=stderr)
-        if args.command in ("rescore", "committed"):
-            return _rescore_command(args, checker, recorder, stdout, Tools(git, command))
+
+        def checker_of(backend: str) -> CheckFunction:
+            return check if check is not None else load_checker(backend)
+
+        checking = Checking(checker_of, describe)
+        if args.command in ("rescore", "committed", "compare"):
+            return _rescore_command(args, checking, recorder, stdout, Tools(git, command))
+        checker = checker_of(args.backend)
         config = load_config(args.config)
         bench = args.bench if args.bench is not None else config.base_dir
         tasks = discover_tasks(bench, tuple(args.task))
@@ -153,9 +196,14 @@ def main(
             for m in config.models
         }
         provenance = record_start(
-            bench, args.results, args.config, resuming=recorder.read_run() is not None, git=git
+            bench,
+            args.results,
+            args.config,
+            resuming=recorder.read_run() is not None,
+            git=git,
+            checker=describe(args.backend, bench),
         )
-        recorder.log(f"run at tree {provenance.tree} of the repository")
+        recorder.log(f"run at tree {provenance.tree} of the repository, checked by {args.backend}")
         outcome = run_benchmark(
             config, bench, tasks=tasks, models=models, check=checker, recorder=recorder
         )
@@ -174,6 +222,14 @@ def main(
 
 
 @dataclass(frozen=True)
+class Checking:
+    """The checker of each backend, and what the provenance of a run records about it."""
+
+    of: Callable[[str], CheckFunction]
+    describe: Callable[[str, Path], JsonObject]
+
+
+@dataclass(frozen=True)
 class Tools:
     """The programs the runner starts: git, and the runner of another revision."""
 
@@ -181,28 +237,56 @@ class Tools:
     command: CommandRunner
 
 
+def recorded_checker(results: Path) -> JsonObject:
+    """What checked a recorded run, as its provenance says; the reference checker when the
+    provenance does not say or is missing. Raises ``DataError`` for one that cannot be read."""
+    if not (results / PROVENANCE).is_file():
+        return REFERENCE_CHECKER
+    return Provenance.read(results).checker or REFERENCE_CHECKER
+
+
 def _rescore_command(
     args: argparse.Namespace,
-    checker: CheckFunction,
+    checking: Checking,
     recorder: Recorder,
     stdout: TextIO,
     tools: Tools,
 ) -> int:
-    """``rescore``, with or without ``--check``, and ``committed``."""
+    """``rescore``, with or without ``--check``, ``compare`` and ``committed``."""
+    checker_of, describe = checking.of, checking.describe
+    if args.command == "compare":
+        return _compare_command(args, checking, recorder, stdout)
     if args.command == "committed":
         root = repository_root(args.results, tools.git)
+
+        def rescore_here(run: Path) -> bool:
+            backend = str(recorded_checker(run).get("backend"))
+            checker = checker_of(backend)
+            return _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
+
         with Replayer(root, stdout, git=tools.git, command=tools.command) as replay:
             checks = Checks(
                 audit=lambda run: _audit(run, recorder.secrets, stdout),
                 replay=replay,
-                rescore_here=lambda run: (
-                    _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
-                ),
+                rescore_here=rescore_here,
             )
             ok = check_committed(args.results, checks, stdout)
         return EXIT_OK if ok else EXIT_INCOMPLETE
+    recorded = recorded_checker(args.results)
+    backend = args.backend or str(recorded.get("backend"))
     if args.check:
-        return _rescore_check(args.results, args.bench, checker, recorder.secrets, stdout)
+        if backend != recorded.get("backend") or (
+            backend != REFERENCE and describe(backend, args.bench) != recorded
+        ):
+            stdout.write(
+                f"{args.results}: the run was checked by {recorded.get('backend')} as its "
+                f"provenance records; --check re-scores it only with that checker\n"
+            )
+            return EXIT_USAGE
+        return _rescore_check(
+            args.results, args.bench, checker_of(backend), recorder.secrets, stdout
+        )
+    checker = checker_of(backend)
     try:
         scores = rescore(args.bench, checker, recorder)
     except EvidenceError as error:
@@ -210,6 +294,55 @@ def _rescore_command(
     path = recorder.write_scores(scores, Path(args.output).name)
     stdout.write(f"wrote {path}\n")
     _summary(scores, stdout)
+    return EXIT_OK
+
+
+def _compare_command(
+    args: argparse.Namespace, checking: Checking, recorder: Recorder, stdout: TextIO
+) -> int:
+    """``compare``: the verdicts of a backend on a recorded run, beside the recorded ones."""
+    checker = checking.describe(args.backend, args.bench)
+    languages = checker.get("languages")
+    if isinstance(languages, list):
+        served = [str(x) for x in languages]
+    else:
+        run = recorder.read_run()
+        served = list(RunSpec.from_json(run).languages) if run is not None else []
+    try:
+        comparison = compare_run(
+            args.bench,
+            checking.of(args.backend),
+            recorder,
+            checker=checker,
+            languages=served,
+        )
+    except CompareError as error:
+        stdout.write(f"authoring-run compare: nothing to compare: {error}\n")
+        return EXIT_INCOMPLETE
+    except EvidenceError as error:
+        return _report_evidence(args.results, error, stdout)
+    output: Path = args.output
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(dumps(comparison), encoding="utf-8")
+    summary = as_object(comparison.get("summary"), "summary")
+    stdout.write(f"wrote {output}\n")
+    for row in as_list(comparison.get("cells"), "cells"):
+        cell = as_object(row, "cell")
+        if cell.get("same") is not True:
+            stdout.write(
+                f"DIFFERS {cell.get('task')} {cell.get('model')} {cell.get('language')}: "
+                f"recorded {json.dumps(cell.get('recorded'), sort_keys=True)}, "
+                f"{args.backend} {json.dumps(cell.get('backend'), sort_keys=True)}\n"
+            )
+    solved = as_object(summary.get("solved"), "solved")
+    first = as_object(summary.get("solved_first"), "solved_first")
+    stdout.write(
+        f"compare {args.results.name} with {args.backend} ({', '.join(served)}): "
+        f"{summary.get('cells')} cells, {summary.get('same')} same, {summary.get('differ')} "
+        f"differ; solved {solved.get('recorded')} recorded, {solved.get('backend')} with "
+        f"{args.backend}; solved first {first.get('recorded')} recorded, "
+        f"{first.get('backend')} with {args.backend}\n"
+    )
     return EXIT_OK
 
 
