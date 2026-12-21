@@ -1,0 +1,48 @@
+formatVersion: 1
+id: validation-schema-package-descriptor-file-manifest-path-climbs-out
+type: validation
+title: A descriptor given as a file whose path of manifests climbs out of the package
+description: "The descriptor `processgrid.yaml` is a file of the case at its root, and its `manifests` lists `../etc`. A segment of a path of manifests begins with a letter, a digit or `_`, so that it cannot climb out of the package: `PGS014` at the path, in the file. The descriptor takes part in no other rule."
+tags:
+  - schema
+  - packages
+given:
+  manifests:
+    processes/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            acidic:
+              type: boolean
+          required:
+            - acidic
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              acidic: "${ input.ph < 7.0 }"
+  files:
+    processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab-bench\n  version: 1.0.0\nspec:\n  manifests:\n    - ../etc\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS014
+      pointer: "/spec/manifests/0"
+      source: processgrid.yaml
+      severity: error

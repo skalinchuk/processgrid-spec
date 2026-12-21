@@ -35,6 +35,7 @@ from authoring_checker.engine import (
     read_pin,
     timeout_from,
     unavailable,
+    validation_given,
 )
 from authoring_checker.jsondata import Json
 from authoring_checker.task import Case, load_task
@@ -415,6 +416,53 @@ def test_a_solution_the_engine_accepts_and_evaluates_right_is_solved(
     variables = first["variables"]
     assert isinstance(variables, dict)
     assert sorted(variables) == ["steps"]
+
+
+DESCRIPTOR_TEXT = (
+    "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab\n"
+    "  version: 1.0.0\nspec: {}\n"
+)
+
+
+def test_a_descriptor_at_the_root_is_given_embedded_as_well_as_a_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stand_in = StandIn([], PLACES, _by_ph)
+    files = {**load_task(VIAL).solution("cel"), "processgrid.yaml": DESCRIPTOR_TEXT}
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
+    EngineChecker(load_task(VIAL), "cel", SPEC_ROOT).validity(files)
+    function, given = stand_in.requests[0]
+    assert function == "validate"
+    assert given == {
+        "manifests": {
+            "processgrid.yaml": {
+                "apiVersion": "processgrid/v1alpha1",
+                "kind": "Package",
+                "metadata": {"name": "lab", "version": "1.0.0"},
+                "spec": {},
+            }
+        },
+        "files": files,
+    }
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "metadata: [unclosed\n",  # not YAML
+        "- a list\n",  # not a mapping
+        "value: .nan\n",  # not JSON data
+        "---\na: 1\n---\nb: 2\n",  # two documents
+    ],
+)
+def test_a_descriptor_that_cannot_be_read_stays_a_file_alone(text: str) -> None:
+    files = {"processgrid.yaml": text, "processes/p.yaml": "kind: Process\n"}
+    assert validation_given(files) == {"manifests": {}, "files": files}
+
+
+def test_only_the_descriptor_at_the_root_is_embedded() -> None:
+    files = {"lab/processgrid.yaml": DESCRIPTOR_TEXT, "processes/processgrid.yaml": DESCRIPTOR_TEXT}
+    assert validation_given(files) == {"manifests": {}, "files": files}
 
 
 def test_the_engines_diagnostics_are_the_diagnostics_of_validity(

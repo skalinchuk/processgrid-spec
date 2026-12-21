@@ -12,7 +12,8 @@ With this backend a solution is checked so:
 
 - **Validity.** Every file of the package goes to `validate` as a file of `given.files`, so that
   the engine reads the manifests itself, and its diagnostics, in the specification's format, are
-  the diagnostics of validity.
+  the diagnostics of validity. The descriptor at the root is given embedded as well, when it can
+  be read (`validation_given`).
 - **Behaviour.** The string a behaviour entry names is found among the places `scopes` gives for
   its file, the innermost place that holds it; the place gives the schema of each variable as
   static validation derives it. Each case goes to `evaluate` as an expression case of the form
@@ -67,6 +68,7 @@ PROJECT = Path("benchmarks") / "authoring" / "backend-processgrid"
 COMMAND = "authoring-backend-processgrid"
 READING = frozenset({"PGV001", "PGV002", "PGV003"})
 MANIFEST_SUFFIXES = (".yaml", ".yml")
+DESCRIPTOR = "processgrid.yaml"
 _REQUIREMENT = re.compile(r"^\s*processgrid\s*==\s*([^\s;,]+)\s*$")
 TIMEOUT_VARIABLE = "AUTHORING_CHECKER_ENGINE_TIMEOUT"
 DEFAULT_TIMEOUT = 5.0
@@ -401,6 +403,27 @@ def _close_all() -> None:  # pragma: no cover - runs when the interpreter ends
         engine.close()
 
 
+def validation_given(files: Mapping[str, str]) -> dict[str, Json]:
+    """The `given` of the validation of a package: every file, and the descriptor embedded too.
+
+    Every file of the package goes in `files`. The descriptor at the root, `processgrid.yaml`,
+    when it reads as one mapping of JSON data, is also given embedded in `manifests`, so that the
+    rules of packages run with an engine that takes the descriptor only from there; one that
+    cannot be read stays a file alone, for the engine's rules of reading.
+    """
+    manifests: dict[str, Json] = {}
+    text = files.get(DESCRIPTOR)
+    if text is not None:
+        try:
+            data = load_yaml(text)
+            json.dumps(data, allow_nan=False)
+        except (yaml.YAMLError, ValueError, TypeError):
+            data = None
+        if isinstance(data, dict):
+            manifests[DESCRIPTOR] = data
+    return {"manifests": manifests, "files": dict(files)}
+
+
 @dataclass(frozen=True)
 class Place:
     """A place of a manifest that holds expressions, as `scopes` gives it."""
@@ -445,7 +468,7 @@ class EngineChecker(Checker):
 
     def _validity(self, files: Mapping[str, str]) -> Validity:
         engine = engine_for(self.spec_root)
-        given: dict[str, Json] = {"manifests": {}, "files": dict(files)}
+        given = validation_given(files)
         report = engine.call("validate", given)
         found = report.get("diagnostics") if isinstance(report, dict) else None
         if not isinstance(found, list):
