@@ -4,6 +4,10 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [Unreleased]
 
+### Added
+
+- The checker of the authoring benchmark has a backend: `reference`, itself, the default, or `processgrid`, the Python engine of that name, which decides the validity of a solution and the behaviour of its CEL expressions through the functions an engine offers for the formats of the conformance cases ([benchmarks/authoring/README.md](benchmarks/authoring/README.md#the-processgrid-backend)). The engine is pinned by version and by the SHA-256 of its wheel; the runner records the backend and the engine in the `provenance.json` of a run, `authoring-check task-set` judges the task set with a backend, and `authoring-run compare` checks the recorded answers of a run with one. Every committed run is still replayed with the reference checker.
+
 ## [0.2.0] — in preparation
 
 The second version of the specification. Ten changes are breaking: static types that keep their declared bounds, the `expected` member of `PGS019`, the form `member` and the outcome `absent` of expression cases, which a runner has to implement, the closed catalogue of the rewrites by which an engine normalises a derived schema, the comparison of a reported diagnostic without `source` in a case that gives files beside its one manifest, the moment at which a branch or an item ends when several end in one reaction, the entry of a map step over an empty list, which starts no timer, the type of a title, of instructions or of a message that is one whole value, the types that the input of a metric has, and the length bounds of a list produced by `map`. It is not released yet; at the release, the maintainer replaces "in preparation" with the date, as for 0.1.0.

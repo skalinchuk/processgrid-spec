@@ -1,0 +1,4136 @@
+{
+  "by_language": {
+    "cel": {
+      "frontier": {
+        "F": 0.392157,
+        "P": 0.735294,
+        "models": [
+          "anthropic-frontier",
+          "openai-frontier",
+          "google-frontier"
+        ]
+      },
+      "small": {
+        "F": 0.352941,
+        "P": 0.666667,
+        "models": [
+          "anthropic-small",
+          "openai-small",
+          "google-small"
+        ]
+      }
+    }
+  },
+  "cells": [
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-drift-gate"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS002",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-drift-gate"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-drift-gate"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 1
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 2
+        }
+      ],
+      "same": false,
+      "task": "change-add-drift-gate"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-drift-gate"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS002",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 1
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 2
+        }
+      ],
+      "same": false,
+      "task": "change-add-drift-gate"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-payment-approval"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-payment-approval"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-payment-approval"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-payment-approval"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-payment-approval"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-payment-approval"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-add-qc-summary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-add-qc-summary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-add-qc-summary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-add-qc-summary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-add-qc-summary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-add-qc-summary"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-retry-and-timeout"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-retry-and-timeout"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-retry-and-timeout"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-retry-and-timeout"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-retry-and-timeout"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-retry-and-timeout"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-storage-lookup-element"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-storage-lookup-element"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-storage-lookup-element"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-storage-lookup-element"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-storage-lookup-element"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-storage-lookup-element"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-total-volume"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-total-volume"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-total-volume"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-total-volume"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-total-volume"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-add-total-volume"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV001"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV021",
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-urgent-request-filter"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV001"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV021",
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-urgent-request-filter"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV021",
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-add-urgent-request-filter"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV001"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV021",
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-urgent-request-filter"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV021",
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-add-urgent-request-filter"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV001"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV021",
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "change-add-urgent-request-filter"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-filter-map-items"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-filter-map-items"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-filter-map-items"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-filter-map-items"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-filter-map-items"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-filter-map-items"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-promote-canary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-promote-canary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-promote-canary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-promote-canary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-promote-canary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "change-promote-canary"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-rename-steps"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-rename-steps"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-rename-steps"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-rename-steps"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-rename-steps"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-rename-steps"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-route-on-instrument-fault"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-route-on-instrument-fault"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-route-on-instrument-fault"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-route-on-instrument-fault"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-route-on-instrument-fault"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-route-on-instrument-fault"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-tighten-agent-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-tighten-agent-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-tighten-agent-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-tighten-agent-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-tighten-agent-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "change-tighten-agent-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-wait-for-all-samples"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-wait-for-all-samples"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-wait-for-all-samples"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-wait-for-all-samples"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-wait-for-all-samples"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "change-wait-for-all-samples"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-aliquot-batch-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-aliquot-batch-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "create-aliquot-batch-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-aliquot-batch-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-aliquot-batch-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-aliquot-batch-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-calibration-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-calibration-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-calibration-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-calibration-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-calibration-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-calibration-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-dilution-composite-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-dilution-composite-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-dilution-composite-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-dilution-composite-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-dilution-composite-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-dilution-composite-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-freezer-condition-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-freezer-condition-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-freezer-condition-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-freezer-condition-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-freezer-condition-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-freezer-condition-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "create-instrument-alarm-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGS002",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGS014",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 1
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 2
+        }
+      ],
+      "same": false,
+      "task": "create-instrument-alarm-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-instrument-alarm-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGS002",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGS014",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 1
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 2
+        }
+      ],
+      "same": false,
+      "task": "create-instrument-alarm-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGB005"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "create-instrument-alarm-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-instrument-alarm-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGS002",
+            "PGS001",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-peak-evaluation-suite"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS001",
+            "PGS005",
+            "PGS002",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGS003",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 1
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 2
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 3
+        }
+      ],
+      "same": false,
+      "task": "create-peak-evaluation-suite"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGS002",
+            "PGS001",
+            "PGS003",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-peak-evaluation-suite"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS001",
+            "PGS005",
+            "PGS002",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-peak-evaluation-suite"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGS005",
+            "PGS002",
+            "PGS001",
+            "PGS003",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-peak-evaluation-suite"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-peak-evaluation-suite"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-reagent-buyer-agent"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-reagent-buyer-agent"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-reagent-buyer-agent"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": false,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-reagent-buyer-agent"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-reagent-buyer-agent"
+    },
+    {
+      "backend": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 3,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-reagent-buyer-agent"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-release-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-release-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-release-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-release-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "create-release-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS001",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS014",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 1
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 2
+        }
+      ],
+      "same": false,
+      "task": "create-release-policy"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-sample-intake-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-sample-intake-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "create-sample-intake-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-sample-intake-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-sample-intake-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-sample-intake-process"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-staging-environment"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-staging-environment"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-staging-environment"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-staging-environment"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-staging-environment"
+    },
+    {
+      "backend": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 2,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-staging-environment"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-stale-sample-check"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-stale-sample-check"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-stale-sample-check"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-stale-sample-check"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-stale-sample-check"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "create-stale-sample-check"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-agent-and-prompt-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-agent-and-prompt-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-agent-and-prompt-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-agent-and-prompt-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-agent-and-prompt-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-agent-and-prompt-skill"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-condition-types"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-condition-types"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-condition-types"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-condition-types"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-condition-types"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-condition-types"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-end-step-and-state"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-end-step-and-state"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-end-step-and-state"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-end-step-and-state"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-end-step-and-state"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-end-step-and-state"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-environment-effects"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-environment-effects"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-environment-effects"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-environment-effects"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-environment-effects"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV015"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-environment-effects"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-errors-assign-backoff"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-errors-assign-backoff"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-errors-assign-backoff"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-errors-assign-backoff"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-errors-assign-backoff"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-errors-assign-backoff"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-misnamed-routes"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-misnamed-routes"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-misnamed-routes"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-misnamed-routes"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-misnamed-routes"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-misnamed-routes"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-paths-and-edges"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-paths-and-edges"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-paths-and-edges"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-paths-and-edges"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-paths-and-edges"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-paths-and-edges"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-policy-gates"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "repair-policy-gates"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-policy-gates"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS002",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "repair-policy-gates"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 0
+        }
+      ],
+      "same": false,
+      "task": "repair-policy-gates"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": false,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "rounds": [
+        {
+          "backend": false,
+          "codes": [
+            "PGV110",
+            "PGS005",
+            "PGB002"
+          ],
+          "recorded": false,
+          "round": 0
+        },
+        {
+          "backend": false,
+          "codes": [
+            "PGV110"
+          ],
+          "recorded": true,
+          "round": 1
+        }
+      ],
+      "same": false,
+      "task": "repair-policy-gates"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-process-schema-errors"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-process-schema-errors"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-process-schema-errors"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-process-schema-errors"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-process-schema-errors"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-process-schema-errors"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "anthropic-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "openai-small",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "language": "cel",
+      "model": "google-frontier",
+      "recorded": {
+        "rounds_used": 0,
+        "solved": true,
+        "solved_first": true
+      },
+      "same": true,
+      "task": "repair-schedule-trigger"
+    },
+    {
+      "backend": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "language": "cel",
+      "model": "google-small",
+      "recorded": {
+        "rounds_used": 1,
+        "solved": true,
+        "solved_first": false
+      },
+      "same": true,
+      "task": "repair-schedule-trigger"
+    }
+  ],
+  "checker": {
+    "backend": "processgrid",
+    "engine": {
+      "name": "processgrid",
+      "sha256": "38482ecb01785b882889db6828001ff497d5cbc34210d9a634d3b10058329a77",
+      "source": "wheel",
+      "version": "0.1.0"
+    },
+    "languages": [
+      "cel"
+    ]
+  },
+  "format": 1,
+  "languages": [
+    "cel"
+  ],
+  "note": "Informative. The recorded answers of the run, checked again with another backend; the run's scores.json is unchanged and stands for the checker that measured it.",
+  "run": "2026-12-01",
+  "summary": {
+    "cells": 204,
+    "differ": 46,
+    "same": 158,
+    "solved": {
+      "backend": 143,
+      "recorded": 189
+    },
+    "solved_first": {
+      "backend": 76,
+      "recorded": 95
+    }
+  }
+}

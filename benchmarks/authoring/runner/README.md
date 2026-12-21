@@ -1,6 +1,6 @@
 # Runner of the authoring benchmark
 
-The runner gives every task of the authoring benchmark to every configured model in every configured expression language, checks each answer with the reference checker, returns the checker's diagnostics to the model for up to three correction rounds, records every call, and computes the numbers the benchmark reports. It is its own uv project; the package is `authoring_runner` and the command `authoring-run`.
+The runner gives every task of the authoring benchmark to every configured model in every configured expression language, checks each answer with the reference checker (or, for the CEL arm, with the engine of its [`processgrid` backend](../README.md#the-processgrid-backend)), returns the checker's diagnostics to the model for up to three correction rounds, records every call, and computes the numbers the benchmark reports. It is its own uv project; the package is `authoring_runner` and the command `authoring-run`.
 
 ## Commands
 
@@ -8,9 +8,10 @@ Run from this directory, or pass `--project benchmarks/authoring/runner` to `uv 
 
 ```sh
 uv run authoring-run config --config ../config.example.yaml      # what is still missing
-uv run authoring-run run --config my-config.yaml --results ../results/<run-name>
-uv run authoring-run rescore --results ../results/<run-name> --bench ..
+uv run authoring-run run --config my-config.yaml --results ../results/<run-name> [--backend processgrid]
+uv run authoring-run rescore --results ../results/<run-name> --bench .. [--backend B]
 uv run authoring-run rescore --results ../results/<run-name> --bench .. --check
+uv run authoring-run compare --results ../results/<run-name> --bench .. --backend processgrid --output FILE
 uv run authoring-run taxonomy --results ../results/<run-name>
 uv run authoring-spend status --results ../results/<run-name>
 uv run authoring-spend reconcile --results ../results/<run-name> --reservation N --usd X --reason "..."
@@ -18,12 +19,14 @@ uv run authoring-spend reconcile --results ../results/<run-name> --reservation N
 
 - `config` checks a configuration and lists the placeholders and missing prices that keep it from a measured run. Exit 0 when it is ready, 1 when it is not.
 - `run` runs the benchmark, or continues the run already recorded in `--results`. `--bench` is the benchmark directory (the one with `preamble.md`, `guides/` and `tasks/`); it defaults to the directory of the configuration file. `--task ID` (repeatable) runs only the named tasks. Exit 0 when every cell completed, 1 when the spend cap or a failed call stopped the run, 2 on a usage or configuration error.
-- `rescore` recomputes every number of a recorded run from its recordings, without calling any model, and writes `rescore.json` (or `--output`) beside `scores.json`. With `--check` it writes nothing and exits 1 unless the recomputed numbers are exactly the recorded `scores.json`, byte for byte.
+- `run --backend` names what checks the answers: `reference` (the default) or `processgrid`, which checks the CEL arm with the engine and the other arms with the reference checker. The run records it in `provenance.json`.
+- `rescore` recomputes every number of a recorded run from its recordings, without calling any model, and writes `rescore.json` (or `--output`) beside `scores.json`. It checks with the backend the run's `provenance.json` records (the reference checker when it records none), or with `--backend`. With `--check` it writes nothing and exits 1 unless the recomputed numbers are exactly the recorded `scores.json`, byte for byte; it re-scores only with the checker that measured the run, the same engine included, and exits 2 when asked for another.
+- `compare` checks every recorded answer of the cells in the languages a backend serves again with that backend, scores those cells as `rescore` does, and writes to `--output` the verdict of each cell beside the recorded one (`solved_first`, `solved`, `rounds_used`), with the verdict and the diagnostic codes of every round of a cell that differs. It changes nothing in the run. It prints every cell that differs and the counts, and exits 1 when the run has no cell in those languages or its files cannot be read.
 - `taxonomy` counts the diagnostics a run recorded, by kind, and writes the tables as Markdown: every diagnostic and those of first attempts, first attempts with a diagnostic inside an expression, the cells fixed in a correction round, and the kinds in the last round of every unsolved cell. A YAML file that cannot be read is told apart by the line it fails on: `: ` inside an unquoted expression, `: ` in the text of an unquoted template, or another cause. It reads only the recordings and calls no checker, so it counts the verdicts of the checker that measured the run. Every count of failures in a run's report comes from it.
 
 - `authoring-spend status` shows what a run and the runs beside it count as spent, and its open reservations; `authoring-spend reconcile` replaces an open reservation with the amount the vendor's bill shows, with the reason recorded. See [Tokens, cost and the spend cap](#tokens-cost-and-the-spend-cap).
 
-`run` and `rescore` call `check_solution` of the reference checker (package `authoring_checker`), which must be installed in the runner's environment. Tests inject a stand-in instead.
+`run`, `rescore` and `compare` call `check_solution` of the reference checker (package `authoring_checker`), which must be installed in the runner's environment, with the backend of the run; the `processgrid` backend also needs the engine's wheel ([The pin](../README.md#the-pin)). Tests inject a stand-in instead.
 
 ## Configuration
 
@@ -103,7 +106,7 @@ A round file holds the conversation sent, the request body and the response body
 
 A measured run is committed under `../results/<run-name>/` with its configuration as `config.yaml` (prices and model identifiers, no key) and a `REPORT.md` beside the files above, and is listed in [`../results/runs.json`](../results/runs.json), the index of the committed runs. Nothing in a committed run is edited after it is committed.
 
-A run depends on code that keeps changing: the tasks, guides and preamble, the checker and the schemas and tooling of the specification it reads, and the runner. `run` therefore writes `provenance.json` when it starts: the git tree id of the repository's root at `HEAD`, which names that code by its content (unlike a commit id, it survives a rewrite of history that keeps the content). It refuses to start while any of those inputs (`benchmarks/authoring` apart from `results/`, `schemas`, `profiles`, `conformance` and `tools`) differs from `HEAD`, staged, changed, deleted or untracked, and refuses to continue a run at any other tree than the one it started at. The configuration file given to `run` is exempt: it is recorded with the run. The two runs of 2026-11-30 were measured before the runner recorded a tree; theirs was assigned afterwards, as the tree of the revision at which they were committed and verified to re-score exactly, and their `provenance.json` says so.
+A run depends on code that keeps changing: the tasks, guides and preamble, the checker and the schemas and tooling of the specification it reads, and the runner. `run` therefore writes `provenance.json` when it starts: the git tree id of the repository's root at `HEAD`, which names that code by its content (unlike a commit id, it survives a rewrite of history that keeps the content), and under `checker` what checks the run, which the tree does not name: `{"backend": "reference"}`, or for the `processgrid` backend its languages and the engine's name, version, SHA-256 of its wheel and source (`wheel` or `index`), read from the backend's lock. A `provenance.json` without `checker` is of a run checked by the reference checker. It refuses to start while any of those inputs (`benchmarks/authoring` apart from `results/`, `schemas`, `profiles`, `conformance` and `tools`) differs from `HEAD`, staged, changed, deleted or untracked, and refuses to continue a run at any other tree than the one it started at, or with another checker. The configuration file given to `run` is exempt: it is recorded with the run. The two runs of 2026-11-30 were measured before the runner recorded a tree; theirs was assigned afterwards, as the tree of the revision at which they were committed and verified to re-score exactly, and their `provenance.json` says so.
 
 `authoring-run committed --results ../results --bench ..` is the repository's check of the committed runs:
 

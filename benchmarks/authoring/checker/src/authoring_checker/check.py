@@ -10,6 +10,7 @@ from typing import cast
 
 from authoring_checker.assertions import OPERATIONS as MEANING_OPERATIONS
 from authoring_checker.assertions import assertion_problem as meaning_problem
+from authoring_checker.backends import PROCESSGRID, REFERENCE, serves
 from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.expressions.cel.nodes import path_of
 from authoring_checker.inference import REQUIRED_NAMES, fits, kind_of_result
@@ -136,22 +137,38 @@ def _schema_diagnostic(found: dict[str, Json], source: str, readable: bool) -> J
 
 
 def check_solution(
-    task_dir: Path, language: str, files: Mapping[str, str], *, spec_root: Path | None = None
+    task_dir: Path,
+    language: str,
+    files: Mapping[str, str],
+    *,
+    spec_root: Path | None = None,
+    backend: str = REFERENCE,
 ) -> CheckResult:
     """Check the files a model returned for a task, in one expression language.
 
     `files` maps package-relative paths to text. Only the task's outputs are taken from it: a
     file that is not an output is ignored and never replaces a start file. An output that it
     does not give is missing (PGB001), whether or not a start file has its path.
+
+    `backend` decides validity and the behaviour of expressions: `reference`, this checker, or
+    `processgrid`, the Python engine of that name, for the languages it serves
+    (`authoring_checker.backends`). The assertions are always this checker's.
     """
     if language not in LANGUAGES:
         raise ValueError(f"unknown language '{language}'")
+    serves(backend, language)
     task = load_task(task_dir)
     root = spec_root or find_spec_root(task_dir)
-    return _Checker(task, language, root).check(task.start_files(), files)
+    if backend == PROCESSGRID:
+        from authoring_checker.engine import EngineChecker  # noqa: PLC0415 - only for its backend
+
+        return EngineChecker(task, language, root).check(task.start_files(), files)
+    return Checker(task, language, root).check(task.start_files(), files)
 
 
-class _Checker:
+class Checker:
+    """The checks of a task in one language; validity and behaviour by the reference checker."""
+
     def __init__(self, task: Task, language_name: str, spec_root: Path) -> None:
         self.task = task
         self.language_name = language_name
@@ -183,7 +200,7 @@ class _Checker:
         absent = {str(d["source"]) for d in missing}
         returned = {p: text for p, text in submitted.items() if p in task.outputs}
         files = {**start, **returned}
-        validity = check_files(files, self.language_name, self.spec_root, given_scopes(task))
+        validity = self.validity(files)
         # A start file in the place of a missing output keeps the package whole for the other
         # files, but it is not the model's answer: nothing is reported about it or checked in it.
         validity.diagnostics = [d for d in validity.diagnostics if d["source"] not in absent]
@@ -199,6 +216,10 @@ class _Checker:
         )
         checks = {"validity": valid, "assertions": assertions_ok, "behaviour": behaviour_ok}
         return CheckResult(all(checks.values()), tuple(diagnostics), checks)
+
+    def validity(self, files: Mapping[str, str]) -> Validity:
+        """Read, validate and statically check the package."""
+        return check_files(files, self.language_name, self.spec_root, given_scopes(self.task))
 
     # Assertions.
 
@@ -271,9 +292,9 @@ class _Checker:
         # scopes the checker does not derive, and never hide a contract of the model's own.
         schemas: dict[str, Json] = {**entry.types, **(site.scope or {})}
         for case in entry.cases:
-            disagreement = _disagreement(case, schemas)
-            if disagreement is not None:
-                return [make("PGB005", disagreement, entry.file, entry.pointer)]
+            unfit = disagreement(case, schemas)
+            if unfit is not None:
+                return [make("PGB005", unfit, entry.file, entry.pointer)]
         out: list[JsonDiagnostic] = []
         for case in entry.cases:
             problem = self.run_case(site, schemas, case)
@@ -282,12 +303,12 @@ class _Checker:
         return out
 
     def run_case(self, site: Site, schemas: dict[str, Json], case: Case) -> tuple[str, str] | None:
-        values = _rename_item(dict(case.scope), schemas)
-        narrowed = _narrow(schemas, values)
+        values = rename_item(dict(case.scope), schemas)
+        narrowed = narrow(schemas, values)
         checked = self.language.check(site.value, narrowed)
         excused = site.member and checked.whole and checked.plain_path
         remaining = [d for d in checked.diagnostics if not (excused and d.code == "PGX205")]
-        given = _render(case.scope)
+        given = render(case.scope)
         if remaining:
             return (
                 "PGB005",
@@ -303,7 +324,7 @@ class _Checker:
                 return None
             return ("PGB004", f"With {given} the expression ends in an error: {failure}")
         if case.error:
-            return ("PGB004", f"With {given} the expression gives {_render(result)}, not an error.")
+            return ("PGB004", f"With {given} the expression gives {render(result)}, not an error.")
         if absent:
             return ("PGB003", f"With {given} the value is absent and the member is left out.")
         if site.deferred and site.required is not None:
@@ -312,24 +333,24 @@ class _Checker:
                 wanted = REQUIRED_NAMES[site.required]
                 return (
                     "PGV023",
-                    f"With {given} the expression gives {_render(result)}, of the type {found}, "
+                    f"With {given} the expression gives {render(result)}, of the type {found}, "
                     f"but {wanted} is required here.",
                 )
         if not json_equal(result, case.expect):
             return (
                 "PGB003",
-                f"With {given} the expression gives {_render(result)}, "
+                f"With {given} the expression gives {render(result)}, "
                 "which is not what the task requires.",
             )
         return None
 
 
-def _disagreement(case: Case, schemas: Mapping[str, Json]) -> str | None:
+def disagreement(case: Case, schemas: Mapping[str, Json]) -> str | None:
     """Why the values of a case do not have the types of their scopes, or None when they do.
 
     Of `steps`, only the steps the scope declares are compared: a case may give more.
     """
-    values = _rename_item(dict(case.scope), schemas)
+    values = rename_item(dict(case.scope), schemas)
     for name, value in sorted(values.items()):
         schema = schemas.get(name)
         if schema is None:
@@ -347,7 +368,7 @@ def _disagreement(case: Case, schemas: Mapping[str, Json]) -> str | None:
                     f"[{t}]" if isinstance(t, int) else f".{t}" for t in _tokens(found.pointer)
                 )
                 return (
-                    f"The case with {_render(case.scope)} does not fit the types this package "
+                    f"The case with {render(case.scope)} does not fit the types this package "
                     f"declares: at {at}, {found.reason}. The task's values are fixed; make the "
                     "declared types fit them."
                 )
@@ -382,7 +403,7 @@ def _follow(checked: Checked, values: Mapping[str, Json]) -> tuple[Json, bool]:
     return current, False
 
 
-def _rename_item(values: dict[str, Json], schemas: Mapping[str, Json]) -> dict[str, Json]:
+def rename_item(values: dict[str, Json], schemas: Mapping[str, Json]) -> dict[str, Json]:
     """Give the generic name `item` of a case the name the map step gives its item."""
     if "item" in values and "item" not in schemas:
         names = [n for n in schemas if n not in SCOPE_NAMES]
@@ -391,7 +412,7 @@ def _rename_item(values: dict[str, Json], schemas: Mapping[str, Json]) -> dict[s
     return values
 
 
-def _narrow(schemas: Mapping[str, Json], values: Mapping[str, Json]) -> dict[str, Json]:
+def narrow(schemas: Mapping[str, Json], values: Mapping[str, Json]) -> dict[str, Json]:
     """The schemas of the scopes a case gives; `steps` reduced to the steps it gives."""
     out: dict[str, Json] = {}
     for name in values:
@@ -406,7 +427,7 @@ def _narrow(schemas: Mapping[str, Json], values: Mapping[str, Json]) -> dict[str
     return out
 
 
-def _render(value: Json) -> str:
+def render(value: Json) -> str:
     import json  # noqa: PLC0415
 
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
@@ -422,19 +443,19 @@ def _assertion_problem(assertion: Assertion, document: Json) -> str | None:
     if op == "exists":
         return None
     if op == "equals":
-        return None if json_equal(value, assertion.value) else f"found {_render(value)}"
+        return None if json_equal(value, assertion.value) else f"found {render(value)}"
     if op == "contains":
-        return None if _contains(value, assertion.value) else f"found {_render(value)}"
+        return None if _contains(value, assertion.value) else f"found {render(value)}"
     if op == "matches":
         if not isinstance(value, str) or not isinstance(assertion.value, str):
-            return f"found {_render(value)}, not a string"
+            return f"found {render(value)}, not a string"
         if re.search(portable_regex(assertion.value), value) is None:
-            return f"found {_render(value)}"
+            return f"found {render(value)}"
         return None
     count = len(value) if isinstance(value, list | dict) else None
     if count == assertion.value:
         return None
-    return f"found {count} items" if count is not None else f"found {_render(value)}"
+    return f"found {count} items" if count is not None else f"found {render(value)}"
 
 
 def _contains(value: Json, wanted: Json) -> bool:

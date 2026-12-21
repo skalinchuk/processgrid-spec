@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import sys
@@ -9,12 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from authoring_runner.jsonvalue import read_json
+from authoring_runner.jsonvalue import DataError, read_json
 from authoring_runner.provenance import (
     ASSIGNED,
     AT_START,
     INPUTS,
     PROVENANCE,
+    REFERENCE_CHECKER,
     Provenance,
     ProvenanceError,
     record_start,
@@ -50,9 +52,15 @@ def start(root: Path, *, resuming: bool = False) -> Provenance:
 def test_a_clean_checkout_records_its_tree(repo: Path) -> None:
     provenance = start(repo)
     tree = git(repo, "rev-parse", "HEAD^{tree}")
-    assert provenance == Provenance(tree, AT_START)
+    assert provenance == Provenance(tree, AT_START, checker=REFERENCE_CHECKER)
+    assert provenance.backend == "reference"
     written = read_json(repo / "benchmarks" / "authoring" / "results" / "run" / PROVENANCE)
-    assert written == {"format": 1, "tree": tree, "recorded": AT_START}
+    assert written == {
+        "format": 1,
+        "tree": tree,
+        "recorded": AT_START,
+        "checker": {"backend": "reference"},
+    }
 
 
 @pytest.mark.parametrize(
@@ -147,8 +155,9 @@ def test_the_command_records_the_tree_and_refuses_changed_inputs(
     code, _, err = run_cli(*arguments, check=StubChecker(), git=run_git)
     assert code == 0, err
     tree = git(repo, "rev-parse", "HEAD^{tree}")
-    assert Provenance.read(results) == Provenance(tree, AT_START)
-    assert f"run at tree {tree} of the repository" in (results / "run.log").read_text()
+    assert Provenance.read(results) == Provenance(tree, AT_START, checker=REFERENCE_CHECKER)
+    log = (results / "run.log").read_text()
+    assert f"run at tree {tree} of the repository, checked by reference" in log
 
     (bench / "preamble.md").write_text("again\n", encoding="utf-8")
     commit(repo, "another preamble")
@@ -166,3 +175,56 @@ def test_an_assigned_tree_carries_its_note(tmp_path: Path) -> None:
         "recorded": ASSIGNED,
         "note": "measured before trees were recorded",
     }
+
+
+ENGINE: dict[str, object] = {
+    "backend": "processgrid",
+    "languages": ["cel"],
+    "engine": {"name": "processgrid", "version": "0.1.0", "sha256": "0" * 64, "source": "wheel"},
+}
+
+
+def test_a_run_records_what_checks_it(repo: Path) -> None:
+    bench = repo / "benchmarks" / "authoring"
+    results = bench / "results" / "run"
+    config = bench / "my-config.yaml"
+    provenance = record_start(bench, results, config, resuming=False, checker=ENGINE)  # type: ignore[arg-type]
+    assert provenance.backend == "processgrid"
+    assert Provenance.read(results).checker == ENGINE
+    again = record_start(bench, results, config, resuming=True, checker=ENGINE)  # type: ignore[arg-type]
+    assert again == provenance
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        {"backend": "reference"},
+        {**ENGINE, "engine": {**ENGINE["engine"], "version": "0.1.0a1"}},  # type: ignore[dict-item]
+    ],
+)
+def test_a_continued_run_must_be_checked_as_it_started(repo: Path, other: object) -> None:
+    bench = repo / "benchmarks" / "authoring"
+    results = bench / "results" / "run"
+    config = bench / "my-config.yaml"
+    record_start(bench, results, config, resuming=False, checker=ENGINE)  # type: ignore[arg-type]
+    with pytest.raises(ProvenanceError, match="continue it with the same checker"):
+        record_start(bench, results, config, resuming=True, checker=other)  # type: ignore[arg-type]
+
+
+def test_a_provenance_without_a_checker_is_of_the_reference_checker(tmp_path: Path) -> None:
+    Provenance("a" * 40, AT_START).write(tmp_path)
+    found = Provenance.read(tmp_path)
+    assert (found.checker, found.backend) == (None, "reference")
+
+
+@pytest.mark.parametrize(
+    ("checker", "message"),
+    [({"backend": "other"}, "is not a backend"), ("reference", "checker")],
+)
+def test_an_unknown_checker_is_refused(tmp_path: Path, checker: object, message: str) -> None:
+    (tmp_path / PROVENANCE).write_text(
+        json.dumps({"format": 1, "tree": "a" * 40, "recorded": AT_START, "checker": checker}),
+        encoding="utf-8",
+    )
+    with pytest.raises(DataError, match=message):
+        Provenance.read(tmp_path)

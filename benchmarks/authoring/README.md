@@ -13,6 +13,7 @@ The benchmark is informative, like everything under [`benchmarks/`](../README.md
 - [The families](#the-families)
 - [The tasks](#the-tasks)
 - [Eligibility of a checker](#eligibility-of-a-checker)
+- [The processgrid backend](#the-processgrid-backend)
 - [The language guides and their fairness](#the-language-guides-and-their-fairness)
 - [Adding a task](#adding-a-task)
 - [Testing the task set](#testing-the-task-set)
@@ -37,6 +38,11 @@ benchmarks/authoring/
     wrong/<name>/<language>/      a plausible wrong solution
     wrong/<name>/expect.yaml      the check that must reject it
   tests/                          tests of the task set that need no checker
+  checker/                        the reference checker (Python)
+  checker-ts/                     the checker of the paired controls in TypeScript
+  backend-processgrid/            the processgrid backend of the checker: a uv project that pins the engine
+  runner/                         the runner: prompts models, checks their answers, scores the results
+  results/                        what the checkers and the runner produced
 ```
 
 `<family>` is `create`, `change` or `repair`; `<language>` is `cel`, `jsonata` or `jmespath`.
@@ -196,6 +202,74 @@ The last column is a proposal, pending a decision by the maintainers: read liter
 | JSONata | 34 | 23 (23) | 0 | 0 | 11 |
 | JMESPath | 34 | 20 (20) | 0 | 3 | 11 |
 
+## The processgrid backend
+
+The checker has a **backend**, what decides validity and the behaviour of expressions: `reference`, the checker itself (the default, and the one every committed run is replayed with), or `processgrid`, the Python engine of that name. The engine serves the CEL arm only; a run with the `processgrid` backend checks the JSONata and JMESPath arms with the reference checker. The structural assertions are always the checker's own: they belong to the benchmark, not to the specification.
+
+```sh
+cd checker
+uv run authoring-check TASK-DIR --language cel --backend processgrid
+uv run authoring-check task-set --language cel --backend processgrid [--out FILE]
+uv run authoring-check engine        # the pin, and whether the engine can be used here
+```
+
+With the `processgrid` backend a solution is checked so:
+
+- **Validity.** Every file of the package, the manifests included, is given to the engine as a file of `given.files` of a validation case, so that the engine reads the manifests itself; its diagnostics, in the [diagnostic format](../../docs/diagnostics.md) of the specification, are the diagnostics of validity, and the check passes when none is an error.
+- **Behaviour.** The engine gives every place of a manifest that holds expressions with the schema of each variable as static validation derives it there. The string a behaviour entry names is found in the innermost place that holds it, and each case is evaluated by the engine as an expression case: of the form `member` when the string is the value of a member inside the place, of the place's form otherwise, with the variables the case gives, typed by the place (the task's `types` stand in for a variable whose type the engine does not know) and `steps` narrowed to the steps the case gives. The values of a case must fit those types (`PGB005` otherwise), as with the reference checker; an outcome `type-error` is `PGB005`, `evaluation-error` is `PGB004` unless the case expects an error, `absent` and a wrong value are `PGB003`. An entry on a string whose expression the engine rejected in validation is not run again.
+
+### The protocol
+
+The project [`backend-processgrid/`](backend-processgrid/) installs the engine in an environment of its own and provides the command `authoring-backend-processgrid`. The checker starts it once, with `uv run --locked --project backend-processgrid authoring-backend-processgrid`, and speaks to it by lines of JSON, one request and one answer at a time:
+
+| Request | Answer |
+| --- | --- |
+| `{"id": 1, "function": "describe"}` | `{"id": 1, "result": {"engine": "processgrid", "version": "0.1.0"}}` |
+| `{"id": 2, "function": "validate", "given": G}` | `{"id": 2, "result": {"outcome": …, "diagnostics": […]}}`, for `G` the `given` of a [validation case](../../conformance/README.md#validation) |
+| `{"id": 3, "function": "scopes", "given": G}` | `{"id": 3, "result": [{"manifest", "pointer", "variables", "requires", "form"}, …]}`, the places of expressions of the manifests of `G` |
+| `{"id": 4, "function": "evaluate", "given": G}` | `{"id": 4, "result": {"outcome": …}}`, for `G` the `given` of an [expression case](../../conformance/README.md#expression), with the output that case format defines |
+
+The three functions are those of the engine's module `processgrid.checking`, which the backend calls and nothing else. A `given` the case format rejects is answered with `{"id": …, "error": {"kind": "rejected", "message": …}}`, and a line that is not a request with the kind `request`. The backend reads every number that is not an integer as a decimal and writes it back exactly. The checker refuses an engine whose `describe` names another version than the pin, an answer to another request, an answer that is not JSON and a process that ends without answering.
+
+### The pin
+
+The engine is pinned by version and by the SHA-256 of its wheel. The requirement `processgrid==<version>` of [`backend-processgrid/pyproject.toml`](backend-processgrid/pyproject.toml) is what the lock is made from; [`backend-processgrid/uv.lock`](backend-processgrid/uv.lock), written by `uv lock`, holds the version and the hash, and is the one place both are read from: by uv, which refuses a wheel with another hash, by `authoring-check engine` and by the runner, which records them. `authoring-check engine` fails when the requirement and the lock name different versions.
+
+Until the engine is published on PyPI, its wheel is taken from the git-ignored directory `backend-processgrid/wheels/`, named in `[tool.uv.sources]` of `pyproject.toml`; the repository holds no wheel and no path outside itself. To use the backend, put the wheel the lock names there (a copy or a symbolic link), then check:
+
+```sh
+mkdir -p benchmarks/authoring/backend-processgrid/wheels
+cp /path/to/processgrid-0.1.0-py3-none-any.whl benchmarks/authoring/backend-processgrid/wheels/
+(cd benchmarks/authoring/checker && uv run authoring-check engine)
+```
+
+On a machine without the wheel the repository's checks still pass: `authoring-check engine` says why the engine is not available, `scripts/verify.sh benchmarks` skips the backend's own checks with that reason in its summary, and the checker's tests that ask the engine (`checker/tests/test_engine_live.py`) are skipped with the reason and counted as skipped.
+
+**Moving the pin to a release on PyPI.** In `backend-processgrid/pyproject.toml`, set the requirement to the released version (`processgrid==0.1.0a1`) and remove the `processgrid` entry of `[tool.uv.sources]`; then run `uv lock` in `backend-processgrid/`, which records the version and the hash of the published wheel, and `uv run authoring-check engine` in `checker/`, which shows them. The directory `wheels/` is then unused. A run checked with the `processgrid` backend records the engine it used, so a run measured before the move is not continued or re-scored with `--check` after it.
+
+### Eligibility of the engine
+
+`authoring-check task-set --language cel --backend processgrid` judges every reference solution, accepted alternative and wrong solution of the task set with the engine: a reference solution and an alternative must solve their task, and a wrong solution must be rejected by the check its `expect.yaml` names, with the code and the pointer it names, by a diagnostic naming the misspelt field for the paired control, and, when that check fails the reference solution too, with a diagnostic the reference does not have. It prints the counts and every disagreement and exits 1 when there is one. The reference checker agrees with the whole task set (33 of 33 reference solutions, 8 of 8 alternatives, 105 of 105 wrong solutions, 22 of 22 pairs). With the engine 0.1.0:
+
+| | Judged | Agree |
+| --- | --- | --- |
+| Reference solutions | 33 | 25 |
+| Accepted alternatives | 8 | 7 |
+| Wrong solutions | 105 | 102 |
+| Paired controls | 22 | 22 |
+
+The engine passes every paired control and lets no wrong solution pass. The twelve disagreements are defects of the tasks, which the reference checker does not see because it does not implement the rules involved:
+
+- `change-add-drift-gate`, `create-peak-evaluation-suite`, `create-release-policy` (with its alternative `unreleased-by-default`) and `repair-policy-gates`: the dataset `evals/spectra.jsonl` of the start files gives expected outputs without the `explanation` that the output type of the agent `spectrum-reader` requires ([`PGV110`](../../docs/validation.md#pgv110)).
+- `change-promote-canary` and `repair-environment-effects`: the environment names a process or a connection that the package does not hold ([`PGV015`](../../docs/validation.md#pgv015)).
+- `create-instrument-alarm-trigger` (the reference solution and the wrong solutions `acknowledgement-ignored` and `code-contains-prefix`) and `change-add-urgent-request-filter` (the reference solution and `stat-forgotten`): the behaviour cases of an event trigger give no `publishedAt`, which the [context of an event](../../docs/manifests/trigger.md) always has, so the engine finds the cases outside the types of their scope (`PGB005`) and runs none. In `change-add-urgent-request-filter` the engine also rejects the edge of the trigger's `input` into the process's input (`PGV021`): `has(trigger.payload.priority) ? trigger.payload.priority : 'routine'` has the type `string`, the common type of an enumeration and a string literal, and the process requires the enumeration. The expression profile gives the common type of a string enumeration and `string` as "`string` or the enumeration of all their strings"; the engine takes `string`, and the task, written for the reference checker, which does not check that edge, needs the other reading.
+
+`checker/tests/test_engine_live.py` holds this list: it fails when the engine disagrees anywhere else.
+
+### Comparison with the reference checker on recorded answers
+
+`authoring-run compare --results R --bench .. --backend processgrid --output FILE`, run from `runner/`, checks every recorded answer of a run's cells in the languages of the backend again with that backend, scores the cells as `rescore` does, and writes the verdicts beside those the run recorded; it changes nothing in the run. A verdict on a recorded conversation is not what a run with the engine would have measured, because the correction rounds depend on the diagnostics the model was shown. The comparison of the run of 2026-12-01 is [`results/2026-12-01/backend-processgrid.json`](results/2026-12-01/backend-processgrid.json), with the cause of every difference in [`backend-processgrid.md`](results/2026-12-01/backend-processgrid.md) beside it.
+
 ## The language guides and their fairness
 
 The guides are the only text that differs between arms, so they decide what a model knows about its language. They were kept fair in these ways:
@@ -233,7 +307,7 @@ They validate every `task.yaml` and `expect.yaml` (of wrong solutions and of alt
 
 - `results/eligibility/`: the expression jobs of the task set and the tables of the Python and TypeScript checkers, with a cell for every task and language ([Eligibility of a checker](#eligibility-of-a-checker)). Verification regenerates them and fails on a difference.
 - `results/runs.json`: the index of the committed runs. It lists every run, names the current baseline or none (`null`), and names every other directory of `results/` that is not a run, with the reason. Verification fails when the index and the directories disagree, when a listed run lacks a file it must hold, or when the index lists no run.
-- `results/<run-name>/`: a measured run of models against the task set, with its configuration, every call recorded, the numbers in `scores.json`, a `REPORT.md` and `provenance.json`, the git tree of the repository that measured it. Verification replays each run at that tree and fails unless the numbers are reproduced exactly; the baseline must also reproduce them with the current checker.
+- `results/<run-name>/`: a measured run of models against the task set, with its configuration, every call recorded, the numbers in `scores.json`, a `REPORT.md` and `provenance.json`, the git tree of the repository that measured it and, for a run measured since the runner records it, the backend of the checker. A run may also hold informative files added after it, such as the comparison with another backend; they change none of its numbers. Verification replays each run at that tree and fails unless the numbers are reproduced exactly; the baseline must also reproduce them with the current checker.
 
 When a committed run must be measured again, and how, is in [the runner's README](runner/README.md#committed-runs).
 

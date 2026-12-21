@@ -8,13 +8,17 @@ history that keeps the content, unlike a commit id.
 
 The runner records the tree when a run starts, and refuses to start while any input differs
 from ``HEAD``, so that the tree is the code that ran; it refuses to continue a run at another
-tree. Verification replays each committed run at its tree: it extracts the tree into a
+tree. It records beside the tree what checked the run (``checker``): the backend of the checker
+and, for the ``processgrid`` backend, the engine's version and the SHA-256 of its wheel, which
+are not in the tree. A provenance without ``checker`` is of a run checked by the reference
+checker. Verification replays each committed run at its tree: it extracts the tree into a
 temporary directory and re-scores the run with the runner and the checker found there.
 """
 
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import subprocess
@@ -44,6 +48,8 @@ NOT_INPUTS = ("benchmarks/authoring/results",)
 """Inside the inputs but not read by a run: the committed results."""
 
 TREE = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+REFERENCE_CHECKER: JsonObject = {"backend": "reference"}
+BACKENDS = ("reference", "processgrid")
 
 type Git = Callable[[Sequence[str], Path], bytes]
 """Runs git with arguments in a directory and returns its output; raises ``ProvenanceError``."""
@@ -88,12 +94,21 @@ class Provenance:
     tree: str
     recorded: str
     note: str = ""
+    checker: JsonObject | None = None
+    """What checked the run; None for a provenance written before it was recorded."""
+
+    @property
+    def backend(self) -> str:
+        """The backend of the checker that scored the run."""
+        return as_str((self.checker or REFERENCE_CHECKER).get("backend"), "checker.backend")
 
     def to_json(self) -> JsonObject:
         """The provenance as JSON data."""
         data: JsonObject = {"format": FORMAT, "tree": self.tree, "recorded": self.recorded}
         if self.note:
             data["note"] = self.note
+        if self.checker is not None:
+            data["checker"] = self.checker
         return data
 
     @staticmethod
@@ -117,7 +132,13 @@ class Provenance:
         note = as_str(data.get("note", ""), "note")
         if recorded == ASSIGNED and not note:
             raise DataError(f"{PROVENANCE}: a tree assigned after the run needs a note saying why")
-        return Provenance(tree, recorded, note)
+        checker = None
+        if "checker" in data:
+            checker = as_object(data["checker"], f"{PROVENANCE}: checker")
+            backend = checker.get("backend")
+            if backend not in BACKENDS:
+                raise DataError(f"{PROVENANCE}: checker.backend {backend!r} is not a backend")
+        return Provenance(tree, recorded, note, checker)
 
     def write(self, run: Path) -> None:
         """Write the provenance beside the run's recordings."""
@@ -152,13 +173,21 @@ def head_tree(root: Path, git: Git = run_git) -> str:
 
 
 def record_start(
-    bench: Path, results: Path, config: Path, *, resuming: bool, git: Git = run_git
+    bench: Path,
+    results: Path,
+    config: Path,
+    *,
+    resuming: bool,
+    git: Git = run_git,
+    checker: JsonObject | None = None,
 ) -> Provenance:
-    """Record the tree a run starts at, or check that a continued run is at its own tree.
+    """Record the tree a run starts at and what checks it, or check that a continued run is at
+    its own tree and checked as it was.
 
     Raises ``ProvenanceError`` when an input differs from ``HEAD``, or when the run being
-    continued was started at another tree or recorded none.
+    continued was started at another tree, recorded none, or was checked by another checker.
     """
+    checker = checker if checker is not None else REFERENCE_CHECKER
     root = repository_root(bench, git)
     changed = changed_inputs(root, git, also_excluded=(results, config))
     if changed:
@@ -178,8 +207,15 @@ def record_start(
                 f"the run was started at tree {previous.tree} and HEAD is tree {tree}: "
                 "continue it at the revision it started at, or start a new run"
             )
+        if (previous.checker or REFERENCE_CHECKER) != checker:
+            before = json.dumps(previous.checker or REFERENCE_CHECKER, sort_keys=True)
+            now = json.dumps(checker, sort_keys=True)
+            raise ProvenanceError(
+                f"the run was checked by {before} and would now be checked by {now}: "
+                "continue it with the same checker, or start a new run"
+            )
         return previous
-    provenance = Provenance(tree, AT_START)
+    provenance = Provenance(tree, AT_START, checker=checker)
     provenance.write(results)
     return provenance
 

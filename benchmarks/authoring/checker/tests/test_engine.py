@@ -1,0 +1,550 @@
+"""The `processgrid` backend without the engine: its pin, its protocol and how a check uses it.
+
+The engine itself is replaced here, by a stand-in process for the protocol and by a stand-in
+object for the checks, so that these tests run on a machine without the engine's wheel. The tests
+that ask the engine are in `test_engine_live.py`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from authoring_checker import check_solution
+from authoring_checker.backends import PROCESSGRID, REFERENCE, backend_for, serves
+from authoring_checker.cli import main
+from authoring_checker.engine import (
+    ENGINES,
+    BackendError,
+    Engine,
+    EngineChecker,
+    Pin,
+    RejectedError,
+    engine_for,
+    project_of,
+    read_pin,
+    unavailable,
+)
+from authoring_checker.jsondata import Json
+from authoring_checker.task import Case, load_task
+
+from .conftest import SPEC_ROOT, TASKS, assert_diagnostics
+
+FAKE = Path(__file__).with_name("fake_engine.py")
+VIAL = TASKS / "change" / "flag-acidic-vial"
+DIGEST = "0" * 64
+WHEEL = "processgrid-0.1.0-py3-none-any.whl"
+
+
+def _project(
+    directory: Path,
+    *,
+    required: str = "processgrid==0.1.0",
+    version: str = "0.1.0",
+    digest: str = DIGEST,
+    source: str = f'{{ path = "wheels/{WHEEL}" }}',
+    entries: int = 1,
+) -> Path:
+    """A backend project with a pyproject.toml and a uv.lock that pin the engine."""
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "pyproject.toml").write_text(
+        f'[project]\nname = "backend"\nversion = "0.1.0"\ndependencies = ["{required}"]\n',
+        encoding="utf-8",
+    )
+    entry = (
+        f'[[package]]\nname = "processgrid"\nversion = "{version}"\nsource = {source}\n'
+        f'wheels = [\n    {{ filename = "{WHEEL}", hash = "sha256:{digest}" }},\n]\n'
+    )
+    (directory / "uv.lock").write_text("version = 1\n\n" + "\n".join([entry] * entries))
+    return directory
+
+
+# The backends.
+
+
+def test_each_backend_serves_its_languages() -> None:
+    serves(REFERENCE, "jmespath")
+    serves(PROCESSGRID, "cel")
+    with pytest.raises(ValueError, match="serves cel, not 'jsonata'"):
+        serves(PROCESSGRID, "jsonata")
+    with pytest.raises(ValueError, match="unknown backend 'other'"):
+        serves("other", "cel")
+
+
+def test_a_run_with_the_engine_checks_the_other_arms_with_the_reference() -> None:
+    assert backend_for(PROCESSGRID, "cel") == PROCESSGRID
+    assert backend_for(PROCESSGRID, "jsonata") == REFERENCE
+    assert backend_for(REFERENCE, "cel") == REFERENCE
+    with pytest.raises(ValueError, match="unknown backend"):
+        backend_for("other", "cel")
+
+
+def test_check_solution_refuses_a_language_the_backend_does_not_serve() -> None:
+    task = load_task(VIAL)
+    with pytest.raises(ValueError, match="serves cel"):
+        check_solution(VIAL, "jsonata", task.solution("jsonata"), backend=PROCESSGRID)
+
+
+# The pin.
+
+
+def test_the_pin_of_this_checkout_is_readable_without_the_wheel() -> None:
+    pin = read_pin(project_of(SPEC_ROOT))
+    assert pin.version
+    assert len(pin.sha256) == 64
+    assert pin.to_json()["name"] == "processgrid"
+
+
+def test_a_pin_names_its_version_its_hash_and_its_wheel(tmp_path: Path) -> None:
+    pin = read_pin(_project(tmp_path))
+    assert pin == Pin("0.1.0", DIGEST, tmp_path / "wheels" / WHEEL)
+    assert pin.to_json() == {
+        "name": "processgrid",
+        "version": "0.1.0",
+        "sha256": DIGEST,
+        "source": "wheel",
+    }
+
+
+def test_a_pin_from_an_index_has_no_local_wheel(tmp_path: Path) -> None:
+    source = '{ registry = "https://pypi.org/simple" }'
+    pin = read_pin(_project(tmp_path, source=source, required="processgrid == 0.1.0"))
+    assert pin.wheel is None
+    assert pin.to_json()["source"] == "index"
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"required": "processgrid>=0.1"}, "requires processgrid no exact version"),
+        ({"required": "processgrid==0.2.0"}, "requires processgrid 0.2.0 and .* pins 0.1.0"),
+        ({"digest": "abc"}, "gives no SHA-256"),
+        ({"entries": 2}, "pins 2 packages named processgrid"),
+        ({"entries": 0}, "pins 0 packages named processgrid"),
+    ],
+)
+def test_a_broken_pin_is_refused(tmp_path: Path, change: dict[str, object], message: str) -> None:
+    project = _project(tmp_path, **change)  # type: ignore[arg-type]
+    with pytest.raises(BackendError, match=message):
+        read_pin(project)
+    assert unavailable(project) is not None
+
+
+def test_a_project_without_a_lock_has_no_pin(tmp_path: Path) -> None:
+    with pytest.raises(BackendError, match="cannot be read"):
+        read_pin(tmp_path)
+
+
+def test_a_missing_wheel_makes_the_engine_unavailable(tmp_path: Path) -> None:
+    reason = unavailable(_project(tmp_path))
+    assert reason is not None
+    assert "is not on this machine" in reason
+    assert WHEEL in reason
+
+
+def test_a_wheel_with_another_hash_makes_the_engine_unavailable(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    (project / "wheels").mkdir()
+    (project / "wheels" / WHEEL).write_bytes(b"another wheel")
+    reason = unavailable(project)
+    assert reason is not None
+    assert "the lock pins" in reason
+
+
+def test_the_wheel_the_lock_pins_makes_the_engine_available(tmp_path: Path) -> None:
+    content = b"the pinned wheel"
+    project = _project(tmp_path, digest=hashlib.sha256(content).hexdigest())
+    (project / "wheels").mkdir()
+    (project / "wheels" / WHEEL).write_bytes(content)
+    assert unavailable(project) is None
+
+
+def test_an_unavailable_engine_is_not_started(tmp_path: Path) -> None:
+    root = tmp_path / "spec"
+    _project(project_of(root))
+    with pytest.raises(BackendError, match="is not on this machine"):
+        engine_for(root)
+
+
+# The protocol.
+
+
+def _fake(mode: str) -> Engine:
+    return Engine([sys.executable, str(FAKE), mode], Pin("0.1.0", DIGEST, None))
+
+
+def test_the_engine_answers_requests_in_turn() -> None:
+    engine = _fake("serve")
+    try:
+        given: Json = {"manifests": {}, "files": {"a.yaml": "x: 1.5"}, "now": 0.25}
+        assert engine.call("validate", given) == given
+        assert engine.version == "0.1.0"
+        with pytest.raises(RejectedError, match="not a case"):
+            engine.call("evaluate", {})
+        with pytest.raises(BackendError, match="did not take the request"):
+            engine.call("scopes", {})
+    finally:
+        engine.close()
+    engine.close()
+
+
+@pytest.mark.parametrize(
+    ("mode", "message"),
+    [
+        ("old", "reports the version '9.9.9'"),
+        ("die", "stopped without an answer; its output: the engine failed"),
+        ("garbage", "not JSON"),
+        ("lost", "answered request 9, not 2"),
+    ],
+)
+def test_an_engine_that_breaks_the_protocol_is_refused(mode: str, message: str) -> None:
+    engine = _fake(mode)
+    try:
+        with pytest.raises(BackendError, match=message):
+            engine.call("validate", {})
+    finally:
+        engine.close()
+
+
+def test_an_engine_that_cannot_start_is_refused(tmp_path: Path) -> None:
+    engine = Engine([str(tmp_path / "missing")], Pin("0.1.0", DIGEST, None))
+    with pytest.raises(BackendError, match="cannot be started"):
+        engine.call("validate", {})
+
+
+# A check with the engine, the engine replaced by a stand-in.
+
+
+type Evaluate = Callable[[dict[str, Json]], Json]
+
+
+class StandIn(Engine):
+    """Answers as the engine would, from fixed validation, places and an evaluation function."""
+
+    def __init__(self, diagnostics: list[Json], places: Json, evaluate: Evaluate) -> None:
+        super().__init__([], Pin("0.1.0", DIGEST, None))
+        self.diagnostics = diagnostics
+        self.places = places
+        self.evaluate = evaluate
+        self.requests: list[tuple[str, Json]] = []
+
+    def call(self, function: str, given: Json) -> Json:
+        self.requests.append((function, given))
+        if function == "validate":
+            outcome = "invalid" if self.diagnostics else "valid"
+            return {"outcome": outcome, "diagnostics": self.diagnostics}
+        if function == "scopes":
+            return self.places
+        assert isinstance(given, dict)
+        return self.evaluate(given)
+
+
+STEPS: Json = {
+    "type": "object",
+    "properties": {
+        "measure": {
+            "type": "object",
+            "properties": {
+                "output": {
+                    "type": "object",
+                    "properties": {"vialId": {"type": "string"}, "ph": {"type": "number"}},
+                    "required": ["vialId", "ph"],
+                    "additionalProperties": False,
+                }
+            },
+            "required": ["output"],
+            "additionalProperties": False,
+        }
+    },
+    "required": ["measure"],
+    "additionalProperties": False,
+}
+PLACES: Json = [
+    {
+        "manifest": "processes/check-vial.yaml",
+        "pointer": "/spec/steps/measure/with",
+        "variables": {"input": {}, "steps": {}},
+        "requires": None,
+        "form": "manifest-string",
+    },
+    {
+        "manifest": "processes/check-vial.yaml",
+        "pointer": "/spec/steps/done/output",
+        "variables": {"input": {"type": "object"}, "steps": STEPS},
+        "requires": None,
+        "form": "manifest-string",
+    },
+]
+
+
+def _by_ph(given: dict[str, Json]) -> Json:
+    """The engine's evaluation of `steps.measure.output.ph < 7.0`."""
+    variables = given["variables"]
+    assert isinstance(variables, dict)
+    steps = variables["steps"]
+    assert isinstance(steps, dict)
+    value = steps["value"]
+    assert isinstance(value, dict)
+    ph = value["measure"]["output"]["ph"]  # type: ignore[index, call-overload]
+    return {"outcome": "value", "value": ph < 7, "type": {"type": "boolean"}}  # type: ignore[operator]
+
+
+def _check(
+    monkeypatch: pytest.MonkeyPatch,
+    stand_in: StandIn,
+    files: dict[str, str] | None = None,
+) -> tuple[bool, dict[str, bool], list[dict[str, Json]]]:
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
+    task = load_task(VIAL)
+    result = check_solution(
+        VIAL, "cel", files or task.solution("cel"), spec_root=SPEC_ROOT, backend=PROCESSGRID
+    )
+    assert_diagnostics(result.diagnostics)
+    return result.solved, dict(result.checks), list(result.diagnostics)
+
+
+def test_a_solution_the_engine_accepts_and_evaluates_right_is_solved(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stand_in = StandIn([], PLACES, _by_ph)
+    solved, _, diagnostics = _check(monkeypatch, stand_in)
+    assert (solved, diagnostics) == (True, [])
+    validate = stand_in.requests[0]
+    assert validate[0] == "validate"
+    assert isinstance(validate[1], dict)
+    assert validate[1]["manifests"] == {}
+    files = validate[1]["files"]
+    assert isinstance(files, dict)
+    assert sorted(files) == ["processes/check-vial.yaml", "skills/measure-ph.yaml"]
+    evaluations = [g for f, g in stand_in.requests if f == "evaluate"]
+    assert len(evaluations) == 3
+    first = evaluations[0]
+    assert isinstance(first, dict)
+    assert first["form"] == "member"
+    assert first["expression"] == "${ steps.measure.output.ph < 7.0 }"
+    variables = first["variables"]
+    assert isinstance(variables, dict)
+    assert sorted(variables) == ["steps"]
+
+
+def test_the_engines_diagnostics_are_the_diagnostics_of_validity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    found: Json = {
+        "code": "PGX202",
+        "severity": "error",
+        "pointer": "/spec/steps/done/output/acidic",
+        "source": "processes/check-vial.yaml",
+        "message": "The field 'hp' does not exist.",
+        "actual": "hp",
+        "span": {"start": 23, "end": 25},
+    }
+    solved, checks, diagnostics = _check(monkeypatch, StandIn([found], PLACES, _by_ph))
+    assert not solved
+    assert checks == {"validity": False, "assertions": True, "behaviour": False}
+    # The entry on the string the engine rejected is not run again: its mistake is reported.
+    assert diagnostics == [found]
+
+
+def test_a_manifest_the_engine_cannot_read_has_no_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    unreadable: Json = {
+        "code": "PGV001",
+        "severity": "error",
+        "pointer": "",
+        "source": "processes/check-vial.yaml",
+        "message": "Line 3: the file is not YAML.",
+    }
+    files = {"processes/check-vial.yaml": "a: [", "notes.json": "{", "data.json": '{"a": 1}'}
+    solved, checks, diagnostics = _check(monkeypatch, StandIn([unreadable], [], _by_ph), files)
+    assert not solved
+    assert checks == {"validity": False, "assertions": False, "behaviour": False}
+    assert diagnostics == [unreadable]
+
+
+def test_a_schema_violation_keeps_the_data_for_the_assertions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    invalid: Json = {
+        "code": "PGS005",
+        "severity": "error",
+        "pointer": "/spec/x",
+        "source": "processes/check-vial.yaml",
+        "message": "x is not allowed.",
+    }
+    solved, checks, _ = _check(monkeypatch, StandIn([invalid], [], _by_ph))
+    assert not solved
+    assert checks == {"validity": False, "assertions": True, "behaviour": False}
+
+
+def _codes(diagnostics: list[dict[str, Json]]) -> list[Json]:
+    return [d["code"] for d in diagnostics]
+
+
+@pytest.mark.parametrize(
+    ("answer", "code", "message"),
+    [
+        ({"outcome": "value", "value": True, "type": {}}, "PGB003", "gives true, which is not"),
+        ({"outcome": "absent", "type": {}}, "PGB003", "the value is absent"),
+        (
+            {"outcome": "evaluation-error", "diagnostics": [{"code": "PGX301", "message": "no"}]},
+            "PGB004",
+            "ends in an error: PGX301: no",
+        ),
+        (
+            {"outcome": "type-error", "diagnostics": [{"code": "PGX202", "message": "no x"}]},
+            "PGB005",
+            "cannot be checked: PGX202: no x",
+        ),
+        ({"outcome": "type-error", "diagnostics": []}, "PGB005", "gave no diagnostic"),
+    ],
+)
+def test_each_outcome_of_an_evaluation_is_judged(
+    monkeypatch: pytest.MonkeyPatch, answer: Json, code: str, message: str
+) -> None:
+    solved, checks, diagnostics = _check(monkeypatch, StandIn([], PLACES, lambda _: answer))
+    assert not solved
+    assert checks["behaviour"] is False
+    assert code in _codes(diagnostics)
+    assert any(message in str(d["message"]) for d in diagnostics), diagnostics
+
+
+def test_a_given_the_engine_rejects_cannot_be_checked(monkeypatch: pytest.MonkeyPatch) -> None:
+    def rejected(_: dict[str, Json]) -> Json:
+        raise RejectedError("the value is not of its type")
+
+    _, _, diagnostics = _check(monkeypatch, StandIn([], PLACES, rejected))
+    assert _codes(diagnostics) == ["PGB005", "PGB005", "PGB005"]
+    assert "the value is not of its type" in str(diagnostics[0]["message"])
+
+
+def test_an_evaluation_without_an_outcome_is_a_broken_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with pytest.raises(BackendError, match="gave no outcome"):
+        _check(monkeypatch, StandIn([], PLACES, lambda _: {"outcome": "maybe"}))
+
+
+def test_validation_without_diagnostics_is_a_broken_engine(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Broken(StandIn):
+        def call(self, function: str, given: Json) -> Json:
+            return {} if function == "validate" else super().call(function, given)
+
+    with pytest.raises(BackendError, match="gave no diagnostics"):
+        _check(monkeypatch, Broken([], PLACES, _by_ph))
+
+
+def test_a_string_outside_every_place_holds_no_expression(monkeypatch: pytest.MonkeyPatch) -> None:
+    solved, _, diagnostics = _check(monkeypatch, StandIn([], [PLACES[0], "junk"], _by_ph))  # type: ignore[index]
+    assert not solved
+    assert _codes(diagnostics) == ["PGB005"]
+    assert "holds no expression" in str(diagnostics[0]["message"])
+
+
+def test_case_values_that_do_not_fit_the_derived_types_cannot_be_checked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    places: Json = [
+        {
+            "manifest": "processes/check-vial.yaml",
+            "pointer": "/spec/steps/done/output/acidic",
+            "variables": {"steps": json.loads(json.dumps(STEPS).replace('"number"', '"string"'))},
+            "requires": None,
+            "form": "manifest-string",
+        }
+    ]
+    _, _, diagnostics = _check(monkeypatch, StandIn([], places, _by_ph))
+    assert _codes(diagnostics) == ["PGB005"]
+    assert "does not fit the types" in str(diagnostics[0]["message"])
+
+
+def test_a_whole_place_is_read_in_the_form_the_engine_gives(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    places: Json = [
+        {
+            "manifest": "processes/check-vial.yaml",
+            "pointer": "/spec/steps/done/output/acidic",
+            "variables": {"steps": STEPS},
+            "requires": "bool",
+            "form": "manifest-string",
+        }
+    ]
+    stand_in = StandIn([], places, _by_ph)
+    solved, _, _ = _check(monkeypatch, stand_in)
+    assert solved
+    forms = [g["form"] for f, g in stand_in.requests if f == "evaluate" and isinstance(g, dict)]
+    assert forms == ["manifest-string"] * 3
+
+
+@pytest.mark.parametrize(
+    ("answer", "problem"),
+    [
+        ({"outcome": "evaluation-error", "diagnostics": []}, None),
+        ({"outcome": "value", "value": 1, "type": {}}, "gives 1, not an error"),
+        ({"outcome": "absent", "type": {}}, "gives no value, not an error"),
+    ],
+)
+def test_a_case_that_requires_an_error(
+    monkeypatch: pytest.MonkeyPatch, answer: Json, problem: str | None
+) -> None:
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), StandIn([], [], lambda _: answer))
+    checker = EngineChecker(load_task(VIAL), "cel", SPEC_ROOT)
+    found = checker.engine_case("${ x }", "manifest-string", {}, Case({"x": 1}, None, True))
+    if problem is None:
+        assert found is None
+    else:
+        assert found is not None
+        assert found[0] == "PGB004"
+        assert problem in found[1]
+
+
+# The command.
+
+
+def _root(tmp_path: Path) -> Path:
+    """A directory the checker takes for a checkout of the specification."""
+    (tmp_path / "schemas").mkdir()
+    (tmp_path / "schemas" / "index.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "pyproject.toml").write_text("", encoding="utf-8")
+    return tmp_path
+
+
+def test_the_command_says_whether_the_engine_is_available(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _root(tmp_path)
+    monkeypatch.setenv("AUTHORING_CHECKER_SPEC_ROOT", str(root))
+    content = b"the pinned wheel"
+    project = _project(project_of(root), digest=hashlib.sha256(content).hexdigest())
+    assert main(["engine"]) == 1
+    out = capsys.readouterr().out
+    assert "processgrid 0.1.0, sha256" in out
+    assert "not available: the wheel of processgrid 0.1.0 is not on this machine" in out
+    (project / "wheels").mkdir()
+    (project / "wheels" / WHEEL).write_bytes(content)
+    assert main(["engine"]) == 0
+    assert capsys.readouterr().out.endswith("available\n")
+
+
+def test_the_command_fails_on_a_broken_pin(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _root(tmp_path)
+    monkeypatch.setenv("AUTHORING_CHECKER_SPEC_ROOT", str(root))
+    _project(project_of(root), required="processgrid==0.2.0")
+    assert main(["engine"]) == 2
+    assert "requires processgrid 0.2.0" in capsys.readouterr().err
+
+
+def test_a_check_with_the_engine_from_the_command(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), StandIn([], PLACES, _by_ph))
+    assert main([str(VIAL), "--language", "cel", "--backend", "processgrid"]) == 0
+    assert '"solved": true' in capsys.readouterr().out

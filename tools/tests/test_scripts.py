@@ -23,6 +23,7 @@ RENAMED_VERIFY = "scripts/verify"
 FORBIDDEN_TERMS = REPOSITORY_ROOT / "scripts" / "forbidden-terms.sh"
 CHECKS = ["lint", "types", "tests", "spec", "shell", "workflows", "spikes", "benchmarks"]
 CHECKER = "benchmarks/authoring/checker"
+BACKEND = "benchmarks/authoring/backend-processgrid"
 
 # The tests of the verification script run it on a copy of this repository, and one of
 # its checks runs these tests: the marker in the environment stops the recursion there.
@@ -296,7 +297,7 @@ call="${PWD#"$STUB_ROOT"/} :: $*"
 printf '%s\n' "$call" >>"$STUB_ROOT/calls.log"
 if [[ -n "${STUB_FAIL:-}" && "$call" == $STUB_FAIL ]]; then
   printf '%s\n' "${STUB_FAIL_OUTPUT:-failed}"
-  exit 1
+  exit "${STUB_FAIL_STATUS:-1}"
 fi
 out="" previous=""
 for argument in "$@"; do
@@ -360,6 +361,7 @@ def stubbed(tmp_path: Path) -> Stubbed:
         "tools/pyproject.toml": "",
         f"{CHECKER}/pyproject.toml": "",
         "benchmarks/authoring/runner/pyproject.toml": "",
+        f"{BACKEND}/pyproject.toml": "",
         "benchmarks/authoring/checker-ts/verify.sh": (
             '#!/usr/bin/env bash\nexit "${STUB_CHECKER_TS_STATUS:-0}"\n'
         ),
@@ -419,11 +421,28 @@ def test_benchmarks_check_runs_every_step(stubbed: Stubbed) -> None:
         f"{CHECKER} :: run --locked mypy",
         f"{CHECKER} :: run --locked pytest",
         "benchmarks/authoring/runner :: run --locked pytest -q",
+        f"{CHECKER} :: run --locked authoring-check engine",
+        f"{BACKEND} :: run --locked ruff check .",
+        f"{BACKEND} :: run --locked mypy",
+        f"{BACKEND} :: run --locked pytest",
         "benchmarks/authoring/runner :: run --quiet --locked authoring-run committed "
         "--results ../results --bench ..",
         f"{CHECKER} :: run --locked authoring-check conformance --check",
     ):
         assert step in calls
+    assert "; processgrid backend: 12 passed in 1.00s; " in line
+
+
+def test_benchmarks_check_skips_the_backend_without_its_engine(stubbed: Stubbed) -> None:
+    code, line = stubbed.verify(
+        "benchmarks",
+        STUB_PYTEST=PYTEST_PASSED,
+        STUB_FAIL=f"{CHECKER} :: run --locked authoring-check engine",
+        STUB_FAIL_OUTPUT="the engine's wheel is not on this machine",
+    )
+    assert code == 0, line
+    assert "; processgrid backend skipped: the engine's wheel is not on this machine; " in line
+    assert not [call for call in stubbed.calls() if call.startswith(f"{BACKEND} :: ")]
 
 
 # Each step of the benchmarks check, made to fail alone, and the name the summary gives it. The
@@ -438,6 +457,12 @@ BENCHMARK_STEPS: list[tuple[dict[str, str], str]] = [
     ({"STUB_PYTEST": "no tests ran in 0.01s"}, "failed: pytest"),
     ({"STUB_FAIL": "benchmarks/authoring/runner :: run --locked mypy"}, "failed: runner"),
     ({"STUB_FAIL": "benchmarks/authoring/runner :: run --locked pytest -q"}, "failed: runner"),
+    (
+        {"STUB_FAIL": f"{CHECKER} :: run --locked authoring-check engine", "STUB_FAIL_STATUS": "2"},
+        "failed: backend (processgrid backend: the pin cannot be read)",
+    ),
+    ({"STUB_FAIL": f"{BACKEND} :: run --locked mypy"}, "failed: backend (processgrid backend"),
+    ({"STUB_FAIL": f"{BACKEND} :: run --locked pytest"}, "failed: backend (processgrid backend"),
     ({"STUB_FAIL": "* --no-cov benchmarks/authoring/tests"}, "failed: task set"),
     ({"STUB_CHECKER_TS_STATUS": "1"}, "failed: checker-ts"),
     ({"STUB_FAIL": "* authoring-check expressions *"}, "failed: eligibility"),
