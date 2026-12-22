@@ -51,7 +51,7 @@ Some chapters link to these parts. In the artefact such a link does not resolve;
 
 ## Pinning a release
 
-The version to use is **0.2.0**. Its archive is `processgrid-spec-0.2.0.tar.gz`, with the SHA-256 `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa`, as its [changelog entry](../CHANGELOG.md) records.
+The version to use is **0.2.0**. Its archive is `processgrid-spec-0.2.0.tar.gz`, with the SHA-256 `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa`, as its [changelog entry](../CHANGELOG.md) records, built from commit `d24804a4f900e0085f36a931f82e930b1f31de01`, at which the release is tagged ([The release of 0.2.0](#the-release-of-020)).
 
 An engine pins a release by three values, kept together in its own repository:
 
@@ -144,3 +144,14 @@ The digest of the archive cannot be inside the archive, nor in the commit it is 
 4. In the next commit, adds the digest to the section of the version in `CHANGELOG.md`, as a line `Release artefact: processgrid-spec-<version>.tar.gz, SHA-256 <digest>.`
 
 The changelog inside an archive therefore never holds that archive's own digest; the changelog of every later commit, and of every later release, does.
+
+### The release of 0.2.0
+
+The release 0.2.0 is the one exception to step 1. Its artefact was built, twice and with the same digest, from commit `d24804a4f900e0085f36a931f82e930b1f31de01`, at which the section of 0.2.0 in `CHANGELOG.md` still says "in preparation", and engines already pin that build. Making the commit of step 1 now and building from it would change the bytes of the archive, whose changelog would differ, and would put into 0.2.0 the changes made after that commit. For 0.2.0, therefore:
+
+1. The release is the archive as it was built: `processgrid-spec-0.2.0.tar.gz`, SHA-256 `594219249d27b6311f6f25c356ef6eb45582fa16f2c51511bc8e7e6e88e949aa`. The tag of 0.2.0 points at commit `d24804a4f900e0085f36a931f82e930b1f31de01`, and the changelog inside the archive says "in preparation".
+2. The maintainer builds the archive from that commit again, checks that its SHA-256 is the one above, and publishes that archive and its `.sha256` file with the release. The record of the release carries the digest: in the notes of the release, in the `.sha256` file and in the section of 0.2.0 in `CHANGELOG.md`. After publishing, the maintainer downloads the published archive and checks its SHA-256 against the same digest.
+3. The date of the release is recorded afterwards, in a later commit that gives the section of 0.2.0 in `CHANGELOG.md` its date in place of "in preparation". The tag is never moved to that commit or to any other.
+4. Every change made after commit `d24804a4f900e0085f36a931f82e930b1f31de01`, the conformance cases added since included, is not in 0.2.0 and stays under "Unreleased" until a later release.
+
+Every later release follows the four steps above.
