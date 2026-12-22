@@ -20,13 +20,13 @@ uv run authoring-check conformance [--check]
 
 The checker finds the repository above the task directory, the current directory or its own files; `AUTHORING_CHECKER_SPEC_ROOT` names it explicitly. The tasks default to `benchmarks/authoring/tasks/`.
 
-The first form prints the result as JSON (`solved`, `checks`, `diagnostics`) and exits 0 when the task is solved, 1 when it is not and 2 on a usage error. From Python:
+The first form prints the result as JSON (`solved`, `undecided`, `checks`, `diagnostics`) and exits 0 when the task is solved, 1 when it is not and 2 on a usage error. Each of the three `checks` is `true` when it passed, `false` when it failed, and `null` when the checker could not decide it ([`PGB007`](#codes)) and nothing that failed decided it anyway; `undecided` is `true` when a check is `null`. An undecided result proves neither that the task is solved nor that it is not: `solved` is then `false`, but a run must not score it as a failure of the model. A result recorded before `undecided` existed has no `null` check and reads as decided. From Python:
 
 ```python
 from authoring_checker import CheckResult, check_solution
 
 result: CheckResult = check_solution(task_dir, "cel", {"processes/route-sample.yaml": text})
-result.solved, result.checks["validity"], result.diagnostics
+result.solved, result.undecided, result.checks["validity"], result.diagnostics
 ```
 
 `files` maps package-relative paths to text. Only the files of the task's `outputs` are taken from it, and the start files of the task are added for every other path. A file that is not one of the `outputs` is ignored: the preamble asks for the files the task names and nothing else, and the task is checked on exactly its `outputs` with the start files ([the task format](../README.md)), so an extra file can neither replace a start file nor fail an answer. An output that `files` does not give is missing (`PGB001`) even when a start file has its path: that start file stays in the package so that the other files are checked as usual, but nothing is reported about it and no assertion or behaviour entry is run on it.

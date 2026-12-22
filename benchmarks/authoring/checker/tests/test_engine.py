@@ -10,12 +10,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import sys
 import time
 from collections.abc import Callable
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -43,6 +45,7 @@ from authoring_checker.engine import (
 from authoring_checker.instances import problem
 from authoring_checker.jsondata import Json, dumps, load_json, load_yaml, plain
 from authoring_checker.task import Case, load_task
+from authoring_checker.taskset import checker_of, judge_task_set
 
 from .conftest import (
     PROBE,
@@ -528,7 +531,7 @@ def _check(
     monkeypatch: pytest.MonkeyPatch,
     stand_in: Engine,
     files: dict[str, str] | None = None,
-) -> tuple[bool, dict[str, bool], list[dict[str, Json]]]:
+) -> tuple[bool, dict[str, bool | None], list[dict[str, Json]]]:
     monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
     task = load_task(VIAL)
     result = check_solution(
@@ -779,7 +782,7 @@ def test_a_package_the_engine_does_not_decide_in_time_is_judged_by_pgb007(
     finally:
         hanging.close()
     assert not solved
-    assert checks == {"validity": False, "assertions": False, "behaviour": False}
+    assert checks == {"validity": None, "assertions": None, "behaviour": None}
     assert [(d["code"], d["source"], d["pointer"]) for d in diagnostics] == [
         ("PGB007", "processes/check-vial.yaml", "")
     ]
@@ -808,7 +811,7 @@ def test_a_case_the_engine_does_not_evaluate_in_time_is_pgb007(
 
     solved, checks, diagnostics = _check(monkeypatch, StandIn([], PLACES, late))
     assert not solved
-    assert checks == {"validity": True, "assertions": True, "behaviour": False}
+    assert checks == {"validity": True, "assertions": True, "behaviour": None}
     assert {str(d["code"]) for d in diagnostics} == {"PGB007"}
     assert all("The checker could not decide" in str(d["message"]) for d in diagnostics)
 
@@ -834,7 +837,7 @@ PROBE_PLACES: Json = [
 
 def _probe(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stand_in: StandIn, scope: dict[str, Json]
-) -> tuple[bool, dict[str, bool], list[dict[str, Json]]]:
+) -> tuple[bool, dict[str, bool | None], list[dict[str, Json]]]:
     task, solution = probe_task(tmp_path / "probe", PATTERN_INPUT, scope)
     monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
     files = {PROBE: (solution / PROBE).read_text(encoding="utf-8")}
@@ -899,7 +902,7 @@ def test_a_membership_the_engine_does_not_decide_in_time_is_pgb007(
     stand_in = StandIn([], PROBE_PLACES, lambda _: {"outcome": "value", "value": True}, late)
     solved, checks, diagnostics = _probe(monkeypatch, tmp_path, stand_in, {"input": {"code": "a"}})
     assert not solved
-    assert checks["validity"] is True
+    assert checks == {"validity": True, "assertions": None, "behaviour": None}
     assert [(d["code"], d["pointer"]) for d in diagnostics] == [
         ("PGB007", "/spec/input"),
         ("PGB007", "/spec/steps/done/output/ok"),
@@ -1070,6 +1073,140 @@ def test_the_diagnostics_of_a_result_are_plain_data(monkeypatch: pytest.MonkeyPa
     _, _, diagnostics = _check(monkeypatch, StandIn([found], PLACES, _by_ph))
     assert diagnostics[0]["expected"] == 6.5
     assert type(diagnostics[0]["expected"]) is float
+
+
+# An undecided check proves nothing.
+
+
+def test_a_decided_failure_decides_a_check_that_has_an_undecided_case(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[None] = []
+
+    def evaluate(given: dict[str, Json]) -> Json:
+        calls.append(None)
+        if len(calls) == 1:
+            raise EngineTimeoutError("late")
+        if len(calls) == 2:
+            return {"outcome": "value", "value": True}
+        return _by_ph(given)
+
+    solved, checks, diagnostics = _check(monkeypatch, StandIn([], PLACES, evaluate))
+    assert not solved
+    assert checks == {"validity": True, "assertions": True, "behaviour": False}
+    assert _codes(diagnostics) == ["PGB007", "PGB003"]
+
+
+def test_an_undecided_result_says_so_in_its_json(monkeypatch: pytest.MonkeyPatch) -> None:
+    def late(_: dict[str, Json]) -> Json:
+        raise EngineTimeoutError("late")
+
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), StandIn([], PLACES, late))
+    task = load_task(VIAL)
+    result = check_solution(
+        VIAL, "cel", task.solution("cel"), spec_root=SPEC_ROOT, backend=PROCESSGRID
+    )
+    assert result.undecided
+    data = result.to_json()
+    assert data["undecided"] is True
+    assert data["solved"] is False
+    assert data["checks"] == {"validity": True, "assertions": True, "behaviour": None}
+
+
+MARK = "# the checker cannot decide this member\n"
+
+
+class Undecided(StandIn):
+    """The stand-in, missing its deadline on a member whose files hold `MARK`."""
+
+    def __init__(self, phase: str) -> None:
+        super().__init__([], PLACES, self.vial)
+        self.phase = phase
+        self.marked = False
+
+    def call(self, function: str, given: Json) -> Json:
+        if function == "validate":
+            assert isinstance(given, dict)
+            files = given["files"]
+            assert isinstance(files, dict)
+            self.marked = any(MARK in str(text) for text in files.values())
+            if self.marked and self.phase == "validity":
+                raise EngineTimeoutError("the engine did not answer `validate` within 5 seconds")
+        if function == "evaluate" and self.marked and self.phase == "evaluation":
+            raise EngineTimeoutError("the engine did not answer `evaluate` within 5 seconds")
+        return super().call(function, given)
+
+    @staticmethod
+    def vial(given: dict[str, Json]) -> Json:
+        """`ph < 7.0`, or `ph <= 7.0` where the expression says so."""
+        variables = given["variables"]
+        assert isinstance(variables, dict)
+        ph = variables["steps"]["value"]["measure"]["output"]["ph"]  # type: ignore[call-overload, index]
+        value = ph <= 7 if "<=" in str(given["expression"]) else ph < 7  # type: ignore[operator]
+        return {"outcome": "value", "value": value, "type": {"type": "boolean"}}
+
+
+def _undecided_task_set(tmp_path: Path, target: str) -> Path:
+    """The vial task with a reference, an alternative and a wrong solution expecting only a
+    failed behaviour; the files of `target` hold `MARK`."""
+    tasks = tmp_path / "tasks"
+    directory = tasks / "change" / VIAL.name
+    shutil.copytree(VIAL, directory)
+    shutil.rmtree(directory / "wrong" / "misspelt-field")
+    alternative = directory / "alternatives" / "alternative"
+    shutil.copytree(directory / "solutions" / "cel", alternative / "cel")
+    (alternative / "expect.yaml").write_text("check: none\n", encoding="utf-8")
+    members = {
+        "reference": directory / "solutions" / "cel",
+        "alternative": alternative / "cel",
+        "boundary": directory / "wrong" / "boundary" / "cel",
+    }
+    assert (directory / "wrong" / "boundary" / "expect.yaml").read_text() == "check: behaviour\n"
+    path = members[target] / "processes" / "check-vial.yaml"
+    path.write_text(path.read_text(encoding="utf-8") + MARK, encoding="utf-8")
+    return tasks
+
+
+@pytest.mark.parametrize("phase", ["validity", "evaluation"])
+@pytest.mark.parametrize("target", ["reference", "alternative", "boundary"])
+def test_an_undecided_member_is_never_a_verdict_of_the_task_set(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, phase: str, target: str
+) -> None:
+    tasks = _undecided_task_set(tmp_path, target)
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), Undecided(phase))
+    table = judge_task_set(tasks, "cel", checker_of(PROCESSGRID, SPEC_ROOT))
+    summary = cast("dict[str, Json]", table["summary"])
+    assert (summary["disagreements"], summary["undecided"], summary["eligible"]) == (1, 1, False)
+    rows = cast("list[dict[str, Any]]", table["tasks"])
+    members = {member["name"]: member for member in rows[0]["members"]}
+    assert sorted(members) == ["alternative", "boundary", "reference"]
+    undecided = members[target]
+    assert undecided["undecided"] is True
+    assert undecided["agrees"] is False
+    assert str(undecided["problem"]).startswith("undecided: the checker could not decide")
+    expected = (
+        {"validity": None, "assertions": None, "behaviour": None}
+        if phase == "validity"
+        else {"validity": True, "assertions": True, "behaviour": None}
+    )
+    assert undecided["checks"] == expected
+    assert all(m["agrees"] and "undecided" not in m for n, m in members.items() if n != target)
+
+
+def test_the_task_set_command_names_an_undecided_member(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tasks = _undecided_task_set(tmp_path, "boundary")
+    monkeypatch.setenv("AUTHORING_CHECKER_SPEC_ROOT", str(SPEC_ROOT))
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), Undecided("evaluation"))
+    arguments = ["task-set", "--language", "cel", "--backend", "processgrid", "--tasks", str(tasks)]
+    assert main(arguments) == 1
+    out = capsys.readouterr().out
+    assert (
+        "UNDECIDED flag-acidic-vial wrong boundary: "
+        "undecided: the checker could not decide behaviour (PGB007)"
+    ) in out
+    assert "1 disagreements, 1 of them undecided" in out
 
 
 # The command.

@@ -36,8 +36,19 @@ type Member = Callable[[Json, Json], Problem | None]
 """Whether a value is valid against a schema: where and why it is not, or None when it is."""
 
 
+UNDECIDED = "PGB007"
+"""The code of what the checker could not decide."""
+
+
 class UndecidedError(Exception):
     """The checker could not decide: what decides for it did not answer in time."""
+
+
+def _state(failed: bool, undecided: bool) -> bool | None:
+    """A check that failed is `False`; one that did not, but could not be decided, `None`."""
+    if failed:
+        return False
+    return None if undecided else True
 
 
 def undecided(error: Exception) -> str:
@@ -47,17 +58,29 @@ def undecided(error: Exception) -> str:
 
 @dataclass(frozen=True)
 class CheckResult:
-    """The result of checking a solution."""
+    """The result of checking a solution.
+
+    Each check is `True` when it passed, `False` when it failed, and `None` when the checker
+    could not decide it (`PGB007`): what decides for it did not answer in time, and nothing
+    failed that would have decided it anyway. A result with an undecided check is undecided: it
+    proves neither that the solution solves the task nor that it does not.
+    """
 
     solved: bool
     diagnostics: tuple[dict[str, Json], ...]
-    checks: Mapping[str, bool]
+    checks: Mapping[str, bool | None]
+
+    @property
+    def undecided(self) -> bool:
+        """Whether the checker could not decide a check."""
+        return any(ok is None for ok in self.checks.values())
 
     def to_json(self) -> dict[str, Json]:
         """The result as JSON data."""
         return {
             "solved": self.solved,
-            "checks": dict(self.checks),
+            "undecided": self.undecided,
+            "checks": cast("Json", dict(self.checks)),
             "diagnostics": list(self.diagnostics),
         }
 
@@ -201,7 +224,11 @@ class Checker:
                 task.outputs[0] if task.outputs else "task.yaml",
                 "",
             )
-            checks = {"validity": False, "assertions": False, "behaviour": False}
+            checks: dict[str, bool | None] = {
+                "validity": False,
+                "assertions": False,
+                "behaviour": False,
+            }
             return CheckResult(False, (diagnostic,), checks)
         missing = [
             make(
@@ -225,14 +252,23 @@ class Checker:
             validity.data.pop(path, None)
             validity.valid.discard(path)
         validity_diagnostics = sorted([*missing, *validity.diagnostics], key=sort_key)
-        valid = not any(d.get("severity") == "error" for d in validity_diagnostics)
-        assertion_diagnostics, assertions_ok = self.assertions(validity)
-        behaviour_diagnostics, behaviour_ok = self.behaviour(validity)
+        errors = [d for d in validity_diagnostics if d.get("severity") == "error"]
+        unread = any(d.get("code") == UNDECIDED for d in errors)
+        valid = _state(any(d.get("code") != UNDECIDED for d in errors), unread)
+        assertions_ok: bool | None = None
+        behaviour_ok: bool | None = None
+        assertion_diagnostics: list[JsonDiagnostic] = []
+        behaviour_diagnostics: list[JsonDiagnostic] = []
+        # A package whose validity is not decided is not read: nothing else can be decided.
+        if not unread:
+            assertion_diagnostics, assertions_ok = self.assertions(validity)
+            behaviour_diagnostics, behaviour_ok = self.behaviour(validity)
         diagnostics = _unique(
             [*validity_diagnostics, *assertion_diagnostics, *behaviour_diagnostics]
         )
         checks = {"validity": valid, "assertions": assertions_ok, "behaviour": behaviour_ok}
-        return CheckResult(all(checks.values()), tuple(diagnostics), checks)
+        solved = all(ok is True for ok in checks.values())
+        return CheckResult(solved, tuple(diagnostics), checks)
 
     def validity(self, files: Mapping[str, str]) -> Validity:
         """Read, validate and statically check the package."""
@@ -244,12 +280,13 @@ class Checker:
 
     # Assertions.
 
-    def assertions(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool]:
+    def assertions(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool | None]:
+        """The diagnostics of the assertions, and the state of their check (`CheckResult`)."""
         out: list[JsonDiagnostic] = []
-        ok = True
+        failed = undecided_ = False
         for assertion in self.task.assertions:
             if assertion.file not in validity.data:
-                ok = False
+                failed = True
                 continue
             try:
                 if assertion.op in MEANING_OPERATIONS or assertion.has_default:
@@ -259,11 +296,11 @@ class Checker:
                 else:
                     problem = _assertion_problem(assertion, validity.data[assertion.file])
             except UndecidedError as error:
-                ok = False
-                out.append(make("PGB007", undecided(error), assertion.file, assertion.pointer))
+                undecided_ = True
+                out.append(make(UNDECIDED, undecided(error), assertion.file, assertion.pointer))
                 continue
             if problem is not None:
-                ok = False
+                failed = True
                 because = assertion.because.rstrip(".")
                 out.append(
                     make(
@@ -273,22 +310,29 @@ class Checker:
                         assertion.pointer,
                     )
                 )
-        return out, ok
+        return out, _state(failed, undecided_)
 
     # Behaviour.
 
-    def behaviour(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool]:
+    def behaviour(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool | None]:
+        """The diagnostics of the behaviour entries, and the state of their check.
+
+        An entry whose diagnostics are all `PGB007` is undecided; any other diagnostic, or a
+        failure already reported, decides it.
+        """
         out: list[JsonDiagnostic] = []
-        ok = True
+        failed = undecided_ = False
         for entry in self.task.behaviour:
             found = self.behaviour_entry(entry, validity)
             if found is None:
-                ok = False
+                failed = True
                 continue
-            if found:
-                ok = False
-                out.extend(found)
-        return out, ok
+            if any(d.get("code") != UNDECIDED for d in found):
+                failed = True
+            elif found:
+                undecided_ = True
+            out.extend(found)
+        return out, _state(failed, undecided_)
 
     def behaviour_entry(self, entry: Behaviour, validity: Validity) -> list[JsonDiagnostic] | None:
         """The diagnostics of one entry; None when it fails for a reason already reported."""
