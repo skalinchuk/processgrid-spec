@@ -26,7 +26,7 @@ from .compare import CompareError, compare_run
 from .config import ConfigError, load_config, readiness_problems
 from .evidence import EvidenceError, RunSpec, recorded_answers
 from .jsonvalue import DataError, JsonObject, as_list, as_object, dumps
-from .loop import RunError, rescore, run_benchmark
+from .loop import RunError, UndecidedError, rescore, run_benchmark
 from .model import Model
 from .provenance import (
     PROVENANCE,
@@ -286,11 +286,20 @@ def _rescore_command(
         return _rescore_check(
             args.results, args.bench, checker_of(backend), recorder.secrets, stdout
         )
-    checker = checker_of(backend)
+    return _rescore_write(args, checker_of(backend), recorder, stdout)
+
+
+def _rescore_write(
+    args: argparse.Namespace, checker: CheckFunction, recorder: Recorder, stdout: TextIO
+) -> int:
+    """``rescore`` without ``--check``: write the recomputed numbers beside the run's."""
     try:
         scores = rescore(args.bench, checker, recorder)
     except EvidenceError as error:
         return _report_evidence(args.results, error, stdout)
+    except UndecidedError as error:
+        stdout.write(f"{args.results}: {error}\n")
+        return EXIT_INCOMPLETE
     path = recorder.write_scores(scores, Path(args.output).name)
     stdout.write(f"wrote {path}\n")
     _summary(scores, stdout)
@@ -328,7 +337,12 @@ def _compare_command(
     stdout.write(f"wrote {output}\n")
     for row in as_list(comparison.get("cells"), "cells"):
         cell = as_object(row, "cell")
-        if cell.get("same") is not True:
+        if cell.get("undecided") is True:
+            stdout.write(
+                f"UNDECIDED {cell.get('task')} {cell.get('model')} {cell.get('language')}: "
+                "an answer has no verdict; the cell is left out of the comparison\n"
+            )
+        elif cell.get("same") is not True:
             stdout.write(
                 f"DIFFERS {cell.get('task')} {cell.get('model')} {cell.get('language')}: "
                 f"recorded {json.dumps(cell.get('recorded'), sort_keys=True)}, "
@@ -339,11 +353,11 @@ def _compare_command(
     stdout.write(
         f"compare {args.results.name} with {args.backend} ({', '.join(served)}): "
         f"{summary.get('cells')} cells, {summary.get('same')} same, {summary.get('differ')} "
-        f"differ; solved {solved.get('recorded')} recorded, {solved.get('backend')} with "
-        f"{args.backend}; solved first {first.get('recorded')} recorded, "
-        f"{first.get('backend')} with {args.backend}\n"
+        f"differ, {summary.get('undecided')} undecided; solved {solved.get('recorded')} "
+        f"recorded, {solved.get('backend')} with {args.backend}; solved first "
+        f"{first.get('recorded')} recorded, {first.get('backend')} with {args.backend}\n"
     )
-    return EXIT_OK
+    return EXIT_OK if summary.get("undecided") == 0 else EXIT_INCOMPLETE
 
 
 def _rescore_check(
@@ -354,6 +368,9 @@ def _rescore_check(
         scores = rescore(bench, checker, Recorder(results, secrets, stream=stdout))
     except EvidenceError as error:
         return _report_evidence(results, error, stdout)
+    except UndecidedError as error:
+        stdout.write(f"{results}: {error}\n")
+        return EXIT_INCOMPLETE
     return _check_scores(results, scores, stdout)
 
 

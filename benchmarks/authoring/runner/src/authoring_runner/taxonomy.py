@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
-from .jsonvalue import DataError, as_list, as_object, as_str
+from .jsonvalue import DataError, JsonValue, as_list, as_object, as_str
 
 LANGUAGES = ("cel", "jsonata", "jmespath")
 TIERS = ("frontier", "small")
@@ -153,8 +153,18 @@ def read_round(path: Path) -> Round:
         raise TaxonomyError(f"{path}: cannot be read: {error}") from error
 
 
+def _has_verdict(path: Path) -> bool:
+    """Whether a round file holds a completed round: a stopped or failed call, or an answer the
+    checker has not decided, holds no verdict to count."""
+    try:
+        record: JsonValue = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise TaxonomyError(f"{path}: cannot be read: {error}") from error
+    return not isinstance(record, dict) or record.get("status", "ok") == "ok"
+
+
 def read_cells(results: Path) -> list[Cell]:
-    """Every cell of the run that made a call, with its rounds in order."""
+    """Every cell of the run that made a call, with its completed rounds in order."""
     recordings = results / "recordings"
     if not recordings.is_dir():
         raise TaxonomyError(f"{recordings}: no recordings")
@@ -162,6 +172,8 @@ def read_cells(results: Path) -> list[Cell]:
     for path in sorted(
         recordings.glob("*/*/*/round-*.json"), key=lambda p: (p.parent, _round_number(p))
     ):
+        if not _has_verdict(path):
+            continue
         found = read_round(path)
         key = (found.task, found.model, found.language)
         cell = cells.setdefault(key, Cell(found.task, found.model, found.language, found.tier))

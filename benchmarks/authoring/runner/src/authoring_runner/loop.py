@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .answers import extract_files
+from .checking import UNDECIDED as UNDECIDED_CODE
 from .checking import CheckFunction, CheckOutcome, run_check
 from .config import ModelConfig, Price, RunConfig, readiness_problems
 from .evidence import RunSpec, recorded_answers
@@ -24,6 +25,7 @@ from .jsonvalue import (
     as_list,
     as_object,
     as_str,
+    read_json,
 )
 from .model import CallContext, Message, Model, ModelError
 from .recording import Cell, Recorder
@@ -38,8 +40,30 @@ FEEDBACK = (
 )
 
 
+UNSCORED = "unscored"
+"""The status of a round whose answer is recorded and not yet checked."""
+UNDECIDED = "undecided"
+"""The status of a round whose answer the checker could not decide."""
+PENDING = (UNSCORED, UNDECIDED)
+"""The statuses of a round that holds a paid answer without a verdict."""
+SUSPENDED = "suspended"
+"""The status of a run stopped because the checker could not decide an answer."""
+
+
 class RunError(RuntimeError):
     """A run that cannot start or continue."""
+
+
+class UndecidedError(RunError):
+    """A re-scoring in which the checker could not decide some recorded answers."""
+
+    def __init__(self, rounds: list[str]) -> None:
+        super().__init__(
+            f"the checker could not decide {len(rounds)} recorded answers ({UNDECIDED_CODE}): "
+            + ", ".join(rounds)
+            + "; no number is given for an undecided answer"
+        )
+        self.rounds = rounds
 
 
 def utc_now() -> str:
@@ -140,7 +164,6 @@ class Runner:
         """Call the model of a cell until it solves the task or the rounds run out."""
         model_config = self.config.model(cell.model)
         price = _price(model_config)
-        task = self.tasks[cell.task_id]
         rounds = self.recorder.completed_rounds(cell)
         while len(rounds) <= self.config.correction_rounds:
             index = len(rounds)
@@ -197,9 +220,8 @@ class Runner:
                 raise _Stop("error", message) from error
             cost = meter.settle(response.input_tokens, response.output_tokens)
             extraction = extract_files(response.text)
-            outcome = run_check(self.check, task.directory, cell.language, extraction.files)
             record: JsonObject = {
-                "status": "ok",
+                "status": UNSCORED,
                 "started_at": started,
                 "finished_at": self.now(),
                 "provider": model_config.provider,
@@ -219,16 +241,71 @@ class Runner:
                     "files": dict[str, JsonValue](extraction.files),
                     "ignored": list[JsonValue](extraction.ignored),
                 },
-                "check": outcome.to_json(),
             }
+            # The answer is paid for: it is recorded before the checker sees it, so that no
+            # failure of the checker can lose it, and a continued run checks it again.
             self.recorder.write_round(cell, index, record)
+            scored = self._score(cell, index, record, extraction.files)
             self.recorder.log(
                 f"{cell.task_id}/{cell.model}/{cell.language} round {index}: "
-                f"{'solved' if outcome.solved else 'not solved'}, "
+                f"{'solved' if CheckOutcome.from_json(scored['check']).solved else 'not solved'}, "
                 f"{response.input_tokens}+{response.output_tokens} tokens, "
                 f"{cost:.6f} USD, {self.budget.total_usd:.6f} USD so far over every run"
             )
-            rounds.append(record)
+            rounds.append(scored)
+
+    def _score(
+        self, cell: Cell, index: int, record: JsonObject, files: Mapping[str, str]
+    ) -> JsonObject:
+        """Check a recorded answer and record the verdict; the round as now recorded.
+
+        A checker that cannot decide the answer stops the run before any further call: the
+        answer stays recorded as undecided, and counts in no number until a continued run checks
+        it again.
+        """
+        where = f"{cell.task_id}/{cell.model}/{cell.language} round {index}"
+        task = self.tasks[cell.task_id]
+        base = {k: v for k, v in record.items() if k not in ("check", "status")}
+        outcome = run_check(self.check, task.directory, cell.language, files)
+        if outcome.undecided:
+            self.recorder.write_round(
+                cell, index, {**base, "status": UNDECIDED, "check": outcome.to_json()}
+            )
+            raise _Stop(
+                SUSPENDED,
+                f"the checker could not decide the answer of {where} ({UNDECIDED_CODE}); the "
+                "answer is recorded and counts in no number, and no further call is made: "
+                "continue the run to check it again",
+            )
+        scored: JsonObject = {**base, "status": "ok", "check": outcome.to_json()}
+        self.recorder.write_round(cell, index, scored)
+        return scored
+
+    def settle_pending(self, plan: Sequence[Cell]) -> int:
+        """Check again every recorded answer that has no verdict yet, before any call.
+
+        Returns how many were checked; stops the run as ``_score`` does when one still cannot be
+        decided or the checker fails.
+        """
+        settled = 0
+        for cell in plan:
+            if cell.inexpressible:
+                continue
+            index = len(self.recorder.completed_rounds(cell))
+            path = self.recorder.round_path(cell, index)
+            if not path.is_file():
+                continue
+            record = as_object(read_json(path), path.name)
+            if record.get("status") not in PENDING:
+                continue
+            self.recorder.log(
+                f"{cell.task_id}/{cell.model}/{cell.language} round {index}: the recorded answer "
+                f"is {record.get('status')}; checking it again before any call"
+            )
+            files = extract_files(as_str(record.get("text"), "text")).files
+            self._score(cell, index, record, files)
+            settled += 1
+        return settled
 
     def scores(self, plan: Sequence[Cell], status: str) -> JsonObject:
         """The numbers of the run from the verdicts recorded with its rounds."""
@@ -304,6 +381,7 @@ def run_benchmark(
     )
     status, message = "complete", "every cell completed"
     try:
+        runner.settle_pending(plan)
         for cell in plan:
             if not cell.inexpressible:
                 runner.run_cell(cell)
@@ -335,7 +413,9 @@ def rescore(bench: Path, check: CheckFunction, recorder: Recorder) -> JsonObject
     No model is called. Every answer and every token count is read again from the recorded
     response body, as the run read it; a round whose recorded copies disagree with its body
     raises ``EvidenceError``. Costs are recomputed from those tokens and the prices the run was
-    configured with.
+    configured with. A round the checker cannot decide now raises ``UndecidedError``: an
+    undecided answer has no verdict, so no number is given. A round the run itself recorded
+    without a verdict (unscored or undecided) is not a completed round and is not re-scored.
     """
     run = recorder.read_run()
     if run is None:
@@ -346,13 +426,18 @@ def rescore(bench: Path, check: CheckFunction, recorder: Recorder) -> JsonObject
         raise RunError(f"run.json: {error}") from error
     answers = recorded_answers(spec, recorder)
     cell_scores: list[CellScore] = []
+    undecided: list[str] = []
     for cell in spec.plan:
         scored: list[RoundScore] = []
-        for answer in answers[cell]:
+        for index, answer in enumerate(answers[cell]):
             files = extract_files(answer.text).files
             outcome = run_check(check, _task_dir(bench, cell), cell.language, files)
+            if outcome.undecided:
+                undecided.append(f"{cell.task_id}/{cell.model}/{cell.language} round {index}")
             scored.append(RoundScore(outcome.solved, answer.input_tokens, answer.output_tokens))
         cell_scores.append(CellScore(cell, tuple(scored)))
+    if undecided:
+        raise UndecidedError(undecided)
     return score_run(
         cell_scores,
         prices=spec.prices,

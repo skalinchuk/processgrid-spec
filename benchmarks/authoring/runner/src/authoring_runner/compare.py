@@ -17,6 +17,8 @@ from .answers import extract_files
 from .checking import CheckFunction, run_check
 from .evidence import RunSpec, recorded_answers
 from .jsonvalue import DataError, JsonObject, JsonValue, as_list, as_object, read_json
+from .loop import PENDING
+from .model import ModelResponse
 from .recording import Cell, Recorder
 from .scoring import CellScore, RoundScore, score_run
 
@@ -42,6 +44,47 @@ def _codes(diagnostics: Sequence[JsonValue]) -> list[JsonValue]:
     return seen
 
 
+def _pending(recorder: Recorder, cell: Cell, index: int) -> bool:
+    """Whether the round after the completed ones holds an answer the run left without a
+    verdict: unscored, or undecided by the checker that measured it."""
+    path = recorder.round_path(cell, index)
+    if not path.is_file():
+        return False
+    return as_object(read_json(path), path.name).get("status") in PENDING
+
+
+def _recheck(
+    bench: Path,
+    check: CheckFunction,
+    recorder: Recorder,
+    cell: Cell,
+    answers: Sequence[ModelResponse],
+) -> tuple[tuple[RoundScore, ...], list[JsonValue], bool]:
+    """Check the recorded answers of a cell again: the scores of its rounds, each round beside
+    its recorded verdict, and whether an answer of the cell has no verdict."""
+    kept: list[RoundScore] = []
+    rounds: list[JsonValue] = []
+    recorded_rounds = recorder.completed_rounds(cell)
+    undecided = _pending(recorder, cell, len(recorded_rounds))
+    task_dir = bench / "tasks" / cell.family / cell.task_id
+    for index, answer in enumerate(answers):
+        files = extract_files(answer.text).files
+        outcome = run_check(check, task_dir, cell.language, files)
+        undecided = undecided or outcome.undecided
+        kept.append(RoundScore(outcome.solved, answer.input_tokens, answer.output_tokens))
+        before = recorded_rounds[index].get("check") if index < len(recorded_rounds) else None
+        found: JsonObject = {
+            "round": index,
+            "recorded": before.get("solved") is True if isinstance(before, dict) else None,
+            "backend": None if outcome.undecided else outcome.solved,
+            "codes": _codes(outcome.diagnostics),
+        }
+        if outcome.undecided:
+            found["undecided"] = True
+        rounds.append(found)
+    return tuple(kept), rounds, undecided
+
+
 def compare_run(
     bench: Path,
     check: CheckFunction,
@@ -53,6 +96,9 @@ def compare_run(
     """Compare the verdicts of ``check`` with those recorded, cell by cell, for ``languages``.
 
     Raises ``CompareError`` when the run has no recorded scores or no cell in those languages.
+    A cell with an answer that has no verdict, because the run left it undecided or unscored or
+    because ``check`` cannot decide it now, is marked ``undecided`` and counted apart: it is
+    neither the same nor different.
     """
     run = recorder.read_run()
     if run is None:
@@ -72,25 +118,12 @@ def compare_run(
     answers = recorded_answers(spec, recorder)
     scored: list[CellScore] = []
     rounds: dict[Cell, list[JsonValue]] = {}
+    undecided: set[Cell] = set()
     for cell in cells:
-        kept: list[RoundScore] = []
-        recorded_rounds = recorder.completed_rounds(cell)
-        for index, answer in enumerate(answers[cell]):
-            task_dir = bench / "tasks" / cell.family / cell.task_id
-            files = extract_files(answer.text).files
-            outcome = run_check(check, task_dir, cell.language, files)
-            kept.append(RoundScore(outcome.solved, answer.input_tokens, answer.output_tokens))
-            before = recorded_rounds[index].get("check") if index < len(recorded_rounds) else None
-            before_solved = before.get("solved") is True if isinstance(before, dict) else None
-            rounds.setdefault(cell, []).append(
-                {
-                    "round": index,
-                    "recorded": before_solved,
-                    "backend": outcome.solved,
-                    "codes": _codes(outcome.diagnostics),
-                }
-            )
-        scored.append(CellScore(cell, tuple(kept)))
+        kept, rounds[cell], open_cell = _recheck(bench, check, recorder, cell, answers[cell])
+        if open_cell:
+            undecided.add(cell)
+        scored.append(CellScore(cell, kept))
     scores = score_run(
         scored,
         prices=spec.prices,
@@ -101,28 +134,37 @@ def compare_run(
     )
     rows: list[JsonValue] = []
     differ = 0
+    decided: list[JsonObject] = []
     for cell, row in zip(cells, as_list(scores.get("cells"), "cells"), strict=True):
         mine = as_object(row, "cell")
         theirs = recorded.get(_key(mine), {})
-        same = all(mine.get(k) == theirs.get(k) for k in VERDICT)
-        differ += not same
         entry: JsonObject = {
             "task": cell.task_id,
             "model": cell.model,
             "language": cell.language,
             "recorded": {k: theirs.get(k) for k in VERDICT},
-            "backend": {k: mine.get(k) for k in VERDICT},
-            "same": same,
         }
+        if cell in undecided:
+            # An answer without a verdict, on either side, is left out of the comparison.
+            entry.update(backend=None, same=None, undecided=True, rounds=rounds.get(cell, []))
+            rows.append(entry)
+            continue
+        same = all(mine.get(k) == theirs.get(k) for k in VERDICT)
+        differ += not same
+        entry.update(backend={k: mine.get(k) for k in VERDICT}, same=same)
         if not same:
             entry["rounds"] = rounds.get(cell, [])
         rows.append(entry)
-    counts: JsonObject = {"cells": len(rows), "same": len(rows) - differ, "differ": differ}
+        decided.append(entry)
+    counts: JsonObject = {
+        "cells": len(rows),
+        "same": len(decided) - differ,
+        "differ": differ,
+        "undecided": len(rows) - len(decided),
+    }
     for name in ("solved", "solved_first"):
         counts[name] = {
-            side: sum(
-                1 for r in rows if as_object(as_object(r, "row")[side], side).get(name) is True
-            )
+            side: sum(1 for r in decided if as_object(r[side], side).get(name) is True)
             for side in ("recorded", "backend")
         }
     return {

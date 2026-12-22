@@ -25,53 +25,78 @@ PROCESSGRID = "processgrid"
 BACKENDS = (REFERENCE, PROCESSGRID)
 
 
+UNDECIDED = "PGB007"
+"""The code of a check the checker could not decide: its engine did not answer in time."""
+
+
 class CheckerUnavailableError(RuntimeError):
     """The reference checker is not installed beside the runner."""
 
 
+def _undecided(diagnostics: list[JsonValue]) -> bool:
+    return any(isinstance(d, dict) and d.get("code") == UNDECIDED for d in diagnostics)
+
+
 @dataclass(frozen=True)
 class CheckOutcome:
-    """The verdict of the checker on one answer, as plain data."""
+    """The verdict of the checker on one answer, as plain data.
+
+    An outcome is **undecided** when the checker could not decide a check of the answer: a
+    diagnostic ``PGB007``, or a result that says so itself. An undecided outcome is no verdict:
+    the answer is neither solved nor wrong until it is checked again.
+    """
 
     solved: bool
     checks: dict[str, bool]
     diagnostics: list[JsonValue]
+    undecided: bool = False
 
     def to_json(self) -> JsonObject:
         """The outcome as JSON data."""
-        return {
+        data: JsonObject = {
             "solved": self.solved,
             "checks": cast(JsonValue, dict(self.checks)),
             "diagnostics": self.diagnostics,
         }
+        if self.undecided:
+            data["undecided"] = True
+        return data
 
     @staticmethod
     def from_json(value: JsonValue) -> CheckOutcome:
         """Read an outcome written by ``to_json``."""
         data = as_object(value, "check")
         checks = as_object(data.get("checks", {}), "check.checks")
-        diagnostics = data.get("diagnostics", [])
+        found = data.get("diagnostics", [])
+        diagnostics = found if isinstance(found, list) else []
         return CheckOutcome(
             solved=data.get("solved") is True,
             checks={k: v is True for k, v in checks.items()},
-            diagnostics=diagnostics if isinstance(diagnostics, list) else [],
+            diagnostics=diagnostics,
+            undecided=data.get("undecided") is True or _undecided(diagnostics),
         )
 
 
 def run_check(
     check: CheckFunction, task_dir: Path, language: str, files: Mapping[str, str]
 ) -> CheckOutcome:
-    """Call the checker and copy its result into plain data."""
+    """Call the checker and copy its result into plain data.
+
+    The outcome is undecided when the result has a diagnostic ``PGB007``, or an attribute
+    ``undecided`` that is true.
+    """
     result = check(task_dir, language, files)
     solved = getattr(result, "solved", None)
     if not isinstance(solved, bool):
         raise TypeError("the checker returned no boolean 'solved'")
     checks = to_json(getattr(result, "checks", {}))
-    diagnostics = to_json(getattr(result, "diagnostics", ()))
+    found = to_json(getattr(result, "diagnostics", ()))
+    diagnostics = found if isinstance(found, list) else []
     return CheckOutcome(
         solved=solved,
         checks={k: v is True for k, v in as_object(checks, "checks").items()},
-        diagnostics=diagnostics if isinstance(diagnostics, list) else [],
+        diagnostics=diagnostics,
+        undecided=getattr(result, "undecided", False) is True or _undecided(diagnostics),
     )
 
 
