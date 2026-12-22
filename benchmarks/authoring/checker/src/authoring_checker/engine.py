@@ -6,7 +6,8 @@ wheel: its `uv.lock` holds both, and is the one place they are read from. The ch
 project's command once and speaks to it by the
 protocol of JSON lines described in the benchmark's README: each request names a function of
 `processgrid.checking` — `validate`, `scopes` or `evaluate` — and gives it the `given` of a
-conformance case; the answer is what such a case expects of an engine.
+conformance case, and the answer is what such a case expects of an engine; or it asks `admits`
+whether the engine's validation admits a value under a type.
 
 With this backend a solution is checked so:
 
@@ -19,7 +20,12 @@ With this backend a solution is checked so:
   `member` when the string is the value of a member inside the place, and of the place's form
   otherwise, with the variables the case gives, typed by the place (and by the task's `types`
   where the engine does not know a type), `steps` narrowed to the steps the case gives.
-- **Assertions** are this checker's, as with every backend.
+- **Membership.** Whether a value is valid against a type — the values of a case against the
+  types of their scopes, and the values of the assertions `accepts` and `rejects` against a type
+  of the solution — is asked of the engine (`admits`), so that no pattern of a solution is ever
+  matched outside it and its deadline.
+- **Assertions** are this checker's, as with every backend; the membership they need is the
+  engine's.
 
 Each request has a deadline, `AUTHORING_CHECKER_ENGINE_TIMEOUT` seconds (`DEFAULT_TIMEOUT` when
 the variable is not set); starting the engine, its first request included, has
@@ -55,12 +61,15 @@ import yaml
 from authoring_checker.check import (
     Checker,
     CheckResult,
+    UndecidedError,
     Validity,
     disagreement,
     narrow,
     rename_item,
     render,
+    undecided,
 )
+from authoring_checker.instances import Problem
 from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
 from authoring_checker.report import JsonDiagnostic, make
 from authoring_checker.task import Behaviour, Case
@@ -82,7 +91,7 @@ class BackendError(RuntimeError):
     """The engine cannot be used: its pin, its wheel or its process is not as it must be."""
 
 
-class EngineTimeoutError(BackendError):
+class EngineTimeoutError(BackendError, UndecidedError):
     """The engine did not answer a request within its deadline; it has been killed."""
 
 
@@ -514,7 +523,7 @@ class EngineChecker(Checker):
             (p for p in self.task.outputs if p in self.returned),
             self.task.outputs[0] if self.task.outputs else "task.yaml",
         )
-        return make("PGB007", _undecided(error), source, "")
+        return make("PGB007", undecided(error), source, "")
 
     def validity(self, files: Mapping[str, str]) -> Validity:
         """Validate the package with the engine and read its places of expressions.
@@ -572,6 +581,27 @@ class EngineChecker(Checker):
             )
         return out
 
+    def member(self, value: Json, schema: Json) -> Problem | None:
+        """Whether the engine admits a value under a type: where and why not, or None.
+
+        Raises `EngineTimeoutError` when the engine does not decide within its deadline.
+        """
+        try:
+            result = engine_for(self.spec_root).call("admits", {"schema": schema, "value": value})
+        except RejectedError as error:
+            return Problem("", f"the type cannot be checked: {error}")
+        valid = result.get("valid") if isinstance(result, dict) else None
+        if not isinstance(valid, bool) or not isinstance(result, dict):
+            raise BackendError(f"the engine's membership gave no verdict: {result!r}")
+        if valid:
+            return None
+        found = result.get("diagnostics")
+        first = found[0] if isinstance(found, list) and found else None
+        if not isinstance(first, dict):
+            return Problem("", "the engine does not admit the value")
+        message = str(first.get("message")).rstrip(".")
+        return Problem(str(first.get("pointer") or ""), f"{first.get('code')}: {message}")
+
     def behaviour_entry(self, entry: Behaviour, validity: Validity) -> list[JsonDiagnostic] | None:
         """The diagnostics of one entry; None when it fails for a reason already reported."""
         if entry.file not in validity.valid:
@@ -600,10 +630,13 @@ class EngineChecker(Checker):
         # variable whose type the engine does not know.
         derived = {name: schema for name, schema in place.variables.items() if schema != {}}
         schemas: dict[str, Json] = {**place.variables, **entry.types, **derived}
-        for case in entry.cases:
-            unfit = disagreement(case, schemas)
-            if unfit is not None:
-                return [make("PGB005", unfit, entry.file, entry.pointer)]
+        try:
+            for case in entry.cases:
+                unfit = disagreement(case, schemas, self.member)
+                if unfit is not None:
+                    return [make("PGB005", unfit, entry.file, entry.pointer)]
+        except EngineTimeoutError as error:
+            return [make("PGB007", undecided(error), entry.file, entry.pointer)]
         form = place.form
         if entry.pointer != place.pointer:
             parent = entry.pointer.rsplit("/", 1)[0]
@@ -637,7 +670,7 @@ class EngineChecker(Checker):
         except RejectedError as error:
             return ("PGB005", f"The case with {shown} cannot be checked: {error}")
         except EngineTimeoutError as error:
-            return ("PGB007", _undecided(error))
+            return ("PGB007", undecided(error))
         outcome = result.get("outcome") if isinstance(result, dict) else None
         if not isinstance(result, dict) or outcome not in (
             "value",
@@ -671,11 +704,6 @@ def _innermost(places: list[Place], pointer: str) -> Place | None:
     """The innermost place that holds the location `pointer`."""
     holding = [p for p in places if pointer == p.pointer or pointer.startswith(p.pointer + "/")]
     return max(holding, key=lambda p: len(p.pointer), default=None)
-
-
-def _undecided(error: EngineTimeoutError) -> str:
-    """The message of `PGB007`: the checker, not the solution, failed to decide."""
-    return f"The checker could not decide: {error}. This is not a mistake of the solution."
 
 
 def _first(result: Mapping[str, Json]) -> str:

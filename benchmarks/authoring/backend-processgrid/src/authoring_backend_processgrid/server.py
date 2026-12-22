@@ -5,7 +5,12 @@ A request is ``{"id": ID, "function": NAME, "given": VALUE}``. ``NAME`` is one o
 - ``describe``: no ``given``; the answer is ``{"engine": "processgrid", "version": V}``, the
   version of the engine installed in this environment;
 - ``validate``, ``evaluate`` and ``scopes``: the functions of ``processgrid.checking``, called
-  with ``given``, the ``given`` of a conformance case.
+  with ``given``, the ``given`` of a conformance case;
+- ``admits``: ``given`` is ``{"schema": S, "value": V}``, a self-contained type and a value; the
+  answer is ``{"valid": B, "diagnostics": [...]}``, whether the engine's validation of values
+  against a type admits ``V`` under ``S``, with its diagnostics (pointers into ``V``). It is the
+  validation the engine applies to the values of a manifest, its portable patterns included, so
+  that the checker never matches a pattern of a solution itself.
 
 The answer is one line, ``{"id": ID, "result": VALUE}``, or ``{"id": ID, "error": {"kind": K,
 "message": M}}``: ``rejected`` when the engine raised ``ValueError`` (the case format rejects the
@@ -24,7 +29,7 @@ from decimal import Decimal
 from importlib import metadata
 from typing import Any, TextIO, cast
 
-from processgrid import checking
+from processgrid import _spec, checking
 
 type Json = bool | int | Decimal | str | list[Json] | dict[str, Json] | None
 
@@ -43,6 +48,25 @@ def _scopes(given: Json) -> Json:
     return cast("Json", checking.scopes(cast("Any", given)))
 
 
+TYPE_URI = "urn:processgrid:benchmark:type"
+"""The name the type of ``admits`` is given: a type is self-contained, so nothing refers to it."""
+
+
+def _admits(given: Json) -> Json:
+    if not isinstance(given, dict) or set(given) != {"schema", "value"}:
+        raise ValueError("the given of admits is an object of a schema and a value")
+    schema = given["schema"]
+    if not isinstance(schema, dict | bool):
+        raise ValueError("the schema of admits is an object or a boolean")
+    found = _spec.schema_set().validate_value(given["value"], {TYPE_URI: schema}, TYPE_URI)
+    if found is None:
+        raise ValueError("the schema of admits has a reference that does not resolve")
+    return {
+        "valid": not found,
+        "diagnostics": [cast("Json", diagnostic.to_json()) for diagnostic in found],
+    }
+
+
 def _describe(_given: Json) -> Json:
     return {"engine": ENGINE, "version": metadata.version(ENGINE)}
 
@@ -52,6 +76,7 @@ FUNCTIONS: dict[str, Callable[[Json], Json]] = {
     "validate": _validate,
     "evaluate": _evaluate,
     "scopes": _scopes,
+    "admits": _admits,
 }
 
 

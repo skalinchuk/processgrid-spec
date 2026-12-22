@@ -8,16 +8,20 @@ the one the lock pins, or a pin that cannot be read, makes them fail with the ca
 
 from __future__ import annotations
 
+import json
+import time
+from pathlib import Path
 from typing import cast
 
 import pytest
 
 from authoring_checker.backends import PROCESSGRID
+from authoring_checker.cli import main
 from authoring_checker.engine import BackendError, engine_for, project_of, read_pin, unavailable
 from authoring_checker.jsondata import Json
 from authoring_checker.taskset import checker_of, judge_task_set
 
-from .conftest import SPEC_ROOT, TASKS
+from .conftest import SLOW_PATTERN, SLOW_VALUE, SPEC_ROOT, TASKS, probe_task
 
 
 def _reason() -> str | None:
@@ -94,3 +98,32 @@ def test_the_engine_disagrees_with_the_task_set_only_where_a_task_is_wrong() -> 
     assert found == KNOWN
     summary = cast("dict[str, dict[str, int]]", table["summary"])
     assert summary["pairs"]["judged"] == summary["pairs"]["agree"] > 0
+
+
+def test_a_submitted_pattern_is_matched_in_the_engine_within_the_deadline(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # A backtracking matcher takes exponential time on SLOW_VALUE; the engine's does not.
+    input_type: dict[str, Json] = {
+        "type": "object",
+        "properties": {"code": {"type": "string", "pattern": SLOW_PATTERN}},
+        "required": ["code"],
+        "additionalProperties": False,
+    }
+    task, solution = probe_task(tmp_path / "probe", input_type, {"input": {"code": SLOW_VALUE}})
+    engine = engine_for(SPEC_ROOT)
+    engine.call("scopes", {"manifests": {"a.yaml": {}}})  # started: its start is not timed
+    capsys.readouterr()
+    began = time.monotonic()
+    status = main(
+        [str(task), "--language", "cel", "--solution", str(solution), "--backend", "processgrid"]
+    )
+    elapsed = time.monotonic() - began
+    assert elapsed < engine.timeout
+    assert status == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["checks"] == {"validity": True, "assertions": True, "behaviour": False}
+    assert [(d["code"], d["pointer"]) for d in result["diagnostics"]] == [
+        ("PGB005", "/spec/steps/done/output/ok")
+    ]
+    assert "PGS014" in result["diagnostics"][0]["message"]

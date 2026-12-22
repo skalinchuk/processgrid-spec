@@ -50,3 +50,66 @@ def write_task(directory: Path, task: Mapping[str, Json], files: Mapping[str, st
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
     return directory
+
+
+SLOW_PATTERN = "^(a+)+$"
+"""A nested repetition: a backtracking matcher takes exponential time on a string it rejects."""
+SLOW_VALUE = "a" * 40 + "!"
+"""A string the slow pattern rejects only after exponential time in a backtracking matcher."""
+PROBE = "processes/probe.yaml"
+
+
+def probe_task(
+    directory: Path, input_type: Mapping[str, Json], scope: Mapping[str, Json], **extra: Json
+) -> tuple[Path, Path]:
+    """A task whose process has the input type `input_type` and a behaviour case of `scope`.
+
+    The process gives `ok: ${ input.code == 'a' }`; the case expects `true`, and the task asserts
+    that the input type rejects `{"code": SLOW_VALUE}`. Returns the task directory and the
+    directory of its solution.
+    """
+    process = {
+        "apiVersion": "processgrid/v1alpha1",
+        "kind": "Process",
+        "metadata": {"name": "probe", "version": "1.0.0"},
+        "spec": {
+            "input": dict(input_type),
+            "output": {
+                "type": "object",
+                "properties": {"ok": {"type": "boolean"}},
+                "required": ["ok"],
+                "additionalProperties": False,
+            },
+            "start": "done",
+            "steps": {"done": {"kind": "end", "output": {"ok": "${ input.code == 'a' }"}}},
+        },
+    }
+    task: dict[str, Json] = {
+        "id": "probe",
+        "family": "create",
+        "title": "A probe of the checker",
+        "expressions": True,
+        "outputs": [PROBE],
+        "checks": {
+            "assertions": [
+                {
+                    "file": PROBE,
+                    "pointer": "/spec/input",
+                    "op": "rejects",
+                    "value": {"code": SLOW_VALUE},
+                    "because": "The input type rejects a code that is not all a",
+                }
+            ],
+            "behaviour": [
+                {
+                    "file": PROBE,
+                    "pointer": "/spec/steps/done/output/ok",
+                    "cases": [{"scope": dict(scope), "expect": True}],
+                }
+            ],
+        },
+        **extra,
+    }
+    solution = f"solutions/cel/{PROBE}"
+    root = write_task(directory, task, {solution: dump(process)})
+    return root, root / "solutions" / "cel"

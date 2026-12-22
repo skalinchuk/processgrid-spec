@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
@@ -14,7 +14,7 @@ from authoring_checker.backends import PROCESSGRID, REFERENCE, serves
 from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.expressions.cel.nodes import path_of
 from authoring_checker.inference import REQUIRED_NAMES, fits, kind_of_result
-from authoring_checker.instances import problem
+from authoring_checker.instances import Problem, problem
 from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
 from authoring_checker.languages import (
     LANGUAGES,
@@ -31,6 +31,18 @@ from authoring_checker.task import Assertion, Behaviour, Case, Task, load_task
 
 MANIFEST_SUFFIXES = (".yaml", ".yml")
 SCOPE_NAMES = ("input", "state", "steps")
+
+type Member = Callable[[Json, Json], Problem | None]
+"""Whether a value is valid against a schema: where and why it is not, or None when it is."""
+
+
+class UndecidedError(Exception):
+    """The checker could not decide: what decides for it did not answer in time."""
+
+
+def undecided(error: Exception) -> str:
+    """The message of `PGB007`: the checker, not the solution, failed to decide."""
+    return f"The checker could not decide: {error}. This is not a mistake of the solution."
 
 
 @dataclass(frozen=True)
@@ -221,6 +233,10 @@ class Checker:
         """Read, validate and statically check the package."""
         return check_files(files, self.language_name, self.spec_root, given_scopes(self.task))
 
+    def member(self, value: Json, schema: Json) -> Problem | None:
+        """Whether a value is valid against a schema of the package or the task: `Member`."""
+        return problem(value, schema)
+
     # Assertions.
 
     def assertions(self, validity: Validity) -> tuple[list[JsonDiagnostic], bool]:
@@ -230,10 +246,15 @@ class Checker:
             if assertion.file not in validity.data:
                 ok = False
                 continue
-            if assertion.op in MEANING_OPERATIONS or assertion.has_default:
-                problem = meaning_problem(assertion, validity.data)
-            else:
-                problem = _assertion_problem(assertion, validity.data[assertion.file])
+            try:
+                if assertion.op in MEANING_OPERATIONS or assertion.has_default:
+                    problem = meaning_problem(assertion, validity.data, self.member)
+                else:
+                    problem = _assertion_problem(assertion, validity.data[assertion.file])
+            except UndecidedError as error:
+                ok = False
+                out.append(make("PGB007", undecided(error), assertion.file, assertion.pointer))
+                continue
             if problem is not None:
                 ok = False
                 because = assertion.because.rstrip(".")
@@ -292,7 +313,7 @@ class Checker:
         # scopes the checker does not derive, and never hide a contract of the model's own.
         schemas: dict[str, Json] = {**entry.types, **(site.scope or {})}
         for case in entry.cases:
-            unfit = disagreement(case, schemas)
+            unfit = disagreement(case, schemas, self.member)
             if unfit is not None:
                 return [make("PGB005", unfit, entry.file, entry.pointer)]
         out: list[JsonDiagnostic] = []
@@ -345,10 +366,11 @@ class Checker:
         return None
 
 
-def disagreement(case: Case, schemas: Mapping[str, Json]) -> str | None:
+def disagreement(case: Case, schemas: Mapping[str, Json], member: Member = problem) -> str | None:
     """Why the values of a case do not have the types of their scopes, or None when they do.
 
-    Of `steps`, only the steps the scope declares are compared: a case may give more.
+    Of `steps`, only the steps the scope declares are compared: a case may give more. `member`
+    decides whether a value is valid against its type.
     """
     values = rename_item(dict(case.scope), schemas)
     for name, value in sorted(values.items()):
@@ -362,7 +384,7 @@ def disagreement(case: Case, schemas: Mapping[str, Json]) -> str | None:
         else:
             pairs = [(name, value, schema)]
         for where, item, expected in pairs:
-            found = problem(item, expected)
+            found = member(item, expected)
             if found is not None:
                 at = where + "".join(
                     f"[{t}]" if isinstance(t, int) else f".{t}" for t in _tokens(found.pointer)

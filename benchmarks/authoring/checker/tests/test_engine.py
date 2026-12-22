@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from authoring_checker import check_solution
+from authoring_checker import check_solution, instances
 from authoring_checker import engine as engine_module
 from authoring_checker.backends import PROCESSGRID, REFERENCE, backend_for, serves
 from authoring_checker.cli import main
@@ -39,10 +39,19 @@ from authoring_checker.engine import (
     unavailable,
     validation_given,
 )
+from authoring_checker.instances import problem
 from authoring_checker.jsondata import Json
 from authoring_checker.task import Case, load_task
 
-from .conftest import SPEC_ROOT, TASKS, assert_diagnostics
+from .conftest import (
+    PROBE,
+    SLOW_PATTERN,
+    SLOW_VALUE,
+    SPEC_ROOT,
+    TASKS,
+    assert_diagnostics,
+    probe_task,
+)
 
 FAKE = Path(__file__).with_name("fake_engine.py")
 VIAL = TASKS / "change" / "flag-acidic-vial"
@@ -412,20 +421,49 @@ def test_the_engine_of_a_checkout_has_the_deadline_of_the_environment(
 
 
 type Evaluate = Callable[[dict[str, Json]], Json]
+type Admits = Callable[[Json, Json], Json]
 
 
 class StandIn(Engine):
     """Answers as the engine would, from fixed validation, places and an evaluation function."""
 
-    def __init__(self, diagnostics: list[Json], places: Json, evaluate: Evaluate) -> None:
+    def __init__(
+        self,
+        diagnostics: list[Json],
+        places: Json,
+        evaluate: Evaluate,
+        admits: Admits | None = None,
+    ) -> None:
         super().__init__([], Pin("0.1.0", DIGEST, None))
         self.diagnostics = diagnostics
         self.places = places
         self.evaluate = evaluate
+        self.admits = admits or self.reference
         self.requests: list[tuple[str, Json]] = []
+
+    @staticmethod
+    def reference(value: Json, schema: Json) -> Json:
+        """The engine's membership, decided here by the reference's."""
+        found = problem(value, schema)
+        if found is None:
+            return {"valid": True, "diagnostics": []}
+        return {
+            "valid": False,
+            "diagnostics": [
+                {
+                    "code": "PGS099",
+                    "severity": "error",
+                    "pointer": found.pointer,
+                    "message": f"{found.reason}.",
+                }
+            ],
+        }
 
     def call(self, function: str, given: Json) -> Json:
         self.requests.append((function, given))
+        if function == "admits":
+            assert isinstance(given, dict)
+            return self.admits(given["value"], given["schema"])
         if function == "validate":
             outcome = "invalid" if self.diagnostics else "valid"
             return {"outcome": outcome, "diagnostics": self.diagnostics}
@@ -772,6 +810,139 @@ def test_a_case_the_engine_does_not_evaluate_in_time_is_pgb007(
     assert checks == {"validity": True, "assertions": True, "behaviour": False}
     assert {str(d["code"]) for d in diagnostics} == {"PGB007"}
     assert all("The checker could not decide" in str(d["message"]) for d in diagnostics)
+
+
+# Membership: the engine decides whether a value is valid against a type.
+
+PATTERN_INPUT: dict[str, Json] = {
+    "type": "object",
+    "properties": {"code": {"type": "string", "pattern": SLOW_PATTERN}},
+    "required": ["code"],
+    "additionalProperties": False,
+}
+PROBE_PLACES: Json = [
+    {
+        "manifest": PROBE,
+        "pointer": "/spec/steps/done/output",
+        "variables": {"input": PATTERN_INPUT, "steps": {}},
+        "requires": None,
+        "form": "manifest-string",
+    }
+]
+
+
+def _probe(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stand_in: StandIn, scope: dict[str, Json]
+) -> tuple[bool, dict[str, bool], list[dict[str, Json]]]:
+    task, solution = probe_task(tmp_path / "probe", PATTERN_INPUT, scope)
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
+    files = {PROBE: (solution / PROBE).read_text(encoding="utf-8")}
+    result = check_solution(task, "cel", files, spec_root=SPEC_ROOT, backend=PROCESSGRID)
+    assert_diagnostics(result.diagnostics)
+    return result.solved, dict(result.checks), list(result.diagnostics)
+
+
+def _no_pattern_here(pattern: str) -> str:
+    raise AssertionError(f"the pattern {pattern} was matched outside the engine")
+
+
+def test_the_engine_decides_every_membership_and_no_pattern_is_matched_here(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    asked: list[tuple[Json, Json]] = []
+
+    def admits(value: Json, schema: Json) -> Json:
+        asked.append((value, schema))
+        valid = not (isinstance(value, dict) and value.get("code") == SLOW_VALUE)
+        return {
+            "valid": valid,
+            "diagnostics": []
+            if valid
+            else [
+                {
+                    "code": "PGS014",
+                    "severity": "error",
+                    "pointer": "/code",
+                    "message": "String does not match the required pattern.",
+                }
+            ],
+        }
+
+    stand_in = StandIn([], PROBE_PLACES, lambda _: {"outcome": "value", "value": True}, admits)
+    monkeypatch.setattr(instances, "portable_regex", _no_pattern_here)
+    solved, checks, diagnostics = _probe(monkeypatch, tmp_path, stand_in, {"input": {"code": "a"}})
+    assert (solved, checks, diagnostics) == (
+        True,
+        {"validity": True, "assertions": True, "behaviour": True},
+        [],
+    )
+    # The assertion `rejects` and the case's input, each against the type of the solution.
+    assert asked == [({"code": SLOW_VALUE}, PATTERN_INPUT), ({"code": "a"}, PATTERN_INPUT)]
+    solved, _, diagnostics = _probe(
+        monkeypatch, tmp_path, stand_in, {"input": {"code": SLOW_VALUE}}
+    )
+    assert not solved
+    assert [(d["code"], d["pointer"]) for d in diagnostics] == [
+        ("PGB005", "/spec/steps/done/output/ok")
+    ]
+    message = str(diagnostics[0]["message"])
+    assert "at input.code, PGS014: String does not match the required pattern." in message
+
+
+def test_a_membership_the_engine_does_not_decide_in_time_is_pgb007(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def late(_value: Json, _schema: Json) -> Json:
+        raise EngineTimeoutError("the engine did not answer `admits` within 5 seconds")
+
+    stand_in = StandIn([], PROBE_PLACES, lambda _: {"outcome": "value", "value": True}, late)
+    solved, checks, diagnostics = _probe(monkeypatch, tmp_path, stand_in, {"input": {"code": "a"}})
+    assert not solved
+    assert checks["validity"] is True
+    assert [(d["code"], d["pointer"]) for d in diagnostics] == [
+        ("PGB007", "/spec/input"),
+        ("PGB007", "/spec/steps/done/output/ok"),
+    ]
+    assert all("did not answer `admits`" in str(d["message"]) for d in diagnostics)
+    assert not any(f == "evaluate" for f, _ in stand_in.requests)
+
+
+@pytest.mark.parametrize(
+    ("answer", "reason"),
+    [
+        ({"valid": False, "diagnostics": []}, "the engine does not admit the value"),
+        (
+            {"valid": False, "diagnostics": [{"code": "PGS016", "message": "Too small."}]},
+            "PGS016: Too small",
+        ),
+    ],
+)
+def test_a_value_the_engine_does_not_admit_has_its_reason(
+    monkeypatch: pytest.MonkeyPatch, answer: Json, reason: str
+) -> None:
+    stand_in = StandIn([], [], _by_ph, lambda _value, _schema: answer)
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
+    found = EngineChecker(load_task(VIAL), "cel", SPEC_ROOT).member(1, {"minimum": 2})
+    assert found is not None
+    assert (found.pointer, found.reason) == ("", reason)
+
+
+def test_a_type_the_engine_rejects_admits_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    def rejected(_value: Json, _schema: Json) -> Json:
+        raise RejectedError("a reference does not resolve")
+
+    stand_in = StandIn([], [], _by_ph, rejected)
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
+    found = EngineChecker(load_task(VIAL), "cel", SPEC_ROOT).member(1, {"$ref": "#/x"})
+    assert found is not None
+    assert found.reason == "the type cannot be checked: a reference does not resolve"
+
+
+def test_a_membership_without_a_verdict_is_a_broken_engine(monkeypatch: pytest.MonkeyPatch) -> None:
+    stand_in = StandIn([], [], _by_ph, lambda _value, _schema: {"valid": "maybe"})
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
+    with pytest.raises(BackendError, match="membership gave no verdict"):
+        EngineChecker(load_task(VIAL), "cel", SPEC_ROOT).member(1, {})
 
 
 # The command.
