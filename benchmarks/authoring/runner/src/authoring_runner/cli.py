@@ -18,8 +18,10 @@ from .checking import (
     REFERENCE,
     CheckerUnavailableError,
     CheckFunction,
+    checker_errors,
     describe_checker,
     load_checker,
+    preflight_checker,
 )
 from .committed import Checks, check_committed
 from .compare import CompareError, compare_run
@@ -144,14 +146,26 @@ def main(
     git: Git = run_git,
     command: CommandRunner = run_command,
     describe: Callable[[str, Path], JsonObject] = describe_checker,
+    preflight: Callable[[str, Path], JsonObject] = preflight_checker,
 ) -> int:
     """Run a command; the keyword arguments stand in for the world in tests.
 
-    ``check`` stands in for the checker of every backend.
+    ``check`` stands in for the checker of every backend; ``preflight`` for the check, before a
+    run calls any model, that its checker can be used.
     """
     stdout = out if out is not None else sys.stdout
     stderr = err if err is not None else sys.stderr
     args = _parser().parse_args(argv)
+    refused: tuple[type[Exception], ...] = (
+        ConfigError,
+        TaskError,
+        RunError,
+        CheckerUnavailableError,
+        DataError,
+        ProvenanceError,
+        # The checker's own error of an engine that cannot be used.
+        *checker_errors(),
+    )
     try:
         if args.command == "config":
             config = load_config(args.config)
@@ -195,6 +209,8 @@ def main(
             )
             for m in config.models
         }
+        # Before anything is paid for: the checker must be able to check the answers.
+        ready = preflight(args.backend, bench)
         provenance = record_start(
             bench,
             args.results,
@@ -203,19 +219,15 @@ def main(
             git=git,
             checker=describe(args.backend, bench),
         )
-        recorder.log(f"run at tree {provenance.tree} of the repository, checked by {args.backend}")
+        recorder.log(
+            f"run at tree {provenance.tree} of the repository, checked by {args.backend} "
+            f"({json.dumps(ready, sort_keys=True)})"
+        )
         outcome = run_benchmark(
             config, bench, tasks=tasks, models=models, check=checker, recorder=recorder
         )
         _summary(outcome.scores, stdout)
-    except (
-        ConfigError,
-        TaskError,
-        RunError,
-        CheckerUnavailableError,
-        DataError,
-        ProvenanceError,
-    ) as error:
+    except refused as error:
         stderr.write(f"authoring-run: {error}\n")
         return EXIT_USAGE
     return EXIT_OK if outcome.status == "complete" else EXIT_INCOMPLETE

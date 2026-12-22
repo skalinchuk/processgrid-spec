@@ -259,14 +259,24 @@ class Runner:
     ) -> JsonObject:
         """Check a recorded answer and record the verdict; the round as now recorded.
 
-        A checker that cannot decide the answer stops the run before any further call: the
-        answer stays recorded as undecided, and counts in no number until a continued run checks
-        it again.
+        A checker that fails, or that cannot decide the answer, stops the run before any further
+        call: the answer stays recorded, unscored or undecided, and counts in no number until a
+        continued run checks it again; it is never bought again.
         """
         where = f"{cell.task_id}/{cell.model}/{cell.language} round {index}"
         task = self.tasks[cell.task_id]
-        base = {k: v for k, v in record.items() if k not in ("check", "status")}
-        outcome = run_check(self.check, task.directory, cell.language, files)
+        base = {k: v for k, v in record.items() if k not in ("check", "status", "scorer_error")}
+        try:
+            outcome = run_check(self.check, task.directory, cell.language, files)
+        except Exception as error:  # whatever fails in the checker, the paid answer is kept
+            message = (
+                f"the checker failed at {where}: {type(error).__name__}: {error}; the answer is "
+                "recorded and is checked again when the run is continued"
+            )
+            self.recorder.write_round(
+                cell, index, {**base, "status": UNSCORED, "scorer_error": message}
+            )
+            raise _Stop("error", message) from error
         if outcome.undecided:
             self.recorder.write_round(
                 cell, index, {**base, "status": UNDECIDED, "check": outcome.to_json()}

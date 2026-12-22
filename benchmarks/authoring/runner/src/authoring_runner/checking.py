@@ -153,3 +153,42 @@ def describe_checker(backend: str, bench: Path) -> JsonObject:
         raise CheckerUnavailableError(str(error)) from error
     data = cast(JsonValue, pin.to_json())
     return {"backend": backend, "languages": list(served), "engine": data}
+
+
+def checker_errors() -> tuple[type[Exception], ...]:
+    """The errors that say a checker cannot be used: ``CheckerUnavailableError``, and the
+    ``BackendError`` the checker raises for an engine that cannot be used, when the checker is
+    installed."""
+    try:
+        engine = importlib.import_module(f"{CHECKER_MODULE}.engine")
+    except ImportError:
+        return (CheckerUnavailableError,)
+    found = getattr(engine, "BackendError", None)
+    if isinstance(found, type) and issubclass(found, Exception):
+        return (CheckerUnavailableError, found)
+    return (CheckerUnavailableError,)
+
+
+def preflight_checker(backend: str, bench: Path) -> JsonObject:
+    """Make sure the checker of a backend can check answers here, before anything is paid for.
+
+    For ``reference``: the checker is installed. For ``processgrid``: the engine of the checkout's
+    backend project is usable, its wheel present with the SHA-256 the lock pins; it starts, and
+    the version it reports is the pinned one. The engine stays started for the checks that
+    follow. Returns what the engine says of itself (``describe``); raises
+    ``CheckerUnavailableError`` naming the cause otherwise.
+    """
+    load_checker(backend)
+    if backend == REFERENCE:
+        return {"backend": REFERENCE}
+    engine = _module(f"{CHECKER_MODULE}.engine")
+    spec = _module(f"{CHECKER_MODULE}.spec")
+    try:
+        root = cast(Callable[[Path], Path], spec.find_spec_root)(bench)
+        running = cast(Callable[[Path], Any], engine.engine_for)(root)
+        described = cast(JsonValue, running.call("describe", None))
+    except Exception as error:  # the checker's errors of a pin, a wheel or a process
+        raise CheckerUnavailableError(
+            f"the {backend} backend cannot check answers here: {error}"
+        ) from error
+    return {"backend": backend, "engine": to_json(described)}

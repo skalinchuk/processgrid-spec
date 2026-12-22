@@ -29,6 +29,11 @@ def describe(backend: str, _bench: Path) -> JsonObject:
     return dict(ENGINE) if backend == "processgrid" else {"backend": "reference"}
 
 
+def preflight(backend: str, _bench: Path) -> JsonObject:
+    """A stand-in for ``preflight_checker`` that starts no engine."""
+    return {"backend": backend}
+
+
 class StrictChecker(StubChecker):
     """Like the stub, but rejects every answer of the task ``route-sample`` in CEL."""
 
@@ -50,7 +55,7 @@ def _run(tmp_path: Path, bench: Path, *more: str) -> Path:
     results = tmp_path / "results"
     code, _, err = run_cli(
         "run", "--config", str(config), "--bench", str(bench), "--results", str(results), *more,
-        check=StubChecker(), describe=describe,
+        check=StubChecker(), describe=describe, preflight=preflight,
     )  # fmt: skip
     assert code == 0, err
     return results
