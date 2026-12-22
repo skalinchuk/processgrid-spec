@@ -183,7 +183,10 @@ def _engine(arguments: Sequence[str]) -> int:
     parser.parse_args(arguments)
     project = project_of(find_spec_root())
     pin = read_pin(project)
-    print(f"processgrid {pin.version}, sha256 {pin.sha256}, from {pin.to_json()['source']}")  # noqa: T201
+    print(  # noqa: T201
+        f"processgrid {pin.version}, sha256 {pin.sha256}, from {pin.to_json()['source']}, "
+        f"a deadline of {pin.timeout:g} seconds a request"
+    )
     reason = unavailable(project)
     if reason is not None:
         print(f"not available: {reason}")  # noqa: T201

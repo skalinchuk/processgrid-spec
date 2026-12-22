@@ -104,20 +104,25 @@ class RejectedError(ValueError):
 
 @dataclass(frozen=True)
 class Pin:
-    """The engine a backend project pins: its version and the SHA-256 of its wheel."""
+    """The engine a backend project pins: its version and the SHA-256 of its wheel, and the
+    deadline of a request it is asked with here."""
 
     version: str
     sha256: str
     wheel: Path | None
     """The local wheel the lock names, or None when the lock takes it from a package index."""
+    timeout: float = DEFAULT_TIMEOUT
+    """The deadline of a request, in seconds, as the environment sets it (`timeout_from`)."""
 
     def to_json(self) -> dict[str, Json]:
-        """The pin as the runner records it."""
+        """The engine as the runner records it in the provenance of a run, its deadline included:
+        a deadline that changes the verdicts is seen on resume and on replay."""
         return {
             "name": ENGINE,
             "version": self.version,
             "sha256": self.sha256,
             "source": "index" if self.wheel is None else "wheel",
+            "timeout": self.timeout,
         }
 
 
@@ -126,12 +131,13 @@ def project_of(spec_root: Path) -> Path:
     return spec_root / PROJECT
 
 
-def read_pin(project: Path) -> Pin:
-    """The pin of a backend project, from its `uv.lock`, checked against its `pyproject.toml`.
+def read_pin(project: Path, environment: Mapping[str, str] | None = None) -> Pin:
+    """The pin of a backend project, from its `uv.lock`, checked against its `pyproject.toml`,
+    with the deadline `environment` (by default the process's) sets.
 
     Raises `BackendError` when either file is missing or unreadable, when the lock does not hold
-    the engine with exactly one wheel and its hash, or when the requirement of `pyproject.toml`
-    names another version than the lock.
+    the engine with exactly one wheel and its hash, when the requirement of `pyproject.toml`
+    names another version than the lock, or when the deadline is not a positive number.
     """
     lock_path = project / "uv.lock"
     pyproject_path = project / "pyproject.toml"
@@ -174,7 +180,8 @@ def read_pin(project: Path) -> Pin:
     source: Any = entry.get("source")
     path = _member(source, "path")
     local = project / path if isinstance(path, str) else None
-    return Pin(version, digest.removeprefix("sha256:"), local)
+    timeout = timeout_from(os.environ if environment is None else environment)
+    return Pin(version, digest.removeprefix("sha256:"), local, timeout)
 
 
 def _member(value: object, name: str) -> Any:  # noqa: ANN401 - a member of TOML data
@@ -482,7 +489,8 @@ def engine_for(spec_root: Path) -> Engine:
     if reason is not None:
         raise BackendError(reason)
     command = ["uv", "run", "--quiet", "--locked", "--project", str(project), COMMAND]
-    engine = Engine(command, read_pin(project), timeout=timeout_from(os.environ))
+    pin = read_pin(project)
+    engine = Engine(command, pin, timeout=pin.timeout)
     ENGINES[project] = engine
     return engine
 

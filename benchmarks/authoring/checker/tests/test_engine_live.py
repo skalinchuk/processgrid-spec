@@ -48,29 +48,65 @@ pytestmark = pytest.mark.skipif(
 
 TASK_SET = SPEC_ROOT / "benchmarks" / "authoring" / "tasks"
 
-KNOWN: frozenset[tuple[str, str, str]] = frozenset(
+UNSOLVED = "it does not solve the task"
+LIKE_THE_REFERENCE = (
+    "the check behaviour fails the reference solution too, with the same diagnostics"
+)
+DATASET = frozenset({("PGV110", "evals/peak-identification.yaml", "/spec/dataset")})
+URGENT = frozenset(
     {
-        # The suite's dataset gives expected outputs without the required `explanation` of the
-        # agent's output type (PGV110), in the start files of four tasks.
-        ("change-add-drift-gate", "solution", "reference"),
-        ("create-peak-evaluation-suite", "solution", "reference"),
-        ("create-release-policy", "solution", "reference"),
-        ("create-release-policy", "alternative", "unreleased-by-default"),
-        ("repair-policy-gates", "solution", "reference"),
-        # The environment names a process or a connection its package does not hold (PGV015).
-        ("change-promote-canary", "solution", "reference"),
-        ("repair-environment-effects", "solution", "reference"),
-        # The behaviour cases of event triggers give no `publishedAt`, which the context of an
-        # event always has (PGB005); in one of them the input's conditional is a `string`, not
-        # the enumeration the process's input requires (PGV021).
-        ("change-add-urgent-request-filter", "solution", "reference"),
-        ("change-add-urgent-request-filter", "wrong", "stat-forgotten"),
-        ("create-instrument-alarm-trigger", "solution", "reference"),
-        ("create-instrument-alarm-trigger", "wrong", "acknowledgement-ignored"),
-        ("create-instrument-alarm-trigger", "wrong", "code-contains-prefix"),
+        ("PGB005", "triggers/partner-submissions.yaml", "/spec/filter"),
+        ("PGB005", "triggers/partner-submissions.yaml", "/spec/input/priority"),
+        ("PGV021", "triggers/partner-submissions.yaml", "/spec/input"),
     }
 )
-"""Where the engine disagrees with the task set, and why; each is a defect of the task."""
+ALARM = frozenset({("PGB005", "triggers/instrument-alarms.yaml", "/spec/filter")})
+
+type Member = tuple[str, str, str]
+type Reason = tuple[str, frozenset[tuple[str, str, str]]]
+
+KNOWN: dict[Member, Reason] = {
+    # The suite's dataset gives expected outputs without the required `explanation` of the
+    # agent's output type (PGV110), in the start files of four tasks.
+    ("change-add-drift-gate", "solution", "reference"): (UNSOLVED, DATASET),
+    ("create-peak-evaluation-suite", "solution", "reference"): (UNSOLVED, DATASET),
+    ("create-release-policy", "solution", "reference"): (UNSOLVED, DATASET),
+    ("create-release-policy", "alternative", "unreleased-by-default"): (UNSOLVED, DATASET),
+    ("repair-policy-gates", "solution", "reference"): (UNSOLVED, DATASET),
+    # The environment names a process or a connection its package does not hold (PGV015).
+    ("change-promote-canary", "solution", "reference"): (
+        UNSOLVED,
+        frozenset(
+            {
+                ("PGV015", "environments/prod.yaml", "/spec/channels/processes/report-results"),
+                ("PGV015", "environments/prod.yaml", "/spec/connections/lab-model/connection"),
+            }
+        ),
+    ),
+    ("repair-environment-effects", "solution", "reference"): (
+        UNSOLVED,
+        frozenset(
+            {("PGV015", "environments/lab-dev.yaml", "/spec/channels/processes/sample-intake")}
+        ),
+    ),
+    # The behaviour cases of event triggers give no `publishedAt`, which the context of an
+    # event always has (PGB005); in one of them the input's conditional is a `string`, not
+    # the enumeration the process's input requires (PGV021).
+    ("change-add-urgent-request-filter", "solution", "reference"): (UNSOLVED, URGENT),
+    ("change-add-urgent-request-filter", "wrong", "stat-forgotten"): (LIKE_THE_REFERENCE, URGENT),
+    ("create-instrument-alarm-trigger", "solution", "reference"): (UNSOLVED, ALARM),
+    ("create-instrument-alarm-trigger", "wrong", "acknowledgement-ignored"): (
+        LIKE_THE_REFERENCE,
+        ALARM,
+    ),
+    ("create-instrument-alarm-trigger", "wrong", "code-contains-prefix"): (
+        LIKE_THE_REFERENCE,
+        ALARM,
+    ),
+}
+"""Where the engine disagrees with the task set, and why: the reason the task set gives and the
+code, file and pointer of every diagnostic. Each is a defect of the task; a member that disagrees
+for another reason is a change, and fails the test."""
 
 
 def test_the_engine_is_the_pinned_version() -> None:
@@ -98,14 +134,22 @@ def test_the_test_tasks_agree_with_the_engine() -> None:
 
 def test_the_engine_disagrees_with_the_task_set_only_where_a_task_is_wrong() -> None:
     table = judge_task_set(TASK_SET, "cel", checker_of(PROCESSGRID, SPEC_ROOT))
-    found = {
-        (str(row["task"]), str(member["kind"]), str(member["name"]))
+    found: dict[Member, Reason] = {
+        (str(row["task"]), str(member["kind"]), str(member["name"])): (
+            str(member["problem"]),
+            frozenset(
+                (str(d["code"]), str(d["source"]), str(d["pointer"]))
+                for d in cast("list[dict[str, Json]]", member["diagnostics"])
+            ),
+        )
         for row in cast("list[dict[str, Json]]", table["tasks"])
         for member in cast("list[dict[str, Json]]", row["members"])
         if member.get("problem") is not None
     }
     assert found == KNOWN
-    summary = cast("dict[str, dict[str, int]]", table["summary"])
+    summary = cast("dict[str, Any]", table["summary"])
+    assert summary["undecided"] == 0
+    assert summary["disagreements"] == len(KNOWN)
     assert summary["pairs"]["judged"] == summary["pairs"]["agree"] > 0
 
 

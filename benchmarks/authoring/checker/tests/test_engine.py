@@ -122,15 +122,30 @@ def test_the_pin_of_this_checkout_is_readable_without_the_wheel() -> None:
     assert pin.to_json()["name"] == "processgrid"
 
 
-def test_a_pin_names_its_version_its_hash_and_its_wheel(tmp_path: Path) -> None:
+def test_a_pin_names_its_version_its_hash_and_its_wheel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv(TIMEOUT_VARIABLE, raising=False)
     pin = read_pin(_project(tmp_path))
-    assert pin == Pin("0.1.0", DIGEST, tmp_path / "wheels" / WHEEL)
+    assert pin == Pin("0.1.0", DIGEST, tmp_path / "wheels" / WHEEL, DEFAULT_TIMEOUT)
     assert pin.to_json() == {
         "name": "processgrid",
         "version": "0.1.0",
         "sha256": DIGEST,
         "source": "wheel",
+        "timeout": DEFAULT_TIMEOUT,
     }
+
+
+def test_the_description_of_the_engine_records_its_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _project(tmp_path)
+    assert read_pin(project, {TIMEOUT_VARIABLE: "12.5"}).to_json()["timeout"] == 12.5
+    monkeypatch.setenv(TIMEOUT_VARIABLE, "7")
+    assert read_pin(project).to_json()["timeout"] == 7
+    with pytest.raises(BackendError, match=TIMEOUT_VARIABLE):
+        read_pin(project, {TIMEOUT_VARIABLE: "soon"})
 
 
 def test_a_pin_from_an_index_has_no_local_wheel(tmp_path: Path) -> None:
@@ -1228,9 +1243,11 @@ def test_the_command_says_whether_the_engine_is_available(
     monkeypatch.setenv("AUTHORING_CHECKER_SPEC_ROOT", str(root))
     content = b"the pinned wheel"
     project = _project(project_of(root), digest=hashlib.sha256(content).hexdigest())
+    monkeypatch.setenv(TIMEOUT_VARIABLE, "2.5")
     assert main(["engine"]) == 1
     out = capsys.readouterr().out
     assert "processgrid 0.1.0, sha256" in out
+    assert "from wheel, a deadline of 2.5 seconds a request" in out
     assert "not available: the wheel of processgrid 0.1.0 is not on this machine" in out
     (project / "wheels").mkdir()
     (project / "wheels" / WHEEL).write_bytes(content)
