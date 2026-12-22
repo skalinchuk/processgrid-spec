@@ -12,6 +12,7 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ### Changed
 
+- Clarified: a directory inside a package whose `processgrid.yaml` is a `Package` manifest is the root of a package of its own, and nothing below it is a manifest or a file of the package around it, even under a path of `manifests` ([docs/manifests/package.md](docs/manifests/package.md#the-manifests-of-a-package)); the files of a package that its digest covers leave it out ([docs/versioning.md](docs/versioning.md#the-digest-of-a-package)). A `processgrid.yaml` that cannot be read makes no root. The [case format](conformance/README.md#context-beyond-the-manifests) said so for the names of a case, nearest root first; the chapter on packages said that a listed directory holds every manifest below it and that the files of a package are every file under its root, which read the other way.
 - A wheel of the engine whose SHA-256 is not the one the lock of the `processgrid` backend pins is a broken pin: `authoring-check engine` exits 2, and the checks of the repository fail instead of skipping the backend. Only a missing wheel or a missing uv skips it ([benchmarks/authoring/README.md](benchmarks/authoring/README.md#the-pin)).
 - [Consuming the specification](docs/consuming-the-spec.md#pinning-a-release) names 0.2.0 as the version to use, with the SHA-256 of its release artefact, and its examples pin 0.2.0; the section of 0.2.0 records that digest.
 

@@ -59,7 +59,9 @@ The version of a package and the versions of the manifests in it are independent
 
 `manifests` lists paths relative to the root of the package, each either a file that holds one manifest or a directory: every file under a listed directory, at any depth, whose name ends in `.yaml` or `.yml` is a manifest. A manifest written in JSON is listed by its own path. Without `manifests`, the root of the package is the one directory, and the descriptor is not counted among the manifests it finds. A path is made of segments of letters, digits, `.`, `_` and `-`, each beginning with a letter, a digit or `_`, so it can neither climb out of the package nor name a hidden file. These are the only paths of a package written from its root: a [file reference](common.md#file-references) in a manifest, the entry module `source.file` of a [code skill](skill.md#code) included, is written from the directory of the manifest.
 
-Every manifest of a package has one of the kinds `Skill`, `Agent`, `Process`, `Trigger`, `Connection`, `Environment`, `EvalSuite` and `Policy`; a package does not contain another `Package`. A package MAY hold several versions of the same manifest.
+A package can lie inside the directory of another. A directory below the root whose file `processgrid.yaml` is a manifest of the kind `Package` is the root of a package of its own, and everything below it belongs to that package and not to the one around it: none of it is a manifest or a file of the package around it, even where a path of `manifests` leads there. A file `processgrid.yaml` below the root that cannot be [read](common.md#reading-a-manifest) as a manifest, or that is a manifest of another kind, makes no root: it is a file of the package around it and is read as a file of manifests wherever it lies, and the files beside it belong to the package around it too.
+
+Every manifest of a package has one of the kinds `Skill`, `Agent`, `Process`, `Trigger`, `Connection`, `Environment`, `EvalSuite` and `Policy`; a package does not contain another `Package` manifest, and a package inside its directory is not part of it. A package MAY hold several versions of the same manifest.
 
 ## Dependencies
 
