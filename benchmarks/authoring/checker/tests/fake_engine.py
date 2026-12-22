@@ -1,32 +1,50 @@
 """A stand-in for the engine's command, speaking the protocol of JSON lines in one of several ways.
 
-    python fake_engine.py MODE
+    python fake_engine.py MODE [ARGUMENT]
 
 `MODE` is `serve` (answers as the protocol says: `validate` echoes its `given`, `evaluate` is
 rejected, any other function is not a request), `old` (reports another version), `die` (ends
 without an answer), `garbage` (answers what is not JSON after describing itself), `lost`
-(answers another request after describing itself), `hang` (serves, but never answers `validate`)
-or `asleep` (never answers at all, not even `describe`).
+(answers another request after describing itself), `hang` (serves, but never answers `validate`),
+`asleep` (never answers at all, not even `describe`), `busy` (serves, but computes for ever on
+`validate`, its output still open), `wrap` (starts this script with the mode `ARGUMENT` as its
+child, sharing its input and output, as uv starts the server, and waits for it) or `deaf` (once
+the file `ARGUMENT` exists, serves; before, creates it and serves one request after `describe`,
+then never reads its input again) or `shut` (closes its input, describes itself and computes
+for ever, its output still open).
 """
 
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
+import time
+from pathlib import Path
 
 
 def main() -> int:
     """Answer the requests of standard input."""
     mode = sys.argv[1]
+    if mode == "wrap":
+        return subprocess.call([sys.executable, __file__, *sys.argv[2:]])
+    deaf = mode == "deaf" and not Path(sys.argv[2]).exists()
+    if deaf:
+        Path(sys.argv[2]).touch()
     for line in sys.stdin:
         request = json.loads(line)
         ident = request["id"]
         function = request["function"]
         if mode == "asleep" or (mode == "hang" and function == "validate"):
             continue
+        if mode == "busy" and function == "validate":
+            time.sleep(3600)
         if mode == "die":
             sys.stderr.write("the engine failed\n")
             return 3
+        if mode == "shut":
+            os.close(sys.stdin.fileno())
         if function == "describe":
             version = "9.9.9" if mode == "old" else "0.1.0"
             answer: object = {"id": ident, "result": {"engine": "processgrid", "version": version}}
@@ -36,7 +54,7 @@ def main() -> int:
             continue
         elif mode == "lost":
             answer = {"id": ident + 7, "result": None}
-        elif function in ("validate", "scopes") and mode == "hang":
+        elif function in ("validate", "scopes") and mode in ("hang", "busy", "deaf"):
             answer = {"id": ident, "result": []}
         elif function == "validate":
             answer = {"id": ident, "result": request.get("given")}
@@ -46,6 +64,8 @@ def main() -> int:
             answer = {"id": ident, "error": {"kind": "request", "message": "unknown function"}}
         sys.stdout.write(json.dumps(answer) + "\n")
         sys.stdout.flush()
+        if (deaf and function != "describe") or mode == "shut":
+            time.sleep(3600)
     return 0
 
 

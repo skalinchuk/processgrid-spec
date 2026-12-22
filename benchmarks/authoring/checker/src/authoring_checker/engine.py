@@ -23,9 +23,10 @@ With this backend a solution is checked so:
 
 Each request has a deadline, `AUTHORING_CHECKER_ENGINE_TIMEOUT` seconds (`DEFAULT_TIMEOUT` when
 the variable is not set); starting the engine, its first request included, has
-`START_TIMEOUT`. An engine that misses the deadline of a request is killed and started again for
-the next one, and what it was asked is judged by `PGB007`: the checker could not decide, which is
-not a mistake of the solution's. An engine that does not start in time is a `BackendError`.
+`START_TIMEOUT`. The engine runs in a process group of its own; one that misses the deadline of a
+request, writing it included, is killed with its whole group and started again for the next
+one, and what it was asked is judged by `PGB007`: the checker could not decide, which is not a
+mistake of the solution's. An engine that does not start in time is a `BackendError`.
 """
 
 from __future__ import annotations
@@ -38,9 +39,11 @@ import os
 import queue
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
+import time
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -222,8 +225,10 @@ def timeout_from(environment: Mapping[str, str]) -> float:
 class Engine:
     """The engine's process: started once, asked one request at a time, each with a deadline.
 
-    An engine that misses the deadline of a request is killed, `EngineTimeoutError` is raised,
-    and the next request starts it again.
+    The command runs in a process group of its own, so that the engine is stopped with whatever
+    started it: uv, say, and the server uv starts. An engine that misses the deadline of a
+    request, writing the request included, is stopped with its whole group,
+    `EngineTimeoutError` is raised, and the next request starts it again.
     """
 
     def __init__(
@@ -240,8 +245,9 @@ class Engine:
         self.start_timeout = start_timeout
         self._process: subprocess.Popen[str] | None = None
         self._errors: IO[str] | None = None
-        self._lines: queue.Queue[str] = queue.Queue()
+        self._lines: queue.Queue[str | BaseException] = queue.Queue()
         self._reader: threading.Thread | None = None
+        self._writer: threading.Thread | None = None
         self._next = 0
         self.version = ""
 
@@ -257,8 +263,11 @@ class Engine:
                 stderr=self._errors,
                 text=True,
                 encoding="utf-8",
+                start_new_session=_GROUPS,
             )
         except OSError as error:
+            self._errors.close()
+            self._errors = None
             raise BackendError(f"the engine cannot be started: {error}") from error
         self._lines = queue.Queue()
         self._reader = threading.Thread(
@@ -281,32 +290,41 @@ class Engine:
     def call(self, function: str, given: Json) -> Json:
         """Call a function of `processgrid.checking` with a `given`; return its result.
 
-        Raises `EngineTimeoutError` when the engine does not answer within `timeout` seconds.
+        Raises `EngineTimeoutError` when the engine does not take the request and answer it
+        within `timeout` seconds.
         """
         self._start()
         return self._ask(function, given, self.timeout)
 
-    def _ask(self, function: str, given: Json, deadline: float) -> Json:
+    def _ask(self, function: str, given: Json, seconds: float) -> Json:
         process = self._process
         assert process is not None
-        assert process.stdin is not None
         self._next += 1
         request: dict[str, Json] = {"id": self._next, "function": function}
         if given is not None:
             request["given"] = given
         try:
-            process.stdin.write(json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n")
-            process.stdin.flush()
-        except (OSError, ValueError) as error:
-            raise BackendError(f"the engine stopped: {error}; {self._stderr()}") from error
+            text = json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n"
+        except ValueError as error:
+            raise BackendError(f"the request cannot be written as JSON: {error}") from error
+        # One deadline for the request: the engine may stop reading its input, so the request is
+        # written by a thread of its own while the answer is awaited, and both end at the
+        # deadline.
+        deadline = time.monotonic() + seconds
+        self._writer = threading.Thread(
+            target=_write, args=(process.stdin, text, self._lines), daemon=True
+        )
+        self._writer.start()
         try:
-            line = self._lines.get(timeout=deadline)
+            line = self._lines.get(timeout=max(deadline - time.monotonic(), 0.0))
         except queue.Empty:
             self._kill()
             raise EngineTimeoutError(
-                f"the engine did not answer `{function}` within {deadline:g} seconds "
+                f"the engine did not answer `{function}` within {seconds:g} seconds "
                 f"({TIMEOUT_VARIABLE}) and was stopped"
             ) from None
+        if isinstance(line, BaseException):
+            raise BackendError(f"the engine stopped: {line}; {self._stderr()}")
         if not line:
             raise BackendError(f"the engine stopped without an answer; {self._stderr()}")
         try:
@@ -335,41 +353,100 @@ class Engine:
         return f"its output: {text[-2000:]}" if text else "no output"
 
     def _kill(self) -> None:
-        """Kill the process at once; the next request starts another."""
+        """Stop the process and its whole group at once; the next request starts another."""
         process = self._process
         if process is not None:
-            process.kill()
+            _stop_group(process)
         self.close()
 
     def close(self) -> None:
-        """End the process."""
+        """End the process: at the end of its input, or stopped with its group.
+
+        No step waits without a bound, and a stream that a thread of this engine may still be
+        using is never closed under it: closing it would wait for that thread.
+        """
         process, self._process = self._process, None
+        writer, self._writer = self._writer, None
+        reader, self._reader = self._reader, None
         if process is not None:
-            if process.stdin is not None:
-                # The pipe of a killed process may be broken.
-                with contextlib.suppress(OSError):
-                    process.stdin.close()
-            try:
-                process.wait(timeout=10)
-            except (
-                subprocess.TimeoutExpired
-            ):  # pragma: no cover - the server ends at its input's end
-                process.kill()
-                process.wait()
-            if self._reader is not None:
-                self._reader.join(timeout=10)
-                self._reader = None
-            if process.stdout is not None:
-                process.stdout.close()
+            if writer is None or not writer.is_alive():
+                # The end of its input ends the server; the pipe of a stopped one may be broken.
+                with contextlib.suppress(OSError, ValueError):
+                    _close(process.stdin)
+            _exited(process, CLOSE_TIMEOUT)
+            # Whatever is left of the group goes with it, before the process is reaped so that
+            # its number still names this group alone.
+            _stop_group(process)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                process.wait(timeout=CLOSE_TIMEOUT)
+            for thread, stream in ((writer, process.stdin), (reader, process.stdout)):
+                if thread is not None:
+                    thread.join(timeout=CLOSE_TIMEOUT)
+                if thread is None or not thread.is_alive():
+                    with contextlib.suppress(OSError, ValueError):
+                        _close(stream)
         if self._errors is not None:
             self._errors.close()
             self._errors = None
 
 
-def _read_lines(stream: IO[str] | None, lines: queue.Queue[str]) -> None:
+CLOSE_TIMEOUT = 5.0
+"""Seconds a closing engine has to end at the end of its input, and each step of closing."""
+
+_GROUPS = hasattr(os, "killpg") and hasattr(os, "waitid")
+"""Whether the engine runs in a process group of its own, which is stopped as a whole."""
+
+
+def _stop_group(process: subprocess.Popen[str]) -> None:
+    """Kill the process and every process of its group; the process is not reaped yet."""
+    if _GROUPS:
+        # The group bears the number of the process, which is not reaped yet: no other group
+        # can have it.
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(process.pid, signal.SIGKILL)
+    else:  # pragma: no cover - a platform without process groups
+        with contextlib.suppress(OSError):
+            process.kill()
+
+
+def _exited(process: subprocess.Popen[str], seconds: float) -> bool:
+    """Wait up to `seconds` for the process to end, without reaping it."""
+    deadline = time.monotonic() + seconds
+    while True:
+        if process.returncode is not None:  # pragma: no cover - this module does not reap early
+            return True
+        if _GROUPS:
+            found = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if found is not None:
+                return True
+        else:  # pragma: no cover - a platform without process groups
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                process.wait(timeout=seconds)
+                return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.02)
+
+
+def _close(stream: IO[str] | None) -> None:
+    if stream is not None:
+        stream.close()
+
+
+def _write(stream: IO[str] | None, text: str, lines: queue.Queue[str | BaseException]) -> None:
+    """Write a request to the engine's input; a failure is put on `lines`, as the answer."""
+    try:
+        assert stream is not None
+        stream.write(text)
+        stream.flush()
+    except (OSError, ValueError) as error:
+        lines.put(error)
+
+
+def _read_lines(stream: IO[str] | None, lines: queue.Queue[str | BaseException]) -> None:
     """Put every line of the engine's output on `lines`, and an empty string at its end."""
     if stream is not None:
-        # The stream may be closed under the reader when its process is killed.
+        # The stream may end under the reader when its process is stopped.
         with contextlib.suppress(OSError, ValueError):
             for line in stream:
                 lines.put(line)

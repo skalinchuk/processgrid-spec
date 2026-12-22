@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
@@ -252,6 +254,109 @@ def test_an_engine_that_does_not_answer_is_killed_and_started_again() -> None:
         assert engine._process is None  # pyright: ignore[reportPrivateUsage]
         assert engine.call("scopes", {}) == []
         assert engine._process is not first  # pyright: ignore[reportPrivateUsage]
+    finally:
+        engine.close()
+
+
+def _living(group: int) -> list[int]:
+    """The processes of a process group that have not ended, zombies counted as ended."""
+    proc = Path("/proc")
+    if not proc.is_dir():  # pragma: no cover - a system without /proc
+        try:
+            os.killpg(group, 0)
+        except ProcessLookupError:
+            return []
+        return [group]
+    found: list[int] = []
+    for entry in proc.iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text(encoding="utf-8")
+        except OSError:
+            continue
+        fields = stat[stat.rindex(")") + 2 :].split()
+        if int(fields[2]) == group and fields[0] != "Z":
+            found.append(int(entry.name))
+    return found
+
+
+def _ended(group: int) -> bool:
+    """Whether every process of a group ends within a few seconds."""
+    deadline = time.monotonic() + 5
+    while _living(group):
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+def _timed_out_then_served(engine: Engine, given: Json) -> None:
+    """The engine misses the deadline of `validate`, its whole group ends, and it serves again."""
+    try:
+        assert engine.call("scopes", {}) == []
+        first = engine._process  # pyright: ignore[reportPrivateUsage]
+        assert first is not None
+        began = time.monotonic()
+        with pytest.raises(EngineTimeoutError, match=r"did not answer `validate` within 0\.5"):
+            engine.call("validate", given)
+        assert time.monotonic() - began < 3
+        assert _ended(first.pid), _living(first.pid)
+        assert engine.call("scopes", {}) == []
+        assert engine._process is not first  # pyright: ignore[reportPrivateUsage]
+    finally:
+        engine.close()
+
+
+def test_an_engine_behind_a_wrapper_is_stopped_with_its_whole_group() -> None:
+    # The wrapper starts the engine as its child, as uv does; the child computes with its output
+    # still open. Stopping the wrapper alone would leave the child running and the pipe open.
+    engine = Engine(
+        [sys.executable, str(FAKE), "wrap", "busy"], Pin("0.1.0", DIGEST, None), timeout=0.5
+    )
+    _timed_out_then_served(engine, {})
+
+
+def test_an_engine_that_does_not_read_its_input_is_stopped_at_the_deadline(
+    tmp_path: Path,
+) -> None:
+    # The request is larger than a pipe holds: writing it blocks until the engine reads it.
+    engine = Engine(
+        [sys.executable, str(FAKE), "deaf", str(tmp_path / "deafened")],
+        Pin("0.1.0", DIGEST, None),
+        timeout=0.5,
+    )
+    _timed_out_then_served(engine, {"files": {"a.yaml": "x" * (4 << 20)}})
+
+
+def test_an_engine_that_ends_at_the_end_of_its_input_leaves_no_process() -> None:
+    engine = Engine([sys.executable, str(FAKE), "wrap", "serve"], Pin("0.1.0", DIGEST, None))
+    assert engine.call("validate", {}) == {}
+    process = engine._process  # pyright: ignore[reportPrivateUsage]
+    assert process is not None
+    engine.close()
+    assert process.returncode == 0
+    assert _ended(process.pid)
+
+
+def test_an_engine_that_closes_its_input_has_stopped() -> None:
+    engine = _fake("shut")
+    try:
+        with pytest.raises(BackendError, match=r"the engine stopped: .*Broken pipe") as caught:
+            engine.call("validate", {})
+        assert not isinstance(caught.value, EngineTimeoutError)
+        process = engine._process  # pyright: ignore[reportPrivateUsage]
+        assert process is not None
+    finally:
+        engine.close()
+    assert _ended(process.pid)
+
+
+def test_a_request_that_is_not_json_is_refused() -> None:
+    engine = _fake("serve")
+    try:
+        with pytest.raises(BackendError, match="cannot be written as JSON"):
+            engine.call("validate", {"n": float("nan")})
     finally:
         engine.close()
 
