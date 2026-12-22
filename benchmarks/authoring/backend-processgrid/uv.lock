@@ -106,7 +106,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "processgrid", path = "wheels/processgrid-0.1.0-py3-none-any.whl" }]
+requires-dist = [{ name = "processgrid", path = "wheels/processgrid-0.1.0a1-py3-none-any.whl" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -478,8 +478,8 @@ wheels = [
 
 [[package]]
 name = "processgrid"
-version = "0.1.0"
-source = { path = "wheels/processgrid-0.1.0-py3-none-any.whl" }
+version = "0.1.0a1"
+source = { path = "wheels/processgrid-0.1.0a1-py3-none-any.whl" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pydantic" },
@@ -487,7 +487,7 @@ dependencies = [
     { name = "referencing" },
 ]
 wheels = [
-    { filename = "processgrid-0.1.0-py3-none-any.whl", hash = "sha256:38482ecb01785b882889db6828001ff497d5cbc34210d9a634d3b10058329a77" },
+    { filename = "processgrid-0.1.0a1-py3-none-any.whl", hash = "sha256:b4d2881f6cfecf6d3cd6da5f2135fe6b40a6c38f4c0dcb15f30556bb3b91b332" },
 ]
 
 [package.metadata]

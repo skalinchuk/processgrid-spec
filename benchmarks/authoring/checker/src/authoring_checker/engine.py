@@ -12,8 +12,7 @@ With this backend a solution is checked so:
 
 - **Validity.** Every file of the package goes to `validate` as a file of `given.files`, so that
   the engine reads the manifests itself, and its diagnostics, in the specification's format, are
-  the diagnostics of validity. The descriptor at the root is given embedded as well, when it can
-  be read (`validation_given`).
+  the diagnostics of validity, the descriptor at the root included (`validation_given`).
 - **Behaviour.** The string a behaviour entry names is found among the places `scopes` gives for
   its file, the innermost place that holds it; the place gives the schema of each variable as
   static validation derives it. Each case goes to `evaluate` as an expression case of the form
@@ -68,7 +67,6 @@ PROJECT = Path("benchmarks") / "authoring" / "backend-processgrid"
 COMMAND = "authoring-backend-processgrid"
 READING = frozenset({"PGV001", "PGV002", "PGV003"})
 MANIFEST_SUFFIXES = (".yaml", ".yml")
-DESCRIPTOR = "processgrid.yaml"
 _REQUIREMENT = re.compile(r"^\s*processgrid\s*==\s*([^\s;,]+)\s*$")
 TIMEOUT_VARIABLE = "AUTHORING_CHECKER_ENGINE_TIMEOUT"
 DEFAULT_TIMEOUT = 5.0
@@ -404,24 +402,13 @@ def _close_all() -> None:  # pragma: no cover - runs when the interpreter ends
 
 
 def validation_given(files: Mapping[str, str]) -> dict[str, Json]:
-    """The `given` of the validation of a package: every file, and the descriptor embedded too.
+    """The `given` of the validation of a package: every file of it, the descriptor included.
 
-    Every file of the package goes in `files`. The descriptor at the root, `processgrid.yaml`,
-    when it reads as one mapping of JSON data, is also given embedded in `manifests`, so that the
-    rules of packages run with an engine that takes the descriptor only from there; one that
-    cannot be read stays a file alone, for the engine's rules of reading.
+    The engine reads every manifest itself, the descriptor `processgrid.yaml` at the root as well:
+    a descriptor given as a file is the descriptor, exactly as one embedded would be, and one that
+    cannot be read is a reading error. Nothing is embedded, so a name is never given twice.
     """
-    manifests: dict[str, Json] = {}
-    text = files.get(DESCRIPTOR)
-    if text is not None:
-        try:
-            data = load_yaml(text)
-            json.dumps(data, allow_nan=False)
-        except (yaml.YAMLError, ValueError, TypeError):
-            data = None
-        if isinstance(data, dict):
-            manifests[DESCRIPTOR] = data
-    return {"manifests": manifests, "files": dict(files)}
+    return {"manifests": {}, "files": dict(files)}
 
 
 @dataclass(frozen=True)

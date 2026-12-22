@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 # the SHA-256 of its wheel, and is the one place both are read from; how to move the pin is in
 # benchmarks/authoring/README.md.
 dependencies = [
-    "processgrid==0.1.0",
+    "processgrid==0.1.0a1",
 ]
 
 [project.scripts]
@@ -25,7 +25,7 @@ dev = [
 
 [tool.uv.sources]
 # Until the engine is published, its wheel is taken from the git-ignored directory wheels/.
-processgrid = { path = "wheels/processgrid-0.1.0-py3-none-any.whl" }
+processgrid = { path = "wheels/processgrid-0.1.0a1-py3-none-any.whl" }
 
 [build-system]
 requires = ["hatchling>=1.27"]

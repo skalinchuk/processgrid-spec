@@ -424,7 +424,7 @@ DESCRIPTOR_TEXT = (
 )
 
 
-def test_a_descriptor_at_the_root_is_given_embedded_as_well_as_a_file(
+def test_a_descriptor_at_the_root_is_given_as_a_file_alone(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stand_in = StandIn([], PLACES, _by_ph)
@@ -433,17 +433,7 @@ def test_a_descriptor_at_the_root_is_given_embedded_as_well_as_a_file(
     EngineChecker(load_task(VIAL), "cel", SPEC_ROOT).validity(files)
     function, given = stand_in.requests[0]
     assert function == "validate"
-    assert given == {
-        "manifests": {
-            "processgrid.yaml": {
-                "apiVersion": "processgrid/v1alpha1",
-                "kind": "Package",
-                "metadata": {"name": "lab", "version": "1.0.0"},
-                "spec": {},
-            }
-        },
-        "files": files,
-    }
+    assert given == {"manifests": {}, "files": files}
 
 
 @pytest.mark.parametrize(
@@ -455,7 +445,7 @@ def test_a_descriptor_at_the_root_is_given_embedded_as_well_as_a_file(
         "---\na: 1\n---\nb: 2\n",  # two documents
     ],
 )
-def test_a_descriptor_that_cannot_be_read_stays_a_file_alone(text: str) -> None:
+def test_a_descriptor_that_cannot_be_read_is_a_file_alone(text: str) -> None:
     files = {"processgrid.yaml": text, "processes/p.yaml": "kind: Process\n"}
     assert validation_given(files) == {"manifests": {}, "files": files}
 

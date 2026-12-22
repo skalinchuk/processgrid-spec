@@ -215,7 +215,7 @@ uv run authoring-check engine        # the pin, and whether the engine can be us
 
 With the `processgrid` backend a solution is checked so:
 
-- **Validity.** Every file of the package, the manifests included, is given to the engine as a file of `given.files` of a validation case, so that the engine reads the manifests itself. The descriptor at the root, `processgrid.yaml`, when it reads as one mapping of JSON data, is also given embedded in `given.manifests`: the engine 0.1.0 takes a descriptor only from there, and ignores one given as a file, so without it the rules of packages would not run. A descriptor that cannot be read stays a file alone. The engine's diagnostics, in the [diagnostic format](../../docs/diagnostics.md) of the specification, are the diagnostics of validity, and the check passes when none is an error.
+- **Validity.** Every file of the package, the manifests included, is given to the engine as a file of `given.files` of a validation case, so that the engine reads the manifests itself. The descriptor at the root, `processgrid.yaml`, is one of those files: given as a file it is the package's descriptor, exactly as one embedded would be, and one that cannot be read is a reading error ([the format of validation cases](../../conformance/README.md)). Nothing is given in `given.manifests`. The engine's diagnostics, in the [diagnostic format](../../docs/diagnostics.md) of the specification, are the diagnostics of validity, and the check passes when none is an error.
 - **Behaviour.** The engine gives every place of a manifest that holds expressions with the schema of each variable as static validation derives it there. The string a behaviour entry names is found in the innermost place that holds it, and each case is evaluated by the engine as an expression case: of the form `member` when the string is the value of a member inside the place, of the place's form otherwise, with the variables the case gives, typed by the place (the task's `types` stand in for a variable whose type the engine does not know) and `steps` narrowed to the steps the case gives. The values of a case must fit those types (`PGB005` otherwise), as with the reference checker; an outcome `type-error` is `PGB005`, `evaluation-error` is `PGB004` unless the case expects an error, `absent` and a wrong value are `PGB003`. An entry on a string whose expression the engine rejected in validation is not run again.
 
 ### The protocol
@@ -224,7 +224,7 @@ The project [`backend-processgrid/`](backend-processgrid/) installs the engine i
 
 | Request | Answer |
 | --- | --- |
-| `{"id": 1, "function": "describe"}` | `{"id": 1, "result": {"engine": "processgrid", "version": "0.1.0"}}` |
+| `{"id": 1, "function": "describe"}` | `{"id": 1, "result": {"engine": "processgrid", "version": "0.1.0a1"}}` |
 | `{"id": 2, "function": "validate", "given": G}` | `{"id": 2, "result": {"outcome": …, "diagnostics": […]}}`, for `G` the `given` of a [validation case](../../conformance/README.md#validation) |
 | `{"id": 3, "function": "scopes", "given": G}` | `{"id": 3, "result": [{"manifest", "pointer", "variables", "requires", "form"}, …]}`, the places of expressions of the manifests of `G` |
 | `{"id": 4, "function": "evaluate", "given": G}` | `{"id": 4, "result": {"outcome": …}}`, for `G` the `given` of an [expression case](../../conformance/README.md#expression), with the output that case format defines |
@@ -241,17 +241,17 @@ Until the engine is published on PyPI, its wheel is taken from the git-ignored d
 
 ```sh
 mkdir -p benchmarks/authoring/backend-processgrid/wheels
-cp /path/to/processgrid-0.1.0-py3-none-any.whl benchmarks/authoring/backend-processgrid/wheels/
+cp /path/to/processgrid-0.1.0a1-py3-none-any.whl benchmarks/authoring/backend-processgrid/wheels/
 (cd benchmarks/authoring/checker && uv run authoring-check engine)
 ```
 
 On a machine without the wheel, or without uv, the repository's checks still pass: `authoring-check engine` says why the engine is not available and exits 1, `scripts/verify.sh benchmarks` skips the backend's own checks with that reason in its summary, and the checker's tests that ask the engine (`checker/tests/test_engine_live.py`) are skipped with the reason and counted as skipped. Nothing else is a reason to skip: a pin that cannot be read, or a wheel whose SHA-256 is not the one the lock pins, is a broken pin, and `authoring-check engine` exits 2 naming the cause, `scripts/verify.sh benchmarks` fails, and the tests that ask the engine fail.
 
-**Moving the pin to a release on PyPI.** In `backend-processgrid/pyproject.toml`, set the requirement to the released version (`processgrid==0.1.0a1`) and remove the `processgrid` entry of `[tool.uv.sources]`; then run `uv lock` in `backend-processgrid/`, which records the version and the hash of the published wheel, and `uv run authoring-check engine` in `checker/`, which shows them. The directory `wheels/` is then unused. A run checked with the `processgrid` backend records the engine it used, so a run measured before the move is not continued or re-scored with `--check` after it.
+**Moving the pin to a release on PyPI.** In `backend-processgrid/pyproject.toml`, keep the requirement `processgrid==0.1.0a1` (or set the released version), remove the `processgrid` entry of `[tool.uv.sources]`; then run `uv lock` in `backend-processgrid/`, which records the version and the hash of the published wheel, and `uv run authoring-check engine` in `checker/`, which shows them. The directory `wheels/` is then unused. A run checked with the `processgrid` backend records the engine it used, so a run measured before the move is not continued or re-scored with `--check` after it.
 
 ### Eligibility of the engine
 
-`authoring-check task-set --language cel --backend processgrid` judges every reference solution, accepted alternative and wrong solution of the task set with the engine: a reference solution and an alternative must solve their task, and a wrong solution must be rejected by the check its `expect.yaml` names, with the code and the pointer it names, by a diagnostic naming the misspelt field for the paired control, and, when that check fails the reference solution too, with a diagnostic the reference does not have. It prints the counts and every disagreement and exits 1 when there is one. The reference checker agrees with the whole task set (33 of 33 reference solutions, 8 of 8 alternatives, 105 of 105 wrong solutions, 22 of 22 pairs). With the engine 0.1.0:
+`authoring-check task-set --language cel --backend processgrid` judges every reference solution, accepted alternative and wrong solution of the task set with the engine: a reference solution and an alternative must solve their task, and a wrong solution must be rejected by the check its `expect.yaml` names, with the code and the pointer it names, by a diagnostic naming the misspelt field for the paired control, and, when that check fails the reference solution too, with a diagnostic the reference does not have. It prints the counts and every disagreement and exits 1 when there is one. The reference checker agrees with the whole task set (33 of 33 reference solutions, 8 of 8 alternatives, 105 of 105 wrong solutions, 22 of 22 pairs). With the engine 0.1.0a1, built from its sources before its publication:
 
 | | Judged | Agree |
 | --- | --- | --- |
