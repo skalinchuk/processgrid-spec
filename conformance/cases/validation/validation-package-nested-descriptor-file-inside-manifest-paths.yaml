@@ -1,0 +1,77 @@
+formatVersion: 1
+id: validation-package-nested-descriptor-file-inside-manifest-paths
+type: validation
+title: A package inside a path of manifests of another, its descriptors given as files
+description: 'Both descriptors are files of the case, and each is the descriptor as an embedded one would be. `lab/modules/weighing/processgrid.yaml` lies under `modules`, a path of `manifests` of the package `lab-bench` at `lab`, and is the root of the package `lab-weighing` of its own: `lab/modules/weighing/processes/weigh-vial.yaml` belongs to `lab-weighing`, the nearest root above it, which exports it, and `lab-bench` depends on `lab-weighing`, which resolves among the packages of the case. The descriptor below is not a `Package` manifest of `lab-bench`, so `PGV065` does not apply, and nothing is reported.'
+tags:
+  - packages
+rules:
+  - PGV065
+  - PGV068
+  - PGV069
+given:
+  manifests:
+    lab/modules/check-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: check-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            acidic:
+              type: boolean
+          required:
+            - acidic
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              acidic: "${ input.ph < 7.0 }"
+    lab/modules/weighing/processes/weigh-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: weigh-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            mass:
+              type: number
+          required:
+            - mass
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            heavy:
+              type: boolean
+          required:
+            - heavy
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              heavy: "${ input.mass > 2.5 }"
+  files:
+    lab/processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab-bench\n  version: 1.0.0\nspec:\n  manifests:\n  - modules\n  dependencies:\n    lab-weighing: ^1\n  exports:\n    processes:\n    - check-vial\n"
+    lab/modules/weighing/processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab-weighing\n  version: 1.0.0\nspec:\n  exports:\n    processes:\n    - weigh-vial\n"
+expect:
+  outcome: valid
+  diagnostics: []
