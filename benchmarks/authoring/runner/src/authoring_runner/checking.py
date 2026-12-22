@@ -192,3 +192,17 @@ def preflight_checker(backend: str, bench: Path) -> JsonObject:
             f"the {backend} backend cannot check answers here: {error}"
         ) from error
     return {"backend": backend, "engine": to_json(described)}
+
+
+def engine_revision(checker: JsonObject, ready: JsonObject) -> JsonObject:
+    """What checked a comparison: ``checker``, as ``describe_checker`` gives it, with the
+    revision of the engine: the version and the SHA-256 of its wheel, which the pin gives, and
+    ``revision``, the revision of the engine's sources as the running engine reports it in its
+    ``describe`` (a string ``revision``), or None when it reports none."""
+    engine = checker.get("engine")
+    if not isinstance(engine, dict):
+        return checker
+    described = ready.get("engine")
+    reported = described.get("revision") if isinstance(described, dict) else None
+    revision: JsonValue = reported if isinstance(reported, str) and reported else None
+    return {**checker, "engine": {**engine, "revision": revision}}

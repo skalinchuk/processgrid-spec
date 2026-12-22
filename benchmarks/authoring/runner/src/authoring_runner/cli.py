@@ -20,6 +20,7 @@ from .checking import (
     CheckFunction,
     checker_errors,
     describe_checker,
+    engine_revision,
     load_checker,
     preflight_checker,
 )
@@ -190,7 +191,7 @@ def main(
         def checker_of(backend: str) -> CheckFunction:
             return check if check is not None else load_checker(backend)
 
-        checking = Checking(checker_of, describe)
+        checking = Checking(checker_of, describe, preflight)
         if args.command in ("rescore", "committed", "compare"):
             return _rescore_command(args, checking, recorder, stdout, Tools(git, command))
         checker = checker_of(args.backend)
@@ -239,6 +240,7 @@ class Checking:
 
     of: Callable[[str], CheckFunction]
     describe: Callable[[str, Path], JsonObject]
+    preflight: Callable[[str, Path], JsonObject]
 
 
 @dataclass(frozen=True)
@@ -322,7 +324,9 @@ def _compare_command(
     args: argparse.Namespace, checking: Checking, recorder: Recorder, stdout: TextIO
 ) -> int:
     """``compare``: the verdicts of a backend on a recorded run, beside the recorded ones."""
-    checker = checking.describe(args.backend, args.bench)
+    checker = engine_revision(
+        checking.describe(args.backend, args.bench), checking.preflight(args.backend, args.bench)
+    )
     languages = checker.get("languages")
     if isinstance(languages, list):
         served = [str(x) for x in languages]

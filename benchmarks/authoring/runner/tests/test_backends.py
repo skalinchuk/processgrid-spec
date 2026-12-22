@@ -75,7 +75,9 @@ def test_a_run_with_the_engine_records_it(tmp_path: Path, bench: Path) -> None:
 def test_rescore_uses_the_recorded_checker_unless_told(tmp_path: Path, bench: Path) -> None:
     results = _run(tmp_path, bench, "--backend", "processgrid")
     args = ("rescore", "--results", str(results), "--bench", str(bench))
-    code, out, _ = run_cli(*args, "--check", check=StubChecker(), describe=describe)
+    code, out, _ = run_cli(
+        *args, "--check", check=StubChecker(), describe=describe, preflight=preflight
+    )
     assert (code, "the same numbers" in out) == (0, True)
     code, out, _ = run_cli(*args, "--check", "--backend", "reference", check=StubChecker())
     assert (code, "re-scores it only with that checker" in out) == (2, True)
@@ -112,11 +114,14 @@ def test_compare_lists_every_cell_of_the_served_languages(tmp_path: Path, bench:
     code, out, err = run_cli(
         "compare", "--results", str(results), "--bench", str(bench),
         "--backend", "processgrid", "--output", str(output),
-        check=StrictChecker(), describe=describe,
+        check=StrictChecker(), describe=describe, preflight=preflight,
     )  # fmt: skip
     assert code == 0, err
     comparison = as_object(read_json(output), "comparison")
-    assert comparison["checker"] == ENGINE
+    # The engine's revision: its version and the SHA-256 of its wheel, and the revision of its
+    # sources, which this engine does not report.
+    engine = as_object(ENGINE["engine"], "engine")
+    assert comparison["checker"] == {**ENGINE, "engine": {**engine, "revision": None}}
     assert comparison["languages"] == ["cel"]
     rows = [as_object(r, "row") for r in as_list(comparison["cells"], "cells")]
     assert {str(r["language"]) for r in rows} == {"cel"}
@@ -140,13 +145,52 @@ def test_compare_lists_every_cell_of_the_served_languages(tmp_path: Path, bench:
     assert scores["status"] == "complete"
 
 
+def test_compare_records_the_revision_the_engine_reports(tmp_path: Path, bench: Path) -> None:
+    results = _run(tmp_path, bench)
+    output = tmp_path / "comparison.json"
+
+    def reporting(backend: str, _bench: Path) -> JsonObject:
+        described: JsonObject = {"engine": "processgrid", "version": "0.1.0", "revision": "abc123"}
+        return {"backend": backend, "engine": described}
+
+    code, _, err = run_cli(
+        "compare", "--results", str(results), "--bench", str(bench),
+        "--backend", "processgrid", "--output", str(output),
+        check=StubChecker(), describe=describe, preflight=reporting,
+    )  # fmt: skip
+    assert code == 0, err
+    checker = as_object(as_object(read_json(output), "comparison")["checker"], "checker")
+    engine = as_object(checker["engine"], "engine")
+    assert (engine["version"], engine["sha256"], engine["revision"]) == (
+        "0.1.0",
+        "0" * 64,
+        "abc123",
+    )
+
+
+def test_compare_refuses_an_engine_that_cannot_be_used(tmp_path: Path, bench: Path) -> None:
+    results = _run(tmp_path, bench)
+    output = tmp_path / "comparison.json"
+
+    def unusable(backend: str, _bench: Path) -> JsonObject:
+        raise checking.CheckerUnavailableError(f"the {backend} backend cannot check answers here")
+
+    code, _, err = run_cli(
+        "compare", "--results", str(results), "--bench", str(bench),
+        "--backend", "processgrid", "--output", str(output),
+        check=StubChecker(), describe=describe, preflight=unusable,
+    )  # fmt: skip
+    assert (code, "cannot check answers here" in err) == (2, True)
+    assert not output.exists()
+
+
 def test_compare_with_the_reference_covers_every_language(tmp_path: Path, bench: Path) -> None:
     results = _run(tmp_path, bench)
     output = tmp_path / "comparison.json"
     code, out, _ = run_cli(
         "compare", "--results", str(results), "--bench", str(bench),
         "--backend", "reference", "--output", str(output),
-        check=StubChecker(), describe=describe,
+        check=StubChecker(), describe=describe, preflight=preflight,
     )  # fmt: skip
     assert code == 0
     assert "18 cells, 18 same, 0 differ" in out
@@ -156,7 +200,12 @@ def test_compare_fails_when_there_is_nothing_to_compare(tmp_path: Path, bench: P
     output = tmp_path / "comparison.json"
     args = ("compare", "--bench", str(bench), "--backend", "processgrid", "--output", str(output))
     code, out, _ = run_cli(
-        *args, "--results", str(tmp_path / "none"), check=StubChecker(), describe=describe
+        *args,
+        "--results",
+        str(tmp_path / "none"),
+        check=StubChecker(),
+        describe=describe,
+        preflight=preflight,
     )
     assert (code, "nothing to compare" in out and "no run.json" in out) == (1, True)
 
@@ -166,11 +215,25 @@ def test_compare_fails_when_there_is_nothing_to_compare(tmp_path: Path, bench: P
         c for c in as_list(run["plan"], "plan") if as_object(c, "c")["language"] != "cel"
     ]
     (results / "run.json").write_text(json.dumps(run), encoding="utf-8")
-    code, out, _ = run_cli(*args, "--results", str(results), check=StubChecker(), describe=describe)
+    code, out, _ = run_cli(
+        *args,
+        "--results",
+        str(results),
+        check=StubChecker(),
+        describe=describe,
+        preflight=preflight,
+    )
     assert (code, "the run has no cell in cel" in out) == (1, True)
 
     (results / "scores.json").unlink()
-    code, out, _ = run_cli(*args, "--results", str(results), check=StubChecker(), describe=describe)
+    code, out, _ = run_cli(
+        *args,
+        "--results",
+        str(results),
+        check=StubChecker(),
+        describe=describe,
+        preflight=preflight,
+    )
     assert (code, "nothing to compare" in out) == (1, True)
     assert not output.exists()
 

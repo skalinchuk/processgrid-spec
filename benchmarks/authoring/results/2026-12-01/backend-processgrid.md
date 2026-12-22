@@ -1,8 +1,16 @@
 # The run of 2026-12-01 checked with the processgrid backend
 
-Informative. The recorded answers of the CEL arm of this run, checked again with the `processgrid` backend of the checker, the engine `processgrid` 0.1.0a1 built from its sources before its publication (SHA-256 of its wheel `b4d2881f6cfecf6d3cd6da5f2135fe6b40a6c38f4c0dcb15f30556bb3b91b332`), by `authoring-run compare` ([the benchmark's README](../../README.md#comparison-with-the-reference-checker-on-recorded-answers)). The run's `scores.json` is unchanged: it stands for the reference checker that measured it. A verdict on a recorded conversation is not what a run with the engine would have measured, because the correction rounds depend on the diagnostics the model was shown.
+Informative. The recorded answers of the CEL arm of this run, checked again with the `processgrid` backend of the checker, the engine `processgrid` 0.1.0a1 built from its sources before its publication, by `authoring-run compare` ([the benchmark's README](../../README.md#comparison-with-the-reference-checker-on-recorded-answers)). The run's `scores.json` is unchanged: it stands for the reference checker that measured it. A verdict on a recorded conversation is not what a run with the engine would have measured, because the correction rounds depend on the diagnostics the model was shown.
 
-The verdict of every cell is in [`backend-processgrid.json`](backend-processgrid.json). Of 204 cells, 158 have the same verdict and 46 differ; 189 are solved as recorded and 143 with the engine, 95 at the first attempt as recorded and 76 with the engine. In every cell that differs the engine rejects an answer the reference checker accepted, and in every one the cause is a defect of the task that the reference checker does not see, the same defect that makes the engine reject the task's own reference solution ([Eligibility of the engine](../../README.md#eligibility-of-the-engine)). No answer is accepted by the engine and rejected by the reference checker.
+The revision of the engine, as `checker.engine` of the JSON file records it:
+
+| Of the engine | As recorded |
+| --- | --- |
+| Version | 0.1.0a1 |
+| SHA-256 of the wheel | `b4d2881f6cfecf6d3cd6da5f2135fe6b40a6c38f4c0dcb15f30556bb3b91b332` |
+| Revision of its sources | not reported: this engine's `describe` gives no revision (`revision` is `null`), so the wheel is identified by its version and its SHA-256 |
+
+The verdict of every cell is in [`backend-processgrid.json`](backend-processgrid.json). Of 204 cells, 158 have the same verdict, 46 differ and none is undecided; 189 are solved as recorded and 143 with the engine, 95 at the first attempt as recorded and 76 with the engine. In every cell that differs the engine rejects an answer the reference checker accepted, and in every one the cause is a defect of the task that the reference checker does not see, the same defect that makes the engine reject the task's own reference solution ([Eligibility of the engine](../../README.md#eligibility-of-the-engine)). No answer is accepted by the engine and rejected by the reference checker.
 
 | Task | Model | Recorded (F, P, rounds) | Engine (F, P, rounds) | Cause |
 | --- | --- | --- | --- | --- |

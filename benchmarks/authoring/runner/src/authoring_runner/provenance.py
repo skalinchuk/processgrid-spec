@@ -12,22 +12,28 @@ tree. It records beside the tree what checked the run (``checker``): the backend
 and, for the ``processgrid`` backend, the engine's version and the SHA-256 of its wheel, which
 are not in the tree. A provenance without ``checker`` is of a run checked by the reference
 checker. Verification replays each committed run at its tree: it extracts the tree into a
-temporary directory and re-scores the run with the runner and the checker found there.
+temporary directory and re-scores the run with the runner and the checker found there. The
+engine's wheel is not in the tree while the engine is taken from a local wheel: for a run checked
+by the ``processgrid`` backend the replay stages the wheel the tree's lock pins into the extracted
+tree, found by its SHA-256 (``stage_engine_wheel``).
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import tarfile
 import tempfile
-from collections.abc import Callable, Sequence
+import tomllib
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TextIO
+from typing import TextIO, cast
 
 from .jsonvalue import DataError, JsonObject, as_int, as_object, as_str, dumps, read_json
 
@@ -50,6 +56,11 @@ NOT_INPUTS = ("benchmarks/authoring/results",)
 TREE = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 REFERENCE_CHECKER: JsonObject = {"backend": "reference"}
 BACKENDS = ("reference", "processgrid")
+ENGINE = "processgrid"
+BACKEND_PROJECT = Path("benchmarks") / "authoring" / "backend-processgrid"
+"""The uv project of the ``processgrid`` backend, relative to the repository root."""
+WHEELS_VARIABLE = "AUTHORING_ENGINE_WHEELS"
+"""A directory that holds engine wheels for replays, beside the checkout's ``wheels/``."""
 
 type Git = Callable[[Sequence[str], Path], bytes]
 """Runs git with arguments in a directory and returns its output; raises ``ProvenanceError``."""
@@ -220,6 +231,86 @@ def record_start(
     return provenance
 
 
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _table(value: object) -> dict[str, object]:
+    """A table of TOML data, or an empty one."""
+    return cast(dict[str, object], value) if isinstance(value, dict) else {}
+
+
+def _items(value: object) -> list[object]:
+    """An array of TOML data, or an empty one."""
+    return cast(list[object], value) if isinstance(value, list) else []
+
+
+def locked_wheel(project: Path) -> tuple[Path, str] | None:
+    """The local wheel of the engine that the lock of a backend project names, and its SHA-256;
+    None when the lock takes the engine from a package index. Raises ``ProvenanceError`` for a
+    lock that does not pin one wheel of the engine with its hash."""
+    path = project / "uv.lock"
+    try:
+        lock = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise ProvenanceError(f"{path} cannot be read: {error}") from error
+    packages = _items(lock.get("package"))
+    entries = [p for p in map(_table, packages) if p.get("name") == ENGINE]
+    wheels = _items(entries[0].get("wheels")) if len(entries) == 1 else []
+    if len(wheels) != 1:
+        raise ProvenanceError(f"{path} does not pin one wheel of {ENGINE}")
+    digest = str(_table(wheels[0]).get("hash", ""))
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise ProvenanceError(f"{path} gives no SHA-256 for the wheel of {ENGINE}")
+    local = _table(entries[0].get("source")).get("path")
+    if not isinstance(local, str):
+        return None
+    return project / local, digest.removeprefix("sha256:")
+
+
+def wheel_directories(checkout: Path, environment: Mapping[str, str]) -> list[Path]:
+    """Where a replay looks for the engine's wheel: the ``wheels/`` of the backend project of
+    this checkout, and the directory ``AUTHORING_ENGINE_WHEELS`` names, if any."""
+    found = [checkout / BACKEND_PROJECT / "wheels"]
+    named = environment.get(WHEELS_VARIABLE, "").strip()
+    if named:
+        found.append(Path(named))
+    return found
+
+
+def stage_engine_wheel(tree: Path, checkout: Path, environment: Mapping[str, str]) -> str | None:
+    """Put the engine's wheel that the lock of an extracted ``tree`` pins where that lock names
+    it, from a file with the pinned SHA-256 in one of ``wheel_directories``.
+
+    Returns the SHA-256 staged, or None when the lock takes the engine from a package index.
+    Raises ``ProvenanceError`` when no file has that SHA-256.
+    """
+    pinned = locked_wheel(tree / BACKEND_PROJECT)
+    if pinned is None:
+        return None
+    target, digest = pinned
+    directories = wheel_directories(checkout, environment)
+    for directory in directories:
+        candidates = sorted(directory.iterdir()) if directory.is_dir() else []
+        for candidate in candidates:
+            if candidate.is_file() and _sha256(candidate) == digest:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(candidate, target)
+                if _sha256(target) != digest:  # pragma: no cover - a copy that changed on disk
+                    raise ProvenanceError(f"{target}: the staged wheel changed while copied")
+                return digest
+    searched = " or ".join(str(d) for d in directories)
+    raise ProvenanceError(
+        f"the wheel of {ENGINE} that the run's tree pins ({target.name}, SHA-256 {digest}) is "
+        f"not in the tree, and no file in {searched} has that SHA-256: put the wheel there, or "
+        f"name a directory that holds it in {WHEELS_VARIABLE}"
+    )
+
+
 def replay_environment() -> dict[str, str]:
     """The environment of a replayed runner: nothing that points into this checkout."""
     dropped = {"VIRTUAL_ENV", "AUTHORING_CHECKER_SPEC_ROOT", "UV_PROJECT_ENVIRONMENT"}
@@ -277,10 +368,18 @@ class Replayer:
 
     def __call__(self, run: Path, tree: str) -> bool:
         """Re-score ``run`` with the runner of ``tree``; True when its numbers are exactly those
-        of its scores.json."""
+        of its scores.json.
+
+        For a run checked by the ``processgrid`` backend, the engine's wheel the tree pins is
+        staged into the extracted tree first.
+        """
         try:
             directory = self.extract(tree)
-        except ProvenanceError as error:
+            if Provenance.read(run).backend == ENGINE:
+                staged = stage_engine_wheel(directory, self.root, os.environ)
+                if staged is not None:
+                    self.out.write(f"{run.name}: staged the wheel of {ENGINE} {staged}\n")
+        except (ProvenanceError, DataError) as error:
             self.out.write(f"{run.name}: {error}\n")
             return False
         runner = directory / "benchmarks" / "authoring" / "runner"
