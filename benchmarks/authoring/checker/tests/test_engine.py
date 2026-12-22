@@ -14,6 +14,7 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,7 @@ from authoring_checker.engine import (
     validation_given,
 )
 from authoring_checker.instances import problem
-from authoring_checker.jsondata import Json
+from authoring_checker.jsondata import Json, dumps, load_json, load_yaml, plain
 from authoring_checker.task import Case, load_task
 
 from .conftest import (
@@ -943,6 +944,132 @@ def test_a_membership_without_a_verdict_is_a_broken_engine(monkeypatch: pytest.M
     monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), stand_in)
     with pytest.raises(BackendError, match="membership gave no verdict"):
         EngineChecker(load_task(VIAL), "cel", SPEC_ROOT).member(1, {})
+
+
+# Exact numbers between the checker and the engine.
+
+EXACT = "1.0000000000000001"
+"""A number that a binary float rounds to 1."""
+
+
+def test_jsondata_reads_and_writes_numbers_exactly_when_asked() -> None:
+    assert load_yaml("a: 1.0000000000000001\nb: 2\nc: .5\n", exact=True) == {
+        "a": Decimal(EXACT),
+        "b": 2,
+        "c": Decimal("0.5"),
+    }
+    assert load_yaml("a: 1.0000000000000001\n") == {"a": 1.0}
+    infinite = load_yaml("a: -.inf\nb: .NaN\n", exact=True)
+    assert isinstance(infinite, dict)
+    assert infinite["a"] == float("-inf")
+    assert isinstance(infinite["b"], float)
+    exact: object = load_json('{"a": 1.0000000000000001}', exact=True)
+    assert exact == {"a": Decimal(EXACT)}
+    assert load_json('{"a": 1.0000000000000001}') == {"a": 1.0}
+
+
+@pytest.mark.parametrize(
+    "value",
+    [{"b": [1, 2.5, None, True, "é"], "a": {"x": "y"}}, [], {}, "text", 0.1, {1: "x", None: "y"}],
+)
+def test_dumps_writes_data_without_decimals_as_json_does(value: object) -> None:
+    for sort_keys in (False, True):
+        for ensure_ascii in (False, True):
+            if sort_keys and value == {1: "x", None: "y"}:
+                continue  # keys of two types cannot be sorted
+            expected = json.dumps(value, sort_keys=sort_keys, ensure_ascii=ensure_ascii)
+            assert dumps(value, sort_keys=sort_keys, ensure_ascii=ensure_ascii) == expected
+
+
+def test_dumps_writes_decimals_as_they_are_written() -> None:
+    value = {"b": [Decimal(EXACT), 1, "é"], "a": Decimal("1E+3"), 2: (Decimal("0.5"),)}
+    assert dumps(value) == '{"b": [1.0000000000000001, 1, "é"], "a": 1E+3, "2": [0.5]}'
+    assert dumps(value, sort_keys=True, ensure_ascii=True) == (
+        '{"2": [0.5], "a": 1E+3, "b": [1.0000000000000001, 1, "\\u00e9"]}'
+    )
+    with pytest.raises(ValueError, match="not a JSON number"):
+        dumps([Decimal("NaN")])
+    assert plain({"a": [Decimal(EXACT), (Decimal("2.5"),)], "b": 1}) == {"a": [1.0, (2.5,)], "b": 1}
+
+
+def test_numbers_pass_between_the_checker_and_the_engine_exactly() -> None:
+    engine = _fake("serve")
+    try:
+        given: Json = {"files": {}, "now": Decimal(EXACT)}  # type: ignore[dict-item]
+        echoed = engine.call("validate", given)
+        assert isinstance(echoed, dict)
+        assert str(echoed["now"]) == EXACT
+        with pytest.raises(BackendError, match="cannot be written as JSON"):
+            engine.call("validate", {"now": Decimal("Infinity")})  # type: ignore[dict-item]
+    finally:
+        engine.close()
+
+
+@pytest.mark.parametrize(
+    ("value", "solved"),
+    [
+        # Rounded, the bound would be 1, and 1 would fit it.
+        ("1", False),
+        # Rounded, the value would be 1, and would not fit the bound.
+        (EXACT, True),
+    ],
+)
+def test_a_scope_keeps_the_engines_exact_bound_to_the_evaluation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str, solved: bool
+) -> None:
+    input_type: dict[str, Json] = {
+        "type": "object",
+        "properties": {"n": {"type": "number", "minimum": "MINIMUM"}},
+        "required": ["n"],
+    }
+    task, solution = probe_task(
+        tmp_path / "probe",
+        input_type,
+        {"input": {"n": "VALUE"}},
+        literals={"MINIMUM": EXACT, "VALUE": value},
+    )
+    engine = Engine([sys.executable, str(FAKE), "exact"], Pin("0.1.0", DIGEST, None))
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), engine)
+    try:
+        files = {PROBE: (solution / PROBE).read_text(encoding="utf-8")}
+        result = check_solution(task, "cel", files, spec_root=SPEC_ROOT, backend=PROCESSGRID)
+    finally:
+        engine.close()
+    assert_diagnostics(result.diagnostics)
+    assert result.solved is solved, result.diagnostics
+    if not solved:
+        assert [d["code"] for d in result.diagnostics] == ["PGB005"]
+        assert f"at input.n, PGS016: Number is out of range: less than {EXACT}" in str(
+            result.diagnostics[0]["message"]
+        )
+
+
+@pytest.mark.parametrize(("expect", "problem"), [(EXACT, None), ("1", "PGB003")])
+def test_a_value_of_the_engine_is_compared_exactly(
+    monkeypatch: pytest.MonkeyPatch, expect: str, problem: str | None
+) -> None:
+    answer: Json = {"outcome": "value", "value": Decimal(EXACT)}  # type: ignore[dict-item]
+    monkeypatch.setitem(ENGINES, project_of(SPEC_ROOT).resolve(), StandIn([], [], lambda _: answer))
+    checker = EngineChecker(load_task(VIAL), "cel", SPEC_ROOT)
+    case = Case({"x": 1}, Decimal(expect), False)  # type: ignore[arg-type]
+    found = checker.engine_case("${ x }", "manifest-string", {}, case)
+    assert (found[0] if found else None) == problem
+    if found is not None:
+        assert f"gives {EXACT}, which" in found[1]
+
+
+def test_the_diagnostics_of_a_result_are_plain_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    found: Json = {
+        "code": "PGS016",
+        "severity": "error",
+        "pointer": "/spec/x",
+        "source": "processes/check-vial.yaml",
+        "message": "Too small.",
+        "expected": Decimal("6.5"),  # type: ignore[dict-item]
+    }
+    _, _, diagnostics = _check(monkeypatch, StandIn([found], PLACES, _by_ph))
+    assert diagnostics[0]["expected"] == 6.5
+    assert type(diagnostics[0]["expected"]) is float
 
 
 # The command.

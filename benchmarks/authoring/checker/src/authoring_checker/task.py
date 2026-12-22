@@ -121,12 +121,12 @@ def _pointer(data: Mapping[str, Json], where: str) -> str:
     return pointer
 
 
-def load_task(directory: Path) -> Task:
-    """Read `task.yaml` of a task directory."""
+def load_task(directory: Path, *, exact: bool = False) -> Task:
+    """Read `task.yaml` of a task directory; `exact`, its fractional numbers as decimals."""
     path = directory / "task.yaml"
     if not path.is_file():
         raise TaskError(f"{directory} has no task.yaml")
-    data = load_yaml(path.read_text(encoding="utf-8"))
+    data = load_yaml(path.read_text(encoding="utf-8"), exact=exact)
     if not isinstance(data, dict):
         raise TaskError(f"{path} is not a mapping")
     where = str(path)

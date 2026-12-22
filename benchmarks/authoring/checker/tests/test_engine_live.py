@@ -10,18 +10,27 @@ from __future__ import annotations
 
 import json
 import time
+from decimal import Decimal
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
 from authoring_checker.backends import PROCESSGRID
 from authoring_checker.cli import main
-from authoring_checker.engine import BackendError, engine_for, project_of, read_pin, unavailable
+from authoring_checker.engine import (
+    BackendError,
+    EngineChecker,
+    engine_for,
+    project_of,
+    read_pin,
+    unavailable,
+)
 from authoring_checker.jsondata import Json
+from authoring_checker.task import load_task
 from authoring_checker.taskset import checker_of, judge_task_set
 
-from .conftest import SLOW_PATTERN, SLOW_VALUE, SPEC_ROOT, TASKS, probe_task
+from .conftest import PROBE, SLOW_PATTERN, SLOW_VALUE, SPEC_ROOT, TASKS, probe_task
 
 
 def _reason() -> str | None:
@@ -127,3 +136,34 @@ def test_a_submitted_pattern_is_matched_in_the_engine_within_the_deadline(
         ("PGB005", "/spec/steps/done/output/ok")
     ]
     assert "PGS014" in result["diagnostics"][0]["message"]
+
+
+def test_a_bound_the_engine_derives_stays_exact_to_its_membership(tmp_path: Path) -> None:
+    # A binary float rounds the bound to 1, which 1 would fit.
+    input_type: dict[str, Json] = {
+        "type": "object",
+        "properties": {"n": {"type": "number", "minimum": "MINIMUM"}},
+        "required": ["n"],
+        "additionalProperties": False,
+    }
+    _, solution = probe_task(
+        tmp_path / "probe",
+        input_type,
+        {"input": {"n": 1}},
+        expression="${ input.n > 0 }",
+        literals={"MINIMUM": "1.0000000000000001"},
+    )
+    text = (solution / PROBE).read_text(encoding="utf-8")
+    places = engine_for(SPEC_ROOT).call("scopes", {"manifests": {}, "files": {PROBE: text}})
+    assert isinstance(places, list)
+    found = cast("dict[str, Any]", places[0])["variables"]["input"]
+    bound = found["properties"]["n"]["minimum"]
+    assert isinstance(bound, Decimal)
+    assert str(bound) == "1.0000000000000001"
+    checker = EngineChecker(load_task(TASKS / "change" / "flag-acidic-vial"), "cel", SPEC_ROOT)
+    problem = checker.member({"n": 1}, found)
+    assert problem is not None
+    assert problem.pointer == "/n"
+    assert "1.0000000000000001" in problem.reason
+    exact: Any = {"n": Decimal("1.0000000000000001")}
+    assert checker.member(exact, found) is None

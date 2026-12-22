@@ -60,13 +60,19 @@ PROBE = "processes/probe.yaml"
 
 
 def probe_task(
-    directory: Path, input_type: Mapping[str, Json], scope: Mapping[str, Json], **extra: Json
+    directory: Path,
+    input_type: Mapping[str, Json],
+    scope: Mapping[str, Json],
+    *,
+    expression: str = "${ input.code == 'a' }",
+    literals: Mapping[str, str] | None = None,
 ) -> tuple[Path, Path]:
     """A task whose process has the input type `input_type` and a behaviour case of `scope`.
 
-    The process gives `ok: ${ input.code == 'a' }`; the case expects `true`, and the task asserts
-    that the input type rejects `{"code": SLOW_VALUE}`. Returns the task directory and the
-    directory of its solution.
+    The process gives `ok: <expression>`; the case expects `true`, and the task asserts that the
+    input type rejects `{"code": SLOW_VALUE}`. Each key of `literals`, written as a string in the
+    task or the type, is replaced in their text by its value, a number that YAML from Python
+    would round. Returns the task directory and the directory of its solution.
     """
     process = {
         "apiVersion": "processgrid/v1alpha1",
@@ -81,7 +87,7 @@ def probe_task(
                 "additionalProperties": False,
             },
             "start": "done",
-            "steps": {"done": {"kind": "end", "output": {"ok": "${ input.code == 'a' }"}}},
+            "steps": {"done": {"kind": "end", "output": {"ok": expression}}},
         },
     }
     task: dict[str, Json] = {
@@ -108,8 +114,12 @@ def probe_task(
                 }
             ],
         },
-        **extra,
     }
     solution = f"solutions/cel/{PROBE}"
     root = write_task(directory, task, {solution: dump(process)})
+    for path in (root / "task.yaml", root / solution):
+        text = path.read_text(encoding="utf-8")
+        for placeholder, literal in (literals or {}).items():
+            text = text.replace(placeholder, literal)
+        path.write_text(text, encoding="utf-8")
     return root, root / "solutions" / "cel"

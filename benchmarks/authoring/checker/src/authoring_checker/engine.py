@@ -26,6 +26,9 @@ With this backend a solution is checked so:
   matched outside it and its deadline.
 - **Assertions** are this checker's, as with every backend; the membership they need is the
   engine's.
+- **Numbers** are exact from end to end, as the engine's are: the task, the files of the
+  solution and the engine's answers are read with every number that has a fraction or an
+  exponent as a decimal, compared as decimals and written to the engine as they are written.
 
 Each request has a deadline, `AUTHORING_CHECKER_ENGINE_TIMEOUT` seconds (`DEFAULT_TIMEOUT` when
 the variable is not set); starting the engine, its first request included, has
@@ -52,7 +55,7 @@ import threading
 import time
 import tomllib
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import IO, Any, cast
 
@@ -70,7 +73,7 @@ from authoring_checker.check import (
     undecided,
 )
 from authoring_checker.instances import Problem
-from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
+from authoring_checker.jsondata import Json, dumps, json_equal, load_json, load_yaml, plain, resolve
 from authoring_checker.report import JsonDiagnostic, make
 from authoring_checker.task import Behaviour, Case
 
@@ -313,7 +316,7 @@ class Engine:
         if given is not None:
             request["given"] = given
         try:
-            text = json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n"
+            text = dumps(request, allow_nan=False) + "\n"
         except ValueError as error:
             raise BackendError(f"the request cannot be written as JSON: {error}") from error
         # One deadline for the request: the engine may stop reading its input, so the request is
@@ -337,7 +340,7 @@ class Engine:
         if not line:
             raise BackendError(f"the engine stopped without an answer; {self._stderr()}")
         try:
-            response = cast("dict[str, Json]", json.loads(line))
+            response = cast("dict[str, Json]", load_json(line, exact=True))
         except json.JSONDecodeError as error:
             raise BackendError(
                 f"the engine answered something that is not JSON: {line!r}"
@@ -378,6 +381,9 @@ class Engine:
         writer, self._writer = self._writer, None
         reader, self._reader = self._reader, None
         if process is not None:
+            if writer is not None:
+                # Done with its request, or failing once the group is stopped.
+                writer.join(timeout=CLOSE_TIMEOUT)
             if writer is None or not writer.is_alive():
                 # The end of its input ends the server; the pipe of a stopped one may be broken.
                 with contextlib.suppress(OSError, ValueError):
@@ -511,11 +517,17 @@ class EngineChecker(Checker):
 
     places: dict[str, list[Place]]
     returned: frozenset[str] = frozenset()
+    exact = True
 
     def check(self, start: Mapping[str, str], submitted: Mapping[str, str]) -> CheckResult:
-        """Check the solution; the outputs it returned are where a timeout is reported."""
+        """Check the solution; the outputs it returned are where a timeout is reported.
+
+        The checks read every number exactly; the diagnostics of the result give a number with
+        a fraction as a binary float, as JSON is read by default, so that they are plain data.
+        """
         self.returned = frozenset(p for p in self.task.outputs if p in submitted)
-        return super().check(start, submitted)
+        result = super().check(start, submitted)
+        return replace(result, diagnostics=tuple(plain(list(result.diagnostics))))
 
     def timed_out(self, error: EngineTimeoutError) -> JsonDiagnostic:
         """`PGB007` for the package: the engine did not decide its validity in time."""
@@ -557,14 +569,14 @@ class EngineChecker(Checker):
                 if path in unread:
                     continue
                 try:
-                    out.data[path] = load_yaml(text)
+                    out.data[path] = load_yaml(text, exact=True)
                 except yaml.YAMLError:  # pragma: no cover - the engine reported it unreadable
                     continue
                 if path not in invalid:
                     out.valid.add(path)
             elif path.endswith(".json"):
                 try:
-                    out.data[path] = cast("Json", json.loads(text))
+                    out.data[path] = load_json(text, exact=True)
                 except json.JSONDecodeError:
                     out.data[path] = None
         places = engine.call("scopes", given)

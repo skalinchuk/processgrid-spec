@@ -13,9 +13,8 @@ import json
 import posixpath
 from collections.abc import Iterator, Mapping
 from pathlib import Path
-from typing import cast
 
-from authoring_checker.jsondata import Json, resolve
+from authoring_checker.jsondata import Json, load_json, resolve
 
 _ROOT_ONLY = ("$schema", "$id", "$defs")
 
@@ -24,10 +23,15 @@ class UnresolvedTypeError(Exception):
     """A reference of a type that does not resolve inside the package."""
 
 
-def inline(schema: Json, source: str, files: Mapping[str, str]) -> Json | None:
-    """The type at a type position of the manifest `source`, or None when a reference fails."""
+def inline(
+    schema: Json, source: str, files: Mapping[str, str], *, exact: bool = False
+) -> Json | None:
+    """The type at a type position of the manifest `source`, or None when a reference fails.
+
+    `exact` reads the schema files of the package with their fractional numbers as decimals.
+    """
     try:
-        return _Inliner(files).walk(schema, schema, posixpath.dirname(source), ())
+        return _Inliner(files, exact).walk(schema, schema, posixpath.dirname(source), ())
     except UnresolvedTypeError:
         return None
 
@@ -61,8 +65,9 @@ class _SpecFiles(Mapping[str, str]):
 
 
 class _Inliner:
-    def __init__(self, files: Mapping[str, str]) -> None:
+    def __init__(self, files: Mapping[str, str], exact: bool = False) -> None:
         self.files = files
+        self.exact = exact
 
     def walk(self, node: Json, root: Json, directory: str, stack: tuple[str, ...]) -> Json:
         if isinstance(node, list):
@@ -86,7 +91,7 @@ class _Inliner:
             if text is None:
                 raise UnresolvedTypeError(f"no schema file '{name}'")
             try:
-                root = cast("Json", json.loads(text))
+                root = load_json(text, exact=self.exact)
             except json.JSONDecodeError as error:
                 raise UnresolvedTypeError(f"'{name}' is not JSON: {error}") from error
             directory = posixpath.dirname(name)

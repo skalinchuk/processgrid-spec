@@ -15,7 +15,7 @@ from authoring_checker.expressions.cel.evaluator import portable_regex
 from authoring_checker.expressions.cel.nodes import path_of
 from authoring_checker.inference import REQUIRED_NAMES, fits, kind_of_result
 from authoring_checker.instances import Problem, problem
-from authoring_checker.jsondata import Json, json_equal, load_yaml, resolve
+from authoring_checker.jsondata import Json, dumps, json_equal, load_yaml, resolve
 from authoring_checker.languages import (
     LANGUAGES,
     Checked,
@@ -169,17 +169,22 @@ def check_solution(
     if language not in LANGUAGES:
         raise ValueError(f"unknown language '{language}'")
     serves(backend, language)
-    task = load_task(task_dir)
     root = spec_root or find_spec_root(task_dir)
     if backend == PROCESSGRID:
         from authoring_checker.engine import EngineChecker  # noqa: PLC0415 - only for its backend
 
+        # The engine's numbers are exact: so are the task's, from its text to the engine.
+        task = load_task(task_dir, exact=True)
         return EngineChecker(task, language, root).check(task.start_files(), files)
+    task = load_task(task_dir)
     return Checker(task, language, root).check(task.start_files(), files)
 
 
 class Checker:
     """The checks of a task in one language; validity and behaviour by the reference checker."""
+
+    exact = False
+    """Whether the data of the checks holds its fractional numbers as decimals."""
 
     def __init__(self, task: Task, language_name: str, spec_root: Path) -> None:
         self.task = task
@@ -248,7 +253,9 @@ class Checker:
                 continue
             try:
                 if assertion.op in MEANING_OPERATIONS or assertion.has_default:
-                    problem = meaning_problem(assertion, validity.data, self.member)
+                    problem = meaning_problem(
+                        assertion, validity.data, self.member, exact=self.exact
+                    )
                 else:
                     problem = _assertion_problem(assertion, validity.data[assertion.file])
             except UndecidedError as error:
@@ -450,9 +457,7 @@ def narrow(schemas: Mapping[str, Json], values: Mapping[str, Json]) -> dict[str,
 
 
 def render(value: Json) -> str:
-    import json  # noqa: PLC0415
-
-    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return dumps(value, sort_keys=True)
 
 
 def _assertion_problem(assertion: Assertion, document: Json) -> str | None:
