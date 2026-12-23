@@ -1,0 +1,53 @@
+formatVersion: 1
+id: validation-package-malformed-parent-descriptor-file-above-package
+type: validation
+title: A descriptor file that is not YAML above a valid package
+description: 'The file `lab/processgrid.yaml` opens the flow sequence `[lab-bench` and never closes it, so it cannot be parsed: `PGV001` at its root. The case has no descriptor at `lab`, so `lab` is the root of no package and takes nothing from the package below it: `lab/weighing/processgrid.yaml` is the root of the package `lab-weighing`, and `lab/weighing/processes/weigh-vial.yaml` belongs to it, which exports it. Nothing else is reported.'
+tags:
+  - packages
+  - reading
+rules:
+  - PGV001
+  - PGV065
+  - PGV069
+given:
+  manifests:
+    lab/weighing/processes/weigh-vial.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: weigh-vial
+        version: "1.0.0"
+      spec:
+        input:
+          type: object
+          properties:
+            mass:
+              type: number
+          required:
+            - mass
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            heavy:
+              type: boolean
+          required:
+            - heavy
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              heavy: "${ input.mass > 2.5 }"
+  files:
+    lab/processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: [lab-bench\n  version: 1.0.0\nspec: {}\n"
+    lab/weighing/processgrid.yaml: "apiVersion: processgrid/v1alpha1\nkind: Package\nmetadata:\n  name: lab-weighing\n  version: 1.0.0\nspec:\n  exports:\n    processes:\n    - weigh-vial\n"
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV001
+      pointer: ''
+      source: lab/processgrid.yaml
+      severity: error

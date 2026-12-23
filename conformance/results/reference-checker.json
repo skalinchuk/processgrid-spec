@@ -4250,7 +4250,37 @@
       "reason": "cites rules the reference checker does not implement: PGV069"
     },
     {
+      "id": "validation-package-malformed-parent-descriptor-above-package",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-malformed-parent-descriptor-file-above-package",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
       "id": "validation-package-manifest-path-missing",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-nested-descriptor-file-inside-manifest-paths",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-nested-descriptor-file-outside-manifest-paths",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-nested-descriptor-inside-manifest-paths",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (files), which is not read"
+    },
+    {
+      "id": "validation-package-nested-descriptor-outside-manifest-paths",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (files), which is not read"
     },
@@ -5305,10 +5335,10 @@
     }
   ],
   "totals": {
-    "cases": 1141,
+    "cases": 1147,
     "pass": 408,
     "fail": 0,
-    "skip": 733,
+    "skip": 739,
     "error": 0
   }
 }

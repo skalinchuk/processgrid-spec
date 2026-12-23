@@ -74,7 +74,7 @@ The same hash of the canonical JSON of a value is the **digest of a JSON value**
 
 ### The digest of a package
 
-The digest of a package is computed by the same rule, with the descriptor `processgrid.yaml` as the manifest and every file of the package in `files`, keyed by its path relative to the root of the package. The files of a package are the regular files under its root, at any depth, except the descriptor itself, the lockfile `processgrid.lock`, and every file with a segment of its path that begins with `.`, such as `.git/config`. The digest of a package therefore covers every manifest of the package and every file they refer to.
+The digest of a package is computed by the same rule, with the descriptor `processgrid.yaml` as the manifest and every file of the package in `files`, keyed by its path relative to the root of the package. The files of a package are the regular files under its root, at any depth, except those of a [package inside its directory](manifests/package.md#the-manifests-of-a-package), the descriptor itself, the lockfile `processgrid.lock`, and every file with a segment of its path that begins with `.`, such as `.git/config`. The digest of a package therefore covers every manifest of the package and every file they refer to.
 
 ## Worked examples
 
