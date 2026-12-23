@@ -82,8 +82,8 @@ def run_check(
 ) -> CheckOutcome:
     """Call the checker and copy its result into plain data.
 
-    The outcome is undecided when the result has a diagnostic ``PGB007``, or an attribute
-    ``undecided`` that is true.
+    The outcome is undecided when the result has a diagnostic ``PGB007``, an attribute
+    ``undecided`` that is true, or a check whose value is None (a check not decided).
     """
     result = check(task_dir, language, files)
     solved = getattr(result, "solved", None)
@@ -96,7 +96,9 @@ def run_check(
         solved=solved,
         checks={k: v is True for k, v in as_object(checks, "checks").items()},
         diagnostics=diagnostics,
-        undecided=getattr(result, "undecided", False) is True or _undecided(diagnostics),
+        undecided=getattr(result, "undecided", False) is True
+        or _undecided(diagnostics)
+        or any(v is None for v in as_object(checks, "checks").values()),
     )
 
 

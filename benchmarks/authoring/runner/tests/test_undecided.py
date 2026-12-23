@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from authoring_runner.checking import CheckOutcome, run_check
 from authoring_runner.config import load_config
 from authoring_runner.fake import FakeModel, FakeScript
 from authoring_runner.jsonvalue import JsonObject, JsonValue, as_list, as_object, read_json
@@ -272,3 +273,25 @@ def test_the_taxonomy_counts_no_undecided_answer(tmp_path: Path, bench: Path) ->
     out = io.StringIO()
     write_taxonomy(recorder.root, out)
     assert out.getvalue().startswith("Counted from 1 recorded rounds of 1 cells")
+
+
+@pytest.mark.parametrize(
+    ("checks", "undecided"),
+    [({"validity": True, "behaviour": None}, True), ({"validity": True}, False)],
+)
+def test_a_check_without_a_value_is_undecided(
+    checks: dict[str, bool | None], undecided: bool
+) -> None:
+    @dataclass(frozen=True)
+    class Result:
+        solved: bool
+        diagnostics: tuple[dict[str, JsonValue], ...]
+        checks: dict[str, bool | None]
+
+    def check(task_dir: Path, language: str, files: Mapping[str, str]) -> Result:
+        del task_dir, language, files
+        return Result(False, (), checks)
+
+    outcome = run_check(check, Path(), "cel", {})
+    assert outcome.undecided is undecided
+    assert CheckOutcome.from_json(outcome.to_json()).undecided is undecided
