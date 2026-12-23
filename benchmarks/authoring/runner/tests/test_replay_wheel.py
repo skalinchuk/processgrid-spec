@@ -100,6 +100,7 @@ def committed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     top of the revision it measured; the wheel is in the checkout's ignored ``wheels/``."""
     monkeypatch.delenv("AUTHORING_CHECKER_SPEC_ROOT", raising=False)
     monkeypatch.delenv(WHEELS_VARIABLE, raising=False)
+    monkeypatch.delenv("AUTHORING_CHECKER_ENGINE_TIMEOUT", raising=False)
     root = tmp_path / "repo"
     (root / "schemas").mkdir(parents=True)
     (root / "schemas" / "index.json").write_text("{}\n", encoding="utf-8")
@@ -136,6 +137,7 @@ def committed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "version": VERSION,
         "sha256": DIGEST,
         "source": "wheel",
+        "timeout": 5.0,  # the checker's default deadline, recorded with the engine
     }
     assert git(root, "status", "--porcelain", "--ignored").splitlines() == [
         f"!! {PROJECT.as_posix()}/wheels/"
