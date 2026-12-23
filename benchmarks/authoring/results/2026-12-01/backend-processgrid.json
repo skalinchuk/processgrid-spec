@@ -4107,8 +4107,9 @@
     "engine": {
       "name": "processgrid",
       "revision": null,
-      "sha256": "b4d2881f6cfecf6d3cd6da5f2135fe6b40a6c38f4c0dcb15f30556bb3b91b332",
+      "sha256": "e3ec041d23bc17f0846c3e23b4960a9aca3f7dd707d762b8a8efd98bc717de82",
       "source": "wheel",
+      "timeout": 5.0,
       "version": "0.1.0a1"
     },
     "languages": [

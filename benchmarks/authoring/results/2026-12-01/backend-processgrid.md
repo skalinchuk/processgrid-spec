@@ -7,7 +7,7 @@ The revision of the engine, as `checker.engine` of the JSON file records it:
 | Of the engine | As recorded |
 | --- | --- |
 | Version | 0.1.0a1 |
-| SHA-256 of the wheel | `b4d2881f6cfecf6d3cd6da5f2135fe6b40a6c38f4c0dcb15f30556bb3b91b332` |
+| SHA-256 of the wheel | `e3ec041d23bc17f0846c3e23b4960a9aca3f7dd707d762b8a8efd98bc717de82` |
 | Revision of its sources | not reported: this engine's `describe` gives no revision (`revision` is `null`), so the wheel is identified by its version and its SHA-256 |
 
 The verdict of every cell is in [`backend-processgrid.json`](backend-processgrid.json). Of 204 cells, 158 have the same verdict, 46 differ and none is undecided; 189 are solved as recorded and 143 with the engine, 95 at the first attempt as recorded and 76 with the engine. In every cell that differs the engine rejects an answer the reference checker accepted, and in every one the cause is a defect of the task that the reference checker does not see, the same defect that makes the engine reject the task's own reference solution ([Eligibility of the engine](../../README.md#eligibility-of-the-engine)). No answer is accepted by the engine and rejected by the reference checker.

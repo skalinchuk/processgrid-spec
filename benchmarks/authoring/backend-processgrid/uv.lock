@@ -487,7 +487,7 @@ dependencies = [
     { name = "referencing" },
 ]
 wheels = [
-    { filename = "processgrid-0.1.0a1-py3-none-any.whl", hash = "sha256:b4d2881f6cfecf6d3cd6da5f2135fe6b40a6c38f4c0dcb15f30556bb3b91b332" },
+    { filename = "processgrid-0.1.0a1-py3-none-any.whl", hash = "sha256:e3ec041d23bc17f0846c3e23b4960a9aca3f7dd707d762b8a8efd98bc717de82" },
 ]
 
 [package.metadata]

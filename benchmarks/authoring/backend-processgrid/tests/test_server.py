@@ -131,6 +131,36 @@ def test_scopes_of_a_package_without_expressions_is_empty() -> None:
     assert _ask("scopes", package) == {"id": 1, "result": []}
 
 
+def _as_files(package: dict[str, Any]) -> dict[str, Any]:
+    """The package given wholly as files: no manifest embedded, each one a file of YAML text."""
+    files = {name: json.dumps(manifest) for name, manifest in package["manifests"].items()}
+    return {"manifests": {}, "files": files}
+
+
+def test_a_package_given_as_files_is_validated_as_files() -> None:
+    assert _ask("validate", _as_files(VALID))["result"] == {"outcome": "valid", "diagnostics": []}
+    found = cast("dict[str, Any]", _ask("validate", _as_files(INVALID))["result"])
+    assert found["outcome"] == "invalid"
+    assert {d["source"] for d in found["diagnostics"]} == {"processes/p.yaml"}
+
+
+def test_the_rest_of_a_given_as_files_goes_with_it() -> None:
+    given = {**_as_files(VALID), "now": "2026-02-30T00:00:00Z"}
+    error = cast("dict[str, object]", _ask("validate", given)["error"])
+    assert error["kind"] == "rejected"
+    assert "now" in str(error["message"])
+
+
+def test_scopes_of_a_package_given_as_files_names_the_file() -> None:
+    [place, *_] = cast("list[dict[str, Any]]", _ask("scopes", _as_files(VALID))["result"])
+    assert place["manifest"] == "processes/p.yaml"
+
+
+def test_an_empty_package_of_files_is_rejected() -> None:
+    error = cast("dict[str, object]", _ask("validate", {"manifests": {}, "files": {}})["error"])
+    assert error["kind"] == "rejected"
+
+
 def test_evaluate_gives_the_value_with_decimals_exact() -> None:
     given = {
         "language": "cel",
@@ -178,7 +208,7 @@ def test_admits_compares_numbers_exactly() -> None:
         ({"schema": {}, "value": 1, "other": 2}, "an object of a schema and a value"),
         ([1], "an object of a schema and a value"),
         ({"schema": "string", "value": 1}, "an object or a boolean"),
-        ({"schema": {"$ref": "#/$defs/missing"}, "value": 1}, "does not resolve"),
+        ({"schema": {"$ref": "#/$defs/missing"}, "value": 1}, "cannot decide"),
     ],
 )
 def test_admits_rejects_what_is_not_a_type_and_a_value(given: object, message: str) -> None:
