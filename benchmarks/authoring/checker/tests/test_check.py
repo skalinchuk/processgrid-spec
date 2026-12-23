@@ -252,6 +252,7 @@ def test_result_as_json(tmp_path: Path) -> None:
     data = check(directory, manifest({})).to_json()
     assert data == {
         "solved": True,
+        "undecided": False,
         "checks": {"validity": True, "assertions": True, "behaviour": True},
         "diagnostics": [],
     }

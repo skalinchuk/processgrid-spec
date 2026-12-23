@@ -23,13 +23,12 @@ specification allows several forms of the same meaning, a task asserts the meani
 from __future__ import annotations
 
 import calendar
-import json
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
-from authoring_checker.instances import problem
-from authoring_checker.jsondata import Json, json_equal, resolve
+from authoring_checker.instances import Problem, problem
+from authoring_checker.jsondata import Json, dumps, json_equal, resolve
 from authoring_checker.types import inline
 from authoring_checker.versions import Range, Version, parse_range, split_reference
 
@@ -120,26 +119,38 @@ def released(reference: str) -> tuple[str, object] | None:
     return (parts[0], (low, high))
 
 
-def assertion_problem(assertion: Assertion, data: Mapping[str, Json]) -> str | None:
-    """Why an assertion of this module does not hold on the files of a solution, or None."""
+def assertion_problem(
+    assertion: Assertion,
+    data: Mapping[str, Json],
+    member: Callable[[Json, Json], Problem | None] = problem,
+    *,
+    exact: bool = False,
+) -> str | None:
+    """Why an assertion of this module does not hold on the files of a solution, or None.
+
+    `member` decides whether a value is valid against a type, for `accepts` and `rejects`;
+    `exact` says that the data holds its fractional numbers as decimals.
+    """
     document = data.get(assertion.file)
     present, value = resolve(document, assertion.pointer)
     if assertion.op == "equals":
         if json_equal(value if present else assertion.default, assertion.value):
             return None
-        return f"found {json.dumps(value)}" if present else f"nothing is at {assertion.pointer}"
+        if present:
+            return f"found {dumps(value, ensure_ascii=True)}"
+        return f"nothing is at {assertion.pointer}"
     if not present:
         return f"nothing is at {assertion.pointer}"
     if assertion.op == "reference":
         if not isinstance(value, str):
-            return f"found {json.dumps(value)}, not a reference"
+            return f"found {dumps(value, ensure_ascii=True)}, not a reference"
         mine = released(value)
         if mine is None:
             return f"'{value}' is not a reference name@range"
         return None if mine == released(str(assertion.value)) else f"found '{value}'"
     if assertion.op == "cron":
         if not isinstance(value, str):
-            return f"found {json.dumps(value)}, not a cron expression"
+            return f"found {dumps(value, ensure_ascii=True)}, not a cron expression"
         try:
             times = cron_times(value)
         except CronError as error:
@@ -148,18 +159,18 @@ def assertion_problem(assertion: Assertion, data: Mapping[str, Json]) -> str | N
             return None
         return f"'{value}' fires at other times"
     files = {
-        path: json.dumps(content)
+        path: dumps(content, ensure_ascii=True)
         for path, content in data.items()
         if path.endswith(".json") and content is not None
     }
-    schema = inline(value, assertion.file, files)
+    schema = inline(value, assertion.file, files, exact=exact)
     if schema is None:
         return f"the type at {assertion.pointer} has a reference that does not resolve"
     if not isinstance(schema, dict):
         return f"the type at {assertion.pointer} is not a schema"
-    found = problem(assertion.value, schema)
+    found = member(assertion.value, schema)
     reason = None if found is None else f"{found.pointer or '/'}: {found.reason}"
-    rendered = json.dumps(assertion.value, ensure_ascii=False, sort_keys=True)
+    rendered = dumps(assertion.value, sort_keys=True)
     if assertion.op == "accepts" and reason is not None:
         return f"it rejects {rendered}: {reason}"
     if assertion.op == "rejects" and reason is None:

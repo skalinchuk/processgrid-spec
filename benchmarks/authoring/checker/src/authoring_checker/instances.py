@@ -6,7 +6,8 @@ types a solution declares. The keywords of the profile are applied as the profil
 with numbers compared exactly, lengths counted in code points, `pattern` read as a portable
 regular expression and every `format` of the profile asserted; a format the profile does not
 recognise admits no value. A schema that still holds a `$ref` accepts every value there: the types
-the checker builds are self-contained, so it does not occur in what it compares.
+the checker builds are self-contained, so it does not occur in what it compares. A number may be a
+`decimal.Decimal`, as data read exactly holds it.
 """
 
 from __future__ import annotations
@@ -14,10 +15,11 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from decimal import Decimal
 from fractions import Fraction
 
 from authoring_checker.expressions.cel.evaluator import portable_regex
-from authoring_checker.jsondata import Json, child, json_equal
+from authoring_checker.jsondata import Json, child, dumps, json_equal
 
 _DATE = r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])"
 _TIME = r"([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)"
@@ -75,7 +77,7 @@ def problem(value: Json, schema: Json, pointer: str = "") -> Problem | None:
         )
     if isinstance(value, bool) or value is None:
         return None
-    if isinstance(value, int | float):
+    if isinstance(value, int | float | Decimal):
         return _number(Fraction(str(value)), schema, pointer)
     if isinstance(value, str):
         return _string(value, schema, pointer)
@@ -85,9 +87,7 @@ def problem(value: Json, schema: Json, pointer: str = "") -> Problem | None:
 
 
 def _render(value: Json) -> str:
-    import json  # noqa: PLC0415
-
-    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return dumps(value, sort_keys=True)
 
 
 def _json_type(value: Json) -> str:
@@ -95,9 +95,9 @@ def _json_type(value: Json) -> str:
         return "null"
     if isinstance(value, bool):
         return "a boolean"
-    if isinstance(value, int) or (isinstance(value, float) and value.is_integer()):
+    if isinstance(value, int) or (isinstance(value, float | Decimal) and _integral(value)):
         return "an integer"
-    if isinstance(value, float):
+    if isinstance(value, float | Decimal):
         return "a number"
     if isinstance(value, str):
         return "a string"
@@ -111,10 +111,10 @@ def _has_type(value: Json, name: str) -> bool:
         return isinstance(value, bool)
     if name == "integer":
         return not isinstance(value, bool) and (
-            isinstance(value, int) or (isinstance(value, float) and value.is_integer())
+            isinstance(value, int) or (isinstance(value, float | Decimal) and _integral(value))
         )
     if name == "number":
-        return not isinstance(value, bool) and isinstance(value, int | float)
+        return not isinstance(value, bool) and isinstance(value, int | float | Decimal)
     if name == "string":
         return isinstance(value, str)
     if name == "array":
@@ -122,8 +122,14 @@ def _has_type(value: Json, name: str) -> bool:
     return name == "object" and isinstance(value, dict)
 
 
+def _integral(value: float | Decimal) -> bool:
+    if isinstance(value, Decimal):
+        return value.is_finite() and value == value.to_integral_value()
+    return value.is_integer()
+
+
 def _fraction(bound: Json) -> Fraction | None:
-    if isinstance(bound, bool) or not isinstance(bound, int | float):
+    if isinstance(bound, bool) or not isinstance(bound, int | float | Decimal):
         return None
     return Fraction(str(bound))
 

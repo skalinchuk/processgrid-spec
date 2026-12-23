@@ -145,6 +145,54 @@ def test_evaluate_gives_the_value_with_decimals_exact() -> None:
     }
 
 
+def test_admits_decides_a_value_against_a_type_with_its_diagnostics() -> None:
+    schema = {
+        "type": "object",
+        "properties": {"code": {"type": "string", "pattern": "^(a+)+$"}},
+        "required": ["code"],
+    }
+    assert _ask("admits", {"schema": schema, "value": {"code": "aaa"}}) == {
+        "id": 1,
+        "result": {"valid": True, "diagnostics": []},
+    }
+    # A pattern that takes a backtracking matcher exponential time is decided at once.
+    found = _ask("admits", {"schema": schema, "value": {"code": "a" * 64 + "!"}})
+    result = cast("dict[str, Any]", found["result"])
+    assert result["valid"] is False
+    assert [(d["code"], d["pointer"]) for d in result["diagnostics"]] == [("PGS014", "/code")]
+
+
+def test_admits_compares_numbers_exactly() -> None:
+    line = (
+        '{"id": 1, "function": "admits", "given": {"schema": {"type": "number", '
+        '"minimum": 1.0000000000000001}, "value": %s}}'
+    )
+    assert cast("dict[str, Any]", answer(line % "1")["result"])["valid"] is False
+    assert cast("dict[str, Any]", answer(line % "1.0000000000000001")["result"])["valid"] is True
+
+
+@pytest.mark.parametrize(
+    ("given", "message"),
+    [
+        ({"schema": {}}, "an object of a schema and a value"),
+        ({"schema": {}, "value": 1, "other": 2}, "an object of a schema and a value"),
+        ([1], "an object of a schema and a value"),
+        ({"schema": "string", "value": 1}, "an object or a boolean"),
+        ({"schema": {"$ref": "#/$defs/missing"}, "value": 1}, "does not resolve"),
+    ],
+)
+def test_admits_rejects_what_is_not_a_type_and_a_value(given: object, message: str) -> None:
+    error = cast("dict[str, object]", _ask("admits", given)["error"])
+    assert error["kind"] == "rejected"
+    assert message in str(error["message"])
+
+
+def test_admits_with_a_boolean_schema() -> None:
+    assert cast("dict[str, Any]", _ask("admits", {"schema": True, "value": 1})["result"])["valid"]
+    refused = cast("dict[str, Any]", _ask("admits", {"schema": False, "value": 1})["result"])
+    assert refused["valid"] is False
+
+
 def test_a_given_the_case_format_rejects_is_reported_as_rejected() -> None:
     error = cast("dict[str, object]", _ask("evaluate", {"language": "cel"})["error"])
     assert error["kind"] == "rejected"

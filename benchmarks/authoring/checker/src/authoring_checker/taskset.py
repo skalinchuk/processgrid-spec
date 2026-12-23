@@ -5,7 +5,9 @@ its task, every accepted alternative solves it too, and every wrong solution is 
 check its `expect.yaml` names — with the diagnostic code it names, at its pointer, and for the
 paired control `misspelt-field` with a diagnostic that names the misspelt field. Every member of
 every task directory is judged; a member whose verdict is not the one the task set requires is a
-disagreement, listed with the reason. The cause of a disagreement — the backend or the task — is
+disagreement, listed with the reason. A member the checker could not decide (`PGB007`) is a
+disagreement whatever its `expect.yaml` names, counted and marked as undecided: a check that was
+not decided proves no rejection. The cause of a disagreement — the backend or the task — is
 for a person to decide; the table gives what is needed to decide it.
 """
 
@@ -41,6 +43,7 @@ def judge_task_set(tasks: Path, language: str, check: Check) -> dict[str, Json]:
     if not directories:
         raise EmptyTaskSetError(f"{tasks} holds no task")
     rows: list[Json] = []
+    undecided = 0
     counts = {kind: {"judged": 0, "agree": 0} for kind in KINDS}
     pairs = {"judged": 0, "agree": 0}
     inexpressible = 0
@@ -68,6 +71,9 @@ def judge_task_set(tasks: Path, language: str, check: Check) -> dict[str, Json]:
                 "agrees": problem is None,
                 "checks": cast("Json", dict(result.checks)),
             }
+            if result.undecided:
+                row["undecided"] = True
+                undecided += 1
             if problem is not None:
                 row["problem"] = problem
                 row["diagnostics"] = list(result.diagnostics)
@@ -86,6 +92,7 @@ def judge_task_set(tasks: Path, language: str, check: Check) -> dict[str, Json]:
             **{kind: cast("Json", value) for kind, value in counts.items()},
             "pairs": cast("Json", pairs),
             "disagreements": disagreements,
+            "undecided": undecided,
             "eligible": disagreements == 0,
         },
         "tasks": rows,
@@ -129,6 +136,9 @@ def _problem(
     A wrong solution is rejected by its check only for a mistake of its own: when the check
     fails the reference solution too, it must report a diagnostic that the reference does not.
     """
+    if result.undecided:
+        names = ", ".join(name for name, ok in result.checks.items() if ok is None)
+        return f"undecided: the checker could not decide {names} (PGB007)"
     check = expectation.get("check")
     if check == "none":
         return None if result.solved else "it does not solve the task"

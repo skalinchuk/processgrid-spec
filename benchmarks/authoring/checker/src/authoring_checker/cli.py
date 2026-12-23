@@ -159,7 +159,8 @@ def _task_set(arguments: Sequence[str]) -> int:
         for member in cast("list[dict[str, Json]]", row["members"]):
             if member.get("problem") is not None:
                 where = f"{row['task']} {member['kind']} {member['name']}"
-                print(f"DISAGREES {where}: {member['problem']}")  # noqa: T201
+                label = "UNDECIDED" if member.get("undecided") is True else "DISAGREES"
+                print(f"{label} {where}: {member['problem']}")  # noqa: T201
     summary = cast("dict[str, Json]", table["summary"])
     counts = ", ".join(
         f"{kind} {cast('dict[str, int]', summary[kind])['agree']} of "
@@ -169,7 +170,7 @@ def _task_set(arguments: Sequence[str]) -> int:
     print(  # noqa: T201
         f"task-set {options.language} with {options.backend}: {summary['tasks']} tasks, "
         f"{summary['inexpressible']} inexpressible; agree: {counts}; "
-        f"{summary['disagreements']} disagreements"
+        f"{summary['disagreements']} disagreements, {summary['undecided']} of them undecided"
     )
     return 0 if summary["eligible"] is True else 1
 
@@ -182,7 +183,10 @@ def _engine(arguments: Sequence[str]) -> int:
     parser.parse_args(arguments)
     project = project_of(find_spec_root())
     pin = read_pin(project)
-    print(f"processgrid {pin.version}, sha256 {pin.sha256}, from {pin.to_json()['source']}")  # noqa: T201
+    print(  # noqa: T201
+        f"processgrid {pin.version}, sha256 {pin.sha256}, from {pin.to_json()['source']}, "
+        f"a deadline of {pin.timeout:g} seconds a request"
+    )
     reason = unavailable(project)
     if reason is not None:
         print(f"not available: {reason}")  # noqa: T201
