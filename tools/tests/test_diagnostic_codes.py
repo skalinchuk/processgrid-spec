@@ -24,6 +24,7 @@ SCHEMA_TABLE = "schemas/common/schema-diagnostics.json"
 CHECKER_CHAPTER = "tools/README.md"
 VALIDATION_CHAPTER = "docs/validation.md"
 EXPRESSION_PROFILE = "profiles/expression-cel.md"
+API_CHAPTER = "api/README.md"
 
 CODE = re.compile(r"\bPG[A-Z][0-9]{3}\b")
 # The area Z holds synthetic codes that are never defined ("Codes" in docs/conventions.md).
@@ -38,7 +39,7 @@ SCANNED_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py"}
 CATALOGUE_ROW = re.compile(
     r'^\| <a id="(pgv[0-9]{3})"></a>`(PGV[0-9]{3})` \| (error|warning) \|', re.M
 )
-CHECKER_ROW = re.compile(r"^\| `(PG[TDFMEC][0-9]{3})` \| ", re.M)
+CHECKER_ROW = re.compile(r"^\| `(PG[TDFMECO][0-9]{3})` \| ", re.M)
 HEADING = re.compile(r"^#{1,6} (.+)$", re.M)
 ANCHOR = re.compile(r'<a id="([a-z0-9-]+)"></a>')
 
@@ -82,7 +83,7 @@ def test_every_code_is_listed_once() -> None:
     # also unique when compared without regard to case.
     keys = [key.lower() for key in json.loads(text(REGISTRY))["codes"]]
     assert len(keys) == len(set(keys))
-    assert keys == sorted(keys, key=lambda k: ("svxtdfmecb".index(k[2]), k))
+    assert keys == sorted(keys, key=lambda k: ("svxtdfmecbao".index(k[2]), k))
 
 
 def test_every_code_belongs_to_an_area_in_use() -> None:
@@ -122,7 +123,7 @@ def test_checker_codes_are_those_of_its_finding_table() -> None:
     documented = set(CHECKER_ROW.findall(text(CHECKER_CHAPTER)))
     listed = {code for code, entry in registry().items() if entry["reportedBy"] == "checker"}
     assert listed == documented
-    assert all(code[2] in "TDFMEC" for code in listed)
+    assert all(code[2] in "TDFMECO" for code in listed)
 
 
 def test_validation_codes_are_those_of_the_catalogue() -> None:
@@ -137,6 +138,27 @@ def test_validation_codes_are_those_of_the_catalogue() -> None:
     for code, entry in listed.items():
         assert entry["severity"] == catalogue[code], code
         assert entry["definedIn"] == f"{VALIDATION_CHAPTER}#{code.lower()}"
+    numbers = sorted(int(code[3:]) for code in catalogue)
+    assert numbers == list(range(1, len(numbers) + 1)), "codes are assigned in ascending order"
+
+
+# A row of the catalogue of the control API: | <a id="pga001"></a>`PGA001` | error | 404 | ...
+API_ROW = re.compile(
+    r'^\| <a id="(pga[0-9]{3})"></a>`(PGA[0-9]{3})` \| (error|warning) \| [0-9]{3} \|', re.M
+)
+
+
+def test_api_codes_are_those_of_the_catalogue_of_the_control_api() -> None:
+    rows = API_ROW.findall(text(API_CHAPTER))
+    assert rows, "the catalogue of the control API has no rows"
+    catalogue = {code: severity for anchor, code, severity in rows if anchor == code.lower()}
+    assert len(catalogue) == len(rows)
+    listed = {code: e for code, e in registry().items() if code.startswith("PGA")}
+    assert set(listed) == set(catalogue)
+    for code, entry in listed.items():
+        assert entry["severity"] == catalogue[code], code
+        assert entry["definedIn"] == f"{API_CHAPTER}#{code.lower()}"
+        assert entry["reportedBy"] == "engine"
     numbers = sorted(int(code[3:]) for code in catalogue)
     assert numbers == list(range(1, len(numbers) + 1)), "codes are assigned in ascending order"
 

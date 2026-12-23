@@ -17,7 +17,8 @@ A code is `PG`, a letter for the area and three digits. The areas, and where eac
 | `S` | A document that violates its schema; one code for each kind of violation. | [`schema-diagnostics.json`](../schemas/common/schema-diagnostics.json), with the locations in [Diagnostics of a schema violation](#diagnostics-of-a-schema-violation) | engines and the checker |
 | `V` | A static rule beyond the schemas: references, types of edges, scopes, graphs, connections, secrets, effects, versions. | [Static validation](validation.md#the-catalogue) | engines |
 | `X` | An expression: syntax, types, and errors of evaluation. | [The expression profile](../profiles/expression-cel.md#codes) | engines |
-| `T`, `D`, `F`, `M`, `E`, `C` | Findings of the repository's checker about this repository: its environment, unreadable files, canonical form, schema files, examples, conformance cases. | [`tools/README.md`](../tools/README.md#finding-codes) | the checker only |
+| `A` | A request to the control API that a host cannot carry out. | [The control API](../api/README.md#the-catalogue) | hosts of engines |
+| `T`, `D`, `F`, `M`, `E`, `C`, `O` | Findings of the repository's checker about this repository: its environment, unreadable files, canonical form, schema files, examples, conformance cases, the control-API contract. | [`tools/README.md`](../tools/README.md#finding-codes) | the checker only |
 
 The areas `R` (errors at run time) and `Z` (synthetic codes of examples and self-tests) are reserved ([Codes](conventions.md#codes)).
 

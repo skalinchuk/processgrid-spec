@@ -19,6 +19,9 @@ profiles
 semantics
 docs
 
+# The control-API contract a host exposes.
+api
+
 # The conformance suite: the case format, the result format and the cases.
 conformance
 

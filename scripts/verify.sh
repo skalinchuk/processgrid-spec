@@ -35,6 +35,8 @@ Checks (all of them when none is named):
   types      pyright and mypy
   tests      pytest
   spec       pgspec check: schemas, examples, conformance cases, formatting;
+             pgspec api: the control-API contract, which must have operations, and the
+             http cases against it;
              pgspec generate --check: the generated files are what the generator writes
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml
@@ -151,6 +153,21 @@ check_spec() {
     SUMMARY="nothing to check: ${joined%, } (${SUMMARY})"
     return 1
   fi
+  # The control-API contract: it is linted, and it must have operations to lint.
+  local api
+  status=0
+  api="$(in_tools pgspec --root "$ROOT" api 2>&1)" || status=$?
+  printf '%s\n' "$api"
+  api="$(printf '%s\n' "$api" | tail -n 1)"
+  if ((status != 0)); then
+    SUMMARY="control-API contract: ${api}"
+    return 1
+  fi
+  if ! printf '%s\n' "$api" | grep --quiet --extended-regexp "; [1-9][0-9]* operations,"; then
+    SUMMARY="nothing to check: 0 operations (${api})"
+    return 1
+  fi
+  SUMMARY+="; ${api#pgspec api: 0 findings; }"
   # The generated files — the assignability cases, the result file of the schema-level
   # cases and the coverage report — are written again and compared with the committed ones.
   local generated

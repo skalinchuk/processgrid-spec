@@ -16,6 +16,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Semantics](#semantics)
 - [Profiles](#profiles)
 - [Conformance](#conformance)
+- [The control API](#the-control-api)
 - [Schemas](#schemas)
 - [The worked example](#the-worked-example)
 - [What belongs here](#what-belongs-here)
@@ -98,6 +99,11 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [`case.schema.json`](../conformance/case.schema.json) — the schema of a conformance case.
 - [`result.schema.json`](../conformance/result.schema.json) — the schema of the result file of a run of the suite.
 - [`COVERAGE.md`](../conformance/COVERAGE.md) — which codes and which rules of the semantics the cases cover, and which validation cases the checker of this repository executes (generated).
+
+## The control API
+
+- [The control API](../api/README.md) — normative: the contract a host of an engine exposes over HTTP, its operations, errors as diagnostics, the request document, authentication, idempotency, pagination and the order of lists, and the codes `PGA001`–`PGA012`.
+- [`control-api.openapi.yaml`](../api/control-api.openapi.yaml) — the contract as an OpenAPI 3.1.1 document.
 
 ## Schemas
 

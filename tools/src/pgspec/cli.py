@@ -1,4 +1,4 @@
-"""Command line: ``pgspec check``, ``generate``, ``pins``, ``fmt`` and ``validate``."""
+"""Command line: ``pgspec check``, ``api``, ``generate``, ``pins``, ``fmt`` and ``validate``."""
 
 import argparse
 import json
@@ -48,6 +48,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     check.add_argument(
         "--results", type=Path, metavar="FILE", help="write one JSON record per example and case"
+    )
+    commands.add_parser(
+        "api",
+        parents=[common],
+        help="lint the control-API contract and check the http cases against it",
     )
     generate = commands.add_parser(
         "generate",
@@ -162,7 +167,25 @@ def _validate(arguments: argparse.Namespace, root: Path) -> int:
     return EXIT_FINDINGS if any(file.diagnostics for file in files) else EXIT_OK
 
 
+def _api(root: Path) -> int:
+    # Imported here: the OpenAPI library is needed by this command only.
+    from pgspec.api import run_api  # noqa: PLC0415
+
+    files = list_files(root)
+    schemas, _findings, _count = load_schemas(root, files)
+    report = run_api(root, files, schemas)
+    findings = sorted(
+        set(report.findings), key=lambda f: (f.path, f.pointer or "", f.code.value, f.message)
+    )
+    for finding in findings:
+        print(finding.render())  # noqa: T201 - findings are the output of this program
+    print(f"pgspec api: {report.summary()}")  # noqa: T201 - the summary is the output
+    return EXIT_FINDINGS if findings else EXIT_OK
+
+
 def _run(arguments: argparse.Namespace, root: Path) -> int:
+    if arguments.command == "api":
+        return _api(root)
     if arguments.command == "pins":
         return _pins(arguments, root)
     if arguments.command == "validate":

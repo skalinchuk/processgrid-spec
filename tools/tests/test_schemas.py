@@ -4,11 +4,12 @@ import json
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from pgspec.cli import main
 from pgspec.config import JSON_SCHEMA_DIALECT, SPEC_BASE_URI
 from pgspec.findings import Code, Finding
-from pgspec.schemas import is_schema_path, load_schemas, schema_id
+from pgspec.schemas import SUPPORTED_FORMATS, is_schema_path, load_schemas, schema_id
 
 from .conftest import Repo
 
@@ -469,3 +470,7 @@ def test_loading_the_same_schema_files_again_gives_the_same_outcome(repo: Repo) 
         assert load_schemas(repo.root, files)[0].schemas["schemas/a.schema.json"]["title"] == (
             f"Sample {index}"
         )
+
+
+def test_the_validator_asserts_every_format_the_checker_allows() -> None:
+    assert frozenset(Draft202012Validator.FORMAT_CHECKER.checkers) >= SUPPORTED_FORMATS

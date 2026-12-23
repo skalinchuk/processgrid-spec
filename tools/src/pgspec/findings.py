@@ -69,6 +69,18 @@ class Code(StrEnum):
     CASE_REFERENCE_MISMATCH = "PGC009"
     CASE_INEXACT_NUMBER = "PGC010"
 
+    # The control-API contract.
+    API_MISSING = "PGO001"
+    API_NOT_OPENAPI = "PGO002"
+    API_REFERENCE_UNRESOLVED = "PGO003"
+    API_OPERATION_ID = "PGO004"
+    API_NO_SUCCESS = "PGO005"
+    API_NO_ERROR = "PGO006"
+    API_ERROR_BODY = "PGO007"
+    API_CONVENTION = "PGO008"
+    API_UNDESCRIBED = "PGO009"
+    API_OPEN_OBJECT = "PGO010"
+
 
 @dataclass(frozen=True, order=True)
 class Finding:

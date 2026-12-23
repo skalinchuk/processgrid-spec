@@ -14,7 +14,7 @@ Of the validation cases, 253 are generated from the assignability pairs of the t
 
 ## Diagnostic codes
 
-Every code of [the registry](../schemas/common/diagnostic-codes.json) that an engine reports, with the cases that expect it: a validation case that lists it among its diagnostics, or an expression case whose expected error has it. Covered: 185 of 200 (92.5 %).
+Every code of [the registry](../schemas/common/diagnostic-codes.json) that an engine reports, with the cases that expect it: a validation case that lists it among its diagnostics, or an expression case whose expected error has it. Covered: 185 of 212 (87.3 %).
 
 | Code | Title | Cases |
 | --- | --- | --- |
@@ -218,6 +218,18 @@ Every code of [the registry](../schemas/common/diagnostic-codes.json) that an en
 | `PGX308` | A timestamp or duration that does not parse or is out of range | `expression-evaluation-duration-of-bad-string`, `expression-evaluation-timestamp-of-bad-string`, `expression-evaluation-timestamp-out-of-range` |
 | `PGX309` | A [cost limit](#limits) is exceeded | none |
 | `PGX310` | An argument outside the domain of an extension function | `expression-evaluation-greatest-of-empty-list`, `expression-evaluation-slice-start-after-end` |
+| `PGA001` | Resource does not exist | none |
+| `PGA002` | Request body is not JSON data | none |
+| `PGA003` | Run has ended | none |
+| `PGA004` | Task is not open | none |
+| `PGA005` | Task already has a claimant | none |
+| `PGA006` | Principal may not act on the task | none |
+| `PGA007` | Principal does not exist in the environment | none |
+| `PGA008` | Channel has no earlier version | none |
+| `PGA009` | Idempotency key is reused for another request | none |
+| `PGA010` | Webhook signature does not verify | none |
+| `PGA011` | Request is not authenticated | none |
+| `PGA012` | Request is not authorised | none |
 
 ### Codes without a case
 
@@ -238,10 +250,22 @@ Every code of [the registry](../schemas/common/diagnostic-codes.json) that an en
 | `PGV091` | engine-specific: which runtimes of code an engine supports is up to the engine |
 | `PGV095` | engine-specific: the currencies an engine can account cost in are up to the engine |
 | `PGX309` | engine-specific: the cost limit of an evaluation is a permission of an engine (MAY), not a requirement every engine meets at the same point |
+| `PGA001` | not covered yet |
+| `PGA002` | not covered yet |
+| `PGA003` | not covered yet |
+| `PGA004` | not covered yet |
+| `PGA005` | not covered yet |
+| `PGA006` | not covered yet |
+| `PGA007` | not covered yet |
+| `PGA008` | not covered yet |
+| `PGA009` | not covered yet |
+| `PGA010` | not covered yet |
+| `PGA011` | not covered yet |
+| `PGA012` | not covered yet |
 
 ### Codes of the checker
 
-50 codes are not covered by cases: each is a finding of the checker of this repository about its own files; an engine never reports it, and the tests of the checker cover it. `PGC001`, `PGC002`, `PGC003`, `PGC004`, `PGC005`, `PGC006`, `PGC007`, `PGC008`, `PGC009`, `PGC010`, `PGD001`, `PGD002`, `PGD003`, `PGD004`, `PGD005`, `PGE001`, `PGE002`, `PGE003`, `PGE004`, `PGE005`, `PGE006`, `PGE007`, `PGE008`, `PGE009`, `PGE010`, `PGE011`, `PGE012`, `PGE013`, `PGE014`, `PGF001`, `PGF002`, `PGF003`, `PGF004`, `PGF005`, `PGF006`, `PGM001`, `PGM002`, `PGM003`, `PGM004`, `PGM005`, `PGM006`, `PGM007`, `PGM008`, `PGM009`, `PGM010`, `PGM011`, `PGM012`, `PGT001`, `PGT002`, `PGT003`.
+60 codes are not covered by cases: each is a finding of the checker of this repository about its own files; an engine never reports it, and the tests of the checker cover it. `PGC001`, `PGC002`, `PGC003`, `PGC004`, `PGC005`, `PGC006`, `PGC007`, `PGC008`, `PGC009`, `PGC010`, `PGD001`, `PGD002`, `PGD003`, `PGD004`, `PGD005`, `PGE001`, `PGE002`, `PGE003`, `PGE004`, `PGE005`, `PGE006`, `PGE007`, `PGE008`, `PGE009`, `PGE010`, `PGE011`, `PGE012`, `PGE013`, `PGE014`, `PGF001`, `PGF002`, `PGF003`, `PGF004`, `PGF005`, `PGF006`, `PGM001`, `PGM002`, `PGM003`, `PGM004`, `PGM005`, `PGM006`, `PGM007`, `PGM008`, `PGM009`, `PGM010`, `PGM011`, `PGM012`, `PGO001`, `PGO002`, `PGO003`, `PGO004`, `PGO005`, `PGO006`, `PGO007`, `PGO008`, `PGO009`, `PGO010`, `PGT001`, `PGT002`, `PGT003`.
 
 ### Codes of the benchmark
 

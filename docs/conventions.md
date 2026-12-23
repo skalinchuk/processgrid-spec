@@ -244,15 +244,17 @@ Areas in use:
 | `S` | `PGS001`–`PGS021`, `PGS099` | [`schemas/common/schema-diagnostics.json`](../schemas/common/schema-diagnostics.json) | A document that violates its schema. One code for each kind of violation. |
 | `V` | `PGV001`–`PGV122` | [`docs/validation.md`](validation.md#the-catalogue) | A set of manifests that breaks a static rule beyond the schemas: references, types of edges, scopes, graphs, connections, secrets, effects, versions. |
 | `X` | `PGX001`–`PGX009`, `PGX101`–`PGX119`, `PGX201`–`PGX218`, `PGX301`–`PGX310` | [`profiles/expression-cel.md`](../profiles/expression-cel.md#codes) | An expression: syntax errors, type errors and errors of evaluation. |
+| `A` | `PGA001`–`PGA012` | [`api/README.md`](../api/README.md#the-catalogue) | A request to the control API that a host cannot carry out. |
 | `T` | `PGT001`–`PGT003` | [`tools/README.md`](../tools/README.md#finding-codes) | The environment of the checker. |
 | `D` | `PGD001`–`PGD005` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that cannot be read or parsed as JSON data. |
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |
 | `M` | `PGM001`–`PGM008` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
 | `E` | `PGE001`–`PGE012` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index, and the packages of the examples. |
 | `C` | `PGC001`–`PGC006`, `PGC010` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
+| `O` | `PGO001`–`PGO010` | [`tools/README.md`](../tools/README.md#finding-codes) | The control-API contract that breaks a rule of OpenAPI or of this repository. |
 | `B` | `PGB001`–`PGB007` | [`benchmarks/authoring/checker/README.md`](../benchmarks/authoring/checker/README.md#codes) | A solution of a task of the authoring benchmark that fails a check of the benchmark itself: a missing file, an assertion, the behaviour of an expression; or a check that could not be decided. |
 
-The codes of the areas `S`, `V` and `X` are part of the specification: they are the diagnostics of a document that violates its schema, of manifests that break a static rule, and of expressions. The codes of the areas `T`, `D`, `F`, `M`, `E` and `C` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them. The codes of the area `B` are reported only by the reference checker of the authoring benchmark, in the diagnostic format, about a model's solution of a task; they are informative like the benchmark, and an engine never reports them.
+The codes of the areas `S`, `V`, `X` and `A` are part of the specification: they are the diagnostics of a document that violates its schema, of manifests that break a static rule, of expressions, and of requests to the [control API](../api/README.md) of a host. The codes of the areas `T`, `D`, `F`, `M`, `E`, `C` and `O` are findings of the checker about this repository. The checker prints them as lines of text, not in the diagnostic format, and an engine never reports them. The codes of the area `B` are reported only by the reference checker of the authoring benchmark, in the diagnostic format, about a model's solution of a task; they are informative like the benchmark, and an engine never reports them.
 
 Reserved areas, in which no code is assigned yet:
 

@@ -31,8 +31,10 @@ from pgspec.patterns import PatternError, to_python
 from pgspec.profile import Documents, Violation, escape, lint
 
 # Formats the validator asserts without optional dependencies. Any other ``format`` value
-# would be silently ignored, so a schema using one is reported instead.
-SUPPORTED_FORMATS = frozenset(Draft202012Validator.FORMAT_CHECKER.checkers)
+# would be silently ignored, so a schema using one is reported instead. The set is written
+# out, as docs/conventions.md lists it: an optional package that another dependency installs
+# — `rfc3339-validator`, for `date-time` and `time` — must not widen what schemas may use.
+SUPPORTED_FORMATS = frozenset({"date", "email", "idn-email", "ipv4", "ipv6", "regex", "uuid"})
 
 # Where JSON Schema 2020-12 keywords hold subschemas.
 _SCHEMA_KEYWORDS = (
@@ -666,3 +668,8 @@ def _check_profile(
             for violation in violations
         )
     return findings
+
+
+def normalise_schema(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """Return ``schema`` prepared for the validator as the schema files are (`_normalise`)."""
+    return _normalise(schema)

@@ -39,6 +39,14 @@
     "B": {
       "title": "The checks of the authoring benchmark",
       "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "A": {
+      "title": "A request to the control API that a host cannot carry out",
+      "definedIn": "api/README.md#the-catalogue"
+    },
+    "O": {
+      "title": "The control-API contract and the http cases against it",
+      "definedIn": "tools/README.md#finding-codes"
     }
   },
   "codes": {
@@ -1583,6 +1591,138 @@
       "severity": "error",
       "reportedBy": "benchmark",
       "definedIn": "benchmarks/authoring/checker/README.md#codes"
+    },
+    "PGA001": {
+      "title": "Resource does not exist",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga001"
+    },
+    "PGA002": {
+      "title": "Request body is not JSON data",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga002"
+    },
+    "PGA003": {
+      "title": "Run has ended",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga003"
+    },
+    "PGA004": {
+      "title": "Task is not open",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga004"
+    },
+    "PGA005": {
+      "title": "Task already has a claimant",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga005"
+    },
+    "PGA006": {
+      "title": "Principal may not act on the task",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga006"
+    },
+    "PGA007": {
+      "title": "Principal does not exist in the environment",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga007"
+    },
+    "PGA008": {
+      "title": "Channel has no earlier version",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga008"
+    },
+    "PGA009": {
+      "title": "Idempotency key is reused for another request",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga009"
+    },
+    "PGA010": {
+      "title": "Webhook signature does not verify",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga010"
+    },
+    "PGA011": {
+      "title": "Request is not authenticated",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga011"
+    },
+    "PGA012": {
+      "title": "Request is not authorised",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga012"
+    },
+    "PGO001": {
+      "title": "The contract is missing, cannot be read or has no operation",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO002": {
+      "title": "The contract is not a valid OpenAPI 3.1.1 document",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO003": {
+      "title": "Reference of the contract does not resolve inside the specification",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO004": {
+      "title": "Operation has no operationId, or one that is not unique",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO005": {
+      "title": "Operation has no success response",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO006": {
+      "title": "Operation has no error response",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO007": {
+      "title": "Error response does not carry the error body",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO008": {
+      "title": "Operation breaks the convention of idempotency or pagination",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO009": {
+      "title": "Schema, property or parameter of the contract has no description",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO010": {
+      "title": "Object schema of the contract does not state additionalProperties",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
     }
   }
 }

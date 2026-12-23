@@ -1,0 +1,1669 @@
+openapi: 3.1.1
+info:
+  title: ProcessGrid control API
+  version: 0.1.0
+  summary: The contract a host of an engine exposes so that a user interface or another service can drive it.
+  description: >-
+    The operations a host of a ProcessGrid engine offers over HTTP: applying packages and manifests,
+    validating them, the versions of the registry and their lifecycle, the channels of the
+    environments, runs, the tasks of human steps, and the endpoints of `api` and `webhook` triggers.
+    The rules that every operation follows — the diagnostics of an error, the document a pointer
+    addresses, pagination, idempotency, authentication and the order of lists — are written once in
+    api/README.md, which is normative; this document gives the operations and their shapes. Every
+    schema is JSON Schema 2020-12 and refers to the schemas of the specification wherever one exists.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: /
+    description: The base URL is chosen by the host; every path of this document is relative to it.
+security:
+  - hostAuthentication: []
+tags:
+  - name: manifests
+    description: Applying packages and manifests to the registry, and validating them.
+  - name: versions
+    description: The versions of the registry and the transitions of their lifecycle.
+  - name: channels
+    description: The channel pointers of the environments.
+  - name: runs
+    description: Runs started through a channel, their state and their history.
+  - name: tasks
+    description: The tasks that human steps create for people.
+  - name: triggers
+    description: The endpoints of `api` and `webhook` triggers.
+paths:
+  /manifests:
+    post:
+      tags:
+        - manifests
+      operationId: applyManifests
+      summary: Apply manifests to the registry.
+      description: >-
+        Applies a set of manifests. A manifest of a versioned kind enters the registry as a version in
+        the state `draft`, or is recognised as the version already there when its digest is the same;
+        a manifest of another kind replaces the manifest of its kind and name. The set is applied as a
+        whole: when any manifest is rejected, nothing is applied.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyRequest"
+      responses:
+        "200":
+          description: Every manifest was applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /packages:
+    post:
+      tags:
+        - manifests
+      operationId: applyPackage
+      summary: Apply a package to the registry.
+      description: >-
+        Applies a package as a whole: its descriptor, `processgrid.yaml`, becomes a version of the kind
+        `Package`, and every manifest of the package is applied as `applyManifests` applies it, as a
+        manifest of that package. When any manifest is rejected, nothing is applied.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageRequest"
+      responses:
+        "200":
+          description: The package and every manifest of it were applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /validate:
+    post:
+      tags:
+        - manifests
+      operationId: validateManifests
+      summary: Validate manifests without applying them.
+      description: >-
+        Validates a set of manifests statically, as a validation case of the conformance suite does,
+        and changes nothing. Diagnostics about the manifests are the result of the operation, not an
+        error: the response is 200 whether the manifests are valid or not.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateRequest"
+      responses:
+        "200":
+          description: The manifests were validated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /versions:
+    get:
+      tags:
+        - versions
+      operationId: listVersions
+      summary: List the versions of the registry.
+      parameters:
+        - name: kind
+          in: query
+          description: Only versions of this kind.
+          schema:
+            $ref: "#/components/schemas/VersionedKind"
+        - name: name
+          in: query
+          description: Only versions of manifests of this name.
+          schema:
+            $ref: "../schemas/common/name.schema.json"
+        - name: state
+          in: query
+          description: Only versions in this state of the lifecycle.
+          schema:
+            $ref: "#/components/schemas/LifecycleState"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: One page of the versions, in the order api/README.md gives.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+  /versions/{kind}/{name}/{version}:
+    parameters:
+      - $ref: "#/components/parameters/VersionKind"
+      - $ref: "#/components/parameters/VersionName"
+      - $ref: "#/components/parameters/VersionNumber"
+    get:
+      tags:
+        - versions
+      operationId: getVersion
+      summary: Get one version with its manifest.
+      responses:
+        "200":
+          description: The version.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionDetail"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /versions/{kind}/{name}/{version}/transitions:
+    parameters:
+      - $ref: "#/components/parameters/VersionKind"
+      - $ref: "#/components/parameters/VersionName"
+      - $ref: "#/components/parameters/VersionNumber"
+    post:
+      tags:
+        - versions
+      operationId: transitionVersion
+      summary: Move a version to another state of its lifecycle.
+      description: >-
+        Requests the transition of the version to the state `to`. A transition that the lifecycle of
+        docs/versioning.md does not allow is rejected with `PGV061`; the conditions of the transitions
+        that it allows are those of the lifecycle.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionRequest"
+      responses:
+        "200":
+          description: The version after the transition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /environments/{environment}/channels:
+    parameters:
+      - $ref: "#/components/parameters/Environment"
+    get:
+      tags:
+        - channels
+      operationId: listChannels
+      summary: List the channel pointers of an environment.
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: One page of the channels, in the order api/README.md gives.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /environments/{environment}/channels/{kind}/{name}/{channel}:
+    parameters:
+      - $ref: "#/components/parameters/Environment"
+      - $ref: "#/components/parameters/ChannelKind"
+      - $ref: "#/components/parameters/ChannelOwner"
+      - $ref: "#/components/parameters/Channel"
+    get:
+      tags:
+        - channels
+      operationId: getChannel
+      summary: Get one channel pointer.
+      responses:
+        "200":
+          description: The channel and the version it points to.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - channels
+      operationId: moveChannel
+      summary: Point a channel to a version.
+      description: >-
+        Moves the pointer, or creates it when the channel does not exist yet, as applying the
+        environment with another version for it would. A version the channel may not point to is
+        rejected with `PGV063`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveRequest"
+      responses:
+        "200":
+          description: The channel after the move.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /environments/{environment}/channels/{kind}/{name}/{channel}/rollback:
+    parameters:
+      - $ref: "#/components/parameters/Environment"
+      - $ref: "#/components/parameters/ChannelKind"
+      - $ref: "#/components/parameters/ChannelOwner"
+      - $ref: "#/components/parameters/Channel"
+    post:
+      tags:
+        - channels
+      operationId: rollBackChannel
+      summary: Move a channel back to the version it pointed to before its latest move.
+      description: >-
+        A rollback is an ordinary move, under the same conditions as any other: the earlier version
+        must be one the channel may point to (`PGV063`). A channel without an earlier version is
+        rejected with `PGA008`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RollbackRequest"
+      responses:
+        "200":
+          description: The channel after the rollback.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /environments/{environment}/processes/{process}/channels/{channel}/runs:
+    parameters:
+      - $ref: "#/components/parameters/Environment"
+      - name: process
+        in: path
+        required: true
+        description: The name of the process whose channel selects the version.
+        schema:
+          $ref: "../schemas/common/name.schema.json"
+      - $ref: "#/components/parameters/Channel"
+    post:
+      tags:
+        - runs
+      operationId: startRun
+      summary: Start a run of the version a channel points to.
+      description: >-
+        Resolves the channel once, pins the version it points to and every manifest that version
+        reaches, and starts a run with the given input, as docs/versioning.md says for a run that
+        starts through a channel. An input that does not have the input type of the process is
+        rejected and starts no run.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartRequest"
+      responses:
+        "201":
+          description: The run was started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /runs:
+    get:
+      tags:
+        - runs
+      operationId: listRuns
+      summary: List runs.
+      parameters:
+        - name: environment
+          in: query
+          description: Only runs that execute in this environment.
+          schema:
+            $ref: "../schemas/common/name.schema.json"
+        - name: process
+          in: query
+          description: Only runs of the process of this name.
+          schema:
+            $ref: "../schemas/common/name.schema.json"
+        - name: state
+          in: query
+          description: Only runs in this state.
+          schema:
+            $ref: "#/components/schemas/RunState"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: One page of the runs, in the order api/README.md gives.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+  /runs/{runId}:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags:
+        - runs
+      operationId: getRun
+      summary: Get one run with its input and its result.
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /runs/{runId}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags:
+        - runs
+      operationId: cancelRun
+      summary: Ask for a run to be cancelled.
+      description: >-
+        Records `run.cancel-requested` in the history of the run. What follows is decided by the
+        interpreter; the response does not wait for the run to end. A run that has ended is rejected
+        with `PGA003`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelRequest"
+      responses:
+        "202":
+          description: The request was recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /runs/{runId}/signals:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags:
+        - runs
+      operationId: signalRun
+      summary: Send a signal to a run.
+      description: >-
+        Records `signal.received` in the history of the run; the signal stays available until a wait
+        step on a signal of its name consumes it. A run that has ended is rejected with `PGA003`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignalRequest"
+      responses:
+        "202":
+          description: The signal was recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /runs/{runId}/history:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags:
+        - runs
+      operationId: getRunHistory
+      summary: Read the history of a run.
+      description: The events of the run in the order of their sequence numbers, one page at a time.
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: One page of the history.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /tasks:
+    get:
+      tags:
+        - tasks
+      operationId: listTasks
+      summary: List the tasks of human steps.
+      parameters:
+        - name: state
+          in: query
+          description: Only tasks in this state.
+          schema:
+            $ref: "#/components/schemas/TaskState"
+        - name: assignee
+          in: query
+          description: Only tasks of which this principal is one of the assignees.
+          schema:
+            $ref: "../schemas/common/run.schema.json#/$defs/principal"
+        - name: runId
+          in: query
+          description: Only tasks of this run.
+          schema:
+            $ref: "../schemas/common/run.schema.json"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: One page of the tasks, in the order api/README.md gives.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+  /runs/{runId}/tasks/{activation}:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+      - $ref: "#/components/parameters/Activation"
+    get:
+      tags:
+        - tasks
+      operationId: getTask
+      summary: Get one task.
+      responses:
+        "200":
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /runs/{runId}/tasks/{activation}/claim:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+      - $ref: "#/components/parameters/Activation"
+    post:
+      tags:
+        - tasks
+      operationId: claimTask
+      summary: Claim a task for the principal of the request.
+      description: >-
+        Records `human-task.claimed` by the principal the request is authenticated as. Only an
+        assignee may claim, and only a task without a claimant (semantics/events.md, E-HIST-9).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: The task after the claim.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /runs/{runId}/tasks/{activation}/delegate:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+      - $ref: "#/components/parameters/Activation"
+    post:
+      tags:
+        - tasks
+      operationId: delegateTask
+      summary: Hand a claimed task to another user.
+      description: >-
+        Records `human-task.delegated` by the principal the request is authenticated as. Only the
+        claimant may delegate, and only to a user that exists in the environment of the run.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DelegateRequest"
+      responses:
+        "200":
+          description: The task after the delegation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /runs/{runId}/tasks/{activation}/answer:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+      - $ref: "#/components/parameters/Activation"
+    post:
+      tags:
+        - tasks
+      operationId: answerTask
+      summary: Answer a task.
+      description: >-
+        Records `human-task.answered` by the principal the request is authenticated as. An answer that
+        does not have the form type of the step is rejected and not recorded; the task stays open.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerRequest"
+      responses:
+        "200":
+          description: The task after the answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /environments/{environment}/triggers/{trigger}/calls:
+    parameters:
+      - $ref: "#/components/parameters/Environment"
+      - $ref: "#/components/parameters/Trigger"
+    post:
+      tags:
+        - triggers
+      operationId: callApiTrigger
+      summary: Call the endpoint of an `api` trigger.
+      description: >-
+        The endpoint the environment exposes for a trigger of the type `api` (docs/manifests/trigger.md).
+        The body is the input of the run. The `mode` of the trigger decides the response: `sync`
+        answers with the result of the run, `streaming` with a stream of its events that ends with its
+        result, and `async` at once with the run. A `sync` or `streaming` call that stays open longer
+        than the `timeout` of the trigger is answered as an `async` call is.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - name: Callback-Url
+          in: header
+          required: false
+          description: >-
+            For a call answered as `async`: an absolute URL to which the host posts the run, as
+            `getRun` gives it, when the run ends.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 2048
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              description: The input of the run, valid against the input type of the target process.
+      responses:
+        "200":
+          description: >-
+            The answer of a `sync` trigger, the result of the run as JSON, or of a `streaming` trigger,
+            a stream of server-sent events: one event of the history of the run in each, its `type` as
+            the name of the server-sent event and the event as its data, the last being the final event
+            of the run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallResult"
+            text/event-stream:
+              schema:
+                description: The stream of server-sent events, as text.
+                type: string
+        "202":
+          description: The answer of an `async` trigger, and of a call that stayed open too long.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorised"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /environments/{environment}/webhooks/{trigger}:
+    parameters:
+      - $ref: "#/components/parameters/Environment"
+      - $ref: "#/components/parameters/Trigger"
+    post:
+      tags:
+        - triggers
+      operationId: deliverWebhook
+      summary: Deliver a request to the endpoint of a `webhook` trigger.
+      description: >-
+        The URL the environment generates for a trigger of the type `webhook`
+        (docs/manifests/trigger.md). The request is verified by the `signature` of the trigger, not by
+        the authentication of the host. A request whose signature does not verify is rejected with
+        `PGA010` before its body is read any further; one whose body does not have the `payload` type
+        of the trigger is rejected; one for which the `filter` of the trigger is false starts no run.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              description: The body of the request, the `payload` of the context of the trigger.
+      responses:
+        "202":
+          description: The request was verified and accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookReceipt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+components:
+  securitySchemes:
+    hostAuthentication:
+      type: http
+      scheme: bearer
+      description: >-
+        A placeholder. Authentication is a hook of the host, which this contract declares and does not
+        define: a host replaces this scheme with its own and authenticates every request as a principal
+        (api/README.md, Authentication).
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        A key chosen by the client that makes a retry of the request safe: a request repeated with the
+        same key is answered as the first was and changes nothing again (api/README.md, Idempotency).
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+        pattern: "^[\\x21-\\x7e]+$"
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: >-
+        The `nextCursor` of the previous page, to read the page that follows it; left out, the first
+        page (api/README.md, Pagination).
+      schema:
+        $ref: "#/components/schemas/Cursor"
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: The largest number of items of the page; 50 when it is left out.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 1000
+    Environment:
+      name: environment
+      in: path
+      required: true
+      description: The `metadata.name` of an `Environment` manifest the host holds.
+      schema:
+        $ref: "../schemas/common/name.schema.json"
+    Trigger:
+      name: trigger
+      in: path
+      required: true
+      description: The `metadata.name` of a `Trigger` manifest the host holds.
+      schema:
+        $ref: "../schemas/common/name.schema.json"
+    VersionKind:
+      name: kind
+      in: path
+      required: true
+      description: The kind of the version, in lower case.
+      schema:
+        $ref: "#/components/schemas/VersionKindSegment"
+    VersionName:
+      name: name
+      in: path
+      required: true
+      description: The `metadata.name` of the manifest of the version.
+      schema:
+        $ref: "../schemas/common/name.schema.json"
+    VersionNumber:
+      name: version
+      in: path
+      required: true
+      description: The version, exactly as its manifest writes it in `metadata.version`.
+      schema:
+        $ref: "../schemas/common/version.schema.json"
+    ChannelKind:
+      name: kind
+      in: path
+      required: true
+      description: Whether the channel belongs to a process or to an agent.
+      schema:
+        $ref: "#/components/schemas/ChannelKind"
+    ChannelOwner:
+      name: name
+      in: path
+      required: true
+      description: The name of the process or the agent the channel belongs to.
+      schema:
+        $ref: "../schemas/common/name.schema.json"
+    Channel:
+      name: channel
+      in: path
+      required: true
+      description: The name of the channel, such as `stable`.
+      schema:
+        $ref: "#/components/schemas/ChannelName"
+    RunId:
+      name: runId
+      in: path
+      required: true
+      description: The identifier of the run.
+      schema:
+        $ref: "../schemas/common/run.schema.json"
+    Activation:
+      name: activation
+      in: path
+      required: true
+      description: >-
+        The activation of the human step the task belongs to, which identifies the task within its
+        run. It is written percent-encoded in the path: `review#1` as `review%231`, and the `/` of an
+        activation inside a map item or a parallel branch as `%2F`.
+      schema:
+        $ref: "../schemas/common/run.schema.json#/$defs/activation"
+  responses:
+    BadRequest:
+      description: >-
+        The body is not JSON data, or a parameter of the query does not have its type (`PGA002`, or a
+        code of the area `S` at `/query/...`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Errors"
+    NotAuthenticated:
+      description: >-
+        The request could not be authenticated (`PGA011`), or, for a webhook, its signature does not
+        verify (`PGA010`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Errors"
+    NotAuthorised:
+      description: >-
+        The principal of the request may not do what it asks (`PGA012`), or may not act on the task
+        (`PGA006`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Errors"
+    NotFound:
+      description: Something the path or the body names does not exist (`PGA001`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Errors"
+    Conflict:
+      description: >-
+        The request contradicts the state of the host: a run that has ended, a task that is not open or
+        has a claimant, a transition or a channel pointer that is not allowed, a version applied again
+        with another digest.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Errors"
+    Unprocessable:
+      description: >-
+        The request is well-formed but cannot be carried out: its body violates the contract or a
+        schema it is checked against, a manifest is not valid under its schema, a principal does not
+        exist, or an idempotency key is reused for another request.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Errors"
+  schemas:
+    Errors:
+      description: >-
+        The body of every error response: the diagnostics that say what is wrong, in the diagnostic
+        format of the specification, at least one of severity `error`.
+      type: object
+      properties:
+        diagnostics:
+          description: >-
+            The diagnostics of the error. A diagnostic about a manifest of the request names it in
+            `source` and points into it; every other diagnostic has no `source` and points into the
+            request document of api/README.md.
+          type: array
+          minItems: 1
+          items:
+            $ref: "../schemas/common/diagnostic.schema.json"
+      required:
+        - diagnostics
+      additionalProperties: false
+    Cursor:
+      description: >-
+        An opaque position in a list, given by the host. A client passes it back as it is and never
+        builds or reads one.
+      type: string
+      minLength: 1
+      maxLength: 1024
+    Manifests:
+      description: >-
+        Manifests by name: a map from the name of each manifest, of the form of a relative file path, to
+        its content. The map is open because its keys are names. Diagnostics name a manifest by it in
+        `source`.
+      type: object
+      propertyNames:
+        description: The name of a manifest, a relative path in lower case with forward slashes.
+        type: string
+        pattern: "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
+        maxLength: 200
+      additionalProperties:
+        $ref: "../schemas/common/envelope.schema.json"
+    Files:
+      description: >-
+        The files the manifests refer to, other than the manifests themselves, by name, a relative path
+        as for `Manifests`. The map is open because its keys are names.
+      type: object
+      propertyNames:
+        description: The name of a file, a relative path in lower case with forward slashes.
+        type: string
+        pattern: "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
+        maxLength: 200
+      additionalProperties:
+        $ref: "#/components/schemas/File"
+    File:
+      description: >-
+        The content of one file: a string is a text file in UTF-8; an object is a file of bytes or a
+        symbolic link.
+      anyOf:
+        - type: string
+          description: The text of the file.
+        - $ref: "#/components/schemas/BytesFile"
+        - $ref: "#/components/schemas/LinkFile"
+    BytesFile:
+      description: A file given by its bytes, for content that is not UTF-8 text.
+      type: object
+      properties:
+        type:
+          description: Marks a file given by its bytes.
+          const: bytes
+        base64:
+          description: The bytes of the file, in base64 with padding.
+          type: string
+          pattern: "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+      required:
+        - type
+        - base64
+      additionalProperties: false
+    LinkFile:
+      description: A symbolic link.
+      type: object
+      properties:
+        type:
+          description: Marks a symbolic link.
+          const: link
+        target:
+          description: The path the link points to, as written in the link.
+          type: string
+          minLength: 1
+      required:
+        - type
+        - target
+      additionalProperties: false
+    ApplyRequest:
+      description: Manifests to apply, with the files they refer to.
+      type: object
+      properties:
+        manifests:
+          $ref: "#/components/schemas/Manifests"
+        files:
+          $ref: "#/components/schemas/Files"
+      required:
+        - manifests
+      additionalProperties: false
+    PackageRequest:
+      description: >-
+        A package to apply: its descriptor under the name `processgrid.yaml`, its other manifests under
+        their paths in the package, and its other files.
+      type: object
+      properties:
+        manifests:
+          description: The manifests of the package, the descriptor `processgrid.yaml` among them.
+          $ref: "#/components/schemas/Manifests"
+          required:
+            - processgrid.yaml
+        files:
+          $ref: "#/components/schemas/Files"
+      required:
+        - manifests
+      additionalProperties: false
+    ApplyResult:
+      description: What applying manifests did, and the warnings it reported.
+      type: object
+      properties:
+        applied:
+          description: One entry for every manifest of the request, in ascending order of `source`.
+          type: array
+          items:
+            $ref: "#/components/schemas/AppliedManifest"
+        diagnostics:
+          description: The diagnostics of severity `warning` or `info` about the manifests; empty when there are none.
+          type: array
+          items:
+            $ref: "../schemas/common/diagnostic.schema.json"
+      required:
+        - applied
+        - diagnostics
+      additionalProperties: false
+    AppliedManifest:
+      description: >-
+        One applied manifest. `package`, `version`, `digest` and `state` are given exactly for a
+        manifest of a versioned kind, `package` only when the manifest belongs to a package.
+      type: object
+      properties:
+        source:
+          description: The name the manifest was given under in the request.
+          type: string
+          minLength: 1
+          maxLength: 200
+        kind:
+          $ref: "../schemas/common/envelope.schema.json#/$defs/kind"
+        name:
+          $ref: "../schemas/common/name.schema.json"
+        package:
+          description: The name of the package that holds the version.
+          $ref: "../schemas/common/name.schema.json"
+        version:
+          $ref: "../schemas/common/version.schema.json"
+        digest:
+          $ref: "../schemas/common/run.schema.json#/$defs/digest"
+        state:
+          $ref: "#/components/schemas/LifecycleState"
+      required:
+        - source
+        - kind
+        - name
+      additionalProperties: false
+    ValidateRequest:
+      description: Manifests to validate, with the files they refer to and the environment they are checked for.
+      type: object
+      properties:
+        manifests:
+          $ref: "#/components/schemas/Manifests"
+        files:
+          $ref: "#/components/schemas/Files"
+        environment:
+          description: >-
+            The environment the manifests are checked for, an `Environment` the host holds; left out,
+            the rules that need an environment are not checked.
+          $ref: "../schemas/common/name.schema.json"
+      required:
+        - manifests
+      additionalProperties: false
+    ValidationResult:
+      description: The outcome of a static validation.
+      type: object
+      properties:
+        valid:
+          description: Whether no diagnostic of severity `error` was reported.
+          type: boolean
+        diagnostics:
+          description: Every diagnostic reported, each naming its manifest or file in `source`.
+          type: array
+          items:
+            $ref: "../schemas/common/diagnostic.schema.json"
+      required:
+        - valid
+        - diagnostics
+      additionalProperties: false
+    VersionedKind:
+      description: A kind whose manifests are versioned.
+      type: string
+      enum:
+        - Skill
+        - Agent
+        - Process
+        - Package
+    VersionKindSegment:
+      description: A versioned kind as a path segment, in lower case.
+      type: string
+      enum:
+        - skill
+        - agent
+        - process
+        - package
+    LifecycleState:
+      description: The state of a version in its lifecycle (docs/versioning.md, Lifecycle).
+      type: string
+      enum:
+        - draft
+        - validated
+        - verified
+        - released
+        - deprecated
+        - retired
+    VersionSummary:
+      description: One version of the registry.
+      type: object
+      properties:
+        kind:
+          $ref: "#/components/schemas/VersionedKind"
+        package:
+          description: The name of the package that holds the version; absent for a package itself and for a manifest applied without a package.
+          $ref: "../schemas/common/name.schema.json"
+        name:
+          $ref: "../schemas/common/name.schema.json"
+        version:
+          $ref: "../schemas/common/version.schema.json"
+        digest:
+          $ref: "../schemas/common/run.schema.json#/$defs/digest"
+        state:
+          $ref: "#/components/schemas/LifecycleState"
+      required:
+        - kind
+        - name
+        - version
+        - digest
+        - state
+      additionalProperties: false
+    VersionDetail:
+      description: One version of the registry with its manifest.
+      type: object
+      properties:
+        kind:
+          $ref: "#/components/schemas/VersionedKind"
+        package:
+          description: The name of the package that holds the version; absent for a package itself and for a manifest applied without a package.
+          $ref: "../schemas/common/name.schema.json"
+        name:
+          $ref: "../schemas/common/name.schema.json"
+        version:
+          $ref: "../schemas/common/version.schema.json"
+        digest:
+          $ref: "../schemas/common/run.schema.json#/$defs/digest"
+        state:
+          $ref: "#/components/schemas/LifecycleState"
+        manifest:
+          description: The manifest of the version, as it was applied.
+          $ref: "../schemas/common/envelope.schema.json"
+      required:
+        - kind
+        - name
+        - version
+        - digest
+        - state
+        - manifest
+      additionalProperties: false
+    VersionPage:
+      description: One page of versions.
+      type: object
+      properties:
+        items:
+          description: The versions of the page.
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionSummary"
+        nextCursor:
+          $ref: "#/components/schemas/Cursor"
+      required:
+        - items
+      additionalProperties: false
+    TransitionRequest:
+      description: The state a version is to move to.
+      type: object
+      properties:
+        to:
+          $ref: "#/components/schemas/LifecycleState"
+        reason:
+          description: Why the transition is made, for a human reader; for a deprecation, what to use instead.
+          type: string
+          minLength: 1
+          maxLength: 4096
+      required:
+        - to
+      additionalProperties: false
+    ChannelKind:
+      description: Whether a channel belongs to a process or to an agent.
+      type: string
+      enum:
+        - process
+        - agent
+    ChannelName:
+      description: The name of a channel, such as `stable` or `canary`.
+      type: string
+      pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      maxLength: 63
+    Channel:
+      description: One channel pointer of an environment.
+      type: object
+      properties:
+        environment:
+          $ref: "../schemas/common/name.schema.json"
+        kind:
+          $ref: "#/components/schemas/ChannelKind"
+        name:
+          description: The name of the process or the agent the channel belongs to.
+          $ref: "../schemas/common/name.schema.json"
+        channel:
+          $ref: "#/components/schemas/ChannelName"
+        version:
+          description: The version the channel points to.
+          $ref: "../schemas/common/version.schema.json"
+      required:
+        - environment
+        - kind
+        - name
+        - channel
+        - version
+      additionalProperties: false
+    ChannelPage:
+      description: One page of channels.
+      type: object
+      properties:
+        items:
+          description: The channels of the page.
+          type: array
+          items:
+            $ref: "#/components/schemas/Channel"
+        nextCursor:
+          $ref: "#/components/schemas/Cursor"
+      required:
+        - items
+      additionalProperties: false
+    MoveRequest:
+      description: The version a channel is to point to.
+      type: object
+      properties:
+        version:
+          description: The exact version, never a range.
+          $ref: "../schemas/common/version.schema.json"
+        reason:
+          description: Why the pointer moves, for a human reader.
+          type: string
+          minLength: 1
+          maxLength: 4096
+      required:
+        - version
+      additionalProperties: false
+    RollbackRequest:
+      description: An optional explanation of a rollback.
+      type: object
+      properties:
+        reason:
+          description: Why the pointer moves back, for a human reader.
+          type: string
+          minLength: 1
+          maxLength: 4096
+      additionalProperties: false
+    StartRequest:
+      description: The input of a run to start.
+      type: object
+      properties:
+        input:
+          description: The input of the run, valid against the input type of the process.
+      required:
+        - input
+      additionalProperties: false
+    RunState:
+      description: >-
+        The state of a run, read from its history: `completed`, `failed` or `cancelled` after the final
+        event of that name, `running` before it.
+      type: string
+      enum:
+        - running
+        - completed
+        - failed
+        - cancelled
+    RunTrigger:
+      description: What started a run, as its `run.started` records it, without the context.
+      type: object
+      properties:
+        name:
+          description: The name of the trigger manifest that fired, when one did.
+          $ref: "../schemas/common/name.schema.json"
+        type:
+          description: The type of the trigger; `control-api` for a run started by `startRun`.
+          type: string
+          minLength: 1
+          maxLength: 127
+      required:
+        - type
+      additionalProperties: false
+    RunSummary:
+      description: A run as its history gives it, without its payloads.
+      type: object
+      properties:
+        runId:
+          $ref: "../schemas/common/run.schema.json"
+        process:
+          $ref: "../schemas/common/run.schema.json#/$defs/processPin"
+        environment:
+          description: The environment the run executes in.
+          $ref: "../schemas/common/name.schema.json"
+        state:
+          $ref: "#/components/schemas/RunState"
+        startedAt:
+          description: The `time` of the `run.started` of the run.
+          $ref: "../schemas/common/run.schema.json#/$defs/timestamp"
+        endedAt:
+          description: The `time` of the final event of the run; absent while it is running.
+          $ref: "../schemas/common/run.schema.json#/$defs/timestamp"
+      required:
+        - runId
+        - process
+        - environment
+        - state
+        - startedAt
+      additionalProperties: false
+    Run:
+      description: A run with its input, what started it and its result.
+      type: object
+      properties:
+        runId:
+          $ref: "../schemas/common/run.schema.json"
+        process:
+          $ref: "../schemas/common/run.schema.json#/$defs/processPin"
+        environment:
+          description: The environment the run executes in.
+          $ref: "../schemas/common/name.schema.json"
+        state:
+          $ref: "#/components/schemas/RunState"
+        startedAt:
+          description: The `time` of the `run.started` of the run.
+          $ref: "../schemas/common/run.schema.json#/$defs/timestamp"
+        endedAt:
+          description: The `time` of the final event of the run; absent while it is running.
+          $ref: "../schemas/common/run.schema.json#/$defs/timestamp"
+        trigger:
+          $ref: "#/components/schemas/RunTrigger"
+        input:
+          description: The input of the run, as its `run.started` records it.
+        output:
+          description: The output of a completed run, as its `run.completed` records it.
+        error:
+          description: The typed failure of a failed run, as its `run.failed` records it.
+          $ref: "../schemas/common/run.schema.json#/$defs/error"
+      required:
+        - runId
+        - process
+        - environment
+        - state
+        - startedAt
+        - input
+      additionalProperties: false
+    RunPage:
+      description: One page of runs.
+      type: object
+      properties:
+        items:
+          description: The runs of the page.
+          type: array
+          items:
+            $ref: "#/components/schemas/RunSummary"
+        nextCursor:
+          $ref: "#/components/schemas/Cursor"
+      required:
+        - items
+      additionalProperties: false
+    EventPage:
+      description: One page of the history of a run.
+      type: object
+      properties:
+        items:
+          description: The events of the page, in the order of their sequence numbers.
+          type: array
+          items:
+            $ref: "../schemas/semantics/event.schema.json"
+        nextCursor:
+          $ref: "#/components/schemas/Cursor"
+      required:
+        - items
+      additionalProperties: false
+    CancelRequest:
+      description: An optional explanation of a cancellation.
+      type: object
+      properties:
+        reason:
+          description: Why the cancellation is asked for, for a human reader.
+          type: string
+          minLength: 1
+          maxLength: 4096
+      additionalProperties: false
+    SignalRequest:
+      description: A signal to send to a run.
+      type: object
+      properties:
+        name:
+          $ref: "../schemas/common/run.schema.json#/$defs/signalName"
+        payload:
+          description: The data sent with the signal.
+      required:
+        - name
+      additionalProperties: false
+    Receipt:
+      description: The event a request recorded in the history of a run.
+      type: object
+      properties:
+        runId:
+          $ref: "../schemas/common/run.schema.json"
+        sequence:
+          description: The sequence number of the recorded event.
+          $ref: "../schemas/common/run.schema.json#/$defs/sequence"
+      required:
+        - runId
+        - sequence
+      additionalProperties: false
+    TaskState:
+      description: >-
+        The state of a task, read from the history of its run: `open` until it is answered, times out
+        or is cancelled.
+      type: string
+      enum:
+        - open
+        - answered
+        - timed-out
+        - cancelled
+    Task:
+      description: The task a human step created, as the history of its run gives it.
+      type: object
+      properties:
+        runId:
+          $ref: "../schemas/common/run.schema.json"
+        activation:
+          $ref: "../schemas/common/run.schema.json#/$defs/activation"
+        title:
+          description: The title of the task, as its `human-task.created` records it.
+          type: string
+        instructions:
+          description: What the assignees are asked to do, when the step has instructions.
+          type: string
+        form:
+          description: >-
+            The form type of the human step, the type of the answer, as the pinned process declares it:
+            a schema within the type profile. The object is open because it is a schema.
+          type: object
+          additionalProperties: true
+        assignees:
+          description: The assignees, those of the latest escalation when the task was escalated.
+          $ref: "../schemas/common/run.schema.json#/$defs/principals"
+        claimant:
+          description: The claimant of the task, when it has one.
+          $ref: "../schemas/common/run.schema.json#/$defs/principal"
+        state:
+          $ref: "#/components/schemas/TaskState"
+        createdAt:
+          description: The `time` of the `human-task.created` of the task.
+          $ref: "../schemas/common/run.schema.json#/$defs/timestamp"
+        answer:
+          description: The answer of an answered task.
+        answeredBy:
+          description: Who answered an answered task.
+          $ref: "../schemas/common/run.schema.json#/$defs/principal"
+      required:
+        - runId
+        - activation
+        - title
+        - form
+        - assignees
+        - state
+        - createdAt
+      additionalProperties: false
+    TaskPage:
+      description: One page of tasks.
+      type: object
+      properties:
+        items:
+          description: The tasks of the page.
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        nextCursor:
+          $ref: "#/components/schemas/Cursor"
+      required:
+        - items
+      additionalProperties: false
+    DelegateRequest:
+      description: The user a claimed task is handed to.
+      type: object
+      properties:
+        to:
+          description: The user who becomes the claimant; a task is delegated only to a user.
+          type: string
+          pattern: "^user:[A-Za-z0-9][A-Za-z0-9._@+-]*$"
+          maxLength: 255
+      required:
+        - to
+      additionalProperties: false
+    AnswerRequest:
+      description: The answer to a task.
+      type: object
+      properties:
+        answer:
+          description: The answer, which must have the form type of the step.
+      required:
+        - answer
+      additionalProperties: false
+    CallResult:
+      description: The result of a run started by a `sync` trigger.
+      type: object
+      properties:
+        runId:
+          $ref: "../schemas/common/run.schema.json"
+        state:
+          description: How the run ended.
+          type: string
+          enum:
+            - completed
+            - failed
+            - cancelled
+        output:
+          description: The output of a completed run.
+        error:
+          description: The typed failure of a failed run.
+          $ref: "../schemas/common/run.schema.json#/$defs/error"
+      required:
+        - runId
+        - state
+      additionalProperties: false
+    WebhookReceipt:
+      description: What a verified webhook request did.
+      type: object
+      properties:
+        started:
+          description: Whether the request started a run; false when the `filter` of the trigger was false.
+          type: boolean
+        runId:
+          description: The run the request started, when it started one.
+          $ref: "../schemas/common/run.schema.json"
+      required:
+        - started
+      additionalProperties: false
