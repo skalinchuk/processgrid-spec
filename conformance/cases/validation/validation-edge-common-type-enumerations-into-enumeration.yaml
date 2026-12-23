@@ -1,0 +1,58 @@
+formatVersion: 1
+id: validation-edge-common-type-enumerations-into-enumeration
+type: validation
+title: 'A conditional of two enumerations into the enumeration of all their strings'
+description: '`${ input.given ? input.priority : input.fallback }` joins the enumeration of `urgent` and `stat` with the enumeration of `routine`; their common type is the enumeration of `routine`, `urgent` and `stat`, which is assignable to the output that requires exactly those strings, so the edge is valid. Exercises Operators and calls (profiles/expression-cel.md#operators-and-calls), The schema of an expression, rule 5, and PGV021.'
+tags:
+  - edges
+  - types
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/route.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: route-request
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            given:
+              type: boolean
+            priority:
+              type: string
+              enum:
+                - urgent
+                - stat
+            fallback:
+              type: string
+              enum:
+                - routine
+          required:
+            - given
+            - priority
+            - fallback
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            priority:
+              type: string
+              enum:
+                - routine
+                - urgent
+                - stat
+          required:
+            - priority
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              priority: '${ input.given ? input.priority : input.fallback }'
+expect:
+  outcome: valid

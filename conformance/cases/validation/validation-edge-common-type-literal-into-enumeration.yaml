@@ -1,0 +1,62 @@
+formatVersion: 1
+id: validation-edge-common-type-literal-into-enumeration
+type: validation
+title: 'A conditional of an enumeration and a string literal into the enumeration'
+description: '`${ input.given ? input.priority : ''routine'' }` joins the enumeration of `urgent` and `stat` with the string literal `''routine''`, whose type is `string`; their common type is `string`, although every value the conditional can take is in the enumeration the output requires. `string` is not assignable to the enumeration of `routine`, `urgent` and `stat`, so the edge rule PGV021 reports it at the `output`. Exercises Operators and calls (profiles/expression-cel.md#operators-and-calls), The schema of an expression, rule 5, and PGV021.'
+tags:
+  - edges
+  - types
+rules:
+  - PGV021
+given:
+  manifests:
+    processes/route.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: route-request
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            given:
+              type: boolean
+            priority:
+              type: string
+              enum:
+                - urgent
+                - stat
+            fallback:
+              type: string
+              enum:
+                - routine
+          required:
+            - given
+            - priority
+            - fallback
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            priority:
+              type: string
+              enum:
+                - routine
+                - urgent
+                - stat
+          required:
+            - priority
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              priority: '${ input.given ? input.priority : ''routine'' }'
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV021
+      pointer: /spec/steps/done/output
+      severity: error

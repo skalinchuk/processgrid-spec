@@ -797,6 +797,26 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "expression-common-type-enumeration-and-string-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-common-type-list-of-enumeration-and-string-literal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-common-type-list-of-enumerations",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
+      "id": "expression-common-type-two-enumerations",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
+    },
+    {
       "id": "expression-empty-list-array-without-items-has-no-type",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
@@ -3917,6 +3937,16 @@
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
     },
     {
+      "id": "validation-edge-common-type-enumerations-into-enumeration",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
+      "id": "validation-edge-common-type-literal-into-enumeration",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
+    },
+    {
       "id": "validation-edge-composite-result",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV021"
@@ -5652,10 +5682,10 @@
     }
   ],
   "totals": {
-    "cases": 1147,
+    "cases": 1153,
     "pass": 91,
     "fail": 0,
-    "skip": 1056,
+    "skip": 1062,
     "error": 0
   }
 }
