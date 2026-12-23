@@ -234,7 +234,8 @@ def test_an_interrupted_write_keeps_the_cost_counted(
     original = Recorder.write_round
 
     def interrupted(self: Recorder, cell: Cell, index: int, record: JsonObject) -> None:
-        if record.get("status") == "ok":
+        # The first write of a paid answer, which records it before it is checked.
+        if record.get("status") in ("unscored", "ok"):
             partial = self.round_path(cell, index).with_name(".partial")
             partial.parent.mkdir(parents=True, exist_ok=True)
             partial.write_text('{"status": "o', encoding="utf-8")

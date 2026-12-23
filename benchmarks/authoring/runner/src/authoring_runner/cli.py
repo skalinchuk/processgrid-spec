@@ -18,15 +18,18 @@ from .checking import (
     REFERENCE,
     CheckerUnavailableError,
     CheckFunction,
+    checker_errors,
     describe_checker,
+    engine_revision,
     load_checker,
+    preflight_checker,
 )
 from .committed import Checks, check_committed
 from .compare import CompareError, compare_run
 from .config import ConfigError, load_config, readiness_problems
 from .evidence import EvidenceError, RunSpec, recorded_answers
 from .jsonvalue import DataError, JsonObject, as_list, as_object, dumps
-from .loop import RunError, rescore, run_benchmark
+from .loop import RunError, UndecidedError, rescore, run_benchmark
 from .model import Model
 from .provenance import (
     PROVENANCE,
@@ -144,14 +147,26 @@ def main(
     git: Git = run_git,
     command: CommandRunner = run_command,
     describe: Callable[[str, Path], JsonObject] = describe_checker,
+    preflight: Callable[[str, Path], JsonObject] = preflight_checker,
 ) -> int:
     """Run a command; the keyword arguments stand in for the world in tests.
 
-    ``check`` stands in for the checker of every backend.
+    ``check`` stands in for the checker of every backend; ``preflight`` for the check, before a
+    run calls any model, that its checker can be used.
     """
     stdout = out if out is not None else sys.stdout
     stderr = err if err is not None else sys.stderr
     args = _parser().parse_args(argv)
+    refused: tuple[type[Exception], ...] = (
+        ConfigError,
+        TaskError,
+        RunError,
+        CheckerUnavailableError,
+        DataError,
+        ProvenanceError,
+        # The checker's own error of an engine that cannot be used.
+        *checker_errors(),
+    )
     try:
         if args.command == "config":
             config = load_config(args.config)
@@ -176,7 +191,7 @@ def main(
         def checker_of(backend: str) -> CheckFunction:
             return check if check is not None else load_checker(backend)
 
-        checking = Checking(checker_of, describe)
+        checking = Checking(checker_of, describe, preflight)
         if args.command in ("rescore", "committed", "compare"):
             return _rescore_command(args, checking, recorder, stdout, Tools(git, command))
         checker = checker_of(args.backend)
@@ -195,6 +210,8 @@ def main(
             )
             for m in config.models
         }
+        # Before anything is paid for: the checker must be able to check the answers.
+        ready = preflight(args.backend, bench)
         provenance = record_start(
             bench,
             args.results,
@@ -203,19 +220,15 @@ def main(
             git=git,
             checker=describe(args.backend, bench),
         )
-        recorder.log(f"run at tree {provenance.tree} of the repository, checked by {args.backend}")
+        recorder.log(
+            f"run at tree {provenance.tree} of the repository, checked by {args.backend} "
+            f"({json.dumps(ready, sort_keys=True)})"
+        )
         outcome = run_benchmark(
             config, bench, tasks=tasks, models=models, check=checker, recorder=recorder
         )
         _summary(outcome.scores, stdout)
-    except (
-        ConfigError,
-        TaskError,
-        RunError,
-        CheckerUnavailableError,
-        DataError,
-        ProvenanceError,
-    ) as error:
+    except refused as error:
         stderr.write(f"authoring-run: {error}\n")
         return EXIT_USAGE
     return EXIT_OK if outcome.status == "complete" else EXIT_INCOMPLETE
@@ -227,6 +240,7 @@ class Checking:
 
     of: Callable[[str], CheckFunction]
     describe: Callable[[str, Path], JsonObject]
+    preflight: Callable[[str, Path], JsonObject]
 
 
 @dataclass(frozen=True)
@@ -286,11 +300,20 @@ def _rescore_command(
         return _rescore_check(
             args.results, args.bench, checker_of(backend), recorder.secrets, stdout
         )
-    checker = checker_of(backend)
+    return _rescore_write(args, checker_of(backend), recorder, stdout)
+
+
+def _rescore_write(
+    args: argparse.Namespace, checker: CheckFunction, recorder: Recorder, stdout: TextIO
+) -> int:
+    """``rescore`` without ``--check``: write the recomputed numbers beside the run's."""
     try:
         scores = rescore(args.bench, checker, recorder)
     except EvidenceError as error:
         return _report_evidence(args.results, error, stdout)
+    except UndecidedError as error:
+        stdout.write(f"{args.results}: {error}\n")
+        return EXIT_INCOMPLETE
     path = recorder.write_scores(scores, Path(args.output).name)
     stdout.write(f"wrote {path}\n")
     _summary(scores, stdout)
@@ -301,7 +324,9 @@ def _compare_command(
     args: argparse.Namespace, checking: Checking, recorder: Recorder, stdout: TextIO
 ) -> int:
     """``compare``: the verdicts of a backend on a recorded run, beside the recorded ones."""
-    checker = checking.describe(args.backend, args.bench)
+    checker = engine_revision(
+        checking.describe(args.backend, args.bench), checking.preflight(args.backend, args.bench)
+    )
     languages = checker.get("languages")
     if isinstance(languages, list):
         served = [str(x) for x in languages]
@@ -328,7 +353,12 @@ def _compare_command(
     stdout.write(f"wrote {output}\n")
     for row in as_list(comparison.get("cells"), "cells"):
         cell = as_object(row, "cell")
-        if cell.get("same") is not True:
+        if cell.get("undecided") is True:
+            stdout.write(
+                f"UNDECIDED {cell.get('task')} {cell.get('model')} {cell.get('language')}: "
+                "an answer has no verdict; the cell is left out of the comparison\n"
+            )
+        elif cell.get("same") is not True:
             stdout.write(
                 f"DIFFERS {cell.get('task')} {cell.get('model')} {cell.get('language')}: "
                 f"recorded {json.dumps(cell.get('recorded'), sort_keys=True)}, "
@@ -339,11 +369,11 @@ def _compare_command(
     stdout.write(
         f"compare {args.results.name} with {args.backend} ({', '.join(served)}): "
         f"{summary.get('cells')} cells, {summary.get('same')} same, {summary.get('differ')} "
-        f"differ; solved {solved.get('recorded')} recorded, {solved.get('backend')} with "
-        f"{args.backend}; solved first {first.get('recorded')} recorded, "
-        f"{first.get('backend')} with {args.backend}\n"
+        f"differ, {summary.get('undecided')} undecided; solved {solved.get('recorded')} "
+        f"recorded, {solved.get('backend')} with {args.backend}; solved first "
+        f"{first.get('recorded')} recorded, {first.get('backend')} with {args.backend}\n"
     )
-    return EXIT_OK
+    return EXIT_OK if summary.get("undecided") == 0 else EXIT_INCOMPLETE
 
 
 def _rescore_check(
@@ -354,6 +384,9 @@ def _rescore_check(
         scores = rescore(bench, checker, Recorder(results, secrets, stream=stdout))
     except EvidenceError as error:
         return _report_evidence(results, error, stdout)
+    except UndecidedError as error:
+        stdout.write(f"{results}: {error}\n")
+        return EXIT_INCOMPLETE
     return _check_scores(results, scores, stdout)
 
 
