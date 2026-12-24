@@ -93,6 +93,7 @@ given:
       body:
         batch: B-1
         urgent: false
+      outsideContract: /headers/x-lab-signature
     - method: POST
       path: /environments/staging/webhooks/urgent-hook
       body:

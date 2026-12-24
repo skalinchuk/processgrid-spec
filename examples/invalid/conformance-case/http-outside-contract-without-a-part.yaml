@@ -1,0 +1,21 @@
+formatVersion: 1
+id: http-example-outside-contract-without-a-part
+type: http
+title: A request marked outside the contract that does not name the part it violates
+description: The mark `outsideContract` is a pointer into the request document that names the part the request violates, not a flag.
+given:
+  requests:
+    - method: POST
+      path: /runs/run-0001/signals
+      as: user:avery.lab
+      body:
+        payload: {}
+      outsideContract: true
+expect:
+  responses:
+    - status: 422
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS001
+            pointer: /body

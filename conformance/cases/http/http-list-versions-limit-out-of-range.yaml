@@ -316,7 +316,7 @@ given:
     - method: GET
       path: /versions?limit=0
       as: user:casey.lab
-      outsideContract: true
+      outsideContract: /query/limit
 expect:
   responses:
     - status: 400

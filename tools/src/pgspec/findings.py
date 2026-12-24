@@ -84,6 +84,7 @@ class Code(StrEnum):
     API_CONVENTION = "PGO008"
     API_UNDESCRIBED = "PGO009"
     API_OPEN_OBJECT = "PGO010"
+    API_UNLINTED = "PGO011"
 
 
 @dataclass(frozen=True, order=True)

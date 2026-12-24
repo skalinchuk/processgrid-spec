@@ -11,11 +11,11 @@ given:
     - method: GET
       path: /versions?limit=0
       as: user:avery.lab
-      outsideContract: true
+      outsideContract: /query/limit
     - method: GET
       path: /versions?limit=1001
       as: user:avery.lab
-      outsideContract: true
+      outsideContract: /query/limit
 expect:
   responses:
     - status: 400

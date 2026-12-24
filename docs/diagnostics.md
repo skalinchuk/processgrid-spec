@@ -26,7 +26,7 @@ The codes of `S`, `V` and `X` are what an engine reports. A `V` or `X` diagnosti
 
 ## The registry
 
-[`schemas/common/diagnostic-codes.json`](../schemas/common/diagnostic-codes.json) lists every code of every area in one machine-readable file, with its title, its severity, whether an engine or only the checker reports it, and the chapter that defines it; its form is [`diagnostic-codes.schema.json`](../schemas/common/diagnostic-codes.schema.json). A program that explains a diagnostic to a person, or an agent that corrects a manifest, can look a code up there and follow the link to its rule.
+[`schemas/common/diagnostic-codes.json`](../schemas/common/diagnostic-codes.json) lists every code of every area in one machine-readable file, with its title, its severity, whether an engine or only the checker reports it, and the chapter that defines it, and for a code of the control API the status of the response that reports it and, where the catalogue fixes it, the place it is reported at; its form is [`diagnostic-codes.schema.json`](../schemas/common/diagnostic-codes.schema.json). A program that explains a diagnostic to a person, or an agent that corrects a manifest, can look a code up there and follow the link to its rule.
 
 The registry follows the chapters: where they disagree, the chapter that defines the code is right. A test of the repository keeps them together: every code in the registry is unique, is in the chapter it names, and every code mentioned in the documentation, the schemas, the examples and their sidecars, the conformance cases or the checker is in the registry.
 

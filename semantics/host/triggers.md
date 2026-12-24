@@ -174,7 +174,6 @@ The conformance suite tests a host with cases of the type [`http`](../../conform
 | --- | --- |
 | `H-TRIG-1` | The control API does not say in which environment a trigger applied through it is held, nor how one is removed, so no case can enable or disable a trigger in the middle of its requests. |
 | `H-TRIG-3` | The history of a run is read by its identifier, which the host chooses when it starts a run through a trigger, and a case cannot carry an identifier from one response into a later request. |
-| `H-TRIG-4` | The input of a run is read by its identifier, which a case cannot carry from the response that starts the run into a later request. |
 | `H-TRIG-5` | The firings that wait, queued and caught-up firings, come from schedules, which no request drives. |
 | `H-TRIG-10` | The host posts the run to a URL that a runner would have to receive; a case never names a network address. |
 | `H-TRIG-14` | The time a host takes to compare is not part of a response. |

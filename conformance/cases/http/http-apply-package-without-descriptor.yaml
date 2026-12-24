@@ -347,7 +347,7 @@ given:
                   kind: end
                   output:
                     labelId: ${ input.sampleId }
-      outsideContract: true
+      outsideContract: /body/manifests
 expect:
   responses:
     - status: 422

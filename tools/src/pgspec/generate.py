@@ -24,11 +24,11 @@ from pgspec.config import (
 )
 from pgspec.conformance import Entry, entry_for, result_document
 from pgspec.coverage import (
-    MINIMUM_CASES_PER_OPERATION,
+    OperationCases,
     SuiteCase,
     coverage_report,
     engine_tested_rules,
-    host_rule_identifiers,
+    host_rule_definitions,
     host_rule_problems,
     host_rules_section,
     http_citations,
@@ -39,7 +39,7 @@ from pgspec.coverage import (
 )
 from pgspec.diagnostics import load_table
 from pgspec.documents import DocumentError, JsonValue, load_document, load_yaml, read_text
-from pgspec.http_cases import operations_cited
+from pgspec.http_cases import operation_outcomes
 from pgspec.pairs import CASES_DIRECTORY, ID_PREFIX, PAIRS_DIRECTORY, generate_pair_cases
 from pgspec.repo import list_files
 from pgspec.schemas import load_schemas
@@ -64,6 +64,8 @@ class Generated:
     # The rules of the host: how many there are, how many http cases cite, and how many
     # are tested by an engine of its own.
     host_rules: tuple[int, int, int] = (0, 0, 0)
+    # The operations of the control API, each with a case that succeeds and one that fails.
+    operations: int = 0
 
 
 def is_generated_case(path: str) -> bool:
@@ -97,28 +99,38 @@ def _suite(root: Path, files: list[str], pair_cases: dict[str, str] | None) -> l
     return cases
 
 
-def _operations(root: Path, files: list[str], cases: list[SuiteCase]) -> dict[str, list[str]]:
+def _operations(root: Path, files: list[str], cases: list[SuiteCase]) -> dict[str, OperationCases]:
     """Map every operation of the control API to the http cases that send a request to it.
 
-    A tree without the contract has no operations. An operation that fewer than the
-    minimum of http cases address is an error.
+    A tree without the contract has no operations. An operation without a case that expects
+    a success (2xx) in response to it, or without one that expects a failure (4xx or 5xx),
+    is an error.
     """
     if CONTRACT_PATH not in files:
         return {}
     contract, findings = load_contract(root, files)
     if contract is None:
         raise GenerationError(f"{CONTRACT_PATH}: {findings[0].message}")
-    operations: dict[str, list[str]] = {op.operation_id: [] for op in contract.operations}
+    operations = {op.operation_id: OperationCases() for op in contract.operations}
     for case in cases:
         if case.kind != "http":
             continue
-        for operation in operations_cited(contract, case.document):
-            operations.setdefault(operation, []).append(case.identifier)
+        for operation, status in operation_outcomes(contract, case.document):
+            entry = operations.setdefault(operation, OperationCases())
+            if case.identifier not in entry.cases:
+                entry.cases.append(case.identifier)
+            outcome = None
+            if status is not None and status // 100 == 2:
+                outcome = entry.successes
+            elif status is not None and status // 100 in (4, 5):
+                outcome = entry.failures
+            if outcome is not None and case.identifier not in outcome:
+                outcome.append(case.identifier)
     undercited = undercited_operations(operations)
     if undercited:
         raise GenerationError(
-            f"{CONTRACT_PATH}: fewer than {MINIMUM_CASES_PER_OPERATION} http cases send a "
-            "request to " + ", ".join(undercited)
+            f"{CONTRACT_PATH}: every operation needs an http case that succeeds and one that "
+            "fails; " + ", ".join(undercited)
         )
     return operations
 
@@ -170,14 +182,15 @@ def generate(root: Path) -> Generated:
         {str(k): str(v) for k, v in keywords.items()}, fallback, list(manifest_schemas)
     )
     operations = _operations(root, files, cases)
+    generated.operations = len(operations)
     report = coverage_report(cases, entries, typed_codes, rule_identifiers(chapters), unreachable)
     host_chapters = {
         path: text for path, text in chapters.items() if path.startswith(HOST_ROOT + "/")
     }
-    host_rules = host_rule_identifiers(host_chapters)
+    host_rules, malformed = host_rule_definitions(chapters)
     engine_tested = engine_tested_rules(host_chapters)
     citing = http_citations(cases)
-    unaccounted = host_rule_problems(host_rules, engine_tested, citing)
+    unaccounted = malformed + host_rule_problems(host_rules, engine_tested, citing)
     if unaccounted:
         raise GenerationError("; ".join(unaccounted))
     cited = sum(1 for rule in host_rules if rule in citing)

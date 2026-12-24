@@ -318,7 +318,7 @@ given:
       as: user:casey.lab
       body:
         to: published
-      outsideContract: true
+      outsideContract: /body/to
 expect:
   responses:
     - status: 422

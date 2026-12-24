@@ -317,7 +317,7 @@ given:
     - method: GET
       path: /environments/staging/channels?limit=all
       as: user:casey.lab
-      outsideContract: true
+      outsideContract: /query/limit
 expect:
   responses:
     - status: 400

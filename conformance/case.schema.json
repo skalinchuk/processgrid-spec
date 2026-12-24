@@ -1228,8 +1228,10 @@
           "description": "The body of the request as JSON data, which the runner sends as JSON text with the media type `application/json`. Left out, the request has no body."
         },
         "outsideContract": {
-          "description": "The request deliberately does not validate against the contract: one of its parameters, or its body, violates the schema the contract gives it, or a body the operation requires is missing. The checker of this repository requires that such a request fails the contract and every other request passes it.",
-          "const": true
+          "description": "The part of the request that deliberately does not validate against the contract, as a JSON pointer into the request document of the control API: a parameter, such as /query/limit, or the body or a place inside it, such as /body or /body/to. The part violates the schema the contract gives it, is a header field or a parameter the operation does not declare, or is a body the operation requires and the request lacks. The checker of this repository requires that the request fails the contract at that part or inside it and passes it everywhere else, and that every request without the mark passes it.",
+          "type": "string",
+          "pattern": "^(/body(/.*)?|/(path|query|headers)/[^/]+)$",
+          "maxLength": 512
         }
       },
       "required": [

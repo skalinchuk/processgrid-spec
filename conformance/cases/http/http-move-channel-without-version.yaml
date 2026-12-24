@@ -318,7 +318,7 @@ given:
       as: user:casey.lab
       body:
         reason: Hold back.
-      outsideContract: true
+      outsideContract: /body
 expect:
   responses:
     - status: 422

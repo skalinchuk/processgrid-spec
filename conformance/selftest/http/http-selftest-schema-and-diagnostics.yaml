@@ -36,7 +36,7 @@ given:
         idempotency-key: selftest-1
       body:
         fictional: wrong
-      outsideContract: true
+      outsideContract: /body/fictional
     - method: PUT
       path: /selftest/fictional
       as: user:selftest

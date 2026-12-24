@@ -369,26 +369,27 @@ needs no case schema.
 
 - a contract that is missing, cannot be read, is not an object or has no operation (`PGO001`);
 - a contract that is not OpenAPI 3.1.1: `openapi` is not `3.1.1`, or the structural validation of [`openapi-spec-validator`](https://github.com/python-openapi/openapi-spec-validator), pinned in `uv.lock`, fails (`PGO002`). The library reads the files the contract refers to from this repository and from nowhere else;
-- a `$ref` of the contract that does not resolve to a place inside the specification: an external URL, a file that is not in the repository, or a fragment that names nothing (`PGO003`). It is checked before the structural validation, which then does not run;
+- a `$ref` or `$dynamicRef` of the contract that does not resolve to a place inside the specification: an external URL, a file that is not in the repository, or a fragment that names nothing (`PGO003`). It is checked before the structural validation, which then does not run;
 - an operation without an `operationId`, or with one that another operation has (`PGO004`);
 - an operation without a success response, `2xx` (`PGO005`), or without an error response, `4xx` or `5xx` (`PGO006`);
 - an error response whose JSON body is not `#/components/schemas/Errors` (`PGO007`);
 - an operation other than `GET` that does not take `#/components/parameters/IdempotencyKey`, or one whose `200` body is a `…Page` schema and does not take the parameters `Cursor` and `Limit` (`PGO008`);
-- a component schema, a property of one or a parameter without a description; a property that is a `$ref` takes the description of what it refers to (`PGO009`);
-- an object schema of the components that does not state `additionalProperties` (`PGO010`).
+- a component schema, a property of any schema of the contract or a parameter without a description; a property that is a `$ref` takes the description of what it refers to (`PGO009`);
+- an object schema that does not state `additionalProperties`, among the component schemas and the schemas written inline in a parameter, a header, a request body or a response, wherever they are (`PGO010`);
+- a part of OpenAPI or JSON Schema that the lint does not follow: operations under `webhooks` or under the `callbacks` of an operation, a path item whose `$ref` leads outside the contract or that has members other than `summary` and `description` beside its `$ref`, and `$id`, which would change the base that the relative references of a schema resolve against (`PGO011`). These are checked before the structural validation, which then does not run. A path item whose `$ref` leads inside the contract is followed: its operations are linted where they are written.
 
 About each http case under `conformance/cases/http/` it reports:
 
 - a request whose method and path are no operation of the contract (`PGC011`);
-- a request whose parameters or body do not validate against its operation, or whose operation requires a body it does not have — or, for a request marked `outsideContract`, one that validates (`PGC012`);
+- a request whose parameters or body do not validate against its operation, or whose operation requires a body it does not have — or, for a request marked `outsideContract`, one that validates at the part the mark names, or fails the contract at any other part (`PGC012`);
 - an expected response whose status the operation does not declare; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12; and a number of expected responses other than the number of requests (`PGC013`);
 - a secret in `given.environments`, listed in `secrets` or given a value in `secretValues`, for an environment whose `Environment` manifest has no `secretStore`, which supplies no secret (`PGC014`). A name outside the `prefix` of the store is not a finding: a store that several environments share holds the secrets of each.
 
 The suite without an http case is a finding (`PGO001`). The sequences under `conformance/selftest/http/independent/`, the [independent expectations](../conformance/README.md#independent-expectations-for-the-http-cases) for the http cases, are checked as the http cases are, with the same findings, and none of them is a finding (`PGO001`). The other self-tests and the examples of the case format are synthetic and are not checked against the contract.
 
-Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 154 requests of 112 http cases, 125 requests of 56 independent sequences`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
+Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 12 codes of the control API with a status, 156 requests of 113 http cases, 125 requests of 56 independent sequences`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
 
-`pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, and fails when an operation has fewer than two.
+`pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, with how many of them expect a success (`2xx`) and a failure (`4xx` or `5xx`) in response to it, and fails when an operation has no case that succeeds or none that fails.
 
 ### Packages
 
@@ -640,7 +641,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC009` | pin carried by an event or a command of a decide case is not that of its reference |
 | `PGC010` | validation case omits `PGV058` for a number of a manifest that canonical JSON changes |
 | `PGC011` | request of an http case of the suite is no operation of the control API |
-| `PGC012` | request of an http case does not validate against its operation, or validates although it is marked `outsideContract` |
+| `PGC012` | request of an http case does not validate against its operation, or, when marked `outsideContract`, validates at the part the mark names or fails anywhere else |
 | `PGC013` | expected response of an http case is not declared by its operation, its body does not validate against the declared one, or the case expects a number of responses other than its number of requests |
 | `PGC014` | http case gives a secret, or the value of one, for an environment whose manifest has no secret store |
 | `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation |
@@ -653,6 +654,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGO008` | operation that changes state does not take the idempotency key, or a list does not take the cursor and the limit |
 | `PGO009` | component schema, property or parameter of the contract has no description |
 | `PGO010` | object schema of the contract does not state `additionalProperties` |
+| `PGO011` | contract uses `webhooks`, `callbacks`, `$id`, or a path item the lint cannot follow |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

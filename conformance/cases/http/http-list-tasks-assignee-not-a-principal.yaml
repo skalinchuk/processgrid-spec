@@ -349,7 +349,7 @@ given:
     - method: GET
       path: /tasks?assignee=avery
       as: user:casey.lab
-      outsideContract: true
+      outsideContract: /query/assignee
 expect:
   responses:
     - status: 400

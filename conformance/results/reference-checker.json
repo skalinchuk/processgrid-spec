@@ -2577,6 +2577,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-deliver-webhook-input-fails",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-deliver-webhook-payload-not-of-its-type",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -5923,10 +5928,10 @@
     }
   ],
   "totals": {
-    "cases": 1265,
+    "cases": 1266,
     "pass": 410,
     "fail": 0,
-    "skip": 855,
+    "skip": 856,
     "error": 0
   }
 }

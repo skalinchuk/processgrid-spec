@@ -315,7 +315,7 @@ given:
       path: /manifests
       as: user:casey.lab
       body: {}
-      outsideContract: true
+      outsideContract: /body
 expect:
   responses:
     - status: 422

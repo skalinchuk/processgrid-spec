@@ -13,8 +13,15 @@ from typing import Any, cast
 
 import pytest
 
-from pgspec.api import CONTRACT_PATH, HTTP_CASES, INDEPENDENT_HTTP, Contract, load_contract
-from pgspec.coverage import operations_section, undercited_operations
+from pgspec.api import (
+    CONTRACT_PATH,
+    HTTP_CASES,
+    INDEPENDENT_HTTP,
+    Contract,
+    load_contract,
+    operations_of,
+)
+from pgspec.coverage import OperationCases, operations_section, undercited_operations
 from pgspec.documents import JsonValue, load_document
 from pgspec.findings import Code
 from pgspec.generate import GenerationError
@@ -23,6 +30,7 @@ from pgspec.http_cases import (
     check_http_case,
     check_http_cases,
     check_independent_sequences,
+    operation_outcomes,
     operations_cited,
 )
 from pgspec.repo import list_files
@@ -145,7 +153,26 @@ def invalid_query_parameter(case: Case) -> None:
 
 def outside_but_valid(case: Case) -> None:
     first_request(case)["body"] = {"to": "deprecated"}
-    first_request(case)["outsideContract"] = True
+    first_request(case)["outsideContract"] = "/body"
+
+
+def outside_with_other_mistakes(case: Case) -> None:
+    # The body is the part the case violates; the run and the query are mistakes besides.
+    first_request(case)["path"] = "/runs/NOT%20A%20RUN/signals?bogus=1"
+
+
+def outside_at_another_part(case: Case) -> None:
+    # The body violates the contract, but the case names the query as the part it violates.
+    first_request(case)["outsideContract"] = "/query/limit"
+
+
+def outside_deeper_than_the_violation(case: Case) -> None:
+    # The body lacks a required member: the violation is at /body, not inside /body/name.
+    first_request(case)["outsideContract"] = "/body/name"
+
+
+def outside_query_with_a_bad_body(case: Case) -> None:
+    first_request(case)["body"] = {}
 
 
 def undeclared_status(case: Case) -> None:
@@ -207,6 +234,37 @@ def secrets_of_an_unknown_environment(case: Case) -> None:
     case["given"]["environments"][0]["name"] = "nowhere"
 
 
+def header_against_its_pattern(case: Case) -> None:
+    first_request(case)["headers"] = {"idempotency-key": "apply label 7"}
+
+
+def undeclared_header(case: Case) -> None:
+    first_request(case)["headers"] = {"idempotency-kee": "apply-label-7"}
+
+
+def signature_header_of_no_trigger(case: Case) -> None:
+    headers = first_request(case)["headers"]
+    headers["x-other-signature"] = headers.pop("x-courier-signature")
+
+
+def accept_of_no_declared_media_type(case: Case) -> None:
+    first_request(case)["headers"] = {"accept": "text/html"}
+
+
+def code_under_another_status(case: Case) -> None:
+    # PGA003, a run that has ended, is answered with 409, never with 404.
+    first_response(case)["body"]["diagnostics"][0]["code"] = "PGA003"
+
+
+def code_under_another_status_and_pointer(case: Case) -> None:
+    # PGA011 is answered with 401 at /headers.
+    first_response(case)["body"]["diagnostics"][0]["code"] = "PGA011"
+
+
+def code_at_another_pointer(case: Case) -> None:
+    first_response(case)["body"]["diagnostics"][0]["pointer"] = "/body"
+
+
 Seed = Callable[[Case], None]
 SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
@@ -216,6 +274,21 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", invalid_path_parameter, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", outside_but_valid, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", undeclared_status, ["PGC013"]),
+    ("signal-run-without-name", outside_with_other_mistakes, ["PGC012", "PGC012"]),
+    ("apply-manifests-idempotency-key-replays-the-answer", header_against_its_pattern, ["PGC012"]),
+    ("apply-manifests-idempotency-key-replays-the-answer", undeclared_header, ["PGC012"]),
+    ("deliver-webhook-signed-starts-a-run", signature_header_of_no_trigger, ["PGC012"]),
+    ("get-version", accept_of_no_declared_media_type, ["PGC012"]),
+    ("get-run-history-does-not-exist", code_under_another_status, ["PGC013"]),
+    (
+        "get-run-history-does-not-exist",
+        code_under_another_status_and_pointer,
+        ["PGC013", "PGC013"],
+    ),
+    ("cancel-run-that-has-ended", code_at_another_pointer, ["PGC013"]),
+    ("signal-run-without-name", outside_at_another_part, ["PGC012", "PGC012"]),
+    ("signal-run-without-name", outside_deeper_than_the_violation, ["PGC012", "PGC012"]),
+    ("list-versions-limit-out-of-range", outside_query_with_a_bad_body, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", invalid_equal_body, ["PGC013"]),
     ("transition-version-deprecates-a-released-version", fewer_responses, ["PGC013"]),
     ("get-version", body_for_an_operation_without_one, ["PGC012"]),
@@ -245,6 +318,33 @@ def test_each_seeded_violation_is_reported(
     assert codes_of(contract, case) == expected
 
 
+def test_a_header_the_operation_requires_is_missing(contract: Contract) -> None:
+    case = committed("apply-manifests-idempotency-key-replays-the-answer")
+    requiring = copy.deepcopy(contract)
+    parameters = cast("dict[str, Any]", requiring.document["components"])["parameters"]
+    parameters["IdempotencyKey"]["required"] = True
+    requiring.operations = operations_of(requiring.document)
+    assert codes_of(requiring, case) == []
+    del first_request(case)["headers"]
+    found = codes_of(requiring, case)
+    print(f"{len(found)} findings for a missing required header")  # noqa: T201 - the count
+    assert found == ["PGC012"]
+
+
+def test_a_case_is_checked_against_a_path_item_the_contract_refers_to(contract: Contract) -> None:
+    moved = copy.deepcopy(contract)
+    document = cast("dict[str, Any]", moved.document)
+    item = document["paths"]["/runs/{runId}/signals"]
+    document["components"]["pathItems"] = {"Signals": item}
+    document["paths"]["/runs/{runId}/signals"] = {"$ref": "#/components/pathItems/Signals"}
+    moved.operations = operations_of(moved.document)
+    moved._registry = None  # pyright: ignore[reportPrivateUsage]
+    case = committed("signal-run-without-name")
+    assert codes_of(moved, case) == []
+    outside_with_other_mistakes(case)
+    assert codes_of(moved, case) == ["PGC012", "PGC012"]
+
+
 def test_a_case_that_is_not_an_object_has_no_request(contract: Contract) -> None:
     assert check_http_case(contract, "case.yaml", []) == ([], 0, [])
 
@@ -260,12 +360,34 @@ def test_the_operations_a_case_cites_are_listed_once_in_order(contract: Contract
     assert operations_cited(contract, cast("JsonValue", [])) == []
 
 
-def test_an_operation_cited_by_fewer_than_two_cases_is_undercited() -> None:
-    assert undercited_operations({"a": ["x", "y"], "b": ["x"], "c": []}) == ["b", "c"]
-    section = operations_section({"a": ["x", "y"], "c": []})
-    assert "| `a` | 2 | `x`, `y` |" in section
-    assert "| `c` | 0 | none |" in section
+def test_an_operation_without_a_success_and_a_failure_is_undercited() -> None:
+    operations = {
+        "a": OperationCases(["x", "y"], ["x"], ["y"]),
+        "b": OperationCases(["x"], ["x"], []),
+        "c": OperationCases([], [], []),
+        "d": OperationCases(["x", "y"], ["x", "y"], []),
+        "e": OperationCases(["x", "y"], [], ["x", "y"]),
+        "f": OperationCases(["x"], ["x"], ["x"]),
+    }
+    undercited = undercited_operations(operations)
+    print(f"{len(undercited)} of {len(operations)} operations undercited")  # noqa: T201 - the count
+    assert undercited == [
+        "b (no case that fails)",
+        "c (no case that succeeds, no case that fails)",
+        "d (no case that fails)",
+        "e (no case that succeeds)",
+    ]
+    section = operations_section({"a": operations["a"], "c": operations["c"]})
+    assert "| `a` | 2 | 1 | 1 | `x`, `y` |" in section
+    assert "| `c` | 0 | 0 | 0 | none |" in section
     assert operations_section({}) == ""
+
+
+def test_the_outcomes_of_a_case_are_paired_with_its_requests(contract: Contract) -> None:
+    case = committed("apply-manifests-idempotency-key-replays-the-answer")
+    outcomes = operation_outcomes(contract, cast("JsonValue", case))
+    assert outcomes == [("applyManifests", 200), ("applyManifests", 200), ("applyManifests", 422)]
+    assert operation_outcomes(contract, cast("JsonValue", [])) == []
 
 
 def suite_copy(tmp_path: Path, keep: Callable[[str], bool]) -> Path:
@@ -288,7 +410,9 @@ def test_the_generator_maps_every_operation_to_its_cases(tmp_path: Path) -> None
     files = list_files(root)
     operations = generated_operations(root, files, _suite(root, files, None))
     assert len(operations) >= 20
-    assert all(len(cases) >= 2 for cases in operations.values())
+    assert all(len(cases.cases) >= 2 for cases in operations.values())
+    assert all(cases.successes and cases.failures for cases in operations.values())
+    print(f"{len(operations)} operations, each with a success and a failure")  # noqa: T201
 
 
 def test_the_generator_fails_on_an_operation_with_fewer_than_two_cases(tmp_path: Path) -> None:
@@ -298,6 +422,20 @@ def test_the_generator_fails_on_an_operation_with_fewer_than_two_cases(tmp_path:
 
     files = list_files(root)
     with pytest.raises(GenerationError, match="cancelRun"):
+        generated_operations(root, files, _suite(root, files, None))
+
+
+def test_the_generator_fails_on_an_operation_whose_cases_all_succeed(tmp_path: Path) -> None:
+    # cancelRun keeps two cases, but neither expects a failure.
+    root = suite_copy(tmp_path, lambda name: name != "http-cancel-run-that-has-ended.yaml")
+    twin = (root / HTTP_CASES / "http-cancel-run.yaml").read_text(encoding="utf-8")
+    twin = twin.replace("id: http-cancel-run\n", "id: http-cancel-run-twin\n", 1)
+    (root / HTTP_CASES / "http-cancel-run-twin.yaml").write_text(twin, encoding="utf-8")
+    subprocess.run(["git", "add", "--all"], cwd=root, check=True)
+    from pgspec.generate import _suite  # pyright: ignore[reportPrivateUsage]  # noqa: PLC0415
+
+    files = list_files(root)
+    with pytest.raises(GenerationError, match=r"cancelRun \(no case that fails\)"):
         generated_operations(root, files, _suite(root, files, None))
 
 

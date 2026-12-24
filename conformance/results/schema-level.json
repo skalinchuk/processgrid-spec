@@ -2577,6 +2577,11 @@
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
+      "id": "http-deliver-webhook-input-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "http-deliver-webhook-payload-not-of-its-type",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
@@ -6242,10 +6247,10 @@
     }
   ],
   "totals": {
-    "cases": 1265,
+    "cases": 1266,
     "pass": 91,
     "fail": 0,
-    "skip": 1174,
+    "skip": 1175,
     "error": 0
   }
 }

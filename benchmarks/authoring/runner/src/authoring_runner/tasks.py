@@ -19,6 +19,7 @@ import yaml
 from .jsonvalue import DataError, as_bool, as_list, as_object, as_str, to_json
 
 FAMILIES = ("create", "change", "repair")
+TASK_FILE = "task.yaml"
 FIRST_REVISION = 1
 REVISIONS = "revisions"
 NUMBER = re.compile(r"[1-9][0-9]*")
@@ -42,7 +43,7 @@ class Task:
 
 def load_task(directory: Path) -> Task:
     """Read ``task.yaml`` in ``directory``. Checking the rest of it is the checker's work."""
-    path = directory / "task.yaml"
+    path = directory / TASK_FILE
     try:
         raw: object = yaml.safe_load(path.read_text(encoding="utf-8"))
         data = as_object(to_json(raw), f"{directory.name}/task.yaml")
@@ -81,33 +82,47 @@ def revisions(bench: Path) -> tuple[int, ...]:
     return (FIRST_REVISION, *found)
 
 
-def _directories(root: Path) -> dict[str, Path]:
-    """The task directories ``<family>/<task-id>/`` directly below ``root``, by identifier."""
+def _directories(root: Path) -> tuple[dict[str, Path], list[str]]:
+    """The task directories ``<family>/<task-id>/`` directly below ``root``, by identifier, and
+    what else is there: anything directly below ``root`` but the directory of a family, and
+    anything in a family but a directory that holds ``task.yaml``. Nothing is passed over."""
     found: dict[str, Path] = {}
-    for path in sorted(root.glob("*/*/task.yaml")):
-        directory = path.parent
-        if directory.parent.name not in FAMILIES:
-            raise TaskError(f"{directory} does not lie in the directory of a family")
-        if directory.name in found:
-            raise TaskError(f"{directory} and {found[directory.name]} share an identifier")
-        found[directory.name] = directory
-    return found
+    unexpected: list[str] = []
+    for family in sorted(root.iterdir()) if root.is_dir() else []:
+        if not family.is_dir() or family.name not in FAMILIES:
+            unexpected.append(f"{family} is not the directory of a family: one of {FAMILIES}")
+            continue
+        for directory in sorted(family.iterdir()):
+            if not directory.is_dir() or not (directory / TASK_FILE).is_file():
+                unexpected.append(f"{directory} is not a task directory: it holds no {TASK_FILE}")
+                continue
+            if directory.name in found:
+                raise TaskError(f"{directory} and {found[directory.name]} share an identifier")
+            found[directory.name] = directory
+    return found, unexpected
 
 
 def task_directories(bench: Path, revision: int = FIRST_REVISION) -> dict[str, Path]:
     """The directory of every task of a revision, by identifier, ordered by family and id.
 
-    Raises ``TaskError`` for a revision that does not exist, a revision that changes no task, and
-    a task that a revision moves to another family.
+    Raises ``TaskError`` for a revision that does not exist, a revision that changes no task, a
+    task that a revision moves to another family, and anything under ``tasks/`` or a revision
+    directory that is neither the directory of a family nor, inside one, a directory that holds
+    ``task.yaml``.
     """
     known = revisions(bench)
     if revision not in known:
         raise TaskError(f"the task set has no revision {revision}: it has {list(known)}")
-    tasks = _directories(bench / "tasks")
+    tasks, unexpected = _directories(bench / "tasks")
+    if unexpected:
+        raise TaskError(unexpected[0])
     for number in range(FIRST_REVISION + 1, revision + 1):
-        changed = _directories(bench / REVISIONS / str(number))
+        changed, unexpected = _directories(bench / REVISIONS / str(number))
         if not changed:
-            raise TaskError(f"revision {number} changes no task")
+            beside = "".join(f"; {entry}" for entry in unexpected[:1])
+            raise TaskError(f"revision {number} changes no task{beside}")
+        if unexpected:
+            raise TaskError(unexpected[0])
         for task_id, directory in changed.items():
             before = tasks.get(task_id)
             if before is not None and before.parent.name != directory.parent.name:

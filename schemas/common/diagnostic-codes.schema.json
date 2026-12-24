@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/schemas/common/diagnostic-codes.schema.json",
   "title": "Registry of diagnostic codes",
-  "description": "The machine-readable list of every diagnostic code of the specification and of the repository's checker: the areas, and for each code its title, its severity, who reports it and the chapter that defines it. The registry diagnostic-codes.json beside this schema has this form. Explained in docs/diagnostics.md; the chapter that defines a code decides where the two differ.",
+  "description": "The machine-readable list of every diagnostic code of the specification and of the repository's checker: the areas, and for each code its title, its severity, who reports it and the chapter that defines it, and for a code of the control API the status and, where it is fixed, the place it is reported at. The registry diagnostic-codes.json beside this schema has this form. Explained in docs/diagnostics.md; the chapter that defines a code decides where the two differ.",
   "type": "object",
   "properties": {
     "areas": {
@@ -86,6 +86,17 @@
         },
         "definedIn": {
           "$ref": "#/$defs/location"
+        },
+        "status": {
+          "description": "For a code of the control API, the area A only: the HTTP status of the response that reports the code, as the catalogue of the control API fixes it.",
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "pointer": {
+          "description": "For a code of the control API, the area A only, whose entry in the catalogue fixes the place it is reported at: that place, as a JSON pointer into the request document. Left out when the place depends on the request.",
+          "type": "string",
+          "maxLength": 200
         }
       },
       "required": [
