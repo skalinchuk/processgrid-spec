@@ -41,7 +41,7 @@ None. Every operation that records an event records the external event of that n
 
 ### Conformance
 
-The reserved case type `http` is activated, in a separate change that follows this one: a case gives the state a host starts from — manifests, the registry with the lifecycle state of each version and the moves of channels, the secrets and principals of environments, and the histories of runs — and a sequence of requests; it expects, for each, the status, a subset of the header fields and the body, by equality of JSON data, by a schema, or by its diagnostics compared as in a validation case. Every operation of the contract has at least one case that succeeds and one that fails.
+The reserved case type `http` is activated ([conformance/README.md](../conformance/README.md#http)): a case gives the state a host starts from — manifests, the registry with the lifecycle state of each version and the moves of channels, the secrets and principals of environments, and the histories of runs — and a sequence of requests; it expects, for each, the status, a subset of the header fields and the body, by equality of JSON data, by a schema, or by its diagnostics compared as in a validation case. Every operation of the contract has at least one case that succeeds and one that fails. A request marked `outsideContract` tests that a host rejects what the contract does not admit; every other request, and every expected body compared as JSON data, validates against the contract, which the checker checks.
 
 ### Examples
 

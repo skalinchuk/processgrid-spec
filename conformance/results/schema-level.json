@@ -2397,6 +2397,401 @@
       "reason": "awaits an engine: a case of the type `expression`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "http-answer-task",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-answer-task-by-an-assignee-not-the-claimant",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-answer-task-not-of-its-form",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-enters-the-registry-as-draft",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-idempotency-key-replays-the-answer",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-manifest-violates-its-schema",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-not-authenticated",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-same-version-other-digest",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-same-version-same-digest",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-manifests-without-manifests",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-package-applies-the-descriptor-and-its-manifests",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-package-not-authenticated",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-apply-package-without-descriptor",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-async",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-input-not-of-its-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-of-another-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-streaming",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-sync",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-cancel-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-cancel-run-that-has-ended",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-claim-task",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-claim-task-by-someone-not-assigned",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-claim-task-that-is-answered",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-claim-task-with-a-claimant",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-delegate-task",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-delegate-task-by-someone-not-the-claimant",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-delegate-task-to-an-unknown-principal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-filtered-out",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-payload-not-of-its-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-starts-a-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-unknown-trigger",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-without-signature",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-channel",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-channel-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-run-completed",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-run-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-run-history",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-run-history-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-run-history-page",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-run-running",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-task",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-task-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-version-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-get-version-not-authenticated",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-channels-in-order",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-channels-limit-not-a-number",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-channels-unknown-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-runs-filtered-by-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-runs-in-order",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-runs-unknown-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-tasks-assignee-not-a-principal",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-tasks-filtered-by-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-tasks-in-order",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-versions-filtered-by-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-versions-in-order",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-versions-limit-out-of-range",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-versions-page-with-a-cursor",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-list-versions-unknown-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-move-channel",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-move-channel-to-a-draft",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-move-channel-without-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-roll-back-channel",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-roll-back-channel-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-roll-back-channel-without-earlier-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-signal-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-signal-run-that-has-ended",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-signal-run-without-name",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-start-run-input-not-of-its-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-start-run-through-a-channel",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-start-run-unknown-channel",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-transition-version-deprecates-a-released-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-transition-version-does-not-exist",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-transition-version-not-allowed",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-transition-version-unknown-state",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-validate-manifests-manifests-not-an-object",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-validate-manifests-static-error",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-validate-manifests-unknown-environment",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-validate-manifests-valid",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "validation-adapter-configuration-open",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV121"
@@ -5652,10 +6047,10 @@
     }
   ],
   "totals": {
-    "cases": 1147,
+    "cases": 1226,
     "pass": 91,
     "fail": 0,
-    "skip": 1056,
+    "skip": 1135,
     "error": 0
   }
 }

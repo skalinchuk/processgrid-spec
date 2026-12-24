@@ -1,0 +1,258 @@
+"""The http cases against the control-API contract, and the operations they cover.
+
+Each check is seeded once into a copy of a committed case; the committed cases have none.
+"""
+
+import copy
+import shutil
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, cast
+
+import pytest
+
+from pgspec.api import CONTRACT_PATH, HTTP_CASES, Contract, load_contract
+from pgspec.coverage import operations_section, undercited_operations
+from pgspec.documents import JsonValue, load_document
+from pgspec.findings import Code
+from pgspec.generate import GenerationError
+from pgspec.generate import _operations as generated_operations  # pyright: ignore[reportPrivateUsage]
+from pgspec.http_cases import check_http_case, check_http_cases, operations_cited
+from pgspec.repo import list_files
+from pgspec.schemas import SchemaSet
+
+from .conftest import REPOSITORY_ROOT
+
+Case = dict[str, Any]
+
+
+@pytest.fixture(scope="module")
+def contract(repository_schemas: SchemaSet) -> Contract:
+    loaded, findings = load_contract(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
+    assert findings == []
+    assert loaded is not None
+    loaded.schemas = repository_schemas
+    return loaded
+
+
+def committed(name: str) -> Case:
+    document = load_document(REPOSITORY_ROOT / HTTP_CASES / f"http-{name}.yaml")
+    assert isinstance(document, dict)
+    return copy.deepcopy(cast("Case", document))
+
+
+def codes_of(contract: Contract, case: Case) -> list[str]:
+    findings, _count, _cited = check_http_case(contract, "case.yaml", cast("JsonValue", case))
+    return sorted(finding.code.value for finding in findings)
+
+
+def test_the_committed_cases_have_no_finding_and_are_counted(contract: Contract) -> None:
+    findings, cases, requests = check_http_cases(
+        REPOSITORY_ROOT, list_files(REPOSITORY_ROOT), contract
+    )
+    assert findings == []
+    assert cases >= 40
+    assert requests >= cases
+
+
+def test_no_http_case_is_a_finding(tmp_path: Path, contract: Contract) -> None:
+    findings, cases, requests = check_http_cases(tmp_path, [], contract)
+    assert (cases, requests) == (0, 0)
+    assert [finding.code for finding in findings] == [Code.API_MISSING]
+
+
+def test_an_unreadable_case_is_a_finding(tmp_path: Path, contract: Contract) -> None:
+    path = HTTP_CASES + "http-broken.yaml"
+    (tmp_path / HTTP_CASES).mkdir(parents=True)
+    (tmp_path / path).write_text("key: [unclosed\n", encoding="utf-8")
+    findings, cases, _requests = check_http_cases(tmp_path, [path], contract)
+    assert cases == 1
+    assert len(findings) == 1
+
+
+def first_request(case: Case) -> dict[str, Any]:
+    return cast("dict[str, Any]", case["given"]["requests"][0])
+
+
+def first_response(case: Case) -> dict[str, Any]:
+    return cast("dict[str, Any]", case["expect"]["responses"][0])
+
+
+def unknown_route(case: Case) -> None:
+    first_request(case)["path"] = "/fictional"
+
+
+def unknown_method(case: Case) -> None:
+    first_request(case)["method"] = "DELETE"
+
+
+def invalid_request_body(case: Case) -> None:
+    first_request(case)["body"] = {"to": "released", "fictional": True}
+
+
+def missing_request_body(case: Case) -> None:
+    del first_request(case)["body"]
+
+
+def body_for_an_operation_without_one(case: Case) -> None:
+    first_request(case)["body"] = {}
+
+
+def invalid_path_parameter(case: Case) -> None:
+    first_request(case)["path"] = "/versions/process/sample-intake/one/transitions"
+
+
+def unknown_query_parameter(case: Case) -> None:
+    first_request(case)["path"] = "/versions?fictional=1"
+
+
+def invalid_query_parameter(case: Case) -> None:
+    first_request(case)["path"] = "/versions?limit=0"
+
+
+def outside_but_valid(case: Case) -> None:
+    first_request(case)["body"] = {"to": "deprecated"}
+    first_request(case)["outsideContract"] = True
+
+
+def undeclared_status(case: Case) -> None:
+    first_response(case)["status"] = 418
+
+
+def invalid_equal_body(case: Case) -> None:
+    first_response(case)["body"]["value"]["state"] = "finished"
+
+
+def equal_body_of_an_error(case: Case) -> None:
+    first_response(case)["status"] = 404
+    first_response(case)["body"] = {"match": "equal", "value": {"fictional": True}}
+
+
+def diagnostics_of_a_success(case: Case) -> None:
+    first_response(case)["body"] = {
+        "match": "diagnostics",
+        "diagnostics": [{"code": "PGA001", "pointer": "/path/kind"}],
+    }
+
+
+def diagnostics_without_a_body(case: Case) -> None:
+    first_request(case)["path"] = "/environments/staging/triggers/label-stream/calls"
+    first_request(case)["body"] = {"sampleId": "S-000001"}
+    first_response(case)["body"] = {
+        "match": "diagnostics",
+        "diagnostics": [{"code": "PGA001", "pointer": "/path/trigger"}],
+    }
+    first_response(case)["status"] = 200
+
+
+def invalid_diagnostic_code(case: Case) -> None:
+    first_response(case)["body"]["diagnostics"][0]["code"] = "fictional"
+
+
+def invalid_schema(case: Case) -> None:
+    first_response(case)["body"] = {"match": "schema", "schema": {"type": "fictional"}}
+
+
+def fewer_responses(case: Case) -> None:
+    case["expect"]["responses"].pop()
+
+
+Seed = Callable[[Case], None]
+SEEDS: list[tuple[str, Seed, list[str]]] = [
+    ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
+    ("transition-version-deprecates-a-released-version", unknown_method, ["PGC011"]),
+    ("transition-version-deprecates-a-released-version", invalid_request_body, ["PGC012"]),
+    ("transition-version-deprecates-a-released-version", missing_request_body, ["PGC012"]),
+    ("transition-version-deprecates-a-released-version", invalid_path_parameter, ["PGC012"]),
+    ("transition-version-deprecates-a-released-version", outside_but_valid, ["PGC012"]),
+    ("transition-version-deprecates-a-released-version", undeclared_status, ["PGC013"]),
+    ("transition-version-deprecates-a-released-version", invalid_equal_body, ["PGC013"]),
+    ("transition-version-deprecates-a-released-version", fewer_responses, ["PGC013"]),
+    ("get-version", body_for_an_operation_without_one, ["PGC012"]),
+    ("list-versions-in-order", unknown_query_parameter, ["PGC012"]),
+    ("list-versions-in-order", invalid_query_parameter, ["PGC012"]),
+    ("get-version", equal_body_of_an_error, ["PGC013"]),
+    ("get-version", diagnostics_of_a_success, ["PGC013"]),
+    ("get-version", invalid_schema, ["PGC013"]),
+    ("call-api-trigger-streaming", diagnostics_without_a_body, ["PGC013"]),
+    ("get-version-does-not-exist", invalid_diagnostic_code, ["PGC013"]),
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "seed", "expected"), SEEDS, ids=[seed.__name__ for _name, seed, _ in SEEDS]
+)
+def test_each_seeded_violation_is_reported(
+    contract: Contract, name: str, seed: Seed, expected: list[str]
+) -> None:
+    case = committed(name)
+    assert codes_of(contract, case) == []
+    seed(case)
+    assert codes_of(contract, case) == expected
+
+
+def test_a_case_that_is_not_an_object_has_no_request(contract: Contract) -> None:
+    assert check_http_case(contract, "case.yaml", []) == ([], 0, [])
+
+
+def test_the_operations_a_case_cites_are_listed_once_in_order(contract: Contract) -> None:
+    case = committed("apply-manifests-idempotency-key-replays-the-answer")
+    assert operations_cited(contract, cast("JsonValue", case)) == ["applyManifests"]
+    case = committed("validate-manifests-valid")
+    assert operations_cited(contract, cast("JsonValue", case)) == [
+        "validateManifests",
+        "listVersions",
+    ]
+    assert operations_cited(contract, cast("JsonValue", [])) == []
+
+
+def test_an_operation_cited_by_fewer_than_two_cases_is_undercited() -> None:
+    assert undercited_operations({"a": ["x", "y"], "b": ["x"], "c": []}) == ["b", "c"]
+    section = operations_section({"a": ["x", "y"], "c": []})
+    assert "| `a` | 2 | `x`, `y` |" in section
+    assert "| `c` | 0 | none |" in section
+    assert operations_section({}) == ""
+
+
+def suite_copy(tmp_path: Path, keep: Callable[[str], bool]) -> Path:
+    root = tmp_path / "root"
+    (root / "api").mkdir(parents=True)
+    shutil.copyfile(REPOSITORY_ROOT / CONTRACT_PATH, root / CONTRACT_PATH)
+    (root / HTTP_CASES).mkdir(parents=True)
+    for path in (REPOSITORY_ROOT / HTTP_CASES).iterdir():
+        if keep(path.name):
+            shutil.copyfile(path, root / HTTP_CASES / path.name)
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+    subprocess.run(["git", "add", "--all"], cwd=root, check=True)
+    return root
+
+
+def test_the_generator_maps_every_operation_to_its_cases(tmp_path: Path) -> None:
+    root = suite_copy(tmp_path, lambda _name: True)
+    from pgspec.generate import _suite  # pyright: ignore[reportPrivateUsage]  # noqa: PLC0415
+
+    files = list_files(root)
+    operations = generated_operations(root, files, _suite(root, files, None))
+    assert len(operations) >= 20
+    assert all(len(cases) >= 2 for cases in operations.values())
+
+
+def test_the_generator_fails_on_an_operation_with_fewer_than_two_cases(tmp_path: Path) -> None:
+    root = suite_copy(tmp_path, lambda name: not name.startswith("http-get-version"))
+    from pgspec.generate import _suite  # pyright: ignore[reportPrivateUsage]  # noqa: PLC0415
+
+    files = list_files(root)
+    with pytest.raises(GenerationError, match="getVersion"):
+        generated_operations(root, files, _suite(root, files, None))
+
+
+def test_the_generator_has_no_operations_without_the_contract(tmp_path: Path) -> None:
+    assert generated_operations(tmp_path, [], []) == {}
+
+
+def test_the_generator_fails_on_a_contract_that_is_not_an_object(tmp_path: Path) -> None:
+    (tmp_path / "api").mkdir()
+    (tmp_path / CONTRACT_PATH).write_text("- a list\n", encoding="utf-8")
+    with pytest.raises(GenerationError, match="not an object"):
+        generated_operations(tmp_path, [CONTRACT_PATH], [])

@@ -1550,6 +1550,24 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGC011": {
+      "title": "Http case sends a request that is no operation of the control API",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC012": {
+      "title": "Http case sends a request that does not validate against the contract as it says",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC013": {
+      "title": "Http case expects a response the operation does not declare, or a body that does not validate",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGB001": {
       "title": "A file the task requires is not in the solution",
       "severity": "error",

@@ -1,0 +1,16 @@
+formatVersion: 1
+id: http-example-response-without-status
+type: http
+title: An expected response without a status
+description: Every expected response of an http case has a status.
+given:
+  requests:
+    - method: GET
+      path: /runs
+      as: user:avery.lab
+expect:
+  responses:
+    - body:
+        match: equal
+        value:
+          items: []

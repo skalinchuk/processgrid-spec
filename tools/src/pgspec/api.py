@@ -46,8 +46,6 @@ CURSOR_REF = "#/components/parameters/Cursor"
 LIMIT_REF = "#/components/parameters/Limit"
 # The component schemas of a page of a list end in this word.
 PAGE_SUFFIX = "Page"
-# A placeholder for the members of a diagnostic that a case never compares.
-_MESSAGE = "A diagnostic as the case expects it."
 
 
 @dataclass(frozen=True)
@@ -292,7 +290,7 @@ def _component(document: dict[str, JsonValue], reference: JsonValue) -> JsonValu
     return node
 
 
-def _dereferenced(document: dict[str, JsonValue], node: JsonValue) -> JsonValue:
+def dereferenced(document: dict[str, JsonValue], node: JsonValue) -> JsonValue:
     seen = 0
     while isinstance(node, dict) and "$ref" in node and seen < 10:
         node = _component(document, node["$ref"])
@@ -316,12 +314,12 @@ def operations_of(document: dict[str, JsonValue]) -> list[Operation]:
                 continue
             own = operation.get("parameters")
             parameters = [
-                cast("dict[str, JsonValue]", _dereferenced(document, parameter))
+                cast("dict[str, JsonValue]", dereferenced(document, parameter))
                 for parameter in [
                     *(shared if isinstance(shared, list) else []),
                     *(own if isinstance(own, list) else []),
                 ]
-                if isinstance(_dereferenced(document, parameter), dict)
+                if isinstance(dereferenced(document, parameter), dict)
             ]
             identifier = operation.get("operationId")
             found.append(
@@ -369,7 +367,7 @@ def _rule_findings(document: dict[str, JsonValue], operations: list[Operation]) 
             message = f"{label} has no error response (4xx or 5xx)"
             findings.append(Finding(CONTRACT_PATH, Code.API_NO_ERROR, message, pointer=where))
         for code in errors:
-            response = _dereferenced(document, cast("dict[str, JsonValue]", responses)[code])
+            response = dereferenced(document, cast("dict[str, JsonValue]", responses)[code])
             content = response.get("content") if isinstance(response, dict) else None
             media = content.get(JSON_MEDIA) if isinstance(content, dict) else None
             schema = media.get("schema") if isinstance(media, dict) else None
@@ -403,7 +401,7 @@ def _rule_findings(document: dict[str, JsonValue], operations: list[Operation]) 
 def _is_list(document: dict[str, JsonValue], operation: Operation) -> bool:
     responses = operation.document.get("responses")
     success = responses.get("200") if isinstance(responses, dict) else None
-    success = _dereferenced(document, success)
+    success = dereferenced(document, success)
     content = success.get("content") if isinstance(success, dict) else None
     media = content.get(JSON_MEDIA) if isinstance(content, dict) else None
     schema = media.get("schema") if isinstance(media, dict) else None
@@ -494,4 +492,8 @@ def run_api(root: Path, files: list[str], schemas: SchemaSet) -> ApiReport:
     contract.schemas = schemas
     report.operations = len(contract.operations)
     report.findings.extend(lint_contract(root, contract))
+    from pgspec.http_cases import check_http_cases  # noqa: PLC0415 - it imports this module
+
+    findings, report.cases, report.requests = check_http_cases(root, files, contract)
+    report.findings.extend(findings)
     return report

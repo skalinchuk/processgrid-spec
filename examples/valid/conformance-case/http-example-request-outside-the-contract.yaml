@@ -1,0 +1,21 @@
+formatVersion: 1
+id: http-example-request-outside-the-contract
+type: http
+title: A request whose body is outside the contract is rejected with diagnostics
+description: An example of the format, not a case of the suite. The request marks its body as outside the contract, and the expected error is matched by its diagnostics.
+given:
+  requests:
+    - method: POST
+      path: /runs/run-0001/signals
+      as: user:avery.lab
+      body:
+        payload: {}
+      outsideContract: true
+expect:
+  responses:
+    - status: 422
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS001
+            pointer: /body

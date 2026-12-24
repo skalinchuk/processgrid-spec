@@ -1,0 +1,24 @@
+formatVersion: 1
+id: http-selftest-equal-body
+type: http
+title: "Self-test: an http case whose response body is compared as JSON data"
+description: Exercises the case format only. The document is not a manifest, and the path of the request addresses no operation of the control API.
+tags:
+  - selftest
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  requests:
+    - method: GET
+      path: /selftest/fictional
+      as: user:selftest
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          fictional: true

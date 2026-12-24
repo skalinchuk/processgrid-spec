@@ -1,0 +1,342 @@
+"""The http cases of the suite against the control-API contract.
+
+Every request of an http case under `conformance/cases/http/` must be an operation of the
+contract, with parameters and a body that validate against it, or a body the case marks
+as outside the contract that does not; every expected response must be one the operation
+declares, with a body that validates against it. The operations the requests address are
+also what the coverage report counts.
+"""
+
+import re
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, cast
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import SchemaError
+
+from pgspec.api import (
+    ERRORS_REF,
+    HTTP_CASES,
+    JSON_MEDIA,
+    Contract,
+    Operation,
+    dereferenced,
+)
+from pgspec.config import DATA_SUFFIXES
+from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
+from pgspec.findings import Code, Finding
+
+# A placeholder for the members of a diagnostic that a case never compares.
+_MESSAGE = "A diagnostic as the case expects it."
+
+
+def is_http_case(path: str) -> bool:
+    """Whether ``path`` is the place of an http case of the suite."""
+    return path.startswith(HTTP_CASES) and path.endswith(DATA_SUFFIXES)
+
+
+def _parameter_value(schema: JsonValue, text: str) -> JsonValue:
+    """Read the text of a parameter as the type its schema has."""
+    kind = schema.get("type") if isinstance(schema, dict) else None
+    if kind == "integer" and re.fullmatch(r"-?[0-9]+", text):
+        return int(text)
+    if kind == "number" and re.fullmatch(r"-?[0-9]+(\.[0-9]+)?", text):
+        return Decimal(text)
+    if kind == "boolean" and text in ("true", "false"):
+        return text == "true"
+    return text
+
+
+def _parameter_findings(
+    contract: Contract, operation: Operation, path: str, request_path: str, where: str
+) -> list[Finding]:
+    findings: list[Finding] = []
+    split = urlsplit(request_path)
+    template = operation.segments()
+    given = split.path.strip("/").split("/")
+    values: dict[tuple[str, str], str] = {}
+    for part, segment in zip(template, given, strict=False):
+        if part.startswith("{") and part.endswith("}"):
+            values[("path", part[1:-1])] = unquote(segment)
+    for name, value in parse_qsl(split.query, keep_blank_values=True):
+        if ("query", name) in values:
+            message = f"the query parameter {name!r} is given twice"
+            findings.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+        values[("query", name)] = value
+    declared = {
+        (str(p.get("in")), str(p.get("name"))): p for p in operation.parameters if "name" in p
+    }
+    for (place, name), value in values.items():
+        parameter = declared.get((place, name))
+        if parameter is None:
+            message = f"{operation.operation_id} has no {place} parameter {name!r}"
+            findings.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+            continue
+        index = operation.parameters.index(parameter)
+        schema = parameter.get("schema")
+        pointer = _parameter_pointer(contract, operation, index)
+        for problem in contract.errors(pointer, _parameter_value(schema, value)):
+            message = f"the {place} parameter {name!r} of {operation.operation_id}: {problem}"
+            findings.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+    return findings
+
+
+def _parameter_pointer(contract: Contract, operation: Operation, index: int) -> str:
+    """The pointer of the schema of a parameter in the contract."""
+    paths = cast("dict[str, Any]", contract.document["paths"])
+    item = cast("dict[str, Any]", paths[operation.template])
+    document = cast("dict[str, Any]", operation.document)
+    shared = [
+        cast("dict[str, Any]", p)
+        for p in cast("list[object]", item.get("parameters") or [])
+        if isinstance(p, dict)
+    ]
+    own = [
+        cast("dict[str, Any]", p)
+        for p in cast("list[object]", document.get("parameters") or [])
+        if isinstance(p, dict)
+    ]
+    listed: list[tuple[str, int, dict[str, Any]]] = [
+        *[("shared", i, p) for i, p in enumerate(shared)],
+        *[("own", i, p) for i, p in enumerate(own)],
+    ]
+    _origin, position, written = listed[index]
+    if "$ref" in written:
+        return str(written["$ref"])[1:] + "/schema"
+    if _origin == "shared":
+        return pointer_of(["paths", operation.template, "parameters", position, "schema"])
+    return pointer_of(
+        ["paths", operation.template, operation.method, "parameters", position, "schema"]
+    )
+
+
+def _request_body_pointer(contract: Contract, operation: Operation) -> tuple[str | None, bool]:
+    """The pointer of the JSON schema of the request body, and whether a body is required."""
+    body = dereferenced(contract.document, operation.document.get("requestBody"))
+    if not isinstance(body, dict):
+        return None, False
+    content = body.get("content")
+    if not isinstance(content, dict) or JSON_MEDIA not in content:
+        return None, bool(body.get("required"))
+    pointer = pointer_of(
+        [
+            "paths",
+            operation.template,
+            operation.method,
+            "requestBody",
+            "content",
+            JSON_MEDIA,
+            "schema",
+        ]
+    )
+    return pointer, bool(body.get("required"))
+
+
+def _request_findings(
+    contract: Contract, path: str, position: int, request: dict[str, JsonValue]
+) -> tuple[Operation | None, list[Finding]]:
+    """Check a request against its operation; a request outside the contract must fail it."""
+    where = f"/given/requests/{position}"
+    method, target = str(request.get("method")), str(request.get("path"))
+    operation = contract.match(method, target)
+    if operation is None:
+        message = f"{method} {target} is no operation of the contract"
+        return None, [Finding(path, Code.CASE_REQUEST_UNKNOWN, message, pointer=where)]
+    problems = _parameter_findings(contract, operation, path, target, where)
+    pointer, required = _request_body_pointer(contract, operation)
+    if "body" not in request:
+        if required:
+            message = f"{operation.operation_id} requires a body"
+            problems.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+    elif pointer is None:
+        message = f"{operation.operation_id} takes no JSON body"
+        problems.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where + "/body"))
+    else:
+        problems.extend(
+            Finding(
+                path,
+                Code.CASE_REQUEST_INVALID,
+                f"the body does not validate against {operation.operation_id}: {problem}",
+                pointer=where + "/body",
+            )
+            for problem in contract.errors(pointer, request["body"])
+        )
+    if request.get("outsideContract") is not True:
+        return operation, problems
+    if problems:
+        return operation, []
+    message = "the request is marked `outsideContract`, but it validates against the contract"
+    return operation, [Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where)]
+
+
+def _declared_response(operation: Operation, status: int) -> str | None:
+    responses = operation.document.get("responses")
+    if not isinstance(responses, dict):
+        return None
+    for key in (str(status), f"{str(status)[0]}XX", "default"):
+        if key in responses:
+            return key
+    return None
+
+
+def _response_findings(
+    contract: Contract,
+    path: str,
+    position: int,
+    operation: Operation,
+    response: dict[str, JsonValue],
+) -> list[Finding]:
+    where = f"/expect/responses/{position}"
+    status = response.get("status")
+    key = _declared_response(operation, int(status)) if isinstance(status, int) else None
+    if key is None:
+        message = f"{operation.operation_id} declares no response {status}"
+        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/status")]
+    declared = dereferenced(
+        contract.document, cast("dict[str, Any]", operation.document["responses"])[key]
+    )
+    content = declared.get("content") if isinstance(declared, dict) else None
+    body = response.get("body")
+    if not isinstance(body, dict):
+        return []
+    if not isinstance(content, dict) or not content:
+        message = f"the response {key} of {operation.operation_id} has no body to compare"
+        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")]
+    raw = cast("dict[str, JsonValue]", operation.document["responses"])[key]
+    if isinstance(raw, dict) and "$ref" in raw:
+        base = str(raw["$ref"])[1:]
+    else:
+        base = pointer_of(["paths", operation.template, operation.method, "responses", key])
+    schema_pointer = f"{base}/content/{JSON_MEDIA.replace('/', '~1')}/schema"
+    label = f"{operation.operation_id} {key}"
+    place = _Expected(path, where, label, schema_pointer)
+    return _body_findings(contract, place, cast("dict[str, Any]", content), body)
+
+
+@dataclass(frozen=True)
+class _Expected:
+    """Where an expected response is: its case, its place in the case, and in the contract."""
+
+    path: str
+    where: str
+    label: str
+    schema_pointer: str
+
+
+def _body_findings(
+    contract: Contract, place: _Expected, content: dict[str, Any], body: dict[str, JsonValue]
+) -> list[Finding]:
+    """Compare the expected body of a response with what the contract declares for it."""
+    path, where, label = place.path, place.where, place.label
+    schema_pointer = place.schema_pointer
+    match = body.get("match")
+    findings: list[Finding] = []
+    if match in ("equal", "diagnostics") and JSON_MEDIA not in content:
+        message = f"the response {label} has no JSON body"
+        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")]
+    if match == "equal":
+        for problem in contract.errors(schema_pointer, body.get("value")):
+            message = f"the body does not validate against {label}: {problem}"
+            findings.append(
+                Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body/value")
+            )
+    elif match == "diagnostics":
+        media = cast("dict[str, Any]", content[JSON_MEDIA])
+        if media.get("schema", {}).get("$ref") != ERRORS_REF:
+            message = f"the response {label} is not an error body"
+            return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")]
+        listed = body.get("diagnostics")
+        diagnostics: list[JsonValue] = [
+            {
+                **{k: v for k, v in item.items() if k in ("code", "pointer", "source")},
+                "severity": item.get("severity", "error"),
+                "message": _MESSAGE,
+            }
+            for item in (listed if isinstance(listed, list) else [])
+            if isinstance(item, dict)
+        ]
+        for problem in contract.errors(schema_pointer, {"diagnostics": diagnostics}):
+            message = f"the diagnostics do not form an error body: {problem}"
+            findings.append(
+                Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")
+            )
+    elif match == "schema":
+        try:
+            Draft202012Validator.check_schema(cast("Any", body.get("schema")))
+        except SchemaError as error:
+            message = f"the schema of the body is not a JSON Schema 2020-12: {error.message}"
+            findings.append(
+                Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body/schema")
+            )
+    return findings
+
+
+def _objects(value: JsonValue) -> list[dict[str, JsonValue]]:
+    """Return the objects of a list, or nothing when ``value`` is not a list."""
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def check_http_case(
+    contract: Contract, path: str, case: JsonValue
+) -> tuple[list[Finding], int, list[str]]:
+    """Check one http case; return the findings, the number of requests and the operations."""
+    if not isinstance(case, dict):
+        return [], 0, []
+    given, expect = case.get("given"), case.get("expect")
+    requests = _objects(given.get("requests") if isinstance(given, dict) else None)
+    responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
+    findings: list[Finding] = []
+    if len(requests) != len(responses):
+        message = f"{len(requests)} requests and {len(responses)} expected responses"
+        findings.append(
+            Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer="/expect/responses")
+        )
+    cited: list[str] = []
+    for position, request in enumerate(requests):
+        operation, problems = _request_findings(contract, path, position, request)
+        findings.extend(problems)
+        if operation is None:
+            continue
+        cited.append(operation.operation_id)
+        if position < len(responses):
+            findings.extend(
+                _response_findings(contract, path, position, operation, responses[position])
+            )
+    return findings, len(requests), cited
+
+
+def operations_cited(contract: Contract, case: JsonValue) -> list[str]:
+    """The operations the requests of an http case address, each once, in order."""
+    given = case.get("given") if isinstance(case, dict) else None
+    cited: list[str] = []
+    for request in _objects(given.get("requests") if isinstance(given, dict) else None):
+        operation = contract.match(str(request.get("method")), str(request.get("path")))
+        if operation is not None:
+            cited.append(operation.operation_id)
+    return list(dict.fromkeys(cited))
+
+
+def check_http_cases(
+    root: Path, files: list[str], contract: Contract
+) -> tuple[list[Finding], int, int]:
+    """Check every http case of the suite; return the findings, the cases and the requests."""
+    findings: list[Finding] = []
+    cases = requests = 0
+    for path in files:
+        if not is_http_case(path):
+            continue
+        cases += 1
+        try:
+            case = load_document(root / path)
+        except DocumentError as error:
+            findings.append(error.finding(path))
+            continue
+        problems, count, _cited = check_http_case(contract, path, case)
+        findings.extend(problems)
+        requests += count
+    if cases == 0:
+        findings.append(Finding(HTTP_CASES, Code.API_MISSING, "the suite has no http case"))
+    return findings, cases, requests

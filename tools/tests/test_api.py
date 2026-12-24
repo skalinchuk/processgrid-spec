@@ -44,8 +44,10 @@ def test_the_committed_contract_has_no_finding_and_every_operation_is_counted(
     repository_schemas: SchemaSet,
 ) -> None:
     report = run_api(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT), repository_schemas)
-    assert [f for f in report.findings if f.path == CONTRACT_PATH] == []
+    assert report.findings == []
     assert report.operations == len(operations_of(committed())) >= 20
+    assert report.cases >= 40
+    assert report.requests >= report.cases
     assert all(operation.operation_id for operation in operations_of(committed()))
 
 

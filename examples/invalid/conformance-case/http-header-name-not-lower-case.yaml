@@ -1,0 +1,16 @@
+formatVersion: 1
+id: http-example-header-name-not-lower-case
+type: http
+title: A header name that is not in lower case
+description: Header names of an http case are written in lower case, so that they compare as strings.
+given:
+  requests:
+    - method: POST
+      path: /runs/run-0001/cancel
+      headers:
+        Idempotency-Key: cancel-1
+      as: user:avery.lab
+      body: {}
+expect:
+  responses:
+    - status: 202
