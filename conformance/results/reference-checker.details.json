@@ -7021,6 +7021,7 @@
       "http-delegate-task-by-someone-not-the-claimant",
       "http-delegate-task-to-an-unknown-principal",
       "http-deliver-webhook-filtered-out",
+      "http-deliver-webhook-input-fails",
       "http-deliver-webhook-payload-not-of-its-type",
       "http-deliver-webhook-secret-not-in-the-store",
       "http-deliver-webhook-signature-checked-before-the-body",

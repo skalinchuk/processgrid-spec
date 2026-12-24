@@ -2,11 +2,12 @@ formatVersion: 1
 id: http-call-api-trigger-sync
 type: http
 title: A sync call answers with the result of the run
-description: The trigger label-sync is synchronous. The call answers when the run has ended, with its state and output.
+description: The trigger label-sync is synchronous and has no `input`, so the body of the call is the input of the run. The call answers when the run has ended, with its state and its output, which the process computes from that input.
 tags:
   - triggers
 rules:
   - H-TRIG-2
+  - H-TRIG-4
   - H-TRIG-8
 given:
   manifests:
