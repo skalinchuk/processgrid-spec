@@ -13,6 +13,7 @@ uv run --project tools pgspec pins      # set the pins of the decide cases from 
 uv run --project tools pgspec pins --check
 uv run --project tools python -m pgspec check --results results.json
 uv run --project tools pgspec validate FILE...  # documents against the schemas
+uv run --project tools pgspec api       # the control-API contract and the http cases
 ```
 
 `--root DIR` selects the repository to check. By default it is the checkout this package
@@ -362,6 +363,32 @@ check: when the case schema is missing or not valid, every case is a finding (`P
 is counted in the summary and has the verdict `unevaluated`. A tree without any case
 needs no case schema.
 
+### The control API
+
+`pgspec api` checks the control-API contract, `api/control-api.openapi.yaml` ([api/README.md](../api/README.md)), and the http cases of the suite against it. The code is in `src/pgspec/api.py` and `src/pgspec/http_cases.py`. About the contract it reports:
+
+- a contract that is missing, cannot be read, is not an object or has no operation (`PGO001`);
+- a contract that is not OpenAPI 3.1.1: `openapi` is not `3.1.1`, or the structural validation of [`openapi-spec-validator`](https://github.com/python-openapi/openapi-spec-validator), pinned in `uv.lock`, fails (`PGO002`). The library reads the files the contract refers to from this repository and from nowhere else;
+- a `$ref` of the contract that does not resolve to a place inside the specification: an external URL, a file that is not in the repository, or a fragment that names nothing (`PGO003`). It is checked before the structural validation, which then does not run;
+- an operation without an `operationId`, or with one that another operation has (`PGO004`);
+- an operation without a success response, `2xx` (`PGO005`), or without an error response, `4xx` or `5xx` (`PGO006`);
+- an error response whose JSON body is not `#/components/schemas/Errors` (`PGO007`);
+- an operation other than `GET` that does not take `#/components/parameters/IdempotencyKey`, or one whose `200` body is a `…Page` schema and does not take the parameters `Cursor` and `Limit` (`PGO008`);
+- a component schema, a property of one or a parameter without a description; a property that is a `$ref` takes the description of what it refers to (`PGO009`);
+- an object schema of the components that does not state `additionalProperties` (`PGO010`).
+
+About each http case under `conformance/cases/http/` it reports:
+
+- a request whose method and path are no operation of the contract (`PGC011`);
+- a request whose parameters or body do not validate against its operation, or whose operation requires a body it does not have — or, for a request marked `outsideContract`, one that validates (`PGC012`);
+- an expected response whose status the operation does not declare; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12; and a number of expected responses other than the number of requests (`PGC013`).
+
+The suite without an http case is a finding (`PGO001`). The self-tests and the examples of the case format are synthetic and are not checked against the contract.
+
+Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 91 requests of 79 http cases`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
+
+`pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, and fails when an operation has fewer than two.
+
 ### Packages
 
 A *package* is a directory under `examples/packages/` with a descriptor
@@ -602,6 +629,19 @@ and is checked and rewritten as every other YAML file is.
 | `PGC008` | process or resolution pinned by a decide case is not what its manifests give |
 | `PGC009` | pin carried by an event or a command of a decide case is not that of its reference |
 | `PGC010` | validation case omits `PGV058` for a number of a manifest that canonical JSON changes |
+| `PGC011` | request of an http case of the suite is no operation of the control API |
+| `PGC012` | request of an http case does not validate against its operation, or validates although it is marked `outsideContract` |
+| `PGC013` | expected response of an http case is not declared by its operation, its body does not validate against the declared one, or the case expects a number of responses other than its number of requests |
+| `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation |
+| `PGO002` | the contract is not a valid OpenAPI 3.1.1 document |
+| `PGO003` | `$ref` of the contract does not resolve inside the specification |
+| `PGO004` | operation has no `operationId`, or one that is not unique |
+| `PGO005` | operation has no success response |
+| `PGO006` | operation has no error response |
+| `PGO007` | error response does not carry the error body `Errors` |
+| `PGO008` | operation that changes state does not take the idempotency key, or a list does not take the cursor and the limit |
+| `PGO009` | component schema, property or parameter of the contract has no description |
+| `PGO010` | object schema of the contract does not state `additionalProperties` |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

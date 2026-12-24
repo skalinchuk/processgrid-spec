@@ -130,7 +130,7 @@
               "const": "fail"
             },
             "actual": {
-              "description": "What the engine produced, as JSON data in the shape of the `expect` of the case, so that the two can be compared by a reader. Its shape depends on the type of the case and is not constrained here."
+              "description": "What the engine produced, as JSON data in the shape of the `expect` of the case, so that the two can be compared by a reader. Its shape depends on the type of the case and is not constrained here: for an http case, the responses, each with its status, the header fields the case names and its body."
             },
             "message": {
               "description": "A sentence for a human reader that says where the output differs.",

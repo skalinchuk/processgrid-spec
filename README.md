@@ -58,6 +58,7 @@ These one-line descriptions are informative. The schema and the semantics of eac
 | [`profiles/`](profiles/README.md) | The type profile and the expression-language profile. |
 | [`semantics/`](semantics/README.md) | Execution semantics: events, commands and the interpreter's contract. |
 | [`conformance/`](conformance/README.md) | Data-only conformance cases and the format they are written in. |
+| [`api/`](api/README.md) | The control API: the HTTP contract a host of an engine exposes, as an OpenAPI 3.1.1 document. |
 | [`benchmarks/`](benchmarks/README.md) | Authoring benchmarks for AI models. |
 | [`examples/`](examples/README.md) | Valid and invalid example manifests for each schema, and a complete worked package in [`examples/packages/`](examples/packages/sample-reception/README.md). |
 | [`rfcs/`](rfcs/README.md) | Proposals for changes to the specification. |

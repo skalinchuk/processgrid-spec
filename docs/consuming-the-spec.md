@@ -36,6 +36,7 @@ The artefact holds what an engine author needs to implement the specification an
 | `profiles/` | The type profile, the assignability algorithm and the expression profile. |
 | `semantics/` | The execution semantics: events, commands, the interpreter and the step kinds. |
 | `docs/` | The conventions, the chapters on manifests, static validation, versions, diagnostics and expressions, and this chapter. |
+| `api/` | The control API: the HTTP contract a host of an engine exposes, and its chapter. |
 | `conformance/` | The case format, the result format, the cases of the suite, the self-tests of the format, the coverage report and the result files of the checkers of this repository, which are examples of the result format. |
 | `examples/` | Valid and invalid examples of every schema, each invalid one with its expected diagnostic, and the worked packages. An engine can use them as tests beyond the suite. |
 

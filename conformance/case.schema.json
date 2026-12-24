@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/conformance/case.schema.json",
   "title": "Conformance case",
-  "description": "One conformance case: an envelope that identifies the case, the input an engine is given and the output that is expected of it. A case is data only. The cases of each type are a branch of the union, told apart by `type`; only active types are accepted, and the names `eval` and `http` are reserved for types that are not yet active, so a case of a reserved or unknown type is rejected. The format, the comparison rules and the reserved case types are explained in conformance/README.md.",
+  "description": "One conformance case: an envelope that identifies the case, the input an engine is given and the output that is expected of it. A case is data only. The cases of each type are a branch of the union, told apart by `type`; only active types are accepted, and the name `eval` is reserved for a type that is not yet active, so a case of a reserved or unknown type is rejected. The format, the comparison rules and the reserved case types are explained in conformance/README.md.",
   "anyOf": [
     {
       "$ref": "#/$defs/validationCase"
@@ -12,6 +12,9 @@
     },
     {
       "$ref": "#/$defs/decideCase"
+    },
+    {
+      "$ref": "#/$defs/httpCase"
     }
   ],
   "$defs": {
@@ -874,6 +877,430 @@
     },
     "diagnosticExpected": {
       "description": "The `expected` member the reported diagnostic must have, compared with it by the equality of JSON data. Left out, `expected` is not compared. A case states it only for a code whose definition fixes the shape of `expected`."
+    },
+    "httpCase": {
+      "description": "A case that gives the state a host of an engine starts from and a sequence of requests to its control API, and expects the response to each.",
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "$ref": "#/$defs/formatVersion"
+        },
+        "id": {
+          "description": "The identifier of the case: unique in the repository, never changed and never reused. It is written in kebab-case and begins with `http-`.",
+          "type": "string",
+          "pattern": "^http(-[a-z0-9]+)+$",
+          "maxLength": 100
+        },
+        "type": {
+          "description": "The type of the case, which decides the shape of `given` and `expect`.",
+          "const": "http"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "description": {
+          "$ref": "#/$defs/caseDescription"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "rules": {
+          "$ref": "#/$defs/rules"
+        },
+        "given": {
+          "$ref": "#/$defs/httpGiven"
+        },
+        "expect": {
+          "$ref": "#/$defs/httpExpect"
+        }
+      },
+      "required": [
+        "formatVersion",
+        "id",
+        "type",
+        "title",
+        "description",
+        "given",
+        "expect"
+      ],
+      "additionalProperties": false
+    },
+    "httpGiven": {
+      "description": "The input of an http case: the state the host holds before the first request, and the requests, in the order they are sent.",
+      "type": "object",
+      "properties": {
+        "manifests": {
+          "description": "The manifests of kinds that are not versioned that the host holds: environments, with their channel pointers, triggers, connections and policies. The map is open because its keys are names; given, it holds at least one manifest.",
+          "$ref": "#/$defs/manifests"
+        },
+        "files": {
+          "$ref": "#/$defs/files"
+        },
+        "registry": {
+          "$ref": "#/$defs/hostRegistry"
+        },
+        "environments": {
+          "description": "What exists in each environment beyond its manifest: the names of its secrets and its principals. Left out, an environment has no secret, and its principals are those its manifest lists.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/environment"
+          }
+        },
+        "runs": {
+          "description": "The runs the host holds, each by its history. Every history rests: the run waits for an external event, or has ended, so that the host decides nothing for it before the first request.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hostRun"
+          }
+        },
+        "requests": {
+          "description": "The requests, sent one after the other in this order, each after the response to the one before. At least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/httpRequest"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "requests"
+      ],
+      "additionalProperties": false
+    },
+    "hostRegistry": {
+      "description": "The registry of the host: the versions it holds, each in its state, and the moves of the channel pointers before the first request.",
+      "type": "object",
+      "properties": {
+        "versions": {
+          "description": "The versions in the registry. The digest of each is the digest of its manifest and the files of `files` it refers to.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hostVersion"
+          }
+        },
+        "channelMoves": {
+          "description": "The recorded moves of channel pointers, oldest first. The latest move of a channel ends at the version the `Environment` manifest of the case points it to. Left out, no move is recorded and no channel can be rolled back.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/channelMove"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "hostVersion": {
+      "description": "One version in the registry of a host.",
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "description": "The manifest of the version as it was applied, as JSON data. It is a valid manifest of a versioned kind."
+        },
+        "state": {
+          "description": "The state of the version in its lifecycle.",
+          "enum": [
+            "draft",
+            "validated",
+            "verified",
+            "released",
+            "deprecated",
+            "retired"
+          ]
+        },
+        "package": {
+          "description": "The name of the package that holds the version. Left out for a version of the kind `Package` and for a manifest applied without a package.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        }
+      },
+      "required": [
+        "manifest",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "channelMove": {
+      "description": "One recorded move of a channel pointer.",
+      "type": "object",
+      "properties": {
+        "environment": {
+          "description": "The `metadata.name` of the environment that keeps the channel.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "kind": {
+          "description": "Whether the channel belongs to a process or to an agent.",
+          "enum": [
+            "process",
+            "agent"
+          ]
+        },
+        "name": {
+          "description": "The name of the process or the agent.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "channel": {
+          "description": "The name of the channel.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "from": {
+          "description": "The version the pointer pointed to before the move. Left out for the move that created the pointer.",
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "description": "The version the pointer points to after the move.",
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "description": "When the pointer was moved, as an RFC 3339 date and time with an offset.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "by": {
+          "description": "Who moved the pointer.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/principal"
+        }
+      },
+      "required": [
+        "environment",
+        "kind",
+        "name",
+        "channel",
+        "to",
+        "at",
+        "by"
+      ],
+      "additionalProperties": false
+    },
+    "hostRun": {
+      "description": "One run the host holds.",
+      "type": "object",
+      "properties": {
+        "history": {
+          "description": "The events of the run, oldest first, beginning with `run.started`. Each is an event of the specification.",
+          "type": "array",
+          "items": {
+            "$ref": "../schemas/semantics/event.schema.json"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "httpRequest": {
+      "description": "One request to the control API.",
+      "type": "object",
+      "properties": {
+        "method": {
+          "description": "The HTTP method.",
+          "enum": [
+            "GET",
+            "PUT",
+            "POST",
+            "PATCH",
+            "DELETE"
+          ]
+        },
+        "path": {
+          "description": "The path of the request relative to the base URL of the control API, with its query string, percent-encoded as it is sent.",
+          "type": "string",
+          "pattern": "^/[^\\s#]*$",
+          "maxLength": 2048
+        },
+        "headers": {
+          "$ref": "#/$defs/httpHeaders"
+        },
+        "as": {
+          "description": "The principal the host authenticates the request as. Left out, the request is authenticated as a principal that may do everything it asks; a runner gives its host's authentication hook what makes it authenticate the request so.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/principal"
+        },
+        "body": {
+          "description": "The body of the request as JSON data, which the runner sends as JSON text with the media type `application/json`. Left out, the request has no body."
+        },
+        "outsideContract": {
+          "description": "The request deliberately does not validate against the contract: one of its parameters, or its body, violates the schema the contract gives it, or a body the operation requires is missing. The checker of this repository requires that such a request fails the contract and every other request passes it.",
+          "const": true
+        }
+      },
+      "required": [
+        "method",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "httpHeaders": {
+      "description": "Header fields, by name in lower case. The map is open because its keys are names of header fields.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of a header field, in lower case.",
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$",
+        "maxLength": 100
+      },
+      "additionalProperties": {
+        "description": "The value of the header field.",
+        "type": "string"
+      }
+    },
+    "httpExpect": {
+      "description": "The expected result of an http case: one expected response for each request, in the same order.",
+      "type": "object",
+      "properties": {
+        "responses": {
+          "description": "The expected responses, one for each request of `given.requests` and in its order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/httpResponse"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "httpResponse": {
+      "description": "The response expected for one request.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "The status code the response must have.",
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "headers": {
+          "description": "Header fields the response must have, each with this value; names are compared without regard to case, and the response may have others. Left out, no header field is compared.",
+          "$ref": "#/$defs/httpHeaders"
+        },
+        "body": {
+          "$ref": "#/$defs/httpBody"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "httpBody": {
+      "description": "How the body of the response is compared, discriminated by `match`. Left out, the body is not compared.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/equalBody"
+        },
+        {
+          "$ref": "#/$defs/schemaBody"
+        },
+        {
+          "$ref": "#/$defs/diagnosticsBody"
+        }
+      ]
+    },
+    "equalBody": {
+      "description": "The body is JSON data equal to `value`.",
+      "type": "object",
+      "properties": {
+        "match": {
+          "description": "`equal`: the body is compared by equality of JSON data.",
+          "const": "equal"
+        },
+        "value": {
+          "description": "The JSON data the body must be equal to."
+        }
+      },
+      "required": [
+        "match",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "schemaBody": {
+      "description": "The body is JSON data valid against `schema`.",
+      "type": "object",
+      "properties": {
+        "match": {
+          "description": "`schema`: the body is validated against a schema.",
+          "const": "schema"
+        },
+        "schema": {
+          "description": "A JSON Schema 2020-12 that the body must be valid against, for a body that holds values the host chooses, such as the identifier of a new run. The object is open because it is a schema.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "match",
+        "schema"
+      ],
+      "additionalProperties": false
+    },
+    "diagnosticsBody": {
+      "description": "The body is the error body of the contract, and its diagnostics are compared as those of a validation case.",
+      "type": "object",
+      "properties": {
+        "match": {
+          "description": "`diagnostics`: the diagnostics of the error body are compared.",
+          "const": "diagnostics"
+        },
+        "diagnostics": {
+          "description": "The diagnostics the body must hold, in any order, at least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/httpDiagnostic"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "additionalDiagnostics": {
+          "description": "Whether the body may hold diagnostics of severity `error` or `warning` that are not listed. `forbidden`, the default, makes the list complete.",
+          "enum": [
+            "forbidden",
+            "allowed"
+          ],
+          "default": "forbidden"
+        }
+      },
+      "required": [
+        "match",
+        "diagnostics"
+      ],
+      "additionalProperties": false
+    },
+    "httpDiagnostic": {
+      "description": "One diagnostic an error body must hold. It is matched by `code`, `pointer` and `source`, and by `severity` when that is given; the other fields of a diagnostic are never compared.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "../schemas/common/diagnostic.schema.json#/$defs/code"
+        },
+        "pointer": {
+          "$ref": "../schemas/common/diagnostic.schema.json#/$defs/pointer"
+        },
+        "source": {
+          "description": "The name of the manifest of the request body the diagnostic is about. Left out, the diagnostic has no `source`, and its pointer addresses the request document.",
+          "$ref": "#/$defs/manifestName"
+        },
+        "severity": {
+          "description": "The severity the diagnostic must have. Left out, the severity is not compared.",
+          "$ref": "../schemas/common/diagnostic.schema.json#/$defs/severity"
+        }
+      },
+      "required": [
+        "code",
+        "pointer"
+      ],
+      "additionalProperties": false
     }
   }
 }

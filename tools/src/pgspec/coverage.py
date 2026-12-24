@@ -4,7 +4,8 @@ The report is generated from what the repository holds — the cases of the suit
 registry of diagnostic codes and the rule identifiers of the semantics — and is never
 edited by hand. It says, for every validation case, whether the checker of this
 repository executes it; for every code, which cases expect it; and for every numbered
-rule of the semantics, which decide cases cite it.
+rule of the semantics, which decide cases cite it; and for every operation of the
+control API, which http cases send a request to it.
 """
 
 import re
@@ -41,6 +42,9 @@ _AREA_ORDER = {"S": 0, "V": 1, "X": 2}
 # Keywords whose value maps names to schemas: the names are not keywords.
 _NAME_MAPS = ("properties", "$defs", "patternProperties", "dependentSchemas")
 _GENERATED_LABEL = f"generated assignability cases (`{ID_PREFIX}*`)"
+# The fewest http cases that must send a request to each operation of the control API:
+# one that succeeds and one that fails.
+MINIMUM_CASES_PER_OPERATION = 2
 
 
 @dataclass(frozen=True)
@@ -99,7 +103,7 @@ def _summary(cases: list[SuiteCase], entries: dict[str, Entry]) -> list[str]:
         "| Type | Cases | Executed by the checker of this repository | Await an engine |",
         "| --- | --- | --- | --- |",
     ]
-    for kind in ("validation", "expression", "decide"):
+    for kind in ("validation", "expression", "decide", "http"):
         of_kind = [case for case in cases if case.kind == kind]
         executed = sum(1 for case in of_kind if entries[case.identifier].outcome != "skip")
         lines.append(f"| {kind} | {len(of_kind)} | {executed} | {len(of_kind) - executed} |")
@@ -223,7 +227,8 @@ def _codes(
         "",
         "Every code of [the registry](../schemas/common/diagnostic-codes.json) that an engine "
         "reports, with the cases that expect it: a validation case that lists it among its "
-        "diagnostics, or an expression case whose expected error has it. "
+        "diagnostics, an expression case whose expected error has it, or an http case that "
+        "expects it in an error body. "
         f"Covered: {_percent(len(covered), len(engine))}.",
         "",
         "| Code | Title | Cases |",
@@ -314,6 +319,38 @@ def _rules(cases: list[SuiteCase], rules: dict[str, str]) -> list[str]:
         ]
     lines.append("")
     return lines
+
+
+def undercited_operations(operations: dict[str, list[str]]) -> list[str]:
+    """Return the operations that fewer http cases than the minimum send a request to."""
+    return [
+        operation
+        for operation, cases in operations.items()
+        if len(cases) < MINIMUM_CASES_PER_OPERATION
+    ]
+
+
+def operations_section(operations: dict[str, list[str]]) -> str:
+    """Return the section of the report on the control API, or nothing without operations.
+
+    ``operations`` maps every operation, in the order of the contract, to the http cases
+    that send a request to it.
+    """
+    if not operations:
+        return ""
+    lines = [
+        "## Operations of the control API",
+        "",
+        "Every operation of [the contract](../api/control-api.openapi.yaml), in the order of "
+        "the contract, with the http cases that send a request to it. `pgspec generate` fails "
+        f"when an operation has fewer than {MINIMUM_CASES_PER_OPERATION}.",
+        "",
+        "| Operation | Cases | Http cases |",
+        "| --- | --- | --- |",
+    ]
+    for operation, cases in operations.items():
+        lines.append(f"| `{operation}` | {len(cases)} | {_ids(cases) or 'none'} |")
+    return "\n".join(lines) + "\n"
 
 
 def coverage_report(

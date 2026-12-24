@@ -18,12 +18,14 @@ CHAPTERS = (
     ("semantics", "**/*.md"),
     ("profiles", "**/*.md"),
     ("conformance", "*.md"),
+    ("api", "*.md"),
 )
 # Where the schemas are: every file of schemas/, and the schema files of the formats.
 SCHEMAS = (
     ("schemas", "**/*"),
     ("profiles", "**/*.schema.json"),
     ("conformance", "*.schema.json"),
+    ("api", "*.openapi.yaml"),
 )
 
 

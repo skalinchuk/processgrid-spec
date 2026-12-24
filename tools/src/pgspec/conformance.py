@@ -35,6 +35,14 @@ CONTEXT_MEMBERS = ("files", "environment", "registry", "now")
 
 ENGINE_NAME = "pgspec"
 
+# Why a case of a type that only an engine can run awaits one, where the general reason
+# does not say it.
+_ENGINE_ONLY = {
+    "http": (
+        "a case of the type `http`: only a host of an engine answers requests to its control API"
+    ),
+}
+
 
 def schema_of(manifest: JsonValue) -> str:
     """Return the schema a manifest is validated against: that of its kind, or the envelope.
@@ -57,7 +65,11 @@ def _expected(case: dict[str, JsonValue]) -> list[dict[str, JsonValue]]:
 
 
 def expected_codes(case: dict[str, JsonValue]) -> list[str]:
-    """Return the distinct codes a case expects, sorted: diagnostics, or an expression's code."""
+    """Return the distinct codes a case expects, sorted.
+
+    They are the diagnostics of a validation case, the code of an expression case, and the
+    diagnostics of the error bodies of an http case.
+    """
     codes: set[str] = set()
     for item in _expected(case):
         code = item.get("code")
@@ -67,7 +79,22 @@ def expected_codes(case: dict[str, JsonValue]) -> list[str]:
     code = expect.get("code") if isinstance(expect, dict) else None
     if isinstance(code, str):
         codes.add(code)
+    codes.update(_response_codes(expect))
     return sorted(codes)
+
+
+def _response_codes(expect: JsonValue) -> set[str]:
+    """Return the codes of the error bodies an http case expects."""
+    responses = expect.get("responses") if isinstance(expect, dict) else None
+    codes: set[str] = set()
+    for response in responses if isinstance(responses, list) else []:
+        body = response.get("body") if isinstance(response, dict) else None
+        listed = body.get("diagnostics") if isinstance(body, dict) else None
+        for item in listed if isinstance(listed, list) else []:
+            code = item.get("code") if isinstance(item, dict) else None
+            if isinstance(code, str):
+                codes.add(code)
+    return codes
 
 
 def context_of(case: dict[str, JsonValue]) -> list[str]:
@@ -119,9 +146,10 @@ def _diagnose(
 def _awaiting(case: dict[str, JsonValue], reported: dict[str, list["Reported"]]) -> str | None:
     kind = case.get("type")
     if kind != "validation":
-        return (
+        return _ENGINE_ONLY.get(
+            str(kind),
             f"a case of the type `{kind}`: only an engine evaluates expressions and "
-            "decides commands"
+            "decides commands",
         )
     context = context_of(case)
     if context:

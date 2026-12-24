@@ -51,7 +51,7 @@ Every case, of every type, has the same envelope:
 | --- | --- | --- |
 | `formatVersion` | yes | The version of the case format, the integer `1`. |
 | `id` | yes | The identifier of the case. |
-| `type` | yes | The type of the case: `validation`, `expression` or `decide`. |
+| `type` | yes | The type of the case: `validation`, `expression`, `decide` or `http`. |
 | `title` | yes | A short name of the behaviour, at most 100 characters. |
 | `description` | yes | What the case exercises and why the expected result is the right one. |
 | `tags` | no | Labels in kebab-case for selecting and grouping cases. They never affect the result. |
@@ -63,7 +63,7 @@ The envelope is closed: a case has no other fields.
 
 **`formatVersion`.** The number increases when the format changes the meaning of a case that the previous format admitted, so that an existing runner would read such a case wrongly. A change that only adds members or values to the format leaves it as it is; it is a [breaking change](../docs/conventions.md#conformance-suite) for runners, which have to implement the additions before they run the suite of a release that uses them. `formatVersion` versions the meaning of cases, not how a runner scores an engine's output against them: it stays `1` when only the scoring changes, as for the rule below that a reported diagnostic without `source` matches nothing in a case of more than one document, and for the new values of the members of expression cases; such a change is breaking for runners ([RFC 0005](../rfcs/0005-case-format-gaps.md#a-reported-diagnostic-without-source)). A runner MUST report a case whose `formatVersion` it does not know with the outcome `error` and MUST NOT guess at its meaning.
 
-**`id`.** The identifier is written in kebab-case, matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, is at most 100 characters long and begins with the type of the case and a hyphen: `validation-`, `expression-` or `decide-`. The rest says what is tested, most general part first, for example `decide-map-empty-collection`. The schema enforces the form and the prefix. An `id` MUST be unique among all cases of the repository, MUST NOT change once a release contains the case, and MUST NOT be reused after a case is removed: results refer to a case by its `id` alone. The checker reports two cases that share an `id` (`PGC002`) and a suite case that does not lie at `cases/<type>/<id>.yaml` (`PGC003`). Stability across releases is checked in review.
+**`id`.** The identifier is written in kebab-case, matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, is at most 100 characters long and begins with the type of the case and a hyphen: `validation-`, `expression-`, `decide-` or `http-`. The rest says what is tested, most general part first, for example `decide-map-empty-collection`. The schema enforces the form and the prefix. An `id` MUST be unique among all cases of the repository, MUST NOT change once a release contains the case, and MUST NOT be reused after a case is removed: results refer to a case by its `id` alone. The checker reports two cases that share an `id` (`PGC002`) and a suite case that does not lie at `cases/<type>/<id>.yaml` (`PGC003`). Stability across releases is checked in review.
 
 ### Manifests are embedded
 
@@ -292,18 +292,74 @@ Whether an emitted command matches an expected one is decided by `match`:
 
 `exact` is the default, so that a case is strict unless it says otherwise. `subset` is for a case that pins down the part of a command that its rule determines and leaves the rest to other cases. A case that uses it SHOULD say in its `description` what it leaves unchecked.
 
-### Reserved types: `eval` and `http`
+### `http`
 
-Two more case types are reserved. They are **not yet active**:
+An http case gives the state of a host of an engine and a sequence of requests to its [control API](../api/README.md), and expects the response to each: `host(state, requests) → responses`. It tests the contract [`api/control-api.openapi.yaml`](../api/control-api.openapi.yaml) and the rules of [`api/README.md`](../api/README.md).
+
+```yaml
+formatVersion: 1
+id: http-selftest-equal-body
+type: http
+title: "Self-test: an http case whose response body is compared as JSON data"
+description: Exercises the case format only.
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  requests:
+    - method: GET
+      path: /selftest/fictional
+      as: user:selftest
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          fictional: true
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `given.manifests` | no | The manifests the host holds that are not versions of the registry: environments, triggers, connections, policies. Keyed by name, as in a [validation case](#validation). |
+| `given.files` | no | The files the manifests refer to, as for a validation case. |
+| `given.registry.versions` | no | The versions of the registry: each a `manifest` of a [versioned kind](../docs/versioning.md#identity), its lifecycle `state`, and the `package` that holds it. A version's digest is that of its manifest, by the [digest rule](../docs/versioning.md#the-digest-rule). |
+| `given.registry.channelMoves` | no | The moves of channel pointers so far, oldest first: `environment`, `kind`, `name`, `channel`, the version it moved `from` (absent for the first move) and `to`, `at` and `by`. The latest move of each channel is the version the channel of the environment manifest points to; the earlier ones are what a rollback reads. |
+| `given.environments` | no | The state of each environment beyond its manifest: its `secrets` by name, never by value, and its `principals`. |
+| `given.runs` | no | The runs the host holds, each as its `history`: [events](../schemas/semantics/event.schema.json) of the history, oldest first, as the host recorded them. |
+| `given.requests` | yes | The requests, in the order they are sent, at least one. |
+| `expect.responses` | yes | The response to each request, in the same order and as many. |
+
+A request has a `method`, a `path` with its query, decoded as the URL of a request is, its `headers` by name in lower case, and its `body`, JSON data sent as `application/json`. `as` is the principal the [authentication hook](../api/README.md#authentication) of the host authenticates the request as; a request without `as` is not authenticated. A runner MUST give the host the state of `given` before the first request, send the requests one at a time, each after the response to the one before, and send nothing else to the host. A case does not depend on the time at which it runs: the histories it gives have ended, or wait for something that the requests of the case decide.
+
+`outsideContract: true` marks a request that deliberately does not validate against the contract — a parameter or a body that violates its schema — to test that the host rejects it. Every other request MUST validate against the operation it addresses. The checker of this repository checks both, and that every expected body that is compared as JSON data validates against the response the contract declares for its operation and status (`PGC011` to `PGC013`).
+
+A response passes when:
+
+- its status is `status`;
+- for every member of `headers`, the response has a header field of that name, compared without regard to case, whose value is the given value; the media type of `content-type` is compared without its parameters. The response MAY have other header fields;
+- when `body` is given, the body of the response is JSON data and matches it by its `match`:
+  - **`equal`**: the body is equal to `value`, [as JSON data](#comparing-json-values);
+  - **`schema`**: the body is valid against `schema`, a JSON Schema 2020-12. It is used where the host chooses part of the body, such as the identifier of a new run or a cursor, and the schema pins down the rest;
+  - **`diagnostics`**: the body is an error body, `{"diagnostics": [...]}`, and its diagnostics match `diagnostics` as those of a [validation case](#validation) do: by `code`, `pointer`, `source` and `severity`, never by `message`, with `additionalDiagnostics` (`forbidden` by default) saying whether others may be reported. A pointer without `source` addresses the [request document](../api/README.md#the-request-document).
+
+The case passes when every response passes. A case that fails at one response is a failure, whatever the later responses are.
+
+**No engine runs these cases yet.** They test a host, and an engine used as a library has none. The result files of this repository list them as `skip`, with the reason. Whether an engine without a host claims conformance without them is an open question of [RFC 0009](../rfcs/0009-control-api.md#unresolved-questions); until it is decided, every active case counts, as [Claiming conformance](#claiming-conformance) says.
+
+### Reserved type: `eval`
+
+One more case type is reserved. It is **not yet active**:
 
 | Type | What it will test |
 | --- | --- |
 | `eval` | An evaluation case and recorded responses of a model, and the score of a metric that is expected for them. |
-| `http` | A request to the control API of an engine, and the response that is expected. |
 
-The names `eval` and `http`, and the `id` prefixes `eval-` and `http-`, are reserved for these types. A case of either type will have the envelope above; its `given` and `expect` are not defined.
+The name `eval` and the `id` prefix `eval-` are reserved for this type. A case of it will have the envelope above; its `given` and `expect` are not defined.
 
-A case of a reserved type is rejected by the schema: `type` accepts the three active types only. The alternative, accepting such a case and marking it inactive, was not chosen, because a marked case is still a file in the suite whose `given` and `expect` nobody has specified: it would pass every check while meaning nothing, and each runner would have to know to leave it out. With rejection, nobody can add a case of an inactive type by accident. Activating a type means changing the schema, which is a change to the case format and needs [an RFC](../rfcs/README.md#when-an-rfc-is-required). [`examples/invalid/conformance-case/`](../examples/invalid/conformance-case) holds a case of each reserved type, with the diagnostics it is rejected with.
+A case of a reserved type is rejected by the schema: `type` accepts the active types only. The alternative, accepting such a case and marking it inactive, was not chosen, because a marked case is still a file in the suite whose `given` and `expect` nobody has specified: it would pass every check while meaning nothing, and each runner would have to know to leave it out. With rejection, nobody can add a case of an inactive type by accident. Activating a type means changing the schema, which is a change to the case format and needs [an RFC](../rfcs/README.md#when-an-rfc-is-required); `http` was activated by [RFC 0009](../rfcs/0009-control-api.md). [`examples/invalid/conformance-case/`](../examples/invalid/conformance-case) holds a case of the reserved type, with the diagnostics it is rejected with.
 
 ### Generated cases
 
@@ -317,7 +373,7 @@ The checker of this repository is not an engine, but it validates documents agai
 
 [`selftest/`](selftest) holds two cases for each active type, plus three: one for the context a validation case can give, one for the `expected` member of a diagnostic, and one for an expression case that expects an absent value. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
 
-- Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
+- Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, the paths of the requests of http self-tests address no operation of the control API, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
 - Their expectations are arbitrary. No engine could produce them, and none is asked to.
 
 A runner MAY use the self-tests to test its own reading of the format. It MUST NOT count them in a result file. The suite is the content of `cases/` and nothing else.
@@ -369,7 +425,7 @@ Every case of the suite has exactly one entry, with one of four outcomes:
 
 A `skip` records that a case was not run and why. The `reason` is for a human reader; it explains the skip and never excuses it: a skipped case [counts against conformance](#claiming-conformance) like a failed one, whatever the reason.
 
-`actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`. The schema does not constrain it.
+`actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`; for an http case an object with the `responses`, each with the `status`, the `headers` the case names and the `body` as JSON data, or without `body` when the body is not JSON. The schema does not constrain it.
 
 The numbers in `totals` MUST be the numbers of entries in `cases`: `totals.cases` is the number of entries and equals the sum of the other four. The schema cannot express this. A reader of a result file MUST count the entries itself and MUST treat a file whose totals disagree with its entries as invalid.
 

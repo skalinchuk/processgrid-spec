@@ -256,6 +256,15 @@ def seed_stale_result_file(checkout: Checkout) -> None:
     checkout.write(SCHEMA_LEVEL_RESULTS, results.replace('"version": "', '"version": "0', 1))
 
 
+CONTRACT = "api/control-api.openapi.yaml"
+
+
+def seed_operation_without_id(checkout: Checkout) -> None:
+    contract = (checkout.root / CONTRACT).read_text(encoding="utf-8")
+    assert "      operationId: getRun\n" in contract
+    checkout.write(CONTRACT, contract.replace("      operationId: getRun\n", "", 1))
+
+
 def seed_shell(checkout: Checkout) -> None:
     checkout.write("scripts/seeded.sh", "#!/usr/bin/env bash\necho $1\n")
 
@@ -279,6 +288,11 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
         "spec",
         seed_stale_result_file,
         "generated files are out of date: pgspec generate --check: 1 differences",
+    ),
+    (
+        "spec",
+        seed_operation_without_id,
+        "control-API contract: pgspec api: 1 findings; 23 operations",
     ),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),

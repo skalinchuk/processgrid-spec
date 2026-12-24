@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from pgspec import __version__
+from pgspec.api import CONTRACT_PATH, load_contract
 from pgspec.config import (
     CASE_RESULTS_PATH,
     CASE_SCHEMA_PATH,
@@ -22,9 +23,18 @@ from pgspec.config import (
     SPEC_VERSION,
 )
 from pgspec.conformance import Entry, entry_for, result_document
-from pgspec.coverage import SuiteCase, coverage_report, rule_identifiers, unreachable_schema_codes
+from pgspec.coverage import (
+    MINIMUM_CASES_PER_OPERATION,
+    SuiteCase,
+    coverage_report,
+    operations_section,
+    rule_identifiers,
+    undercited_operations,
+    unreachable_schema_codes,
+)
 from pgspec.diagnostics import load_table
 from pgspec.documents import DocumentError, JsonValue, load_document, load_yaml, read_text
+from pgspec.http_cases import operations_cited
 from pgspec.pairs import CASES_DIRECTORY, ID_PREFIX, PAIRS_DIRECTORY, generate_pair_cases
 from pgspec.repo import list_files
 from pgspec.schemas import load_schemas
@@ -78,6 +88,32 @@ def _suite(root: Path, files: list[str], pair_cases: dict[str, str] | None) -> l
     return cases
 
 
+def _operations(root: Path, files: list[str], cases: list[SuiteCase]) -> dict[str, list[str]]:
+    """Map every operation of the control API to the http cases that send a request to it.
+
+    A tree without the contract has no operations. An operation that fewer than the
+    minimum of http cases address is an error.
+    """
+    if CONTRACT_PATH not in files:
+        return {}
+    contract, findings = load_contract(root, files)
+    if contract is None:
+        raise GenerationError(f"{CONTRACT_PATH}: {findings[0].message}")
+    operations: dict[str, list[str]] = {op.operation_id: [] for op in contract.operations}
+    for case in cases:
+        if case.kind != "http":
+            continue
+        for operation in operations_cited(contract, case.document):
+            operations.setdefault(operation, []).append(case.identifier)
+    undercited = undercited_operations(operations)
+    if undercited:
+        raise GenerationError(
+            f"{CONTRACT_PATH}: fewer than {MINIMUM_CASES_PER_OPERATION} http cases send a "
+            "request to " + ", ".join(undercited)
+        )
+    return operations
+
+
 def generate(root: Path) -> Generated:
     """Return the generated files of the repository at ``root``."""
     files = list_files(root)
@@ -124,7 +160,11 @@ def generate(root: Path) -> Generated:
     unreachable = unreachable_schema_codes(
         {str(k): str(v) for k, v in keywords.items()}, fallback, list(manifest_schemas)
     )
+    operations = _operations(root, files, cases)
     report = coverage_report(cases, entries, typed_codes, rule_identifiers(chapters), unreachable)
+    section = operations_section(operations)
+    if section:
+        report += "\n" + section
     generated.files[COVERAGE_PATH] = report
     return generated
 

@@ -1,0 +1,56 @@
+formatVersion: 1
+id: http-selftest-schema-and-diagnostics
+type: http
+title: "Self-test: an http case with a body matched by a schema and one by its diagnostics"
+description: Exercises the case format only. The paths address no operation of the control API, the first request carries a body outside any contract, and the codes are synthetic codes of the area Z.
+tags:
+  - selftest
+given:
+  registry:
+    channelMoves:
+      - environment: selftest
+        kind: process
+        name: fictional
+        channel: stable
+        to: 1.0.0
+        at: "2026-01-01T00:00:00Z"
+        by: user:selftest
+  environments:
+    - name: selftest
+      secrets:
+        - selftest/fictional-secret
+      principals:
+        - user:selftest
+  requests:
+    - method: POST
+      path: /selftest/fictional?fictional=1
+      headers:
+        idempotency-key: selftest-1
+      body:
+        fictional: wrong
+      outsideContract: true
+    - method: PUT
+      path: /selftest/fictional
+      as: user:selftest
+      body:
+        fictional: true
+expect:
+  responses:
+    - status: 422
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGZ001
+            pointer: /body/fictional
+          - code: PGZ002
+            pointer: /spec
+            source: selftest/only.yaml
+            severity: error
+        additionalDiagnostics: allowed
+    - status: 201
+      body:
+        match: schema
+        schema:
+          type: object
+          required:
+            - fictionalId

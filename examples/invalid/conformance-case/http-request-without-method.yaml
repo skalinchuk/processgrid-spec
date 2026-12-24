@@ -1,0 +1,12 @@
+formatVersion: 1
+id: http-example-request-without-method
+type: http
+title: A request without a method
+description: Every request of an http case has a method and a path.
+given:
+  requests:
+    - path: /runs
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
