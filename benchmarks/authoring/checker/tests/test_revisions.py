@@ -16,6 +16,7 @@ from authoring_checker.revisions import RevisionError, latest, revisions, task_d
 from authoring_checker.taskset import checker_of, judge_task_set
 
 from .conftest import SPEC_ROOT, TASKS
+from .test_taskset import _task_set  # pyright: ignore[reportPrivateUsage]
 
 ACIDIC = ("change", "flag-acidic-vial")
 
@@ -137,3 +138,19 @@ def test_the_command_refuses_an_unknown_revision_and_two_choices(
         main(["task-set", "--language", "cel", "--revision", "1", "--tasks", str(TASKS)])
     assert exit_.value.code == 2
     assert "not allowed" in capsys.readouterr().err
+
+
+def test_the_command_lists_the_disagreements_of_a_revision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tasks = _task_set(tmp_path, {"reference": ("not: [", {})})
+
+    def directories(_: Path, revision: int) -> list[Path]:
+        assert revision == 7
+        return list(below(tasks))
+
+    monkeypatch.setattr(cli, "task_directories", directories)
+    assert main(["task-set", "--language", "cel", "--revision", "7"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "DISAGREES t solution reference: it does not solve the task"
+    assert lines[-1].startswith("task-set cel with reference at revision 7: 1 tasks")

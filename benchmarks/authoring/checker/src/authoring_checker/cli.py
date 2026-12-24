@@ -153,7 +153,7 @@ def _task_set(arguments: Sequence[str]) -> int:
     tasks: Path | list[Path]
     if options.tasks is not None:
         root, tasks = _tasks(parser, options.tasks)
-        label = ""
+        named = ""
     else:
         root = find_spec_root()
         bench = root / "benchmarks" / "authoring"
@@ -164,7 +164,7 @@ def _task_set(arguments: Sequence[str]) -> int:
             parser.error(str(error))
             return USAGE  # pragma: no cover - parser.error exits
         head["revision"] = revision
-        label = f" at revision {revision}"
+        named = f" at revision {revision}"
     try:
         table = judge_task_set(tasks, options.language, checker_of(options.backend, root))
     except EmptyTaskSetError as error:
@@ -188,7 +188,7 @@ def _task_set(arguments: Sequence[str]) -> int:
         for kind in (*KINDS, "pairs")
     )
     print(  # noqa: T201
-        f"task-set {options.language} with {options.backend}{label}: {summary['tasks']} tasks, "
+        f"task-set {options.language} with {options.backend}{named}: {summary['tasks']} tasks, "
         f"{summary['inexpressible']} inexpressible; agree: {counts}; "
         f"{summary['disagreements']} disagreements, {summary['undecided']} of them undecided"
     )
