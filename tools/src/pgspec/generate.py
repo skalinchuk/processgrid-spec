@@ -27,6 +27,11 @@ from pgspec.coverage import (
     MINIMUM_CASES_PER_OPERATION,
     SuiteCase,
     coverage_report,
+    engine_tested_rules,
+    host_rule_identifiers,
+    host_rule_problems,
+    host_rules_section,
+    http_citations,
     operations_section,
     rule_identifiers,
     undercited_operations,
@@ -41,6 +46,7 @@ from pgspec.schemas import load_schemas
 
 REGISTRY_PATH = "schemas/common/diagnostic-codes.json"
 SEMANTICS_ROOT = "semantics"
+HOST_ROOT = "semantics/host"
 # How much of a difference a failed comparison shows.
 _DIFF_LINES = 40
 
@@ -55,6 +61,9 @@ class Generated:
 
     files: dict[str, str] = field(default_factory=dict[str, str])
     stale: list[str] = field(default_factory=list[str])
+    # The rules of the host: how many there are, how many http cases cite, and how many
+    # are tested by an engine of its own.
+    host_rules: tuple[int, int, int] = (0, 0, 0)
 
 
 def is_generated_case(path: str) -> bool:
@@ -162,6 +171,18 @@ def generate(root: Path) -> Generated:
     )
     operations = _operations(root, files, cases)
     report = coverage_report(cases, entries, typed_codes, rule_identifiers(chapters), unreachable)
+    host_chapters = {
+        path: text for path, text in chapters.items() if path.startswith(HOST_ROOT + "/")
+    }
+    host_rules = host_rule_identifiers(host_chapters)
+    engine_tested = engine_tested_rules(host_chapters)
+    citing = http_citations(cases)
+    unaccounted = host_rule_problems(host_rules, engine_tested, citing)
+    if unaccounted:
+        raise GenerationError("; ".join(unaccounted))
+    cited = sum(1 for rule in host_rules if rule in citing)
+    generated.host_rules = (len(host_rules), cited, len(host_rules) - cited)
+    report += "\n" + host_rules_section(host_rules, engine_tested, citing)
     section = operations_section(operations)
     if section:
         report += "\n" + section

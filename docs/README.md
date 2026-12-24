@@ -83,6 +83,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [`human`](../semantics/steps/human.md) — a task for people, its due time, its timeout and what happens then.
 - [`set`](../semantics/steps/set.md) — changing the state of the run by expressions.
 - [`end`](../semantics/steps/end.md) — finishing a scope with an output or a typed failure.
+- [Trigger dispatch](../semantics/host/triggers.md) — the rules of a host: when a trigger fires and what run it starts.
 
 ## Profiles
 

@@ -151,15 +151,11 @@ A run and a task are read from the history of the run, and are the same on every
 
 ## Trigger endpoints
 
-`callApiTrigger` is the endpoint of a trigger of the type [`api`](../docs/manifests/trigger.md#api), and `deliverWebhook` that of a trigger of the type [`webhook`](../docs/manifests/trigger.md#webhook). A request to the endpoint of a trigger that the environment does not hold, or that is of another type, MUST be answered with `404` and `PGA001` at `/path/trigger`.
+`callApiTrigger` is the endpoint of a trigger of the type [`api`](../docs/manifests/trigger.md#api), and `deliverWebhook` that of a trigger of the type [`webhook`](../docs/manifests/trigger.md#webhook). What a host answers on them, and when it starts a run, is defined once in [Trigger dispatch](../semantics/host/triggers.md):
 
-- **`sync`.** The host answers `200` with the `runId` and the `state` of the ended run and its `output` or its `error`.
-- **`async`.** The host answers `202` with the run, as `listRuns` gives it, at once. With the header `Callback-Url`, it posts the run, as `getRun` gives it, to that URL when the run ends.
-- **`streaming`.** The host answers `200` with the media type `text/event-stream`: a stream of server-sent events in which each event of the history of the run, from `run.started` on, is one server-sent event whose name is the `type` of the event and whose data is the event as JSON. The stream ends after the final event.
-- A `sync` or `streaming` call that is still open when the `timeout` of the trigger passes MUST be answered as an `async` call is, with `202`.
-- A body that does not have the input type of the target process MUST be rejected with `422` and the diagnostics of the schema violation at `/body/...`, and MUST start no run.
-
-For a webhook, a request whose signature does not verify MUST be answered with `401` and `PGA010` before its body is read any further; one whose body does not have the `payload` type of the trigger with `422` and the diagnostics of the schema violation at `/body/...`. A verified request is answered `202` with `started: true` and the `runId` of the run it started, or with `started: false` when the `filter` of the trigger is false.
+- a trigger that the environment does not hold, or of another type: [H-TRIG-6](../semantics/host/triggers.md#api);
+- the input of a call and the modes `sync`, `async` and `streaming`, the callback and the timeout: [H-TRIG-7](../semantics/host/triggers.md#api) to [H-TRIG-12](../semantics/host/triggers.md#api);
+- the signature of a webhook, the order of the checks, the payload and the receipt: [H-TRIG-13](../semantics/host/triggers.md#webhook) to [H-TRIG-18](../semantics/host/triggers.md#webhook).
 
 ## The catalogue
 

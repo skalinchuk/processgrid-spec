@@ -5,6 +5,9 @@ title: An async call answers with the run at once
 description: The trigger intake-async is asynchronous. The call answers 202 with the run that was started, which waits for its human step.
 tags:
   - triggers
+rules:
+  - H-TRIG-2
+  - H-TRIG-9
 given:
   manifests:
     environments/staging.yaml:

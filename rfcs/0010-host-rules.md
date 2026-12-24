@@ -1,0 +1,71 @@
+# RFC 0010: The run-time rules of a host
+
+- Status: proposed
+- Authors: Sergii Kalinchuk (@skalinchuk)
+- Created: 2026-12-24
+- Decided: —
+- Supersedes: —
+- Superseded by: —
+
+## Summary
+
+A new chapter of the semantics, `semantics/host/`, states what a host of an engine does at run time, as numbered rules with the chapter letter `H`: when a trigger fires and what run it starts ([`triggers.md`](../semantics/host/triggers.md), `H-TRIG-n`). The `http` case format gains the value of a secret as test data, and a fixed serialisation of request bodies, so that a correctly signed webhook request can be written as a case. Every rule a request to the control API can show is cited by an http case; the others are listed in their chapter as engine-tested, with the reason, and the coverage report is generated from both.
+
+## Motivation
+
+The chapter on triggers describes the members of each trigger type, and a few run-time requirements are scattered through it and through the chapter on the control API: that a signature is compared in constant time, that a skipped local time fires after the gap. Much is left open, and two hosts can differ on all of it while both read the text as written:
+
+- when a cron schedule fires across a change to or from daylight saving time, and whether the times a gap skips fire once or several times;
+- what `catchUp: one` records as the time of the firing, whether caught-up firings are subject to `overlap`, and which firing `overlap: queue` keeps;
+- when a condition trigger with `debounce` fires, and what a failed poll does to the count;
+- in which order a host checks the signature, the payload and the filter of a webhook request, and what it answers when the secret does not exist.
+
+Example: a schedule `0,30 * * * *` in `Europe/Lisbon` on 29 March 2026. The local times 01:00 and 01:30 do not exist. One host fires twice at 01:00 UTC, another once, a third not at all. Under this proposal it fires once ([H-TRIG-20, H-TRIG-22](../semantics/host/triggers.md#schedule)).
+
+A webhook request with a correct HMAC cannot be written as a conformance case today: the case format gives secrets by name only, and does not fix the bytes a runner sends for a body, over which the HMAC is computed.
+
+## Proposal
+
+### Schemas and profiles
+
+None of the manifests. The case format changes as below.
+
+### Semantics
+
+A chapter letter `H` for the host, with the chapter [`semantics/host/triggers.md`](../semantics/host/triggers.md): enabling a trigger, one firing and one run, the record of the trigger and the input, when the channel is resolved; the `api` endpoint and its modes, the callback and the timeout; verifying a webhook signature, constant time, verification before the body, unsigned webhooks, the payload and the receipt; cron instants across gaps and overlaps of daylight saving time, at most one firing for each instant, intervals, one-off times, jitter, missed firings and `catchUp`, `overlap`; event messages and their de-duplication; polling, arming, debounce, re-arming, cooldown and failed polls of condition triggers; state triggers; who may start a manual trigger; triggers of declared types. A table of twenty schedule instants across both changes of 2026 in two time zones, and in UTC, is checked by a test against the time zone database.
+
+The normative sentences of [Trigger](../docs/manifests/trigger.md) and of the trigger endpoints of [the control API](../api/README.md#trigger-endpoints) are replaced by links to the rules, so that each requirement is stated once.
+
+### Conformance
+
+- `given.environments[].secretValues` of an http case: values of secrets by name, test data only, which a real host never holds in its state and never returns. A secret given a value exists in the store.
+- A runner sends the body of a request as its canonical JSON, the serialisation the digest rule already defines, so that a header computed from the body's bytes is fixed by the case.
+- An http case cites the rules of the host it exercises in `rules`. Every rule of the host is cited by an http case or listed in its chapter, in a table after the marker `<!-- engine-tested -->`, with the reason no request shows it. `pgspec generate` fails otherwise, and writes a section "Host rules" of `COVERAGE.md`.
+- Seven http cases: a signed request that starts a run, a signature in upper-case hexadecimal, a wrong signature, a signature without its prefix, a wrong signature with a body that is not of the payload type (401, not 422), a secret that does not exist, and a synchronous call past its timeout. Ten existing cases of the trigger endpoints cite the rules they exercise; their expectations do not change.
+
+### Examples
+
+A request to the trigger `courier-delivery`, whose secret `courier/webhook-key` has the test value `courier-shared-key-for-tests`, with the body `{"sampleId":"S-000406"}` and the header `x-courier-signature: sha256=` followed by the hexadecimal HMAC-SHA256 of those bytes, is answered `202` with `{"started": true, "runId": …}`. The same request signed with another key is answered `401` with `PGA010` at `/headers/x-courier-signature`.
+
+## Compatibility
+
+No manifest changes meaning. A host whose behaviour the old text left open may have to change; behaviour the text required is unchanged. The additions to the case format, and the rule on how a runner serialises a body, are breaking for runners, which have to implement them before they run the suite of the release that contains them; no runner of http cases exists yet.
+
+## Alternatives
+
+- **A raw body in the case.** A request could give its body as text instead of data. It would make every case choose a serialisation, and a runner would have to send two kinds of body; one fixed serialisation that the specification already defines is smaller.
+- **The signature as an input the runner computes.** A case could name the secret and let the runner compute the HMAC. That puts the algorithm under test into the runner and is code, not data.
+- **Rules for the host in the chapter on triggers.** The chapter describes manifests; the host's behaviour cites the history, the control API and the clock. A chapter of the semantics with numbered rules lets cases cite them as decide cases cite the interpreter's.
+
+## Security and privacy
+
+`secretValues` holds secret values in a public suite. They are invented for the case and protect nothing; the format says that a real host never holds or returns them. The rules make a host verify a webhook before it reads its body and compare in constant time, and answer a request whose secret does not exist as one that does not verify, so that the answer does not tell a caller which secrets exist.
+
+## Unresolved questions
+
+- Whether a host that has no event bus, or no polling, may claim conformance; today every rule binds every host.
+- How long a host remembers the identifiers of messages: 24 hours is proposed, as for idempotency keys.
+
+## Decision
+
+Filled in by the maintainer when the RFC is accepted or rejected.

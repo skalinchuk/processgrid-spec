@@ -943,7 +943,7 @@
           "description": "What exists in each environment beyond its manifest: the names of its secrets and its principals. Left out, an environment has no secret, and its principals are those its manifest lists.",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/environment"
+            "$ref": "#/$defs/hostEnvironment"
           }
         },
         "runs": {
@@ -1094,6 +1094,55 @@
       },
       "required": [
         "history"
+      ],
+      "additionalProperties": false
+    },
+    "hostEnvironment": {
+      "description": "The state of one environment of a host beyond its manifest: which `Environment` manifest of the case it is, the secrets and principals that exist in it, and the values of secrets that a case needs to sign a request.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The `metadata.name` of an `Environment` manifest of the case.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63
+        },
+        "secrets": {
+          "description": "The names of the secrets that exist in the secret store of the environment, each as the store knows it, with the prefix of the environment. Left out, the store holds no secret.",
+          "type": "array",
+          "items": {
+            "description": "The full name of one secret in the store.",
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "principals": {
+          "description": "The users and groups that exist in the environment, each written `user:<id>` or `group:<id>`. Left out, there are none.",
+          "type": "array",
+          "items": {
+            "description": "One user or group.",
+            "type": "string",
+            "pattern": "^(user|group):[^\\s]+$"
+          },
+          "uniqueItems": true
+        },
+        "secretValues": {
+          "description": "Values of secrets of the store, by the full name of the secret, for a case that has to compute something from a value, such as the signature of a webhook request. Test data only: a real host never holds a secret's value in its state, and nothing reads it back. A secret given a value here exists in the store, whether or not `secrets` lists it. The map is open because its keys are names of secrets.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The full name of a secret in the store.",
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "description": "The value of the secret, as text.",
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name"
       ],
       "additionalProperties": false
     },

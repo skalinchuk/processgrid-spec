@@ -21,6 +21,8 @@ given:
         - selftest/fictional-secret
       principals:
         - user:selftest
+      secretValues:
+        selftest/fictional-secret: fictional-value
   requests:
     - method: POST
       path: /selftest/fictional?fictional=1

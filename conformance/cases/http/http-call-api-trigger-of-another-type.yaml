@@ -5,6 +5,8 @@ title: A trigger of another type has no call endpoint
 description: courier-delivery is a webhook trigger. A call to it is rejected with PGA001 at the trigger.
 tags:
   - triggers
+rules:
+  - H-TRIG-6
 given:
   manifests:
     environments/staging.yaml:

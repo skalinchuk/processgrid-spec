@@ -6,6 +6,9 @@ description: The sample is not urgent, so the filter of the trigger is false. Th
 tags:
   - triggers
   - webhooks
+rules:
+  - H-TRIG-2
+  - H-TRIG-18
 given:
   manifests:
     environments/staging.yaml:

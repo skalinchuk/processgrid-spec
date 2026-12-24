@@ -6,6 +6,10 @@ description: The webhook lims-notify has no signature, and its filter holds for 
 tags:
   - triggers
   - webhooks
+rules:
+  - H-TRIG-2
+  - H-TRIG-16
+  - H-TRIG-18
 given:
   manifests:
     environments/staging.yaml:

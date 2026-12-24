@@ -2507,6 +2507,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-call-api-trigger-sync-past-its-timeout",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-cancel-run",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2562,6 +2567,31 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-deliver-webhook-secret-not-in-the-store",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signature-checked-before-the-body",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signature-without-its-prefix",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signed-in-upper-case-hex",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signed-starts-a-run",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-deliver-webhook-starts-a-run",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2573,6 +2603,11 @@
     },
     {
       "id": "http-deliver-webhook-without-signature",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-wrong-signature",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -5758,10 +5793,10 @@
     }
   ],
   "totals": {
-    "cases": 1232,
+    "cases": 1239,
     "pass": 410,
     "fail": 0,
-    "skip": 822,
+    "skip": 829,
     "error": 0
   }
 }
