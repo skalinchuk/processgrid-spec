@@ -28,7 +28,7 @@ from pgspec.coverage import (
     SuiteCase,
     coverage_report,
     engine_tested_rules,
-    host_rule_identifiers,
+    host_rule_definitions,
     host_rule_problems,
     host_rules_section,
     http_citations,
@@ -174,10 +174,10 @@ def generate(root: Path) -> Generated:
     host_chapters = {
         path: text for path, text in chapters.items() if path.startswith(HOST_ROOT + "/")
     }
-    host_rules = host_rule_identifiers(host_chapters)
+    host_rules, malformed = host_rule_definitions(chapters)
     engine_tested = engine_tested_rules(host_chapters)
     citing = http_citations(cases)
-    unaccounted = host_rule_problems(host_rules, engine_tested, citing)
+    unaccounted = malformed + host_rule_problems(host_rules, engine_tested, citing)
     if unaccounted:
         raise GenerationError("; ".join(unaccounted))
     cited = sum(1 for rule in host_rules if rule in citing)

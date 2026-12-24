@@ -51,6 +51,8 @@ Every requirement of the semantics has an identifier, so that a conformance case
 
 An identifier is stable. Once a release contains a rule, its identifier keeps its meaning; a rule that is removed leaves a gap that is never filled, and a new rule takes the next number of its area. A rule that changes so much that a case citing it would be misled gets a new identifier.
 
+A rule of the host is defined by a paragraph that begins with its identifier and a full stop in bold, `**H-TRIG-1. …**`, in a chapter in [`host/`](host/), and nowhere else; every bold identifier of a rule of the host is read as a definition. `pgspec generate` fails when such an identifier is written in another form or outside `host/`, when one is defined twice, and, until a rule of the host is removed, when the numbers of an area do not run from 1 without a gap, so that no rule escapes the [coverage report](../conformance/COVERAGE.md#host-rules).
+
 ## What belongs here
 
 - **Events** — the facts that an engine records about a run. A run is event-sourced: its state is derived from its events and from nothing else.

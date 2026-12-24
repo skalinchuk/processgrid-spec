@@ -1113,7 +1113,7 @@ Whether the checker of this repository executes each validation case. The checke
 
 ## Host rules
 
-Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the http cases that cite it in their `rules`, or, for a rule that no request to the control API can show, the reason its chapter gives. `pgspec generate` fails when a rule is in neither list or in both. Cited: 28 of 55 (50.9 %); engine-tested: 27.
+Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the http cases that cite it in their `rules`, or, for a rule that no request to the control API can show, the reason its chapter gives. `pgspec generate` fails when a rule is in neither list or in both, and when a bold identifier of a rule of the host is not a definition in the canonical form under `semantics/host/`, is defined twice, or leaves a gap in the numbers of its area. Cited: 28 of 55 (50.9 %); engine-tested: 27.
 
 | Rule | Defined in | Http cases |
 | --- | --- | --- |

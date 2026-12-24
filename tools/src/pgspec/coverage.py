@@ -38,8 +38,15 @@ CHECKER_REASON = (
 )
 
 _RULE = re.compile(r"^\*\*([ECI]-[A-Z]+-[0-9]+)\.", re.MULTILINE)
-# The rules of the host, in the chapters under semantics/host/.
-_HOST_RULE = re.compile(r"^\*\*(H-[A-Z]+-[0-9]+)\.", re.MULTILINE)
+# A bold span of Markdown, and an identifier of a rule of the host anywhere in one.
+_BOLD = re.compile(r"\*\*(.+?)\*\*|__(.+?)__")
+_HOST_ID = re.compile(r"H-[A-Z]+-[0-9]+")
+# A span of code, whose content is never bold.
+_CODE_SPAN = re.compile(r"`[^`]*`")
+# The canonical definition of a rule of the host: a paragraph that begins with the identifier,
+# numbered from 1 without a leading zero, and a full stop, in bold.
+_HOST_DEFINITION = re.compile(r"^\*\*(H-[A-Z]+-[1-9][0-9]*)\.")
+HOST_CHAPTERS = "semantics/host/"
 # The table of the rules no request shows follows this marker in a chapter of the host.
 ENGINE_TESTED_MARKER = "<!-- engine-tested -->"
 _ENGINE_TESTED_ROW = re.compile(r"^\| `(H-[A-Z]+-[0-9]+)` \| (.*?) \|$")
@@ -82,12 +89,57 @@ def rule_identifiers(chapters: dict[str, str]) -> dict[str, str]:
 
 
 def host_rule_identifiers(chapters: dict[str, str]) -> dict[str, str]:
-    """Return every numbered rule of the host, by identifier, with the chapter it is in."""
-    found: dict[str, str] = {}
+    """Return every numbered rule of the host, by identifier, with the chapter it is in.
+
+    The problems of the definitions are left out; `host_rule_definitions` gives them.
+    """
+    return host_rule_definitions(chapters)[0]
+
+
+def host_rule_definitions(chapters: dict[str, str]) -> tuple[dict[str, str], list[str]]:
+    """Read the rules of the host from every chapter of the semantics, with what is wrong.
+
+    Every bold identifier of a rule of the host, outside a span of code, is a definition,
+    which must be in the canonical form, at the start of a paragraph, in a chapter under
+    `semantics/host/`; an identifier is defined once, and the rules of a prefix are numbered
+    from 1 without a gap.
+    Return the rules by identifier, with the chapter each is in, and the problems.
+    """
+    rules: dict[str, str] = {}
+    problems: list[str] = []
     for path in sorted(chapters):
-        for identifier in _HOST_RULE.findall(chapters[path]):
-            found.setdefault(identifier, path)
-    return found
+        for number, written in enumerate(chapters[path].splitlines(), start=1):
+            line = _CODE_SPAN.sub(lambda span: " " * len(span.group(0)), written)
+            for bold in _BOLD.finditer(line):
+                if not _HOST_ID.search(bold.group(0)):
+                    continue
+                where = f"{path}:{number}"
+                definition = _HOST_DEFINITION.match(line) if bold.start() == 0 else None
+                if definition is None:
+                    problems.append(
+                        f"{where}: {bold.group(0)!r} is not in the canonical form of the "
+                        "definition of a rule of the host, `**H-<AREA>-<n>. …**` at the start "
+                        "of a paragraph"
+                    )
+                    continue
+                identifier = definition.group(1)
+                if not path.startswith(HOST_CHAPTERS):
+                    problems.append(f"{where}: {identifier} is defined outside {HOST_CHAPTERS}")
+                    continue
+                if identifier in rules:
+                    problems.append(
+                        f"{where}: {identifier} is defined twice, first in {rules[identifier]}"
+                    )
+                    continue
+                rules[identifier] = path
+    numbers: dict[str, list[int]] = {}
+    for identifier in rules:
+        prefix, _, digits = identifier.rpartition("-")
+        numbers.setdefault(prefix, []).append(int(digits))
+    for prefix, found in sorted(numbers.items()):
+        for missing in sorted(set(range(1, max(found) + 1)) - set(found)):
+            problems.append(f"{prefix}-{missing} is missing: the rules of {prefix} have a gap")
+    return rules, problems
 
 
 @dataclass(frozen=True)
@@ -181,7 +233,9 @@ def host_rules_section(
         "Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the "
         "http cases that cite it in their `rules`, or, for a rule that no request to the "
         "control API can show, the reason its chapter gives. `pgspec generate` fails when a "
-        "rule is in neither list or in both. "
+        "rule is in neither list or in both, and when a bold identifier of a rule of the host "
+        "is not a definition in the canonical form under `semantics/host/`, is defined twice, "
+        "or leaves a gap in the numbers of its area. "
         f"Cited: {_percent(len(cited), len(ordered))}; engine-tested: "
         f"{len(ordered) - len(cited)}.",
         "",

@@ -18,6 +18,7 @@ from pgspec.coverage import (
     EngineTested,
     SuiteCase,
     engine_tested_rules,
+    host_rule_definitions,
     host_rule_identifiers,
     host_rule_problems,
     host_rules_section,
@@ -82,6 +83,86 @@ def test_host_rule_identifiers_are_read_from_their_definitions() -> None:
         "H-TRIG-2": "semantics/host/a.md",
         "H-TRIG-1": "semantics/host/a.md",
     }
+
+
+LIFE = "semantics/host/lifecycle.md"
+TWO_RULES = "**H-LIFE-1. One.** Text.\n\n**H-LIFE-2. Two.** Text.\n"
+
+
+def semantics_chapters() -> dict[str, str]:
+    root = REPOSITORY_ROOT / "semantics"
+    return {
+        str(path.relative_to(REPOSITORY_ROOT)): read_text(path)
+        for path in sorted(root.rglob("*.md"))
+    }
+
+
+def test_the_committed_host_rule_definitions_have_no_problem() -> None:
+    rules, problems = host_rule_definitions(semantics_chapters())
+    print(f"{len(rules)} host rules defined")  # noqa: T201 - the count
+    assert problems == []
+    assert rules == host_rule_identifiers(host_chapters())
+
+
+@pytest.mark.parametrize(
+    ("chapters", "fragment"),
+    [
+        ({LIFE: TWO_RULES + "\n**H-LIFE-2. Again.** Text.\n"}, "H-LIFE-2 is defined twice"),
+        (
+            {LIFE: TWO_RULES, TRIGGERS: "**H-LIFE-2. Elsewhere.** Text.\n"},
+            "H-LIFE-2 is defined twice",
+        ),
+        ({LIFE: TWO_RULES + "\n- **H-LIFE-3. Listed.** Text.\n"}, "not in the canonical form"),
+        ({LIFE: TWO_RULES + "\n**H-LIFE-3** Without the dot.\n"}, "not in the canonical form"),
+        ({LIFE: TWO_RULES + "\nSee **H-LIFE-1.**\n"}, "not in the canonical form"),
+        ({LIFE: TWO_RULES + "\n**H-LIFE-03. Zero.** Text.\n"}, "not in the canonical form"),
+        (
+            {LIFE: TWO_RULES, "semantics/events.md": "**H-EVT-1.** Text.\n"},
+            "outside semantics/host/",
+        ),
+        ({LIFE: TWO_RULES + "\n**H-LIFE-4. Four.** Text.\n"}, "H-LIFE-3 is missing"),
+        ({LIFE: "**H-LIFE-2. Two.** Text.\n"}, "H-LIFE-1 is missing"),
+    ],
+    ids=[
+        "duplicate-in-a-chapter",
+        "duplicate-in-two-chapters",
+        "list-item",
+        "without-the-dot",
+        "bold-in-prose",
+        "leading-zero",
+        "outside-the-host",
+        "gap",
+        "not-from-one",
+    ],
+)
+def test_each_fault_of_a_host_rule_definition_is_a_problem(
+    chapters: dict[str, str], fragment: str
+) -> None:
+    rules, problems = host_rule_definitions(chapters)
+    print(f"{len(rules)} rules, {len(problems)} problems")  # noqa: T201 - the count
+    assert len(problems) == 1, problems
+    assert fragment in problems[0]
+
+
+def test_well_formed_host_rule_definitions_have_no_problem() -> None:
+    code = "Written `**H-LIFE-9. …**` in a span of code.\n"
+    rules, problems = host_rule_definitions(
+        {LIFE: TWO_RULES + code, "semantics/x.md": "**E-X-1.** Y.\n" + code}
+    )
+    assert problems == []
+    assert rules == {"H-LIFE-1": LIFE, "H-LIFE-2": LIFE}
+
+
+def test_the_generator_fails_on_a_duplicated_host_rule(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    shutil.copytree(
+        REPOSITORY_ROOT, root, ignore=shutil.ignore_patterns(".git", ".venv", ".verify-logs")
+    )
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+    path = root / LIFE
+    path.write_text(read_text(path) + "\n**H-LIFE-3. Again.** Text.\n", "utf-8")
+    with pytest.raises(GenerationError, match="H-LIFE-3 is defined twice"):
+        generate(root)
 
 
 # ------------------------------------------------------------------ the engine-tested table
