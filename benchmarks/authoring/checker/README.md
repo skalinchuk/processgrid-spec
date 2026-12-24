@@ -15,10 +15,11 @@ uv run authoring-check TASK-DIR --language cel                      # the refere
 uv run authoring-check TASK-DIR --language jsonata --solution DIR   # any solution
 uv run authoring-check expressions [--tasks DIR] --out jobs.json    # the expression jobs
 uv run authoring-check eligibility [--tasks DIR] [--jobs jobs.json] --out table.json
+uv run authoring-check task-set --language cel [--backend B] [--revision N | --tasks DIR] [--out table.json]
 uv run authoring-check conformance [--check]
 ```
 
-The checker finds the repository above the task directory, the current directory or its own files; `AUTHORING_CHECKER_SPEC_ROOT` names it explicitly. The tasks default to `benchmarks/authoring/tasks/`.
+The checker finds the repository above the task directory, the current directory or its own files; `AUTHORING_CHECKER_SPEC_ROOT` names it explicitly. `expressions` and `eligibility` default to the tasks under `benchmarks/authoring/tasks/`, revision 1 of the task set. `task-set` judges a [revision of the task set](../README.md#revisions-of-the-task-set), by default the latest, or the tasks below `--tasks`; its summary line and the table it writes name the revision.
 
 The first form prints the result as JSON (`solved`, `undecided`, `checks`, `diagnostics`) and exits 0 when the task is solved, 1 when it is not and 2 on a usage error. Each of the three `checks` is `true` when it passed, `false` when it failed, and `null` when the checker could not decide it ([`PGB007`](#codes)) and nothing that failed decided it anyway; `undecided` is `true` when a check is `null`. An undecided result proves neither that the task is solved nor that it is not: `solved` is then `false`, but a run must not score it as a failure of the model. A result recorded before `undecided` existed has no `null` check and reads as decided. From Python:
 

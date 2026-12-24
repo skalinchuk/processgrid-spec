@@ -12,6 +12,7 @@ The benchmark is informative, like everything under [`benchmarks/`](../README.md
 - [Wrong solutions and paired controls](#wrong-solutions-and-paired-controls)
 - [The families](#the-families)
 - [The tasks](#the-tasks)
+- [Revisions of the task set](#revisions-of-the-task-set)
 - [Eligibility of a checker](#eligibility-of-a-checker)
 - [The processgrid backend](#the-processgrid-backend)
 - [The language guides and their fairness](#the-language-guides-and-their-fairness)
@@ -37,6 +38,7 @@ benchmarks/authoring/
     solutions/<language>/         the reference solution: exactly the files of `outputs`
     wrong/<name>/<language>/      a plausible wrong solution
     wrong/<name>/expect.yaml      the check that must reject it
+  revisions/<n>/<family>/<task-id>/   a task as revision n of the task set changes it, laid out as under tasks/
   tests/                          tests of the task set that need no checker
   checker/                        the reference checker (Python)
   checker-ts/                     the checker of the paired controls in TypeScript
@@ -179,6 +181,17 @@ Four tasks are declared inexpressible in one language, and count as not solved t
 
 No task was bent to make a language able to express it: each asks for what a laboratory process needs, and a language that cannot say it is recorded as such.
 
+## Revisions of the task set
+
+The task set is versioned by **revisions**, so that a task can be corrected without changing what a committed run measured.
+
+- **Revision 1** is the task set under `tasks/`.
+- **Revision `n`**, from 2 on, is revision `n - 1` with the task directories under `revisions/<n>/<family>/<task-id>/`. Each is a whole task directory, laid out as under `tasks/`, that replaces the task of the same identifier in revision `n - 1`, or adds a task when that revision has none of the identifier. A task keeps its family. The revisions are numbered from 2 without a gap, and each changes at least one task; the checker and the runner refuse any other layout.
+- **Nothing is changed in place.** Once a run has measured a revision, the files under `tasks/` and under the directory of that revision stay as they are; a correction of a task is a new revision. A committed run therefore replays on the current checkout as on its own tree.
+- **A run names the revision it measures** in its configuration, as `task_set` ([the runner](runner/README.md#configuration)). The runner records it in the configuration of `run.json`, builds the prompts and checks the answers with the tasks of that revision, re-scores and compares the run with the same revision, and continues a run only with the revision it started with. A configuration or a recorded run that names none is of revision 1: every run committed before revisions existed measured it.
+- **The checker** judges a revision with `authoring-check task-set --revision N`, by default the latest, and names it in its summary line and in the table it writes. The [eligibility tables](#eligibility-of-a-checker) of the paired controls are of revision 1.
+- **The tests** of the task set (`tests/` and the checker's `tests/test_task_set.py`) check every task directory of every revision.
+
 ## Eligibility of a checker
 
 The paired controls decide whether a checker of an expression language can serve the benchmark. The rule is:
@@ -287,6 +300,8 @@ The guides are the only text that differs between arms, so they decide what a mo
 - **No task's answer is in a guide.** The examples use the same laboratory, but the idioms are generic, and each guide's example for a need is the counterpart of the others'.
 
 ## Adding a task
+
+A task is added, or a task that a committed run measured is changed, in a new [revision](#revisions-of-the-task-set): its whole directory goes under `revisions/<n>/<family>/<task-id>/`.
 
 1. Choose the family and an identifier in kebab-case, and create `tasks/<family>/<id>/`.
 2. Write `prompt.md` without the syntax of any expression language; fix the names a check relies on — files, step identifiers, the order of cases — in the prompt.

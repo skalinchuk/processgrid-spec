@@ -37,6 +37,7 @@ uv run authoring-spend reconcile --results ../results/<run-name> --reservation N
 | `spend_cap_usd` | The budget, in US dollars, of every run recorded beside this one: the runs in the directories that share the parent of `--results`, this one included. The run refuses any HTTP attempt that could take their spend together above it. |
 | `languages` | The arms of the benchmark: `cel`, `jsonata`, `jmespath`. |
 | `correction_rounds` | Correction rounds after the first attempt (default 3). |
+| `task_set` | The [revision of the task set](../README.md#revisions-of-the-task-set) the run measures, a number from 1 (default 1, the task set under `tasks/`). It is recorded in `run.json`; `rescore` and `compare` check the answers with the tasks of that revision, and a run is continued only with the revision it started with. |
 | `timeout_s` | Seconds to wait for one response. |
 | `retry` | `attempts`, `initial_delay_s`, `max_delay_s` for transient errors. |
 | `models[].name` | Label of the model in the results: lower case, unique. |

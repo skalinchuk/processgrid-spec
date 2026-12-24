@@ -14,13 +14,14 @@ from pathlib import Path
 import pytest
 
 from authoring_checker import check_solution
-from authoring_checker.jobs import task_directories
+from authoring_checker.revisions import revisions, task_directories
 from authoring_checker.task import load_task, read_tree
 
 from .conftest import LANGUAGES, SPEC_ROOT
 
-TASK_SET = SPEC_ROOT / "benchmarks" / "authoring" / "tasks"
-DIRECTORIES = list(task_directories(TASK_SET))
+BENCH = SPEC_ROOT / "benchmarks" / "authoring"
+DIRECTORIES = sorted({d for r in revisions(BENCH) for d in task_directories(BENCH, r)})
+"""Every task directory of every revision of the task set, each once."""
 
 
 def _languages(directory: Path) -> list[str]:
@@ -40,7 +41,10 @@ def _members(kind: str) -> list[tuple[Path, str, str]]:
 
 
 def _id(value: object) -> str:
-    return value.name if isinstance(value, Path) else str(value)
+    if not isinstance(value, Path):
+        return str(value)
+    revision = value.parents[1].name
+    return f"{revision}/{value.name}" if revision.isdigit() else value.name
 
 
 def test_the_task_set_is_there() -> None:

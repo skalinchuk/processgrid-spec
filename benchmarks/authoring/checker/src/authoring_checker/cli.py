@@ -3,7 +3,7 @@
     authoring-check TASK-DIR --language L [--solution DIR] [--backend B]
     authoring-check expressions [--tasks DIR] --out FILE
     authoring-check eligibility [--tasks DIR] [--jobs FILE] --out FILE
-    authoring-check task-set --language L [--backend B] [--tasks DIR] [--out FILE]
+    authoring-check task-set --language L [--backend B] [--revision N | --tasks DIR] [--out FILE]
     authoring-check conformance [--out-dir DIR] [--check]
     authoring-check engine
 
@@ -16,8 +16,9 @@ task set, judging the pairs from the jobs, derived or read with `--jobs`; it exi
 pair passed and no cell is missing, and 1 otherwise. `conformance` runs the validation cases the
 checker implements and writes the result files, or with `--check` compares them with the files of
 the repository; it exits 1 when a case fails or a file differs. `task-set` judges every reference
-solution, alternative and wrong solution of the task set with a backend, prints the counts and
-every disagreement, and exits 1 when there is one or nothing to judge. `engine` prints the pin of
+solution, alternative and wrong solution of a revision of the task set (by default the latest),
+or of the tasks below `--tasks`, with a backend, prints the counts and every disagreement, and
+exits 1 when there is one or nothing to judge. `engine` prints the pin of
 the `processgrid` backend and whether its engine can be used here: it exits 0 when it can, 1 when
 it cannot (the wheel is not on this machine, or uv is missing) and 2 when the pin itself is
 broken: it cannot be read, or the wheel's SHA-256 is not the one the lock pins. Every form exits 2
@@ -41,6 +42,7 @@ from authoring_checker.engine import BackendError, project_of, read_pin, unavail
 from authoring_checker.jobs import Job, all_jobs
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import LANGUAGES
+from authoring_checker.revisions import RevisionError, latest, task_directories
 from authoring_checker.spec import SpecError, find_spec_root
 from authoring_checker.task import TaskError, read_tree
 from authoring_checker.taskset import KINDS, EmptyTaskSetError, checker_of, judge_task_set
@@ -136,20 +138,38 @@ def _task_set(arguments: Sequence[str]) -> int:
     )
     parser.add_argument("--language", required=True, choices=LANGUAGES)
     parser.add_argument("--backend", choices=BACKENDS, default=REFERENCE)
-    parser.add_argument("--tasks", type=Path, help="the directory of the tasks")
+    chosen = parser.add_mutually_exclusive_group()
+    chosen.add_argument(
+        "--revision", type=int, help="the revision of the task set (default: the latest)"
+    )
+    chosen.add_argument("--tasks", type=Path, help="judge the tasks below this directory instead")
     parser.add_argument("--out", type=Path, help="write the table to this file")
     options = parser.parse_args(arguments)
     try:
         serves(options.backend, options.language)
     except ValueError as error:
         parser.error(str(error))
-    root, tasks = _tasks(parser, options.tasks)
+    head: dict[str, Json] = {"backend": options.backend}
+    tasks: Path | list[Path]
+    if options.tasks is not None:
+        root, tasks = _tasks(parser, options.tasks)
+        label = ""
+    else:
+        root = find_spec_root()
+        bench = root / "benchmarks" / "authoring"
+        try:
+            revision = latest(bench) if options.revision is None else options.revision
+            tasks = task_directories(bench, revision)
+        except RevisionError as error:
+            parser.error(str(error))
+            return USAGE  # pragma: no cover - parser.error exits
+        head["revision"] = revision
+        label = f" at revision {revision}"
     try:
         table = judge_task_set(tasks, options.language, checker_of(options.backend, root))
     except EmptyTaskSetError as error:
         print(f"authoring-check task-set: nothing to judge: {error}")  # noqa: T201
         return 1
-    head: dict[str, Json] = {"backend": options.backend}
     if options.backend == PROCESSGRID:
         head["engine"] = read_pin(project_of(root)).to_json()
     table = {**head, **table}
@@ -168,7 +188,7 @@ def _task_set(arguments: Sequence[str]) -> int:
         for kind in (*KINDS, "pairs")
     )
     print(  # noqa: T201
-        f"task-set {options.language} with {options.backend}: {summary['tasks']} tasks, "
+        f"task-set {options.language} with {options.backend}{label}: {summary['tasks']} tasks, "
         f"{summary['inexpressible']} inexpressible; agree: {counts}; "
         f"{summary['disagreements']} disagreements, {summary['undecided']} of them undecided"
     )

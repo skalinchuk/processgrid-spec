@@ -13,7 +13,7 @@ for a person to decide; the table gives what is needed to decide it.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import cast
 
@@ -34,14 +34,16 @@ class EmptyTaskSetError(ValueError):
     """A task set with nothing to judge."""
 
 
-def judge_task_set(tasks: Path, language: str, check: Check) -> dict[str, Json]:
-    """Judge every member of every task below `tasks` in `language` with `check`.
+def judge_task_set(tasks: Path | Sequence[Path], language: str, check: Check) -> dict[str, Json]:
+    """Judge every member of every task in `language` with `check`: of every task below `tasks`
+    when it is a directory, or of the task directories it lists, such as those of a revision.
 
-    Raises `EmptyTaskSetError` when the directory holds no task, or no member in the language.
+    Raises `EmptyTaskSetError` when there is no task, or no member in the language.
     """
-    directories = list(task_directories(tasks))
+    directories = list(task_directories(tasks)) if isinstance(tasks, Path) else list(tasks)
+    where = str(tasks) if isinstance(tasks, Path) else "the list of task directories"
     if not directories:
-        raise EmptyTaskSetError(f"{tasks} holds no task")
+        raise EmptyTaskSetError(f"{where} holds no task")
     rows: list[Json] = []
     undecided = 0
     counts = {kind: {"judged": 0, "agree": 0} for kind in KINDS}
@@ -81,7 +83,7 @@ def judge_task_set(tasks: Path, language: str, check: Check) -> dict[str, Json]:
         rows.append({"task": task.id, "inexpressible": False, "members": members})
     judged = sum(c["judged"] for c in counts.values())
     if judged == 0:
-        raise EmptyTaskSetError(f"no task below {tasks} has a member in {language}")
+        raise EmptyTaskSetError(f"no task of {where} has a member in {language}")
     disagreements = judged - sum(c["agree"] for c in counts.values())
     return {
         "formatVersion": 1,

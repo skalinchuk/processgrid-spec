@@ -1,7 +1,16 @@
-"""The tasks of the benchmark and the prompt a model is given for one of them."""
+"""The tasks of the benchmark and the prompt a model is given for one of them.
+
+The task set has revisions. Revision 1 is the task set under ``tasks/``; revision ``n``, from 2
+on, is revision ``n - 1`` with the task directories under ``revisions/<n>/<family>/<task-id>/``,
+each of which replaces the task of the same identifier or adds one. A run names the revision it
+measures in its configuration (``task_set``), and one that names none measures revision 1. The
+rules are in ``benchmarks/authoring/README.md``, section "Revisions of the task set"; the checker
+reads them the same way (``authoring_checker.revisions``).
+"""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,6 +19,9 @@ import yaml
 from .jsonvalue import DataError, as_bool, as_list, as_object, as_str, to_json
 
 FAMILIES = ("create", "change", "repair")
+FIRST_REVISION = 1
+REVISIONS = "revisions"
+NUMBER = re.compile(r"[1-9][0-9]*")
 
 
 class TaskError(ValueError):
@@ -51,12 +63,68 @@ def load_task(directory: Path) -> Task:
     return Task(task_id, family, expressions, outputs, inexpressible, directory)
 
 
-def discover_tasks(bench: Path, only: tuple[str, ...] = ()) -> tuple[Task, ...]:
-    """Every task under ``bench/tasks``, ordered by family and id; only those named if any are."""
+def revisions(bench: Path) -> tuple[int, ...]:
+    """Every revision of the task set, in order, from 1; raises ``TaskError`` when ``tasks/`` is
+    missing or ``revisions/`` holds anything but the directories ``2`` to ``n``."""
+    if not (bench / "tasks").is_dir():
+        raise TaskError(f"{bench / 'tasks'} is not a directory")
+    folder = bench / REVISIONS
+    found: list[int] = []
+    for entry in sorted(folder.iterdir()) if folder.is_dir() else []:
+        if not entry.is_dir() or not NUMBER.fullmatch(entry.name) or int(entry.name) <= 1:
+            raise TaskError(f"{entry} is not a revision: a directory named by a number from 2")
+        found.append(int(entry.name))
+    found.sort()
+    expected = list(range(FIRST_REVISION + 1, FIRST_REVISION + 1 + len(found)))
+    if found != expected:
+        raise TaskError(f"the revisions under {folder} are {found}, not {expected}")
+    return (FIRST_REVISION, *found)
+
+
+def _directories(root: Path) -> dict[str, Path]:
+    """The task directories ``<family>/<task-id>/`` directly below ``root``, by identifier."""
+    found: dict[str, Path] = {}
+    for path in sorted(root.glob("*/*/task.yaml")):
+        directory = path.parent
+        if directory.parent.name not in FAMILIES:
+            raise TaskError(f"{directory} does not lie in the directory of a family")
+        if directory.name in found:
+            raise TaskError(f"{directory} and {found[directory.name]} share an identifier")
+        found[directory.name] = directory
+    return found
+
+
+def task_directories(bench: Path, revision: int = FIRST_REVISION) -> dict[str, Path]:
+    """The directory of every task of a revision, by identifier, ordered by family and id.
+
+    Raises ``TaskError`` for a revision that does not exist, a revision that changes no task, and
+    a task that a revision moves to another family.
+    """
+    known = revisions(bench)
+    if revision not in known:
+        raise TaskError(f"the task set has no revision {revision}: it has {list(known)}")
+    tasks = _directories(bench / "tasks")
+    for number in range(FIRST_REVISION + 1, revision + 1):
+        changed = _directories(bench / REVISIONS / str(number))
+        if not changed:
+            raise TaskError(f"revision {number} changes no task")
+        for task_id, directory in changed.items():
+            before = tasks.get(task_id)
+            if before is not None and before.parent.name != directory.parent.name:
+                raise TaskError(f"{directory} moves the task {task_id} to another family")
+            tasks[task_id] = directory
+    ordered = sorted(tasks.items(), key=lambda item: (item[1].parent.name, item[0]))
+    return dict(ordered)
+
+
+def discover_tasks(
+    bench: Path, only: tuple[str, ...] = (), revision: int = FIRST_REVISION
+) -> tuple[Task, ...]:
+    """Every task of a revision, ordered by family and id; only those named if any are."""
     tasks = tuple(
-        load_task(path.parent)
-        for path in sorted((bench / "tasks").glob("*/*/task.yaml"))
-        if not only or path.parent.name in only
+        load_task(directory)
+        for task_id, directory in task_directories(bench, revision).items()
+        if not only or task_id in only
     )
     missing = set(only) - {t.id for t in tasks}
     if missing:

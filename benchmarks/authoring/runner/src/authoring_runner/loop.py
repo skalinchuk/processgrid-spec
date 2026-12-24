@@ -31,7 +31,7 @@ from .model import CallContext, Message, Model, ModelError
 from .recording import Cell, Recorder
 from .scoring import CellScore, RoundScore, score_run
 from .spend import Budget, SpendCapReachedError, SpendError
-from .tasks import Task, assemble_prompt
+from .tasks import Task, assemble_prompt, task_directories
 
 FEEDBACK = (
     "Your answer did not pass the checks. These are the diagnostics, as JSON:\n\n"
@@ -340,8 +340,10 @@ class Runner:
 
 
 def _comparable(snapshot: JsonValue) -> JsonValue:
+    """A configuration as a continued run compares it: without the cap, which may grow, and with
+    the revision 1 of the task set where a run recorded before revisions names none."""
     if isinstance(snapshot, dict):
-        return {k: v for k, v in snapshot.items() if k != "spend_cap_usd"}
+        return {"task_set": 1, **{k: v for k, v in snapshot.items() if k != "spend_cap_usd"}}
     return snapshot
 
 
@@ -413,8 +415,12 @@ def run_benchmark(
     return RunOutcome(status, message, scores)
 
 
-def _task_dir(bench: Path, cell: Cell) -> Path:
-    return bench / "tasks" / cell.family / cell.task_id
+def task_dir_of(directories: dict[str, Path], cell: Cell) -> Path:
+    """The directory of the task of a cell in the revision of its run."""
+    directory = directories.get(cell.task_id)
+    if directory is None or directory.parent.name != cell.family:
+        raise RunError(f"the task set of the run has no task {cell.family}/{cell.task_id}")
+    return directory
 
 
 def rescore(bench: Path, check: CheckFunction, recorder: Recorder) -> JsonObject:
@@ -435,13 +441,14 @@ def rescore(bench: Path, check: CheckFunction, recorder: Recorder) -> JsonObject
     except DataError as error:
         raise RunError(f"run.json: {error}") from error
     answers = recorded_answers(spec, recorder)
+    directories = task_directories(bench, spec.task_set)
     cell_scores: list[CellScore] = []
     undecided: list[str] = []
     for cell in spec.plan:
         scored: list[RoundScore] = []
         for index, answer in enumerate(answers[cell]):
             files = extract_files(answer.text).files
-            outcome = run_check(check, _task_dir(bench, cell), cell.language, files)
+            outcome = run_check(check, task_dir_of(directories, cell), cell.language, files)
             if outcome.undecided:
                 undecided.append(f"{cell.task_id}/{cell.model}/{cell.language} round {index}")
             scored.append(RoundScore(outcome.solved, answer.input_tokens, answer.output_tokens))

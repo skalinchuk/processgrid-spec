@@ -27,7 +27,7 @@ import yaml
 
 from .jsonvalue import DataError, JsonObject, JsonValue, as_list, as_object, as_str, to_json
 from .model import CallContext, Message, ModelError, ModelResponse
-from .tasks import file_block, read_tree
+from .tasks import FIRST_REVISION, TaskError, file_block, read_tree, task_directories
 
 
 class ScriptError(ValueError):
@@ -86,17 +86,22 @@ def _files_text(files: dict[str, str]) -> str:
 
 
 class FakeModel:
-    """Answers from a script, with the files of the tasks under ``bench/tasks``."""
+    """Answers from a script, with the files of the tasks of a revision of the task set."""
 
-    def __init__(self, script: FakeScript, bench: Path) -> None:
+    def __init__(self, script: FakeScript, bench: Path, revision: int = FIRST_REVISION) -> None:
         self.script = script
         self.bench = bench
+        self.revision = revision
         self.calls: list[CallContext] = []
 
     def _task_dir(self, task_id: str) -> Path:
-        for path in sorted((self.bench / "tasks").glob(f"*/{task_id}")):
-            return path
-        raise ModelError(f"fake model: no task {task_id!r}")
+        try:
+            directory = task_directories(self.bench, self.revision).get(task_id)
+        except TaskError as error:
+            raise ModelError(f"fake model: {error}") from error
+        if directory is None:
+            raise ModelError(f"fake model: no task {task_id!r}")
+        return directory
 
     def _answer(self, entry: JsonObject, context: CallContext) -> str:
         if "error" in entry:

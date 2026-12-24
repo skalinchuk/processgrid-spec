@@ -47,6 +47,8 @@ class RunSpec:
     languages: tuple[str, ...]
     correction_rounds: int
     status: str
+    task_set: int = 1
+    """The revision of the task set the run measured; 1 for a run that records none."""
 
     @staticmethod
     def from_json(run: JsonObject) -> RunSpec:
@@ -77,6 +79,7 @@ class RunSpec:
             languages=languages,
             correction_rounds=as_int(config.get("correction_rounds"), "correction_rounds"),
             status=as_str(run.get("status"), "status"),
+            task_set=as_int(config.get("task_set", 1), "task_set"),
         )
 
 

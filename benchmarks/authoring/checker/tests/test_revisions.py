@@ -1,0 +1,139 @@
+"""Revisions of the task set: which task directories make up each revision, and the command that
+judges a revision."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from authoring_checker import cli
+from authoring_checker.backends import REFERENCE
+from authoring_checker.cli import main
+from authoring_checker.jobs import task_directories as below
+from authoring_checker.revisions import RevisionError, latest, revisions, task_directories
+from authoring_checker.taskset import checker_of, judge_task_set
+
+from .conftest import SPEC_ROOT, TASKS
+
+ACIDIC = ("change", "flag-acidic-vial")
+
+
+@pytest.fixture
+def bench(tmp_path: Path) -> Path:
+    """A benchmark whose revision 1 is the tasks of the tests."""
+    target = tmp_path / "bench"
+    shutil.copytree(TASKS, target / "tasks")
+    return target
+
+
+def _revise(bench: Path, family: str, task_id: str, number: int = 2) -> Path:
+    target = bench / "revisions" / str(number) / family / task_id
+    shutil.copytree(bench / "tasks" / family / task_id, target)
+    return target
+
+
+def test_the_tasks_alone_are_revision_1(bench: Path) -> None:
+    assert revisions(bench) == (1,)
+    assert latest(bench) == 1
+    assert task_directories(bench, 1) == list(below(bench / "tasks"))
+
+
+def test_a_revision_replaces_its_tasks_and_keeps_the_others(bench: Path) -> None:
+    revised = _revise(bench, *ACIDIC)
+    assert latest(bench) == 2
+    first = task_directories(bench, 1)
+    second = task_directories(bench, 2)
+    assert [d.name for d in second] == [d.name for d in first]
+    assert revised in second
+    assert bench / "tasks" / "change" / "flag-acidic-vial" in first
+    assert [d for d in second if d != revised] == [d for d in first if d.name != ACIDIC[1]]
+
+
+def test_a_later_revision_builds_on_the_one_before(bench: Path) -> None:
+    second = _revise(bench, *ACIDIC)
+    added = bench / "revisions" / "3" / "create" / "other"
+    added.mkdir(parents=True)
+    (added / "task.yaml").write_text("id: other\n", encoding="utf-8")
+    third = task_directories(bench, 3)
+    assert second in third
+    assert added in third
+    assert added not in task_directories(bench, 2)
+
+
+@pytest.mark.parametrize(
+    ("layout", "message"),
+    [
+        ("revisions/two/change/x/task.yaml", "not a revision"),
+        ("revisions/1/change/x/task.yaml", "not a revision"),
+        ("revisions/02/change/x/task.yaml", "not a revision"),
+        ("revisions/notes.md", "not a revision"),
+        ("revisions/3/change/x/task.yaml", r"are \[3\], not \[2\]"),
+        ("revisions/2/readme.md", "changes no task"),
+        ("revisions/2/other/x/task.yaml", "family"),
+        ("revisions/2/create/flag-acidic-vial/task.yaml", "another family"),
+        ("tasks/create/flag-acidic-vial/task.yaml", "share an identifier"),
+    ],
+)
+def test_a_badly_laid_out_task_set_is_refused(bench: Path, layout: str, message: str) -> None:
+    path = bench / layout
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("id: x\n", encoding="utf-8")
+    with pytest.raises(RevisionError, match=message):
+        task_directories(bench, latest(bench) if "share" in message else 2)
+
+
+def test_an_unknown_revision_or_no_tasks_is_refused(bench: Path, tmp_path: Path) -> None:
+    with pytest.raises(RevisionError, match="no revision 2"):
+        task_directories(bench, 2)
+    with pytest.raises(RevisionError, match="not a directory"):
+        revisions(tmp_path / "nothing")
+
+
+def test_a_list_of_task_directories_is_judged(bench: Path) -> None:
+    _revise(bench, *ACIDIC)
+    table = judge_task_set(task_directories(bench, 2), "cel", checker_of(REFERENCE, SPEC_ROOT))
+    summary = table["summary"]
+    assert isinstance(summary, dict)
+    assert summary["tasks"] == 3
+    assert summary["disagreements"] == 0
+    with pytest.raises(ValueError, match="list of task directories holds no task"):
+        judge_task_set([], "cel", checker_of(REFERENCE, SPEC_ROOT))
+
+
+def test_the_command_judges_a_revision(
+    bench: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _revise(bench, *ACIDIC)
+    asked: list[int] = []
+
+    def directories(_: Path, revision: int) -> list[Path]:
+        asked.append(revision)
+        return task_directories(bench, revision)
+
+    def newest(_: Path) -> int:
+        return latest(bench)
+
+    monkeypatch.setattr(cli, "latest", newest)
+    monkeypatch.setattr(cli, "task_directories", directories)
+    out_file = bench / "table.json"
+    assert main(["task-set", "--language", "cel", "--out", str(out_file)]) == 0
+    assert "task-set cel with reference at revision 2: 3 tasks" in capsys.readouterr().out
+    assert '"revision": 2' in out_file.read_text(encoding="utf-8")
+    assert main(["task-set", "--language", "cel", "--revision", "1"]) == 0
+    assert "at revision 1: 3 tasks" in capsys.readouterr().out
+    assert asked == [2, 1]
+
+
+def test_the_command_refuses_an_unknown_revision_and_two_choices(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exit_:
+        main(["task-set", "--language", "cel", "--revision", "999"])
+    assert exit_.value.code == 2
+    assert "no revision 999" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as exit_:
+        main(["task-set", "--language", "cel", "--revision", "1", "--tasks", str(TASKS)])
+    assert exit_.value.code == 2
+    assert "not allowed" in capsys.readouterr().err
