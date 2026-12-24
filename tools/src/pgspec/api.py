@@ -35,6 +35,10 @@ from pgspec.findings import Code, Finding
 from pgspec.schemas import ExactValidator, SchemaSet, normalise_schema
 
 CONTRACT_PATH = "api/control-api.openapi.yaml"
+# The registry of diagnostic codes: it gives the status, and where it is fixed the pointer, of
+# every code of the control API, as the catalogue in api/README.md does.
+REGISTRY_PATH = "schemas/common/diagnostic-codes.json"
+API_AREA = "PGA"
 CONTRACT_URI = SPEC_BASE_URI + CONTRACT_PATH
 OPENAPI_VERSION = "3.1.1"
 HTTP_CASES = CASE_SUITE_ROOT + "/http/"
@@ -79,6 +83,17 @@ class Contract:
     operations: list[Operation]
     schemas: SchemaSet | None = None
     _registry: Any = None
+    # The entries of the codes of the control API in the registry of diagnostic codes.
+    codes: dict[str, dict[str, JsonValue]] = field(default_factory=dict[str, dict[str, JsonValue]])
+
+    def code_status(self, code: str) -> tuple[int | None, str | None]:
+        """The status a code of the control API is answered with, and its fixed pointer."""
+        entry = self.codes.get(code, {})
+        status, pointer = entry.get("status"), entry.get("pointer")
+        return (
+            status if isinstance(status, int) else None,
+            pointer if isinstance(pointer, str) else None,
+        )
 
     def match(self, method: str, path: str) -> Operation | None:
         """Return the operation a request of ``method`` to ``path`` addresses."""
@@ -163,6 +178,7 @@ class ApiReport:
 
     findings: list[Finding] = field(default_factory=list[Finding])
     operations: int = 0
+    codes: int = 0
     cases: int = 0
     requests: int = 0
     independent: int = 0
@@ -172,6 +188,7 @@ class ApiReport:
         """Return the one-line summary of counts."""
         return (
             f"{len(set(self.findings))} findings; {self.operations} operations, "
+            f"{self.codes} codes of the control API with a status, "
             f"{self.requests} requests of {self.cases} http cases, "
             f"{self.independent_requests} requests of {self.independent} independent sequences"
         )
@@ -488,7 +505,23 @@ def load_contract(root: Path, files: list[str]) -> tuple[Contract | None, list[F
         return None, [error.finding(CONTRACT_PATH)]
     if not isinstance(document, dict):
         return None, [Finding(CONTRACT_PATH, Code.API_MISSING, "the contract is not an object")]
-    return Contract(document, operations_of(document)), []
+    return Contract(document, operations_of(document), codes=_api_codes(root, files)), []
+
+
+def _api_codes(root: Path, files: list[str]) -> dict[str, dict[str, JsonValue]]:
+    """The entries of the codes of the control API that give a status, from the registry."""
+    if REGISTRY_PATH not in files:
+        return {}
+    try:
+        registry = load_document(root / REGISTRY_PATH)
+    except DocumentError:
+        return {}
+    codes = _mapping(registry).get("codes") if isinstance(registry, dict) else None
+    return {
+        code: entry
+        for code, entry in _mapping(codes).items()
+        if code.startswith(API_AREA) and isinstance(entry, dict) and "status" in entry
+    }
 
 
 def lint_contract(root: Path, contract: Contract) -> list[Finding]:
@@ -515,7 +548,11 @@ def run_api(root: Path, files: list[str], schemas: SchemaSet) -> ApiReport:
         return report
     contract.schemas = schemas
     report.operations = len(contract.operations)
+    report.codes = len(contract.codes)
     report.findings.extend(lint_contract(root, contract))
+    if not contract.codes:
+        message = "the registry gives no status for any code of the control API"
+        report.findings.append(Finding(REGISTRY_PATH, Code.API_MISSING, message))
     from pgspec.http_cases import (  # noqa: PLC0415 - it imports this module
         check_http_cases,
         check_independent_sequences,

@@ -1620,73 +1620,94 @@
       "title": "Resource does not exist",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga001"
+      "definedIn": "api/README.md#pga001",
+      "status": 404
     },
     "PGA002": {
       "title": "Request body is not JSON data",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga002"
+      "definedIn": "api/README.md#pga002",
+      "status": 400,
+      "pointer": "/body"
     },
     "PGA003": {
       "title": "Run has ended",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga003"
+      "definedIn": "api/README.md#pga003",
+      "status": 409,
+      "pointer": "/path/runId"
     },
     "PGA004": {
       "title": "Task is not open",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga004"
+      "definedIn": "api/README.md#pga004",
+      "status": 409,
+      "pointer": "/path/activation"
     },
     "PGA005": {
       "title": "Task already has a claimant",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga005"
+      "definedIn": "api/README.md#pga005",
+      "status": 409,
+      "pointer": "/path/activation"
     },
     "PGA006": {
       "title": "Principal may not act on the task",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga006"
+      "definedIn": "api/README.md#pga006",
+      "status": 403,
+      "pointer": "/path/activation"
     },
     "PGA007": {
       "title": "Principal does not exist in the environment",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga007"
+      "definedIn": "api/README.md#pga007",
+      "status": 422
     },
     "PGA008": {
       "title": "Channel has no earlier version",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga008"
+      "definedIn": "api/README.md#pga008",
+      "status": 409,
+      "pointer": "/path/channel"
     },
     "PGA009": {
       "title": "Idempotency key is reused for another request",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga009"
+      "definedIn": "api/README.md#pga009",
+      "status": 422,
+      "pointer": "/headers/idempotency-key"
     },
     "PGA010": {
       "title": "Webhook signature does not verify",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga010"
+      "definedIn": "api/README.md#pga010",
+      "status": 401
     },
     "PGA011": {
       "title": "Request is not authenticated",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga011"
+      "definedIn": "api/README.md#pga011",
+      "status": 401,
+      "pointer": "/headers"
     },
     "PGA012": {
       "title": "Request is not authorised",
       "severity": "error",
       "reportedBy": "engine",
-      "definedIn": "api/README.md#pga012"
+      "definedIn": "api/README.md#pga012",
+      "status": 403,
+      "pointer": ""
     },
     "PGO001": {
       "title": "The contract is missing, cannot be read or has no operation",

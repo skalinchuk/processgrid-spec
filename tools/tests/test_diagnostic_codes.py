@@ -163,6 +163,68 @@ def test_api_codes_are_those_of_the_catalogue_of_the_control_api() -> None:
     assert numbers == list(range(1, len(numbers) + 1)), "codes are assigned in ascending order"
 
 
+# A full row of the catalogue of the control API: anchor, code, severity, status, title, pointer.
+API_FULL_ROW = re.compile(
+    r'^\| <a id="pga[0-9]{3}"></a>`(PGA[0-9]{3})` \| [a-z]+ \| ([0-9]{3}) \| [^|]+ \| (.+) \|$',
+    re.M,
+)
+# The pointer cell of a row fixes the pointer when it begins with one pointer in backticks.
+FIXED_POINTER = re.compile(r"^`([^`]*)`")
+
+
+def api_catalogue(chapter: str) -> dict[str, tuple[int, str | None]]:
+    """The status of every code of the catalogue, and its pointer when the row fixes one."""
+    catalogue: dict[str, tuple[int, str | None]] = {}
+    for code, status, cell in API_FULL_ROW.findall(chapter):
+        fixed = FIXED_POINTER.match(cell.strip())
+        pointer = None if fixed is None else fixed.group(1)
+        catalogue[code] = (int(status), "" if pointer == '""' else pointer)
+    return catalogue
+
+
+def api_registry_differences(
+    catalogue: dict[str, tuple[int, str | None]], codes: dict[str, dict[str, object]]
+) -> list[str]:
+    """Where the registry differs from the catalogue in the status or the pointer of a code."""
+    differences: list[str] = []
+    for code, entry in sorted(codes.items()):
+        if not code.startswith("PGA"):
+            if "status" in entry or "pointer" in entry:
+                differences.append(f"{code} is not a code of the control API")
+            continue
+        status, pointer = catalogue.get(code, (None, None))
+        if entry.get("status") != status:
+            differences.append(f"{code}: status {entry.get('status')} in the registry, {status}")
+        if entry.get("pointer") != pointer:
+            differences.append(
+                f"{code}: pointer {entry.get('pointer')!r} in the registry, {pointer!r}"
+            )
+    return differences
+
+
+def test_api_codes_have_the_status_and_pointer_of_the_catalogue() -> None:
+    catalogue = api_catalogue(text(API_CHAPTER))
+    print(f"{len(catalogue)} codes of the control API compared")  # noqa: T201 - the count
+    assert len(catalogue) == len(API_ROW.findall(text(API_CHAPTER))) >= 12
+    assert sum(1 for _status, pointer in catalogue.values() if pointer is not None) >= 9
+    codes = cast("dict[str, dict[str, object]]", registry())
+    assert api_registry_differences(catalogue, codes) == []
+
+
+def test_each_difference_of_status_or_pointer_is_reported() -> None:
+    catalogue = api_catalogue(text(API_CHAPTER))
+    seeded: dict[str, dict[str, object]] = {code: dict(entry) for code, entry in registry().items()}
+    seeded["PGA001"]["status"] = 400  # another status
+    del seeded["PGA003"]["status"]  # no status
+    seeded["PGA004"]["pointer"] = "/body"  # another pointer
+    del seeded["PGA009"]["pointer"]  # the fixed pointer missing
+    seeded["PGA001"]["pointer"] = "/path/runId"  # a pointer the catalogue does not fix
+    seeded["PGV001"]["status"] = 422  # a status outside the area
+    found = api_registry_differences(catalogue, seeded)
+    print(f"{len(found)} differences seeded and found")  # noqa: T201 - the count
+    assert len(found) == 6
+
+
 def test_expression_codes_are_defined_in_the_profile() -> None:
     profile = text(EXPRESSION_PROFILE)
     for code, entry in registry().items():

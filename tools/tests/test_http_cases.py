@@ -13,7 +13,14 @@ from typing import Any, cast
 
 import pytest
 
-from pgspec.api import CONTRACT_PATH, HTTP_CASES, INDEPENDENT_HTTP, Contract, load_contract
+from pgspec.api import (
+    CONTRACT_PATH,
+    HTTP_CASES,
+    INDEPENDENT_HTTP,
+    Contract,
+    load_contract,
+    operations_of,
+)
 from pgspec.coverage import operations_section, undercited_operations
 from pgspec.documents import JsonValue, load_document
 from pgspec.findings import Code
@@ -226,6 +233,37 @@ def secrets_of_an_unknown_environment(case: Case) -> None:
     case["given"]["environments"][0]["name"] = "nowhere"
 
 
+def header_against_its_pattern(case: Case) -> None:
+    first_request(case)["headers"] = {"idempotency-key": "apply label 7"}
+
+
+def undeclared_header(case: Case) -> None:
+    first_request(case)["headers"] = {"idempotency-kee": "apply-label-7"}
+
+
+def signature_header_of_no_trigger(case: Case) -> None:
+    headers = first_request(case)["headers"]
+    headers["x-other-signature"] = headers.pop("x-courier-signature")
+
+
+def accept_of_no_declared_media_type(case: Case) -> None:
+    first_request(case)["headers"] = {"accept": "text/html"}
+
+
+def code_under_another_status(case: Case) -> None:
+    # PGA003, a run that has ended, is answered with 409, never with 404.
+    first_response(case)["body"]["diagnostics"][0]["code"] = "PGA003"
+
+
+def code_under_another_status_and_pointer(case: Case) -> None:
+    # PGA011 is answered with 401 at /headers.
+    first_response(case)["body"]["diagnostics"][0]["code"] = "PGA011"
+
+
+def code_at_another_pointer(case: Case) -> None:
+    first_response(case)["body"]["diagnostics"][0]["pointer"] = "/body"
+
+
 Seed = Callable[[Case], None]
 SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
@@ -236,6 +274,17 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", outside_but_valid, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", undeclared_status, ["PGC013"]),
     ("signal-run-without-name", outside_with_other_mistakes, ["PGC012", "PGC012"]),
+    ("apply-manifests-idempotency-key-replays-the-answer", header_against_its_pattern, ["PGC012"]),
+    ("apply-manifests-idempotency-key-replays-the-answer", undeclared_header, ["PGC012"]),
+    ("deliver-webhook-signed-starts-a-run", signature_header_of_no_trigger, ["PGC012"]),
+    ("get-version", accept_of_no_declared_media_type, ["PGC012"]),
+    ("get-run-history-does-not-exist", code_under_another_status, ["PGC013"]),
+    (
+        "get-run-history-does-not-exist",
+        code_under_another_status_and_pointer,
+        ["PGC013", "PGC013"],
+    ),
+    ("cancel-run-that-has-ended", code_at_another_pointer, ["PGC013"]),
     ("signal-run-without-name", outside_at_another_part, ["PGC012", "PGC012"]),
     ("signal-run-without-name", outside_deeper_than_the_violation, ["PGC012", "PGC012"]),
     ("list-versions-limit-out-of-range", outside_query_with_a_bad_body, ["PGC012"]),
@@ -266,6 +315,19 @@ def test_each_seeded_violation_is_reported(
     assert codes_of(contract, case) == []
     seed(case)
     assert codes_of(contract, case) == expected
+
+
+def test_a_header_the_operation_requires_is_missing(contract: Contract) -> None:
+    case = committed("apply-manifests-idempotency-key-replays-the-answer")
+    requiring = copy.deepcopy(contract)
+    parameters = cast("dict[str, Any]", requiring.document["components"])["parameters"]
+    parameters["IdempotencyKey"]["required"] = True
+    requiring.operations = operations_of(requiring.document)
+    assert codes_of(requiring, case) == []
+    del first_request(case)["headers"]
+    found = codes_of(requiring, case)
+    print(f"{len(found)} findings for a missing required header")  # noqa: T201 - the count
+    assert found == ["PGC012"]
 
 
 def test_a_case_that_is_not_an_object_has_no_request(contract: Contract) -> None:

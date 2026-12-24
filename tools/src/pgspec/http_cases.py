@@ -100,6 +100,100 @@ def _parameter_problems(
     return problems
 
 
+# Header fields that OpenAPI governs by the media types of an operation, not by parameters: a
+# parameter of these names is ignored (OpenAPI 3.1.1, Parameter Object).
+_CONTENT_HEADERS = ("accept", "content-type")
+
+
+def _mapping_of(value: JsonValue) -> dict[str, JsonValue]:
+    """Return ``value`` when it is an object, and the empty object otherwise."""
+    return value if isinstance(value, dict) else {}
+
+
+def _media_types(contract: Contract, node: JsonValue) -> set[str]:
+    """The media types of the `content` of a request body or a response."""
+    content = dereferenced(contract.document, node)
+    media = content.get("content") if isinstance(content, dict) else None
+    return set(media) if isinstance(media, dict) else set()
+
+
+def _header_problems(
+    contract: Contract,
+    operation: Operation,
+    request: dict[str, JsonValue],
+    signatures: set[str],
+    where: str,
+) -> list[_Problem]:
+    """The header fields of a request against the header parameters of its operation.
+
+    ``signatures`` are the header fields a trigger the request addresses names for its
+    signature: the contract cannot declare them, because the manifest chooses their names.
+    """
+    headers = request.get("headers")
+    given = headers if isinstance(headers, dict) else {}
+    declared = {
+        str(p.get("name")).lower(): index
+        for index, p in enumerate(operation.parameters)
+        if p.get("in") == "header" and str(p.get("name")).lower() not in _CONTENT_HEADERS
+    }
+    problems: list[_Problem] = []
+    for name, value in given.items():
+        at = _request_pointer("headers", name)
+        if name in declared:
+            pointer = _parameter_pointer(contract, operation, declared[name])
+            for problem in contract.errors(pointer, value):
+                message = f"the header {name!r} of {operation.operation_id}: {problem}"
+                problems.append(_Problem(at, message, where + "/headers"))
+        elif name in _CONTENT_HEADERS:
+            responses = _mapping_of(operation.document.get("responses"))
+            offered = (
+                _media_types(contract, operation.document.get("requestBody"))
+                if name == "content-type"
+                else {
+                    media
+                    for response in responses.values()
+                    for media in _media_types(contract, response)
+                }
+            )
+            if str(value).split(";")[0].strip().lower() not in offered:
+                message = (
+                    f"the header {name!r} names {value!r}, which {operation.operation_id} "
+                    f"does not declare: {sorted(offered)}"
+                )
+                problems.append(_Problem(at, message, where + "/headers"))
+        elif name not in signatures:
+            message = f"{operation.operation_id} has no header parameter {name!r}"
+            problems.append(_Problem(at, message, where + "/headers"))
+    for name, index in declared.items():
+        if operation.parameters[index].get("required") is True and name not in given:
+            message = f"{operation.operation_id} requires the header {name!r}"
+            problems.append(_Problem("/headers", message, where))
+    return problems
+
+
+def _signature_headers(given: JsonValue) -> dict[str, set[str]]:
+    """The signature header of every webhook trigger of a case, by the name of the trigger."""
+    found: dict[str, set[str]] = {}
+    manifests = given.get("manifests") if isinstance(given, dict) else None
+    for manifest in _objects(list(manifests.values()) if isinstance(manifests, dict) else None):
+        metadata, spec = manifest.get("metadata"), manifest.get("spec")
+        name = metadata.get("name") if isinstance(metadata, dict) else None
+        signature = spec.get("signature") if isinstance(spec, dict) else None
+        header = signature.get("header") if isinstance(signature, dict) else None
+        if manifest.get("kind") == "Trigger" and isinstance(name, str) and isinstance(header, str):
+            found.setdefault(name, set()).add(header.lower())
+    return found
+
+
+def _addressed_trigger(operation: Operation, request_path: str) -> str | None:
+    """The trigger a request names in its path, when its operation takes one."""
+    given = urlsplit(request_path).path.strip("/").split("/")
+    for part, segment in zip(operation.segments(), given, strict=False):
+        if part == "{trigger}":
+            return unquote(segment)
+    return None
+
+
 def _parameter_pointer(contract: Contract, operation: Operation, index: int) -> str:
     """The pointer of the schema of a parameter in the contract."""
     paths = cast("dict[str, Any]", contract.document["paths"])
@@ -157,7 +251,11 @@ def _lies_within(at: str, part: str) -> bool:
 
 
 def _request_findings(
-    contract: Contract, path: str, position: int, request: dict[str, JsonValue]
+    contract: Contract,
+    path: str,
+    position: int,
+    request: dict[str, JsonValue],
+    signatures: dict[str, set[str]],
 ) -> tuple[Operation | None, list[Finding]]:
     """Check a request against its operation.
 
@@ -171,6 +269,9 @@ def _request_findings(
         message = f"{method} {target} is no operation of the contract"
         return None, [Finding(path, Code.CASE_REQUEST_UNKNOWN, message, pointer=where)]
     problems = _parameter_problems(contract, operation, target, where)
+    trigger = _addressed_trigger(operation, target)
+    named: set[str] = signatures.get(trigger, set()) if trigger is not None else set()
+    problems.extend(_header_problems(contract, operation, request, named, where))
     pointer, required = _request_body_pointer(contract, operation)
     if "body" not in request:
         if required:
@@ -246,7 +347,7 @@ def _response_findings(
         base = pointer_of(["paths", operation.template, operation.method, "responses", key])
     schema_pointer = f"{base}/content/{JSON_MEDIA.replace('/', '~1')}/schema"
     label = f"{operation.operation_id} {key}"
-    place = _Expected(path, where, label, schema_pointer)
+    place = _Expected(path, where, label, schema_pointer, int(cast("int", status)))
     return _body_findings(contract, place, cast("dict[str, Any]", content), body)
 
 
@@ -258,6 +359,7 @@ class _Expected:
     where: str
     label: str
     schema_pointer: str
+    status: int
 
 
 def _body_findings(
@@ -297,6 +399,7 @@ def _body_findings(
             findings.append(
                 Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")
             )
+        findings.extend(_catalogue_findings(contract, place, listed))
     elif match == "schema":
         try:
             Draft202012Validator.check_schema(cast("Any", body.get("schema")))
@@ -304,6 +407,30 @@ def _body_findings(
             message = f"the schema of the body is not a JSON Schema 2020-12: {error.message}"
             findings.append(
                 Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body/schema")
+            )
+    return findings
+
+
+def _catalogue_findings(contract: Contract, place: _Expected, listed: JsonValue) -> list[Finding]:
+    """Each code of the control API under the status, and at the pointer, its catalogue fixes."""
+    findings: list[Finding] = []
+    for index, item in enumerate(listed if isinstance(listed, list) else []):
+        code = item.get("code") if isinstance(item, dict) else None
+        if not isinstance(item, dict) or not isinstance(code, str):
+            continue
+        status, pointer = contract.code_status(code)
+        where = f"{place.where}/body/diagnostics/{index}"
+        if status is not None and status != place.status:
+            message = f"{code} is answered with {status}, not {place.status} (api/README.md)"
+            findings.append(
+                Finding(place.path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/code")
+            )
+        if pointer is not None and "source" not in item and item.get("pointer") != pointer:
+            message = (
+                f"{code} is reported at {pointer!r}, not {item.get('pointer')!r} (api/README.md)"
+            )
+            findings.append(
+                Finding(place.path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/pointer")
             )
     return findings
 
@@ -371,7 +498,9 @@ def check_http_case(
         )
     cited: list[str] = []
     for position, request in enumerate(requests):
-        operation, problems = _request_findings(contract, path, position, request)
+        operation, problems = _request_findings(
+            contract, path, position, request, _signature_headers(given)
+        )
         findings.extend(problems)
         if operation is None:
             continue

@@ -1,0 +1,13 @@
+{
+  "areas": {},
+  "codes": {
+    "PGA003": {
+      "title": "Run has ended",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga003",
+      "status": 200,
+      "pointer": "/path/runId"
+    }
+  }
+}

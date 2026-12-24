@@ -1,0 +1,25 @@
+{
+  "areas": {
+    "A": {
+      "title": "A request to the control API that a host cannot carry out",
+      "definedIn": "api/README.md#the-catalogue"
+    }
+  },
+  "codes": {
+    "PGA001": {
+      "title": "Resource does not exist",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga001",
+      "status": 404
+    },
+    "PGA003": {
+      "title": "Run has ended",
+      "severity": "error",
+      "reportedBy": "engine",
+      "definedIn": "api/README.md#pga003",
+      "status": 409,
+      "pointer": "/path/runId"
+    }
+  }
+}

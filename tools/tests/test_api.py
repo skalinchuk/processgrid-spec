@@ -10,6 +10,7 @@ import pytest
 
 from pgspec.api import (
     CONTRACT_PATH,
+    REGISTRY_PATH,
     Contract,
     lint_contract,
     load_contract,
@@ -210,3 +211,31 @@ def test_the_command_fails_on_a_missing_contract(
     assert status == 1
     assert "PGO001" in output
     assert "0 operations" in output.splitlines()[-1]
+
+
+def test_the_codes_of_the_control_api_are_read_from_the_registry(
+    repository_schemas: SchemaSet,
+) -> None:
+    report = run_api(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT), repository_schemas)
+    assert report.codes >= 12
+    assert f"{report.codes} codes of the control API with a status" in report.summary()
+
+
+@pytest.mark.parametrize("registry", [None, "a: [\n", "codes: {}\n", "- a list\n"])
+def test_a_registry_without_the_codes_of_the_control_api_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, registry: str | None
+) -> None:
+    (tmp_path / "api").mkdir()
+    (tmp_path / CONTRACT_PATH).write_bytes((REPOSITORY_ROOT / CONTRACT_PATH).read_bytes())
+    files = [CONTRACT_PATH]
+    if registry is not None:
+        (tmp_path / "schemas" / "common").mkdir(parents=True)
+        (tmp_path / REGISTRY_PATH).write_text(registry, encoding="utf-8")
+        files.append(REGISTRY_PATH)
+    report = run_api(tmp_path, files, repository_schemas)
+    print(f"{report.codes} codes of the control API read")  # noqa: T201 - the count
+    assert report.codes == 0
+    assert any(
+        finding.path == REGISTRY_PATH and finding.code == Code.API_MISSING
+        for finding in report.findings
+    )
