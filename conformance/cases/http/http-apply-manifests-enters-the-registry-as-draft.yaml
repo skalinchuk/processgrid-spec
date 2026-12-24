@@ -5,6 +5,8 @@ title: An applied process enters the registry as draft
 description: A new version of a process is applied on its own. It enters the registry in the state draft, with the digest of the manifest, and the result has no diagnostics.
 tags:
   - registry
+rules:
+  - H-LIFE-1
 given:
   manifests:
     environments/staging.yaml:

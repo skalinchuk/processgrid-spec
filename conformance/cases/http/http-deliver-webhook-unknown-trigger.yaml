@@ -6,6 +6,8 @@ description: The environment holds no trigger courier-return.
 tags:
   - triggers
   - webhooks
+rules:
+  - H-TRIG-6
 given:
   manifests:
     environments/staging.yaml:

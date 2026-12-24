@@ -121,6 +121,11 @@ def _generate(arguments: argparse.Namespace, root: Path) -> int:
     except (GenerationError, PairError) as error:
         print(f"pgspec generate: {error}", file=sys.stderr)  # noqa: T201 - the error is the output
         return EXIT_FINDINGS
+    rules, cited, engine_tested = generated.host_rules
+    print(  # noqa: T201 - the count is part of the output of this program
+        f"pgspec generate: {rules} host rules; {cited} cited by http cases; "
+        f"{engine_tested} engine-tested"
+    )
     if arguments.check:
         differing = differences(generated, root)
         for line in differing:

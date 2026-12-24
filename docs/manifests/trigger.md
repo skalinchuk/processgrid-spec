@@ -50,7 +50,7 @@ target:
 
 Each type defines a **context**: the value of the scope [`trigger`](../../profiles/expression-cel.md#scopes) in the expressions of the trigger, which describes the event that fired. `trigger` is the only scope visible in a trigger.
 
-`input` is the input of the run: a value whose strings may hold expressions over `trigger`. Without `input`, the input of the run is the `payload` of the context, for a type whose context has one, and the empty object otherwise. For `api` and `manual` the caller gives the input of the process directly, and they have no `input`.
+`input` is the input of the run: a value whose strings may hold expressions over `trigger` ([H-TRIG-4](../../semantics/host/triggers.md#firing-and-the-run-it-starts)). When a trigger fires and what run it starts are defined in [Trigger dispatch](../../semantics/host/triggers.md). Without `input`, the input of the run is the `payload` of the context, for a type whose context has one, and the empty object otherwise. For `api` and `manual` the caller gives the input of the process directly, and they have no `input`.
 
 | Type | Context |
 | --- | --- |
@@ -79,7 +79,7 @@ A run starts when a caller calls the endpoint that the environment exposes for t
 - `async`: the call is answered at once with the identifier of the run. The caller polls for the result with that identifier, or gives a callback URL with the call, to which the result is posted when the run ends.
 - `streaming`: the call is answered with a stream of server-sent events that report the progress of the run and end with its result.
 
-A call whose body does not have the input type of the process is rejected and starts no run.
+What a host answers in each mode, the callback, the timeout, and a body that does not have the input type of the process are defined in [H-TRIG-7](../../semantics/host/triggers.md#api) to [H-TRIG-12](../../semantics/host/triggers.md#api).
 
 ### `webhook`
 
@@ -93,7 +93,7 @@ A run starts when another system posts a request to a URL that the environment g
 
 The `filter` reads `trigger.payload` with the declared `payload` type, so it is evaluated only for a request that has been verified and whose body has that type; a request for which it is false starts no run, as an event of the other types does. Schema: the member `filter` of [`triggers/webhook.schema.json`](../../schemas/triggers/webhook.schema.json), as for `event`, `state` and `channel`.
 
-With `scheme: hmac` the request carries an HMAC of its exact body, computed with `algorithm` (`sha256` or `sha512`) and the shared `secret`, a [secret reference](common.md#secret-references), in the header `header`, written in `encoding` (`hex`, the default, or `base64`) after an optional `prefix`. An engine MUST compare the signature in constant time and MUST reject a request whose signature does not verify, before it reads the body any further. `scheme: none` accepts requests without verification; it exists so that an unsigned webhook is a stated choice and never an omission. A request that is rejected starts no run and is answered with an error.
+With `scheme: hmac` the request carries an HMAC of its exact body, computed with `algorithm` (`sha256` or `sha512`) and the shared `secret`, a [secret reference](common.md#secret-references), in the header `header`, written in `encoding` (`hex`, the default, or `base64`) after an optional `prefix`. `scheme: none` accepts requests without verification; it exists so that an unsigned webhook is a stated choice and never an omission. How a host verifies a request, in which order it checks the signature, the payload and the filter, and what it answers are defined in [H-TRIG-13](../../semantics/host/triggers.md#webhook) to [H-TRIG-18](../../semantics/host/triggers.md#webhook).
 
 ### `schedule`
 
@@ -110,13 +110,13 @@ A run starts at the times of a schedule. Schema: [`triggers/schedule.schema.json
 
 The forms of `schedule`:
 
-- `{type: cron, cron: <expression>}` fires at the times the cron expression matches in `timeZone`. A cron expression has five fields separated by single spaces — minute (0–59), hour (0–23), day of the month (1–31), month (1–12) and day of the week (0–6, Sunday being 0) — and each field is `*`, a number, a range `a-b`, a list of these separated by `,`, or `*` or a range followed by a step `/n`. When both the day of the month and the day of the week are restricted, a day matches when either matches. A local time that a change to daylight saving time skips fires at the first instant after the gap; a local time that occurs twice fires at its first occurrence only.
+- `{type: cron, cron: <expression>}` fires at the times the cron expression matches in `timeZone`. A cron expression has five fields separated by single spaces — minute (0–59), hour (0–23), day of the month (1–31), month (1–12) and day of the week (0–6, Sunday being 0) — and each field is `*`, a number, a range `a-b`, a list of these separated by `,`, or `*` or a range followed by a step `/n`. When both the day of the month and the day of the week are restricted, a day matches when either matches. How local times become instants across a change to or from daylight saving time is defined in [H-TRIG-19](../../semantics/host/triggers.md#schedule) to [H-TRIG-22](../../semantics/host/triggers.md#schedule), with a table of worked instants.
 - `{type: interval, interval: <duration>}` fires every interval, the first time one interval after the trigger is enabled.
 - `{type: once, at: <timestamp>}` fires once at that RFC 3339 date and time with an offset.
 
 The schema rejects a schedule with more than one form, such as a `cron` beside an `interval`.
 
-`jitter` delays each firing by a random duration from zero up to `jitter`; the random value enters the run as an event, like every other random value. `catchUp` decides what happens to the firings that were missed while the trigger could not fire, for example while the engine was stopped: `skip` drops them, `one` starts one run for all of them, with the context of the latest, and `all` starts one run for each, in order. `overlap` decides what happens when the trigger fires while a run it started earlier has not ended: `skip` drops the firing, `allow` starts the run anyway, `queue` starts it when the earlier run ends, keeping at most one waiting firing, and `replace` cancels the earlier run and starts the new one.
+`jitter` delays each firing by a random duration from zero up to `jitter` ([H-TRIG-25](../../semantics/host/triggers.md#schedule)). `catchUp` decides what happens to the firings that were missed while the trigger could not fire, for example while the engine was stopped: `skip` drops them, `one` starts one run for all of them, with the context of the latest, and `all` starts one run for each, in order. `overlap` decides what happens when the trigger fires while a run it started earlier has not ended: `skip` drops the firing, `allow` starts the run anyway, `queue` starts it when the earlier run ends, keeping at most one waiting firing, and `replace` cancels the earlier run and starts the new one. The rules are [H-TRIG-23](../../semantics/host/triggers.md#schedule) to [H-TRIG-27](../../semantics/host/triggers.md#schedule).
 
 ### `event`
 
@@ -128,7 +128,7 @@ A run starts when a message that passes the filter arrives on a topic of the env
 | `payload` | no | The type of the payload; a message whose payload does not have it starts no run. |
 | `filter`, `input` | no | See above. |
 
-A message starts at most one run of a trigger, even when it is delivered more than once: the identifier of the message is the key.
+A message starts at most one run of a trigger, even when it is delivered more than once: the identifier of the message is the key ([H-TRIG-28](../../semantics/host/triggers.md#event), [H-TRIG-29](../../semantics/host/triggers.md#event)).
 
 ### `condition`
 
@@ -144,7 +144,7 @@ A source is polled at an interval, and a run starts when a condition over the po
 | `cooldown` | no | The shortest time between two firings. |
 | `input` | no | See above. |
 
-The trigger is **armed** when it is enabled. An armed trigger fires when the condition has been true at every poll for at least `debounce`, and is then **disarmed**. With `rearm: when-false` it is armed again at the first poll at which the condition is false, so that it fires once for each change from false to true; with `rearm: never` it fires once only. `cooldown` keeps a re-armed trigger from firing again before that time has passed since it last fired. A poll whose skill fails changes nothing: the condition is neither true nor false at it.
+The trigger is **armed** when it is enabled. An armed trigger fires when the condition has been true at every poll for at least `debounce`, and is then **disarmed**. With `rearm: when-false` it is armed again at the first poll at which the condition is false, so that it fires once for each change from false to true; with `rearm: never` it fires once only. `cooldown` keeps a re-armed trigger from firing again before that time has passed since it last fired. A poll whose skill fails changes nothing: the condition is neither true nor false at it. The rules are [H-TRIG-30](../../semantics/host/triggers.md#condition) to [H-TRIG-34](../../semantics/host/triggers.md#condition).
 
 ### `state`
 
@@ -164,7 +164,7 @@ A run starts when a lifecycle event of a run, a step or a task of another proces
 | `step-completed`, `step-failed` | a step completes or fails after its last attempt |
 | `task-created`, `task-overdue`, `task-answered` | the task of a `human` step is created, passes its due time or is answered |
 
-Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers).
+Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers), and when the trigger fires in [H-TRIG-35](../../semantics/host/triggers.md#state).
 
 ### `channel`
 
@@ -187,7 +187,7 @@ input:
 
 ### `manual`
 
-A run starts when a person starts it. The engine generates a form from the input type of the process, and the answer is the input of the run. `allowed` lists the users and groups who may start it, in the form `user:<id>` or `group:<id>` of the assignees of a [`human` step](process.md#human); without it, whoever the environment permits to start runs of the process may. Schema: [`triggers/manual.schema.json`](../../schemas/triggers/manual.schema.json).
+A run starts when a person starts it. The engine generates a form from the input type of the process, and the answer is the input of the run. `allowed` lists the users and groups who may start it, in the form `user:<id>` or `group:<id>` of the assignees of a [`human` step](process.md#human); without it, whoever the environment permits to start runs of the process may ([H-TRIG-36](../../semantics/host/triggers.md#manual)). Schema: [`triggers/manual.schema.json`](../../schemas/triggers/manual.schema.json).
 
 ## Trigger types of packages
 

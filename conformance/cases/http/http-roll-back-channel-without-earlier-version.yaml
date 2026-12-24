@@ -5,6 +5,8 @@ title: A channel without an earlier version cannot be rolled back
 description: The channel canary of sample-intake has been moved once, from no version. The rollback is rejected with PGA008.
 tags:
   - channels
+rules:
+  - H-GATE-5
 given:
   manifests:
     environments/staging.yaml:

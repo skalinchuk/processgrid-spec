@@ -5,6 +5,8 @@ title: A rollback moves a channel to the version before its latest move
 description: The channel stable of sample-intake was moved from 1.0.0 to 1.1.0. Rolling it back points it to 1.0.0 again.
 tags:
   - channels
+rules:
+  - H-GATE-5
 given:
   manifests:
     environments/staging.yaml:

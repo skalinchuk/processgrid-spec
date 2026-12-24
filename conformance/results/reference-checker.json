@@ -2442,12 +2442,27 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-apply-manifests-identical-version-is-a-no-op",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-apply-manifests-manifest-violates-its-schema",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-apply-manifests-new-version-stays-draft",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-apply-manifests-not-authenticated",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-apply-manifests-other-content-same-version-applies-nothing",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2507,6 +2522,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-call-api-trigger-sync-past-its-timeout",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-cancel-run",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2562,6 +2582,31 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-deliver-webhook-secret-not-in-the-store",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signature-checked-before-the-body",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signature-without-its-prefix",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signed-in-upper-case-hex",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-signed-starts-a-run",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-deliver-webhook-starts-a-run",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2577,12 +2622,22 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-deliver-webhook-wrong-signature",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-get-channel",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
       "id": "http-get-channel-does-not-exist",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-get-channel-pointer-stands-after-the-policy-changed",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2717,7 +2772,47 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-move-channel-environment-independent-result-counts-anywhere",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-environment-result-counts-only-there",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-latest-result-counts",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-promotes-when-the-gates-pass",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-promotion-refused-when-a-gate-failed",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-result-of-another-digest-does-not-count",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-move-channel-to-a-draft",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-verified-refused-where-unreleased-not-allowed",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-verified-where-unreleased-allowed",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2733,6 +2828,26 @@
     },
     {
       "id": "http-roll-back-channel-does-not-exist",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-roll-back-channel-keeps-the-pins-of-a-running-run",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-roll-back-channel-refused-when-the-policy-is-not-satisfied",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-roll-back-channel-to-a-retired-version-refused",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-roll-back-channel-twice-returns-to-where-it-started",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2772,6 +2887,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-transition-version-breaking-change-not-released",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-transition-version-deprecates-a-released-version",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2782,12 +2902,57 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-transition-version-draft-with-a-static-error-stays-draft",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-transition-version-not-allowed",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-transition-version-not-authenticated-changes-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-not-verified-without-a-passing-gate",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-releases-a-compatible-version",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-retire-refused-while-a-channel-points",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-retired-is-final",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-retired-version-keeps-its-runs",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-transition-version-unknown-state",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-validates-a-draft",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-verifies-when-a-policy-is-satisfied",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -5758,10 +5923,10 @@
     }
   ],
   "totals": {
-    "cases": 1232,
+    "cases": 1265,
     "pass": 410,
     "fail": 0,
-    "skip": 822,
+    "skip": 855,
     "error": 0
   }
 }

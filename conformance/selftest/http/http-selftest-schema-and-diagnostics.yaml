@@ -15,12 +15,20 @@ given:
         to: 1.0.0
         at: "2026-01-01T00:00:00Z"
         by: user:selftest
+    gateResults:
+      - digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+        gate: static
+        passed: true
+        environment: selftest
+        at: "2026-01-01T00:00:00Z"
   environments:
     - name: selftest
       secrets:
         - selftest/fictional-secret
       principals:
         - user:selftest
+      secretValues:
+        selftest/fictional-secret: fictional-value
   requests:
     - method: POST
       path: /selftest/fictional?fictional=1

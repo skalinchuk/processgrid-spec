@@ -239,11 +239,12 @@ def test_the_generator_maps_every_operation_to_its_cases(tmp_path: Path) -> None
 
 
 def test_the_generator_fails_on_an_operation_with_fewer_than_two_cases(tmp_path: Path) -> None:
-    root = suite_copy(tmp_path, lambda name: not name.startswith("http-get-version"))
+    # Only the cases named http-cancel-run* send a request to cancelRun.
+    root = suite_copy(tmp_path, lambda name: not name.startswith("http-cancel-run"))
     from pgspec.generate import _suite  # pyright: ignore[reportPrivateUsage]  # noqa: PLC0415
 
     files = list_files(root)
-    with pytest.raises(GenerationError, match="getVersion"):
+    with pytest.raises(GenerationError, match="cancelRun"):
         generated_operations(root, files, _suite(root, files, None))
 
 

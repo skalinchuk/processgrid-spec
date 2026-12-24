@@ -38,6 +38,11 @@ CHECKER_REASON = (
 )
 
 _RULE = re.compile(r"^\*\*([ECI]-[A-Z]+-[0-9]+)\.", re.MULTILINE)
+# The rules of the host, in the chapters under semantics/host/.
+_HOST_RULE = re.compile(r"^\*\*(H-[A-Z]+-[0-9]+)\.", re.MULTILINE)
+# The table of the rules no request shows follows this marker in a chapter of the host.
+ENGINE_TESTED_MARKER = "<!-- engine-tested -->"
+_ENGINE_TESTED_ROW = re.compile(r"^\| `(H-[A-Z]+-[0-9]+)` \| (.*?) \|$")
 _AREA_ORDER = {"S": 0, "V": 1, "X": 2}
 # Keywords whose value maps names to schemas: the names are not keywords.
 _NAME_MAPS = ("properties", "$defs", "patternProperties", "dependentSchemas")
@@ -74,6 +79,123 @@ def rule_identifiers(chapters: dict[str, str]) -> dict[str, str]:
         for identifier in _RULE.findall(chapters[path]):
             found.setdefault(identifier, path)
     return found
+
+
+def host_rule_identifiers(chapters: dict[str, str]) -> dict[str, str]:
+    """Return every numbered rule of the host, by identifier, with the chapter it is in."""
+    found: dict[str, str] = {}
+    for path in sorted(chapters):
+        for identifier in _HOST_RULE.findall(chapters[path]):
+            found.setdefault(identifier, path)
+    return found
+
+
+@dataclass(frozen=True)
+class EngineTested:
+    """The rules of the host that no request shows, each with its reason, and the problems."""
+
+    reasons: dict[str, str]
+    problems: list[str]
+
+
+def engine_tested_rules(chapters: dict[str, str]) -> EngineTested:
+    """Read the tables of the rules no request shows from the chapters of the host.
+
+    A table is the run of table rows that follows the marker, after its header and its
+    rule line. A row names one rule and gives a reason that is not empty; a rule listed
+    twice is a problem.
+    """
+    reasons: dict[str, str] = {}
+    problems: list[str] = []
+    for path in sorted(chapters):
+        text = chapters[path]
+        if ENGINE_TESTED_MARKER not in text:
+            continue
+        lines = text.split(ENGINE_TESTED_MARKER, 1)[1].strip("\n").splitlines()
+        rows = 0
+        for line in lines[2:]:
+            if not line.startswith("|"):
+                break
+            match = _ENGINE_TESTED_ROW.match(line)
+            if match is None or not match.group(2).strip():
+                problems.append(f"{path}: a row of the rules no request shows is malformed: {line}")
+                continue
+            rows += 1
+            identifier, reason = match.group(1), match.group(2).strip()
+            if identifier in reasons:
+                problems.append(f"{path}: {identifier} is listed twice as engine-tested")
+            reasons[identifier] = reason
+        if rows == 0:
+            problems.append(f"{path}: the table of the rules no request shows is empty")
+    return EngineTested(reasons, problems)
+
+
+def host_rule_problems(
+    rules: dict[str, str], engine_tested: EngineTested, citing: dict[str, list[str]]
+) -> list[str]:
+    """Return what keeps the host rules from being accounted for.
+
+    Every rule of the host is either cited by an http case or listed, with its reason, as
+    tested by an engine of its own; never both and never neither. A rule cited or listed
+    that no chapter defines is a problem too, and so is a semantics without host rules.
+    """
+    problems = list(engine_tested.problems)
+    if not rules:
+        problems.append("the semantics define no rule of the host")
+    for rule in sorted(rules, key=_rule_order):
+        cited, listed = rule in citing, rule in engine_tested.reasons
+        if cited and listed:
+            cases = ", ".join(sorted(citing[rule]))
+            problems.append(f"{rule} is cited by http cases ({cases}) and listed as engine-tested")
+        elif not cited and not listed:
+            problems.append(f"{rule} is cited by no http case and not listed as engine-tested")
+    for rule in sorted(set(engine_tested.reasons) - set(rules)):
+        problems.append(f"{rule} is listed as engine-tested but defined nowhere")
+    for rule in sorted(set(citing) - set(rules)):
+        cases = ", ".join(sorted(citing[rule]))
+        problems.append(f"{rule} is cited by http cases ({cases}) but defined nowhere")
+    return problems
+
+
+def http_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
+    """Map every rule of the host that an http case cites to the cases that cite it."""
+    citing: dict[str, list[str]] = {}
+    for case in cases:
+        if case.kind != "http":
+            continue
+        for rule in case.rules:
+            if rule.startswith("H-"):
+                citing.setdefault(rule, []).append(case.identifier)
+    return citing
+
+
+def host_rules_section(
+    rules: dict[str, str], engine_tested: EngineTested, citing: dict[str, list[str]]
+) -> str:
+    """Return the section of the report on the rules of the host."""
+    ordered = sorted(rules, key=_rule_order)
+    cited = [rule for rule in ordered if rule in citing]
+    lines = [
+        "## Host rules",
+        "",
+        "Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the "
+        "http cases that cite it in their `rules`, or, for a rule that no request to the "
+        "control API can show, the reason its chapter gives. `pgspec generate` fails when a "
+        "rule is in neither list or in both. "
+        f"Cited: {_percent(len(cited), len(ordered))}; engine-tested: "
+        f"{len(ordered) - len(cited)}.",
+        "",
+        "| Rule | Defined in | Http cases |",
+        "| --- | --- | --- |",
+    ]
+    for rule in ordered:
+        if rule in citing:
+            listed = _ids(citing[rule])
+        else:
+            reason = engine_tested.reasons.get(rule, "").replace("|", "\\|")
+            listed = f"engine-tested: {reason}"
+        lines.append(f"| `{rule}` | [{rules[rule]}](../{rules[rule]}) | {listed} |")
+    return "\n".join(lines) + "\n"
 
 
 def _rule_order(identifier: str) -> tuple[str, str, int]:

@@ -476,7 +476,16 @@ in a fixed order, so that the same tree always gives the same text:
   `skip` with the reason for every other case;
 - `conformance/COVERAGE.md`, the coverage report (`src/pgspec/coverage.py`). It discovers
   the cases of every type and the rule identifiers of `semantics/`; nothing in it is
-  listed by hand except the reasons why an engine-specific code has no case.
+  listed by hand except the reasons why an engine-specific code has no case. Its section
+  on the rules of the host lists, for every rule `H-...` of `semantics/host/`, the http
+  cases that cite it, or the reason from the table that follows the marker
+  `<!-- engine-tested -->` in its chapter. Generation fails when a rule of the host is
+  cited by no http case and not in that table, is in both, when the table names a rule
+  no chapter defines or an http case cites one, when a row of the table is malformed or
+  the table is empty, and when the semantics define no rule of the host.
+
+Every run prints the number of rules of the host, how many http cases cite and how many
+are engine-tested.
 
 ```sh
 uv run --project tools pgspec generate               # write them into the repository

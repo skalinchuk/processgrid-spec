@@ -5,6 +5,8 @@ title: A call whose input does not have the input type starts no run
 description: The body of the call has no sampleId. The call is rejected at the body, and no run is started.
 tags:
   - triggers
+rules:
+  - H-TRIG-7
 given:
   manifests:
     environments/staging.yaml:

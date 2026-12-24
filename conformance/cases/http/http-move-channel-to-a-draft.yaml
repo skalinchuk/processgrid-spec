@@ -5,6 +5,8 @@ title: A channel cannot point to a draft version
 description: The version 1.2.0 is a draft. The move is rejected with PGV063 at the version it asks for, and the channel keeps its pointer.
 tags:
   - channels
+rules:
+  - H-GATE-3
 given:
   manifests:
     environments/staging.yaml:

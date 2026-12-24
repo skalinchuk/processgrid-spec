@@ -5,6 +5,8 @@ title: A streaming call answers with a stream of events
 description: The trigger label-stream streams the events of the run as server-sent events.
 tags:
   - triggers
+rules:
+  - H-TRIG-11
 given:
   manifests:
     environments/staging.yaml:
