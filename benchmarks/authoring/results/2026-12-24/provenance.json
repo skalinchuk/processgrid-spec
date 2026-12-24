@@ -1,0 +1,18 @@
+{
+  "checker": {
+    "backend": "processgrid",
+    "engine": {
+      "name": "processgrid",
+      "sha256": "e3ec041d23bc17f0846c3e23b4960a9aca3f7dd707d762b8a8efd98bc717de82",
+      "source": "wheel",
+      "timeout": 5.0,
+      "version": "0.1.0a1"
+    },
+    "languages": [
+      "cel"
+    ]
+  },
+  "format": 1,
+  "recorded": "at-start",
+  "tree": "11ed22e05a645117c717ffa0b8aefc308cf78b08"
+}

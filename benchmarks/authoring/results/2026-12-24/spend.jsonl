@@ -1,0 +1,699 @@
+{"at": "2026-12-24T09:36:57+00:00", "carried_usd": 0.0, "kind": "open"}
+{"at": "2026-12-24T09:36:57+00:00", "attempt": 1, "id": 1, "input_tokens": 23240, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-drift-gate", "usd": 0.82592}
+{"at": "2026-12-24T09:37:11+00:00", "id": 1, "input_tokens": 8698, "kind": "settle", "output_tokens": 1551, "usd": 0.131624}
+{"at": "2026-12-24T09:37:11+00:00", "attempt": 1, "id": 2, "input_tokens": 27483, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-drift-gate", "usd": 0.859864}
+{"at": "2026-12-24T09:37:17+00:00", "id": 2, "input_tokens": 10252, "kind": "settle", "output_tokens": 640, "usd": 0.107616}
+{"at": "2026-12-24T09:37:17+00:00", "attempt": 1, "id": 3, "input_tokens": 23240, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-add-drift-gate", "usd": 0.010324}
+{"at": "2026-12-24T09:37:22+00:00", "id": 3, "input_tokens": 8698, "kind": "settle", "output_tokens": 932, "usd": 0.001336}
+{"at": "2026-12-24T09:37:22+00:00", "attempt": 1, "id": 4, "input_tokens": 27528, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "change-add-drift-gate", "usd": 0.010753}
+{"at": "2026-12-24T09:37:26+00:00", "id": 4, "input_tokens": 10262, "kind": "settle", "output_tokens": 880, "usd": 0.001466}
+{"at": "2026-12-24T09:37:26+00:00", "attempt": 1, "id": 5, "input_tokens": 23248, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-drift-gate", "usd": 0.825984}
+{"at": "2026-12-24T09:37:31+00:00", "id": 5, "input_tokens": 6012, "kind": "settle", "output_tokens": 158, "usd": 0.054416}
+{"at": "2026-12-24T09:37:31+00:00", "attempt": 1, "id": 6, "input_tokens": 27199, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-drift-gate", "usd": 0.857592}
+{"at": "2026-12-24T09:37:36+00:00", "id": 6, "input_tokens": 7015, "kind": "settle", "output_tokens": 147, "usd": 0.062}
+{"at": "2026-12-24T09:37:36+00:00", "attempt": 1, "id": 7, "input_tokens": 23245, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-add-drift-gate", "usd": 0.010325}
+{"at": "2026-12-24T09:37:53+00:00", "id": 7, "input_tokens": 6012, "kind": "settle", "output_tokens": 2173, "usd": 0.001688}
+{"at": "2026-12-24T09:37:53+00:00", "attempt": 1, "id": 8, "input_tokens": 27556, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "change-add-drift-gate", "usd": 0.010756}
+{"at": "2026-12-24T09:37:56+00:00", "id": 8, "input_tokens": 7097, "kind": "settle", "output_tokens": 319, "usd": 0.000869}
+{"at": "2026-12-24T09:37:56+00:00", "attempt": 1, "id": 9, "input_tokens": 29173, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "change-add-drift-gate", "usd": 0.010917}
+{"at": "2026-12-24T09:37:59+00:00", "id": 9, "input_tokens": 7492, "kind": "settle", "output_tokens": 181, "usd": 0.00084}
+{"at": "2026-12-24T09:37:59+00:00", "attempt": 1, "id": 10, "input_tokens": 23248, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-drift-gate", "usd": 0.412992}
+{"at": "2026-12-24T09:38:20+00:00", "id": 10, "input_tokens": 6399, "kind": "settle", "output_tokens": 1786, "usd": 0.061316}
+{"at": "2026-12-24T09:38:20+00:00", "attempt": 1, "id": 11, "input_tokens": 26195, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-drift-gate", "usd": 0.42478}
+{"at": "2026-12-24T09:38:32+00:00", "id": 11, "input_tokens": 7232, "kind": "settle", "output_tokens": 293, "usd": 0.034788}
+{"at": "2026-12-24T09:38:32+00:00", "attempt": 1, "id": 12, "input_tokens": 23248, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-add-drift-gate", "usd": 0.046974}
+{"at": "2026-12-24T09:38:33+00:00", "id": 12, "input_tokens": 6407, "kind": "settle", "output_tokens": 168, "usd": 0.002342}
+{"at": "2026-12-24T09:38:33+00:00", "attempt": 1, "id": 13, "input_tokens": 27440, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "change-add-drift-gate", "usd": 0.048232}
+{"at": "2026-12-24T09:38:35+00:00", "id": 13, "input_tokens": 7601, "kind": "settle", "output_tokens": 165, "usd": 0.002693}
+{"at": "2026-12-24T09:38:35+00:00", "attempt": 1, "id": 14, "input_tokens": 29977, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "change-add-drift-gate", "usd": 0.048993}
+{"at": "2026-12-24T09:38:36+00:00", "id": 14, "input_tokens": 8332, "kind": "settle", "output_tokens": 164, "usd": 0.00291}
+{"at": "2026-12-24T09:38:36+00:00", "attempt": 1, "id": 15, "input_tokens": 21168, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-payment-approval", "usd": 0.809344}
+{"at": "2026-12-24T09:39:00+00:00", "id": 15, "input_tokens": 7851, "kind": "settle", "output_tokens": 2654, "usd": 0.168968}
+{"at": "2026-12-24T09:39:01+00:00", "attempt": 1, "id": 16, "input_tokens": 24583, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-payment-approval", "usd": 0.836664}
+{"at": "2026-12-24T09:39:10+00:00", "id": 16, "input_tokens": 9027, "kind": "settle", "output_tokens": 1098, "usd": 0.116136}
+{"at": "2026-12-24T09:39:11+00:00", "attempt": 1, "id": 17, "input_tokens": 21168, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-add-payment-approval", "usd": 0.010117}
+{"at": "2026-12-24T09:39:21+00:00", "id": 17, "input_tokens": 7851, "kind": "settle", "output_tokens": 2669, "usd": 0.00212}
+{"at": "2026-12-24T09:39:21+00:00", "attempt": 1, "id": 18, "input_tokens": 25184, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "change-add-payment-approval", "usd": 0.010518}
+{"at": "2026-12-24T09:39:26+00:00", "id": 18, "input_tokens": 9240, "kind": "settle", "output_tokens": 1201, "usd": 0.001525}
+{"at": "2026-12-24T09:39:26+00:00", "attempt": 1, "id": 19, "input_tokens": 21176, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-payment-approval", "usd": 0.809408}
+{"at": "2026-12-24T09:39:34+00:00", "id": 19, "input_tokens": 5460, "kind": "settle", "output_tokens": 551, "usd": 0.06572}
+{"at": "2026-12-24T09:39:34+00:00", "attempt": 1, "id": 20, "input_tokens": 25180, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-payment-approval", "usd": 0.84144}
+{"at": "2026-12-24T09:39:41+00:00", "id": 20, "input_tokens": 6402, "kind": "settle", "output_tokens": 531, "usd": 0.072456}
+{"at": "2026-12-24T09:39:41+00:00", "attempt": 1, "id": 21, "input_tokens": 21173, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-add-payment-approval", "usd": 0.010117}
+{"at": "2026-12-24T09:39:50+00:00", "id": 21, "input_tokens": 5460, "kind": "settle", "output_tokens": 1140, "usd": 0.001116}
+{"at": "2026-12-24T09:39:50+00:00", "attempt": 1, "id": 22, "input_tokens": 24526, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "change-add-payment-approval", "usd": 0.010453}
+{"at": "2026-12-24T09:39:54+00:00", "id": 22, "input_tokens": 6247, "kind": "settle", "output_tokens": 583, "usd": 0.000916}
+{"at": "2026-12-24T09:39:55+00:00", "attempt": 1, "id": 23, "input_tokens": 21176, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-payment-approval", "usd": 0.404704}
+{"at": "2026-12-24T09:40:22+00:00", "id": 23, "input_tokens": 5780, "kind": "settle", "output_tokens": 2951, "usd": 0.08214}
+{"at": "2026-12-24T09:40:22+00:00", "attempt": 1, "id": 24, "input_tokens": 25246, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-payment-approval", "usd": 0.420984}
+{"at": "2026-12-24T09:40:31+00:00", "id": 24, "input_tokens": 6878, "kind": "settle", "output_tokens": 735, "usd": 0.042212}
+{"at": "2026-12-24T09:40:31+00:00", "attempt": 1, "id": 25, "input_tokens": 21176, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-add-payment-approval", "usd": 0.046353}
+{"at": "2026-12-24T09:40:33+00:00", "id": 25, "input_tokens": 5789, "kind": "settle", "output_tokens": 615, "usd": 0.003274}
+{"at": "2026-12-24T09:40:33+00:00", "attempt": 1, "id": 26, "input_tokens": 24554, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "change-add-payment-approval", "usd": 0.047366}
+{"at": "2026-12-24T09:40:34+00:00", "id": 26, "input_tokens": 6690, "kind": "settle", "output_tokens": 615, "usd": 0.003544}
+{"at": "2026-12-24T09:40:35+00:00", "attempt": 1, "id": 27, "input_tokens": 19600, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-qc-summary", "usd": 0.7968}
+{"at": "2026-12-24T09:40:42+00:00", "id": 27, "input_tokens": 7224, "kind": "settle", "output_tokens": 857, "usd": 0.092072}
+{"at": "2026-12-24T09:40:42+00:00", "attempt": 1, "id": 28, "input_tokens": 19600, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-add-qc-summary", "usd": 0.00996}
+{"at": "2026-12-24T09:40:47+00:00", "id": 28, "input_tokens": 7224, "kind": "settle", "output_tokens": 1141, "usd": 0.001293}
+{"at": "2026-12-24T09:40:47+00:00", "attempt": 1, "id": 29, "input_tokens": 19608, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-qc-summary", "usd": 0.796864}
+{"at": "2026-12-24T09:40:53+00:00", "id": 29, "input_tokens": 5063, "kind": "settle", "output_tokens": 364, "usd": 0.055064}
+{"at": "2026-12-24T09:40:53+00:00", "attempt": 1, "id": 30, "input_tokens": 19605, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-add-qc-summary", "usd": 0.009961}
+{"at": "2026-12-24T09:40:58+00:00", "id": 30, "input_tokens": 5063, "kind": "settle", "output_tokens": 519, "usd": 0.000766}
+{"at": "2026-12-24T09:40:58+00:00", "attempt": 1, "id": 31, "input_tokens": 19608, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-qc-summary", "usd": 0.398432}
+{"at": "2026-12-24T09:41:13+00:00", "id": 31, "input_tokens": 5338, "kind": "settle", "output_tokens": 1325, "usd": 0.047852}
+{"at": "2026-12-24T09:41:13+00:00", "attempt": 1, "id": 32, "input_tokens": 19608, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-add-qc-summary", "usd": 0.045882}
+{"at": "2026-12-24T09:41:14+00:00", "id": 32, "input_tokens": 5347, "kind": "settle", "output_tokens": 426, "usd": 0.002669}
+{"at": "2026-12-24T09:41:15+00:00", "attempt": 1, "id": 33, "input_tokens": 19101, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-retry-and-timeout", "usd": 0.792808}
+{"at": "2026-12-24T09:41:39+00:00", "id": 33, "input_tokens": 7143, "kind": "settle", "output_tokens": 2572, "usd": 0.160024}
+{"at": "2026-12-24T09:41:39+00:00", "attempt": 1, "id": 34, "input_tokens": 25571, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-retry-and-timeout", "usd": 0.844568}
+{"at": "2026-12-24T09:41:52+00:00", "id": 34, "input_tokens": 9516, "kind": "settle", "output_tokens": 1388, "usd": 0.131648}
+{"at": "2026-12-24T09:41:52+00:00", "attempt": 1, "id": 35, "input_tokens": 19101, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-add-retry-and-timeout", "usd": 0.00991}
+{"at": "2026-12-24T09:42:01+00:00", "id": 35, "input_tokens": 7143, "kind": "settle", "output_tokens": 2109, "usd": 0.001769}
+{"at": "2026-12-24T09:42:01+00:00", "attempt": 1, "id": 36, "input_tokens": 25048, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "change-add-retry-and-timeout", "usd": 0.010505}
+{"at": "2026-12-24T09:42:08+00:00", "id": 36, "input_tokens": 9327, "kind": "settle", "output_tokens": 1424, "usd": 0.001645}
+{"at": "2026-12-24T09:42:08+00:00", "attempt": 1, "id": 37, "input_tokens": 19109, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-retry-and-timeout", "usd": 0.792872}
+{"at": "2026-12-24T09:42:13+00:00", "id": 37, "input_tokens": 4946, "kind": "settle", "output_tokens": 369, "usd": 0.054328}
+{"at": "2026-12-24T09:42:14+00:00", "attempt": 1, "id": 38, "input_tokens": 23747, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-retry-and-timeout", "usd": 0.829976}
+{"at": "2026-12-24T09:42:19+00:00", "id": 38, "input_tokens": 6061, "kind": "settle", "output_tokens": 331, "usd": 0.061728}
+{"at": "2026-12-24T09:42:19+00:00", "attempt": 1, "id": 39, "input_tokens": 25566, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 2, "task": "change-add-retry-and-timeout", "usd": 0.844528}
+{"at": "2026-12-24T09:42:24+00:00", "id": 39, "input_tokens": 6484, "kind": "settle", "output_tokens": 304, "usd": 0.064032}
+{"at": "2026-12-24T09:42:24+00:00", "attempt": 1, "id": 40, "input_tokens": 19106, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-add-retry-and-timeout", "usd": 0.009911}
+{"at": "2026-12-24T09:42:42+00:00", "id": 40, "input_tokens": 4946, "kind": "settle", "output_tokens": 2293, "usd": 0.001641}
+{"at": "2026-12-24T09:42:42+00:00", "attempt": 1, "id": 41, "input_tokens": 22923, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "change-add-retry-and-timeout", "usd": 0.010292}
+{"at": "2026-12-24T09:42:47+00:00", "id": 41, "input_tokens": 5874, "kind": "settle", "output_tokens": 504, "usd": 0.000839}
+{"at": "2026-12-24T09:42:47+00:00", "attempt": 1, "id": 42, "input_tokens": 19109, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-retry-and-timeout", "usd": 0.396436}
+{"at": "2026-12-24T09:43:09+00:00", "id": 42, "input_tokens": 5198, "kind": "settle", "output_tokens": 2054, "usd": 0.061872}
+{"at": "2026-12-24T09:43:09+00:00", "attempt": 1, "id": 43, "input_tokens": 24480, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-retry-and-timeout", "usd": 0.41792}
+{"at": "2026-12-24T09:43:28+00:00", "id": 43, "input_tokens": 6669, "kind": "settle", "output_tokens": 1713, "usd": 0.060936}
+{"at": "2026-12-24T09:43:29+00:00", "attempt": 1, "id": 44, "input_tokens": 19109, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-add-retry-and-timeout", "usd": 0.045733}
+{"at": "2026-12-24T09:43:30+00:00", "id": 44, "input_tokens": 5206, "kind": "settle", "output_tokens": 332, "usd": 0.002392}
+{"at": "2026-12-24T09:43:30+00:00", "attempt": 1, "id": 45, "input_tokens": 24189, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "change-add-retry-and-timeout", "usd": 0.047257}
+{"at": "2026-12-24T09:43:31+00:00", "id": 45, "input_tokens": 6591, "kind": "settle", "output_tokens": 335, "usd": 0.002815}
+{"at": "2026-12-24T09:43:31+00:00", "attempt": 1, "id": 46, "input_tokens": 26568, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "change-add-retry-and-timeout", "usd": 0.04797}
+{"at": "2026-12-24T09:43:32+00:00", "id": 46, "input_tokens": 7209, "kind": "settle", "output_tokens": 340, "usd": 0.003013}
+{"at": "2026-12-24T09:43:32+00:00", "attempt": 1, "id": 47, "input_tokens": 28675, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 3, "task": "change-add-retry-and-timeout", "usd": 0.048602}
+{"at": "2026-12-24T09:43:33+00:00", "id": 47, "input_tokens": 7749, "kind": "settle", "output_tokens": 340, "usd": 0.003175}
+{"at": "2026-12-24T09:43:33+00:00", "attempt": 1, "id": 48, "input_tokens": 20376, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-storage-lookup-element", "usd": 0.803008}
+{"at": "2026-12-24T09:43:43+00:00", "id": 48, "input_tokens": 7500, "kind": "settle", "output_tokens": 1013, "usd": 0.10052}
+{"at": "2026-12-24T09:43:43+00:00", "attempt": 1, "id": 49, "input_tokens": 22405, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-storage-lookup-element", "usd": 0.81924}
+{"at": "2026-12-24T09:43:49+00:00", "id": 49, "input_tokens": 8173, "kind": "settle", "output_tokens": 748, "usd": 0.095304}
+{"at": "2026-12-24T09:43:49+00:00", "attempt": 1, "id": 50, "input_tokens": 20376, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-add-storage-lookup-element", "usd": 0.010038}
+{"at": "2026-12-24T09:43:55+00:00", "id": 50, "input_tokens": 7500, "kind": "settle", "output_tokens": 1403, "usd": 0.001452}
+{"at": "2026-12-24T09:43:55+00:00", "attempt": 1, "id": 51, "input_tokens": 22420, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "change-add-storage-lookup-element", "usd": 0.010242}
+{"at": "2026-12-24T09:44:01+00:00", "id": 51, "input_tokens": 8175, "kind": "settle", "output_tokens": 1309, "usd": 0.001472}
+{"at": "2026-12-24T09:44:01+00:00", "attempt": 1, "id": 52, "input_tokens": 20384, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-storage-lookup-element", "usd": 0.803072}
+{"at": "2026-12-24T09:44:06+00:00", "id": 52, "input_tokens": 5245, "kind": "settle", "output_tokens": 323, "usd": 0.05488}
+{"at": "2026-12-24T09:44:07+00:00", "attempt": 1, "id": 53, "input_tokens": 22383, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-storage-lookup-element", "usd": 0.819064}
+{"at": "2026-12-24T09:44:12+00:00", "id": 53, "input_tokens": 5704, "kind": "settle", "output_tokens": 321, "usd": 0.058472}
+{"at": "2026-12-24T09:44:12+00:00", "attempt": 1, "id": 54, "input_tokens": 20381, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-add-storage-lookup-element", "usd": 0.010038}
+{"at": "2026-12-24T09:44:17+00:00", "id": 54, "input_tokens": 5245, "kind": "settle", "output_tokens": 542, "usd": 0.000795}
+{"at": "2026-12-24T09:44:17+00:00", "attempt": 1, "id": 55, "input_tokens": 22380, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "change-add-storage-lookup-element", "usd": 0.010238}
+{"at": "2026-12-24T09:44:21+00:00", "id": 55, "input_tokens": 5704, "kind": "settle", "output_tokens": 459, "usd": 0.0008}
+{"at": "2026-12-24T09:44:21+00:00", "attempt": 1, "id": 56, "input_tokens": 20384, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-storage-lookup-element", "usd": 0.401536}
+{"at": "2026-12-24T09:44:35+00:00", "id": 56, "input_tokens": 5533, "kind": "settle", "output_tokens": 1520, "usd": 0.052532}
+{"at": "2026-12-24T09:44:36+00:00", "attempt": 1, "id": 57, "input_tokens": 22437, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "change-add-storage-lookup-element", "usd": 0.409748}
+{"at": "2026-12-24T09:44:44+00:00", "id": 57, "input_tokens": 6056, "kind": "settle", "output_tokens": 819, "usd": 0.040604}
+{"at": "2026-12-24T09:44:44+00:00", "attempt": 1, "id": 58, "input_tokens": 20384, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-add-storage-lookup-element", "usd": 0.046115}
+{"at": "2026-12-24T09:44:46+00:00", "id": 58, "input_tokens": 5539, "kind": "settle", "output_tokens": 369, "usd": 0.002584}
+{"at": "2026-12-24T09:44:46+00:00", "attempt": 1, "id": 59, "input_tokens": 19692, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-urgent-request-filter", "usd": 0.797536}
+{"at": "2026-12-24T09:44:53+00:00", "id": 59, "input_tokens": 7296, "kind": "settle", "output_tokens": 737, "usd": 0.087848}
+{"at": "2026-12-24T09:44:53+00:00", "attempt": 1, "id": 60, "input_tokens": 19692, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-add-urgent-request-filter", "usd": 0.009969}
+{"at": "2026-12-24T09:44:57+00:00", "id": 60, "input_tokens": 7296, "kind": "settle", "output_tokens": 962, "usd": 0.001211}
+{"at": "2026-12-24T09:44:58+00:00", "attempt": 1, "id": 61, "input_tokens": 19700, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-urgent-request-filter", "usd": 0.7976}
+{"at": "2026-12-24T09:45:01+00:00", "id": 61, "input_tokens": 5066, "kind": "settle", "output_tokens": 211, "usd": 0.048968}
+{"at": "2026-12-24T09:45:02+00:00", "attempt": 1, "id": 62, "input_tokens": 19697, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-add-urgent-request-filter", "usd": 0.00997}
+{"at": "2026-12-24T09:45:05+00:00", "id": 62, "input_tokens": 5066, "kind": "settle", "output_tokens": 444, "usd": 0.000729}
+{"at": "2026-12-24T09:45:05+00:00", "attempt": 1, "id": 63, "input_tokens": 19700, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-add-urgent-request-filter", "usd": 0.3988}
+{"at": "2026-12-24T09:45:18+00:00", "id": 63, "input_tokens": 5339, "kind": "settle", "output_tokens": 681, "usd": 0.034976}
+{"at": "2026-12-24T09:45:18+00:00", "attempt": 1, "id": 64, "input_tokens": 19700, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-add-urgent-request-filter", "usd": 0.04591}
+{"at": "2026-12-24T09:45:19+00:00", "id": 64, "input_tokens": 5335, "kind": "settle", "output_tokens": 242, "usd": 0.002205}
+{"at": "2026-12-24T09:45:20+00:00", "attempt": 1, "id": 65, "input_tokens": 19889, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-filter-map-items", "usd": 0.799112}
+{"at": "2026-12-24T09:45:26+00:00", "id": 65, "input_tokens": 7315, "kind": "settle", "output_tokens": 827, "usd": 0.0916}
+{"at": "2026-12-24T09:45:27+00:00", "attempt": 1, "id": 66, "input_tokens": 19889, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-filter-map-items", "usd": 0.009989}
+{"at": "2026-12-24T09:45:31+00:00", "id": 66, "input_tokens": 7315, "kind": "settle", "output_tokens": 929, "usd": 0.001196}
+{"at": "2026-12-24T09:45:31+00:00", "attempt": 1, "id": 67, "input_tokens": 19897, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-filter-map-items", "usd": 0.799176}
+{"at": "2026-12-24T09:45:37+00:00", "id": 67, "input_tokens": 5115, "kind": "settle", "output_tokens": 441, "usd": 0.05856}
+{"at": "2026-12-24T09:45:37+00:00", "attempt": 1, "id": 68, "input_tokens": 19894, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-filter-map-items", "usd": 0.009989}
+{"at": "2026-12-24T09:45:41+00:00", "id": 68, "input_tokens": 5115, "kind": "settle", "output_tokens": 584, "usd": 0.000803}
+{"at": "2026-12-24T09:45:41+00:00", "attempt": 1, "id": 69, "input_tokens": 19897, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-filter-map-items", "usd": 0.399588}
+{"at": "2026-12-24T09:45:54+00:00", "id": 69, "input_tokens": 5383, "kind": "settle", "output_tokens": 1103, "usd": 0.043592}
+{"at": "2026-12-24T09:45:54+00:00", "attempt": 1, "id": 70, "input_tokens": 19897, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-filter-map-items", "usd": 0.045969}
+{"at": "2026-12-24T09:45:55+00:00", "id": 70, "input_tokens": 5392, "kind": "settle", "output_tokens": 489, "usd": 0.00284}
+{"at": "2026-12-24T09:45:55+00:00", "attempt": 1, "id": 71, "input_tokens": 18696, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-promote-canary", "usd": 0.789568}
+{"at": "2026-12-24T09:46:00+00:00", "id": 71, "input_tokens": 6987, "kind": "settle", "output_tokens": 546, "usd": 0.077736}
+{"at": "2026-12-24T09:46:00+00:00", "attempt": 1, "id": 72, "input_tokens": 18696, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-promote-canary", "usd": 0.00987}
+{"at": "2026-12-24T09:46:03+00:00", "id": 72, "input_tokens": 6987, "kind": "settle", "output_tokens": 463, "usd": 0.00093}
+{"at": "2026-12-24T09:46:03+00:00", "attempt": 1, "id": 73, "input_tokens": 18704, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-promote-canary", "usd": 0.789632}
+{"at": "2026-12-24T09:46:06+00:00", "id": 73, "input_tokens": 4872, "kind": "settle", "output_tokens": 164, "usd": 0.045536}
+{"at": "2026-12-24T09:46:06+00:00", "attempt": 1, "id": 74, "input_tokens": 18701, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-promote-canary", "usd": 0.00987}
+{"at": "2026-12-24T09:46:09+00:00", "id": 74, "input_tokens": 4872, "kind": "settle", "output_tokens": 258, "usd": 0.000616}
+{"at": "2026-12-24T09:46:09+00:00", "attempt": 1, "id": 75, "input_tokens": 18704, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-promote-canary", "usd": 0.394816}
+{"at": "2026-12-24T09:46:16+00:00", "id": 75, "input_tokens": 5136, "kind": "settle", "output_tokens": 591, "usd": 0.032364}
+{"at": "2026-12-24T09:46:16+00:00", "attempt": 1, "id": 76, "input_tokens": 18704, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-promote-canary", "usd": 0.045611}
+{"at": "2026-12-24T09:46:17+00:00", "id": 76, "input_tokens": 5144, "kind": "settle", "output_tokens": 187, "usd": 0.002011}
+{"at": "2026-12-24T09:46:17+00:00", "attempt": 1, "id": 77, "input_tokens": 19246, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-rename-steps", "usd": 0.793968}
+{"at": "2026-12-24T09:46:23+00:00", "id": 77, "input_tokens": 7175, "kind": "settle", "output_tokens": 691, "usd": 0.08504}
+{"at": "2026-12-24T09:46:23+00:00", "attempt": 1, "id": 78, "input_tokens": 19246, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-rename-steps", "usd": 0.009925}
+{"at": "2026-12-24T09:46:27+00:00", "id": 78, "input_tokens": 7175, "kind": "settle", "output_tokens": 875, "usd": 0.001155}
+{"at": "2026-12-24T09:46:27+00:00", "attempt": 1, "id": 79, "input_tokens": 19254, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-rename-steps", "usd": 0.794032}
+{"at": "2026-12-24T09:46:32+00:00", "id": 79, "input_tokens": 4999, "kind": "settle", "output_tokens": 366, "usd": 0.054632}
+{"at": "2026-12-24T09:46:32+00:00", "attempt": 1, "id": 80, "input_tokens": 19251, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-rename-steps", "usd": 0.009925}
+{"at": "2026-12-24T09:46:36+00:00", "id": 80, "input_tokens": 4999, "kind": "settle", "output_tokens": 409, "usd": 0.000704}
+{"at": "2026-12-24T09:46:36+00:00", "attempt": 1, "id": 81, "input_tokens": 19254, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-rename-steps", "usd": 0.397016}
+{"at": "2026-12-24T09:46:45+00:00", "id": 81, "input_tokens": 5249, "kind": "settle", "output_tokens": 828, "usd": 0.037556}
+{"at": "2026-12-24T09:46:45+00:00", "attempt": 1, "id": 82, "input_tokens": 19254, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-rename-steps", "usd": 0.045776}
+{"at": "2026-12-24T09:46:46+00:00", "id": 82, "input_tokens": 5268, "kind": "settle", "output_tokens": 405, "usd": 0.002593}
+{"at": "2026-12-24T09:46:46+00:00", "attempt": 1, "id": 83, "input_tokens": 21387, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-route-on-instrument-fault", "usd": 0.811096}
+{"at": "2026-12-24T09:46:59+00:00", "id": 83, "input_tokens": 7781, "kind": "settle", "output_tokens": 1468, "usd": 0.120968}
+{"at": "2026-12-24T09:46:59+00:00", "attempt": 1, "id": 84, "input_tokens": 24255, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "change-route-on-instrument-fault", "usd": 0.83404}
+{"at": "2026-12-24T09:47:06+00:00", "id": 84, "input_tokens": 8745, "kind": "settle", "output_tokens": 865, "usd": 0.10456}
+{"at": "2026-12-24T09:47:07+00:00", "attempt": 1, "id": 85, "input_tokens": 21387, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-route-on-instrument-fault", "usd": 0.010139}
+{"at": "2026-12-24T09:47:14+00:00", "id": 85, "input_tokens": 7781, "kind": "settle", "output_tokens": 1701, "usd": 0.001629}
+{"at": "2026-12-24T09:47:14+00:00", "attempt": 1, "id": 86, "input_tokens": 21395, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-route-on-instrument-fault", "usd": 0.81116}
+{"at": "2026-12-24T09:47:20+00:00", "id": 86, "input_tokens": 5486, "kind": "settle", "output_tokens": 438, "usd": 0.061408}
+{"at": "2026-12-24T09:47:20+00:00", "attempt": 1, "id": 87, "input_tokens": 24255, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "change-route-on-instrument-fault", "usd": 0.83404}
+{"at": "2026-12-24T09:47:27+00:00", "id": 87, "input_tokens": 6179, "kind": "settle", "output_tokens": 438, "usd": 0.066952}
+{"at": "2026-12-24T09:47:27+00:00", "attempt": 1, "id": 88, "input_tokens": 21392, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-route-on-instrument-fault", "usd": 0.010139}
+{"at": "2026-12-24T09:47:38+00:00", "id": 88, "input_tokens": 5486, "kind": "settle", "output_tokens": 1332, "usd": 0.001215}
+{"at": "2026-12-24T09:47:38+00:00", "attempt": 1, "id": 89, "input_tokens": 24309, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "change-route-on-instrument-fault", "usd": 0.010431}
+{"at": "2026-12-24T09:47:42+00:00", "id": 89, "input_tokens": 6195, "kind": "settle", "output_tokens": 490, "usd": 0.000865}
+{"at": "2026-12-24T09:47:43+00:00", "attempt": 1, "id": 90, "input_tokens": 26880, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "change-route-on-instrument-fault", "usd": 0.010688}
+{"at": "2026-12-24T09:47:48+00:00", "id": 90, "input_tokens": 6810, "kind": "settle", "output_tokens": 722, "usd": 0.001042}
+{"at": "2026-12-24T09:47:49+00:00", "attempt": 1, "id": 91, "input_tokens": 21395, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-route-on-instrument-fault", "usd": 0.40558}
+{"at": "2026-12-24T09:48:28+00:00", "id": 91, "input_tokens": 5773, "kind": "settle", "output_tokens": 3281, "usd": 0.088712}
+{"at": "2026-12-24T09:48:28+00:00", "attempt": 1, "id": 92, "input_tokens": 24279, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "change-route-on-instrument-fault", "usd": 0.417116}
+{"at": "2026-12-24T09:48:40+00:00", "id": 92, "input_tokens": 6548, "kind": "settle", "output_tokens": 540, "usd": 0.036992}
+{"at": "2026-12-24T09:48:40+00:00", "attempt": 1, "id": 93, "input_tokens": 21395, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-route-on-instrument-fault", "usd": 0.046419}
+{"at": "2026-12-24T09:48:41+00:00", "id": 93, "input_tokens": 5779, "kind": "settle", "output_tokens": 482, "usd": 0.002939}
+{"at": "2026-12-24T09:48:41+00:00", "attempt": 1, "id": 94, "input_tokens": 24020, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "change-route-on-instrument-fault", "usd": 0.047206}
+{"at": "2026-12-24T09:48:43+00:00", "id": 94, "input_tokens": 6471, "kind": "settle", "output_tokens": 486, "usd": 0.003156}
+{"at": "2026-12-24T09:48:43+00:00", "attempt": 1, "id": 95, "input_tokens": 21807, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-tighten-agent-policy", "usd": 0.814456}
+{"at": "2026-12-24T09:48:57+00:00", "id": 95, "input_tokens": 8070, "kind": "settle", "output_tokens": 1519, "usd": 0.12532}
+{"at": "2026-12-24T09:48:57+00:00", "attempt": 1, "id": 96, "input_tokens": 24573, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "change-tighten-agent-policy", "usd": 0.836584}
+{"at": "2026-12-24T09:49:12+00:00", "id": 96, "input_tokens": 9045, "kind": "settle", "output_tokens": 1563, "usd": 0.13488}
+{"at": "2026-12-24T09:49:12+00:00", "attempt": 1, "id": 97, "input_tokens": 27238, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 2, "task": "change-tighten-agent-policy", "usd": 0.857904}
+{"at": "2026-12-24T09:49:18+00:00", "id": 97, "input_tokens": 9991, "kind": "settle", "output_tokens": 553, "usd": 0.102048}
+{"at": "2026-12-24T09:49:18+00:00", "attempt": 1, "id": 98, "input_tokens": 21807, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-tighten-agent-policy", "usd": 0.010181}
+{"at": "2026-12-24T09:49:24+00:00", "id": 98, "input_tokens": 8070, "kind": "settle", "output_tokens": 1454, "usd": 0.001534}
+{"at": "2026-12-24T09:49:24+00:00", "attempt": 1, "id": 99, "input_tokens": 24714, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "change-tighten-agent-policy", "usd": 0.010471}
+{"at": "2026-12-24T09:49:29+00:00", "id": 99, "input_tokens": 9119, "kind": "settle", "output_tokens": 1235, "usd": 0.001529}
+{"at": "2026-12-24T09:49:29+00:00", "attempt": 1, "id": 100, "input_tokens": 27444, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "change-tighten-agent-policy", "usd": 0.010744}
+{"at": "2026-12-24T09:49:35+00:00", "id": 100, "input_tokens": 10088, "kind": "settle", "output_tokens": 1302, "usd": 0.00166}
+{"at": "2026-12-24T09:49:35+00:00", "attempt": 1, "id": 101, "input_tokens": 29377, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 3, "task": "change-tighten-agent-policy", "usd": 0.010938}
+{"at": "2026-12-24T09:49:43+00:00", "id": 101, "input_tokens": 10752, "kind": "settle", "output_tokens": 1539, "usd": 0.001845}
+{"at": "2026-12-24T09:49:43+00:00", "attempt": 1, "id": 102, "input_tokens": 21815, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-tighten-agent-policy", "usd": 0.81452}
+{"at": "2026-12-24T09:49:48+00:00", "id": 102, "input_tokens": 5557, "kind": "settle", "output_tokens": 291, "usd": 0.056096}
+{"at": "2026-12-24T09:49:48+00:00", "attempt": 1, "id": 103, "input_tokens": 25301, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "change-tighten-agent-policy", "usd": 0.842408}
+{"at": "2026-12-24T09:49:53+00:00", "id": 103, "input_tokens": 6422, "kind": "settle", "output_tokens": 285, "usd": 0.062776}
+{"at": "2026-12-24T09:49:53+00:00", "attempt": 1, "id": 104, "input_tokens": 27720, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 2, "task": "change-tighten-agent-policy", "usd": 0.86176}
+{"at": "2026-12-24T09:49:57+00:00", "id": 104, "input_tokens": 7010, "kind": "settle", "output_tokens": 262, "usd": 0.06656}
+{"at": "2026-12-24T09:49:57+00:00", "attempt": 1, "id": 105, "input_tokens": 21812, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-tighten-agent-policy", "usd": 0.010181}
+{"at": "2026-12-24T09:50:11+00:00", "id": 105, "input_tokens": 5557, "kind": "settle", "output_tokens": 2279, "usd": 0.001695}
+{"at": "2026-12-24T09:50:12+00:00", "attempt": 1, "id": 106, "input_tokens": 25581, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "change-tighten-agent-policy", "usd": 0.010558}
+{"at": "2026-12-24T09:50:23+00:00", "id": 106, "input_tokens": 6493, "kind": "settle", "output_tokens": 1468, "usd": 0.001383}
+{"at": "2026-12-24T09:50:23+00:00", "attempt": 1, "id": 107, "input_tokens": 28566, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "change-tighten-agent-policy", "usd": 0.010857}
+{"at": "2026-12-24T09:50:31+00:00", "id": 107, "input_tokens": 7224, "kind": "settle", "output_tokens": 995, "usd": 0.00122}
+{"at": "2026-12-24T09:50:31+00:00", "attempt": 1, "id": 108, "input_tokens": 30478, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 3, "task": "change-tighten-agent-policy", "usd": 0.011048}
+{"at": "2026-12-24T09:50:39+00:00", "id": 108, "input_tokens": 7683, "kind": "settle", "output_tokens": 968, "usd": 0.001252}
+{"at": "2026-12-24T09:50:39+00:00", "attempt": 1, "id": 109, "input_tokens": 21815, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-tighten-agent-policy", "usd": 0.40726}
+{"at": "2026-12-24T09:51:01+00:00", "id": 109, "input_tokens": 5905, "kind": "settle", "output_tokens": 2342, "usd": 0.07046}
+{"at": "2026-12-24T09:51:01+00:00", "attempt": 1, "id": 110, "input_tokens": 24289, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "change-tighten-agent-policy", "usd": 0.417156}
+{"at": "2026-12-24T09:51:26+00:00", "id": 110, "input_tokens": 6574, "kind": "settle", "output_tokens": 2070, "usd": 0.067696}
+{"at": "2026-12-24T09:51:26+00:00", "attempt": 1, "id": 111, "input_tokens": 26735, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 2, "task": "change-tighten-agent-policy", "usd": 0.42694}
+{"at": "2026-12-24T09:51:34+00:00", "id": 111, "input_tokens": 7238, "kind": "settle", "output_tokens": 385, "usd": 0.036652}
+{"at": "2026-12-24T09:51:34+00:00", "attempt": 1, "id": 112, "input_tokens": 21815, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-tighten-agent-policy", "usd": 0.046545}
+{"at": "2026-12-24T09:51:35+00:00", "id": 112, "input_tokens": 5917, "kind": "settle", "output_tokens": 297, "usd": 0.002518}
+{"at": "2026-12-24T09:51:35+00:00", "attempt": 1, "id": 113, "input_tokens": 24748, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "change-tighten-agent-policy", "usd": 0.047424}
+{"at": "2026-12-24T09:51:36+00:00", "id": 113, "input_tokens": 6736, "kind": "settle", "output_tokens": 292, "usd": 0.002751}
+{"at": "2026-12-24T09:51:36+00:00", "attempt": 1, "id": 114, "input_tokens": 27397, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "change-tighten-agent-policy", "usd": 0.048219}
+{"at": "2026-12-24T09:51:37+00:00", "id": 114, "input_tokens": 7467, "kind": "settle", "output_tokens": 299, "usd": 0.002988}
+{"at": "2026-12-24T09:51:38+00:00", "attempt": 1, "id": 115, "input_tokens": 20845, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "change-wait-for-all-samples", "usd": 0.80676}
+{"at": "2026-12-24T09:51:45+00:00", "id": 115, "input_tokens": 7628, "kind": "settle", "output_tokens": 952, "usd": 0.099104}
+{"at": "2026-12-24T09:51:46+00:00", "attempt": 1, "id": 116, "input_tokens": 20845, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "change-wait-for-all-samples", "usd": 0.010084}
+{"at": "2026-12-24T09:51:50+00:00", "id": 116, "input_tokens": 7628, "kind": "settle", "output_tokens": 1248, "usd": 0.001387}
+{"at": "2026-12-24T09:51:50+00:00", "attempt": 1, "id": 117, "input_tokens": 20853, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "change-wait-for-all-samples", "usd": 0.806824}
+{"at": "2026-12-24T09:51:59+00:00", "id": 117, "input_tokens": 5252, "kind": "settle", "output_tokens": 531, "usd": 0.063256}
+{"at": "2026-12-24T09:52:00+00:00", "attempt": 1, "id": 118, "input_tokens": 20850, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "change-wait-for-all-samples", "usd": 0.010085}
+{"at": "2026-12-24T09:52:03+00:00", "id": 118, "input_tokens": 5252, "kind": "settle", "output_tokens": 640, "usd": 0.000845}
+{"at": "2026-12-24T09:52:04+00:00", "attempt": 1, "id": 119, "input_tokens": 20853, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "change-wait-for-all-samples", "usd": 0.403412}
+{"at": "2026-12-24T09:52:15+00:00", "id": 119, "input_tokens": 5529, "kind": "settle", "output_tokens": 995, "usd": 0.042016}
+{"at": "2026-12-24T09:52:15+00:00", "attempt": 1, "id": 120, "input_tokens": 20853, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "change-wait-for-all-samples", "usd": 0.046256}
+{"at": "2026-12-24T09:52:17+00:00", "id": 120, "input_tokens": 5548, "kind": "settle", "output_tokens": 594, "usd": 0.003149}
+{"at": "2026-12-24T09:52:17+00:00", "attempt": 1, "id": 121, "input_tokens": 19049, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-aliquot-batch-process", "usd": 0.792392}
+{"at": "2026-12-24T09:52:33+00:00", "id": 121, "input_tokens": 7112, "kind": "settle", "output_tokens": 1705, "usd": 0.125096}
+{"at": "2026-12-24T09:52:33+00:00", "attempt": 1, "id": 122, "input_tokens": 22082, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-aliquot-batch-process", "usd": 0.816656}
+{"at": "2026-12-24T09:52:38+00:00", "id": 122, "input_tokens": 8169, "kind": "settle", "output_tokens": 657, "usd": 0.091632}
+{"at": "2026-12-24T09:52:38+00:00", "attempt": 1, "id": 123, "input_tokens": 19049, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-aliquot-batch-process", "usd": 0.009905}
+{"at": "2026-12-24T09:52:47+00:00", "id": 123, "input_tokens": 7112, "kind": "settle", "output_tokens": 1979, "usd": 0.001701}
+{"at": "2026-12-24T09:52:47+00:00", "attempt": 1, "id": 124, "input_tokens": 22446, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-aliquot-batch-process", "usd": 0.010245}
+{"at": "2026-12-24T09:52:51+00:00", "id": 124, "input_tokens": 8292, "kind": "settle", "output_tokens": 1080, "usd": 0.001369}
+{"at": "2026-12-24T09:52:51+00:00", "attempt": 1, "id": 125, "input_tokens": 19057, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-aliquot-batch-process", "usd": 0.792456}
+{"at": "2026-12-24T09:52:57+00:00", "id": 125, "input_tokens": 4965, "kind": "settle", "output_tokens": 457, "usd": 0.058}
+{"at": "2026-12-24T09:52:58+00:00", "attempt": 1, "id": 126, "input_tokens": 19054, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-aliquot-batch-process", "usd": 0.009905}
+{"at": "2026-12-24T09:53:05+00:00", "id": 126, "input_tokens": 4965, "kind": "settle", "output_tokens": 890, "usd": 0.000941}
+{"at": "2026-12-24T09:53:05+00:00", "attempt": 1, "id": 127, "input_tokens": 21547, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-aliquot-batch-process", "usd": 0.010155}
+{"at": "2026-12-24T09:53:08+00:00", "id": 127, "input_tokens": 5521, "kind": "settle", "output_tokens": 474, "usd": 0.000789}
+{"at": "2026-12-24T09:53:08+00:00", "attempt": 1, "id": 128, "input_tokens": 19057, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-aliquot-batch-process", "usd": 0.396228}
+{"at": "2026-12-24T09:53:36+00:00", "id": 128, "input_tokens": 5197, "kind": "settle", "output_tokens": 3038, "usd": 0.081548}
+{"at": "2026-12-24T09:53:36+00:00", "attempt": 1, "id": 129, "input_tokens": 22106, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-aliquot-batch-process", "usd": 0.408424}
+{"at": "2026-12-24T09:53:46+00:00", "id": 129, "input_tokens": 5996, "kind": "settle", "output_tokens": 522, "usd": 0.034424}
+{"at": "2026-12-24T09:53:46+00:00", "attempt": 1, "id": 130, "input_tokens": 19057, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-aliquot-batch-process", "usd": 0.045717}
+{"at": "2026-12-24T09:53:47+00:00", "id": 130, "input_tokens": 5208, "kind": "settle", "output_tokens": 501, "usd": 0.002815}
+{"at": "2026-12-24T09:53:48+00:00", "attempt": 1, "id": 131, "input_tokens": 21522, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-aliquot-batch-process", "usd": 0.046457}
+{"at": "2026-12-24T09:53:49+00:00", "id": 131, "input_tokens": 5827, "kind": "settle", "output_tokens": 496, "usd": 0.002988}
+{"at": "2026-12-24T09:53:49+00:00", "attempt": 1, "id": 132, "input_tokens": 19073, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-calibration-schedule-trigger", "usd": 0.792584}
+{"at": "2026-12-24T09:54:02+00:00", "id": 132, "input_tokens": 7104, "kind": "settle", "output_tokens": 1276, "usd": 0.107872}
+{"at": "2026-12-24T09:54:02+00:00", "attempt": 1, "id": 133, "input_tokens": 21685, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-calibration-schedule-trigger", "usd": 0.81348}
+{"at": "2026-12-24T09:54:08+00:00", "id": 133, "input_tokens": 8068, "kind": "settle", "output_tokens": 565, "usd": 0.087144}
+{"at": "2026-12-24T09:54:08+00:00", "attempt": 1, "id": 134, "input_tokens": 19073, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-calibration-schedule-trigger", "usd": 0.009907}
+{"at": "2026-12-24T09:54:12+00:00", "id": 134, "input_tokens": 7104, "kind": "settle", "output_tokens": 927, "usd": 0.001174}
+{"at": "2026-12-24T09:54:12+00:00", "attempt": 1, "id": 135, "input_tokens": 21929, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-calibration-schedule-trigger", "usd": 0.010193}
+{"at": "2026-12-24T09:54:18+00:00", "id": 135, "input_tokens": 8162, "kind": "settle", "output_tokens": 1248, "usd": 0.00144}
+{"at": "2026-12-24T09:54:18+00:00", "attempt": 1, "id": 136, "input_tokens": 24146, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "create-calibration-schedule-trigger", "usd": 0.010415}
+{"at": "2026-12-24T09:54:30+00:00", "id": 136, "input_tokens": 8979, "kind": "settle", "output_tokens": 2504, "usd": 0.00215}
+{"at": "2026-12-24T09:54:30+00:00", "attempt": 1, "id": 137, "input_tokens": 25493, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 3, "task": "create-calibration-schedule-trigger", "usd": 0.010549}
+{"at": "2026-12-24T09:54:33+00:00", "id": 137, "input_tokens": 9482, "kind": "settle", "output_tokens": 607, "usd": 0.001252}
+{"at": "2026-12-24T09:54:33+00:00", "attempt": 1, "id": 138, "input_tokens": 19081, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-calibration-schedule-trigger", "usd": 0.792648}
+{"at": "2026-12-24T09:54:37+00:00", "id": 138, "input_tokens": 4932, "kind": "settle", "output_tokens": 138, "usd": 0.044976}
+{"at": "2026-12-24T09:54:37+00:00", "attempt": 1, "id": 139, "input_tokens": 21601, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-calibration-schedule-trigger", "usd": 0.812808}
+{"at": "2026-12-24T09:54:40+00:00", "id": 139, "input_tokens": 5574, "kind": "settle", "output_tokens": 157, "usd": 0.050872}
+{"at": "2026-12-24T09:54:40+00:00", "attempt": 1, "id": 140, "input_tokens": 23642, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 2, "task": "create-calibration-schedule-trigger", "usd": 0.829136}
+{"at": "2026-12-24T09:54:44+00:00", "id": 140, "input_tokens": 6093, "kind": "settle", "output_tokens": 125, "usd": 0.053744}
+{"at": "2026-12-24T09:54:44+00:00", "attempt": 1, "id": 141, "input_tokens": 19078, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-calibration-schedule-trigger", "usd": 0.009908}
+{"at": "2026-12-24T09:54:56+00:00", "id": 141, "input_tokens": 4932, "kind": "settle", "output_tokens": 1505, "usd": 0.001246}
+{"at": "2026-12-24T09:54:56+00:00", "attempt": 1, "id": 142, "input_tokens": 21944, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-calibration-schedule-trigger", "usd": 0.010194}
+{"at": "2026-12-24T09:55:02+00:00", "id": 142, "input_tokens": 5659, "kind": "settle", "output_tokens": 792, "usd": 0.000962}
+{"at": "2026-12-24T09:55:02+00:00", "attempt": 1, "id": 143, "input_tokens": 24934, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "create-calibration-schedule-trigger", "usd": 0.010493}
+{"at": "2026-12-24T09:55:10+00:00", "id": 143, "input_tokens": 6422, "kind": "settle", "output_tokens": 860, "usd": 0.001072}
+{"at": "2026-12-24T09:55:10+00:00", "attempt": 1, "id": 144, "input_tokens": 26177, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 3, "task": "create-calibration-schedule-trigger", "usd": 0.010618}
+{"at": "2026-12-24T09:55:12+00:00", "id": 144, "input_tokens": 6739, "kind": "settle", "output_tokens": 150, "usd": 0.000749}
+{"at": "2026-12-24T09:55:12+00:00", "attempt": 1, "id": 145, "input_tokens": 19081, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-calibration-schedule-trigger", "usd": 0.396324}
+{"at": "2026-12-24T09:55:26+00:00", "id": 145, "input_tokens": 5183, "kind": "settle", "output_tokens": 1326, "usd": 0.047252}
+{"at": "2026-12-24T09:55:26+00:00", "attempt": 1, "id": 146, "input_tokens": 22147, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-calibration-schedule-trigger", "usd": 0.408588}
+{"at": "2026-12-24T09:55:34+00:00", "id": 146, "input_tokens": 6058, "kind": "settle", "output_tokens": 417, "usd": 0.032572}
+{"at": "2026-12-24T09:55:34+00:00", "attempt": 1, "id": 147, "input_tokens": 19081, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-calibration-schedule-trigger", "usd": 0.045724}
+{"at": "2026-12-24T09:55:35+00:00", "id": 147, "input_tokens": 5190, "kind": "settle", "output_tokens": 130, "usd": 0.001882}
+{"at": "2026-12-24T09:55:35+00:00", "attempt": 1, "id": 148, "input_tokens": 21958, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-calibration-schedule-trigger", "usd": 0.046587}
+{"at": "2026-12-24T09:55:36+00:00", "id": 148, "input_tokens": 6012, "kind": "settle", "output_tokens": 122, "usd": 0.002109}
+{"at": "2026-12-24T09:55:36+00:00", "attempt": 1, "id": 149, "input_tokens": 25348, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-calibration-schedule-trigger", "usd": 0.047604}
+{"at": "2026-12-24T09:55:37+00:00", "id": 149, "input_tokens": 6994, "kind": "settle", "output_tokens": 142, "usd": 0.002453}
+{"at": "2026-12-24T09:55:37+00:00", "attempt": 1, "id": 150, "input_tokens": 28492, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 3, "task": "create-calibration-schedule-trigger", "usd": 0.048548}
+{"at": "2026-12-24T09:55:38+00:00", "id": 150, "input_tokens": 7884, "kind": "settle", "output_tokens": 137, "usd": 0.002708}
+{"at": "2026-12-24T09:55:38+00:00", "attempt": 1, "id": 151, "input_tokens": 19721, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-dilution-composite-skill", "usd": 0.797768}
+{"at": "2026-12-24T09:55:49+00:00", "id": 151, "input_tokens": 7315, "kind": "settle", "output_tokens": 1233, "usd": 0.10784}
+{"at": "2026-12-24T09:55:49+00:00", "attempt": 1, "id": 152, "input_tokens": 21785, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-dilution-composite-skill", "usd": 0.81428}
+{"at": "2026-12-24T09:55:55+00:00", "id": 152, "input_tokens": 8045, "kind": "settle", "output_tokens": 713, "usd": 0.09288}
+{"at": "2026-12-24T09:55:55+00:00", "attempt": 1, "id": 153, "input_tokens": 19721, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-dilution-composite-skill", "usd": 0.009972}
+{"at": "2026-12-24T09:56:00+00:00", "id": 153, "input_tokens": 7315, "kind": "settle", "output_tokens": 1338, "usd": 0.001401}
+{"at": "2026-12-24T09:56:01+00:00", "attempt": 1, "id": 154, "input_tokens": 24661, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-dilution-composite-skill", "usd": 0.010466}
+{"at": "2026-12-24T09:56:05+00:00", "id": 154, "input_tokens": 9138, "kind": "settle", "output_tokens": 967, "usd": 0.001397}
+{"at": "2026-12-24T09:56:05+00:00", "attempt": 1, "id": 155, "input_tokens": 19729, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-dilution-composite-skill", "usd": 0.797832}
+{"at": "2026-12-24T09:56:10+00:00", "id": 155, "input_tokens": 5094, "kind": "settle", "output_tokens": 343, "usd": 0.054472}
+{"at": "2026-12-24T09:56:10+00:00", "attempt": 1, "id": 156, "input_tokens": 21776, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-dilution-composite-skill", "usd": 0.814208}
+{"at": "2026-12-24T09:56:16+00:00", "id": 156, "input_tokens": 5573, "kind": "settle", "output_tokens": 334, "usd": 0.057944}
+{"at": "2026-12-24T09:56:16+00:00", "attempt": 1, "id": 157, "input_tokens": 19726, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-dilution-composite-skill", "usd": 0.009973}
+{"at": "2026-12-24T09:56:21+00:00", "id": 157, "input_tokens": 5094, "kind": "settle", "output_tokens": 734, "usd": 0.000876}
+{"at": "2026-12-24T09:56:21+00:00", "attempt": 1, "id": 158, "input_tokens": 24560, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-dilution-composite-skill", "usd": 0.010456}
+{"at": "2026-12-24T09:56:25+00:00", "id": 158, "input_tokens": 6295, "kind": "settle", "output_tokens": 473, "usd": 0.000866}
+{"at": "2026-12-24T09:56:25+00:00", "attempt": 1, "id": 159, "input_tokens": 19729, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-dilution-composite-skill", "usd": 0.398916}
+{"at": "2026-12-24T09:57:18+00:00", "id": 159, "input_tokens": 5336, "kind": "settle", "output_tokens": 5178, "usd": 0.124904}
+{"at": "2026-12-24T09:57:18+00:00", "attempt": 1, "id": 160, "input_tokens": 21776, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-dilution-composite-skill", "usd": 0.407104}
+{"at": "2026-12-24T09:57:42+00:00", "id": 160, "input_tokens": 5865, "kind": "settle", "output_tokens": 505, "usd": 0.03356}
+{"at": "2026-12-24T09:57:42+00:00", "attempt": 1, "id": 161, "input_tokens": 19729, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-dilution-composite-skill", "usd": 0.045919}
+{"at": "2026-12-24T09:57:43+00:00", "id": 161, "input_tokens": 5353, "kind": "settle", "output_tokens": 373, "usd": 0.002538}
+{"at": "2026-12-24T09:57:43+00:00", "attempt": 1, "id": 162, "input_tokens": 24652, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-dilution-composite-skill", "usd": 0.047396}
+{"at": "2026-12-24T09:57:45+00:00", "id": 162, "input_tokens": 6715, "kind": "settle", "output_tokens": 373, "usd": 0.002947}
+{"at": "2026-12-24T09:57:45+00:00", "attempt": 1, "id": 163, "input_tokens": 26742, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-dilution-composite-skill", "usd": 0.048023}
+{"at": "2026-12-24T09:57:46+00:00", "id": 163, "input_tokens": 7245, "kind": "settle", "output_tokens": 369, "usd": 0.003096}
+{"at": "2026-12-24T09:57:46+00:00", "attempt": 1, "id": 164, "input_tokens": 28964, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 3, "task": "create-dilution-composite-skill", "usd": 0.048689}
+{"at": "2026-12-24T09:57:48+00:00", "id": 164, "input_tokens": 7803, "kind": "settle", "output_tokens": 371, "usd": 0.003268}
+{"at": "2026-12-24T09:57:48+00:00", "attempt": 1, "id": 165, "input_tokens": 19445, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-freezer-condition-trigger", "usd": 0.79556}
+{"at": "2026-12-24T09:58:07+00:00", "id": 165, "input_tokens": 7227, "kind": "settle", "output_tokens": 2083, "usd": 0.141136}
+{"at": "2026-12-24T09:58:07+00:00", "attempt": 1, "id": 166, "input_tokens": 22532, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-freezer-condition-trigger", "usd": 0.820256}
+{"at": "2026-12-24T09:58:12+00:00", "id": 166, "input_tokens": 8397, "kind": "settle", "output_tokens": 595, "usd": 0.090976}
+{"at": "2026-12-24T09:58:12+00:00", "attempt": 1, "id": 167, "input_tokens": 19445, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-freezer-condition-trigger", "usd": 0.009945}
+{"at": "2026-12-24T09:58:19+00:00", "id": 167, "input_tokens": 7227, "kind": "settle", "output_tokens": 1422, "usd": 0.001434}
+{"at": "2026-12-24T09:58:19+00:00", "attempt": 1, "id": 168, "input_tokens": 22917, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-freezer-condition-trigger", "usd": 0.010292}
+{"at": "2026-12-24T09:58:24+00:00", "id": 168, "input_tokens": 8562, "kind": "settle", "output_tokens": 1053, "usd": 0.001383}
+{"at": "2026-12-24T09:58:24+00:00", "attempt": 1, "id": 169, "input_tokens": 24324, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "create-freezer-condition-trigger", "usd": 0.010432}
+{"at": "2026-12-24T09:58:29+00:00", "id": 169, "input_tokens": 9113, "kind": "settle", "output_tokens": 1000, "usd": 0.001411}
+{"at": "2026-12-24T09:58:29+00:00", "attempt": 1, "id": 170, "input_tokens": 19453, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-freezer-condition-trigger", "usd": 0.795624}
+{"at": "2026-12-24T09:58:33+00:00", "id": 170, "input_tokens": 5039, "kind": "settle", "output_tokens": 170, "usd": 0.047112}
+{"at": "2026-12-24T09:58:33+00:00", "attempt": 1, "id": 171, "input_tokens": 22472, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-freezer-condition-trigger", "usd": 0.819776}
+{"at": "2026-12-24T09:58:36+00:00", "id": 171, "input_tokens": 5833, "kind": "settle", "output_tokens": 156, "usd": 0.052904}
+{"at": "2026-12-24T09:58:36+00:00", "attempt": 1, "id": 172, "input_tokens": 19450, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-freezer-condition-trigger", "usd": 0.009945}
+{"at": "2026-12-24T09:58:51+00:00", "id": 172, "input_tokens": 5039, "kind": "settle", "output_tokens": 2473, "usd": 0.00174}
+{"at": "2026-12-24T09:58:51+00:00", "attempt": 1, "id": 173, "input_tokens": 23161, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-freezer-condition-trigger", "usd": 0.010316}
+{"at": "2026-12-24T09:58:59+00:00", "id": 173, "input_tokens": 6018, "kind": "settle", "output_tokens": 1188, "usd": 0.001196}
+{"at": "2026-12-24T09:58:59+00:00", "attempt": 1, "id": 174, "input_tokens": 24836, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "create-freezer-condition-trigger", "usd": 0.010484}
+{"at": "2026-12-24T09:59:02+00:00", "id": 174, "input_tokens": 6460, "kind": "settle", "output_tokens": 383, "usd": 0.000838}
+{"at": "2026-12-24T09:59:02+00:00", "attempt": 1, "id": 175, "input_tokens": 19453, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-freezer-condition-trigger", "usd": 0.397812}
+{"at": "2026-12-24T09:59:19+00:00", "id": 175, "input_tokens": 5302, "kind": "settle", "output_tokens": 1589, "usd": 0.052988}
+{"at": "2026-12-24T09:59:19+00:00", "attempt": 1, "id": 176, "input_tokens": 22387, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-freezer-condition-trigger", "usd": 0.409548}
+{"at": "2026-12-24T09:59:41+00:00", "id": 176, "input_tokens": 6190, "kind": "settle", "output_tokens": 1547, "usd": 0.0557}
+{"at": "2026-12-24T09:59:41+00:00", "attempt": 1, "id": 177, "input_tokens": 19453, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-freezer-condition-trigger", "usd": 0.045836}
+{"at": "2026-12-24T09:59:42+00:00", "id": 177, "input_tokens": 5323, "kind": "settle", "output_tokens": 195, "usd": 0.002084}
+{"at": "2026-12-24T09:59:42+00:00", "attempt": 1, "id": 178, "input_tokens": 23378, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-freezer-condition-trigger", "usd": 0.047013}
+{"at": "2026-12-24T09:59:43+00:00", "id": 178, "input_tokens": 6534, "kind": "settle", "output_tokens": 185, "usd": 0.002423}
+{"at": "2026-12-24T09:59:43+00:00", "attempt": 1, "id": 179, "input_tokens": 25195, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-freezer-condition-trigger", "usd": 0.047558}
+{"at": "2026-12-24T09:59:44+00:00", "id": 179, "input_tokens": 7072, "kind": "settle", "output_tokens": 180, "usd": 0.002572}
+{"at": "2026-12-24T09:59:44+00:00", "attempt": 1, "id": 180, "input_tokens": 27457, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 3, "task": "create-freezer-condition-trigger", "usd": 0.048237}
+{"at": "2026-12-24T09:59:45+00:00", "id": 180, "input_tokens": 7763, "kind": "settle", "output_tokens": 180, "usd": 0.002779}
+{"at": "2026-12-24T09:59:45+00:00", "attempt": 1, "id": 181, "input_tokens": 19585, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-instrument-alarm-trigger", "usd": 0.79668}
+{"at": "2026-12-24T10:00:00+00:00", "id": 181, "input_tokens": 7276, "kind": "settle", "output_tokens": 1597, "usd": 0.122088}
+{"at": "2026-12-24T10:00:00+00:00", "attempt": 1, "id": 182, "input_tokens": 19585, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-instrument-alarm-trigger", "usd": 0.009959}
+{"at": "2026-12-24T10:00:05+00:00", "id": 182, "input_tokens": 7276, "kind": "settle", "output_tokens": 1134, "usd": 0.001295}
+{"at": "2026-12-24T10:00:05+00:00", "attempt": 1, "id": 183, "input_tokens": 21625, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-instrument-alarm-trigger", "usd": 0.010162}
+{"at": "2026-12-24T10:00:09+00:00", "id": 183, "input_tokens": 8007, "kind": "settle", "output_tokens": 958, "usd": 0.00128}
+{"at": "2026-12-24T10:00:09+00:00", "attempt": 1, "id": 184, "input_tokens": 23556, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "create-instrument-alarm-trigger", "usd": 0.010356}
+{"at": "2026-12-24T10:00:13+00:00", "id": 184, "input_tokens": 8709, "kind": "settle", "output_tokens": 932, "usd": 0.001337}
+{"at": "2026-12-24T10:00:13+00:00", "attempt": 1, "id": 185, "input_tokens": 25447, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 3, "task": "create-instrument-alarm-trigger", "usd": 0.010545}
+{"at": "2026-12-24T10:00:17+00:00", "id": 185, "input_tokens": 9375, "kind": "settle", "output_tokens": 891, "usd": 0.001383}
+{"at": "2026-12-24T10:00:18+00:00", "attempt": 1, "id": 186, "input_tokens": 19593, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-instrument-alarm-trigger", "usd": 0.796744}
+{"at": "2026-12-24T10:00:22+00:00", "id": 186, "input_tokens": 5071, "kind": "settle", "output_tokens": 273, "usd": 0.051488}
+{"at": "2026-12-24T10:00:22+00:00", "attempt": 1, "id": 187, "input_tokens": 23463, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-instrument-alarm-trigger", "usd": 0.827704}
+{"at": "2026-12-24T10:00:27+00:00", "id": 187, "input_tokens": 6020, "kind": "settle", "output_tokens": 243, "usd": 0.05788}
+{"at": "2026-12-24T10:00:27+00:00", "attempt": 1, "id": 188, "input_tokens": 19590, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-instrument-alarm-trigger", "usd": 0.009959}
+{"at": "2026-12-24T10:00:34+00:00", "id": 188, "input_tokens": 5071, "kind": "settle", "output_tokens": 865, "usd": 0.00094}
+{"at": "2026-12-24T10:00:34+00:00", "attempt": 1, "id": 189, "input_tokens": 21630, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-instrument-alarm-trigger", "usd": 0.010163}
+{"at": "2026-12-24T10:00:38+00:00", "id": 189, "input_tokens": 5554, "kind": "settle", "output_tokens": 444, "usd": 0.000777}
+{"at": "2026-12-24T10:00:38+00:00", "attempt": 1, "id": 190, "input_tokens": 23561, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "create-instrument-alarm-trigger", "usd": 0.010356}
+{"at": "2026-12-24T10:00:41+00:00", "id": 190, "input_tokens": 6014, "kind": "settle", "output_tokens": 344, "usd": 0.000773}
+{"at": "2026-12-24T10:00:41+00:00", "attempt": 1, "id": 191, "input_tokens": 19593, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-instrument-alarm-trigger", "usd": 0.398372}
+{"at": "2026-12-24T10:01:18+00:00", "id": 191, "input_tokens": 5311, "kind": "settle", "output_tokens": 3166, "usd": 0.084564}
+{"at": "2026-12-24T10:01:18+00:00", "attempt": 1, "id": 192, "input_tokens": 19593, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-instrument-alarm-trigger", "usd": 0.045878}
+{"at": "2026-12-24T10:01:19+00:00", "id": 192, "input_tokens": 5328, "kind": "settle", "output_tokens": 260, "usd": 0.002248}
+{"at": "2026-12-24T10:01:19+00:00", "attempt": 1, "id": 193, "input_tokens": 21661, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-instrument-alarm-trigger", "usd": 0.046498}
+{"at": "2026-12-24T10:01:20+00:00", "id": 193, "input_tokens": 5855, "kind": "settle", "output_tokens": 264, "usd": 0.002416}
+{"at": "2026-12-24T10:01:20+00:00", "attempt": 1, "id": 194, "input_tokens": 23620, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-instrument-alarm-trigger", "usd": 0.047086}
+{"at": "2026-12-24T10:01:22+00:00", "id": 194, "input_tokens": 6355, "kind": "settle", "output_tokens": 261, "usd": 0.002559}
+{"at": "2026-12-24T10:01:22+00:00", "attempt": 1, "id": 195, "input_tokens": 22274, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-peak-evaluation-suite", "usd": 0.818192}
+{"at": "2026-12-24T10:01:43+00:00", "id": 195, "input_tokens": 8324, "kind": "settle", "output_tokens": 2412, "usd": 0.163072}
+{"at": "2026-12-24T10:01:43+00:00", "attempt": 1, "id": 196, "input_tokens": 27668, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-peak-evaluation-suite", "usd": 0.861344}
+{"at": "2026-12-24T10:01:50+00:00", "id": 196, "input_tokens": 10352, "kind": "settle", "output_tokens": 753, "usd": 0.112936}
+{"at": "2026-12-24T10:01:50+00:00", "attempt": 1, "id": 197, "input_tokens": 22274, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-peak-evaluation-suite", "usd": 0.010227}
+{"at": "2026-12-24T10:01:57+00:00", "id": 197, "input_tokens": 8324, "kind": "settle", "output_tokens": 1508, "usd": 0.001586}
+{"at": "2026-12-24T10:01:57+00:00", "attempt": 1, "id": 198, "input_tokens": 28847, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-peak-evaluation-suite", "usd": 0.010885}
+{"at": "2026-12-24T10:02:02+00:00", "id": 198, "input_tokens": 10774, "kind": "settle", "output_tokens": 1275, "usd": 0.001715}
+{"at": "2026-12-24T10:02:02+00:00", "attempt": 1, "id": 199, "input_tokens": 30329, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "create-peak-evaluation-suite", "usd": 0.011033}
+{"at": "2026-12-24T10:02:05+00:00", "id": 199, "input_tokens": 11323, "kind": "settle", "output_tokens": 674, "usd": 0.001469}
+{"at": "2026-12-24T10:02:05+00:00", "attempt": 1, "id": 200, "input_tokens": 31997, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 3, "task": "create-peak-evaluation-suite", "usd": 0.0112}
+{"at": "2026-12-24T10:02:13+00:00", "id": 200, "input_tokens": 11929, "kind": "settle", "output_tokens": 1596, "usd": 0.001991}
+{"at": "2026-12-24T10:02:13+00:00", "attempt": 1, "id": 201, "input_tokens": 22282, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-peak-evaluation-suite", "usd": 0.818256}
+{"at": "2026-12-24T10:02:17+00:00", "id": 201, "input_tokens": 5786, "kind": "settle", "output_tokens": 219, "usd": 0.055048}
+{"at": "2026-12-24T10:02:17+00:00", "attempt": 1, "id": 202, "input_tokens": 28758, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-peak-evaluation-suite", "usd": 0.870064}
+{"at": "2026-12-24T10:02:21+00:00", "id": 202, "input_tokens": 7465, "kind": "settle", "output_tokens": 202, "usd": 0.0678}
+{"at": "2026-12-24T10:02:21+00:00", "attempt": 1, "id": 203, "input_tokens": 22279, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-peak-evaluation-suite", "usd": 0.010228}
+{"at": "2026-12-24T10:02:35+00:00", "id": 203, "input_tokens": 5786, "kind": "settle", "output_tokens": 2049, "usd": 0.001603}
+{"at": "2026-12-24T10:02:35+00:00", "attempt": 1, "id": 204, "input_tokens": 28011, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-peak-evaluation-suite", "usd": 0.010801}
+{"at": "2026-12-24T10:02:39+00:00", "id": 204, "input_tokens": 7275, "kind": "settle", "output_tokens": 482, "usd": 0.000968}
+{"at": "2026-12-24T10:02:39+00:00", "attempt": 1, "id": 205, "input_tokens": 22282, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-peak-evaluation-suite", "usd": 0.409128}
+{"at": "2026-12-24T10:03:05+00:00", "id": 205, "input_tokens": 6138, "kind": "settle", "output_tokens": 2582, "usd": 0.076192}
+{"at": "2026-12-24T10:03:05+00:00", "attempt": 1, "id": 206, "input_tokens": 27258, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-peak-evaluation-suite", "usd": 0.429032}
+{"at": "2026-12-24T10:03:12+00:00", "id": 206, "input_tokens": 7595, "kind": "settle", "output_tokens": 494, "usd": 0.04026}
+{"at": "2026-12-24T10:03:12+00:00", "attempt": 1, "id": 207, "input_tokens": 22282, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-peak-evaluation-suite", "usd": 0.046685}
+{"at": "2026-12-24T10:03:13+00:00", "id": 207, "input_tokens": 6147, "kind": "settle", "output_tokens": 201, "usd": 0.002347}
+{"at": "2026-12-24T10:03:13+00:00", "attempt": 1, "id": 208, "input_tokens": 30594, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-peak-evaluation-suite", "usd": 0.049178}
+{"at": "2026-12-24T10:03:14+00:00", "id": 208, "input_tokens": 8549, "kind": "settle", "output_tokens": 211, "usd": 0.003092}
+{"at": "2026-12-24T10:03:14+00:00", "attempt": 1, "id": 209, "input_tokens": 32112, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-peak-evaluation-suite", "usd": 0.049634}
+{"at": "2026-12-24T10:03:15+00:00", "id": 209, "input_tokens": 8968, "kind": "settle", "output_tokens": 209, "usd": 0.003213}
+{"at": "2026-12-24T10:03:15+00:00", "attempt": 1, "id": 210, "input_tokens": 33598, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 3, "task": "create-peak-evaluation-suite", "usd": 0.050079}
+{"at": "2026-12-24T10:03:16+00:00", "id": 210, "input_tokens": 9379, "kind": "settle", "output_tokens": 210, "usd": 0.003339}
+{"at": "2026-12-24T10:03:16+00:00", "attempt": 1, "id": 211, "input_tokens": 20933, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-reagent-buyer-agent", "usd": 0.807464}
+{"at": "2026-12-24T10:03:30+00:00", "id": 211, "input_tokens": 7730, "kind": "settle", "output_tokens": 1516, "usd": 0.12248}
+{"at": "2026-12-24T10:03:30+00:00", "attempt": 1, "id": 212, "input_tokens": 23946, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-reagent-buyer-agent", "usd": 0.831568}
+{"at": "2026-12-24T10:03:42+00:00", "id": 212, "input_tokens": 8821, "kind": "settle", "output_tokens": 1256, "usd": 0.120808}
+{"at": "2026-12-24T10:03:42+00:00", "attempt": 1, "id": 213, "input_tokens": 27038, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 2, "task": "create-reagent-buyer-agent", "usd": 0.856304}
+{"at": "2026-12-24T10:03:49+00:00", "id": 213, "input_tokens": 9934, "kind": "settle", "output_tokens": 739, "usd": 0.109032}
+{"at": "2026-12-24T10:03:49+00:00", "attempt": 1, "id": 214, "input_tokens": 20933, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-reagent-buyer-agent", "usd": 0.010093}
+{"at": "2026-12-24T10:03:55+00:00", "id": 214, "input_tokens": 7730, "kind": "settle", "output_tokens": 1160, "usd": 0.001353}
+{"at": "2026-12-24T10:03:55+00:00", "attempt": 1, "id": 215, "input_tokens": 24205, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-reagent-buyer-agent", "usd": 0.01042}
+{"at": "2026-12-24T10:03:59+00:00", "id": 215, "input_tokens": 8914, "kind": "settle", "output_tokens": 900, "usd": 0.001341}
+{"at": "2026-12-24T10:03:59+00:00", "attempt": 1, "id": 216, "input_tokens": 27007, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "create-reagent-buyer-agent", "usd": 0.010701}
+{"at": "2026-12-24T10:04:05+00:00", "id": 216, "input_tokens": 9917, "kind": "settle", "output_tokens": 1260, "usd": 0.001622}
+{"at": "2026-12-24T10:04:05+00:00", "attempt": 1, "id": 217, "input_tokens": 29036, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 3, "task": "create-reagent-buyer-agent", "usd": 0.010904}
+{"at": "2026-12-24T10:04:12+00:00", "id": 217, "input_tokens": 10623, "kind": "settle", "output_tokens": 1495, "usd": 0.00181}
+{"at": "2026-12-24T10:04:12+00:00", "attempt": 1, "id": 218, "input_tokens": 20941, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-reagent-buyer-agent", "usd": 0.807528}
+{"at": "2026-12-24T10:04:17+00:00", "id": 218, "input_tokens": 5396, "kind": "settle", "output_tokens": 316, "usd": 0.055808}
+{"at": "2026-12-24T10:04:17+00:00", "attempt": 1, "id": 219, "input_tokens": 23994, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-reagent-buyer-agent", "usd": 0.831952}
+{"at": "2026-12-24T10:04:22+00:00", "id": 219, "input_tokens": 6153, "kind": "settle", "output_tokens": 316, "usd": 0.061864}
+{"at": "2026-12-24T10:04:22+00:00", "attempt": 1, "id": 220, "input_tokens": 26257, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 2, "task": "create-reagent-buyer-agent", "usd": 0.850056}
+{"at": "2026-12-24T10:04:27+00:00", "id": 220, "input_tokens": 6710, "kind": "settle", "output_tokens": 300, "usd": 0.06568}
+{"at": "2026-12-24T10:04:27+00:00", "attempt": 1, "id": 221, "input_tokens": 20938, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-reagent-buyer-agent", "usd": 0.010094}
+{"at": "2026-12-24T10:04:44+00:00", "id": 221, "input_tokens": 5396, "kind": "settle", "output_tokens": 2069, "usd": 0.001574}
+{"at": "2026-12-24T10:04:44+00:00", "attempt": 1, "id": 222, "input_tokens": 25623, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-reagent-buyer-agent", "usd": 0.010562}
+{"at": "2026-12-24T10:05:01+00:00", "id": 222, "input_tokens": 6571, "kind": "settle", "output_tokens": 2171, "usd": 0.001743}
+{"at": "2026-12-24T10:05:01+00:00", "attempt": 1, "id": 223, "input_tokens": 29133, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "create-reagent-buyer-agent", "usd": 0.010913}
+{"at": "2026-12-24T10:05:18+00:00", "id": 223, "input_tokens": 7460, "kind": "settle", "output_tokens": 1945, "usd": 0.001718}
+{"at": "2026-12-24T10:05:18+00:00", "attempt": 1, "id": 224, "input_tokens": 31162, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 3, "task": "create-reagent-buyer-agent", "usd": 0.011116}
+{"at": "2026-12-24T10:05:29+00:00", "id": 224, "input_tokens": 7953, "kind": "settle", "output_tokens": 1150, "usd": 0.00137}
+{"at": "2026-12-24T10:05:29+00:00", "attempt": 1, "id": 225, "input_tokens": 20941, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-reagent-buyer-agent", "usd": 0.403764}
+{"at": "2026-12-24T10:05:55+00:00", "id": 225, "input_tokens": 5706, "kind": "settle", "output_tokens": 2800, "usd": 0.078824}
+{"at": "2026-12-24T10:05:55+00:00", "attempt": 1, "id": 226, "input_tokens": 23970, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-reagent-buyer-agent", "usd": 0.41588}
+{"at": "2026-12-24T10:08:32+00:00", "id": 226, "input_tokens": 6557, "kind": "settle", "output_tokens": 16000, "usd": 0.346228}
+{"at": "2026-12-24T10:08:32+00:00", "attempt": 1, "id": 227, "input_tokens": 24655, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 2, "task": "create-reagent-buyer-agent", "usd": 0.41862}
+{"at": "2026-12-24T10:09:08+00:00", "id": 227, "input_tokens": 6718, "kind": "settle", "output_tokens": 3517, "usd": 0.097212}
+{"at": "2026-12-24T10:09:08+00:00", "attempt": 1, "id": 228, "input_tokens": 27200, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 3, "task": "create-reagent-buyer-agent", "usd": 0.4288}
+{"at": "2026-12-24T10:09:16+00:00", "id": 228, "input_tokens": 7423, "kind": "settle", "output_tokens": 471, "usd": 0.039112}
+{"at": "2026-12-24T10:09:16+00:00", "attempt": 1, "id": 229, "input_tokens": 20941, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-reagent-buyer-agent", "usd": 0.046282}
+{"at": "2026-12-24T10:09:17+00:00", "id": 229, "input_tokens": 5719, "kind": "settle", "output_tokens": 329, "usd": 0.002538}
+{"at": "2026-12-24T10:09:17+00:00", "attempt": 1, "id": 230, "input_tokens": 24941, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-reagent-buyer-agent", "usd": 0.047482}
+{"at": "2026-12-24T10:09:18+00:00", "id": 230, "input_tokens": 6855, "kind": "settle", "output_tokens": 351, "usd": 0.002934}
+{"at": "2026-12-24T10:09:18+00:00", "attempt": 1, "id": 231, "input_tokens": 27824, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-reagent-buyer-agent", "usd": 0.048347}
+{"at": "2026-12-24T10:09:20+00:00", "id": 231, "input_tokens": 7650, "kind": "settle", "output_tokens": 351, "usd": 0.003172}
+{"at": "2026-12-24T10:09:20+00:00", "attempt": 1, "id": 232, "input_tokens": 22970, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-release-policy", "usd": 0.82376}
+{"at": "2026-12-24T10:09:35+00:00", "id": 232, "input_tokens": 8580, "kind": "settle", "output_tokens": 1652, "usd": 0.13472}
+{"at": "2026-12-24T10:09:35+00:00", "attempt": 1, "id": 233, "input_tokens": 27387, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-release-policy", "usd": 0.859096}
+{"at": "2026-12-24T10:09:45+00:00", "id": 233, "input_tokens": 10117, "kind": "settle", "output_tokens": 980, "usd": 0.120136}
+{"at": "2026-12-24T10:09:45+00:00", "attempt": 1, "id": 234, "input_tokens": 22970, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-release-policy", "usd": 0.010297}
+{"at": "2026-12-24T10:09:51+00:00", "id": 234, "input_tokens": 8580, "kind": "settle", "output_tokens": 1159, "usd": 0.001437}
+{"at": "2026-12-24T10:09:51+00:00", "attempt": 1, "id": 235, "input_tokens": 26627, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-release-policy", "usd": 0.010663}
+{"at": "2026-12-24T10:09:57+00:00", "id": 235, "input_tokens": 9870, "kind": "settle", "output_tokens": 1177, "usd": 0.001576}
+{"at": "2026-12-24T10:09:57+00:00", "attempt": 1, "id": 236, "input_tokens": 28632, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 2, "task": "create-release-policy", "usd": 0.010863}
+{"at": "2026-12-24T10:09:59+00:00", "id": 236, "input_tokens": 10574, "kind": "settle", "output_tokens": 339, "usd": 0.001227}
+{"at": "2026-12-24T10:09:59+00:00", "attempt": 1, "id": 237, "input_tokens": 22978, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-release-policy", "usd": 0.823824}
+{"at": "2026-12-24T10:10:04+00:00", "id": 237, "input_tokens": 5940, "kind": "settle", "output_tokens": 137, "usd": 0.053}
+{"at": "2026-12-24T10:10:04+00:00", "attempt": 1, "id": 238, "input_tokens": 27086, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-release-policy", "usd": 0.856688}
+{"at": "2026-12-24T10:10:07+00:00", "id": 238, "input_tokens": 6956, "kind": "settle", "output_tokens": 120, "usd": 0.060448}
+{"at": "2026-12-24T10:10:07+00:00", "attempt": 1, "id": 239, "input_tokens": 22975, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-release-policy", "usd": 0.010297}
+{"at": "2026-12-24T10:10:14+00:00", "id": 239, "input_tokens": 5940, "kind": "settle", "output_tokens": 1325, "usd": 0.001257}
+{"at": "2026-12-24T10:10:14+00:00", "attempt": 1, "id": 240, "input_tokens": 27962, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-release-policy", "usd": 0.010796}
+{"at": "2026-12-24T10:10:18+00:00", "id": 240, "input_tokens": 7170, "kind": "settle", "output_tokens": 460, "usd": 0.000947}
+{"at": "2026-12-24T10:10:18+00:00", "attempt": 1, "id": 241, "input_tokens": 22978, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-release-policy", "usd": 0.411912}
+{"at": "2026-12-24T10:10:29+00:00", "id": 241, "input_tokens": 6319, "kind": "settle", "output_tokens": 935, "usd": 0.043976}
+{"at": "2026-12-24T10:10:29+00:00", "attempt": 1, "id": 242, "input_tokens": 27116, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-release-policy", "usd": 0.428464}
+{"at": "2026-12-24T10:10:36+00:00", "id": 242, "input_tokens": 7486, "kind": "settle", "output_tokens": 531, "usd": 0.040564}
+{"at": "2026-12-24T10:10:36+00:00", "attempt": 1, "id": 243, "input_tokens": 22978, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-release-policy", "usd": 0.046893}
+{"at": "2026-12-24T10:10:37+00:00", "id": 243, "input_tokens": 6328, "kind": "settle", "output_tokens": 135, "usd": 0.002236}
+{"at": "2026-12-24T10:10:37+00:00", "attempt": 1, "id": 244, "input_tokens": 27644, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-release-policy", "usd": 0.048293}
+{"at": "2026-12-24T10:10:38+00:00", "id": 244, "input_tokens": 7641, "kind": "settle", "output_tokens": 144, "usd": 0.002652}
+{"at": "2026-12-24T10:10:38+00:00", "attempt": 1, "id": 245, "input_tokens": 29906, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-release-policy", "usd": 0.048972}
+{"at": "2026-12-24T10:10:39+00:00", "id": 245, "input_tokens": 8275, "kind": "settle", "output_tokens": 133, "usd": 0.002815}
+{"at": "2026-12-24T10:10:39+00:00", "attempt": 1, "id": 246, "input_tokens": 19951, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-sample-intake-process", "usd": 0.799608}
+{"at": "2026-12-24T10:10:54+00:00", "id": 246, "input_tokens": 7390, "kind": "settle", "output_tokens": 1751, "usd": 0.12916}
+{"at": "2026-12-24T10:10:54+00:00", "attempt": 1, "id": 247, "input_tokens": 23475, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-sample-intake-process", "usd": 0.8278}
+{"at": "2026-12-24T10:11:00+00:00", "id": 247, "input_tokens": 8627, "kind": "settle", "output_tokens": 611, "usd": 0.093456}
+{"at": "2026-12-24T10:11:00+00:00", "attempt": 1, "id": 248, "input_tokens": 19951, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-sample-intake-process", "usd": 0.009995}
+{"at": "2026-12-24T10:11:07+00:00", "id": 248, "input_tokens": 7390, "kind": "settle", "output_tokens": 1643, "usd": 0.001561}
+{"at": "2026-12-24T10:11:07+00:00", "attempt": 1, "id": 249, "input_tokens": 24114, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-sample-intake-process", "usd": 0.010411}
+{"at": "2026-12-24T10:11:11+00:00", "id": 249, "input_tokens": 8850, "kind": "settle", "output_tokens": 1027, "usd": 0.001399}
+{"at": "2026-12-24T10:11:11+00:00", "attempt": 1, "id": 250, "input_tokens": 19959, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-sample-intake-process", "usd": 0.799672}
+{"at": "2026-12-24T10:11:18+00:00", "id": 250, "input_tokens": 5165, "kind": "settle", "output_tokens": 401, "usd": 0.05736}
+{"at": "2026-12-24T10:11:18+00:00", "attempt": 1, "id": 251, "input_tokens": 19956, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-sample-intake-process", "usd": 0.009996}
+{"at": "2026-12-24T10:11:23+00:00", "id": 251, "input_tokens": 5165, "kind": "settle", "output_tokens": 711, "usd": 0.000872}
+{"at": "2026-12-24T10:11:23+00:00", "attempt": 1, "id": 252, "input_tokens": 22399, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-sample-intake-process", "usd": 0.01024}
+{"at": "2026-12-24T10:11:26+00:00", "id": 252, "input_tokens": 5746, "kind": "settle", "output_tokens": 466, "usd": 0.000808}
+{"at": "2026-12-24T10:11:26+00:00", "attempt": 1, "id": 253, "input_tokens": 19959, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-sample-intake-process", "usd": 0.399836}
+{"at": "2026-12-24T10:12:09+00:00", "id": 253, "input_tokens": 5423, "kind": "settle", "output_tokens": 4522, "usd": 0.112132}
+{"at": "2026-12-24T10:12:09+00:00", "attempt": 1, "id": 254, "input_tokens": 23499, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-sample-intake-process", "usd": 0.413996}
+{"at": "2026-12-24T10:12:15+00:00", "id": 254, "input_tokens": 6370, "kind": "settle", "output_tokens": 490, "usd": 0.03528}
+{"at": "2026-12-24T10:12:15+00:00", "attempt": 1, "id": 255, "input_tokens": 19959, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-sample-intake-process", "usd": 0.045988}
+{"at": "2026-12-24T10:12:17+00:00", "id": 255, "input_tokens": 5437, "kind": "settle", "output_tokens": 429, "usd": 0.002704}
+{"at": "2026-12-24T10:12:17+00:00", "attempt": 1, "id": 256, "input_tokens": 23802, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-sample-intake-process", "usd": 0.047141}
+{"at": "2026-12-24T10:12:18+00:00", "id": 256, "input_tokens": 6494, "kind": "settle", "output_tokens": 455, "usd": 0.003086}
+{"at": "2026-12-24T10:12:18+00:00", "attempt": 1, "id": 257, "input_tokens": 20264, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-staging-environment", "usd": 0.802112}
+{"at": "2026-12-24T10:12:35+00:00", "id": 257, "input_tokens": 7402, "kind": "settle", "output_tokens": 1910, "usd": 0.135616}
+{"at": "2026-12-24T10:12:36+00:00", "attempt": 1, "id": 258, "input_tokens": 25018, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-staging-environment", "usd": 0.840144}
+{"at": "2026-12-24T10:12:47+00:00", "id": 258, "input_tokens": 9084, "kind": "settle", "output_tokens": 1171, "usd": 0.119512}
+{"at": "2026-12-24T10:12:47+00:00", "attempt": 1, "id": 259, "input_tokens": 27562, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 2, "task": "create-staging-environment", "usd": 0.860496}
+{"at": "2026-12-24T10:12:51+00:00", "id": 259, "input_tokens": 9975, "kind": "settle", "output_tokens": 487, "usd": 0.09928}
+{"at": "2026-12-24T10:12:51+00:00", "attempt": 1, "id": 260, "input_tokens": 20264, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-staging-environment", "usd": 0.010026}
+{"at": "2026-12-24T10:12:56+00:00", "id": 260, "input_tokens": 7402, "kind": "settle", "output_tokens": 1176, "usd": 0.001328}
+{"at": "2026-12-24T10:12:56+00:00", "attempt": 1, "id": 261, "input_tokens": 26238, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-staging-environment", "usd": 0.010624}
+{"at": "2026-12-24T10:13:01+00:00", "id": 261, "input_tokens": 9570, "kind": "settle", "output_tokens": 1213, "usd": 0.001564}
+{"at": "2026-12-24T10:13:01+00:00", "attempt": 1, "id": 262, "input_tokens": 20272, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-staging-environment", "usd": 0.802176}
+{"at": "2026-12-24T10:13:06+00:00", "id": 262, "input_tokens": 5197, "kind": "settle", "output_tokens": 283, "usd": 0.052896}
+{"at": "2026-12-24T10:13:06+00:00", "attempt": 1, "id": 263, "input_tokens": 25732, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-staging-environment", "usd": 0.845856}
+{"at": "2026-12-24T10:13:11+00:00", "id": 263, "input_tokens": 6533, "kind": "settle", "output_tokens": 289, "usd": 0.063824}
+{"at": "2026-12-24T10:13:11+00:00", "attempt": 1, "id": 264, "input_tokens": 20269, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-staging-environment", "usd": 0.010027}
+{"at": "2026-12-24T10:13:24+00:00", "id": 264, "input_tokens": 5197, "kind": "settle", "output_tokens": 1903, "usd": 0.001471}
+{"at": "2026-12-24T10:13:24+00:00", "attempt": 1, "id": 265, "input_tokens": 25101, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-staging-environment", "usd": 0.01051}
+{"at": "2026-12-24T10:13:33+00:00", "id": 265, "input_tokens": 6375, "kind": "settle", "output_tokens": 1264, "usd": 0.00127}
+{"at": "2026-12-24T10:13:33+00:00", "attempt": 1, "id": 266, "input_tokens": 27216, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 2, "task": "create-staging-environment", "usd": 0.010722}
+{"at": "2026-12-24T10:13:36+00:00", "id": 266, "input_tokens": 6891, "kind": "settle", "output_tokens": 308, "usd": 0.000843}
+{"at": "2026-12-24T10:13:36+00:00", "attempt": 1, "id": 267, "input_tokens": 20272, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-staging-environment", "usd": 0.401088}
+{"at": "2026-12-24T10:14:04+00:00", "id": 267, "input_tokens": 5490, "kind": "settle", "output_tokens": 2720, "usd": 0.07636}
+{"at": "2026-12-24T10:14:04+00:00", "attempt": 1, "id": 268, "input_tokens": 24657, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-staging-environment", "usd": 0.418628}
+{"at": "2026-12-24T10:14:24+00:00", "id": 268, "input_tokens": 6725, "kind": "settle", "output_tokens": 1958, "usd": 0.06606}
+{"at": "2026-12-24T10:14:24+00:00", "attempt": 1, "id": 269, "input_tokens": 20272, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-staging-environment", "usd": 0.046082}
+{"at": "2026-12-24T10:14:25+00:00", "id": 269, "input_tokens": 5500, "kind": "settle", "output_tokens": 302, "usd": 0.002405}
+{"at": "2026-12-24T10:14:25+00:00", "attempt": 1, "id": 270, "input_tokens": 27863, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-staging-environment", "usd": 0.048359}
+{"at": "2026-12-24T10:14:26+00:00", "id": 270, "input_tokens": 7647, "kind": "settle", "output_tokens": 314, "usd": 0.003079}
+{"at": "2026-12-24T10:14:26+00:00", "attempt": 1, "id": 271, "input_tokens": 30547, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 2, "task": "create-staging-environment", "usd": 0.049164}
+{"at": "2026-12-24T10:14:27+00:00", "id": 271, "input_tokens": 8381, "kind": "settle", "output_tokens": 314, "usd": 0.003299}
+{"at": "2026-12-24T10:14:28+00:00", "attempt": 1, "id": 272, "input_tokens": 18868, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "create-stale-sample-check", "usd": 0.790944}
+{"at": "2026-12-24T10:14:46+00:00", "id": 272, "input_tokens": 7010, "kind": "settle", "output_tokens": 1932, "usd": 0.13336}
+{"at": "2026-12-24T10:14:46+00:00", "attempt": 1, "id": 273, "input_tokens": 21276, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 1, "task": "create-stale-sample-check", "usd": 0.810208}
+{"at": "2026-12-24T10:14:51+00:00", "id": 273, "input_tokens": 7847, "kind": "settle", "output_tokens": 550, "usd": 0.084776}
+{"at": "2026-12-24T10:14:51+00:00", "attempt": 1, "id": 274, "input_tokens": 18868, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "create-stale-sample-check", "usd": 0.009887}
+{"at": "2026-12-24T10:14:58+00:00", "id": 274, "input_tokens": 7010, "kind": "settle", "output_tokens": 1821, "usd": 0.001612}
+{"at": "2026-12-24T10:14:58+00:00", "attempt": 1, "id": 275, "input_tokens": 21903, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "create-stale-sample-check", "usd": 0.01019}
+{"at": "2026-12-24T10:15:02+00:00", "id": 275, "input_tokens": 8082, "kind": "settle", "output_tokens": 774, "usd": 0.001195}
+{"at": "2026-12-24T10:15:02+00:00", "attempt": 1, "id": 276, "input_tokens": 18876, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "create-stale-sample-check", "usd": 0.791008}
+{"at": "2026-12-24T10:15:07+00:00", "id": 276, "input_tokens": 4908, "kind": "settle", "output_tokens": 350, "usd": 0.053264}
+{"at": "2026-12-24T10:15:07+00:00", "attempt": 1, "id": 277, "input_tokens": 22238, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "create-stale-sample-check", "usd": 0.817904}
+{"at": "2026-12-24T10:15:12+00:00", "id": 277, "input_tokens": 5713, "kind": "settle", "output_tokens": 333, "usd": 0.059024}
+{"at": "2026-12-24T10:15:13+00:00", "attempt": 1, "id": 278, "input_tokens": 18873, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "create-stale-sample-check", "usd": 0.009887}
+{"at": "2026-12-24T10:15:22+00:00", "id": 278, "input_tokens": 4908, "kind": "settle", "output_tokens": 1372, "usd": 0.001177}
+{"at": "2026-12-24T10:15:22+00:00", "attempt": 1, "id": 279, "input_tokens": 21062, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "create-stale-sample-check", "usd": 0.010106}
+{"at": "2026-12-24T10:15:25+00:00", "id": 279, "input_tokens": 5433, "kind": "settle", "output_tokens": 395, "usd": 0.000741}
+{"at": "2026-12-24T10:15:25+00:00", "attempt": 1, "id": 280, "input_tokens": 18876, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "create-stale-sample-check", "usd": 0.395504}
+{"at": "2026-12-24T10:16:21+00:00", "id": 280, "input_tokens": 5161, "kind": "settle", "output_tokens": 5824, "usd": 0.137124}
+{"at": "2026-12-24T10:16:21+00:00", "attempt": 1, "id": 281, "input_tokens": 23125, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 1, "task": "create-stale-sample-check", "usd": 0.4125}
+{"at": "2026-12-24T10:16:28+00:00", "id": 281, "input_tokens": 6351, "kind": "settle", "output_tokens": 633, "usd": 0.038064}
+{"at": "2026-12-24T10:16:28+00:00", "attempt": 1, "id": 282, "input_tokens": 18876, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "create-stale-sample-check", "usd": 0.045663}
+{"at": "2026-12-24T10:16:30+00:00", "id": 282, "input_tokens": 5168, "kind": "settle", "output_tokens": 367, "usd": 0.002468}
+{"at": "2026-12-24T10:16:30+00:00", "attempt": 1, "id": 283, "input_tokens": 21672, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "create-stale-sample-check", "usd": 0.046502}
+{"at": "2026-12-24T10:16:31+00:00", "id": 283, "input_tokens": 5924, "kind": "settle", "output_tokens": 375, "usd": 0.002715}
+{"at": "2026-12-24T10:16:31+00:00", "attempt": 1, "id": 284, "input_tokens": 21897, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-agent-and-prompt-skill", "usd": 0.815176}
+{"at": "2026-12-24T10:16:39+00:00", "id": 284, "input_tokens": 8088, "kind": "settle", "output_tokens": 931, "usd": 0.101944}
+{"at": "2026-12-24T10:16:39+00:00", "attempt": 1, "id": 285, "input_tokens": 21897, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-agent-and-prompt-skill", "usd": 0.01019}
+{"at": "2026-12-24T10:16:44+00:00", "id": 285, "input_tokens": 8088, "kind": "settle", "output_tokens": 1405, "usd": 0.001511}
+{"at": "2026-12-24T10:16:44+00:00", "attempt": 1, "id": 286, "input_tokens": 21905, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-agent-and-prompt-skill", "usd": 0.81524}
+{"at": "2026-12-24T10:16:51+00:00", "id": 286, "input_tokens": 5618, "kind": "settle", "output_tokens": 509, "usd": 0.065304}
+{"at": "2026-12-24T10:16:51+00:00", "attempt": 1, "id": 287, "input_tokens": 21902, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-agent-and-prompt-skill", "usd": 0.01019}
+{"at": "2026-12-24T10:16:56+00:00", "id": 287, "input_tokens": 5618, "kind": "settle", "output_tokens": 613, "usd": 0.000868}
+{"at": "2026-12-24T10:16:56+00:00", "attempt": 1, "id": 288, "input_tokens": 21905, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-agent-and-prompt-skill", "usd": 0.40762}
+{"at": "2026-12-24T10:17:07+00:00", "id": 288, "input_tokens": 5940, "kind": "settle", "output_tokens": 1069, "usd": 0.04514}
+{"at": "2026-12-24T10:17:07+00:00", "attempt": 1, "id": 289, "input_tokens": 21905, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-agent-and-prompt-skill", "usd": 0.046572}
+{"at": "2026-12-24T10:17:08+00:00", "id": 289, "input_tokens": 5970, "kind": "settle", "output_tokens": 559, "usd": 0.003188}
+{"at": "2026-12-24T10:17:08+00:00", "attempt": 1, "id": 290, "input_tokens": 21983, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-condition-types", "usd": 0.815864}
+{"at": "2026-12-24T10:17:14+00:00", "id": 290, "input_tokens": 8016, "kind": "settle", "output_tokens": 756, "usd": 0.094368}
+{"at": "2026-12-24T10:17:14+00:00", "attempt": 1, "id": 291, "input_tokens": 21983, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-condition-types", "usd": 0.010198}
+{"at": "2026-12-24T10:17:19+00:00", "id": 291, "input_tokens": 8016, "kind": "settle", "output_tokens": 1185, "usd": 0.001394}
+{"at": "2026-12-24T10:17:19+00:00", "attempt": 1, "id": 292, "input_tokens": 21991, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-condition-types", "usd": 0.815928}
+{"at": "2026-12-24T10:17:25+00:00", "id": 292, "input_tokens": 5558, "kind": "settle", "output_tokens": 437, "usd": 0.061944}
+{"at": "2026-12-24T10:17:25+00:00", "attempt": 1, "id": 293, "input_tokens": 21988, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-condition-types", "usd": 0.010199}
+{"at": "2026-12-24T10:17:29+00:00", "id": 293, "input_tokens": 5558, "kind": "settle", "output_tokens": 529, "usd": 0.00082}
+{"at": "2026-12-24T10:17:29+00:00", "attempt": 1, "id": 294, "input_tokens": 21991, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-condition-types", "usd": 0.407964}
+{"at": "2026-12-24T10:17:40+00:00", "id": 294, "input_tokens": 5885, "kind": "settle", "output_tokens": 1022, "usd": 0.04398}
+{"at": "2026-12-24T10:17:40+00:00", "attempt": 1, "id": 295, "input_tokens": 21991, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-condition-types", "usd": 0.046597}
+{"at": "2026-12-24T10:17:42+00:00", "id": 295, "input_tokens": 5913, "kind": "settle", "output_tokens": 495, "usd": 0.003011}
+{"at": "2026-12-24T10:17:42+00:00", "attempt": 1, "id": 296, "input_tokens": 20472, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-end-step-and-state", "usd": 0.803776}
+{"at": "2026-12-24T10:17:48+00:00", "id": 296, "input_tokens": 7533, "kind": "settle", "output_tokens": 723, "usd": 0.089184}
+{"at": "2026-12-24T10:17:48+00:00", "attempt": 1, "id": 297, "input_tokens": 20472, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-end-step-and-state", "usd": 0.010047}
+{"at": "2026-12-24T10:17:53+00:00", "id": 297, "input_tokens": 7533, "kind": "settle", "output_tokens": 1055, "usd": 0.001281}
+{"at": "2026-12-24T10:17:53+00:00", "attempt": 1, "id": 298, "input_tokens": 20480, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-end-step-and-state", "usd": 0.80384}
+{"at": "2026-12-24T10:17:58+00:00", "id": 298, "input_tokens": 5246, "kind": "settle", "output_tokens": 404, "usd": 0.058128}
+{"at": "2026-12-24T10:17:59+00:00", "attempt": 1, "id": 299, "input_tokens": 20477, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-end-step-and-state", "usd": 0.010048}
+{"at": "2026-12-24T10:18:02+00:00", "id": 299, "input_tokens": 5246, "kind": "settle", "output_tokens": 498, "usd": 0.000774}
+{"at": "2026-12-24T10:18:02+00:00", "attempt": 1, "id": 300, "input_tokens": 20480, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-end-step-and-state", "usd": 0.40192}
+{"at": "2026-12-24T10:18:10+00:00", "id": 300, "input_tokens": 5547, "kind": "settle", "output_tokens": 756, "usd": 0.037308}
+{"at": "2026-12-24T10:18:10+00:00", "attempt": 1, "id": 301, "input_tokens": 20480, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-end-step-and-state", "usd": 0.046144}
+{"at": "2026-12-24T10:18:11+00:00", "id": 301, "input_tokens": 5552, "kind": "settle", "output_tokens": 448, "usd": 0.002786}
+{"at": "2026-12-24T10:18:11+00:00", "attempt": 1, "id": 302, "input_tokens": 19017, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-environment-effects", "usd": 0.792136}
+{"at": "2026-12-24T10:18:14+00:00", "id": 302, "input_tokens": 7097, "kind": "settle", "output_tokens": 286, "usd": 0.068216}
+{"at": "2026-12-24T10:18:14+00:00", "attempt": 1, "id": 303, "input_tokens": 19017, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-environment-effects", "usd": 0.009902}
+{"at": "2026-12-24T10:18:17+00:00", "id": 303, "input_tokens": 7097, "kind": "settle", "output_tokens": 432, "usd": 0.000926}
+{"at": "2026-12-24T10:18:17+00:00", "attempt": 1, "id": 304, "input_tokens": 19025, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-environment-effects", "usd": 0.7922}
+{"at": "2026-12-24T10:18:20+00:00", "id": 304, "input_tokens": 4925, "kind": "settle", "output_tokens": 138, "usd": 0.04492}
+{"at": "2026-12-24T10:18:20+00:00", "attempt": 1, "id": 305, "input_tokens": 19022, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-environment-effects", "usd": 0.009902}
+{"at": "2026-12-24T10:18:22+00:00", "id": 305, "input_tokens": 4925, "kind": "settle", "output_tokens": 188, "usd": 0.000586}
+{"at": "2026-12-24T10:18:22+00:00", "attempt": 1, "id": 306, "input_tokens": 19025, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-environment-effects", "usd": 0.3961}
+{"at": "2026-12-24T10:18:30+00:00", "id": 306, "input_tokens": 5207, "kind": "settle", "output_tokens": 360, "usd": 0.028028}
+{"at": "2026-12-24T10:18:30+00:00", "attempt": 1, "id": 307, "input_tokens": 19025, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-environment-effects", "usd": 0.045707}
+{"at": "2026-12-24T10:18:31+00:00", "id": 307, "input_tokens": 5216, "kind": "settle", "output_tokens": 159, "usd": 0.001962}
+{"at": "2026-12-24T10:18:31+00:00", "attempt": 1, "id": 308, "input_tokens": 20951, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-errors-assign-backoff", "usd": 0.807608}
+{"at": "2026-12-24T10:18:43+00:00", "id": 308, "input_tokens": 7759, "kind": "settle", "output_tokens": 1320, "usd": 0.114872}
+{"at": "2026-12-24T10:18:43+00:00", "attempt": 1, "id": 309, "input_tokens": 20951, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-errors-assign-backoff", "usd": 0.010095}
+{"at": "2026-12-24T10:18:51+00:00", "id": 309, "input_tokens": 7759, "kind": "settle", "output_tokens": 1821, "usd": 0.001686}
+{"at": "2026-12-24T10:18:51+00:00", "attempt": 1, "id": 310, "input_tokens": 23366, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "repair-errors-assign-backoff", "usd": 0.010337}
+{"at": "2026-12-24T10:18:54+00:00", "id": 310, "input_tokens": 8580, "kind": "settle", "output_tokens": 579, "usd": 0.001148}
+{"at": "2026-12-24T10:18:54+00:00", "attempt": 1, "id": 311, "input_tokens": 20959, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-errors-assign-backoff", "usd": 0.807672}
+{"at": "2026-12-24T10:18:59+00:00", "id": 311, "input_tokens": 5389, "kind": "settle", "output_tokens": 389, "usd": 0.058672}
+{"at": "2026-12-24T10:18:59+00:00", "attempt": 1, "id": 312, "input_tokens": 23374, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 1, "task": "repair-errors-assign-backoff", "usd": 0.826992}
+{"at": "2026-12-24T10:19:05+00:00", "id": 312, "input_tokens": 5955, "kind": "settle", "output_tokens": 363, "usd": 0.06216}
+{"at": "2026-12-24T10:19:05+00:00", "attempt": 1, "id": 313, "input_tokens": 20956, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-errors-assign-backoff", "usd": 0.010096}
+{"at": "2026-12-24T10:19:15+00:00", "id": 313, "input_tokens": 5389, "kind": "settle", "output_tokens": 1207, "usd": 0.001142}
+{"at": "2026-12-24T10:19:15+00:00", "attempt": 1, "id": 314, "input_tokens": 23371, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "repair-errors-assign-backoff", "usd": 0.010337}
+{"at": "2026-12-24T10:19:19+00:00", "id": 314, "input_tokens": 5955, "kind": "settle", "output_tokens": 412, "usd": 0.000802}
+{"at": "2026-12-24T10:19:19+00:00", "attempt": 1, "id": 315, "input_tokens": 20959, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-errors-assign-backoff", "usd": 0.403836}
+{"at": "2026-12-24T10:19:43+00:00", "id": 315, "input_tokens": 5709, "kind": "settle", "output_tokens": 2585, "usd": 0.074536}
+{"at": "2026-12-24T10:19:43+00:00", "attempt": 1, "id": 316, "input_tokens": 20959, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-errors-assign-backoff", "usd": 0.046288}
+{"at": "2026-12-24T10:19:44+00:00", "id": 316, "input_tokens": 5722, "kind": "settle", "output_tokens": 404, "usd": 0.002727}
+{"at": "2026-12-24T10:19:44+00:00", "attempt": 1, "id": 317, "input_tokens": 22348, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-misnamed-routes", "usd": 0.818784}
+{"at": "2026-12-24T10:19:48+00:00", "id": 317, "input_tokens": 8266, "kind": "settle", "output_tokens": 409, "usd": 0.082488}
+{"at": "2026-12-24T10:19:48+00:00", "attempt": 1, "id": 318, "input_tokens": 22348, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-misnamed-routes", "usd": 0.010235}
+{"at": "2026-12-24T10:19:52+00:00", "id": 318, "input_tokens": 8266, "kind": "settle", "output_tokens": 802, "usd": 0.001228}
+{"at": "2026-12-24T10:19:52+00:00", "attempt": 1, "id": 319, "input_tokens": 22356, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-misnamed-routes", "usd": 0.818848}
+{"at": "2026-12-24T10:19:56+00:00", "id": 319, "input_tokens": 5754, "kind": "settle", "output_tokens": 279, "usd": 0.057192}
+{"at": "2026-12-24T10:19:56+00:00", "attempt": 1, "id": 320, "input_tokens": 22353, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-misnamed-routes", "usd": 0.010235}
+{"at": "2026-12-24T10:19:59+00:00", "id": 320, "input_tokens": 5754, "kind": "settle", "output_tokens": 344, "usd": 0.000747}
+{"at": "2026-12-24T10:19:59+00:00", "attempt": 1, "id": 321, "input_tokens": 22356, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-misnamed-routes", "usd": 0.409424}
+{"at": "2026-12-24T10:20:06+00:00", "id": 321, "input_tokens": 6124, "kind": "settle", "output_tokens": 588, "usd": 0.036256}
+{"at": "2026-12-24T10:20:06+00:00", "attempt": 1, "id": 322, "input_tokens": 22356, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-misnamed-routes", "usd": 0.046707}
+{"at": "2026-12-24T10:20:08+00:00", "id": 322, "input_tokens": 6138, "kind": "settle", "output_tokens": 311, "usd": 0.002619}
+{"at": "2026-12-24T10:20:08+00:00", "attempt": 1, "id": 323, "input_tokens": 22374, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-paths-and-edges", "usd": 0.818992}
+{"at": "2026-12-24T10:20:15+00:00", "id": 323, "input_tokens": 8245, "kind": "settle", "output_tokens": 847, "usd": 0.09984}
+{"at": "2026-12-24T10:20:15+00:00", "attempt": 1, "id": 324, "input_tokens": 22374, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-paths-and-edges", "usd": 0.010237}
+{"at": "2026-12-24T10:20:22+00:00", "id": 324, "input_tokens": 8245, "kind": "settle", "output_tokens": 1720, "usd": 0.001685}
+{"at": "2026-12-24T10:20:22+00:00", "attempt": 1, "id": 325, "input_tokens": 22382, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-paths-and-edges", "usd": 0.819056}
+{"at": "2026-12-24T10:20:28+00:00", "id": 325, "input_tokens": 5742, "kind": "settle", "output_tokens": 409, "usd": 0.062296}
+{"at": "2026-12-24T10:20:28+00:00", "attempt": 1, "id": 326, "input_tokens": 22379, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-paths-and-edges", "usd": 0.010238}
+{"at": "2026-12-24T10:20:32+00:00", "id": 326, "input_tokens": 5742, "kind": "settle", "output_tokens": 517, "usd": 0.000833}
+{"at": "2026-12-24T10:20:32+00:00", "attempt": 1, "id": 327, "input_tokens": 22382, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-paths-and-edges", "usd": 0.409528}
+{"at": "2026-12-24T10:20:44+00:00", "id": 327, "input_tokens": 6101, "kind": "settle", "output_tokens": 1049, "usd": 0.045384}
+{"at": "2026-12-24T10:20:44+00:00", "attempt": 1, "id": 328, "input_tokens": 22382, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-paths-and-edges", "usd": 0.046715}
+{"at": "2026-12-24T10:20:46+00:00", "id": 328, "input_tokens": 6113, "kind": "settle", "output_tokens": 455, "usd": 0.002971}
+{"at": "2026-12-24T10:20:46+00:00", "attempt": 1, "id": 329, "input_tokens": 24939, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-policy-gates", "usd": 0.839512}
+{"at": "2026-12-24T10:20:52+00:00", "id": 329, "input_tokens": 9308, "kind": "settle", "output_tokens": 632, "usd": 0.099744}
+{"at": "2026-12-24T10:20:52+00:00", "attempt": 1, "id": 330, "input_tokens": 24939, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-policy-gates", "usd": 0.010494}
+{"at": "2026-12-24T10:20:57+00:00", "id": 330, "input_tokens": 9308, "kind": "settle", "output_tokens": 1217, "usd": 0.001539}
+{"at": "2026-12-24T10:20:57+00:00", "attempt": 1, "id": 331, "input_tokens": 27019, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 1, "task": "repair-policy-gates", "usd": 0.010702}
+{"at": "2026-12-24T10:21:00+00:00", "id": 331, "input_tokens": 10014, "kind": "settle", "output_tokens": 532, "usd": 0.001267}
+{"at": "2026-12-24T10:21:00+00:00", "attempt": 1, "id": 332, "input_tokens": 24947, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-policy-gates", "usd": 0.839576}
+{"at": "2026-12-24T10:21:03+00:00", "id": 332, "input_tokens": 6439, "kind": "settle", "output_tokens": 150, "usd": 0.057512}
+{"at": "2026-12-24T10:21:04+00:00", "attempt": 1, "id": 333, "input_tokens": 24944, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-policy-gates", "usd": 0.010494}
+{"at": "2026-12-24T10:21:11+00:00", "id": 333, "input_tokens": 6439, "kind": "settle", "output_tokens": 987, "usd": 0.001137}
+{"at": "2026-12-24T10:21:12+00:00", "attempt": 1, "id": 334, "input_tokens": 26280, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 1, "task": "repair-policy-gates", "usd": 0.010628}
+{"at": "2026-12-24T10:21:14+00:00", "id": 334, "input_tokens": 6770, "kind": "settle", "output_tokens": 205, "usd": 0.00078}
+{"at": "2026-12-24T10:21:14+00:00", "attempt": 1, "id": 335, "input_tokens": 24947, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-policy-gates", "usd": 0.419788}
+{"at": "2026-12-24T10:21:30+00:00", "id": 335, "input_tokens": 6875, "kind": "settle", "output_tokens": 1785, "usd": 0.0632}
+{"at": "2026-12-24T10:21:30+00:00", "attempt": 1, "id": 336, "input_tokens": 24947, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-policy-gates", "usd": 0.047484}
+{"at": "2026-12-24T10:21:31+00:00", "id": 336, "input_tokens": 6894, "kind": "settle", "output_tokens": 143, "usd": 0.002426}
+{"at": "2026-12-24T10:21:31+00:00", "attempt": 1, "id": 337, "input_tokens": 27595, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 1, "task": "repair-policy-gates", "usd": 0.048279}
+{"at": "2026-12-24T10:21:32+00:00", "id": 337, "input_tokens": 7631, "kind": "settle", "output_tokens": 148, "usd": 0.002659}
+{"at": "2026-12-24T10:21:32+00:00", "attempt": 1, "id": 338, "input_tokens": 21991, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-process-schema-errors", "usd": 0.815928}
+{"at": "2026-12-24T10:21:39+00:00", "id": 338, "input_tokens": 8068, "kind": "settle", "output_tokens": 894, "usd": 0.100304}
+{"at": "2026-12-24T10:21:39+00:00", "attempt": 1, "id": 339, "input_tokens": 21991, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-process-schema-errors", "usd": 0.010199}
+{"at": "2026-12-24T10:21:44+00:00", "id": 339, "input_tokens": 8068, "kind": "settle", "output_tokens": 1276, "usd": 0.001445}
+{"at": "2026-12-24T10:21:44+00:00", "attempt": 1, "id": 340, "input_tokens": 21999, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-process-schema-errors", "usd": 0.815992}
+{"at": "2026-12-24T10:21:51+00:00", "id": 340, "input_tokens": 5618, "kind": "settle", "output_tokens": 557, "usd": 0.067224}
+{"at": "2026-12-24T10:21:51+00:00", "attempt": 1, "id": 341, "input_tokens": 21996, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-process-schema-errors", "usd": 0.0102}
+{"at": "2026-12-24T10:21:56+00:00", "id": 341, "input_tokens": 5618, "kind": "settle", "output_tokens": 612, "usd": 0.000868}
+{"at": "2026-12-24T10:21:56+00:00", "attempt": 1, "id": 342, "input_tokens": 21999, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-process-schema-errors", "usd": 0.407996}
+{"at": "2026-12-24T10:22:08+00:00", "id": 342, "input_tokens": 5950, "kind": "settle", "output_tokens": 1141, "usd": 0.04662}
+{"at": "2026-12-24T10:22:08+00:00", "attempt": 1, "id": 343, "input_tokens": 21999, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-process-schema-errors", "usd": 0.0466}
+{"at": "2026-12-24T10:22:10+00:00", "id": 343, "input_tokens": 5967, "kind": "settle", "output_tokens": 621, "usd": 0.003343}
+{"at": "2026-12-24T10:22:10+00:00", "attempt": 1, "id": 344, "input_tokens": 19971, "kind": "reserve", "language": "cel", "model": "anthropic-frontier", "output_tokens": 16000, "round": 0, "task": "repair-schedule-trigger", "usd": 0.799768}
+{"at": "2026-12-24T10:22:17+00:00", "id": 344, "input_tokens": 7508, "kind": "settle", "output_tokens": 707, "usd": 0.088344}
+{"at": "2026-12-24T10:22:17+00:00", "attempt": 1, "id": 345, "input_tokens": 19971, "kind": "reserve", "language": "cel", "model": "anthropic-small", "output_tokens": 16000, "round": 0, "task": "repair-schedule-trigger", "usd": 0.009997}
+{"at": "2026-12-24T10:22:20+00:00", "id": 345, "input_tokens": 7508, "kind": "settle", "output_tokens": 648, "usd": 0.001075}
+{"at": "2026-12-24T10:22:20+00:00", "attempt": 1, "id": 346, "input_tokens": 19979, "kind": "reserve", "language": "cel", "model": "openai-frontier", "output_tokens": 16000, "round": 0, "task": "repair-schedule-trigger", "usd": 0.799832}
+{"at": "2026-12-24T10:22:23+00:00", "id": 346, "input_tokens": 5216, "kind": "settle", "output_tokens": 99, "usd": 0.045688}
+{"at": "2026-12-24T10:22:23+00:00", "attempt": 1, "id": 347, "input_tokens": 19976, "kind": "reserve", "language": "cel", "model": "openai-small", "output_tokens": 16000, "round": 0, "task": "repair-schedule-trigger", "usd": 0.009998}
+{"at": "2026-12-24T10:22:25+00:00", "id": 347, "input_tokens": 5216, "kind": "settle", "output_tokens": 161, "usd": 0.000602}
+{"at": "2026-12-24T10:22:25+00:00", "attempt": 1, "id": 348, "input_tokens": 19979, "kind": "reserve", "language": "cel", "model": "google-frontier", "output_tokens": 16000, "round": 0, "task": "repair-schedule-trigger", "usd": 0.399916}
+{"at": "2026-12-24T10:22:34+00:00", "id": 348, "input_tokens": 5500, "kind": "settle", "output_tokens": 634, "usd": 0.03468}
+{"at": "2026-12-24T10:22:34+00:00", "attempt": 1, "id": 349, "input_tokens": 19979, "kind": "reserve", "language": "cel", "model": "google-small", "output_tokens": 16000, "round": 0, "task": "repair-schedule-trigger", "usd": 0.045994}
+{"at": "2026-12-24T10:22:35+00:00", "id": 349, "input_tokens": 5513, "kind": "settle", "output_tokens": 104, "usd": 0.001914}

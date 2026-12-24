@@ -1,0 +1,352 @@
+run at tree 11ed22e05a645117c717ffa0b8aefc308cf78b08 of the repository, checked by processgrid ({"backend": "processgrid", "engine": {"engine": "processgrid", "version": "0.1.0a1"}})
+run of 204 cells, 0.000000 USD already spent by this run (0.000000 USD in open reservations), 78.952745 USD by 3 other runs, cap 100.00 USD over every run
+change-add-drift-gate/anthropic-frontier/cel round 0: not solved, 8698+1551 tokens, 0.131624 USD, 79.084369 USD so far over every run
+change-add-drift-gate/anthropic-frontier/cel round 1: solved, 10252+640 tokens, 0.107616 USD, 79.191985 USD so far over every run
+change-add-drift-gate/anthropic-small/cel round 0: not solved, 8698+932 tokens, 0.001336 USD, 79.193321 USD so far over every run
+change-add-drift-gate/anthropic-small/cel round 1: solved, 10262+880 tokens, 0.001466 USD, 79.194787 USD so far over every run
+change-add-drift-gate/openai-frontier/cel round 0: not solved, 6012+158 tokens, 0.054416 USD, 79.249203 USD so far over every run
+change-add-drift-gate/openai-frontier/cel round 1: solved, 7015+147 tokens, 0.062000 USD, 79.311203 USD so far over every run
+change-add-drift-gate/openai-small/cel round 0: not solved, 6012+2173 tokens, 0.001688 USD, 79.312891 USD so far over every run
+change-add-drift-gate/openai-small/cel round 1: not solved, 7097+319 tokens, 0.000869 USD, 79.313760 USD so far over every run
+change-add-drift-gate/openai-small/cel round 2: solved, 7492+181 tokens, 0.000840 USD, 79.314600 USD so far over every run
+change-add-drift-gate/google-frontier/cel round 0: not solved, 6399+1786 tokens, 0.061316 USD, 79.375916 USD so far over every run
+change-add-drift-gate/google-frontier/cel round 1: solved, 7232+293 tokens, 0.034788 USD, 79.410704 USD so far over every run
+change-add-drift-gate/google-small/cel round 0: not solved, 6407+168 tokens, 0.002342 USD, 79.413046 USD so far over every run
+change-add-drift-gate/google-small/cel round 1: not solved, 7601+165 tokens, 0.002693 USD, 79.415739 USD so far over every run
+change-add-drift-gate/google-small/cel round 2: solved, 8332+164 tokens, 0.002910 USD, 79.418649 USD so far over every run
+change-add-payment-approval/anthropic-frontier/cel round 0: not solved, 7851+2654 tokens, 0.168968 USD, 79.587617 USD so far over every run
+change-add-payment-approval/anthropic-frontier/cel round 1: solved, 9027+1098 tokens, 0.116136 USD, 79.703753 USD so far over every run
+change-add-payment-approval/anthropic-small/cel round 0: not solved, 7851+2669 tokens, 0.002120 USD, 79.705873 USD so far over every run
+change-add-payment-approval/anthropic-small/cel round 1: solved, 9240+1201 tokens, 0.001525 USD, 79.707398 USD so far over every run
+change-add-payment-approval/openai-frontier/cel round 0: not solved, 5460+551 tokens, 0.065720 USD, 79.773118 USD so far over every run
+change-add-payment-approval/openai-frontier/cel round 1: solved, 6402+531 tokens, 0.072456 USD, 79.845574 USD so far over every run
+change-add-payment-approval/openai-small/cel round 0: not solved, 5460+1140 tokens, 0.001116 USD, 79.846690 USD so far over every run
+change-add-payment-approval/openai-small/cel round 1: solved, 6247+583 tokens, 0.000916 USD, 79.847606 USD so far over every run
+change-add-payment-approval/google-frontier/cel round 0: not solved, 5780+2951 tokens, 0.082140 USD, 79.929746 USD so far over every run
+change-add-payment-approval/google-frontier/cel round 1: solved, 6878+735 tokens, 0.042212 USD, 79.971958 USD so far over every run
+change-add-payment-approval/google-small/cel round 0: not solved, 5789+615 tokens, 0.003274 USD, 79.975232 USD so far over every run
+change-add-payment-approval/google-small/cel round 1: solved, 6690+615 tokens, 0.003544 USD, 79.978776 USD so far over every run
+change-add-qc-summary/anthropic-frontier/cel round 0: solved, 7224+857 tokens, 0.092072 USD, 80.070848 USD so far over every run
+change-add-qc-summary/anthropic-small/cel round 0: solved, 7224+1141 tokens, 0.001293 USD, 80.072141 USD so far over every run
+change-add-qc-summary/openai-frontier/cel round 0: solved, 5063+364 tokens, 0.055064 USD, 80.127205 USD so far over every run
+change-add-qc-summary/openai-small/cel round 0: solved, 5063+519 tokens, 0.000766 USD, 80.127971 USD so far over every run
+change-add-qc-summary/google-frontier/cel round 0: solved, 5338+1325 tokens, 0.047852 USD, 80.175823 USD so far over every run
+change-add-qc-summary/google-small/cel round 0: solved, 5347+426 tokens, 0.002669 USD, 80.178492 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/cel round 0: not solved, 7143+2572 tokens, 0.160024 USD, 80.338516 USD so far over every run
+change-add-retry-and-timeout/anthropic-frontier/cel round 1: solved, 9516+1388 tokens, 0.131648 USD, 80.470164 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/cel round 0: not solved, 7143+2109 tokens, 0.001769 USD, 80.471933 USD so far over every run
+change-add-retry-and-timeout/anthropic-small/cel round 1: solved, 9327+1424 tokens, 0.001645 USD, 80.473578 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/cel round 0: not solved, 4946+369 tokens, 0.054328 USD, 80.527906 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/cel round 1: not solved, 6061+331 tokens, 0.061728 USD, 80.589634 USD so far over every run
+change-add-retry-and-timeout/openai-frontier/cel round 2: solved, 6484+304 tokens, 0.064032 USD, 80.653666 USD so far over every run
+change-add-retry-and-timeout/openai-small/cel round 0: not solved, 4946+2293 tokens, 0.001641 USD, 80.655307 USD so far over every run
+change-add-retry-and-timeout/openai-small/cel round 1: solved, 5874+504 tokens, 0.000839 USD, 80.656146 USD so far over every run
+change-add-retry-and-timeout/google-frontier/cel round 0: not solved, 5198+2054 tokens, 0.061872 USD, 80.718018 USD so far over every run
+change-add-retry-and-timeout/google-frontier/cel round 1: solved, 6669+1713 tokens, 0.060936 USD, 80.778954 USD so far over every run
+change-add-retry-and-timeout/google-small/cel round 0: not solved, 5206+332 tokens, 0.002392 USD, 80.781346 USD so far over every run
+change-add-retry-and-timeout/google-small/cel round 1: not solved, 6591+335 tokens, 0.002815 USD, 80.784161 USD so far over every run
+change-add-retry-and-timeout/google-small/cel round 2: not solved, 7209+340 tokens, 0.003013 USD, 80.787174 USD so far over every run
+change-add-retry-and-timeout/google-small/cel round 3: not solved, 7749+340 tokens, 0.003175 USD, 80.790349 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/cel round 0: not solved, 7500+1013 tokens, 0.100520 USD, 80.890869 USD so far over every run
+change-add-storage-lookup-element/anthropic-frontier/cel round 1: solved, 8173+748 tokens, 0.095304 USD, 80.986173 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/cel round 0: not solved, 7500+1403 tokens, 0.001452 USD, 80.987625 USD so far over every run
+change-add-storage-lookup-element/anthropic-small/cel round 1: solved, 8175+1309 tokens, 0.001472 USD, 80.989097 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/cel round 0: not solved, 5245+323 tokens, 0.054880 USD, 81.043977 USD so far over every run
+change-add-storage-lookup-element/openai-frontier/cel round 1: solved, 5704+321 tokens, 0.058472 USD, 81.102449 USD so far over every run
+change-add-storage-lookup-element/openai-small/cel round 0: not solved, 5245+542 tokens, 0.000795 USD, 81.103244 USD so far over every run
+change-add-storage-lookup-element/openai-small/cel round 1: solved, 5704+459 tokens, 0.000800 USD, 81.104044 USD so far over every run
+change-add-storage-lookup-element/google-frontier/cel round 0: not solved, 5533+1520 tokens, 0.052532 USD, 81.156576 USD so far over every run
+change-add-storage-lookup-element/google-frontier/cel round 1: solved, 6056+819 tokens, 0.040604 USD, 81.197180 USD so far over every run
+change-add-storage-lookup-element/google-small/cel round 0: solved, 5539+369 tokens, 0.002584 USD, 81.199764 USD so far over every run
+change-add-urgent-request-filter/anthropic-frontier/cel round 0: solved, 7296+737 tokens, 0.087848 USD, 81.287612 USD so far over every run
+change-add-urgent-request-filter/anthropic-small/cel round 0: solved, 7296+962 tokens, 0.001211 USD, 81.288823 USD so far over every run
+change-add-urgent-request-filter/openai-frontier/cel round 0: solved, 5066+211 tokens, 0.048968 USD, 81.337791 USD so far over every run
+change-add-urgent-request-filter/openai-small/cel round 0: solved, 5066+444 tokens, 0.000729 USD, 81.338520 USD so far over every run
+change-add-urgent-request-filter/google-frontier/cel round 0: solved, 5339+681 tokens, 0.034976 USD, 81.373496 USD so far over every run
+change-add-urgent-request-filter/google-small/cel round 0: solved, 5335+242 tokens, 0.002205 USD, 81.375701 USD so far over every run
+change-filter-map-items/anthropic-frontier/cel round 0: solved, 7315+827 tokens, 0.091600 USD, 81.467301 USD so far over every run
+change-filter-map-items/anthropic-small/cel round 0: solved, 7315+929 tokens, 0.001196 USD, 81.468497 USD so far over every run
+change-filter-map-items/openai-frontier/cel round 0: solved, 5115+441 tokens, 0.058560 USD, 81.527057 USD so far over every run
+change-filter-map-items/openai-small/cel round 0: solved, 5115+584 tokens, 0.000803 USD, 81.527860 USD so far over every run
+change-filter-map-items/google-frontier/cel round 0: solved, 5383+1103 tokens, 0.043592 USD, 81.571452 USD so far over every run
+change-filter-map-items/google-small/cel round 0: solved, 5392+489 tokens, 0.002840 USD, 81.574292 USD so far over every run
+change-promote-canary/anthropic-frontier/cel round 0: solved, 6987+546 tokens, 0.077736 USD, 81.652028 USD so far over every run
+change-promote-canary/anthropic-small/cel round 0: solved, 6987+463 tokens, 0.000930 USD, 81.652958 USD so far over every run
+change-promote-canary/openai-frontier/cel round 0: solved, 4872+164 tokens, 0.045536 USD, 81.698494 USD so far over every run
+change-promote-canary/openai-small/cel round 0: solved, 4872+258 tokens, 0.000616 USD, 81.699110 USD so far over every run
+change-promote-canary/google-frontier/cel round 0: solved, 5136+591 tokens, 0.032364 USD, 81.731474 USD so far over every run
+change-promote-canary/google-small/cel round 0: solved, 5144+187 tokens, 0.002011 USD, 81.733485 USD so far over every run
+change-rename-steps/anthropic-frontier/cel round 0: solved, 7175+691 tokens, 0.085040 USD, 81.818525 USD so far over every run
+change-rename-steps/anthropic-small/cel round 0: solved, 7175+875 tokens, 0.001155 USD, 81.819680 USD so far over every run
+change-rename-steps/openai-frontier/cel round 0: solved, 4999+366 tokens, 0.054632 USD, 81.874312 USD so far over every run
+change-rename-steps/openai-small/cel round 0: solved, 4999+409 tokens, 0.000704 USD, 81.875016 USD so far over every run
+change-rename-steps/google-frontier/cel round 0: solved, 5249+828 tokens, 0.037556 USD, 81.912572 USD so far over every run
+change-rename-steps/google-small/cel round 0: solved, 5268+405 tokens, 0.002593 USD, 81.915165 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/cel round 0: not solved, 7781+1468 tokens, 0.120968 USD, 82.036133 USD so far over every run
+change-route-on-instrument-fault/anthropic-frontier/cel round 1: solved, 8745+865 tokens, 0.104560 USD, 82.140693 USD so far over every run
+change-route-on-instrument-fault/anthropic-small/cel round 0: solved, 7781+1701 tokens, 0.001629 USD, 82.142322 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/cel round 0: not solved, 5486+438 tokens, 0.061408 USD, 82.203730 USD so far over every run
+change-route-on-instrument-fault/openai-frontier/cel round 1: solved, 6179+438 tokens, 0.066952 USD, 82.270682 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 0: not solved, 5486+1332 tokens, 0.001215 USD, 82.271897 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 1: not solved, 6195+490 tokens, 0.000865 USD, 82.272762 USD so far over every run
+change-route-on-instrument-fault/openai-small/cel round 2: solved, 6810+722 tokens, 0.001042 USD, 82.273804 USD so far over every run
+change-route-on-instrument-fault/google-frontier/cel round 0: not solved, 5773+3281 tokens, 0.088712 USD, 82.362516 USD so far over every run
+change-route-on-instrument-fault/google-frontier/cel round 1: solved, 6548+540 tokens, 0.036992 USD, 82.399508 USD so far over every run
+change-route-on-instrument-fault/google-small/cel round 0: not solved, 5779+482 tokens, 0.002939 USD, 82.402447 USD so far over every run
+change-route-on-instrument-fault/google-small/cel round 1: solved, 6471+486 tokens, 0.003156 USD, 82.405603 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 0: not solved, 8070+1519 tokens, 0.125320 USD, 82.530923 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 1: not solved, 9045+1563 tokens, 0.134880 USD, 82.665803 USD so far over every run
+change-tighten-agent-policy/anthropic-frontier/cel round 2: solved, 9991+553 tokens, 0.102048 USD, 82.767851 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 0: not solved, 8070+1454 tokens, 0.001534 USD, 82.769385 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 1: not solved, 9119+1235 tokens, 0.001529 USD, 82.770914 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 2: not solved, 10088+1302 tokens, 0.001660 USD, 82.772574 USD so far over every run
+change-tighten-agent-policy/anthropic-small/cel round 3: solved, 10752+1539 tokens, 0.001845 USD, 82.774419 USD so far over every run
+change-tighten-agent-policy/openai-frontier/cel round 0: not solved, 5557+291 tokens, 0.056096 USD, 82.830515 USD so far over every run
+change-tighten-agent-policy/openai-frontier/cel round 1: not solved, 6422+285 tokens, 0.062776 USD, 82.893291 USD so far over every run
+change-tighten-agent-policy/openai-frontier/cel round 2: solved, 7010+262 tokens, 0.066560 USD, 82.959851 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 0: not solved, 5557+2279 tokens, 0.001695 USD, 82.961546 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 1: not solved, 6493+1468 tokens, 0.001383 USD, 82.962929 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 2: not solved, 7224+995 tokens, 0.001220 USD, 82.964149 USD so far over every run
+change-tighten-agent-policy/openai-small/cel round 3: not solved, 7683+968 tokens, 0.001252 USD, 82.965401 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 0: not solved, 5905+2342 tokens, 0.070460 USD, 83.035861 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 1: not solved, 6574+2070 tokens, 0.067696 USD, 83.103557 USD so far over every run
+change-tighten-agent-policy/google-frontier/cel round 2: solved, 7238+385 tokens, 0.036652 USD, 83.140209 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 0: not solved, 5917+297 tokens, 0.002518 USD, 83.142727 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 1: not solved, 6736+292 tokens, 0.002751 USD, 83.145478 USD so far over every run
+change-tighten-agent-policy/google-small/cel round 2: solved, 7467+299 tokens, 0.002988 USD, 83.148466 USD so far over every run
+change-wait-for-all-samples/anthropic-frontier/cel round 0: solved, 7628+952 tokens, 0.099104 USD, 83.247570 USD so far over every run
+change-wait-for-all-samples/anthropic-small/cel round 0: solved, 7628+1248 tokens, 0.001387 USD, 83.248957 USD so far over every run
+change-wait-for-all-samples/openai-frontier/cel round 0: solved, 5252+531 tokens, 0.063256 USD, 83.312213 USD so far over every run
+change-wait-for-all-samples/openai-small/cel round 0: solved, 5252+640 tokens, 0.000845 USD, 83.313058 USD so far over every run
+change-wait-for-all-samples/google-frontier/cel round 0: solved, 5529+995 tokens, 0.042016 USD, 83.355074 USD so far over every run
+change-wait-for-all-samples/google-small/cel round 0: solved, 5548+594 tokens, 0.003149 USD, 83.358223 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/cel round 0: not solved, 7112+1705 tokens, 0.125096 USD, 83.483319 USD so far over every run
+create-aliquot-batch-process/anthropic-frontier/cel round 1: solved, 8169+657 tokens, 0.091632 USD, 83.574951 USD so far over every run
+create-aliquot-batch-process/anthropic-small/cel round 0: not solved, 7112+1979 tokens, 0.001701 USD, 83.576652 USD so far over every run
+create-aliquot-batch-process/anthropic-small/cel round 1: solved, 8292+1080 tokens, 0.001369 USD, 83.578021 USD so far over every run
+create-aliquot-batch-process/openai-frontier/cel round 0: solved, 4965+457 tokens, 0.058000 USD, 83.636021 USD so far over every run
+create-aliquot-batch-process/openai-small/cel round 0: not solved, 4965+890 tokens, 0.000941 USD, 83.636962 USD so far over every run
+create-aliquot-batch-process/openai-small/cel round 1: solved, 5521+474 tokens, 0.000789 USD, 83.637751 USD so far over every run
+create-aliquot-batch-process/google-frontier/cel round 0: not solved, 5197+3038 tokens, 0.081548 USD, 83.719299 USD so far over every run
+create-aliquot-batch-process/google-frontier/cel round 1: solved, 5996+522 tokens, 0.034424 USD, 83.753723 USD so far over every run
+create-aliquot-batch-process/google-small/cel round 0: not solved, 5208+501 tokens, 0.002815 USD, 83.756538 USD so far over every run
+create-aliquot-batch-process/google-small/cel round 1: solved, 5827+496 tokens, 0.002988 USD, 83.759526 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/cel round 0: not solved, 7104+1276 tokens, 0.107872 USD, 83.867398 USD so far over every run
+create-calibration-schedule-trigger/anthropic-frontier/cel round 1: solved, 8068+565 tokens, 0.087144 USD, 83.954542 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 0: not solved, 7104+927 tokens, 0.001174 USD, 83.955716 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 1: not solved, 8162+1248 tokens, 0.001440 USD, 83.957156 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 2: not solved, 8979+2504 tokens, 0.002150 USD, 83.959306 USD so far over every run
+create-calibration-schedule-trigger/anthropic-small/cel round 3: not solved, 9482+607 tokens, 0.001252 USD, 83.960558 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/cel round 0: not solved, 4932+138 tokens, 0.044976 USD, 84.005534 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/cel round 1: not solved, 5574+157 tokens, 0.050872 USD, 84.056406 USD so far over every run
+create-calibration-schedule-trigger/openai-frontier/cel round 2: solved, 6093+125 tokens, 0.053744 USD, 84.110150 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 0: not solved, 4932+1505 tokens, 0.001246 USD, 84.111396 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 1: not solved, 5659+792 tokens, 0.000962 USD, 84.112358 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 2: not solved, 6422+860 tokens, 0.001072 USD, 84.113430 USD so far over every run
+create-calibration-schedule-trigger/openai-small/cel round 3: solved, 6739+150 tokens, 0.000749 USD, 84.114179 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/cel round 0: not solved, 5183+1326 tokens, 0.047252 USD, 84.161431 USD so far over every run
+create-calibration-schedule-trigger/google-frontier/cel round 1: solved, 6058+417 tokens, 0.032572 USD, 84.194003 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 0: not solved, 5190+130 tokens, 0.001882 USD, 84.195885 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 1: not solved, 6012+122 tokens, 0.002109 USD, 84.197994 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 2: not solved, 6994+142 tokens, 0.002453 USD, 84.200447 USD so far over every run
+create-calibration-schedule-trigger/google-small/cel round 3: not solved, 7884+137 tokens, 0.002708 USD, 84.203155 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/cel round 0: not solved, 7315+1233 tokens, 0.107840 USD, 84.310995 USD so far over every run
+create-dilution-composite-skill/anthropic-frontier/cel round 1: solved, 8045+713 tokens, 0.092880 USD, 84.403875 USD so far over every run
+create-dilution-composite-skill/anthropic-small/cel round 0: not solved, 7315+1338 tokens, 0.001401 USD, 84.405276 USD so far over every run
+create-dilution-composite-skill/anthropic-small/cel round 1: solved, 9138+967 tokens, 0.001397 USD, 84.406673 USD so far over every run
+create-dilution-composite-skill/openai-frontier/cel round 0: not solved, 5094+343 tokens, 0.054472 USD, 84.461145 USD so far over every run
+create-dilution-composite-skill/openai-frontier/cel round 1: solved, 5573+334 tokens, 0.057944 USD, 84.519089 USD so far over every run
+create-dilution-composite-skill/openai-small/cel round 0: not solved, 5094+734 tokens, 0.000876 USD, 84.519965 USD so far over every run
+create-dilution-composite-skill/openai-small/cel round 1: solved, 6295+473 tokens, 0.000866 USD, 84.520831 USD so far over every run
+create-dilution-composite-skill/google-frontier/cel round 0: not solved, 5336+5178 tokens, 0.124904 USD, 84.645735 USD so far over every run
+create-dilution-composite-skill/google-frontier/cel round 1: solved, 5865+505 tokens, 0.033560 USD, 84.679295 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 0: not solved, 5353+373 tokens, 0.002538 USD, 84.681833 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 1: not solved, 6715+373 tokens, 0.002947 USD, 84.684780 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 2: not solved, 7245+369 tokens, 0.003096 USD, 84.687876 USD so far over every run
+create-dilution-composite-skill/google-small/cel round 3: not solved, 7803+371 tokens, 0.003268 USD, 84.691144 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/cel round 0: not solved, 7227+2083 tokens, 0.141136 USD, 84.832280 USD so far over every run
+create-freezer-condition-trigger/anthropic-frontier/cel round 1: solved, 8397+595 tokens, 0.090976 USD, 84.923256 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/cel round 0: not solved, 7227+1422 tokens, 0.001434 USD, 84.924690 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/cel round 1: not solved, 8562+1053 tokens, 0.001383 USD, 84.926073 USD so far over every run
+create-freezer-condition-trigger/anthropic-small/cel round 2: solved, 9113+1000 tokens, 0.001411 USD, 84.927484 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/cel round 0: not solved, 5039+170 tokens, 0.047112 USD, 84.974596 USD so far over every run
+create-freezer-condition-trigger/openai-frontier/cel round 1: solved, 5833+156 tokens, 0.052904 USD, 85.027500 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 0: not solved, 5039+2473 tokens, 0.001740 USD, 85.029240 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 1: not solved, 6018+1188 tokens, 0.001196 USD, 85.030436 USD so far over every run
+create-freezer-condition-trigger/openai-small/cel round 2: solved, 6460+383 tokens, 0.000838 USD, 85.031274 USD so far over every run
+create-freezer-condition-trigger/google-frontier/cel round 0: not solved, 5302+1589 tokens, 0.052988 USD, 85.084262 USD so far over every run
+create-freezer-condition-trigger/google-frontier/cel round 1: solved, 6190+1547 tokens, 0.055700 USD, 85.139962 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 0: not solved, 5323+195 tokens, 0.002084 USD, 85.142046 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 1: not solved, 6534+185 tokens, 0.002423 USD, 85.144469 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 2: not solved, 7072+180 tokens, 0.002572 USD, 85.147041 USD so far over every run
+create-freezer-condition-trigger/google-small/cel round 3: solved, 7763+180 tokens, 0.002779 USD, 85.149820 USD so far over every run
+create-instrument-alarm-trigger/anthropic-frontier/cel round 0: solved, 7276+1597 tokens, 0.122088 USD, 85.271908 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 0: not solved, 7276+1134 tokens, 0.001295 USD, 85.273203 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 1: not solved, 8007+958 tokens, 0.001280 USD, 85.274483 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 2: not solved, 8709+932 tokens, 0.001337 USD, 85.275820 USD so far over every run
+create-instrument-alarm-trigger/anthropic-small/cel round 3: solved, 9375+891 tokens, 0.001383 USD, 85.277203 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/cel round 0: not solved, 5071+273 tokens, 0.051488 USD, 85.328691 USD so far over every run
+create-instrument-alarm-trigger/openai-frontier/cel round 1: solved, 6020+243 tokens, 0.057880 USD, 85.386571 USD so far over every run
+create-instrument-alarm-trigger/openai-small/cel round 0: not solved, 5071+865 tokens, 0.000940 USD, 85.387511 USD so far over every run
+create-instrument-alarm-trigger/openai-small/cel round 1: not solved, 5554+444 tokens, 0.000777 USD, 85.388288 USD so far over every run
+create-instrument-alarm-trigger/openai-small/cel round 2: solved, 6014+344 tokens, 0.000773 USD, 85.389061 USD so far over every run
+create-instrument-alarm-trigger/google-frontier/cel round 0: solved, 5311+3166 tokens, 0.084564 USD, 85.473625 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 0: not solved, 5328+260 tokens, 0.002248 USD, 85.475873 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 1: not solved, 5855+264 tokens, 0.002416 USD, 85.478289 USD so far over every run
+create-instrument-alarm-trigger/google-small/cel round 2: solved, 6355+261 tokens, 0.002559 USD, 85.480848 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/cel round 0: not solved, 8324+2412 tokens, 0.163072 USD, 85.643920 USD so far over every run
+create-peak-evaluation-suite/anthropic-frontier/cel round 1: solved, 10352+753 tokens, 0.112936 USD, 85.756856 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 0: not solved, 8324+1508 tokens, 0.001586 USD, 85.758442 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 1: not solved, 10774+1275 tokens, 0.001715 USD, 85.760157 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 2: not solved, 11323+674 tokens, 0.001469 USD, 85.761626 USD so far over every run
+create-peak-evaluation-suite/anthropic-small/cel round 3: not solved, 11929+1596 tokens, 0.001991 USD, 85.763617 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/cel round 0: not solved, 5786+219 tokens, 0.055048 USD, 85.818665 USD so far over every run
+create-peak-evaluation-suite/openai-frontier/cel round 1: solved, 7465+202 tokens, 0.067800 USD, 85.886465 USD so far over every run
+create-peak-evaluation-suite/openai-small/cel round 0: not solved, 5786+2049 tokens, 0.001603 USD, 85.888068 USD so far over every run
+create-peak-evaluation-suite/openai-small/cel round 1: solved, 7275+482 tokens, 0.000968 USD, 85.889036 USD so far over every run
+create-peak-evaluation-suite/google-frontier/cel round 0: not solved, 6138+2582 tokens, 0.076192 USD, 85.965228 USD so far over every run
+create-peak-evaluation-suite/google-frontier/cel round 1: solved, 7595+494 tokens, 0.040260 USD, 86.005488 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 0: not solved, 6147+201 tokens, 0.002347 USD, 86.007835 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 1: not solved, 8549+211 tokens, 0.003092 USD, 86.010927 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 2: not solved, 8968+209 tokens, 0.003213 USD, 86.014140 USD so far over every run
+create-peak-evaluation-suite/google-small/cel round 3: not solved, 9379+210 tokens, 0.003339 USD, 86.017479 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 0: not solved, 7730+1516 tokens, 0.122480 USD, 86.139959 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 1: not solved, 8821+1256 tokens, 0.120808 USD, 86.260767 USD so far over every run
+create-reagent-buyer-agent/anthropic-frontier/cel round 2: solved, 9934+739 tokens, 0.109032 USD, 86.369799 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 0: not solved, 7730+1160 tokens, 0.001353 USD, 86.371152 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 1: not solved, 8914+900 tokens, 0.001341 USD, 86.372493 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 2: not solved, 9917+1260 tokens, 0.001622 USD, 86.374115 USD so far over every run
+create-reagent-buyer-agent/anthropic-small/cel round 3: not solved, 10623+1495 tokens, 0.001810 USD, 86.375925 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/cel round 0: not solved, 5396+316 tokens, 0.055808 USD, 86.431733 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/cel round 1: not solved, 6153+316 tokens, 0.061864 USD, 86.493597 USD so far over every run
+create-reagent-buyer-agent/openai-frontier/cel round 2: solved, 6710+300 tokens, 0.065680 USD, 86.559277 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 0: not solved, 5396+2069 tokens, 0.001574 USD, 86.560851 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 1: not solved, 6571+2171 tokens, 0.001743 USD, 86.562594 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 2: not solved, 7460+1945 tokens, 0.001718 USD, 86.564312 USD so far over every run
+create-reagent-buyer-agent/openai-small/cel round 3: not solved, 7953+1150 tokens, 0.001370 USD, 86.565682 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 0: not solved, 5706+2800 tokens, 0.078824 USD, 86.644506 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 1: not solved, 6557+16000 tokens, 0.346228 USD, 86.990734 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 2: not solved, 6718+3517 tokens, 0.097212 USD, 87.087946 USD so far over every run
+create-reagent-buyer-agent/google-frontier/cel round 3: solved, 7423+471 tokens, 0.039112 USD, 87.127058 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 0: not solved, 5719+329 tokens, 0.002538 USD, 87.129596 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 1: not solved, 6855+351 tokens, 0.002934 USD, 87.132530 USD so far over every run
+create-reagent-buyer-agent/google-small/cel round 2: solved, 7650+351 tokens, 0.003172 USD, 87.135702 USD so far over every run
+create-release-policy/anthropic-frontier/cel round 0: not solved, 8580+1652 tokens, 0.134720 USD, 87.270422 USD so far over every run
+create-release-policy/anthropic-frontier/cel round 1: solved, 10117+980 tokens, 0.120136 USD, 87.390558 USD so far over every run
+create-release-policy/anthropic-small/cel round 0: not solved, 8580+1159 tokens, 0.001437 USD, 87.391995 USD so far over every run
+create-release-policy/anthropic-small/cel round 1: not solved, 9870+1177 tokens, 0.001576 USD, 87.393571 USD so far over every run
+create-release-policy/anthropic-small/cel round 2: solved, 10574+339 tokens, 0.001227 USD, 87.394798 USD so far over every run
+create-release-policy/openai-frontier/cel round 0: not solved, 5940+137 tokens, 0.053000 USD, 87.447798 USD so far over every run
+create-release-policy/openai-frontier/cel round 1: solved, 6956+120 tokens, 0.060448 USD, 87.508246 USD so far over every run
+create-release-policy/openai-small/cel round 0: not solved, 5940+1325 tokens, 0.001257 USD, 87.509503 USD so far over every run
+create-release-policy/openai-small/cel round 1: solved, 7170+460 tokens, 0.000947 USD, 87.510450 USD so far over every run
+create-release-policy/google-frontier/cel round 0: not solved, 6319+935 tokens, 0.043976 USD, 87.554426 USD so far over every run
+create-release-policy/google-frontier/cel round 1: solved, 7486+531 tokens, 0.040564 USD, 87.594990 USD so far over every run
+create-release-policy/google-small/cel round 0: not solved, 6328+135 tokens, 0.002236 USD, 87.597226 USD so far over every run
+create-release-policy/google-small/cel round 1: not solved, 7641+144 tokens, 0.002652 USD, 87.599878 USD so far over every run
+create-release-policy/google-small/cel round 2: solved, 8275+133 tokens, 0.002815 USD, 87.602693 USD so far over every run
+create-sample-intake-process/anthropic-frontier/cel round 0: not solved, 7390+1751 tokens, 0.129160 USD, 87.731853 USD so far over every run
+create-sample-intake-process/anthropic-frontier/cel round 1: solved, 8627+611 tokens, 0.093456 USD, 87.825309 USD so far over every run
+create-sample-intake-process/anthropic-small/cel round 0: not solved, 7390+1643 tokens, 0.001561 USD, 87.826870 USD so far over every run
+create-sample-intake-process/anthropic-small/cel round 1: solved, 8850+1027 tokens, 0.001399 USD, 87.828269 USD so far over every run
+create-sample-intake-process/openai-frontier/cel round 0: solved, 5165+401 tokens, 0.057360 USD, 87.885629 USD so far over every run
+create-sample-intake-process/openai-small/cel round 0: not solved, 5165+711 tokens, 0.000872 USD, 87.886501 USD so far over every run
+create-sample-intake-process/openai-small/cel round 1: solved, 5746+466 tokens, 0.000808 USD, 87.887309 USD so far over every run
+create-sample-intake-process/google-frontier/cel round 0: not solved, 5423+4522 tokens, 0.112132 USD, 87.999441 USD so far over every run
+create-sample-intake-process/google-frontier/cel round 1: solved, 6370+490 tokens, 0.035280 USD, 88.034721 USD so far over every run
+create-sample-intake-process/google-small/cel round 0: not solved, 5437+429 tokens, 0.002704 USD, 88.037425 USD so far over every run
+create-sample-intake-process/google-small/cel round 1: solved, 6494+455 tokens, 0.003086 USD, 88.040511 USD so far over every run
+create-staging-environment/anthropic-frontier/cel round 0: not solved, 7402+1910 tokens, 0.135616 USD, 88.176127 USD so far over every run
+create-staging-environment/anthropic-frontier/cel round 1: not solved, 9084+1171 tokens, 0.119512 USD, 88.295639 USD so far over every run
+create-staging-environment/anthropic-frontier/cel round 2: solved, 9975+487 tokens, 0.099280 USD, 88.394919 USD so far over every run
+create-staging-environment/anthropic-small/cel round 0: not solved, 7402+1176 tokens, 0.001328 USD, 88.396247 USD so far over every run
+create-staging-environment/anthropic-small/cel round 1: solved, 9570+1213 tokens, 0.001564 USD, 88.397811 USD so far over every run
+create-staging-environment/openai-frontier/cel round 0: not solved, 5197+283 tokens, 0.052896 USD, 88.450707 USD so far over every run
+create-staging-environment/openai-frontier/cel round 1: solved, 6533+289 tokens, 0.063824 USD, 88.514531 USD so far over every run
+create-staging-environment/openai-small/cel round 0: not solved, 5197+1903 tokens, 0.001471 USD, 88.516002 USD so far over every run
+create-staging-environment/openai-small/cel round 1: not solved, 6375+1264 tokens, 0.001270 USD, 88.517272 USD so far over every run
+create-staging-environment/openai-small/cel round 2: solved, 6891+308 tokens, 0.000843 USD, 88.518115 USD so far over every run
+create-staging-environment/google-frontier/cel round 0: not solved, 5490+2720 tokens, 0.076360 USD, 88.594475 USD so far over every run
+create-staging-environment/google-frontier/cel round 1: solved, 6725+1958 tokens, 0.066060 USD, 88.660535 USD so far over every run
+create-staging-environment/google-small/cel round 0: not solved, 5500+302 tokens, 0.002405 USD, 88.662940 USD so far over every run
+create-staging-environment/google-small/cel round 1: not solved, 7647+314 tokens, 0.003079 USD, 88.666019 USD so far over every run
+create-staging-environment/google-small/cel round 2: solved, 8381+314 tokens, 0.003299 USD, 88.669318 USD so far over every run
+create-stale-sample-check/anthropic-frontier/cel round 0: not solved, 7010+1932 tokens, 0.133360 USD, 88.802678 USD so far over every run
+create-stale-sample-check/anthropic-frontier/cel round 1: solved, 7847+550 tokens, 0.084776 USD, 88.887454 USD so far over every run
+create-stale-sample-check/anthropic-small/cel round 0: not solved, 7010+1821 tokens, 0.001612 USD, 88.889066 USD so far over every run
+create-stale-sample-check/anthropic-small/cel round 1: solved, 8082+774 tokens, 0.001195 USD, 88.890261 USD so far over every run
+create-stale-sample-check/openai-frontier/cel round 0: not solved, 4908+350 tokens, 0.053264 USD, 88.943525 USD so far over every run
+create-stale-sample-check/openai-frontier/cel round 1: solved, 5713+333 tokens, 0.059024 USD, 89.002549 USD so far over every run
+create-stale-sample-check/openai-small/cel round 0: not solved, 4908+1372 tokens, 0.001177 USD, 89.003726 USD so far over every run
+create-stale-sample-check/openai-small/cel round 1: solved, 5433+395 tokens, 0.000741 USD, 89.004467 USD so far over every run
+create-stale-sample-check/google-frontier/cel round 0: not solved, 5161+5824 tokens, 0.137124 USD, 89.141591 USD so far over every run
+create-stale-sample-check/google-frontier/cel round 1: solved, 6351+633 tokens, 0.038064 USD, 89.179655 USD so far over every run
+create-stale-sample-check/google-small/cel round 0: not solved, 5168+367 tokens, 0.002468 USD, 89.182123 USD so far over every run
+create-stale-sample-check/google-small/cel round 1: solved, 5924+375 tokens, 0.002715 USD, 89.184838 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-frontier/cel round 0: solved, 8088+931 tokens, 0.101944 USD, 89.286782 USD so far over every run
+repair-agent-and-prompt-skill/anthropic-small/cel round 0: solved, 8088+1405 tokens, 0.001511 USD, 89.288293 USD so far over every run
+repair-agent-and-prompt-skill/openai-frontier/cel round 0: solved, 5618+509 tokens, 0.065304 USD, 89.353597 USD so far over every run
+repair-agent-and-prompt-skill/openai-small/cel round 0: solved, 5618+613 tokens, 0.000868 USD, 89.354465 USD so far over every run
+repair-agent-and-prompt-skill/google-frontier/cel round 0: solved, 5940+1069 tokens, 0.045140 USD, 89.399605 USD so far over every run
+repair-agent-and-prompt-skill/google-small/cel round 0: solved, 5970+559 tokens, 0.003188 USD, 89.402793 USD so far over every run
+repair-condition-types/anthropic-frontier/cel round 0: solved, 8016+756 tokens, 0.094368 USD, 89.497161 USD so far over every run
+repair-condition-types/anthropic-small/cel round 0: solved, 8016+1185 tokens, 0.001394 USD, 89.498555 USD so far over every run
+repair-condition-types/openai-frontier/cel round 0: solved, 5558+437 tokens, 0.061944 USD, 89.560499 USD so far over every run
+repair-condition-types/openai-small/cel round 0: solved, 5558+529 tokens, 0.000820 USD, 89.561319 USD so far over every run
+repair-condition-types/google-frontier/cel round 0: solved, 5885+1022 tokens, 0.043980 USD, 89.605299 USD so far over every run
+repair-condition-types/google-small/cel round 0: solved, 5913+495 tokens, 0.003011 USD, 89.608310 USD so far over every run
+repair-end-step-and-state/anthropic-frontier/cel round 0: solved, 7533+723 tokens, 0.089184 USD, 89.697494 USD so far over every run
+repair-end-step-and-state/anthropic-small/cel round 0: solved, 7533+1055 tokens, 0.001281 USD, 89.698775 USD so far over every run
+repair-end-step-and-state/openai-frontier/cel round 0: solved, 5246+404 tokens, 0.058128 USD, 89.756903 USD so far over every run
+repair-end-step-and-state/openai-small/cel round 0: solved, 5246+498 tokens, 0.000774 USD, 89.757677 USD so far over every run
+repair-end-step-and-state/google-frontier/cel round 0: solved, 5547+756 tokens, 0.037308 USD, 89.794985 USD so far over every run
+repair-end-step-and-state/google-small/cel round 0: solved, 5552+448 tokens, 0.002786 USD, 89.797771 USD so far over every run
+repair-environment-effects/anthropic-frontier/cel round 0: solved, 7097+286 tokens, 0.068216 USD, 89.865987 USD so far over every run
+repair-environment-effects/anthropic-small/cel round 0: solved, 7097+432 tokens, 0.000926 USD, 89.866913 USD so far over every run
+repair-environment-effects/openai-frontier/cel round 0: solved, 4925+138 tokens, 0.044920 USD, 89.911833 USD so far over every run
+repair-environment-effects/openai-small/cel round 0: solved, 4925+188 tokens, 0.000586 USD, 89.912419 USD so far over every run
+repair-environment-effects/google-frontier/cel round 0: solved, 5207+360 tokens, 0.028028 USD, 89.940447 USD so far over every run
+repair-environment-effects/google-small/cel round 0: solved, 5216+159 tokens, 0.001962 USD, 89.942409 USD so far over every run
+repair-errors-assign-backoff/anthropic-frontier/cel round 0: solved, 7759+1320 tokens, 0.114872 USD, 90.057281 USD so far over every run
+repair-errors-assign-backoff/anthropic-small/cel round 0: not solved, 7759+1821 tokens, 0.001686 USD, 90.058967 USD so far over every run
+repair-errors-assign-backoff/anthropic-small/cel round 1: solved, 8580+579 tokens, 0.001148 USD, 90.060115 USD so far over every run
+repair-errors-assign-backoff/openai-frontier/cel round 0: not solved, 5389+389 tokens, 0.058672 USD, 90.118787 USD so far over every run
+repair-errors-assign-backoff/openai-frontier/cel round 1: solved, 5955+363 tokens, 0.062160 USD, 90.180947 USD so far over every run
+repair-errors-assign-backoff/openai-small/cel round 0: not solved, 5389+1207 tokens, 0.001142 USD, 90.182089 USD so far over every run
+repair-errors-assign-backoff/openai-small/cel round 1: solved, 5955+412 tokens, 0.000802 USD, 90.182891 USD so far over every run
+repair-errors-assign-backoff/google-frontier/cel round 0: solved, 5709+2585 tokens, 0.074536 USD, 90.257427 USD so far over every run
+repair-errors-assign-backoff/google-small/cel round 0: solved, 5722+404 tokens, 0.002727 USD, 90.260154 USD so far over every run
+repair-misnamed-routes/anthropic-frontier/cel round 0: solved, 8266+409 tokens, 0.082488 USD, 90.342642 USD so far over every run
+repair-misnamed-routes/anthropic-small/cel round 0: solved, 8266+802 tokens, 0.001228 USD, 90.343870 USD so far over every run
+repair-misnamed-routes/openai-frontier/cel round 0: solved, 5754+279 tokens, 0.057192 USD, 90.401062 USD so far over every run
+repair-misnamed-routes/openai-small/cel round 0: solved, 5754+344 tokens, 0.000747 USD, 90.401809 USD so far over every run
+repair-misnamed-routes/google-frontier/cel round 0: solved, 6124+588 tokens, 0.036256 USD, 90.438065 USD so far over every run
+repair-misnamed-routes/google-small/cel round 0: solved, 6138+311 tokens, 0.002619 USD, 90.440684 USD so far over every run
+repair-paths-and-edges/anthropic-frontier/cel round 0: solved, 8245+847 tokens, 0.099840 USD, 90.540524 USD so far over every run
+repair-paths-and-edges/anthropic-small/cel round 0: solved, 8245+1720 tokens, 0.001685 USD, 90.542209 USD so far over every run
+repair-paths-and-edges/openai-frontier/cel round 0: solved, 5742+409 tokens, 0.062296 USD, 90.604505 USD so far over every run
+repair-paths-and-edges/openai-small/cel round 0: solved, 5742+517 tokens, 0.000833 USD, 90.605338 USD so far over every run
+repair-paths-and-edges/google-frontier/cel round 0: solved, 6101+1049 tokens, 0.045384 USD, 90.650722 USD so far over every run
+repair-paths-and-edges/google-small/cel round 0: solved, 6113+455 tokens, 0.002971 USD, 90.653693 USD so far over every run
+repair-policy-gates/anthropic-frontier/cel round 0: solved, 9308+632 tokens, 0.099744 USD, 90.753437 USD so far over every run
+repair-policy-gates/anthropic-small/cel round 0: not solved, 9308+1217 tokens, 0.001539 USD, 90.754976 USD so far over every run
+repair-policy-gates/anthropic-small/cel round 1: solved, 10014+532 tokens, 0.001267 USD, 90.756243 USD so far over every run
+repair-policy-gates/openai-frontier/cel round 0: solved, 6439+150 tokens, 0.057512 USD, 90.813755 USD so far over every run
+repair-policy-gates/openai-small/cel round 0: not solved, 6439+987 tokens, 0.001137 USD, 90.814892 USD so far over every run
+repair-policy-gates/openai-small/cel round 1: solved, 6770+205 tokens, 0.000780 USD, 90.815672 USD so far over every run
+repair-policy-gates/google-frontier/cel round 0: solved, 6875+1785 tokens, 0.063200 USD, 90.878872 USD so far over every run
+repair-policy-gates/google-small/cel round 0: not solved, 6894+143 tokens, 0.002426 USD, 90.881298 USD so far over every run
+repair-policy-gates/google-small/cel round 1: solved, 7631+148 tokens, 0.002659 USD, 90.883957 USD so far over every run
+repair-process-schema-errors/anthropic-frontier/cel round 0: solved, 8068+894 tokens, 0.100304 USD, 90.984261 USD so far over every run
+repair-process-schema-errors/anthropic-small/cel round 0: solved, 8068+1276 tokens, 0.001445 USD, 90.985706 USD so far over every run
+repair-process-schema-errors/openai-frontier/cel round 0: solved, 5618+557 tokens, 0.067224 USD, 91.052930 USD so far over every run
+repair-process-schema-errors/openai-small/cel round 0: solved, 5618+612 tokens, 0.000868 USD, 91.053798 USD so far over every run
+repair-process-schema-errors/google-frontier/cel round 0: solved, 5950+1141 tokens, 0.046620 USD, 91.100418 USD so far over every run
+repair-process-schema-errors/google-small/cel round 0: solved, 5967+621 tokens, 0.003343 USD, 91.103761 USD so far over every run
+repair-schedule-trigger/anthropic-frontier/cel round 0: solved, 7508+707 tokens, 0.088344 USD, 91.192105 USD so far over every run
+repair-schedule-trigger/anthropic-small/cel round 0: solved, 7508+648 tokens, 0.001075 USD, 91.193180 USD so far over every run
+repair-schedule-trigger/openai-frontier/cel round 0: solved, 5216+99 tokens, 0.045688 USD, 91.238868 USD so far over every run
+repair-schedule-trigger/openai-small/cel round 0: solved, 5216+161 tokens, 0.000602 USD, 91.239470 USD so far over every run
+repair-schedule-trigger/google-frontier/cel round 0: solved, 5500+634 tokens, 0.034680 USD, 91.274150 USD so far over every run
+repair-schedule-trigger/google-small/cel round 0: solved, 5513+104 tokens, 0.001914 USD, 91.276064 USD so far over every run
+run complete: every cell completed
