@@ -984,6 +984,13 @@
           "items": {
             "$ref": "#/$defs/channelMove"
           }
+        },
+        "gateResults": {
+          "description": "The results of gates that the host holds, each stored against the digest of the version it was obtained for, in the order they were obtained. Left out, the host holds none, and a version satisfies only a policy that requires no gate.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gateResult"
+          }
         }
       },
       "additionalProperties": false
@@ -1076,6 +1083,50 @@
         "to",
         "at",
         "by"
+      ],
+      "additionalProperties": false
+    },
+    "gateResult": {
+      "description": "One result of a gate for one version, as the host stored it.",
+      "type": "object",
+      "properties": {
+        "digest": {
+          "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+        },
+        "gate": {
+          "description": "The gate, one of the gates a policy can require.",
+          "enum": [
+            "static",
+            "unit",
+            "simulation",
+            "evaluation",
+            "security",
+            "performance",
+            "drift"
+          ]
+        },
+        "passed": {
+          "description": "Whether the gate passed at the thresholds of every policy of the case that requires it.",
+          "type": "boolean"
+        },
+        "environment": {
+          "description": "The `metadata.name` of the environment the gate ran in. Left out for a gate whose result does not depend on the environment and that ran outside any.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "at": {
+          "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "digest",
+        "gate",
+        "passed",
+        "at"
       ],
       "additionalProperties": false
     },

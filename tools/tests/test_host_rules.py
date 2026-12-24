@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -23,7 +24,7 @@ from pgspec.coverage import (
     http_citations,
     rule_identifiers,
 )
-from pgspec.documents import JsonValue, read_text
+from pgspec.documents import JsonValue, load_document, read_text
 from pgspec.generate import HOST_ROOT, GenerationError, generate
 
 from .conftest import REPOSITORY_ROOT
@@ -269,3 +270,26 @@ def test_a_wrong_instant_in_the_table_is_caught() -> None:
     assert expected_instant("Europe/Lisbon", local, "first") != datetime(
         2026, 10, 25, 1, 30, tzinfo=UTC
     )
+
+
+def test_the_lifecycle_rules_are_exercised_by_http_cases() -> None:
+    """The lifecycle has at least 15 http cases, with a refused promotion and both re-applies."""
+    cases: list[dict[str, Any]] = []
+    for path in sorted((REPOSITORY_ROOT / "conformance/cases/http").glob("*.yaml")):
+        document = load_document(path)
+        assert isinstance(document, dict)
+        rules = document.get("rules")
+        if isinstance(rules, list) and any(
+            isinstance(rule, str) and rule.startswith(("H-LIFE-", "H-GATE-")) for rule in rules
+        ):
+            cases.append(cast("dict[str, Any]", document))
+    assert len(cases) >= 15
+    codes = {
+        diagnostic["code"]
+        for case in cases
+        for response in case["expect"]["responses"]
+        if response.get("body", {}).get("match") == "diagnostics"
+        for diagnostic in response["body"]["diagnostics"]
+    }
+    assert {"PGV059", "PGV061", "PGV062", "PGV063"} <= codes
+    assert any("H-LIFE-2" in case["rules"] for case in cases)

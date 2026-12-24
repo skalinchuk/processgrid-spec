@@ -59,7 +59,7 @@ A host MUST offer every operation of the contract, at the paths it gives relativ
 
 An operation that records an event in the history of a run MUST record it as the [external event](../semantics/events.md#the-history) of that name, subject to the rules of the history: [E-HIST-7](../semantics/events.md#the-history) on what may be recorded, [E-HIST-8](../semantics/events.md#the-history) on what is checked first and [E-HIST-9](../semantics/events.md#the-history) on who may act on a task. When a rule of the history forbids the event, the host MUST NOT record it and MUST answer with the error the [catalogue](#the-catalogue) gives for it.
 
-The contract carries the operations and the states of the [lifecycle of a version](../docs/versioning.md#lifecycle); which transitions are allowed, and under which conditions, is defined there. A transition the lifecycle does not allow is answered with `409` and [`PGV061`](../docs/validation.md#pgv061); a channel pointer that is not allowed, with `409` and [`PGV063`](../docs/validation.md#pgv063); a version applied again with another digest, with `409` and [`PGV059`](../docs/validation.md#pgv059). `PGV061` points at `/body/to`, the state the request asks for; `PGV063` at `/body/version` of a move, or at `/path/channel` of a rollback; `PGV059` names the manifest in `source` and points at its `/metadata/version`.
+The contract carries the operations and the states of the [lifecycle of a version](../docs/versioning.md#lifecycle). What a host does when a version is applied, when a transition is requested and when a channel moves or is rolled back — the conditions it checks, the error it answers with, and what it records — is defined once in [Version lifecycle and promotion](../semantics/host/lifecycle.md): a version applied again with another digest is answered with `409` and [`PGV059`](../docs/validation.md#pgv059), which names the manifest in `source` and points at its `/metadata/version`; a transition the lifecycle does not allow or whose condition does not hold, with `409` and [`PGV061`](../docs/validation.md#pgv061) at `/body/to`; a breaking release, with `409` and [`PGV062`](../docs/validation.md#pgv062) at `/path/version`; a channel pointer that is not allowed, with `409` and [`PGV063`](../docs/validation.md#pgv063) at `/body/version` of a move, or at `/path/channel` of a rollback.
 
 `startRun` resolves the channel once and pins the version it points to, as [Channels](../docs/versioning.md#channels) requires. The `run.started` of such a run has the `trigger` `{type: control-api}`, without a `name`.
 
@@ -79,7 +79,7 @@ Every response with a status of `400` or more MUST have the body `Errors` of the
 | `401` | The request is not authenticated (`PGA011`), or the signature of a webhook does not verify (`PGA010`). |
 | `403` | The principal may not do what it asks (`PGA012`), or may not act on the task (`PGA006`). |
 | `404` | Something the path names does not exist (`PGA001`). |
-| `409` | The request contradicts the state of the host: a run that has ended, a task that is not open or has a claimant, a channel without an earlier version, a transition or a pointer that is not allowed, a version applied again with another digest. |
+| `409` | The request contradicts the state of the host: a run that has ended, a task that is not open or has a claimant, a channel without an earlier version, a transition or a pointer that is not allowed, a breaking release, a version applied again with another digest. |
 | `422` | The body violates the contract or a schema it is checked against, a principal does not exist, or an idempotency key is reused for another request. |
 
 When a request has several mistakes, a host MAY report each of them; a client MUST NOT rely on the order of the diagnostics.
@@ -147,7 +147,7 @@ A run and a task are read from the history of the run, and are the same on every
 - **Run.** `startedAt` is the `time` of `run.started`, `process`, `environment`, `input` and `trigger` (without its context) are those of `run.started`. `state` is `completed`, `failed` or `cancelled` after the final event of that name, whose `time` is `endedAt`, and `running` before it. `output` is that of `run.completed`, `error` that of `run.failed`.
 - **Receipt.** `cancelRun` and `signalRun` answer with the `runId` and the `sequence` of the event they recorded.
 - **Task.** A task is identified by its run and the `activation` of its `human-task.created`, whose `time` is `createdAt` and whose `title`, `instructions` and `assignees` it has, the assignees of the latest `human-task.escalated` taking their place. `form` is the form type of the human step in the pinned process. `claimant` is the claimant of [E-HIST-9](../semantics/events.md#the-history). `state` is `answered` after `human-task.answered`, whose `answer` and `by` are `answer` and `answeredBy`, `timed-out` after `human-task.timed-out`, `cancelled` after `human-task.cancelled`, and `open` before any of them.
-- **Channel.** A channel is a pointer of an `Environment` manifest the host holds. `moveChannel` and `rollBackChannel` move it as applying the environment with another version for it would, and are recorded as [Channels](../docs/versioning.md#channels) requires. The version a rollback moves to is the one the channel pointed to before its latest move.
+- **Channel.** A channel is a pointer of an `Environment` manifest the host holds. `moveChannel` and `rollBackChannel` move it as applying the environment with another version for it would, under [H-GATE-3](../semantics/host/lifecycle.md#promotion) to [H-GATE-5](../semantics/host/lifecycle.md#promotion).
 
 ## Trigger endpoints
 
@@ -176,7 +176,7 @@ The codes of the area `A` report a request to the control API that a host cannot
 | <a id="pga011"></a>`PGA011` | error | 401 | Request is not authenticated | `/headers`. |
 | <a id="pga012"></a>`PGA012` | error | 403 | Request is not authorised | `""`, the whole request. |
 
-The other errors of the control API are reported with the codes of the rules they break: the areas `S` for a schema violation and `V` for `PGV059`, `PGV061` and `PGV063`.
+The other errors of the control API are reported with the codes of the rules they break: the areas `S` for a schema violation and `V` for `PGV059`, `PGV061`, `PGV062` and `PGV063`.
 
 ## Conformance and checks
 

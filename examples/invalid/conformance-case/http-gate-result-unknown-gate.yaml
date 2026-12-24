@@ -1,0 +1,19 @@
+formatVersion: 1
+id: http-example-gate-result-unknown-gate
+type: http
+title: A gate result of a gate no policy can require
+description: A gate result names one of the seven gates of a policy.
+given:
+  registry:
+    gateResults:
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: review
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+  requests:
+    - method: GET
+      path: /environments/prod/channels/process/sample-intake/stable
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 200

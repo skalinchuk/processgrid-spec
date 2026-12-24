@@ -5,6 +5,8 @@ title: A released version is deprecated
 description: The transition from released to deprecated has no condition. The version is answered in its new state, and is listed in it afterwards.
 tags:
   - lifecycle
+rules:
+  - H-LIFE-6
 given:
   manifests:
     environments/staging.yaml:

@@ -5,6 +5,8 @@ title: A transition the lifecycle does not allow is rejected
 description: A draft version cannot be released directly. The request is rejected with PGV061 at the state it asks for, and the version stays draft.
 tags:
   - lifecycle
+rules:
+  - H-LIFE-6
 given:
   manifests:
     environments/staging.yaml:

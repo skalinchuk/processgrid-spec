@@ -9,7 +9,7 @@
 
 ## Summary
 
-A new chapter of the semantics, `semantics/host/`, states what a host of an engine does at run time, as numbered rules with the chapter letter `H`: when a trigger fires and what run it starts ([`triggers.md`](../semantics/host/triggers.md), `H-TRIG-n`). The `http` case format gains the value of a secret as test data, and a fixed serialisation of request bodies, so that a correctly signed webhook request can be written as a case. Every rule a request to the control API can show is cited by an http case; the others are listed in their chapter as engine-tested, with the reason, and the coverage report is generated from both.
+A new chapter of the semantics, `semantics/host/`, states what a host of an engine does at run time, as numbered rules with the chapter letter `H`: when a trigger fires and what run it starts ([`triggers.md`](../semantics/host/triggers.md), `H-TRIG-n`), and how versions are applied, move through their lifecycle and are promoted to channels through the gates of policies ([`lifecycle.md`](../semantics/host/lifecycle.md), `H-LIFE-n` and `H-GATE-n`). The `http` case format gains the value of a secret as test data and a fixed serialisation of request bodies, so that a correctly signed webhook request can be written as a case, and the gate results a host holds, so that a promotion can be refused or carried out by a case. Every rule a request to the control API can show is cited by an http case; the others are listed in their chapter as engine-tested, with the reason, and the coverage report is generated from both.
 
 ## Motivation
 
@@ -18,7 +18,12 @@ The chapter on triggers describes the members of each trigger type, and a few ru
 - when a cron schedule fires across a change to or from daylight saving time, and whether the times a gap skips fire once or several times;
 - what `catchUp: one` records as the time of the firing, whether caught-up firings are subject to `overlap`, and which firing `overlap: queue` keeps;
 - when a condition trigger with `debounce` fires, and what a failed poll does to the count;
-- in which order a host checks the signature, the payload and the filter of a webhook request, and what it answers when the secret does not exist.
+- in which order a host checks the signature, the payload and the filter of a webhook request, and what it answers when the secret does not exist;
+- who moves a version from `draft` to `validated` and `verified`, whether a host may do it on its own, and what it answers when a condition of a transition does not hold;
+- which gate result counts when a gate ran more than once or in another environment, and whether a pointer moves when a policy is tightened;
+- where a second rollback leads.
+
+RFC 0009 left the conditions of the transitions and the record of a transition to a chapter on hosts; this is that chapter.
 
 Example: a schedule `0,30 * * * *` in `Europe/Lisbon` on 29 March 2026. The local times 01:00 and 01:30 do not exist. One host fires twice at 01:00 UTC, another once, a third not at all. Under this proposal it fires once ([H-TRIG-20, H-TRIG-22](../semantics/host/triggers.md#schedule)).
 
@@ -36,16 +41,23 @@ A chapter letter `H` for the host, with the chapter [`semantics/host/triggers.md
 
 The normative sentences of [Trigger](../docs/manifests/trigger.md) and of the trigger endpoints of [the control API](../api/README.md#trigger-endpoints) are replaced by links to the rules, so that each requirement is stated once.
 
+A second chapter, [`semantics/host/lifecycle.md`](../semantics/host/lifecycle.md): a new version enters as `draft` and an identical one changes nothing, while other content under the same version is rejected and nothing of the request is applied; nothing is removed; a version changes its state only at a principal's request, by the transitions of the lifecycle; the host runs the static gate to validate, requires a satisfied policy to verify, compatibility to release (`PGV062` at `/path/version`), and no channel pointing to retire; every transition and every move is recorded; runs keep their pins. Gate results are stored against the digest of the version; the latest result of each gate counts, in its environment for the gates that depend on one. A promotion is refused with `PGV063` unless the policy is satisfied; a rollback is a move under the same conditions and is recorded as one, so that a second rollback undoes the first; pointers stand when a policy changes.
+
+The normative sentences of [Versions of manifests](../docs/versioning.md) on immutability, the rejection of transitions, the record of transitions, the pins of started runs and rollbacks, and the conditions in [the control API](../api/README.md), are replaced by links to the rules.
+
 ### Conformance
 
 - `given.environments[].secretValues` of an http case: values of secrets by name, test data only, which a real host never holds in its state and never returns. A secret given a value exists in the store.
 - A runner sends the body of a request as its canonical JSON, the serialisation the digest rule already defines, so that a header computed from the body's bytes is fixed by the case.
 - An http case cites the rules of the host it exercises in `rules`. Every rule of the host is cited by an http case or listed in its chapter, in a table after the marker `<!-- engine-tested -->`, with the reason no request shows it. `pgspec generate` fails otherwise, and writes a section "Host rules" of `COVERAGE.md`.
-- Seven http cases: a signed request that starts a run, a signature in upper-case hexadecimal, a wrong signature, a signature without its prefix, a wrong signature with a body that is not of the payload type (401, not 422), a secret that does not exist, and a synchronous call past its timeout. Ten existing cases of the trigger endpoints cite the rules they exercise; their expectations do not change.
+- `given.registry.gateResults` of an http case: the gate results a host holds, each with the digest it is stored against, the gate, whether it passed, the environment and when.
+- Seven http cases on triggers: a signed request that starts a run, a signature in upper-case hexadecimal, a wrong signature, a signature without its prefix, a wrong signature with a body that is not of the payload type (401, not 422), a secret that does not exist, and a synchronous call past its timeout. Twenty-six http cases on the lifecycle and promotion: applying a new version, an identical one (a no-op) and other content under the same version (rejected, nothing applied); validating a draft and refusing one with a static error; verifying and refusing to verify; releasing, and refusing a breaking release; refusing to retire a version a channel points to, a retired version that stays retired, an unauthenticated transition, a retired version kept with its running run; a promotion refused for a failed gate, carried out when the gates pass, refused for a result of another digest, for an evaluation result of another environment and for a later failure, carried out with static and unit results of another environment, and a verified version promoted where unreleased versions are allowed and refused where they are not; rollbacks refused to a retired version and to one that no longer satisfies the policy, two rollbacks in a row, a rollback that leaves a running run its pins, and a pointer that stands after its policy changed. Eighteen existing cases of the trigger endpoints, the registry and the channels cite the rules they exercise; their expectations do not change.
 
 ### Examples
 
 A request to the trigger `courier-delivery`, whose secret `courier/webhook-key` has the test value `courier-shared-key-for-tests`, with the body `{"sampleId":"S-000406"}` and the header `x-courier-signature: sha256=` followed by the hexadecimal HMAC-SHA256 of those bytes, is answered `202` with `{"started": true, "runId": …}`. The same request signed with another key is answered `401` with `PGA010` at `/headers/x-courier-signature`.
+
+A request to point `stable` of `prod`, whose policy requires the gates `static`, `unit` and `evaluation`, to a released version whose only evaluation result was obtained in `staging` is answered `409` with `PGV063` at `/body/version`, and the channel keeps its pointer.
 
 ## Compatibility
 
@@ -65,6 +77,8 @@ No manifest changes meaning. A host whose behaviour the old text left open may h
 
 - Whether a host that has no event bus, or no polling, may claim conformance; today every rule binds every host.
 - How long a host remembers the identifiers of messages: 24 hours is proposed, as for idempotency keys.
+- The exchange format of the records of transitions and moves, and an operation of the control API that reads them; until then those records are tested by an engine of its own.
+- Whether a host may validate or verify a version on its own initiative. This proposal forbids it, so that the state of a version is the same on every host for the same requests.
 
 ## Decision
 

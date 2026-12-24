@@ -272,9 +272,9 @@ Changing the body of `tare`, or the value of `GRAM`, changes a file digest and t
 
 A **registry** is the store of the manifests that have been applied to an engine or its host, with the versions they have and the records of what happened to them. Applying a manifest of a versioned kind adds a version to the registry; once added, a version never changes and is never removed.
 
-- When a manifest is applied whose kind, name and version are those of a version in the registry, and whose digest is the digest of that version, applying it MUST change nothing and MUST succeed.
-- When its digest differs, the registry MUST reject it. The diagnostic points at `/metadata/version` and names both digests. A changed manifest needs a new version.
-- A version that is no longer wanted is [retired](#lifecycle), not removed, so that every run and every lockfile that pins its digest can still be explained.
+- When a manifest is applied whose kind, name and version are those of a version in the registry, and whose digest is the digest of that version, applying it changes nothing and succeeds ([H-LIFE-2](../semantics/host/lifecycle.md#applying-a-version)).
+- When its digest differs, the registry rejects it with [`PGV059`](validation.md#pgv059), which points at `/metadata/version` and names both digests ([H-LIFE-3](../semantics/host/lifecycle.md#applying-a-version)). A changed manifest needs a new version.
+- A version that is no longer wanted is [retired](#lifecycle), not removed, so that every run and every lockfile that pins its digest can still be explained ([H-LIFE-4](../semantics/host/lifecycle.md#applying-a-version)).
 
 A manifest of a kind that is not versioned replaces the manifest of the same kind and name in the registry when it is applied. The registry keeps a record of each application: who applied it, when, and the digest that was applied.
 
@@ -305,7 +305,7 @@ While the major version is 0 the minor version plays the part of the major versi
 
 ## Lifecycle
 
-Every version of a versioned kind in a registry is in exactly one of six states. A version enters the registry as `draft` and moves only by the transitions of the table below; every other transition MUST be rejected.
+Every version of a versioned kind in a registry is in exactly one of six states. A version enters the registry as `draft` and moves only by the transitions of the table below. How a host carries a transition out, checks its condition and rejects every other transition is defined in [Version lifecycle and promotion](../semantics/host/lifecycle.md#transitions).
 
 | State | Meaning |
 | --- | --- |
@@ -333,17 +333,7 @@ What each state allows:
 - A [channel](#channels) of an environment MAY point only to a version that [satisfies the policy](manifests/policy.md#promotion) of that environment and that is `released` or `deprecated`. In an environment whose policy [allows unreleased versions](manifests/policy.md#the-manifest), it MAY also point to a `verified` version, so that a version can be tried before it is released.
 - A channel that points to a `deprecated` version is reported as a warning.
 
-**Records.** A registry MUST record every transition with:
-
-| Field | Meaning |
-| --- | --- |
-| `from`, `to` | The two states. |
-| `at` | When the transition happened: an RFC 3339 date and time with an offset. |
-| `by` | Who made it: a user, `user:<id>`, or the identity of the system that made it on a person's behalf. |
-| `gates` | The gate results the transition relies on, each with the name of the gate, whether it passed, the values it measured against its thresholds, when it ran, and the digests of what it ran with: the version and, for an evaluation, the suites. Empty for the transitions that need no gate. |
-| `reason` | An optional explanation for a human reader; for a deprecation, what to use instead. |
-
-The exchange format of these records is not yet part of this specification.
+**Records.** A host records every transition, with the two states, when, who made it, the gate results it relies on and the reason ([H-LIFE-11](../semantics/host/lifecycle.md#transitions)). The exchange format of these records is not yet part of this specification.
 
 ## Channels
 
@@ -351,8 +341,8 @@ A **channel** is a named pointer from a process or an agent to one of its versio
 
 - A caller targets a channel, never a version: a [trigger](manifests/trigger.md#target) names a process and a channel, and the [baseline](manifests/eval-suite.md#baseline) of an evaluation names a channel.
 - When a run starts through a channel, the engine MUST resolve the pointer once, at the start, and MUST pin the version it points to by its digest, together with the digest of every manifest that version refers to, as its lockfile resolves them. The run keeps these pins to its end.
-- A pointer moves when the environment is applied with another version for it. Moving it changes the version that later runs start with; a run that has already started MUST NOT change its version. The application of the environment is recorded with who moved the pointer, when, and from which version to which.
-- A **rollback** is moving a pointer back to an earlier version. It is an ordinary move, under the same conditions as any other: the earlier version MUST NOT be retired, and its gate results MUST satisfy the policy of the environment.
+- A pointer moves when the environment is applied with another version for it. Moving it changes the version that later runs start with; a run that has already started keeps its version ([H-LIFE-12](../semantics/host/lifecycle.md#runs-keep-their-versions)). A move is recorded as [H-GATE-4](../semantics/host/lifecycle.md#promotion) says.
+- A **rollback** is moving a pointer back to an earlier version. It is an ordinary move, under the same conditions as any other ([H-GATE-5](../semantics/host/lifecycle.md#promotion)): the earlier version is not retired, and its gate results satisfy the policy of the environment.
 - A pointer that is removed makes every later start through it fail. A version that a pointer points to cannot be retired.
 
 ## Static rules

@@ -5,6 +5,8 @@ title: A version applied again with other content is rejected
 description: The registry holds sample-intake 1.1.0. Applying a manifest of the same version whose content differs is rejected with PGV059 at its version, and changes nothing.
 tags:
   - registry
+rules:
+  - H-LIFE-3
 given:
   manifests:
     environments/staging.yaml:

@@ -1,0 +1,629 @@
+formatVersion: 1
+id: http-transition-version-retire-refused-while-a-channel-points
+type: http
+title: A version a channel points to cannot be retired
+description: The channel stable of prod points to sample-intake 1.1.0. Deprecating it is allowed; retiring it is rejected with PGV061, and it stays deprecated.
+tags:
+  - lifecycle
+  - channels
+rules:
+  - H-LIFE-10
+given:
+  manifests:
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        principals: &id001
+          - user:avery.lab
+          - user:casey.lab
+          - user:robin.lab
+        channels:
+          processes:
+            sample-intake:
+              stable: 1.1.0
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals: *id001
+        channels:
+          processes:
+            sample-intake:
+              stable: 1.1.0
+              canary: 1.2.0
+    policies/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-promotion
+      spec:
+        environments:
+          - prod
+        gates:
+          static: {}
+          unit: {}
+          evaluation:
+            suites:
+              - intake-accuracy
+    policies/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: staging-promotion
+      spec:
+        environments:
+          - staging
+        allowUnreleased: true
+        gates:
+          static: {}
+          unit: {}
+    suites/intake-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: intake-accuracy
+      spec:
+        target:
+          kind: process
+          uses: sample-intake@>=1.0.0 <1.5.0
+        dataset:
+          file: evals/intake.jsonl
+        metrics:
+          verdict-matches:
+            class: deterministic
+            uses: match-verdict@^1
+            threshold: 0.9
+  files:
+    suites/evals/intake.jsonl: '{"id": "s1", "input": {"sampleId": "S-000001"}, "expected": {"approved": true}}
+
+      {"id": "s2", "input": {"sampleId": "S-000002"}, "expected": {"approved": false}}
+
+      '
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Skill
+          metadata:
+            name: match-verdict
+            version: 1.0.0
+          spec:
+            description: Scores 1 when the verdict of a case is the expected one, and 0 otherwise.
+            input: {}
+            output:
+              type: object
+              properties:
+                score:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+              required:
+                - score
+              additionalProperties: false
+            effects: []
+            implementation:
+              kind: code
+              runtime: python
+              function: match_verdict
+              artifact:
+                digest: sha256:5b0f6c2a9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b
+                name: lab-metrics
+                version: 1.0.0
+                module: lab_metrics.verdicts
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 0.9.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: retired
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
+      - manifest: &id002
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.2.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: verified
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.3.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: validated
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.4.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: draft
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.5.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+                note:
+                  type: string
+              required:
+                - approved
+                - note
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+                  note: Reviewed.
+        state: verified
+        package: lab
+    channelMoves:
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: stable
+        to: 0.9.0
+        at: '2026-02-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: canary
+        to: 1.0.0
+        at: '2026-02-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: prod
+        kind: process
+        name: sample-intake
+        channel: stable
+        to: 1.0.0
+        at: '2026-02-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: stable
+        from: 0.9.0
+        to: 1.1.0
+        at: '2026-03-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: canary
+        from: 1.0.0
+        to: 1.2.0
+        at: '2026-03-01T12:00:00Z'
+        by: user:casey.lab
+      - environment: prod
+        kind: process
+        name: sample-intake
+        channel: stable
+        from: 1.0.0
+        to: 1.1.0
+        at: '2026-03-01T12:00:00Z'
+        by: user:casey.lab
+    gateResults:
+      - digest: sha256:2fcad9eee56e3d5afe0de1bc22d2cc97c768b52293b956f23be365fb02271ed1
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:2fcad9eee56e3d5afe0de1bc22d2cc97c768b52293b956f23be365fb02271ed1
+        gate: unit
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:2fcad9eee56e3d5afe0de1bc22d2cc97c768b52293b956f23be365fb02271ed1
+        gate: evaluation
+        passed: true
+        environment: prod
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b
+        gate: unit
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b
+        gate: evaluation
+        passed: true
+        environment: prod
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: unit
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: evaluation
+        passed: true
+        environment: prod
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:45fda030033baa896fe6459b3cd7bc67311a162c266470022e266f156dac009c
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:45fda030033baa896fe6459b3cd7bc67311a162c266470022e266f156dac009c
+        gate: unit
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:22e6132238baada5fdb942e195e61dabde1638bd19956209c7dbf35b53f095a8
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:22e6132238baada5fdb942e195e61dabde1638bd19956209c7dbf35b53f095a8
+        gate: unit
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+      - digest: sha256:628e924515d4e3536fac4f18bfc48c9a08a72b1aa187353e0219ded0e608b873
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+  runs:
+    - history:
+        - type: run.started
+          sequence: 1
+          time: '2026-03-02T09:15:00Z'
+          runId: run-0001
+          process:
+            package: lab
+            name: sample-intake
+            version: 1.1.0
+            digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+          input:
+            sampleId: S-000101
+          pins: []
+          environment: prod
+          trigger:
+            type: control-api
+        - type: step.scheduled
+          sequence: 2
+          time: '2026-03-02T09:15:00Z'
+          cause: 1
+          activation: review#1
+          attempt: 1
+          kind: human
+        - type: human-task.created
+          sequence: 3
+          time: '2026-03-02T09:15:00Z'
+          cause: 1
+          activation: review#1
+          title: Review sample S-000101
+          assignees:
+            - user:avery.lab
+            - user:robin.lab
+  requests:
+    - method: POST
+      path: /versions/process/sample-intake/1.1.0/transitions
+      as: user:casey.lab
+      body:
+        to: deprecated
+        reason: Use 1.2.0.
+    - method: POST
+      path: /versions/process/sample-intake/1.1.0/transitions
+      as: user:casey.lab
+      body:
+        to: retired
+    - method: GET
+      path: /versions/process/sample-intake/1.1.0
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 200
+      body:
+        match: equal
+        value:
+          kind: Process
+          package: lab
+          name: sample-intake
+          version: 1.1.0
+          digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+          state: deprecated
+    - status: 409
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV061
+            pointer: /body/to
+            severity: error
+    - status: 200
+      body:
+        match: equal
+        value:
+          kind: Process
+          package: lab
+          name: sample-intake
+          version: 1.1.0
+          digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+          state: deprecated
+          manifest: *id002

@@ -5,6 +5,8 @@ title: A version applied again with the same content is recognised
 description: 'Applying a manifest identical to a version the registry holds is not an error: the version is recognised with its digest and keeps its state.'
 tags:
   - registry
+rules:
+  - H-LIFE-2
 given:
   manifests:
     environments/staging.yaml:
