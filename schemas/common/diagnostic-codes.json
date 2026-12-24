@@ -1768,6 +1768,12 @@
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGO011": {
+      "title": "Contract uses a part the lint does not follow",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
     }
   }
 }

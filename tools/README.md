@@ -369,13 +369,14 @@ needs no case schema.
 
 - a contract that is missing, cannot be read, is not an object or has no operation (`PGO001`);
 - a contract that is not OpenAPI 3.1.1: `openapi` is not `3.1.1`, or the structural validation of [`openapi-spec-validator`](https://github.com/python-openapi/openapi-spec-validator), pinned in `uv.lock`, fails (`PGO002`). The library reads the files the contract refers to from this repository and from nowhere else;
-- a `$ref` of the contract that does not resolve to a place inside the specification: an external URL, a file that is not in the repository, or a fragment that names nothing (`PGO003`). It is checked before the structural validation, which then does not run;
+- a `$ref` or `$dynamicRef` of the contract that does not resolve to a place inside the specification: an external URL, a file that is not in the repository, or a fragment that names nothing (`PGO003`). It is checked before the structural validation, which then does not run;
 - an operation without an `operationId`, or with one that another operation has (`PGO004`);
 - an operation without a success response, `2xx` (`PGO005`), or without an error response, `4xx` or `5xx` (`PGO006`);
 - an error response whose JSON body is not `#/components/schemas/Errors` (`PGO007`);
 - an operation other than `GET` that does not take `#/components/parameters/IdempotencyKey`, or one whose `200` body is a `…Page` schema and does not take the parameters `Cursor` and `Limit` (`PGO008`);
-- a component schema, a property of one or a parameter without a description; a property that is a `$ref` takes the description of what it refers to (`PGO009`);
-- an object schema of the components that does not state `additionalProperties` (`PGO010`).
+- a component schema, a property of any schema of the contract or a parameter without a description; a property that is a `$ref` takes the description of what it refers to (`PGO009`);
+- an object schema that does not state `additionalProperties`, among the component schemas and the schemas written inline in a parameter, a header, a request body or a response, wherever they are (`PGO010`);
+- a part of OpenAPI or JSON Schema that the lint does not follow: operations under `webhooks` or under the `callbacks` of an operation, a path item whose `$ref` leads outside the contract or that has members other than `summary` and `description` beside its `$ref`, and `$id`, which would change the base that the relative references of a schema resolve against (`PGO011`). These are checked before the structural validation, which then does not run. A path item whose `$ref` leads inside the contract is followed: its operations are linted where they are written.
 
 About each http case under `conformance/cases/http/` it reports:
 
@@ -653,6 +654,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGO008` | operation that changes state does not take the idempotency key, or a list does not take the cursor and the limit |
 | `PGO009` | component schema, property or parameter of the contract has no description |
 | `PGO010` | object schema of the contract does not state `additionalProperties` |
+| `PGO011` | contract uses `webhooks`, `callbacks`, `$id`, or a path item the lint cannot follow |
 
 `PGS…` codes are the diagnostics of schema violations and are defined by the table, not
 by the tool.

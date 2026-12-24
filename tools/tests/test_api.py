@@ -142,6 +142,92 @@ def without_operations(document: dict[str, Any]) -> None:
     document["paths"] = {}
 
 
+def referenced_path_item(document: dict[str, Any]) -> dict[str, Any]:
+    """Move the path item of a run into the components and refer to it from `paths`."""
+    item = document["paths"]["/runs/{runId}"]
+    document["components"]["pathItems"] = {"Run": item}
+    document["paths"]["/runs/{runId}"] = {"$ref": "#/components/pathItems/Run"}
+    return cast("dict[str, Any]", item["get"])
+
+
+def path_item_by_reference(document: dict[str, Any]) -> None:
+    referenced_path_item(document)
+
+
+def referenced_path_item_without_operation_id(document: dict[str, Any]) -> None:
+    del referenced_path_item(document)["operationId"]
+
+
+def referenced_path_item_without_errors(document: dict[str, Any]) -> None:
+    responses = referenced_path_item(document)["responses"]
+    for code in ("401", "403", "404"):
+        del responses[code]
+
+
+def path_item_beside_its_reference(document: dict[str, Any]) -> None:
+    referenced_path_item(document)
+    document["paths"]["/runs/{runId}"]["post"] = {"responses": {}}
+
+
+def path_item_in_another_file(document: dict[str, Any]) -> None:
+    document["paths"]["/runs/{runId}"] = {"$ref": "../schemas/common/run.schema.json"}
+
+
+def with_webhooks(document: dict[str, Any]) -> None:
+    document["webhooks"] = {"runEnded": {"post": {"responses": {"200": {"description": "Ok."}}}}}
+
+
+def with_callbacks(document: dict[str, Any]) -> None:
+    operation = document["paths"]["/runs/{runId}/cancel"]["post"]
+    operation["callbacks"] = {
+        "ended": {
+            "{$request.header.Callback-Url}": {
+                "post": {"responses": {"200": {"description": "Ok."}}}
+            }
+        }
+    }
+
+
+def inline_open_response_schema(document: dict[str, Any]) -> None:
+    run_responses(document)["200"]["content"]["application/json"]["schema"] = {
+        "description": "A run, written inline.",
+        "type": "object",
+        "properties": {"runId": {"description": "The run.", "type": "string"}},
+    }
+
+
+def inline_request_schema_with_an_undescribed_property(document: dict[str, Any]) -> None:
+    body = document["paths"]["/runs/{runId}/signals"]["post"]["requestBody"]
+    body["content"]["application/json"]["schema"] = {
+        "description": "A signal, written inline.",
+        "type": "object",
+        "properties": {"name": {"type": "string"}},
+        "additionalProperties": False,
+    }
+
+
+def open_schema_of_a_component_parameter(document: dict[str, Any]) -> None:
+    document["components"]["parameters"]["Cursor"]["schema"] = {
+        "type": "object",
+        "properties": {"position": {"description": "Where the page starts.", "type": "string"}},
+    }
+
+
+def dynamic_reference_outside(document: dict[str, Any]) -> None:
+    document["components"]["schemas"]["Cursor"] = {
+        "description": "A cursor described elsewhere.",
+        "$dynamicRef": "https://example.com/cursor.json",
+    }
+
+
+def with_schema_identifier(document: dict[str, Any]) -> None:
+    document["components"]["schemas"]["Cursor"] = {
+        "$id": "https://example.com/a/b/",
+        "description": "A cursor whose references resolve against another base.",
+        "$ref": "../schemas/common/run.schema.json",
+    }
+
+
 SEEDS: list[tuple[Callable[[dict[str, Any]], None], list[str]]] = [
     (without_success, ["PGO005"]),
     (without_errors, ["PGO006"]),
@@ -161,6 +247,18 @@ SEEDS: list[tuple[Callable[[dict[str, Any]], None], list[str]]] = [
     (undescribed_parameter, ["PGO009"]),
     (open_object, ["PGO010"]),
     (without_operations, ["PGO001"]),
+    (path_item_by_reference, []),
+    (referenced_path_item_without_operation_id, ["PGO004"]),
+    (referenced_path_item_without_errors, ["PGO006"]),
+    (path_item_beside_its_reference, ["PGO011"]),
+    (path_item_in_another_file, ["PGO011"]),
+    (with_webhooks, ["PGO011"]),
+    (with_callbacks, ["PGO011"]),
+    (inline_open_response_schema, ["PGO010"]),
+    (inline_request_schema_with_an_undescribed_property, ["PGO009"]),
+    (open_schema_of_a_component_parameter, ["PGO010"]),
+    (dynamic_reference_outside, ["PGO003"]),
+    (with_schema_identifier, ["PGO011"]),
 ]
 
 
@@ -239,3 +337,16 @@ def test_a_registry_without_the_codes_of_the_control_api_is_a_finding(
         finding.path == REGISTRY_PATH and finding.code == Code.API_MISSING
         for finding in report.findings
     )
+
+
+def test_an_operation_of_a_referenced_path_item_is_where_the_reference_leads() -> None:
+    document = committed()
+    before = len(operations_of(document))
+    referenced_path_item(document)
+    operations = operations_of(document)
+    print(f"{len(operations)} operations with a referenced path item")  # noqa: T201 - the count
+    assert len(operations) == before
+    run = next(op for op in operations if op.operation_id == "getRun")
+    assert run.pointer == "/components/pathItems/Run/get"
+    assert run.template == "/runs/{runId}"
+    assert [p.get("name") for p in run.parameters] == ["runId"]

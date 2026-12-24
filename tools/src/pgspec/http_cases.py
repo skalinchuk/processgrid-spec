@@ -196,8 +196,7 @@ def _addressed_trigger(operation: Operation, request_path: str) -> str | None:
 
 def _parameter_pointer(contract: Contract, operation: Operation, index: int) -> str:
     """The pointer of the schema of a parameter in the contract."""
-    paths = cast("dict[str, Any]", contract.document["paths"])
-    item = cast("dict[str, Any]", paths[operation.template])
+    item = cast("dict[str, Any]", operation.item)
     document = cast("dict[str, Any]", operation.document)
     shared = [
         cast("dict[str, Any]", p)
@@ -217,10 +216,8 @@ def _parameter_pointer(contract: Contract, operation: Operation, index: int) -> 
     if "$ref" in written:
         return str(written["$ref"])[1:] + "/schema"
     if _origin == "shared":
-        return pointer_of(["paths", operation.template, "parameters", position, "schema"])
-    return pointer_of(
-        ["paths", operation.template, operation.method, "parameters", position, "schema"]
-    )
+        return f"{operation.base}/parameters/{position}/schema"
+    return f"{operation.pointer}/parameters/{position}/schema"
 
 
 def _request_body_pointer(contract: Contract, operation: Operation) -> tuple[str | None, bool]:
@@ -231,17 +228,12 @@ def _request_body_pointer(contract: Contract, operation: Operation) -> tuple[str
     content = body.get("content")
     if not isinstance(content, dict) or JSON_MEDIA not in content:
         return None, bool(body.get("required"))
-    pointer = pointer_of(
-        [
-            "paths",
-            operation.template,
-            operation.method,
-            "requestBody",
-            "content",
-            JSON_MEDIA,
-            "schema",
-        ]
-    )
+    written = operation.document.get("requestBody")
+    if isinstance(written, dict) and "$ref" in written:
+        base = str(written["$ref"])[1:]
+    else:
+        base = f"{operation.pointer}/requestBody"
+    pointer = f"{base}/content/{JSON_MEDIA.replace('/', '~1')}/schema"
     return pointer, bool(body.get("required"))
 
 
@@ -344,7 +336,7 @@ def _response_findings(
     if isinstance(raw, dict) and "$ref" in raw:
         base = str(raw["$ref"])[1:]
     else:
-        base = pointer_of(["paths", operation.template, operation.method, "responses", key])
+        base = f"{operation.pointer}/responses/{key}"
     schema_pointer = f"{base}/content/{JSON_MEDIA.replace('/', '~1')}/schema"
     label = f"{operation.operation_id} {key}"
     place = _Expected(path, where, label, schema_pointer, int(cast("int", status)))

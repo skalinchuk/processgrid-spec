@@ -330,6 +330,20 @@ def test_a_header_the_operation_requires_is_missing(contract: Contract) -> None:
     assert found == ["PGC012"]
 
 
+def test_a_case_is_checked_against_a_path_item_the_contract_refers_to(contract: Contract) -> None:
+    moved = copy.deepcopy(contract)
+    document = cast("dict[str, Any]", moved.document)
+    item = document["paths"]["/runs/{runId}/signals"]
+    document["components"]["pathItems"] = {"Signals": item}
+    document["paths"]["/runs/{runId}/signals"] = {"$ref": "#/components/pathItems/Signals"}
+    moved.operations = operations_of(moved.document)
+    moved._registry = None  # pyright: ignore[reportPrivateUsage]
+    case = committed("signal-run-without-name")
+    assert codes_of(moved, case) == []
+    outside_with_other_mistakes(case)
+    assert codes_of(moved, case) == ["PGC012", "PGC012"]
+
+
 def test_a_case_that_is_not_an_object_has_no_request(contract: Contract) -> None:
     assert check_http_case(contract, "case.yaml", []) == ([], 0, [])
 

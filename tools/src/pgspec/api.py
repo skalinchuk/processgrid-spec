@@ -4,12 +4,13 @@
 
 - the contract is OpenAPI 3.1.1, by the structural validation of `openapi-spec-validator`,
   run with a resolver that reads the files of this repository and nothing else;
-- every `$ref` of the contract resolves to a place inside the specification;
+- every `$ref` and `$dynamicRef` of the contract resolves to a place inside the specification,
+  and the contract uses no `webhooks`, `callbacks`, `$id` or path item the lint cannot follow;
 - the rules of this repository on top: every operation has an `operationId`, a success
   response and an error response; every error response carries the error body; every
   operation that changes state takes the idempotency key; every list takes the cursor and
   the limit; every component schema, property and parameter is described, and every
-  object schema states `additionalProperties`;
+  object schema, wherever it is written, states `additionalProperties`;
 - every request of an http case matches an operation, its parameters and its body validate
   against the contract, and every expected response is one the operation declares, with a
   body that validates against it.
@@ -45,6 +46,8 @@ HTTP_CASES = CASE_SUITE_ROOT + "/http/"
 # The independent expectations for the http cases: self-tests that are not synthetic, and
 # are checked against the contract as the http cases of the suite are.
 INDEPENDENT_HTTP = "conformance/selftest/http/independent/"
+# The keywords whose value is a reference that the lint follows and checks.
+REFERENCE_KEYWORDS = ("$ref", "$dynamicRef")
 METHODS = ("get", "put", "post", "delete", "patch", "head", "options", "trace")
 JSON_MEDIA = "application/json"
 ERRORS_REF = "#/components/schemas/Errors"
@@ -64,11 +67,19 @@ class Operation:
     template: str
     document: dict[str, JsonValue]
     parameters: tuple[dict[str, JsonValue], ...]
+    # The path item the operation belongs to, after its `$ref` is followed, and where it is.
+    item: dict[str, JsonValue] = field(default_factory=dict[str, JsonValue])
+    item_pointer: str = ""
 
     @property
     def pointer(self) -> str:
         """The JSON pointer of the operation in the contract."""
-        return pointer_of(["paths", self.template, self.method])
+        return f"{self.base}/{self.method}"
+
+    @property
+    def base(self) -> str:
+        """The JSON pointer of the path item of the operation in the contract."""
+        return self.item_pointer or pointer_of(["paths", self.template])
 
     def segments(self) -> list[str]:
         """The segments of the path template."""
@@ -227,11 +238,15 @@ def _resolve_pointer(document: JsonValue, fragment: str) -> bool:
 
 
 def _reference_findings(root: Path, document: dict[str, JsonValue]) -> list[Finding]:
-    """Report every `$ref` of the contract that does not lead into the specification."""
+    """Report every `$ref` or `$dynamicRef` of the contract that does not lead into the
+    specification."""
     findings: list[Finding] = []
     loaded: dict[str, JsonValue | None] = {CONTRACT_PATH: document}
     for path, node in _walk(document):
-        if not path or path[-1] != "$ref" or not isinstance(node, str):
+        keyword = path[-1] if path else None
+        if keyword not in REFERENCE_KEYWORDS or not isinstance(node, str):
+            continue
+        if len(path) >= 2 and path[-2] == "properties":
             continue
         target, fragment = urldefrag(urljoin(CONTRACT_URI, node))
         problem: str | None = None
@@ -256,7 +271,7 @@ def _reference_findings(root: Path, document: dict[str, JsonValue]) -> list[Find
                 Finding(
                     CONTRACT_PATH,
                     Code.API_REFERENCE_UNRESOLVED,
-                    f"`$ref` {node!r} {problem}",
+                    f"`{keyword}` {node!r} {problem}",
                     pointer=pointer_of(list(path)),
                 )
             )
@@ -339,15 +354,34 @@ def dereferenced(document: dict[str, JsonValue], node: JsonValue) -> JsonValue:
     return node
 
 
+# The members a path item that is a `$ref` may have beside it: they describe, and add nothing.
+_BESIDE_A_REFERENCE = frozenset({"$ref", "summary", "description"})
+
+
+def path_items(document: dict[str, JsonValue]) -> list[tuple[str, str, dict[str, JsonValue]]]:
+    """Every path item of `paths`, with its `$ref` followed: template, pointer and item."""
+    paths = document.get("paths")
+    found: list[tuple[str, str, dict[str, JsonValue]]] = []
+    for template, written in _mapping(paths).items():
+        if not isinstance(written, dict):
+            continue
+        pointer, item = pointer_of(["paths", template]), written
+        seen = 0
+        while "$ref" in item and seen < 10:
+            reference = item["$ref"]
+            target = _component(document, reference)
+            if not isinstance(target, dict) or not isinstance(reference, str):
+                break
+            pointer, item = reference[1:], target
+            seen += 1
+        found.append((template, pointer, item))
+    return found
+
+
 def operations_of(document: dict[str, JsonValue]) -> list[Operation]:
     """Return every operation of the contract, in the order of the document."""
-    paths = document.get("paths")
     found: list[Operation] = []
-    if not isinstance(paths, dict):
-        return found
-    for template, item in paths.items():
-        if not isinstance(item, dict):
-            continue
+    for template, item_pointer, item in path_items(document):
         shared = item.get("parameters")
         for method in METHODS:
             operation = item.get(method)
@@ -370,9 +404,45 @@ def operations_of(document: dict[str, JsonValue]) -> list[Operation]:
                     template,
                     operation,
                     tuple(parameters),
+                    item,
+                    item_pointer,
                 )
             )
     return found
+
+
+def _unlinted_findings(document: dict[str, JsonValue]) -> list[Finding]:
+    """Parts of OpenAPI and JSON Schema the lint does not follow, which the contract may not use.
+
+    Operations under `webhooks` or under the `callbacks` of an operation, a path item that has
+    members beside its `$ref`, and `$id`, which would change the base that relative references
+    of a schema resolve against.
+    """
+    findings: list[Finding] = []
+
+    def refuse(path: list[str | int], what: str) -> None:
+        message = f"{what}: the checker does not lint it, and the contract may not use it"
+        findings.append(
+            Finding(CONTRACT_PATH, Code.API_UNLINTED, message, pointer=pointer_of(path))
+        )
+
+    if _mapping(document.get("webhooks")):
+        refuse(["webhooks"], "`webhooks` declares operations outside `paths`")
+    for template, written in _mapping(document.get("paths")).items():
+        if isinstance(written, dict) and "$ref" in written:
+            extra = sorted(set(written) - _BESIDE_A_REFERENCE)
+            if extra:
+                refuse(["paths", template], f"a path item has {extra} beside its `$ref`")
+            if not str(written["$ref"]).startswith("#/"):
+                refuse(["paths", template, "$ref"], "a path item lies outside the contract")
+    for path, node in _walk(document):
+        if not isinstance(node, dict) or path[-1:] == ("properties",):
+            continue
+        if "callbacks" in node and len(path) >= 1 and path[-1] in METHODS:
+            refuse([*path, "callbacks"], "`callbacks` declares operations outside `paths`")
+        if "$id" in node:
+            refuse([*path, "$id"], "`$id` changes the base that references resolve against")
+    return findings
 
 
 def _references(operation: Operation, item: JsonValue) -> set[str]:
@@ -388,7 +458,6 @@ def _references(operation: Operation, item: JsonValue) -> set[str]:
 def _rule_findings(document: dict[str, JsonValue], operations: list[Operation]) -> list[Finding]:
     """The rules of this repository on the operations of the contract."""
     findings: list[Finding] = []
-    paths = cast("dict[str, JsonValue]", document.get("paths") or {})
     owners: dict[str, list[Operation]] = {}
     for operation in operations:
         where = operation.pointer
@@ -414,13 +483,11 @@ def _rule_findings(document: dict[str, JsonValue], operations: list[Operation]) 
             schema = media.get("schema") if isinstance(media, dict) else None
             if not (isinstance(schema, dict) and schema.get("$ref") == ERRORS_REF):
                 message = f"{label}: the error response {code} does not carry `{ERRORS_REF}`"
-                pointer = pointer_of(
-                    ["paths", operation.template, operation.method, "responses", code]
-                )
+                pointer = f"{operation.pointer}/responses/{code}"
                 findings.append(
                     Finding(CONTRACT_PATH, Code.API_ERROR_BODY, message, pointer=pointer)
                 )
-        references = _references(operation, paths.get(operation.template))
+        references = _references(operation, operation.item)
         if operation.method != "get" and IDEMPOTENCY_REF not in references:
             message = f"{label} changes state and does not take `{IDEMPOTENCY_REF}`"
             findings.append(Finding(CONTRACT_PATH, Code.API_CONVENTION, message, pointer=where))
@@ -450,8 +517,24 @@ def _is_list(document: dict[str, JsonValue], operation: Operation) -> bool:
     return isinstance(reference, str) and reference.endswith(PAGE_SUFFIX)
 
 
+def _schema_roots(document: dict[str, JsonValue]) -> list[tuple[list[str | int], JsonValue]]:
+    """Every schema of the contract that is not inside another: the component schemas, and the
+    `schema` of every parameter, header and media type wherever it is written."""
+    roots: list[tuple[list[str | int], JsonValue]] = [
+        (["components", "schemas", name], schema)
+        for name, schema in _mapping(_mapping(document.get("components")).get("schemas")).items()
+    ]
+    for path, node in _walk(document):
+        if path[:2] == ("components", "schemas") or not path or path[-1] != "schema":
+            continue
+        if "schema" in path[:-1] or (len(path) >= 2 and path[-2] == "properties"):
+            continue
+        roots.append((list(path), node))
+    return roots
+
+
 def _schema_findings(document: dict[str, JsonValue]) -> list[Finding]:
-    """Descriptions and closed objects in the component schemas and the parameters."""
+    """Descriptions and closed objects in every schema of the contract, and the parameters."""
     findings: list[Finding] = []
     schemas = _mapping(_mapping(document.get("components")).get("schemas"))
     for name, schema in schemas.items():
@@ -461,6 +544,7 @@ def _schema_findings(document: dict[str, JsonValue]) -> list[Finding]:
             findings.append(
                 Finding(CONTRACT_PATH, Code.API_UNDESCRIBED, message, pointer=pointer_of(base))
             )
+    for base, schema in _schema_roots(document):
         for path, node in _walk(schema):
             if not isinstance(node, dict):
                 continue
@@ -528,8 +612,9 @@ def lint_contract(root: Path, contract: Contract) -> list[Finding]:
     """Every finding about the contract itself."""
     document = contract.document
     findings = _reference_findings(root, document)
-    # The library resolves references as it validates; one that leaves the specification
-    # is reported above and never followed.
+    findings.extend(_unlinted_findings(document))
+    # The library resolves references as it validates; one that leaves the specification,
+    # or one that an `$id` would make resolve elsewhere, is reported above and never followed.
     if not findings:
         findings.extend(_structural_findings(root, document))
     findings.extend(_rule_findings(document, contract.operations))
