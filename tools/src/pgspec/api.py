@@ -98,8 +98,31 @@ class Contract:
 
     def errors(self, pointer: str, instance: JsonValue) -> list[str]:
         """Validate ``instance`` against the schema at ``pointer`` of the contract."""
+        found = self._violations(pointer, instance)
+        if isinstance(found, str):
+            return [found]
+        if not found:
+            return []
+        worst = min(found, key=lambda error: (len(error.absolute_path), error.message))
+        parts = list(worst.absolute_path)
+        return [f"{worst.message} (at {pointer_of(parts)!r})"]
+
+    def problems(
+        self, pointer: str, instance: JsonValue
+    ) -> list[tuple[tuple[str | int, ...], str]]:
+        """Every violation of the schema at ``pointer`` by ``instance``, with its place in it."""
+        found = self._violations(pointer, instance)
+        if isinstance(found, str):
+            return [((), found)]
+        return sorted(
+            {(tuple(error.absolute_path), error.message) for error in found},
+            key=lambda item: (len(item[0]), [str(part) for part in item[0]], item[1]),
+        )
+
+    def _violations(self, pointer: str, instance: JsonValue) -> list[ValidationError] | str:
+        """The errors of validating ``instance``, or why it cannot be validated."""
         if self.schemas is None:
-            return ["the contract cannot be validated against"]
+            return "the contract cannot be validated against"
         if self._registry is None:
             resource = Resource.from_contents(
                 _normalised(self.document), default_specification=DRAFT202012
@@ -111,14 +134,9 @@ class Contract:
             format_checker=ExactValidator.FORMAT_CHECKER,
         )
         try:
-            found = list(validator.iter_errors(cast("Any", instance)))
+            return list(validator.iter_errors(cast("Any", instance)))
         except Unresolvable as error:
-            return [f"unresolvable reference: {error}"]
-        if not found:
-            return []
-        worst = min(found, key=lambda error: (len(error.absolute_path), error.message))
-        parts = list(worst.absolute_path)
-        return [f"{worst.message} (at {pointer_of(parts)!r})"]
+            return f"unresolvable reference: {error}"
 
 
 def _mapping(value: JsonValue) -> dict[str, JsonValue]:

@@ -349,7 +349,7 @@ given:
     - method: GET
       path: /runs?state=paused
       as: user:casey.lab
-      outsideContract: true
+      outsideContract: /query/state
 expect:
   responses:
     - status: 400

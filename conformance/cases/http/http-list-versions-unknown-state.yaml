@@ -314,7 +314,7 @@ given:
     - method: GET
       path: /versions?state=published
       as: user:casey.lab
-      outsideContract: true
+      outsideContract: /query/state
 expect:
   responses:
     - status: 400

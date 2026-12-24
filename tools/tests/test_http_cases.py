@@ -145,7 +145,26 @@ def invalid_query_parameter(case: Case) -> None:
 
 def outside_but_valid(case: Case) -> None:
     first_request(case)["body"] = {"to": "deprecated"}
-    first_request(case)["outsideContract"] = True
+    first_request(case)["outsideContract"] = "/body"
+
+
+def outside_with_other_mistakes(case: Case) -> None:
+    # The body is the part the case violates; the run and the query are mistakes besides.
+    first_request(case)["path"] = "/runs/NOT%20A%20RUN/signals?bogus=1"
+
+
+def outside_at_another_part(case: Case) -> None:
+    # The body violates the contract, but the case names the query as the part it violates.
+    first_request(case)["outsideContract"] = "/query/limit"
+
+
+def outside_deeper_than_the_violation(case: Case) -> None:
+    # The body lacks a required member: the violation is at /body, not inside /body/name.
+    first_request(case)["outsideContract"] = "/body/name"
+
+
+def outside_query_with_a_bad_body(case: Case) -> None:
+    first_request(case)["body"] = {}
 
 
 def undeclared_status(case: Case) -> None:
@@ -216,6 +235,10 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", invalid_path_parameter, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", outside_but_valid, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", undeclared_status, ["PGC013"]),
+    ("signal-run-without-name", outside_with_other_mistakes, ["PGC012", "PGC012"]),
+    ("signal-run-without-name", outside_at_another_part, ["PGC012", "PGC012"]),
+    ("signal-run-without-name", outside_deeper_than_the_violation, ["PGC012", "PGC012"]),
+    ("list-versions-limit-out-of-range", outside_query_with_a_bad_body, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", invalid_equal_body, ["PGC013"]),
     ("transition-version-deprecates-a-released-version", fewer_responses, ["PGC013"]),
     ("get-version", body_for_an_operation_without_one, ["PGC012"]),

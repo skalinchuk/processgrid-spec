@@ -380,7 +380,7 @@ needs no case schema.
 About each http case under `conformance/cases/http/` it reports:
 
 - a request whose method and path are no operation of the contract (`PGC011`);
-- a request whose parameters or body do not validate against its operation, or whose operation requires a body it does not have — or, for a request marked `outsideContract`, one that validates (`PGC012`);
+- a request whose parameters or body do not validate against its operation, or whose operation requires a body it does not have — or, for a request marked `outsideContract`, one that validates at the part the mark names, or fails the contract at any other part (`PGC012`);
 - an expected response whose status the operation does not declare; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12; and a number of expected responses other than the number of requests (`PGC013`);
 - a secret in `given.environments`, listed in `secrets` or given a value in `secretValues`, for an environment whose `Environment` manifest has no `secretStore`, which supplies no secret (`PGC014`). A name outside the `prefix` of the store is not a finding: a store that several environments share holds the secrets of each.
 
@@ -640,7 +640,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC009` | pin carried by an event or a command of a decide case is not that of its reference |
 | `PGC010` | validation case omits `PGV058` for a number of a manifest that canonical JSON changes |
 | `PGC011` | request of an http case of the suite is no operation of the control API |
-| `PGC012` | request of an http case does not validate against its operation, or validates although it is marked `outsideContract` |
+| `PGC012` | request of an http case does not validate against its operation, or, when marked `outsideContract`, validates at the part the mark names or fails anywhere else |
 | `PGC013` | expected response of an http case is not declared by its operation, its body does not validate against the declared one, or the case expects a number of responses other than its number of requests |
 | `PGC014` | http case gives a secret, or the value of one, for an environment whose manifest has no secret store |
 | `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation |

@@ -10,7 +10,7 @@ given:
       as: user:avery.lab
       body:
         payload: {}
-      outsideContract: true
+      outsideContract: /body
 expect:
   responses:
     - status: 422

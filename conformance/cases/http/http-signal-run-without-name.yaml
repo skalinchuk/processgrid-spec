@@ -352,7 +352,7 @@ given:
       as: user:casey.lab
       body:
         payload: {}
-      outsideContract: true
+      outsideContract: /body
 expect:
   responses:
     - status: 422

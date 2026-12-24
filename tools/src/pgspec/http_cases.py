@@ -51,10 +51,24 @@ def _parameter_value(schema: JsonValue, text: str) -> JsonValue:
     return text
 
 
-def _parameter_findings(
-    contract: Contract, operation: Operation, path: str, request_path: str, where: str
-) -> list[Finding]:
-    findings: list[Finding] = []
+@dataclass(frozen=True)
+class _Problem:
+    """A way a request fails the contract: where in the request document, and what."""
+
+    at: str
+    message: str
+    pointer: str
+
+
+def _request_pointer(*parts: str | int) -> str:
+    """The pointer of a part of the request document (api/README.md, The request document)."""
+    return pointer_of(list(parts))
+
+
+def _parameter_problems(
+    contract: Contract, operation: Operation, request_path: str, where: str
+) -> list[_Problem]:
+    problems: list[_Problem] = []
     split = urlsplit(request_path)
     template = operation.segments()
     given = split.path.strip("/").split("/")
@@ -65,24 +79,25 @@ def _parameter_findings(
     for name, value in parse_qsl(split.query, keep_blank_values=True):
         if ("query", name) in values:
             message = f"the query parameter {name!r} is given twice"
-            findings.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+            problems.append(_Problem(_request_pointer("query", name), message, where))
         values[("query", name)] = value
     declared = {
         (str(p.get("in")), str(p.get("name"))): p for p in operation.parameters if "name" in p
     }
     for (place, name), value in values.items():
+        at = _request_pointer(place, name)
         parameter = declared.get((place, name))
         if parameter is None:
             message = f"{operation.operation_id} has no {place} parameter {name!r}"
-            findings.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+            problems.append(_Problem(at, message, where))
             continue
         index = operation.parameters.index(parameter)
         schema = parameter.get("schema")
         pointer = _parameter_pointer(contract, operation, index)
         for problem in contract.errors(pointer, _parameter_value(schema, value)):
             message = f"the {place} parameter {name!r} of {operation.operation_id}: {problem}"
-            findings.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
-    return findings
+            problems.append(_Problem(at, message, where))
+    return problems
 
 
 def _parameter_pointer(contract: Contract, operation: Operation, index: int) -> str:
@@ -136,41 +151,59 @@ def _request_body_pointer(contract: Contract, operation: Operation) -> tuple[str
     return pointer, bool(body.get("required"))
 
 
+def _lies_within(at: str, part: str) -> bool:
+    """Whether the place ``at`` of the request document is ``part`` or lies inside it."""
+    return at == part or at.startswith(part + "/")
+
+
 def _request_findings(
     contract: Contract, path: str, position: int, request: dict[str, JsonValue]
 ) -> tuple[Operation | None, list[Finding]]:
-    """Check a request against its operation; a request outside the contract must fail it."""
+    """Check a request against its operation.
+
+    A request marked `outsideContract` names the part of the request document it violates:
+    it must fail the contract there, and pass it everywhere else.
+    """
     where = f"/given/requests/{position}"
     method, target = str(request.get("method")), str(request.get("path"))
     operation = contract.match(method, target)
     if operation is None:
         message = f"{method} {target} is no operation of the contract"
         return None, [Finding(path, Code.CASE_REQUEST_UNKNOWN, message, pointer=where)]
-    problems = _parameter_findings(contract, operation, path, target, where)
+    problems = _parameter_problems(contract, operation, target, where)
     pointer, required = _request_body_pointer(contract, operation)
     if "body" not in request:
         if required:
             message = f"{operation.operation_id} requires a body"
-            problems.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where))
+            problems.append(_Problem("/body", message, where))
     elif pointer is None:
         message = f"{operation.operation_id} takes no JSON body"
-        problems.append(Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where + "/body"))
+        problems.append(_Problem("/body", message, where + "/body"))
     else:
         problems.extend(
-            Finding(
-                path,
-                Code.CASE_REQUEST_INVALID,
+            _Problem(
+                _request_pointer("body", *parts),
                 f"the body does not validate against {operation.operation_id}: {problem}",
-                pointer=where + "/body",
+                where + "/body",
             )
-            for problem in contract.errors(pointer, request["body"])
+            for parts, problem in contract.problems(pointer, request["body"])
         )
-    if request.get("outsideContract") is not True:
-        return operation, problems
-    if problems:
-        return operation, []
-    message = "the request is marked `outsideContract`, but it validates against the contract"
-    return operation, [Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where)]
+    outside = request.get("outsideContract")
+    expected = [p for p in problems if isinstance(outside, str) and _lies_within(p.at, outside)]
+    findings = [
+        Finding(path, Code.CASE_REQUEST_INVALID, problem.message, pointer=problem.pointer)
+        for problem in problems
+        if problem not in expected
+    ]
+    if isinstance(outside, str) and not expected:
+        message = (
+            f"the request is marked `outsideContract` at {outside!r}, but it validates against "
+            "the contract there"
+        )
+        findings.append(
+            Finding(path, Code.CASE_REQUEST_INVALID, message, pointer=where + "/outsideContract")
+        )
+    return operation, findings
 
 
 def _declared_response(operation: Operation, status: int) -> str | None:
