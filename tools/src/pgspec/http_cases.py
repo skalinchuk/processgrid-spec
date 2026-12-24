@@ -279,6 +279,47 @@ def _objects(value: JsonValue) -> list[dict[str, JsonValue]]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
+def _environments_with_a_store(given: dict[str, JsonValue]) -> set[str]:
+    """The names of the `Environment` manifests of a case that have a ``secretStore``."""
+    names: set[str] = set()
+    manifests = given.get("manifests")
+    for manifest in _objects(list(manifests.values()) if isinstance(manifests, dict) else None):
+        metadata, spec = manifest.get("metadata"), manifest.get("spec")
+        name = metadata.get("name") if isinstance(metadata, dict) else None
+        if (
+            manifest.get("kind") == "Environment"
+            and isinstance(name, str)
+            and isinstance(spec, dict)
+            and isinstance(spec.get("secretStore"), dict)
+        ):
+            names.add(name)
+    return names
+
+
+def _secret_findings(path: str, given: JsonValue) -> list[Finding]:
+    """Secrets given for an environment must lie in a secret store it has.
+
+    A case that lists a secret, or gives the value of one, for an environment whose manifest
+    has no `secretStore` describes a host that holds a secret the environment cannot supply
+    (docs/manifests/environment.md, Secret store). A name outside the prefix of a store is
+    not a finding: a store that several environments share holds the secrets of each.
+    """
+    if not isinstance(given, dict):
+        return []
+    stored = _environments_with_a_store(given)
+    findings: list[Finding] = []
+    for index, environment in enumerate(_objects(given.get("environments"))):
+        name = environment.get("name")
+        if (environment.get("secrets") or environment.get("secretValues")) and name not in stored:
+            message = f"the environment '{name}' has no secret store, so it holds no secret"
+            findings.append(
+                Finding(
+                    path, Code.CASE_OUTSIDE_STORE, message, pointer=f"/given/environments/{index}"
+                )
+            )
+    return findings
+
+
 def check_http_case(
     contract: Contract, path: str, case: JsonValue
 ) -> tuple[list[Finding], int, list[str]]:
@@ -288,7 +329,7 @@ def check_http_case(
     given, expect = case.get("given"), case.get("expect")
     requests = _objects(given.get("requests") if isinstance(given, dict) else None)
     responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
-    findings: list[Finding] = []
+    findings: list[Finding] = _secret_findings(path, given)
     if len(requests) != len(responses):
         message = f"{len(requests)} requests and {len(responses)} expected responses"
         findings.append(

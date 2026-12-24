@@ -158,6 +158,23 @@ def fewer_responses(case: Case) -> None:
     case["expect"]["responses"].pop()
 
 
+def staging_store(case: Case) -> dict[str, Any]:
+    return cast("dict[str, Any]", case["given"]["manifests"]["environments/staging.yaml"]["spec"])
+
+
+def secret_store_removed(case: Case) -> None:
+    del staging_store(case)["secretStore"]
+
+
+def secret_store_removed_with_secrets_only(case: Case) -> None:
+    del staging_store(case)["secretStore"]
+    del case["given"]["environments"][0]["secretValues"]
+
+
+def secrets_of_an_unknown_environment(case: Case) -> None:
+    case["given"]["environments"][0]["name"] = "nowhere"
+
+
 Seed = Callable[[Case], None]
 SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
@@ -177,6 +194,10 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("get-version", invalid_schema, ["PGC013"]),
     ("call-api-trigger-streaming", diagnostics_without_a_body, ["PGC013"]),
     ("get-version-does-not-exist", invalid_diagnostic_code, ["PGC013"]),
+    ("deliver-webhook-signed-starts-a-run", secret_store_removed, ["PGC014"]),
+    ("deliver-webhook-signed-starts-a-run", secret_store_removed_with_secrets_only, ["PGC014"]),
+    ("deliver-webhook-without-signature", secret_store_removed, ["PGC014"]),
+    ("deliver-webhook-signed-starts-a-run", secrets_of_an_unknown_environment, ["PGC014"]),
 ]
 
 
@@ -257,3 +278,9 @@ def test_the_generator_fails_on_a_contract_that_is_not_an_object(tmp_path: Path)
     (tmp_path / CONTRACT_PATH).write_text("- a list\n", encoding="utf-8")
     with pytest.raises(GenerationError, match="not an object"):
         generated_operations(tmp_path, [CONTRACT_PATH], [])
+
+
+def test_a_secret_outside_the_prefix_of_a_shared_store_is_no_finding(contract: Contract) -> None:
+    case = committed("deliver-webhook-signed-starts-a-run")
+    staging_store(case)["secretStore"]["prefix"] = "lab/staging"
+    assert codes_of(contract, case) == []
