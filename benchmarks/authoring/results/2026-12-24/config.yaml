@@ -1,0 +1,66 @@
+# CEL arm, revision 2, processgrid backend; identifiers and prices read on 2026-12-24 from the vendors' pages.
+spend_cap_usd: 100
+languages:
+  - cel
+correction_rounds: 3
+task_set: 2
+timeout_s: 600
+retry:
+  attempts: 4
+  initial_delay_s: 2
+  max_delay_s: 60
+models:
+  - name: anthropic-frontier
+    provider: anthropic
+    model: claude-fable-5-2
+    tier: frontier
+    key_env: ANTHROPIC_API_KEY
+    price:
+      input_per_million: 8.0
+      output_per_million: 40.0
+    max_output_tokens: 16000
+  - name: anthropic-small
+    provider: anthropic
+    model: claude-haiku-5-5
+    tier: small
+    key_env: ANTHROPIC_API_KEY
+    price:
+      input_per_million: 0.1
+      output_per_million: 0.5
+    max_output_tokens: 16000
+  - name: openai-frontier
+    provider: openai
+    model: gpt-6.3-astra
+    tier: frontier
+    key_env: OPENAI_API_KEY
+    price:
+      input_per_million: 8.0
+      output_per_million: 40.0
+    max_output_tokens: 16000
+  - name: openai-small
+    provider: openai
+    model: gpt-6-luna
+    tier: small
+    key_env: OPENAI_API_KEY
+    price:
+      input_per_million: 0.1
+      output_per_million: 0.5
+    max_output_tokens: 16000
+  - name: google-frontier
+    provider: google
+    model: gemini-4-carbon
+    tier: frontier
+    key_env: GEMINI_API_KEY
+    price:
+      input_per_million: 4.0
+      output_per_million: 20.0
+    max_output_tokens: 16000
+  - name: google-small
+    provider: google
+    model: gemini-3.5-flash-lite
+    tier: small
+    key_env: GEMINI_API_KEY
+    price:
+      input_per_million: 0.3
+      output_per_million: 2.5
+    max_output_tokens: 16000
