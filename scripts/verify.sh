@@ -36,7 +36,7 @@ Checks (all of them when none is named):
   tests      pytest
   spec       pgspec check: schemas, examples, conformance cases, formatting;
              pgspec api: the control-API contract, which must have operations, and the
-             http cases against it;
+             http cases and the independent expectations for them against it;
              pgspec generate --check: the generated files are what the generator writes
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml

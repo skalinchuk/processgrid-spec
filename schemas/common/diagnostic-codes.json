@@ -1568,6 +1568,12 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGC014": {
+      "title": "Http case gives a secret to an environment without a secret store",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGB001": {
       "title": "A file the task requires is not in the solution",
       "severity": "error",

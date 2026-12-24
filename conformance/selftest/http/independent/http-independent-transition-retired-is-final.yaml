@@ -1,0 +1,129 @@
+formatVersion: 1
+id: http-independent-transition-retired-is-final
+type: http
+title: Every transition from retired is 409 PGV061, and a retired version is still read
+description: '`retired` is final (H-LIFE-6): to `deprecated`, `released` or `retired` again, each request is rejected with 409 and PGV061 at `/body/to`. The host keeps the retired version and answers for it as for any other (H-LIFE-4).'
+tags:
+  - independent
+  - error
+rules:
+  - H-LIFE-4
+  - H-LIFE-6
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: retired
+  requests:
+    - method: POST
+      path: /versions/process/label-sample/1.0.0/transitions
+      as: user:avery.lab
+      body:
+        to: deprecated
+    - method: POST
+      path: /versions/process/label-sample/1.0.0/transitions
+      as: user:avery.lab
+      body:
+        to: released
+    - method: POST
+      path: /versions/process/label-sample/1.0.0/transitions
+      as: user:avery.lab
+      body:
+        to: retired
+    - method: GET
+      path: /versions/process/label-sample/1.0.0
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV061
+            pointer: /body/to
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV061
+            pointer: /body/to
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV061
+            pointer: /body/to
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.0.0
+          digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+          state: retired
+          manifest:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.0.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }

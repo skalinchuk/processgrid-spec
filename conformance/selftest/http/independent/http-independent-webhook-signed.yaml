@@ -1,0 +1,144 @@
+formatVersion: 1
+id: http-independent-webhook-signed
+type: http
+title: A correctly signed request starts a run, whatever the case of its hexadecimal digits
+description: 'The signature is the HMAC-SHA256 of the canonical JSON of the body under the value of the secret `lab-hook/key`, looked up with the prefix of the store as `lab/staging/lab-hook/key`, written in hexadecimal after `sha256=` (H-TRIG-13). It verifies in lower and in upper case; the body has the payload type, so each request is answered 202 with `started: true` and the run (H-TRIG-18).'
+tags:
+  - independent
+  - success
+rules:
+  - H-TRIG-13
+  - H-TRIG-18
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: lab/staging
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/batch-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: batch-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: hmac
+          algorithm: sha256
+          header: X-Lab-Signature
+          encoding: hex
+          prefix: sha256=
+          secret:
+            secret: lab-hook/key
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+          required:
+            - batch
+          additionalProperties: false
+        input:
+          sampleId: ${ trigger.payload.batch }
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  environments:
+    - name: staging
+      secretValues:
+        lab/staging/lab-hook/key: independent-test-key
+  requests:
+    - method: POST
+      path: /environments/staging/webhooks/batch-hook
+      headers:
+        x-lab-signature: sha256=dd608924c9d58750f13ed81baf7b0d8bc7153a051ede388ecc82fe04c0314f37
+      body:
+        batch: B-1
+    - method: POST
+      path: /environments/staging/webhooks/batch-hook
+      headers:
+        x-lab-signature: sha256=DD608924C9D58750F13ED81BAF7B0D8BC7153A051EDE388ECC82FE04C0314F37
+      body:
+        batch: B-1
+expect:
+  responses:
+    - status: 202
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            started:
+              const: true
+            runId:
+              type: string
+              minLength: 1
+          required:
+            - started
+            - runId
+          additionalProperties: false
+    - status: 202
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            started:
+              const: true
+            runId:
+              type: string
+              minLength: 1
+          required:
+            - started
+            - runId
+          additionalProperties: false

@@ -1,0 +1,78 @@
+formatVersion: 1
+id: http-independent-transition-validate-draft
+type: http
+title: A valid draft moves to validated at a principal's request
+description: The host runs the static gate on the draft; it reports no error, so the transition to `validated` is carried out (H-LIFE-5, H-LIFE-7) and the answer is the version after it.
+tags:
+  - independent
+  - success
+rules:
+  - H-LIFE-5
+  - H-LIFE-7
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: draft
+  requests:
+    - method: POST
+      path: /versions/process/label-sample/1.1.0/transitions
+      as: user:avery.lab
+      body:
+        to: validated
+    - method: GET
+      path: /versions?name=label-sample
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.1.0
+          digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+          state: validated
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items:
+            - kind: Process
+              name: label-sample
+              version: 1.1.0
+              digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+              state: validated

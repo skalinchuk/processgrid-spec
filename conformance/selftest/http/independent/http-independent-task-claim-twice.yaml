@@ -1,0 +1,171 @@
+formatVersion: 1
+id: http-independent-task-claim-twice
+type: http
+title: A task that has a claimant cannot be claimed again, not even by its claimant
+description: An assignee claims the task and becomes its claimant. A claim by the other assignee, and a second claim by the claimant, are for a task that has a claimant and are answered 409 with PGA005 at `/path/activation` (E-HIST-9).
+tags:
+  - independent
+  - error
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            review-sample:
+              stable: 1.0.0
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: review-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                accept:
+                  type: boolean
+              required:
+                - accept
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    accept:
+                      type: boolean
+                  required:
+                    - accept
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: approve
+              approve:
+                kind: human
+                title: Approve sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    accept:
+                      type: boolean
+                  required:
+                    - accept
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  accept: ${ steps.approve.output.accept }
+        state: released
+        package: lab-tools
+  runs:
+    - history:
+        - type: run.started
+          sequence: 1
+          time: '2026-12-01T09:00:00Z'
+          runId: run-b
+          process:
+            package: lab-tools
+            name: review-sample
+            version: 1.0.0
+            digest: sha256:c969afd5bfa0d5dd380066b74b1b05897fac9a20cba06559afef3c6c36676f8c
+          input:
+            sampleId: S-2
+          pins: []
+          environment: staging
+          trigger:
+            type: control-api
+        - type: step.scheduled
+          sequence: 2
+          time: '2026-12-01T09:00:01Z'
+          cause: 1
+          activation: review#1
+          attempt: 1
+          kind: human
+        - type: human-task.created
+          sequence: 3
+          time: '2026-12-01T09:00:02Z'
+          cause: 1
+          activation: review#1
+          title: Review sample S-2
+          assignees:
+            - user:avery.lab
+            - user:robin.lab
+  requests:
+    - method: POST
+      path: /runs/run-b/tasks/review%231/claim
+      as: user:avery.lab
+    - method: POST
+      path: /runs/run-b/tasks/review%231/claim
+      as: user:robin.lab
+    - method: POST
+      path: /runs/run-b/tasks/review%231/claim
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          runId: run-b
+          activation: review#1
+          title: Review sample S-2
+          form:
+            type: object
+            properties:
+              accept:
+                type: boolean
+            required:
+              - accept
+            additionalProperties: false
+          assignees:
+            - user:avery.lab
+            - user:robin.lab
+          state: open
+          createdAt: '2026-12-01T09:00:02Z'
+          claimant: user:avery.lab
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA005
+            pointer: /path/activation
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA005
+            pointer: /path/activation

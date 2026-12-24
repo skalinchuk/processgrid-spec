@@ -1,0 +1,90 @@
+formatVersion: 1
+id: http-independent-idempotency-key-reused
+type: http
+title: An idempotency key reused for another body or principal is 422 PGA009
+description: After a signal sent with a key, the same key with another body, and with the same body by another principal, is rejected with 422 and PGA009 at `/headers/idempotency-key` and is not carried out (api/README.md, Idempotency).
+tags:
+  - independent
+  - error
+given:
+  runs:
+    - history:
+        - type: run.started
+          sequence: 1
+          time: '2026-12-01T09:00:00Z'
+          runId: run-b
+          process:
+            package: lab-tools
+            name: review-sample
+            version: 1.0.0
+            digest: sha256:c969afd5bfa0d5dd380066b74b1b05897fac9a20cba06559afef3c6c36676f8c
+          input:
+            sampleId: S-2
+          pins: []
+          environment: staging
+          trigger:
+            type: control-api
+        - type: step.scheduled
+          sequence: 2
+          time: '2026-12-01T09:00:01Z'
+          cause: 1
+          activation: review#1
+          attempt: 1
+          kind: human
+        - type: human-task.created
+          sequence: 3
+          time: '2026-12-01T09:00:02Z'
+          cause: 1
+          activation: review#1
+          title: Review sample S-2
+          assignees:
+            - user:avery.lab
+            - user:robin.lab
+  requests:
+    - method: POST
+      path: /runs/run-b/signals
+      headers:
+        idempotency-key: signal-retry-1
+      as: user:avery.lab
+      body:
+        name: courier-arrived
+    - method: POST
+      path: /runs/run-b/signals
+      headers:
+        idempotency-key: signal-retry-1
+      as: user:avery.lab
+      body:
+        name: courier-left
+    - method: POST
+      path: /runs/run-b/signals
+      headers:
+        idempotency-key: signal-retry-1
+      as: user:robin.lab
+      body:
+        name: courier-arrived
+expect:
+  responses:
+    - status: 202
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          runId: run-b
+          sequence: 4
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA009
+            pointer: /headers/idempotency-key
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA009
+            pointer: /headers/idempotency-key

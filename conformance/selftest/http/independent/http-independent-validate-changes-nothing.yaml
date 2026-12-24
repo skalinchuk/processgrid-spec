@@ -1,0 +1,64 @@
+formatVersion: 1
+id: http-independent-validate-changes-nothing
+type: http
+title: Validating valid manifests answers 200 and applies nothing
+description: '`validateManifests` validates statically and changes nothing: a valid process is answered 200 with `valid: true` and no diagnostics, and the registry stays empty.'
+tags:
+  - independent
+  - success
+given:
+  requests:
+    - method: POST
+      path: /validate
+      as: user:avery.lab
+      body:
+        manifests:
+          processes/label-sample.yaml:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.0.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
+    - method: GET
+      path: /versions
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          valid: true
+          diagnostics: []
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items: []

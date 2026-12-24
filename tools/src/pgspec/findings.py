@@ -71,6 +71,7 @@ class Code(StrEnum):
     CASE_REQUEST_UNKNOWN = "PGC011"
     CASE_REQUEST_INVALID = "PGC012"
     CASE_RESPONSE_INVALID = "PGC013"
+    CASE_OUTSIDE_STORE = "PGC014"
 
     # The control-API contract.
     API_MISSING = "PGO001"

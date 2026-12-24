@@ -1,0 +1,36 @@
+formatVersion: 1
+id: http-independent-list-versions-limit-out-of-range
+type: http
+title: A limit outside 1 to 1000 is answered 400 at /query/limit
+description: '`limit` is an integer from 1 to 1000. A request with 0 or 1001 violates the parameter''s schema and is answered 400 with the diagnostic of the `minimum` or `maximum` keyword, PGS016, at `/query/limit` (api/README.md, Bodies and schemas).'
+tags:
+  - independent
+  - error
+given:
+  requests:
+    - method: GET
+      path: /versions?limit=0
+      as: user:avery.lab
+      outsideContract: true
+    - method: GET
+      path: /versions?limit=1001
+      as: user:avery.lab
+      outsideContract: true
+expect:
+  responses:
+    - status: 400
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS016
+            pointer: /query/limit
+    - status: 400
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS016
+            pointer: /query/limit

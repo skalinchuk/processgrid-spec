@@ -1,0 +1,126 @@
+formatVersion: 1
+id: http-independent-start-run-invalid-input
+type: http
+title: An input that does not have the input type of the process starts no run
+description: 'Each input violates the input type of `label-sample`: a member of the wrong type (PGS002 at `/body/input/sampleId`), a missing required member (PGS001 at `/body/input`), a member that is not allowed (PGS005 at `/body/input/extra`). Each is answered 422 and starts no run; the list of runs stays empty. A channel the environment does not have is answered 404 with PGA001 at `/path/channel`.'
+tags:
+  - independent
+  - error
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/processes/label-sample/channels/stable/runs
+      as: user:avery.lab
+      body:
+        input:
+          sampleId: 7
+    - method: POST
+      path: /environments/staging/processes/label-sample/channels/stable/runs
+      as: user:avery.lab
+      body:
+        input: {}
+    - method: POST
+      path: /environments/staging/processes/label-sample/channels/stable/runs
+      as: user:avery.lab
+      body:
+        input:
+          sampleId: S-1
+          extra: 1
+    - method: POST
+      path: /environments/staging/processes/label-sample/channels/canary/runs
+      as: user:avery.lab
+      body:
+        input:
+          sampleId: S-1
+    - method: GET
+      path: /runs
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS002
+            pointer: /body/input/sampleId
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS001
+            pointer: /body/input
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS005
+            pointer: /body/input/extra
+    - status: 404
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA001
+            pointer: /path/channel
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items: []

@@ -1,0 +1,64 @@
+formatVersion: 1
+id: http-independent-apply-schema-violation
+type: http
+title: A manifest that violates the schema of its kind is rejected with 422
+description: The envelope of the manifest is valid but its `spec` lacks the required member `start`. The host rejects the request with 422 and the diagnostic of the schema violation, PGS001 at the object that lacks the member, `/spec`, with the name of the manifest in `source` (api/README.md, Bodies and schemas); nothing is applied.
+tags:
+  - independent
+  - error
+given:
+  requests:
+    - method: POST
+      path: /manifests
+      as: user:avery.lab
+      body:
+        manifests:
+          processes/broken-sample.yaml:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: broken-sample
+              version: 1.0.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
+    - method: GET
+      path: /versions?name=broken-sample
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS001
+            pointer: /spec
+            source: processes/broken-sample.yaml
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items: []

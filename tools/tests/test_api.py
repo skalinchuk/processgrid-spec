@@ -48,6 +48,8 @@ def test_the_committed_contract_has_no_finding_and_every_operation_is_counted(
     assert report.operations == len(operations_of(committed())) >= 20
     assert report.cases >= 40
     assert report.requests >= report.cases
+    assert report.independent >= 25
+    assert report.independent_requests >= report.independent
     assert all(operation.operation_id for operation in operations_of(committed()))
 
 

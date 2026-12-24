@@ -1,0 +1,224 @@
+formatVersion: 1
+id: http-independent-list-versions-order
+type: http
+title: Versions are listed by name and then by precedence, not by code points
+description: 'The registry holds 1.10.0, 1.2.0, 1.2.0-rc.1 and 1.0.0 of one process and 1.0.0 of another, given in no order. The list is ordered by kind, then name in code points, then version by precedence (api/README.md, The order of lists): 1.2.0-rc.1 before 1.2.0, and 1.10.0 last although it sorts before 1.2.0 as text. A filtered page of one item holds the first released version and has `nextCursor`, because a second released version remains.'
+tags:
+  - independent
+  - success
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.10.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.2.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.2.0-rc.1
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: retired
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: deprecated
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: audit-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: draft
+  requests:
+    - method: GET
+      path: /versions
+      as: user:avery.lab
+    - method: GET
+      path: /versions?state=released&limit=1
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items:
+            - kind: Process
+              name: audit-sample
+              version: 1.0.0
+              digest: sha256:7bf91a357e59076e0a6610d6aa0034e4e023bbfe3bf7b075a0455bcfc3adde35
+              state: draft
+            - kind: Process
+              name: label-sample
+              version: 1.0.0
+              digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+              state: deprecated
+            - kind: Process
+              name: label-sample
+              version: 1.2.0-rc.1
+              digest: sha256:a6e8084f1c2f5b220c10b0cf72e19153c77eab8213e1eba5337e5911e20004e1
+              state: retired
+            - kind: Process
+              name: label-sample
+              version: 1.2.0
+              digest: sha256:afb60cfb9a5aea205408fa877de1d904a02fcd6f8aa4aca98d11f0f3eb5f5678
+              state: released
+            - kind: Process
+              name: label-sample
+              version: 1.10.0
+              digest: sha256:3c159f5d734f6055be5330a351d34094bcbc4579fa5b5d947dc7864853909a33
+              state: released
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            items:
+              const:
+                - kind: Process
+                  name: label-sample
+                  version: 1.2.0
+                  digest: sha256:afb60cfb9a5aea205408fa877de1d904a02fcd6f8aa4aca98d11f0f3eb5f5678
+                  state: released
+            nextCursor:
+              type: string
+              minLength: 1
+          required:
+            - items
+            - nextCursor
+          additionalProperties: false

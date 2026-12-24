@@ -1,0 +1,109 @@
+formatVersion: 1
+id: http-independent-apply-identical-version
+type: http
+title: Applying the same content again changes nothing and keeps the state
+description: 'A manifest whose kind, name, version and digest are those of a version of the registry is accepted and changes nothing: the version keeps its state, here `released`, and the answer gives that state and the digest (H-LIFE-2). The list of versions still holds one version.'
+tags:
+  - independent
+  - success
+rules:
+  - H-LIFE-2
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+  requests:
+    - method: POST
+      path: /manifests
+      as: user:avery.lab
+      body:
+        manifests:
+          processes/label-sample.yaml:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.0.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
+    - method: GET
+      path: /versions
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          applied:
+            - source: processes/label-sample.yaml
+              kind: Process
+              name: label-sample
+              version: 1.0.0
+              digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+              state: released
+          diagnostics: []
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items:
+            - kind: Process
+              name: label-sample
+              version: 1.0.0
+              digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+              state: released

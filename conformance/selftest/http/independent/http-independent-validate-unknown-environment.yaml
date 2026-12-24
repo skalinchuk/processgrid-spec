@@ -1,0 +1,66 @@
+formatVersion: 1
+id: http-independent-validate-unknown-environment
+type: http
+title: Validating for an environment the host does not hold is 404 at /body/environment
+description: The body names an environment the host does not hold. The catalogue gives PGA001 with 404 and names `/body/environment` as its pointer for exactly this member.
+tags:
+  - independent
+  - error
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+  requests:
+    - method: POST
+      path: /validate
+      as: user:avery.lab
+      body:
+        manifests:
+          processes/label-sample.yaml:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.0.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
+        environment: nowhere
+expect:
+  responses:
+    - status: 404
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA001
+            pointer: /body/environment

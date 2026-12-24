@@ -1,0 +1,166 @@
+formatVersion: 1
+id: http-independent-transition-release-breaking
+type: http
+title: A breaking release inside the caret range is 409 PGV062; a new major is released
+description: The previous version of both 1.1.0 and 2.0.0 is the released 1.0.0. Both add a required input member, so the input type of 1.0.0 is not assignable to theirs and the change is breaking. 1.1.0 satisfies ^1.0.0 and its release is rejected with 409 and PGV062 at `/path/version`; 2.0.0 does not and is released (H-LIFE-9).
+tags:
+  - independent
+  - error
+rules:
+  - H-LIFE-9
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+                batch:
+                  type: string
+              required:
+                - batch
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: verified
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 2.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+                batch:
+                  type: string
+              required:
+                - batch
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: verified
+  requests:
+    - method: POST
+      path: /versions/process/label-sample/1.1.0/transitions
+      as: user:avery.lab
+      body:
+        to: released
+    - method: POST
+      path: /versions/process/label-sample/2.0.0/transitions
+      as: user:avery.lab
+      body:
+        to: released
+    - method: GET
+      path: /versions?name=label-sample
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV062
+            pointer: /path/version
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 2.0.0
+          digest: sha256:63abb1e718b4daad3baf05e49f4d1fb75ec7c86cbb347ef560e37b6043d713c0
+          state: released
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items:
+            - kind: Process
+              name: label-sample
+              version: 1.0.0
+              digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+              state: released
+            - kind: Process
+              name: label-sample
+              version: 1.1.0
+              digest: sha256:7753fa9dcc06b679514fd6591f73c4d87cc125578e8b0310cb9adc8e6401b96e
+              state: verified
+            - kind: Process
+              name: label-sample
+              version: 2.0.0
+              digest: sha256:63abb1e718b4daad3baf05e49f4d1fb75ec7c86cbb347ef560e37b6043d713c0
+              state: released

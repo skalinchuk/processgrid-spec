@@ -348,7 +348,7 @@ A response passes when:
 
 The case passes when every response passes. A case that fails at one response is a failure, whatever the later responses are.
 
-**Secret values are test data.** `secretValues` gives a host the value of a secret of an environment, for the one purpose of letting a case sign a request with it. A real host never holds the value of a secret in its state, and the control API never answers with one: the value exists only so that a runner can give it to the secret store of the host under test, and a host MUST NOT return it in any response. A case gives a value only for a secret it signs with ([RFC 0010](../rfcs/0010-host-rules.md)).
+**Secret values are test data.** `secretValues` gives a host the value of a secret of an environment, for the one purpose of letting a case sign a request with it. A real host never holds the value of a secret in its state, and the control API never answers with one: the value exists only so that a runner can give it to the secret store of the host under test, and a host MUST NOT return it in any response. A case gives a value only for a secret it signs with ([RFC 0010](../rfcs/0010-host-rules.md)). A secret, listed in `secrets` or given a value, is in the secret store of its environment, so the environment's manifest MUST have a `secretStore`: an environment without one supplies no secret ([Secret store](../docs/manifests/environment.md#secret-store)). The checker reports any other (`PGC014`).
 
 **Rules a case cites.** An http case names in `rules` the [rules of the host](../semantics/README.md#rule-identifiers) it exercises. Every rule of the host is cited by at least one http case, or is listed in its chapter as a rule that no request shows, with the reason; [`COVERAGE.md`](COVERAGE.md#host-rules) lists both.
 
@@ -382,6 +382,10 @@ The checker of this repository is not an engine, but it validates documents agai
 - Their expectations are arbitrary. No engine could produce them, and none is asked to.
 
 A runner MAY use the self-tests to test its own reading of the format. It MUST NOT count them in a result file. The suite is the content of `cases/` and nothing else.
+
+### Independent expectations for the http cases
+
+[`selftest/http/independent/`](selftest/http/independent) is the exception to the synthetic content: its sequences are http cases written from the [control API](../api/README.md) and the [rules of a host](../semantics/host/lifecycle.md) alone, without reading the cases of the suite, and then compared with them; [its README](selftest/http/independent/README.md) holds the comparison. Their manifests, requests and expectations are real, so the checker checks them against the contract as it checks the http cases of the suite (`PGC011` to `PGC014`). They are still not part of the suite: a runner MUST NOT count them in a result file, and the coverage report does not list them.
 
 ## Running the suite and reporting the result
 

@@ -20,6 +20,7 @@ from jsonschema.exceptions import SchemaError
 from pgspec.api import (
     ERRORS_REF,
     HTTP_CASES,
+    INDEPENDENT_HTTP,
     JSON_MEDIA,
     Contract,
     Operation,
@@ -279,6 +280,47 @@ def _objects(value: JsonValue) -> list[dict[str, JsonValue]]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
+def _environments_with_a_store(given: dict[str, JsonValue]) -> set[str]:
+    """The names of the `Environment` manifests of a case that have a ``secretStore``."""
+    names: set[str] = set()
+    manifests = given.get("manifests")
+    for manifest in _objects(list(manifests.values()) if isinstance(manifests, dict) else None):
+        metadata, spec = manifest.get("metadata"), manifest.get("spec")
+        name = metadata.get("name") if isinstance(metadata, dict) else None
+        if (
+            manifest.get("kind") == "Environment"
+            and isinstance(name, str)
+            and isinstance(spec, dict)
+            and isinstance(spec.get("secretStore"), dict)
+        ):
+            names.add(name)
+    return names
+
+
+def _secret_findings(path: str, given: JsonValue) -> list[Finding]:
+    """Secrets given for an environment must lie in a secret store it has.
+
+    A case that lists a secret, or gives the value of one, for an environment whose manifest
+    has no `secretStore` describes a host that holds a secret the environment cannot supply
+    (docs/manifests/environment.md, Secret store). A name outside the prefix of a store is
+    not a finding: a store that several environments share holds the secrets of each.
+    """
+    if not isinstance(given, dict):
+        return []
+    stored = _environments_with_a_store(given)
+    findings: list[Finding] = []
+    for index, environment in enumerate(_objects(given.get("environments"))):
+        name = environment.get("name")
+        if (environment.get("secrets") or environment.get("secretValues")) and name not in stored:
+            message = f"the environment '{name}' has no secret store, so it holds no secret"
+            findings.append(
+                Finding(
+                    path, Code.CASE_OUTSIDE_STORE, message, pointer=f"/given/environments/{index}"
+                )
+            )
+    return findings
+
+
 def check_http_case(
     contract: Contract, path: str, case: JsonValue
 ) -> tuple[list[Finding], int, list[str]]:
@@ -288,7 +330,7 @@ def check_http_case(
     given, expect = case.get("given"), case.get("expect")
     requests = _objects(given.get("requests") if isinstance(given, dict) else None)
     responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
-    findings: list[Finding] = []
+    findings: list[Finding] = _secret_findings(path, given)
     if len(requests) != len(responses):
         message = f"{len(requests)} requests and {len(responses)} expected responses"
         findings.append(
@@ -319,15 +361,13 @@ def operations_cited(contract: Contract, case: JsonValue) -> list[str]:
     return list(dict.fromkeys(cited))
 
 
-def check_http_cases(
-    root: Path, files: list[str], contract: Contract
+def _check_cases(
+    root: Path, paths: list[str], contract: Contract
 ) -> tuple[list[Finding], int, int]:
-    """Check every http case of the suite; return the findings, the cases and the requests."""
+    """Check the http cases at ``paths``; return the findings, the cases and the requests."""
     findings: list[Finding] = []
     cases = requests = 0
-    for path in files:
-        if not is_http_case(path):
-            continue
+    for path in paths:
         cases += 1
         try:
             case = load_document(root / path)
@@ -337,6 +377,39 @@ def check_http_cases(
         problems, count, _cited = check_http_case(contract, path, case)
         findings.extend(problems)
         requests += count
+    return findings, cases, requests
+
+
+def check_http_cases(
+    root: Path, files: list[str], contract: Contract
+) -> tuple[list[Finding], int, int]:
+    """Check every http case of the suite; return the findings, the cases and the requests."""
+    findings, cases, requests = _check_cases(
+        root, [path for path in files if is_http_case(path)], contract
+    )
     if cases == 0:
         findings.append(Finding(HTTP_CASES, Code.API_MISSING, "the suite has no http case"))
     return findings, cases, requests
+
+
+def is_independent_sequence(path: str) -> bool:
+    """Whether ``path`` is the place of an independent expectation for the http cases."""
+    return path.startswith(INDEPENDENT_HTTP) and path.endswith(DATA_SUFFIXES)
+
+
+def check_independent_sequences(
+    root: Path, files: list[str], contract: Contract
+) -> tuple[list[Finding], int, int]:
+    """Check the independent expectations as http cases; none of them is a finding.
+
+    They are self-tests, outside the suite, but each states what a host answers and so must
+    hold to the contract as a case of the suite does. Return the findings, the sequences and
+    their requests.
+    """
+    findings, sequences, requests = _check_cases(
+        root, [path for path in files if is_independent_sequence(path)], contract
+    )
+    if sequences == 0:
+        message = "there is no independent expectation for the http cases"
+        findings.append(Finding(INDEPENDENT_HTTP, Code.API_MISSING, message))
+    return findings, sequences, requests

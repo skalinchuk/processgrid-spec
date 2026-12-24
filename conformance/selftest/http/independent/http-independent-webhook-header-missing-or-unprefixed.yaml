@@ -1,0 +1,123 @@
+formatVersion: 1
+id: http-independent-webhook-header-missing-or-unprefixed
+type: http
+title: A missing signature header is 401 at /headers; one without its prefix at the header
+description: Without the header the trigger names, the request does not verify and is answered 401 with PGA010 at `/headers`; with the right HMAC but without the prefix `sha256=`, it does not verify either and is answered at `/headers/x-lab-signature` (H-TRIG-13).
+tags:
+  - independent
+  - error
+rules:
+  - H-TRIG-13
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: lab/staging
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/batch-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: batch-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: hmac
+          algorithm: sha256
+          header: X-Lab-Signature
+          encoding: hex
+          prefix: sha256=
+          secret:
+            secret: lab-hook/key
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+          required:
+            - batch
+          additionalProperties: false
+        input:
+          sampleId: ${ trigger.payload.batch }
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  environments:
+    - name: staging
+      secretValues:
+        lab/staging/lab-hook/key: independent-test-key
+  requests:
+    - method: POST
+      path: /environments/staging/webhooks/batch-hook
+      body:
+        batch: B-1
+    - method: POST
+      path: /environments/staging/webhooks/batch-hook
+      headers:
+        x-lab-signature: dd608924c9d58750f13ed81baf7b0d8bc7153a051ede388ecc82fe04c0314f37
+      body:
+        batch: B-1
+expect:
+  responses:
+    - status: 401
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA010
+            pointer: /headers
+    - status: 401
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA010
+            pointer: /headers/x-lab-signature

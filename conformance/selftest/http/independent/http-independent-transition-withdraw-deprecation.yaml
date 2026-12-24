@@ -1,0 +1,79 @@
+formatVersion: 1
+id: http-independent-transition-withdraw-deprecation
+type: http
+title: A deprecation can be withdrawn and made again
+description: '`deprecated` to `released` and `released` to `deprecated` have no condition in the table of the lifecycle; both are carried out at the request of a principal (H-LIFE-5).'
+tags:
+  - independent
+  - success
+rules:
+  - H-LIFE-5
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: deprecated
+  requests:
+    - method: POST
+      path: /versions/process/label-sample/1.0.0/transitions
+      as: user:avery.lab
+      body:
+        to: released
+    - method: POST
+      path: /versions/process/label-sample/1.0.0/transitions
+      as: user:avery.lab
+      body:
+        to: deprecated
+        reason: Use 2.0.0.
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.0.0
+          digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+          state: released
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.0.0
+          digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+          state: deprecated

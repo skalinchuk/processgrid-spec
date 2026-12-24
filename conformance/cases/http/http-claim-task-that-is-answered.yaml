@@ -2,7 +2,7 @@ formatVersion: 1
 id: http-claim-task-that-is-answered
 type: http
 title: A task that is answered cannot be claimed
-description: The task was answered and is no longer open. The claim is rejected with PGA004.
+description: The task review#1 was answered and is no longer open, and the run goes on with its next task, so the run has not ended. The claim is rejected with PGA004.
 tags:
   - tasks
 rules:
@@ -284,6 +284,67 @@ given:
                   labelId: ${ input.sampleId }
         state: released
         package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-approval
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: approve
+              approve:
+                kind: human
+                title: Approve sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
     channelMoves:
       - environment: staging
         kind: process
@@ -322,9 +383,9 @@ given:
           runId: run-0004
           process:
             package: lab
-            name: sample-intake
-            version: 1.1.0
-            digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+            name: sample-approval
+            version: 1.0.0
+            digest: sha256:de567c88f3c92cfd7fb6fde8e4ed28172785b93a2eb457991f23dda2b8ea6b3f
           input:
             sampleId: S-000104
           pins: []
@@ -371,23 +432,18 @@ given:
           sequence: 7
           time: '2026-03-02T08:20:00Z'
           cause: 6
-          activation: done#1
+          activation: approve#1
           attempt: 1
-          kind: end
-        - type: step.completed
+          kind: human
+        - type: human-task.created
           sequence: 8
           time: '2026-03-02T08:20:00Z'
           cause: 6
-          activation: done#1
-          attempt: 1
-          output:
-            approved: true
-        - type: run.completed
-          sequence: 9
-          time: '2026-03-02T08:20:00Z'
-          cause: 8
-          output:
-            approved: true
+          activation: approve#1
+          title: Approve sample S-000104
+          assignees:
+            - user:avery.lab
+            - user:robin.lab
   requests:
     - method: POST
       path: /runs/run-0004/tasks/review%231/claim

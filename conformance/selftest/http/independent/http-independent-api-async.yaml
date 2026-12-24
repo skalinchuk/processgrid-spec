@@ -1,0 +1,135 @@
+formatVersion: 1
+id: http-independent-api-async
+type: http
+title: An async call is answered at once with 202 and the run
+description: A call to a trigger of the mode `async` is answered at once with 202 and the run as `listRuns` gives it (H-TRIG-9), pinned to the version `stable` points to.
+tags:
+  - independent
+  - success
+rules:
+  - H-TRIG-9
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/label-sync.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-sync
+      spec:
+        type: api
+        target:
+          process: label-sample
+          channel: stable
+        mode: sync
+    triggers/label-async.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-async
+      spec:
+        type: api
+        target:
+          process: label-sample
+          channel: stable
+        mode: async
+    triggers/urgent-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: urgent-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: none
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/triggers/label-async/calls
+      as: user:avery.lab
+      body:
+        sampleId: S-1
+expect:
+  responses:
+    - status: 202
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              type: string
+              minLength: 1
+            process:
+              const:
+                package: lab-tools
+                name: label-sample
+                version: 1.0.0
+                digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+            environment:
+              const: staging
+            state:
+              enum:
+                - running
+                - completed
+            startedAt:
+              type: string
+            endedAt:
+              type: string
+          required:
+            - runId
+            - process
+            - environment
+            - state
+            - startedAt
+          additionalProperties: false

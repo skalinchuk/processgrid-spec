@@ -1,0 +1,137 @@
+formatVersion: 1
+id: http-independent-apply-new-version
+type: http
+title: Applying a version the registry does not hold adds it as a draft
+description: A manifest of a versioned kind whose kind, name and version the registry does not hold enters it as a new version in the state draft, with its digest (H-LIFE-1). The answer lists the manifest in `applied` with the digest and the state, and has no diagnostics; reading the version gives back the manifest as it was applied.
+tags:
+  - independent
+  - success
+rules:
+  - H-LIFE-1
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+  requests:
+    - method: POST
+      path: /manifests
+      as: user:avery.lab
+      body:
+        manifests:
+          processes/label-sample.yaml:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.1.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
+    - method: GET
+      path: /versions/process/label-sample/1.1.0
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          applied:
+            - source: processes/label-sample.yaml
+              kind: Process
+              name: label-sample
+              version: 1.1.0
+              digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+              state: draft
+          diagnostics: []
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.1.0
+          digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+          state: draft
+          manifest:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.1.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
