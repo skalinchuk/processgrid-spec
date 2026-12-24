@@ -504,15 +504,26 @@ def check_http_case(
     return findings, len(requests), cited
 
 
+def operation_outcomes(contract: Contract, case: JsonValue) -> list[tuple[str, int | None]]:
+    """The operation each request of an http case addresses, with the status it expects."""
+    given = case.get("given") if isinstance(case, dict) else None
+    expect = case.get("expect") if isinstance(case, dict) else None
+    responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
+    outcomes: list[tuple[str, int | None]] = []
+    for index, request in enumerate(
+        _objects(given.get("requests") if isinstance(given, dict) else None)
+    ):
+        operation = contract.match(str(request.get("method")), str(request.get("path")))
+        if operation is None:
+            continue
+        status = responses[index].get("status") if index < len(responses) else None
+        outcomes.append((operation.operation_id, status if isinstance(status, int) else None))
+    return outcomes
+
+
 def operations_cited(contract: Contract, case: JsonValue) -> list[str]:
     """The operations the requests of an http case address, each once, in order."""
-    given = case.get("given") if isinstance(case, dict) else None
-    cited: list[str] = []
-    for request in _objects(given.get("requests") if isinstance(given, dict) else None):
-        operation = contract.match(str(request.get("method")), str(request.get("path")))
-        if operation is not None:
-            cited.append(operation.operation_id)
-    return list(dict.fromkeys(cited))
+    return list(dict.fromkeys(operation for operation, _ in operation_outcomes(contract, case)))
 
 
 def _check_cases(

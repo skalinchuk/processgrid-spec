@@ -21,7 +21,7 @@ from pgspec.api import (
     load_contract,
     operations_of,
 )
-from pgspec.coverage import operations_section, undercited_operations
+from pgspec.coverage import OperationCases, operations_section, undercited_operations
 from pgspec.documents import JsonValue, load_document
 from pgspec.findings import Code
 from pgspec.generate import GenerationError
@@ -30,6 +30,7 @@ from pgspec.http_cases import (
     check_http_case,
     check_http_cases,
     check_independent_sequences,
+    operation_outcomes,
     operations_cited,
 )
 from pgspec.repo import list_files
@@ -359,12 +360,34 @@ def test_the_operations_a_case_cites_are_listed_once_in_order(contract: Contract
     assert operations_cited(contract, cast("JsonValue", [])) == []
 
 
-def test_an_operation_cited_by_fewer_than_two_cases_is_undercited() -> None:
-    assert undercited_operations({"a": ["x", "y"], "b": ["x"], "c": []}) == ["b", "c"]
-    section = operations_section({"a": ["x", "y"], "c": []})
-    assert "| `a` | 2 | `x`, `y` |" in section
-    assert "| `c` | 0 | none |" in section
+def test_an_operation_without_a_success_and_a_failure_is_undercited() -> None:
+    operations = {
+        "a": OperationCases(["x", "y"], ["x"], ["y"]),
+        "b": OperationCases(["x"], ["x"], []),
+        "c": OperationCases([], [], []),
+        "d": OperationCases(["x", "y"], ["x", "y"], []),
+        "e": OperationCases(["x", "y"], [], ["x", "y"]),
+        "f": OperationCases(["x"], ["x"], ["x"]),
+    }
+    undercited = undercited_operations(operations)
+    print(f"{len(undercited)} of {len(operations)} operations undercited")  # noqa: T201 - the count
+    assert undercited == [
+        "b (no case that fails)",
+        "c (no case that succeeds, no case that fails)",
+        "d (no case that fails)",
+        "e (no case that succeeds)",
+    ]
+    section = operations_section({"a": operations["a"], "c": operations["c"]})
+    assert "| `a` | 2 | 1 | 1 | `x`, `y` |" in section
+    assert "| `c` | 0 | 0 | 0 | none |" in section
     assert operations_section({}) == ""
+
+
+def test_the_outcomes_of_a_case_are_paired_with_its_requests(contract: Contract) -> None:
+    case = committed("apply-manifests-idempotency-key-replays-the-answer")
+    outcomes = operation_outcomes(contract, cast("JsonValue", case))
+    assert outcomes == [("applyManifests", 200), ("applyManifests", 200), ("applyManifests", 422)]
+    assert operation_outcomes(contract, cast("JsonValue", [])) == []
 
 
 def suite_copy(tmp_path: Path, keep: Callable[[str], bool]) -> Path:
@@ -387,7 +410,9 @@ def test_the_generator_maps_every_operation_to_its_cases(tmp_path: Path) -> None
     files = list_files(root)
     operations = generated_operations(root, files, _suite(root, files, None))
     assert len(operations) >= 20
-    assert all(len(cases) >= 2 for cases in operations.values())
+    assert all(len(cases.cases) >= 2 for cases in operations.values())
+    assert all(cases.successes and cases.failures for cases in operations.values())
+    print(f"{len(operations)} operations, each with a success and a failure")  # noqa: T201
 
 
 def test_the_generator_fails_on_an_operation_with_fewer_than_two_cases(tmp_path: Path) -> None:
@@ -397,6 +422,20 @@ def test_the_generator_fails_on_an_operation_with_fewer_than_two_cases(tmp_path:
 
     files = list_files(root)
     with pytest.raises(GenerationError, match="cancelRun"):
+        generated_operations(root, files, _suite(root, files, None))
+
+
+def test_the_generator_fails_on_an_operation_whose_cases_all_succeed(tmp_path: Path) -> None:
+    # cancelRun keeps two cases, but neither expects a failure.
+    root = suite_copy(tmp_path, lambda name: name != "http-cancel-run-that-has-ended.yaml")
+    twin = (root / HTTP_CASES / "http-cancel-run.yaml").read_text(encoding="utf-8")
+    twin = twin.replace("id: http-cancel-run\n", "id: http-cancel-run-twin\n", 1)
+    (root / HTTP_CASES / "http-cancel-run-twin.yaml").write_text(twin, encoding="utf-8")
+    subprocess.run(["git", "add", "--all"], cwd=root, check=True)
+    from pgspec.generate import _suite  # pyright: ignore[reportPrivateUsage]  # noqa: PLC0415
+
+    files = list_files(root)
+    with pytest.raises(GenerationError, match=r"cancelRun \(no case that fails\)"):
         generated_operations(root, files, _suite(root, files, None))
 
 

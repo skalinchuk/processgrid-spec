@@ -389,7 +389,7 @@ The suite without an http case is a finding (`PGO001`). The sequences under `con
 
 Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 154 requests of 112 http cases, 125 requests of 56 independent sequences`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
 
-`pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, and fails when an operation has fewer than two.
+`pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, with how many of them expect a success (`2xx`) and a failure (`4xx` or `5xx`) in response to it, and fails when an operation has no case that succeeds or none that fails.
 
 ### Packages
 

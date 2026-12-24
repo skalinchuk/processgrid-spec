@@ -9,7 +9,7 @@ control API, which http cases send a request to it.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pgspec.conformance import Entry, expected_codes
 from pgspec.documents import JsonValue
@@ -54,9 +54,6 @@ _AREA_ORDER = {"S": 0, "V": 1, "X": 2}
 # Keywords whose value maps names to schemas: the names are not keywords.
 _NAME_MAPS = ("properties", "$defs", "patternProperties", "dependentSchemas")
 _GENERATED_LABEL = f"generated assignability cases (`{ID_PREFIX}*`)"
-# The fewest http cases that must send a request to each operation of the control API:
-# one that succeeds and one that fails.
-MINIMUM_CASES_PER_OPERATION = 2
 
 
 @dataclass(frozen=True)
@@ -497,16 +494,30 @@ def _rules(cases: list[SuiteCase], rules: dict[str, str]) -> list[str]:
     return lines
 
 
-def undercited_operations(operations: dict[str, list[str]]) -> list[str]:
-    """Return the operations that fewer http cases than the minimum send a request to."""
-    return [
-        operation
-        for operation, cases in operations.items()
-        if len(cases) < MINIMUM_CASES_PER_OPERATION
-    ]
+@dataclass
+class OperationCases:
+    """The http cases that send a request to one operation, and which of them expect a success
+    (a 2xx response to it) and a failure (a 4xx or 5xx response to it)."""
+
+    cases: list[str] = field(default_factory=list[str])
+    successes: list[str] = field(default_factory=list[str])
+    failures: list[str] = field(default_factory=list[str])
 
 
-def operations_section(operations: dict[str, list[str]]) -> str:
+def undercited_operations(operations: dict[str, OperationCases]) -> list[str]:
+    """Return the operations without a case that succeeds and one that fails, with what lacks."""
+    undercited: list[str] = []
+    for operation, cases in operations.items():
+        lacking = [
+            *(["no case that succeeds"] if not cases.successes else []),
+            *(["no case that fails"] if not cases.failures else []),
+        ]
+        if lacking:
+            undercited.append(f"{operation} ({', '.join(lacking)})")
+    return undercited
+
+
+def operations_section(operations: dict[str, OperationCases]) -> str:
     """Return the section of the report on the control API, or nothing without operations.
 
     ``operations`` maps every operation, in the order of the contract, to the http cases
@@ -518,14 +529,18 @@ def operations_section(operations: dict[str, list[str]]) -> str:
         "## Operations of the control API",
         "",
         "Every operation of [the contract](../api/control-api.openapi.yaml), in the order of "
-        "the contract, with the http cases that send a request to it. `pgspec generate` fails "
-        f"when an operation has fewer than {MINIMUM_CASES_PER_OPERATION}.",
+        "the contract, with the http cases that send a request to it, and how many of them "
+        "expect a success (2xx) and a failure (4xx or 5xx) in response to it. `pgspec generate` "
+        "fails when an operation has no case that succeeds or none that fails.",
         "",
-        "| Operation | Cases | Http cases |",
-        "| --- | --- | --- |",
+        "| Operation | Cases | Succeed | Fail | Http cases |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for operation, cases in operations.items():
-        lines.append(f"| `{operation}` | {len(cases)} | {_ids(cases) or 'none'} |")
+        lines.append(
+            f"| `{operation}` | {len(cases.cases)} | {len(cases.successes)} | "
+            f"{len(cases.failures)} | {_ids(cases.cases) or 'none'} |"
+        )
     return "\n".join(lines) + "\n"
 
 
