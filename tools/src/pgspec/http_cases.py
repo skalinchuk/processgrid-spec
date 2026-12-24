@@ -20,6 +20,7 @@ from jsonschema.exceptions import SchemaError
 from pgspec.api import (
     ERRORS_REF,
     HTTP_CASES,
+    INDEPENDENT_HTTP,
     JSON_MEDIA,
     Contract,
     Operation,
@@ -360,15 +361,13 @@ def operations_cited(contract: Contract, case: JsonValue) -> list[str]:
     return list(dict.fromkeys(cited))
 
 
-def check_http_cases(
-    root: Path, files: list[str], contract: Contract
+def _check_cases(
+    root: Path, paths: list[str], contract: Contract
 ) -> tuple[list[Finding], int, int]:
-    """Check every http case of the suite; return the findings, the cases and the requests."""
+    """Check the http cases at ``paths``; return the findings, the cases and the requests."""
     findings: list[Finding] = []
     cases = requests = 0
-    for path in files:
-        if not is_http_case(path):
-            continue
+    for path in paths:
         cases += 1
         try:
             case = load_document(root / path)
@@ -378,6 +377,39 @@ def check_http_cases(
         problems, count, _cited = check_http_case(contract, path, case)
         findings.extend(problems)
         requests += count
+    return findings, cases, requests
+
+
+def check_http_cases(
+    root: Path, files: list[str], contract: Contract
+) -> tuple[list[Finding], int, int]:
+    """Check every http case of the suite; return the findings, the cases and the requests."""
+    findings, cases, requests = _check_cases(
+        root, [path for path in files if is_http_case(path)], contract
+    )
     if cases == 0:
         findings.append(Finding(HTTP_CASES, Code.API_MISSING, "the suite has no http case"))
     return findings, cases, requests
+
+
+def is_independent_sequence(path: str) -> bool:
+    """Whether ``path`` is the place of an independent expectation for the http cases."""
+    return path.startswith(INDEPENDENT_HTTP) and path.endswith(DATA_SUFFIXES)
+
+
+def check_independent_sequences(
+    root: Path, files: list[str], contract: Contract
+) -> tuple[list[Finding], int, int]:
+    """Check the independent expectations as http cases; none of them is a finding.
+
+    They are self-tests, outside the suite, but each states what a host answers and so must
+    hold to the contract as a case of the suite does. Return the findings, the sequences and
+    their requests.
+    """
+    findings, sequences, requests = _check_cases(
+        root, [path for path in files if is_independent_sequence(path)], contract
+    )
+    if sequences == 0:
+        message = "there is no independent expectation for the http cases"
+        findings.append(Finding(INDEPENDENT_HTTP, Code.API_MISSING, message))
+    return findings, sequences, requests

@@ -4,6 +4,7 @@ Each check is seeded once into a copy of a committed case; the committed cases h
 """
 
 import copy
+import json
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -12,13 +13,18 @@ from typing import Any, cast
 
 import pytest
 
-from pgspec.api import CONTRACT_PATH, HTTP_CASES, Contract, load_contract
+from pgspec.api import CONTRACT_PATH, HTTP_CASES, INDEPENDENT_HTTP, Contract, load_contract
 from pgspec.coverage import operations_section, undercited_operations
 from pgspec.documents import JsonValue, load_document
 from pgspec.findings import Code
 from pgspec.generate import GenerationError
 from pgspec.generate import _operations as generated_operations  # pyright: ignore[reportPrivateUsage]
-from pgspec.http_cases import check_http_case, check_http_cases, operations_cited
+from pgspec.http_cases import (
+    check_http_case,
+    check_http_cases,
+    check_independent_sequences,
+    operations_cited,
+)
 from pgspec.repo import list_files
 from pgspec.schemas import SchemaSet
 
@@ -60,6 +66,32 @@ def test_no_http_case_is_a_finding(tmp_path: Path, contract: Contract) -> None:
     findings, cases, requests = check_http_cases(tmp_path, [], contract)
     assert (cases, requests) == (0, 0)
     assert [finding.code for finding in findings] == [Code.API_MISSING]
+
+
+def test_the_committed_independent_sequences_have_no_finding_and_are_counted(
+    contract: Contract,
+) -> None:
+    findings, sequences, requests = check_independent_sequences(
+        REPOSITORY_ROOT, list_files(REPOSITORY_ROOT), contract
+    )
+    assert findings == []
+    assert sequences >= 25
+    assert requests >= sequences
+
+
+def test_no_independent_sequence_is_a_finding(tmp_path: Path, contract: Contract) -> None:
+    suite_case = HTTP_CASES + "http-get-version.yaml"
+    findings, sequences, requests = check_independent_sequences(tmp_path, [suite_case], contract)
+    assert (sequences, requests) == (0, 0)
+    assert [(finding.path, finding.code) for finding in findings] == [
+        (INDEPENDENT_HTTP, Code.API_MISSING)
+    ]
+
+
+def independent(name: str) -> Case:
+    document = load_document(REPOSITORY_ROOT / INDEPENDENT_HTTP / f"http-independent-{name}.yaml")
+    assert isinstance(document, dict)
+    return copy.deepcopy(cast("Case", document))
 
 
 def test_an_unreadable_case_is_a_finding(tmp_path: Path, contract: Contract) -> None:
@@ -284,3 +316,27 @@ def test_a_secret_outside_the_prefix_of_a_shared_store_is_no_finding(contract: C
     case = committed("deliver-webhook-signed-starts-a-run")
     staging_store(case)["secretStore"]["prefix"] = "lab/staging"
     assert codes_of(contract, case) == []
+
+
+@pytest.mark.parametrize(
+    ("seed", "expected"),
+    [
+        (unknown_route, ["PGC011"]),
+        (invalid_request_body, ["PGC012"]),
+        (undeclared_status, ["PGC013"]),
+        (fewer_responses, ["PGC013"]),
+    ],
+    ids=["unknown-route", "invalid-body", "undeclared-status", "fewer-responses"],
+)
+def test_each_seeded_violation_of_an_independent_sequence_is_reported(
+    tmp_path: Path, contract: Contract, seed: Seed, expected: list[str]
+) -> None:
+    case = independent("transition-not-in-table")
+    seed(case)
+    path = INDEPENDENT_HTTP + "http-independent-seeded.yaml"
+    (tmp_path / INDEPENDENT_HTTP).mkdir(parents=True)
+    (tmp_path / path).write_text(json.dumps(case), encoding="utf-8")
+    findings, sequences, _requests = check_independent_sequences(tmp_path, [path], contract)
+    assert sequences == 1
+    assert sorted(finding.code.value for finding in findings) == expected
+    assert {finding.path for finding in findings} == {path}

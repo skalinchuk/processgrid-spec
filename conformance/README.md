@@ -383,6 +383,10 @@ The checker of this repository is not an engine, but it validates documents agai
 
 A runner MAY use the self-tests to test its own reading of the format. It MUST NOT count them in a result file. The suite is the content of `cases/` and nothing else.
 
+### Independent expectations for the http cases
+
+[`selftest/http/independent/`](selftest/http/independent) is the exception to the synthetic content: its sequences are http cases written from the [control API](../api/README.md) and the [rules of a host](../semantics/host/lifecycle.md) alone, without reading the cases of the suite, and then compared with them; [its README](selftest/http/independent/README.md) holds the comparison. Their manifests, requests and expectations are real, so the checker checks them against the contract as it checks the http cases of the suite (`PGC011` to `PGC014`). They are still not part of the suite: a runner MUST NOT count them in a result file, and the coverage report does not list them.
+
 ## Running the suite and reporting the result
 
 A runner runs every case of the suite of one release of the specification and writes one result file. The file MUST validate against [`result.schema.json`](result.schema.json).

@@ -38,6 +38,9 @@ CONTRACT_PATH = "api/control-api.openapi.yaml"
 CONTRACT_URI = SPEC_BASE_URI + CONTRACT_PATH
 OPENAPI_VERSION = "3.1.1"
 HTTP_CASES = CASE_SUITE_ROOT + "/http/"
+# The independent expectations for the http cases: self-tests that are not synthetic, and
+# are checked against the contract as the http cases of the suite are.
+INDEPENDENT_HTTP = "conformance/selftest/http/independent/"
 METHODS = ("get", "put", "post", "delete", "patch", "head", "options", "trace")
 JSON_MEDIA = "application/json"
 ERRORS_REF = "#/components/schemas/Errors"
@@ -144,12 +147,15 @@ class ApiReport:
     operations: int = 0
     cases: int = 0
     requests: int = 0
+    independent: int = 0
+    independent_requests: int = 0
 
     def summary(self) -> str:
         """Return the one-line summary of counts."""
         return (
             f"{len(set(self.findings))} findings; {self.operations} operations, "
-            f"{self.requests} requests of {self.cases} http cases"
+            f"{self.requests} requests of {self.cases} http cases, "
+            f"{self.independent_requests} requests of {self.independent} independent sequences"
         )
 
 
@@ -492,8 +498,15 @@ def run_api(root: Path, files: list[str], schemas: SchemaSet) -> ApiReport:
     contract.schemas = schemas
     report.operations = len(contract.operations)
     report.findings.extend(lint_contract(root, contract))
-    from pgspec.http_cases import check_http_cases  # noqa: PLC0415 - it imports this module
+    from pgspec.http_cases import (  # noqa: PLC0415 - it imports this module
+        check_http_cases,
+        check_independent_sequences,
+    )
 
     findings, report.cases, report.requests = check_http_cases(root, files, contract)
+    report.findings.extend(findings)
+    findings, report.independent, report.independent_requests = check_independent_sequences(
+        root, files, contract
+    )
     report.findings.extend(findings)
     return report

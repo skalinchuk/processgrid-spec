@@ -384,9 +384,9 @@ About each http case under `conformance/cases/http/` it reports:
 - an expected response whose status the operation does not declare; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12; and a number of expected responses other than the number of requests (`PGC013`);
 - a secret in `given.environments`, listed in `secrets` or given a value in `secretValues`, for an environment whose `Environment` manifest has no `secretStore`, which supplies no secret (`PGC014`). A name outside the `prefix` of the store is not a finding: a store that several environments share holds the secrets of each.
 
-The suite without an http case is a finding (`PGO001`). The self-tests and the examples of the case format are synthetic and are not checked against the contract.
+The suite without an http case is a finding (`PGO001`). The sequences under `conformance/selftest/http/independent/`, the [independent expectations](../conformance/README.md#independent-expectations-for-the-http-cases) for the http cases, are checked as the http cases are, with the same findings, and none of them is a finding (`PGO001`). The other self-tests and the examples of the case format are synthetic and are not checked against the contract.
 
-Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 91 requests of 79 http cases`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
+Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 154 requests of 112 http cases, 125 requests of 56 independent sequences`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
 
 `pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, and fails when an operation has fewer than two.
 
