@@ -85,6 +85,38 @@ def test_a_badly_laid_out_task_set_is_refused(bench: Path, layout: str, message:
         task_directories(bench, latest(bench) if "share" in message else 2)
 
 
+@pytest.mark.parametrize(
+    ("layout", "message"),
+    [
+        ("revisions/2/create/route-sample/task.yml", "not a task directory"),
+        ("revisions/2/change/notes.md", "not a task directory"),
+        ("revisions/2/notes.md", "not the directory of a family"),
+        ("revisions/2/.hidden", "not the directory of a family"),
+        ("tasks/create/half-written/prompt.md", "not a task directory"),
+        ("tasks/notes.md", "not the directory of a family"),
+    ],
+)
+def test_anything_but_task_directories_in_a_revision_is_refused(
+    bench: Path, layout: str, message: str
+) -> None:
+    _revise(bench, *ACIDIC)
+    assert len(task_directories(bench, 2)) == 3
+    path = bench / layout
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("id: x\n", encoding="utf-8")
+    with pytest.raises(RevisionError, match=message) as raised:
+        task_directories(bench, 2)
+    print(f"refused: {raised.value}")  # noqa: T201 - what was counted and refused
+
+
+def test_a_revised_task_without_task_yaml_is_refused_not_replaced_silently(bench: Path) -> None:
+    revised = _revise(bench, *ACIDIC)
+    (revised / "task.yaml").rename(revised / "task.yml")
+    _revise(bench, "create", "route-sample")
+    with pytest.raises(RevisionError, match="flag-acidic-vial is not a task directory"):
+        task_directories(bench, 2)
+
+
 def test_an_unknown_revision_or_no_tasks_is_refused(bench: Path, tmp_path: Path) -> None:
     with pytest.raises(RevisionError, match="no revision 2"):
         task_directories(bench, 2)

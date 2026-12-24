@@ -17,6 +17,7 @@ TASKS = "tasks"
 REVISIONS = "revisions"
 FIRST = 1
 FAMILIES = ("create", "change", "repair")
+TASK_FILE = "task.yaml"
 NUMBER = re.compile(r"[1-9][0-9]*")
 
 
@@ -50,33 +51,47 @@ def latest(bench: Path) -> int:
     return revisions(bench)[-1]
 
 
-def _tasks_of(root: Path) -> dict[str, Path]:
-    """The task directories `<family>/<task-id>/` directly below `root`, by identifier."""
+def _tasks_of(root: Path) -> tuple[dict[str, Path], list[str]]:
+    """The task directories `<family>/<task-id>/` directly below `root`, by identifier, and what
+    else is there: anything directly below `root` but the directory of a family, and anything in
+    a family but a directory that holds `task.yaml`. Nothing below `root` is passed over."""
     found: dict[str, Path] = {}
-    for path in sorted(root.glob("*/*/task.yaml")):
-        directory = path.parent
-        if directory.parent.name not in FAMILIES:
-            raise RevisionError(f"{directory} does not lie in the directory of a family")
-        if directory.name in found:
-            raise RevisionError(f"{directory} and {found[directory.name]} share an identifier")
-        found[directory.name] = directory
-    return found
+    unexpected: list[str] = []
+    for family in sorted(root.iterdir()) if root.is_dir() else []:
+        if not family.is_dir() or family.name not in FAMILIES:
+            unexpected.append(f"{family} is not the directory of a family: one of {FAMILIES}")
+            continue
+        for directory in sorted(family.iterdir()):
+            if not directory.is_dir() or not (directory / TASK_FILE).is_file():
+                unexpected.append(f"{directory} is not a task directory: it holds no {TASK_FILE}")
+                continue
+            if directory.name in found:
+                raise RevisionError(f"{directory} and {found[directory.name]} share an identifier")
+            found[directory.name] = directory
+    return found, unexpected
 
 
 def task_directories(bench: Path, revision: int) -> list[Path]:
     """The task directories of a revision, ordered by family and identifier.
 
     Raises `RevisionError` for a revision that does not exist, for a revision directory that
-    holds no task, and for a task that a revision moves to another family.
+    holds no task, for a task that a revision moves to another family, and for anything under
+    `tasks/` or a revision directory that is neither the directory of a family nor, inside one,
+    a directory that holds `task.yaml`.
     """
     known = revisions(bench)
     if revision not in known:
         raise RevisionError(f"the task set has no revision {revision}: it has {list(known)}")
-    tasks = _tasks_of(bench / TASKS)
+    tasks, unexpected = _tasks_of(bench / TASKS)
+    if unexpected:
+        raise RevisionError(unexpected[0])
     for number in range(FIRST + 1, revision + 1):
-        changed = _tasks_of(bench / REVISIONS / str(number))
+        changed, unexpected = _tasks_of(bench / REVISIONS / str(number))
         if not changed:
-            raise RevisionError(f"revision {number} changes no task")
+            beside = "".join(f"; {entry}" for entry in unexpected[:1])
+            raise RevisionError(f"revision {number} changes no task{beside}")
+        if unexpected:
+            raise RevisionError(unexpected[0])
         for identifier, directory in changed.items():
             before = tasks.get(identifier)
             if before is not None and before.parent.name != directory.parent.name:
