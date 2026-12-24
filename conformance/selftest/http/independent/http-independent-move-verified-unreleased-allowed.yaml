@@ -1,0 +1,127 @@
+formatVersion: 1
+id: http-independent-move-verified-unreleased-allowed
+type: http
+title: A verified version is promoted where the policy allows unreleased versions
+description: 'The policy of `dev` has `allowUnreleased: true` and requires `static`, which passed for 1.1.0. A channel of `dev` may then point to the verified 1.1.0 (Lifecycle; H-GATE-3).'
+tags:
+  - independent
+  - success
+rules:
+  - H-GATE-3
+given:
+  manifests:
+    environments/dev.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: dev
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              next: 1.0.0
+    policies/dev-gates.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: dev-gates
+      spec:
+        environments:
+          - dev
+        allowUnreleased: true
+        gates:
+          static: {}
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: verified
+    gateResults:
+      - digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+        gate: static
+        passed: true
+        at: '2026-12-01T09:00:00Z'
+      - digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+        gate: static
+        passed: true
+        at: '2026-12-01T09:00:01Z'
+  requests:
+    - method: PUT
+      path: /environments/dev/channels/process/label-sample/next
+      as: user:avery.lab
+      body:
+        version: 1.1.0
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          environment: dev
+          kind: process
+          name: label-sample
+          channel: next
+          version: 1.1.0

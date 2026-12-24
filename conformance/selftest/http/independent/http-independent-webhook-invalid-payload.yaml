@@ -1,0 +1,123 @@
+formatVersion: 1
+id: http-independent-webhook-invalid-payload
+type: http
+title: A verified request whose body is not of the payload type is 422
+description: 'The unsigned request verifies, and its body is then validated against the payload type: a missing member is 422 with PGS001 at `/body`, a member of the wrong type 422 with PGS002 at `/body/urgent` (H-TRIG-17). No run is started.'
+tags:
+  - independent
+  - error
+rules:
+  - H-TRIG-17
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/urgent-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: urgent-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: none
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+            urgent:
+              type: boolean
+          required:
+            - batch
+            - urgent
+          additionalProperties: false
+        filter: ${ trigger.payload.urgent }
+        input:
+          sampleId: ${ trigger.payload.batch }
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/webhooks/urgent-hook
+      body:
+        batch: B-1
+    - method: POST
+      path: /environments/staging/webhooks/urgent-hook
+      body:
+        batch: B-1
+        urgent: 'yes'
+    - method: GET
+      path: /runs
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS001
+            pointer: /body
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS002
+            pointer: /body/urgent
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items: []

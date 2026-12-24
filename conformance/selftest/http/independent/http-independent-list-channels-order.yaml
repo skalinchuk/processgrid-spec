@@ -1,0 +1,74 @@
+formatVersion: 1
+id: http-independent-list-channels-order
+type: http
+title: Channels are listed by kind, name and channel, and an unknown environment is 404
+description: 'The channels of `staging` are ordered by `kind`, then `name`, then `channel`, in code points (api/README.md, The order of lists): the agent before the processes, and `canary` before `stable`. An environment the host does not hold is answered 404 with PGA001 at the parameter that names it, `/path/environment`.'
+tags:
+  - independent
+  - success
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            zeta-sample:
+              stable: 2.0.0
+            label-sample:
+              stable: 1.0.0
+              canary: 1.1.0
+          agents:
+            sorter:
+              stable: 1.0.0
+  requests:
+    - method: GET
+      path: /environments/staging/channels
+      as: user:avery.lab
+    - method: GET
+      path: /environments/nowhere/channels
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items:
+            - environment: staging
+              kind: agent
+              name: sorter
+              channel: stable
+              version: 1.0.0
+            - environment: staging
+              kind: process
+              name: label-sample
+              channel: canary
+              version: 1.1.0
+            - environment: staging
+              kind: process
+              name: label-sample
+              channel: stable
+              version: 1.0.0
+            - environment: staging
+              kind: process
+              name: zeta-sample
+              channel: stable
+              version: 2.0.0
+    - status: 404
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA001
+            pointer: /path/environment

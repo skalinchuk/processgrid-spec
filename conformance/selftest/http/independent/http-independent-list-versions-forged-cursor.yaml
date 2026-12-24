@@ -1,0 +1,48 @@
+formatVersion: 1
+id: http-independent-list-versions-forged-cursor
+type: http
+title: A cursor the host did not give is answered 400
+description: A cursor that the host did not give MUST be answered with 400 and a diagnostic at `/query/cursor` (api/README.md, Pagination). The code of that diagnostic is not given anywhere, so only the status is compared.
+tags:
+  - independent
+  - error
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+  requests:
+    - method: GET
+      path: /versions?cursor=forged-by-the-client
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 400

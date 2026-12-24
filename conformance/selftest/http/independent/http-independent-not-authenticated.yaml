@@ -1,0 +1,95 @@
+formatVersion: 1
+id: http-independent-not-authenticated
+type: http
+title: A request without a principal is 401 PGA011 at /headers
+description: conformance/README.md says that a request without `as` is not authenticated, and api/README.md requires a host to answer such a request with 401 and PGA011 at `/headers` for every operation but `deliverWebhook`. The description of `as` in case.schema.json says otherwise; see the README of this directory.
+tags:
+  - independent
+  - error
+given:
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+  requests:
+    - method: GET
+      path: /versions
+    - method: POST
+      path: /manifests
+      body:
+        manifests:
+          processes/label-sample.yaml:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.1.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }
+expect:
+  responses:
+    - status: 401
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA011
+            pointer: /headers
+    - status: 401
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA011
+            pointer: /headers

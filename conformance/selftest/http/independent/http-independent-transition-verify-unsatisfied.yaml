@@ -1,0 +1,129 @@
+formatVersion: 1
+id: http-independent-transition-verify-unsatisfied
+type: http
+title: Verifying without a satisfied policy in any environment is 409 PGV061
+description: The only environment the host holds is `prod`, whose policy requires the gate `unit`; the only `unit` result for the digest failed. The version satisfies the policy of no environment, so `validated` to `verified` is rejected with 409 and PGV061 at `/body/to` (H-LIFE-8, H-GATE-2), and the version stays validated.
+tags:
+  - independent
+  - error
+rules:
+  - H-LIFE-8
+  - H-GATE-2
+given:
+  manifests:
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+    policies/prod-gates.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-gates
+      spec:
+        environments:
+          - prod
+        gates:
+          unit: {}
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: validated
+    gateResults:
+      - digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+        gate: unit
+        passed: false
+        at: '2026-12-01T09:00:00Z'
+  requests:
+    - method: POST
+      path: /versions/process/label-sample/1.1.0/transitions
+      as: user:avery.lab
+      body:
+        to: verified
+    - method: GET
+      path: /versions/process/label-sample/1.1.0
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 409
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV061
+            pointer: /body/to
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.1.0
+          digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+          state: validated
+          manifest:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: label-sample
+              version: 1.1.0
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  labelId:
+                    type: string
+                required:
+                  - labelId
+                additionalProperties: false
+              start: done
+              steps:
+                done:
+                  kind: end
+                  output:
+                    labelId: ${ input.sampleId }

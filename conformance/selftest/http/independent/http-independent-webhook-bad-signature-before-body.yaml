@@ -1,0 +1,126 @@
+formatVersion: 1
+id: http-independent-webhook-bad-signature-before-body
+type: http
+title: A request that does not verify is 401 whatever its body
+description: 'The signature is wrong and the body is not of the payload type. Verification comes first: the body is not validated, and the request is answered 401 with PGA010 at `/headers/x-lab-signature`, not 422 (H-TRIG-13, H-TRIG-15). A body of the payload type signed with another key is answered in the same way.'
+tags:
+  - independent
+  - error
+rules:
+  - H-TRIG-13
+  - H-TRIG-15
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        secretStore:
+          store: lab-vault
+          prefix: lab/staging
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/batch-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: batch-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: hmac
+          algorithm: sha256
+          header: X-Lab-Signature
+          encoding: hex
+          prefix: sha256=
+          secret:
+            secret: lab-hook/key
+        payload:
+          type: object
+          properties:
+            batch:
+              type: string
+          required:
+            - batch
+          additionalProperties: false
+        input:
+          sampleId: ${ trigger.payload.batch }
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  environments:
+    - name: staging
+      secretValues:
+        lab/staging/lab-hook/key: independent-test-key
+  requests:
+    - method: POST
+      path: /environments/staging/webhooks/batch-hook
+      headers:
+        x-lab-signature: sha256=0000000000000000000000000000000000000000000000000000000000000000
+      body:
+        batch: 5
+    - method: POST
+      path: /environments/staging/webhooks/batch-hook
+      headers:
+        x-lab-signature: sha256=0c5f7037fc83500f38e1229ca1caad082ae2561e868ec2ae1be81ae84aa3bcc9
+      body:
+        batch: B-1
+expect:
+  responses:
+    - status: 401
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA010
+            pointer: /headers/x-lab-signature
+    - status: 401
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA010
+            pointer: /headers/x-lab-signature

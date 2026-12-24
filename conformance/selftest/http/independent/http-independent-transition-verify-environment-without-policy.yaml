@@ -1,0 +1,74 @@
+formatVersion: 1
+id: http-independent-transition-verify-environment-without-policy
+type: http
+title: A validated version verifies through an environment to which no policy applies
+description: The host holds the environment `dev`, to which no policy applies. Such an environment requires no gate (H-GATE-2; Policy, Promotion), so the validated version satisfies its policy and `validated` to `verified` is carried out (H-LIFE-8).
+tags:
+  - independent
+  - success
+rules:
+  - H-LIFE-8
+  - H-GATE-2
+given:
+  manifests:
+    environments/dev.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: dev
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: validated
+  requests:
+    - method: POST
+      path: /versions/process/label-sample/1.1.0/transitions
+      as: user:avery.lab
+      body:
+        to: verified
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          kind: Process
+          name: label-sample
+          version: 1.1.0
+          digest: sha256:2cd7abce1d75b0ddaa455203367b6a6b9d8864e19e5a055c6134e17695d4a5e6
+          state: verified

@@ -1,0 +1,131 @@
+formatVersion: 1
+id: http-independent-api-invalid-input
+type: http
+title: A call whose body is not of the input type is 422 and starts no run
+description: The body of a call is the input of the run; a body without the required `sampleId` is answered 422 with PGS001 at `/body`, and one whose `sampleId` is a number with PGS002 at `/body/sampleId` (H-TRIG-7). No run is started.
+tags:
+  - independent
+  - error
+rules:
+  - H-TRIG-7
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/label-sync.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-sync
+      spec:
+        type: api
+        target:
+          process: label-sample
+          channel: stable
+        mode: sync
+    triggers/label-async.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-async
+      spec:
+        type: api
+        target:
+          process: label-sample
+          channel: stable
+        mode: async
+    triggers/urgent-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: urgent-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: none
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/triggers/label-async/calls
+      as: user:avery.lab
+      body: {}
+    - method: POST
+      path: /environments/staging/triggers/label-async/calls
+      as: user:avery.lab
+      body:
+        sampleId: 5
+    - method: GET
+      path: /runs
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS001
+            pointer: /body
+    - status: 422
+      headers:
+        content-type: application/json
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGS002
+            pointer: /body/sampleId
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          items: []

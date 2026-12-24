@@ -1,0 +1,60 @@
+formatVersion: 1
+id: http-independent-get-run-completed
+type: http
+title: A completed run is read from its history
+description: '`getRun` reads the run from its history (api/README.md, What the history gives): `startedAt`, `process`, `environment`, `input` and `trigger` without its context from `run.started`, `state` `completed` and `endedAt` from `run.completed`, and its `output`.'
+tags:
+  - independent
+  - success
+given:
+  runs:
+    - history:
+        - type: run.started
+          sequence: 1
+          time: '2026-12-01T09:00:00Z'
+          runId: run-a
+          process:
+            package: lab-tools
+            name: label-sample
+            version: 1.0.0
+            digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+          input:
+            sampleId: S-1
+          pins: []
+          environment: staging
+          trigger:
+            type: control-api
+        - type: run.completed
+          sequence: 2
+          time: '2026-12-01T09:00:01Z'
+          cause: 1
+          output:
+            labelId: S-1
+  requests:
+    - method: GET
+      path: /runs/run-a
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: equal
+        value:
+          runId: run-a
+          process:
+            package: lab-tools
+            name: label-sample
+            version: 1.0.0
+            digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+          environment: staging
+          state: completed
+          startedAt: '2026-12-01T09:00:00Z'
+          endedAt: '2026-12-01T09:00:01Z'
+          trigger:
+            type: control-api
+          input:
+            sampleId: S-1
+          output:
+            labelId: S-1

@@ -1,0 +1,122 @@
+formatVersion: 1
+id: http-independent-api-sync
+type: http
+title: A sync call is answered with the result of the run
+description: A call to a trigger of the mode `sync` is answered, once the run has ended, with 200, the `runId` and the `state` of the run and its `output` (H-TRIG-8). `label-sample` ends at once with the label of its input. The identifier of the run is the host's choice.
+tags:
+  - independent
+  - success
+rules:
+  - H-TRIG-8
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+    triggers/label-sync.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-sync
+      spec:
+        type: api
+        target:
+          process: label-sample
+          channel: stable
+        mode: sync
+    triggers/label-async.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-async
+      spec:
+        type: api
+        target:
+          process: label-sample
+          channel: stable
+        mode: async
+    triggers/urgent-hook.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: urgent-hook
+      spec:
+        type: webhook
+        target:
+          process: label-sample
+          channel: stable
+        signature:
+          scheme: none
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/triggers/label-sync/calls
+      as: user:avery.lab
+      body:
+        sampleId: S-1
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              type: string
+              minLength: 1
+            state:
+              const: completed
+            output:
+              const:
+                labelId: S-1
+          required:
+            - runId
+            - state
+            - output
+          additionalProperties: false

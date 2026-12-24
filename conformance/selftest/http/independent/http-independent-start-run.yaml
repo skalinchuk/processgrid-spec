@@ -1,0 +1,149 @@
+formatVersion: 1
+id: http-independent-start-run
+type: http
+title: A run started through a channel pins the version the channel points to
+description: '`startRun` resolves `stable` of `staging` once and pins 1.0.0 by its digest (api/README.md; Channels). The answer is 201 with the run; its identifier is the host''s choice, and whether the run of a process that ends at once is still `running` when the host answers is not fixed, so both states are admitted. Listing the runs of the process then gives that one run.'
+tags:
+  - independent
+  - success
+rules:
+  - H-LIFE-12
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:robin.lab
+          - user:sam.lab
+        channels:
+          processes:
+            label-sample:
+              stable: 1.0.0
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: label-sample
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/processes/label-sample/channels/stable/runs
+      as: user:avery.lab
+      body:
+        input:
+          sampleId: S-1
+    - method: GET
+      path: /runs?process=label-sample
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 201
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              type: string
+              minLength: 1
+            process:
+              const:
+                package: lab-tools
+                name: label-sample
+                version: 1.0.0
+                digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+            environment:
+              const: staging
+            state:
+              enum:
+                - running
+                - completed
+            startedAt:
+              type: string
+            endedAt:
+              type: string
+          required:
+            - runId
+            - process
+            - environment
+            - state
+            - startedAt
+          additionalProperties: false
+    - status: 200
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  runId:
+                    type: string
+                    minLength: 1
+                  process:
+                    const:
+                      package: lab-tools
+                      name: label-sample
+                      version: 1.0.0
+                      digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
+                  environment:
+                    const: staging
+                  state:
+                    enum:
+                      - running
+                      - completed
+                  startedAt:
+                    type: string
+                  endedAt:
+                    type: string
+                required:
+                  - runId
+                  - process
+                  - environment
+                  - state
+                  - startedAt
+                additionalProperties: false
+              minItems: 1
+              maxItems: 1
+          required:
+            - items
+          additionalProperties: false
