@@ -1,0 +1,95 @@
+id: create-peak-evaluation-suite
+family: create
+title: Write an evaluation suite for an agent that reads mass spectra
+difficulty: medium
+kinds:
+  - EvalSuite
+expressions: false
+outputs:
+  - evals/peak-identification.yaml
+checks:
+  assertions:
+    - file: evals/peak-identification.yaml
+      pointer: /kind
+      op: equals
+      value: EvalSuite
+      because: The file holds an EvalSuite.
+    - file: evals/peak-identification.yaml
+      pointer: /metadata/name
+      op: equals
+      value: peak-identification
+      because: The suite is named peak-identification.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/target/kind
+      op: equals
+      value: agent
+      because: The target is an agent.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/target/uses
+      op: reference
+      value: spectrum-reader@^2
+      because: The target is spectrum-reader.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/dataset/file
+      op: equals
+      value: spectra.jsonl
+      because: A file reference is resolved against the directory of the manifest, which is evals/.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/judge/connection
+      op: equals
+      value: judge-model
+      because: The judge is judge-model.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/peak-match/class
+      op: equals
+      value: deterministic
+      because: peak-match is deterministic.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/peak-match/threshold
+      op: equals
+      value: 0.95
+      because: peak-match passes at 0.95.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/explanation-sound/class
+      op: equals
+      value: model-judged
+      because: explanation-sound is model-judged.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/explanation-sound/aggregate
+      op: equals
+      value: median
+      because: explanation-sound is aggregated by the median.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/explanation-sound/threshold
+      op: equals
+      value: 0.8
+      because: explanation-sound passes at 0.8.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/budgets/latency/p95
+      op: matches
+      value: ^(8s|8000ms)$
+      because: The 95th percentile is at most 8 seconds.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/budgets/costPerCase
+      op: equals
+      value:
+        amount: 50
+        currency: EUR
+      because: 'An amount is written in minor units: 50 cents.'
+    - file: evals/peak-identification.yaml
+      pointer: /spec/baseline
+      op: equals
+      value:
+        channel: stable
+        maxRegression: 0.01
+      because: The baseline is stable with 0.01.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/peak-match/uses
+      op: reference
+      value: match-peak@^1
+      because: peak-match is scored by match-peak, any 1.x version.
+    - file: evals/peak-identification.yaml
+      pointer: /spec/metrics/explanation-sound/uses
+      op: reference
+      value: judge-explanation@^1
+      because: explanation-sound is scored by judge-explanation, any 1.x version.

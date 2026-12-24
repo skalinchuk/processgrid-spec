@@ -1,0 +1,29 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: sample-intake
+  version: 2.0.0-beta.3
+  description: Registers a sample that arrives at the laboratory.
+spec:
+  input:
+    type: object
+    properties:
+      sampleId:
+        type: string
+    required:
+      - sampleId
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      registered:
+        type: boolean
+    required:
+      - registered
+    additionalProperties: false
+  start: done
+  steps:
+    done:
+      kind: end
+      output:
+        registered: true

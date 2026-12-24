@@ -1,0 +1,2 @@
+check: assertions
+because: The path of the dataset is resolved against evals/, so evals/spectra.jsonl names evals/evals/spectra.jsonl.

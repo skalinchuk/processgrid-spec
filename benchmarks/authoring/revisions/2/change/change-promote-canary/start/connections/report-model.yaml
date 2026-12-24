@@ -1,0 +1,13 @@
+apiVersion: processgrid/v1alpha1
+kind: Connection
+metadata:
+  name: report-model
+spec:
+  type: model-provider
+  configuration:
+    provider: example
+    model: example-writer-2026-03-02
+    endpoint: https://models.example.com/v1
+  secrets:
+    credentials:
+      secret: model-provider/api-key

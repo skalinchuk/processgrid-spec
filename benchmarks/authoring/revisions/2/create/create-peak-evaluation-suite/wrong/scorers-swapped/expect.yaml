@@ -1,0 +1,2 @@
+check: assertions
+because: peak-match is scored by match-peak and explanation-sound by judge-explanation.

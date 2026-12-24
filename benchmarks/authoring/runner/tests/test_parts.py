@@ -34,6 +34,7 @@ from authoring_runner.tasks import (
     file_block,
     info_string,
     load_task,
+    revisions,
 )
 
 from .conftest import EXAMPLE_CONFIG, fake_model
@@ -106,6 +107,7 @@ def test_file_block_round_trips() -> None:
 def test_example_configuration_parses_and_is_not_ready() -> None:
     config = load_config(EXAMPLE_CONFIG)
     assert config.spend_cap_usd == 150
+    assert config.task_set == revisions(EXAMPLE_CONFIG.parent)[-1], "the latest revision"
     assert {m.provider for m in config.models} == {"anthropic", "openai", "google"}
     assert sorted(m.tier for m in config.models) == ["frontier"] * 3 + ["small"] * 3
     assert {m.key_env for m in config.models} == {

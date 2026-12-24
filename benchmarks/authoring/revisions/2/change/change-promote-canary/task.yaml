@@ -1,0 +1,64 @@
+id: change-promote-canary
+family: change
+title: Promote a release to the stable channel of production
+difficulty: easy
+kinds:
+  - Environment
+expressions: false
+outputs:
+  - environments/prod.yaml
+checks:
+  assertions:
+    - file: environments/prod.yaml
+      pointer: /spec/channels/processes/report-results
+      op: equals
+      value:
+        stable: 1.5.0
+      because: stable points to 1.5.0 and canary is gone.
+    - file: environments/prod.yaml
+      pointer: /spec/effects/allow
+      op: contains
+      value: message.send
+      because: Sending a message is the effect message.send.
+    - file: environments/prod.yaml
+      pointer: /spec/effects/allow
+      op: count
+      value: 4
+      because: The three effects allowed before stay allowed.
+    - file: environments/prod.yaml
+      pointer: /spec/effects/deny
+      op: equals
+      value:
+        - money.move
+      because: The denied effects are unchanged.
+    - file: environments/prod.yaml
+      pointer: /spec/principals
+      op: contains
+      value: group:qa-reviewers
+      because: qa-reviewers is a principal.
+    - file: environments/prod.yaml
+      pointer: /spec/principals
+      op: contains
+      value: group:lab-reviewers
+      because: lab-reviewers stays a principal.
+    - file: environments/prod.yaml
+      pointer: /spec/connections
+      op: equals
+      value:
+        lab-model:
+          connection: report-model
+      because: The connections are unchanged.
+    - file: environments/prod.yaml
+      pointer: /spec/secretStore
+      op: equals
+      value:
+        store: lab-vault
+        prefix: reports/prod
+      because: The secret store is unchanged.
+    - file: environments/prod.yaml
+      pointer: /spec/payloadCapture
+      op: equals
+      value:
+        inputs: full
+        outputs: full
+      because: The payload capture is unchanged.

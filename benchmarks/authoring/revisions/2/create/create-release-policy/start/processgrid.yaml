@@ -1,0 +1,7 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: spectra-release
+  version: 1.0.0
+  description: The identification of compounds in mass spectra.
+spec: {}

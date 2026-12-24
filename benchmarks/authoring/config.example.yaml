@@ -14,6 +14,9 @@ languages:
   - jmespath
 # Correction rounds after the first attempt.
 correction_rounds: 3
+# The revision of the task set the run measures (benchmarks/authoring/README.md, "Revisions of
+# the task set"). A configuration that names none measures revision 1.
+task_set: 2
 # Seconds to wait for one response.
 timeout_s: 600
 retry:

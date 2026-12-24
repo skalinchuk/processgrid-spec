@@ -1,0 +1,30 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: prod
+  description: The reporting of results in production.
+spec:
+  connections:
+    lab-model:
+      connection: report-model
+  secretStore:
+    store: lab-vault
+    prefix: reports/prod
+  principals:
+    - group:lab-reviewers
+    - group:qa-reviewers
+  channels:
+    processes:
+      report-results:
+        stable: 1.5.0
+  effects:
+    allow:
+      - database.read
+      - database.write
+      - model.invoke
+      - message.send
+    deny:
+      - money.move
+  payloadCapture:
+    inputs: full
+    outputs: full

@@ -1,0 +1,34 @@
+apiVersion: processgrid/v1alpha1
+kind: Trigger
+metadata:
+  name: partner-submissions
+  description: Requests that partner clinics submit through the partner portal.
+spec:
+  type: event
+  target:
+    process: urgent-request
+    channel: stable
+  topic: partners.requests.submitted
+  payload:
+    type: object
+    properties:
+      requestId:
+        type: string
+      priority:
+        type: string
+        enum:
+          - routine
+          - urgent
+          - stat
+      contact:
+        type:
+          - string
+          - 'null'
+    required:
+      - requestId
+      - contact
+    additionalProperties: false
+  input:
+    requestId: ${ trigger.payload.requestId }
+    priority: '${ has(trigger.payload.priorty) ? trigger.payload.priority : ''routine'' }'
+  filter: ${ has(trigger.payload.priority) && trigger.payload.priority in ['urgent', 'stat'] }

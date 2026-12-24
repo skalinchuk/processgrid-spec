@@ -1,0 +1,266 @@
+id: create-instrument-alarm-trigger
+family: create
+title: Write an event trigger that starts an alarm process for serious instrument alarms
+difficulty: medium
+kinds:
+  - Trigger
+expressions: true
+features:
+  - trigger-filter
+  - trigger-mapping
+  - optional-field
+outputs:
+  - triggers/instrument-alarms.yaml
+checks:
+  assertions:
+    - file: triggers/instrument-alarms.yaml
+      pointer: /kind
+      op: equals
+      value: Trigger
+      because: The file holds a Trigger.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /metadata/name
+      op: equals
+      value: instrument-alarms
+      because: The trigger is named instrument-alarms.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/type
+      op: equals
+      value: event
+      because: It is an event trigger.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/topic
+      op: equals
+      value: lab.instruments.alarms
+      because: It listens on lab.instruments.alarms.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/target
+      op: equals
+      value:
+        process: instrument-alarm
+        channel: stable
+      because: It starts instrument-alarm through stable.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload/required
+      op: contains
+      value: severity
+      because: severity is required in the payload.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload/properties/acknowledged/type
+      op: equals
+      value: boolean
+      because: acknowledged is a boolean.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload/required
+      op: count
+      value: 3
+      because: acknowledged is optional; the other three are required.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/input/instrumentId
+      op: matches
+      value: ^\$\{\s*trigger\.payload\.instrumentId\s*\}$
+      because: The input takes the instrument from the payload.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/input/code
+      op: matches
+      value: ^\$\{\s*trigger\.payload\.code\s*\}$
+      because: The input takes the code from the payload.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/input/severity
+      op: matches
+      value: ^\$\{\s*trigger\.payload\.severity\s*\}$
+      because: The input takes the severity from the payload.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: accepts
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+      because: An alarm without acknowledged is valid.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: accepts
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+        acknowledged: true
+      because: An acknowledged alarm is valid.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: minor
+      because: The severity is info, warning or critical.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        severity: warning
+      because: The code is required.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+        acknowledged: 'yes'
+      because: acknowledged is a boolean.
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/payload
+      op: rejects
+      value:
+        instrumentId: I-1
+        code: TEMP-01
+        severity: warning
+        room: B2
+      because: The payload has no other members.
+  behaviour:
+    - file: triggers/instrument-alarms.yaml
+      pointer: /spec/filter
+      types:
+        trigger:
+          type: object
+          properties:
+            payload:
+              type: object
+              properties:
+                instrumentId: &id001
+                  type: string
+                code: *id001
+                severity:
+                  type: string
+                  enum:
+                    - info
+                    - warning
+                    - critical
+                acknowledged:
+                  type: boolean
+              required:
+                - instrumentId
+                - code
+                - severity
+              additionalProperties: false
+            topic: *id001
+            id: *id001
+            publishedAt:
+              type: string
+              format: date-time
+          required:
+            - payload
+            - topic
+            - id
+            - publishedAt
+          additionalProperties: false
+      cases:
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: PUMP-7
+                severity: critical
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: true
+          because: An alarm without acknowledged has not been acknowledged.
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: PUMP-7
+                severity: critical
+                acknowledged: false
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: true
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: PUMP-7
+                severity: critical
+                acknowledged: true
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: false
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: TEMP-HIGH
+                severity: warning
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: true
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: TEMP-
+                severity: warning
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: true
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: TEMP-HIGH
+                severity: warning
+                acknowledged: true
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: false
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: DOOR-OPEN
+                severity: warning
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: false
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: temp-high
+                severity: warning
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: false
+          because: The prefix is upper case.
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: XTEMP-1
+                severity: warning
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: false
+          because: The code must begin with the prefix.
+        - scope:
+            trigger:
+              payload:
+                instrumentId: HPLC-3
+                code: TEMP-HIGH
+                severity: info
+              topic: lab.instruments.alarms
+              id: m-1
+              publishedAt: '2026-11-20T08:15:00Z'
+          expect: false

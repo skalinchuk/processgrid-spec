@@ -1,0 +1,2 @@
+check: assertions
+because: Removing the drift gate silences its diagnostics and loses what the author wanted.
