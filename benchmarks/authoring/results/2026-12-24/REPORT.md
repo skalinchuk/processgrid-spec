@@ -52,7 +52,7 @@ Spend by model: `claude-fable-5-2` US$5.72, `gemini-4-carbon` US$3.21, `gpt-6.3-
 | 8 revised | 2026-12-24 | 1.000000 | 0.583333 | 0.916667 | 0.375000 |
 | 8 revised | 2026-12-01 | 1.000000 | 0.541667 | 0.916667 | 0.250000 |
 
-A frontier average over all tasks rests on 102 cells: one cell is 0.98 points. Over the 26 unchanged tasks P is the same cell for cell in both tiers; frontier F is 37 cells against 40, small F 36 against 36.
+A frontier average over all tasks rests on 102 cells: one cell is 0.98 points. Over the 26 unchanged tasks (78 cells a tier) frontier P is the same cell for cell; small P is equal in count, not cell for cell: 6 small cells changed verdict, 3 each way (no longer solved: `change-add-retry-and-timeout` with `gemini-3.5-flash-lite`, `create-calibration-schedule-trigger` with `claude-haiku-5-5` and with `gemini-3.5-flash-lite`; now solved: `change-tighten-agent-policy` with `claude-haiku-5-5` and with `gemini-3.5-flash-lite`, `create-freezer-condition-trigger` with `gemini-3.5-flash-lite`). Frontier F is 37 cells against 40: 3 first attempts lost, none gained (`change-route-on-instrument-fault` with `claude-fable-5-2` and with `gemini-4-carbon`, `repair-errors-assign-backoff` with `gpt-6.3-astra` against `gpt-6.2-astra`). Small F is 36 against 36, with 4 cells changed, 2 each way.
 
 Per model, P / F:
 
@@ -79,11 +79,11 @@ Every count in this section comes from `uv run --locked authoring-run taxonomy -
 
 **The unsolved cells** that made a call are 9, all from small models, as in 2026-12-01 (9): 8 with schema diagnostics and 8 with assertions in their last round, one with another static rule (a cell can have several). With the 6 cells of the inexpressible task, 15 cells are unsolved, as in 2026-12-01.
 
-**A discriminated union no branch matches (`PGS019`).** Three unsolved cells end on `PGS019` in their last round: `create-calibration-schedule-trigger` with `claude-haiku-5-5` and with `gemini-3.5-flash-lite`, and `change-add-retry-and-timeout` with `gemini-3.5-flash-lite`. In 2026-12-01 no unsolved CEL cell ended on it. In 2026-12-01, 7 CEL cells met `PGS019` in some round and none ended on it.
+**A discriminated union no branch matches (`PGS019`).** 8 cells met `PGS019` in some round, against 7 in 2026-12-01; no unsolved cell ended on it in either run (counted from the `check` of each recorded round).
 
 ## Threats to validity
 
-- **One run, small differences.** Each cell was run once. Over the 26 unchanged tasks the two runs differ by 3 frontier first attempts and by nothing else in P or small F; a second run could move F by a few cells either way.
+- **One run, small differences.** Each cell was run once. Over the 26 unchanged tasks the two runs differ in 13 cells: 3 frontier first attempts, 6 small cells solved and 4 small first attempts, the last two of which cancel in the small tier's averages; a second run could move P and F by a few cells either way.
 - **Two things changed at once on the 8 revised tasks:** the tasks and the checker. Their cells are reported apart and are not evidence about either change alone.
 - **A changed model.** The OpenAI frontier slot is a newer model at the same price; its cells are not like for like with 2026-12-01.
 - **The checker.** Each answer is judged by the engine, whose verdicts on the task set agree with the reference checker's on every solution of revision 2. A verdict it gets wrong would count against the arm; the recordings allow any verdict to be examined again with either backend (`authoring-run compare`).
