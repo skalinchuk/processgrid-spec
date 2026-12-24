@@ -1,0 +1,48 @@
+formatVersion: 1
+id: expression-common-type-two-enumerations
+type: expression
+title: 'Two string enumerations have the enumeration of all their strings'
+description: 'The branches have the enumerations of `open`, `closed` and of `closed`, `received`; their common type is the enumeration of the strings of both, `open`, `closed` and `received`, whose schema keeps the `enum`. Exercises Operators and calls (profiles/expression-cel.md#operators-and-calls).'
+tags:
+  - operators
+  - types
+rules:
+  - profiles/expression-cel.md#operators-and-calls
+given:
+  language: cel
+  expression: 'input.vip ? input.status : input.stage'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          vip:
+            type: boolean
+          status:
+            type: string
+            enum:
+              - open
+              - closed
+          stage:
+            type: string
+            enum:
+              - closed
+              - received
+        required:
+          - vip
+          - status
+          - stage
+        additionalProperties: false
+      value:
+        vip: false
+        status: open
+        stage: received
+expect:
+  outcome: value
+  value: received
+  type:
+    type: string
+    enum:
+      - open
+      - closed
+      - received

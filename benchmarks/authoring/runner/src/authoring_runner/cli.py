@@ -197,7 +197,7 @@ def main(
         checker = checker_of(args.backend)
         config = load_config(args.config)
         bench = args.bench if args.bench is not None else config.base_dir
-        tasks = discover_tasks(bench, tuple(args.task))
+        tasks = discover_tasks(bench, tuple(args.task), config.task_set)
         models: dict[str, Model] = {
             m.name: build_model(
                 config,

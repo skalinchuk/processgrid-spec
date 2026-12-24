@@ -1,0 +1,2 @@
+check: assertions
+because: The severity is one of info, warning and critical.

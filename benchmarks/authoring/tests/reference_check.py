@@ -35,6 +35,8 @@ from expressions.jsonata import adapter as jsonata
 
 ROOT = Path(__file__).resolve().parents[3]
 TASKS = ROOT / "benchmarks" / "authoring" / "tasks"
+# The directories of the later revisions of the task set, each laid out as `tasks/`.
+REVISIONS = ROOT / "benchmarks" / "authoring" / "revisions"
 LANGUAGES = ("cel", "jsonata", "jmespath")
 MISSING = object()
 # A plain path, the one form of expression that reads the same in every language.
@@ -421,7 +423,8 @@ def main() -> int:
         "alternative solutions": 0,
         "wrong solutions the reference checker decides": 0,
     }
-    task_dirs = sorted(p.parent for p in TASKS.glob("*/*/task.yaml"))
+    roots = [TASKS, *sorted(p for p in REVISIONS.glob("*") if p.is_dir())]
+    task_dirs = sorted(p.parent for root in roots for p in root.glob("*/*/task.yaml"))
     manifests = sorted(
         p
         for d in task_dirs

@@ -797,6 +797,26 @@
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
     },
     {
+      "id": "expression-common-type-enumeration-and-string-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-common-type-list-of-enumeration-and-string-literal",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-common-type-list-of-enumerations",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "expression-common-type-two-enumerations",
+      "outcome": "skip",
+      "reason": "a case of the type `expression`: the reference checker only executes validation cases"
+    },
+    {
       "id": "expression-empty-list-array-without-items-has-no-type",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
@@ -3636,6 +3656,14 @@
       "outcome": "pass"
     },
     {
+      "id": "validation-edge-common-type-enumerations-into-enumeration",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-edge-common-type-literal-into-enumeration",
+      "outcome": "pass"
+    },
+    {
       "id": "validation-edge-composite-result",
       "outcome": "pass"
     },
@@ -5335,10 +5363,10 @@
     }
   ],
   "totals": {
-    "cases": 1147,
-    "pass": 408,
+    "cases": 1153,
+    "pass": 410,
     "fail": 0,
-    "skip": 739,
+    "skip": 743,
     "error": 0
   }
 }

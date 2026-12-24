@@ -1,0 +1,2 @@
+check: assertions
+because: peak-match needs an expected output, which the runs of production do not have.

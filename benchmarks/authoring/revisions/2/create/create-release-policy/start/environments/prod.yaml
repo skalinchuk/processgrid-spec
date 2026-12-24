@@ -1,0 +1,20 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: prod
+spec:
+  connections:
+    lab-model:
+      connection: judge-model
+    judge-model:
+      connection: judge-model
+  channels:
+    agents:
+      spectrum-reader:
+        stable: 2.3.0
+  effects:
+    allow:
+      - model.invoke
+  payloadCapture:
+    inputs: full
+    outputs: full

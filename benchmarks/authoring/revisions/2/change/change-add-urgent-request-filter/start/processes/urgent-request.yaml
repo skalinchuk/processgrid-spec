@@ -1,0 +1,39 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: urgent-request
+  version: 1.0.0
+  description: Books an urgent analysis for a request of a partner clinic.
+spec:
+  input:
+    type: object
+    properties:
+      requestId:
+        type: string
+      priority:
+        type: string
+    required:
+      - requestId
+      - priority
+    additionalProperties: false
+  output:
+    type: object
+    properties:
+      booked:
+        type: boolean
+    required:
+      - booked
+    additionalProperties: false
+  start: book
+  steps:
+    book:
+      kind: skill
+      uses: book-urgent-slot@^1
+      with:
+        requestId: ${ input.requestId }
+        priority: ${ input.priority }
+      next: done
+    done:
+      kind: end
+      output:
+        booked: true

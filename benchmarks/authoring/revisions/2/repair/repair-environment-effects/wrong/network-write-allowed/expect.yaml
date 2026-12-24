@@ -1,0 +1,2 @@
+check: assertions
+because: network.write must be denied, not allowed.

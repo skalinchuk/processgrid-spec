@@ -26,7 +26,7 @@ def build_model(
     if model.provider == "fake":
         script_path = config.base_dir / (model.script or "")
         try:
-            return FakeModel(FakeScript.load(script_path), bench)
+            return FakeModel(FakeScript.load(script_path), bench, config.task_set)
         except ScriptError as error:
             raise ConfigError(f"model {model.name}: {error}") from error
     variable = model.key_env or ""

@@ -12,6 +12,7 @@ The benchmark is informative, like everything under [`benchmarks/`](../README.md
 - [Wrong solutions and paired controls](#wrong-solutions-and-paired-controls)
 - [The families](#the-families)
 - [The tasks](#the-tasks)
+- [Revisions of the task set](#revisions-of-the-task-set)
 - [Eligibility of a checker](#eligibility-of-a-checker)
 - [The processgrid backend](#the-processgrid-backend)
 - [The language guides and their fairness](#the-language-guides-and-their-fairness)
@@ -37,6 +38,7 @@ benchmarks/authoring/
     solutions/<language>/         the reference solution: exactly the files of `outputs`
     wrong/<name>/<language>/      a plausible wrong solution
     wrong/<name>/expect.yaml      the check that must reject it
+  revisions/<n>/<family>/<task-id>/   a task as revision n of the task set changes it, laid out as under tasks/
   tests/                          tests of the task set that need no checker
   checker/                        the reference checker (Python)
   checker-ts/                     the checker of the paired controls in TypeScript
@@ -132,7 +134,7 @@ The tasks use the laboratory of the specification's own examples — samples, in
 
 ## The tasks
 
-34 tasks: 11 create, 13 change and 10 repair; 15 turn on expressions, and the reference solutions of 23 hold an expression, a plain path at least. Every kind of manifest but `Package` is written in at least one task.
+34 tasks in each [revision](#revisions-of-the-task-set): 11 create, 13 change and 10 repair; 15 turn on expressions, and the reference solutions of 23 hold an expression, a plain path at least. Every kind of manifest but `Package` is written in at least one task.
 
 | Task | Family | Kinds | Difficulty | Expressions | Inexpressible |
 | --- | --- | --- | --- | --- | --- |
@@ -178,6 +180,33 @@ Four tasks are declared inexpressible in one language, and count as not solved t
 - `change-filter-map-items` and `change-wait-for-all-samples`, in JMESPath: inside a filter only the current item is visible, so an item cannot be compared with a field of the input or of the state, and JMESPath has no root reference or `let`.
 
 No task was bent to make a language able to express it: each asks for what a laboratory process needs, and a language that cannot say it is recorded as such.
+
+## Revisions of the task set
+
+The task set is versioned by **revisions**, so that a task can be corrected without changing what a committed run measured.
+
+- **Revision 1** is the task set under `tasks/`.
+- **Revision `n`**, from 2 on, is revision `n - 1` with the task directories under `revisions/<n>/<family>/<task-id>/`. Each is a whole task directory, laid out as under `tasks/`, that replaces the task of the same identifier in revision `n - 1`, or adds a task when that revision has none of the identifier. A task keeps its family. The revisions are numbered from 2 without a gap, and each changes at least one task; the checker and the runner refuse any other layout.
+- **Nothing is changed in place.** Once a run has measured a revision, the files under `tasks/` and under the directory of that revision stay as they are; a correction of a task is a new revision. A committed run therefore replays on the current checkout as on its own tree.
+- **A run names the revision it measures** in its configuration, as `task_set` ([the runner](runner/README.md#configuration)). The runner records it in the configuration of `run.json`, builds the prompts and checks the answers with the tasks of that revision, re-scores and compares the run with the same revision, and continues a run only with the revision it started with. A configuration or a recorded run that names none is of revision 1: every run committed before revisions existed measured it.
+- **The checker** judges a revision with `authoring-check task-set --revision N`, by default the latest, and names it in its summary line and in the table it writes. The [eligibility tables](#eligibility-of-a-checker) of the paired controls are of revision 1.
+- **The tests** of the task set (`tests/` and the checker's `tests/test_task_set.py`) check every task directory of every revision.
+
+### Revision 2
+
+Revision 2 repairs the eight tasks that the engine of the [`processgrid` backend](#eligibility-of-the-engine) showed to be wrong in revision 1. Each is fixed at its cause, in the task; no check of a checker was loosened.
+
+| Task | What revision 2 changes |
+| --- | --- |
+| `change-add-drift-gate`, `create-peak-evaluation-suite`, `create-release-policy`, `repair-policy-gates` | The dataset `evals/spectra.jsonl` of the start files gives every expected output its required `explanation`, so that it is a value of the output type of `spectrum-reader` (`PGV110`). Nothing else changes. |
+| `change-promote-canary` | The start files hold the process `report-results` and the connection `report-model` that the environment names (`PGV015`). |
+| `repair-environment-effects` | The start files hold the process `sample-intake` that the environment names (`PGV015`). The diagnostics of the prompt are now exactly those of the start files. |
+| `create-instrument-alarm-trigger` | Every behaviour case gives the `publishedAt` of the context of an event, and the types of the behaviour entry declare it. |
+| `change-add-urgent-request-filter` | As `create-instrument-alarm-trigger`; and the input of the process `urgent-request` and of its skill `book-urgent-slot` declares `priority` as a string, so that the priority, or `routine` when the request leaves it out, can be passed on: in CEL that value has the type `string` ([Operators and calls](../../profiles/expression-cel.md#operators-and-calls)). |
+
+The prompts, the reference solutions, the alternatives and the wrong solutions are those of revision 1, and so are the other 26 tasks. The reference checker gives every reference solution, alternative and wrong solution of both revisions the same verdict.
+
+**Comparing runs across revisions.** A run on revision 2 and the runs of 2026-11-30 and 2026-12-01, which measured revision 1, gave a model the same text for 26 of the 34 tasks, and their per-task results for those tasks compare like for like, with the same checker. For the eight tasks of the table they do not: a model was shown other start files (the four tasks of the dataset, the two of environments and `change-add-urgent-request-filter`) or was checked against other behaviour cases (the two event triggers), and with the `processgrid` backend no CEL answer to `change-add-urgent-request-filter` could be valid in revision 1. A per-task comparison of one of these tasks between the revisions is not like for like, and an aggregate over the whole task set (the shares F and P of a language) mixes eight such tasks; compare aggregates across revisions over the 26 unchanged tasks, or not at all. With the reference checker, every reference solution, alternative and wrong solution of the eight tasks has the same verdict in both revisions; that says the checks agree on these members, not that every answer would be judged alike.
 
 ## Eligibility of a checker
 
@@ -254,22 +283,22 @@ On a machine without the wheel, or without uv, the repository's checks still pas
 
 ### Eligibility of the engine
 
-`authoring-check task-set --language cel --backend processgrid` judges every reference solution, accepted alternative and wrong solution of the task set with the engine: a reference solution and an alternative must solve their task, and a wrong solution must be rejected by the check its `expect.yaml` names, with the code and the pointer it names, by a diagnostic naming the misspelt field for the paired control, and, when that check fails the reference solution too, with a diagnostic the reference does not have. A member the checker could not decide (`PGB007`, an engine that missed its deadline) is a disagreement whatever its `expect.yaml` names, printed as `UNDECIDED` and counted apart in the summary (`undecided`): a check that was not decided proves no rejection. It prints the counts and every disagreement and exits 1 when there is one. The reference checker agrees with the whole task set (33 of 33 reference solutions, 8 of 8 alternatives, 105 of 105 wrong solutions, 22 of 22 pairs). With the engine 0.1.0a1, built from its sources before its publication:
+`authoring-check task-set --language cel --backend processgrid` judges every reference solution, accepted alternative and wrong solution of the task set with the engine: a reference solution and an alternative must solve their task, and a wrong solution must be rejected by the check its `expect.yaml` names, with the code and the pointer it names, by a diagnostic naming the misspelt field for the paired control, and, when that check fails the reference solution too, with a diagnostic the reference does not have. A member the checker could not decide (`PGB007`, an engine that missed its deadline) is a disagreement whatever its `expect.yaml` names, printed as `UNDECIDED` and counted apart in the summary (`undecided`): a check that was not decided proves no rejection. It prints the counts and every disagreement and exits 1 when there is one. It judges a [revision](#revisions-of-the-task-set) of the task set, by default the latest (`--revision N`). The reference checker agrees with both revisions (33 of 33 reference solutions, 8 of 8 alternatives, 105 of 105 wrong solutions, 22 of 22 pairs). With the engine 0.1.0a1, built from its sources before its publication:
 
-| | Judged | Agree |
-| --- | --- | --- |
-| Reference solutions | 33 | 25 |
-| Accepted alternatives | 8 | 7 |
-| Wrong solutions | 105 | 102 |
-| Paired controls | 22 | 22 |
+| | Judged | Agree, revision 1 | Agree, revision 2 |
+| --- | --- | --- | --- |
+| Reference solutions | 33 | 25 | 33 |
+| Accepted alternatives | 8 | 7 | 8 |
+| Wrong solutions | 105 | 102 | 105 |
+| Paired controls | 22 | 22 | 22 |
 
-The engine passes every paired control and lets no wrong solution pass. The twelve disagreements are defects of the tasks, which the reference checker does not see because it does not implement the rules involved:
+The engine passes every paired control and lets no wrong solution pass. On revision 1 it disagrees twelve times, and each disagreement is a defect of a task, which the reference checker does not see because it does not implement the rules involved:
 
 - `change-add-drift-gate`, `create-peak-evaluation-suite`, `create-release-policy` (with its alternative `unreleased-by-default`) and `repair-policy-gates`: the dataset `evals/spectra.jsonl` of the start files gives expected outputs without the `explanation` that the output type of the agent `spectrum-reader` requires ([`PGV110`](../../docs/validation.md#pgv110)).
 - `change-promote-canary` and `repair-environment-effects`: the environment names a process or a connection that the package does not hold ([`PGV015`](../../docs/validation.md#pgv015)).
-- `create-instrument-alarm-trigger` (the reference solution and the wrong solutions `acknowledgement-ignored` and `code-contains-prefix`) and `change-add-urgent-request-filter` (the reference solution and `stat-forgotten`): the behaviour cases of an event trigger give no `publishedAt`, which the [context of an event](../../docs/manifests/trigger.md) always has, so the engine finds the cases outside the types of their scope (`PGB005`) and runs none. In `change-add-urgent-request-filter` the engine also rejects the edge of the trigger's `input` into the process's input (`PGV021`): `has(trigger.payload.priority) ? trigger.payload.priority : 'routine'` has the type `string`, the common type of an enumeration and a string literal, and the process requires the enumeration. The expression profile gives the common type of a string enumeration and `string` as "`string` or the enumeration of all their strings"; the engine takes `string`, and the task, written for the reference checker, which does not check that edge, needs the other reading.
+- `create-instrument-alarm-trigger` (the reference solution and the wrong solutions `acknowledgement-ignored` and `code-contains-prefix`) and `change-add-urgent-request-filter` (the reference solution and `stat-forgotten`): the behaviour cases of an event trigger give no `publishedAt`, which the [context of an event](../../docs/manifests/trigger.md) always has, so the engine finds the cases outside the types of their scope (`PGB005`) and runs none. In `change-add-urgent-request-filter` the engine also rejects the edge of the trigger's `input` into the process's input (`PGV021`): `has(trigger.payload.priority) ? trigger.payload.priority : 'routine'` has the type `string`, the common type of a string enumeration and a string literal ([Operators and calls](../../profiles/expression-cel.md#operators-and-calls)), and the process requires the enumeration. The task was written for the reference checker, which does not check that edge; no expression with a literal default can give the enumeration.
 
-`checker/tests/test_engine_live.py` holds this list: it fails when the engine disagrees anywhere else.
+Revision 2 repairs these eight tasks ([Revision 2](#revision-2)), and the engine agrees with all of it. `checker/tests/test_engine_live.py` holds the disagreements of each revision, the twelve of revision 1 and none of revision 2: it fails when the engine disagrees anywhere else.
 
 ### Comparison with the reference checker on recorded answers
 
@@ -287,6 +316,8 @@ The guides are the only text that differs between arms, so they decide what a mo
 - **No task's answer is in a guide.** The examples use the same laboratory, but the idioms are generic, and each guide's example for a need is the counterpart of the others'.
 
 ## Adding a task
+
+A task is added, or a task that a committed run measured is changed, in a new [revision](#revisions-of-the-task-set): its whole directory goes under `revisions/<n>/<family>/<task-id>/`.
 
 1. Choose the family and an identifier in kebab-case, and create `tasks/<family>/<id>/`.
 2. Write `prompt.md` without the syntax of any expression language; fix the names a check relies on — files, step identifiers, the order of cases — in the prompt.

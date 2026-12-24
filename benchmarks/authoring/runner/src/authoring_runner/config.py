@@ -109,6 +109,8 @@ class RunConfig:
     timeout_s: float = 600.0
     retry: RetryConfig = RetryConfig()
     base_dir: Path = Path()
+    task_set: int = 1
+    """The revision of the task set the run measures; 1 when the configuration names none."""
 
     def model(self, name: str) -> ModelConfig:
         """The model with the label ``name``."""
@@ -123,6 +125,7 @@ class RunConfig:
             "spend_cap_usd": self.spend_cap_usd,
             "languages": list(self.languages),
             "correction_rounds": self.correction_rounds,
+            "task_set": self.task_set,
             "models": [m.snapshot() for m in self.models],
         }
 
@@ -229,6 +232,7 @@ RUN_KEYS = {
     "correction_rounds",
     "timeout_s",
     "retry",
+    "task_set",
 }
 
 
@@ -276,6 +280,9 @@ def parse_config(value: object, base_dir: Path = Path()) -> RunConfig:
         )
         if retry.attempts < 1:
             raise ConfigError("retry.attempts: at least one")
+        task_set = as_int(data.get("task_set", 1), "task_set")
+        if task_set < 1:
+            raise ConfigError("task_set: a revision of the task set, a number from 1")
     except DataError as error:
         raise ConfigError(str(error)) from error
     return RunConfig(
@@ -286,6 +293,7 @@ def parse_config(value: object, base_dir: Path = Path()) -> RunConfig:
         timeout_s=timeout,
         retry=retry,
         base_dir=base_dir,
+        task_set=task_set,
     )
 
 

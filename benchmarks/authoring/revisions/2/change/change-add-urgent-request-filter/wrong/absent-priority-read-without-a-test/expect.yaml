@@ -1,0 +1,2 @@
+check: validity
+because: The priority is optional; reading it without a presence test is a type error.

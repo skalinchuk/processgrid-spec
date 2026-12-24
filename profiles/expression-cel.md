@@ -321,10 +321,21 @@ A union narrowed to one variant has the type of that variant; narrowed to severa
 ### Operators and calls
 
 - The operands of `!`, `&&`, `||` and the condition of `?:` MUST be of type `bool`. A string, list, map or optional value used as a condition is the mistake `PGX117`.
-- The branches of `?:` and the elements of a list literal MUST have a common type, which is the type of the expression: two types have a common type when they are equal; `null_type` and `T` have `T?`, and `null_type` and `T?` have `T?`; a string enumeration and `string`, or two string enumerations, have `string` or the enumeration of all their strings; `list(A)` and `list(B)` have `list(C)` with `C` the common type of `A` and `B`; an empty list literal has a common type with every list: the empty list and `list(T)` have `list(T)`, and two empty lists have the empty list. Anything else is `PGX208`.
+- The branches of `?:` and the elements of a list literal MUST have a common type, which is the type of the expression: two types have a common type when they are equal; `null_type` and `T` have `T?`, and `null_type` and `T?` have `T?`; a string enumeration and `string` have `string`; two string enumerations have the enumeration of all the strings of both; `list(A)` and `list(B)` have `list(C)` with `C` the common type of `A` and `B`; an empty list literal has a common type with every list: the empty list and `list(T)` have `list(T)`, and two empty lists have the empty list. Anything else is `PGX208`.
 - A map literal whose keys are all string literals, distinct, has an object type with one required field per key. Any other map literal MUST have keys of type `string` and values with a common type `T`, and has the type `map(T)` (`PGX208`).
 - An operator or function MUST be applied to operands for which an overload is listed in [Operators, functions and macros](#operators-functions-and-macros). Otherwise it is `PGX203`, or one of the more specific mistakes: a string added to a value that is not a string is `PGX112`, an `int` mixed with a `double` in arithmetic is `PGX115`, a method that does not exist is `PGX204`, or `PGX111` when it is the name of a method of JavaScript.
 - `==` and `!=` MUST have operands with a common type, or one `int` and one `double`. A comparison with `null` of a value that cannot be `null` is `PGX215`; when the value is an optional field that is not nullable, it is `PGX114`. A comparison of a string enumeration with a string literal that the enumeration does not contain is `PGX207`, and so is a literal in a list on the right of `in`.
+
+A string literal has the type `string`, never the enumeration of its one string. The common type of a string literal and a string enumeration is therefore `string`, also when the enumeration contains the literal: the type of a branch or an element follows from its type, not from the values it can take. For example, with `input.vip` a boolean, `input.status` of the schema `{type: string, enum: [open, closed]}` and `input.stage` of the schema `{type: string, enum: [closed, received]}`:
+
+| Expression | Its type | Its schema |
+| --- | --- | --- |
+| `input.vip ? input.status : input.stage` | the enumeration of `open`, `closed` and `received` | `{type: string, enum: [open, closed, received]}` |
+| `input.vip ? input.status : 'open'` | `string` | `{type: string}` |
+| `[input.status, input.stage]` | `list` of the enumeration of `open`, `closed` and `received` | `{type: array, items: {type: string, enum: [open, closed, received]}}` |
+| `[input.status, 'closed']` | `list(string)` | `{type: array, items: {type: string}}` |
+
+So `${ input.vip ? input.status : 'open' }` cannot be passed where `{type: string, enum: [open, closed]}` is required, although each of its values is one of those strings: `string` is not assignable to the enumeration ([PGV021](../docs/validation.md#pgv021)). `${ input.vip ? input.status : input.stage }` can be passed where the enumeration of `open`, `closed` and `received`, or of more strings, is required.
 
 ## Operators, functions and macros
 

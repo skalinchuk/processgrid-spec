@@ -17,10 +17,11 @@ from .answers import extract_files
 from .checking import CheckFunction, run_check
 from .evidence import RunSpec, recorded_answers
 from .jsonvalue import DataError, JsonObject, JsonValue, as_list, as_object, read_json
-from .loop import PENDING
+from .loop import PENDING, task_dir_of
 from .model import ModelResponse
 from .recording import Cell, Recorder
 from .scoring import CellScore, RoundScore, score_run
+from .tasks import task_directories
 
 FORMAT = 1
 VERDICT = ("solved_first", "solved", "rounds_used")
@@ -113,7 +114,7 @@ def _pending(recorder: Recorder, cell: Cell, index: int) -> bool:
 
 
 def _recheck(
-    bench: Path,
+    directories: dict[str, Path],
     check: CheckFunction,
     recorder: Recorder,
     cell: Cell,
@@ -125,7 +126,7 @@ def _recheck(
     rounds: list[JsonValue] = []
     recorded_rounds = recorder.completed_rounds(cell)
     undecided = _pending(recorder, cell, len(recorded_rounds))
-    task_dir = bench / "tasks" / cell.family / cell.task_id
+    task_dir = task_dir_of(directories, cell)
     for index, answer in enumerate(answers):
         files = extract_files(answer.text).files
         outcome = run_check(check, task_dir, cell.language, files)
@@ -177,11 +178,12 @@ def compare_run(
         )
     recorded = recorded_verdicts(scores_path, recorded_rows, spec.plan, cells)
     answers = recorded_answers(spec, recorder)
+    directories = task_directories(bench, spec.task_set)
     scored: list[CellScore] = []
     rounds: dict[Cell, list[JsonValue]] = {}
     undecided: set[Cell] = set()
     for cell in cells:
-        kept, rounds[cell], open_cell = _recheck(bench, check, recorder, cell, answers[cell])
+        kept, rounds[cell], open_cell = _recheck(directories, check, recorder, cell, answers[cell])
         if open_cell:
             undecided.add(cell)
         scored.append(CellScore(cell, kept))

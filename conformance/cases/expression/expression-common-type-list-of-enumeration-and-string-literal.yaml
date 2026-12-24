@@ -1,0 +1,48 @@
+formatVersion: 1
+id: expression-common-type-list-of-enumeration-and-string-literal
+type: expression
+title: 'A list literal of a string enumeration and a string literal is a list of string'
+description: 'The literal `''closed''` has the type `string`, so the common type of the elements is `string` although the enumeration of `input.status` contains `closed`, and the list is `list(string)`, of the schema `{type: array, items: {type: string}}`. Exercises Operators and calls (profiles/expression-cel.md#operators-and-calls).'
+tags:
+  - operators
+  - types
+rules:
+  - profiles/expression-cel.md#operators-and-calls
+given:
+  language: cel
+  expression: '[input.status, ''closed'']'
+  variables:
+    input:
+      type:
+        type: object
+        properties:
+          vip:
+            type: boolean
+          status:
+            type: string
+            enum:
+              - open
+              - closed
+          stage:
+            type: string
+            enum:
+              - closed
+              - received
+        required:
+          - vip
+          - status
+          - stage
+        additionalProperties: false
+      value:
+        vip: false
+        status: open
+        stage: received
+expect:
+  outcome: value
+  value:
+    - open
+    - closed
+  type:
+    type: array
+    items:
+      type: string

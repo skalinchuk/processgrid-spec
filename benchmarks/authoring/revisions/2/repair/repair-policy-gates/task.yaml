@@ -1,0 +1,38 @@
+id: repair-policy-gates
+family: repair
+title: Repair the gates of a promotion policy
+difficulty: medium
+kinds:
+  - Policy
+expressions: false
+outputs:
+  - policies/canary-promotion.yaml
+checks:
+  assertions:
+    - file: policies/canary-promotion.yaml
+      pointer: /spec/gates/evaluation/suites
+      op: equals
+      value:
+        - peak-identification
+      because: The suite must pass.
+    - file: policies/canary-promotion.yaml
+      pointer: /spec/gates/performance/latency/p95
+      op: matches
+      value: ^(15s|15000ms)$
+      because: The 95th percentile within 15 seconds.
+    - file: policies/canary-promotion.yaml
+      pointer: /spec/gates/drift/metrics
+      op: equals
+      value:
+        - explanation-sound
+      because: The metric without an expected output is explanation-sound.
+    - file: policies/canary-promotion.yaml
+      pointer: /spec/gates/drift/window
+      op: matches
+      value: ^(14d|336h)$
+      because: The window is 14 days.
+    - file: policies/canary-promotion.yaml
+      pointer: /spec/gates/drift/maxDrift
+      op: equals
+      value: 0.05
+      because: The drift allowed is unchanged.

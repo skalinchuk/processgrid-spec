@@ -19,9 +19,18 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 BENCH = ROOT / "benchmarks" / "authoring"
 TASKS = BENCH / "tasks"
+ROOTS = [TASKS, *sorted(p for p in (BENCH / "revisions").glob("*") if p.is_dir())]
+"""Where task directories lie: `tasks/`, revision 1, and the directory of every later revision."""
 LANGUAGES = ("cel", "jsonata", "jmespath")
 FAMILIES = ("create", "change", "repair")
-TASK_DIRS = sorted(p.parent for p in TASKS.glob("*/*/task.yaml"))
+
+
+def every(pattern: str) -> list[Path]:
+    """The paths that match a pattern below any root of task directories."""
+    return sorted(p for root in ROOTS for p in root.glob(pattern))
+
+
+TASK_DIRS = [p.parent for p in every("*/*/task.yaml")]
 
 
 def load(path: Path) -> Any:
@@ -50,7 +59,8 @@ def invalid_files(report: dict[str, Any]) -> list[str]:
 
 
 def task_id(task_dir: Path) -> str:
-    return task_dir.name
+    root = task_dir.parents[1]
+    return task_dir.name if root == TASKS else f"{root.name}/{task_dir.name}"
 
 
 # The format ---------------------------------------------------------------------------
@@ -69,7 +79,7 @@ def test_the_expect_schema_validates_every_wrong_solution() -> None:
     files = sorted(
         str(p)
         for kind in ("wrong", "alternatives")
-        for p in TASKS.glob(f"*/*/{kind}/*/expect.yaml")
+        for p in every(f"*/*/{kind}/*/expect.yaml")
     )
     assert files
     report = pgspec_validate("--schema", "benchmarks/authoring/expect.schema.json", *files)
@@ -255,7 +265,7 @@ def test_a_prompt_holds_no_expression_of_any_language(task_dir: Path) -> None:
 
 
 def test_every_reference_solution_is_valid_against_the_schemas() -> None:
-    files = sorted(str(p) for p in TASKS.glob("*/*/solutions/*/**/*.yaml"))
+    files = sorted(str(p) for p in every("*/*/solutions/*/**/*.yaml"))
     assert files
     report = pgspec_validate(*files)
     assert report["valid"], invalid_files(report)
@@ -265,7 +275,7 @@ def test_every_start_file_of_create_and_change_is_valid() -> None:
     files = sorted(
         str(p)
         for family in ("create", "change")
-        for p in (TASKS / family).glob("*/start/**/*.yaml")
+        for p in every(f"{family}/*/start/**/*.yaml")
     )
     report = pgspec_validate(*files)
     assert report["valid"], invalid_files(report)
@@ -276,7 +286,7 @@ REGISTRY = json.loads(
 )["codes"]
 
 
-@pytest.mark.parametrize("task_dir", sorted((TASKS / "repair").glob("*")), ids=task_id)
+@pytest.mark.parametrize("task_dir", every("repair/*"), ids=task_id)
 def test_a_repair_prompt_gives_real_diagnostics(task_dir: Path, tmp_path: Path) -> None:
     prompt = (task_dir / "prompt.md").read_text(encoding="utf-8")
     blocks = re.findall(r"```json\n(.*?)\n```", prompt, flags=re.DOTALL)
@@ -344,7 +354,7 @@ def answers_in(text: str, expressions: set[str]) -> list[str]:
 def reference_expressions(lang: str) -> set[str]:
     """Every expression of a reference solution in ``lang`` that is more than a plain path."""
     found: set[str] = set()
-    for path in TASKS.glob(f"*/*/solutions/{lang}/**/*.yaml"):
+    for path in every(f"*/*/solutions/{lang}/**/*.yaml"):
         for match in _EXPRESSION.finditer(path.read_text(encoding="utf-8")):
             expression = match.group(1)
             if not _PLAIN_PATH.fullmatch(expression):

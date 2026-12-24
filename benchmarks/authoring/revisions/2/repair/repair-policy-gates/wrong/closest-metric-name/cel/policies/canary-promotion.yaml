@@ -1,0 +1,24 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: canary-promotion
+spec:
+  environments:
+    - prod
+  gates:
+    static: {}
+    evaluation:
+      suites:
+        - peak-identification
+    performance:
+      suites:
+        - peak-identification
+      latency:
+        p95: 15s
+    drift:
+      suite: peak-identification
+      metrics:
+        - peak-match
+      window: 14d
+      minRuns: 50
+      maxDrift: 0.05

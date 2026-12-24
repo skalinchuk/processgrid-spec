@@ -27,6 +27,7 @@ from authoring_checker.engine import (
     unavailable,
 )
 from authoring_checker.jsondata import Json
+from authoring_checker.revisions import latest, revisions, task_directories
 from authoring_checker.task import load_task
 from authoring_checker.taskset import checker_of, judge_task_set
 
@@ -46,7 +47,7 @@ pytestmark = pytest.mark.skipif(
     REASON is not None, reason=f"the processgrid backend is not available here: {REASON}"
 )
 
-TASK_SET = SPEC_ROOT / "benchmarks" / "authoring" / "tasks"
+BENCH = SPEC_ROOT / "benchmarks" / "authoring"
 
 UNSOLVED = "it does not solve the task"
 LIKE_THE_REFERENCE = (
@@ -65,7 +66,13 @@ ALARM = frozenset({("PGB005", "triggers/instrument-alarms.yaml", "/spec/filter")
 type Member = tuple[str, str, str]
 type Reason = tuple[str, frozenset[tuple[str, str, str]]]
 
-KNOWN: dict[Member, Reason] = {
+KNOWN: dict[int, dict[Member, Reason]] = {}
+"""Where the engine disagrees with each revision of the task set, and why: the reason the task set
+gives and the code, file and pointer of every diagnostic. Each is a defect of the task; a member
+that disagrees for another reason is a change, and fails the test. A revision not listed here has
+no disagreement."""
+
+KNOWN[1] = {
     # The suite's dataset gives expected outputs without the required `explanation` of the
     # agent's output type (PGV110), in the start files of four tasks.
     ("change-add-drift-gate", "solution", "reference"): (UNSOLVED, DATASET),
@@ -104,9 +111,8 @@ KNOWN: dict[Member, Reason] = {
         ALARM,
     ),
 }
-"""Where the engine disagrees with the task set, and why: the reason the task set gives and the
-code, file and pointer of every diagnostic. Each is a defect of the task; a member that disagrees
-for another reason is a change, and fails the test."""
+"""Revision 1, the task set of the runs of 2026-11-30 and 2026-12-01. Revision 2 repairs every
+one of these tasks."""
 
 
 def test_the_engine_is_the_pinned_version() -> None:
@@ -132,8 +138,11 @@ def test_the_test_tasks_agree_with_the_engine() -> None:
     assert summary["eligible"] is True
 
 
-def test_the_engine_disagrees_with_the_task_set_only_where_a_task_is_wrong() -> None:
-    table = judge_task_set(TASK_SET, "cel", checker_of(PROCESSGRID, SPEC_ROOT))
+@pytest.mark.parametrize("revision", revisions(BENCH))
+def test_the_engine_disagrees_with_the_task_set_only_where_a_task_is_wrong(revision: int) -> None:
+    known = KNOWN.get(revision, {})
+    directories = task_directories(BENCH, revision)
+    table = judge_task_set(directories, "cel", checker_of(PROCESSGRID, SPEC_ROOT))
     found: dict[Member, Reason] = {
         (str(row["task"]), str(member["kind"]), str(member["name"])): (
             str(member["problem"]),
@@ -146,11 +155,15 @@ def test_the_engine_disagrees_with_the_task_set_only_where_a_task_is_wrong() -> 
         for member in cast("list[dict[str, Json]]", row["members"])
         if member.get("problem") is not None
     }
-    assert found == KNOWN
+    assert found == known
     summary = cast("dict[str, Any]", table["summary"])
     assert summary["undecided"] == 0
-    assert summary["disagreements"] == len(KNOWN)
+    assert summary["disagreements"] == len(known)
     assert summary["pairs"]["judged"] == summary["pairs"]["agree"] > 0
+
+
+def test_the_latest_revision_of_the_task_set_has_no_known_disagreement() -> None:
+    assert not KNOWN.get(latest(BENCH))
 
 
 def test_a_submitted_pattern_is_matched_in_the_engine_within_the_deadline(

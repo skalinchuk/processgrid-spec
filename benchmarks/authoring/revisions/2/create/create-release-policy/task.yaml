@@ -1,0 +1,77 @@
+id: create-release-policy
+family: create
+title: Write the policy a version must pass before production
+difficulty: easy
+kinds:
+  - Policy
+expressions: false
+outputs:
+  - policies/prod-release.yaml
+checks:
+  assertions:
+    - file: policies/prod-release.yaml
+      pointer: /kind
+      op: equals
+      value: Policy
+      because: The file holds a Policy.
+    - file: policies/prod-release.yaml
+      pointer: /metadata/name
+      op: equals
+      value: prod-release
+      because: The policy is named prod-release.
+    - file: policies/prod-release.yaml
+      pointer: /spec/environments
+      op: equals
+      value:
+        - prod
+      because: It applies to prod.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/static/failOnWarnings
+      op: equals
+      value: true
+      because: A warning fails the static gate.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/evaluation/suites
+      op: equals
+      value:
+        - peak-identification
+      because: peak-identification must pass.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/security/maxSeverity
+      op: equals
+      value: medium
+      because: Findings up to medium are allowed.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/performance/suites
+      op: equals
+      value:
+        - peak-identification
+      because: Performance is measured with peak-identification.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/performance/latency/p95
+      op: matches
+      value: ^(10s|10000ms)$
+      because: The 95th percentile within 10 seconds.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/performance/maxErrorRate
+      op: equals
+      value: 0.02
+      because: At most 2% of runs may fail.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/drift
+      op: absent
+      because: No drift gate is asked for.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/unit
+      op: absent
+      because: No unit gate is asked for.
+    - file: policies/prod-release.yaml
+      pointer: /spec/gates/simulation
+      op: absent
+      because: No simulation gate is asked for.
+    - file: policies/prod-release.yaml
+      pointer: /spec/allowUnreleased
+      op: equals
+      value: false
+      default: false
+      because: Unreleased versions are not allowed.

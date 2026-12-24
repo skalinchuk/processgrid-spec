@@ -1,0 +1,2 @@
+check: validity
+because: 'A principal is written with the prefix group: or user:.'

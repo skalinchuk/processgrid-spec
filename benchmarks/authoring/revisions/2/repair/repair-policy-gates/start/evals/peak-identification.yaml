@@ -1,0 +1,22 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: peak-identification
+spec:
+  target:
+    kind: agent
+    uses: spectrum-reader@^2
+  dataset:
+    file: spectra.jsonl
+  judge:
+    connection: judge-model
+  metrics:
+    peak-match:
+      class: deterministic
+      uses: match-peak@^1
+      threshold: 0.95
+    explanation-sound:
+      class: model-judged
+      uses: judge-explanation@^1
+      aggregate: median
+      threshold: 0.8
