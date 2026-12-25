@@ -30,7 +30,7 @@ One line per finding, then one summary line:
 
 ```text
 path[:line|#/json/pointer]: CODE message
-pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files, 0 package files
+pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files, 0 package files, 0 library files
 ```
 
 A location is a path relative to the repository root, refined by a 1-based line
@@ -406,8 +406,12 @@ Its summary line counts what it checked: `pgspec evals: 0 findings; 12 eval case
 
 ### Packages
 
-A *package* is a directory under `examples/packages/` with a descriptor
-`processgrid.yaml` ([docs/manifests/package.md](../docs/manifests/package.md)). Its
+A *package* is a directory under `examples/packages/` or under `library/` with a descriptor
+`processgrid.yaml` ([docs/manifests/package.md](../docs/manifests/package.md)): the worked
+packages, and the package `std` of the [standard library](../library/README.md), which is
+informative but checked like them. The summary line counts the files of the packages
+checked, and separately those under `library/`; `scripts/verify.sh spec` fails when no
+file under `library/` was checked. Its
 manifests are the files that the descriptor's `manifests` selects — a listed file, or every
 `.yaml` and `.yml` file under a listed directory — or, without `manifests`, every such file
 of the package except the descriptor. Every package is checked as a whole:
@@ -423,7 +427,7 @@ of the package except the descriptor. Every package is checked as a whole:
   against the entry `lockfile` (`PGE010`); it names the package of its descriptor, pins
   exactly the packages of the dependency graph, each at a version in the range of every
   direct dependency (`PGE012`), and every package it pins is a package under
-  `examples/packages/` of that version (`PGE011`) whose package digest is the one recorded
+  `examples/packages/` or `library/` of that version (`PGE011`) whose package digest is the one recorded
   (`PGE014`);
 - the `references` of the lockfile are exactly the references that the manifests of the
   packages of the graph, the package itself included, make to a manifest of another
@@ -446,7 +450,7 @@ Every reference of the package resolves (`PGE011`, at the reference):
   can see, of a kind the position allows and of a version in the range, by the grammar and
   meaning of ranges in [docs/manifests/common.md](../docs/manifests/common.md#version-ranges).
   A manifest sees every manifest of its own package and the exported manifests of the
-  packages under `examples/packages/` that its package depends on directly, as
+  packages under `examples/packages/` and `library/` that its package depends on directly, as
   [docs/manifests/package.md](../docs/manifests/package.md#exports-and-resolution-of-references)
   defines; a name that only a dependency's private manifest has is reported as not
   exported. A reference that matches manifests of more than one kind, or that manifests of

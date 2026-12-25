@@ -1,0 +1,27 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: fuzzy-match
+  version: "0.1.0"
+  description: "A deterministic metric of the standard library, defined in metrics.md."
+spec:
+  description: "Scores how close the output of the run is to the expected output of the case, as text: one less the Levenshtein distance over Unicode code points divided by the length of the longer text, 1 for two empty texts. A string is its own text; any other value is its canonical JSON. Scores 0 when the case expects nothing and when the run failed. The score is the exact value cut to six decimal places toward zero."
+  input: {}
+  output:
+    type: object
+    properties:
+      score:
+        description: "The score of the case, from 0 to 1, where 1 is the best."
+        type: number
+        minimum: 0
+        maximum: 1
+    required:
+      - score
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: remote
+    adapter: std/metric
+    endpoint: "https://processgrid.ai/spec/library/std/metrics.md#fuzzy-match"
+    configuration:
+      metric: fuzzy-match

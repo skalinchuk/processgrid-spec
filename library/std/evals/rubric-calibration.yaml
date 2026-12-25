@@ -1,0 +1,16 @@
+apiVersion: processgrid/v1alpha1
+kind: EvalSuite
+metadata:
+  name: rubric-calibration
+  description: How often the judge rubric puts a hand-labelled case into the band of its label.
+spec:
+  target:
+    kind: process
+    uses: calibrate-rubric@^0.1
+  dataset:
+    file: "../calibration/rubric.jsonl"
+  metrics:
+    band-agreement:
+      class: deterministic
+      uses: exact-match@^0.1
+      threshold: 0.8

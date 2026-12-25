@@ -1,0 +1,29 @@
+apiVersion: processgrid/v1alpha1
+kind: Process
+metadata:
+  name: calibrate-tone
+  version: "0.1.0"
+  description: "Runs the judge tone on one labelled case and returns the band of its score, for its calibration suite."
+spec:
+  input:
+    "$ref": "../types/judges.schema.json#/$defs/ToneInput"
+  output:
+    type: object
+    properties:
+      band:
+        description: "The band of the score of the judge: `low` below 0.4, `medium` from 0.4 to below 0.7, `high` from 0.7."
+        type: string
+    required:
+      - band
+    additionalProperties: false
+  start: judge
+  steps:
+    judge:
+      kind: skill
+      uses: tone@^0.1
+      with: "${ input }"
+      next: done
+    done:
+      kind: end
+      output:
+        band: "${ steps.judge.output.score >= 0.7 ? 'high' : (steps.judge.output.score >= 0.4 ? 'medium' : 'low') }"

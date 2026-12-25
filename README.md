@@ -61,6 +61,7 @@ These one-line descriptions are informative. The schema and the semantics of eac
 | [`api/`](api/README.md) | The control API: the HTTP contract a host of an engine exposes, as an OpenAPI 3.1.1 document. |
 | [`benchmarks/`](benchmarks/README.md) | Authoring benchmarks for AI models. |
 | [`examples/`](examples/README.md) | Valid and invalid example manifests for each schema, and a complete worked package in [`examples/packages/`](examples/packages/sample-reception/README.md). |
+| [`library/`](library/README.md) | The standard library of metrics and judges for evaluation suites, a package with its own version. Informative. |
 | [`rfcs/`](rfcs/README.md) | Proposals for changes to the specification. |
 | [`docs/`](docs/README.md) | Conventions and explanatory chapters. |
 | [`tools/`](tools/README.md), [`scripts/`](scripts/README.md) | The checking tool (`pgspec`) and the scripts that run it. |

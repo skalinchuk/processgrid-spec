@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: rubric
+  version: "0.1.0"
+  description: "A judge of the standard library: a model-judged metric."
+spec:
+  description: "Asks a model how well the answer meets the criteria of the rubric the input of the case gives, and returns a score from 0 to 1 with an explanation: the share of the criteria met."
+  input:
+    "$ref": "../types/judges.schema.json#/$defs/RubricInput"
+  output:
+    "$ref": "../types/judges.schema.json#/$defs/Verdict"
+  effects:
+    - model.invoke
+  connections:
+    judge: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: judge
+      parameters:
+        temperature: 0
+    template:
+      file: "../prompts/rubric.md"
+    variables:
+      question: "${ input.case.input.question }"
+      rubric: "${ input.case.input.rubric }"
+      answer: "${ input.observation.output.answer }"

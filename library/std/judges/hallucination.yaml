@@ -1,0 +1,28 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: hallucination
+  version: "0.1.0"
+  description: "A judge of the standard library: a model-judged metric."
+spec:
+  description: "Asks a model whether the answer states facts that the reference answer of the case contradicts or that neither the question nor the reference gives, and returns a score from 0 to 1 with an explanation: 1 when it states none."
+  input:
+    "$ref": "../types/judges.schema.json#/$defs/HallucinationInput"
+  output:
+    "$ref": "../types/judges.schema.json#/$defs/Verdict"
+  effects:
+    - model.invoke
+  connections:
+    judge: model-provider
+  implementation:
+    kind: prompt
+    model:
+      connection: judge
+      parameters:
+        temperature: 0
+    template:
+      file: "../prompts/hallucination.md"
+    variables:
+      question: "${ input.case.input.question }"
+      reference: "${ input.case.expected.answer }"
+      answer: "${ input.observation.output.answer }"

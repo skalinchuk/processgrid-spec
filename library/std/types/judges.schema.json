@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Judges of the standard library",
+  "description": "The input and the output types of the judges of the standard library. Each input type is the part of the input of a metric that the judge reads: the question, the context, the rubric, the tone, the reference answer and the answer, each a string. A suite can use a judge for a target whose input and output types have these members; the types of the target need not be closed or have no other members. The output of every judge is a verdict.",
+  "$defs": {
+    "Verdict": {
+      "description": "The answer of a judge for one case: a score from 0 to 1, where 1 is the best, and the reason for it in one or two sentences.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "description": "The score of the case, from 0 to 1, where 1 is the best.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "explanation": {
+          "description": "Why the case got its score, in one or two sentences; recorded and not interpreted.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "score",
+        "explanation"
+      ],
+      "additionalProperties": false
+    },
+    "RelevancyInput": {
+      "description": "What the judge `answer-relevancy` reads: the question and the answer.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "description": "The record of the case, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "input": {
+              "description": "The input of the target, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "question": {
+                  "description": "The question or the task the target was given.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": true
+        },
+        "observation": {
+          "description": "What was observed when the target ran for the case. `output` is left out when the run failed; the judge then sees an empty answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The output of the run, of which the judge reads the answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "answer": {
+                  "description": "The answer the target gave.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "case",
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "FaithfulnessInput": {
+      "description": "What the judge `faithfulness` reads: the question, the context given to the target and the answer.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "description": "The record of the case, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "input": {
+              "description": "The input of the target, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "question": {
+                  "description": "The question or the task the target was given.",
+                  "type": "string"
+                },
+                "context": {
+                  "description": "The source material the target was given to answer from, such as the passages a retrieval step found.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question",
+                "context"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": true
+        },
+        "observation": {
+          "description": "What was observed when the target ran for the case. `output` is left out when the run failed; the judge then sees an empty answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The output of the run, of which the judge reads the answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "answer": {
+                  "description": "The answer the target gave.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "case",
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "RubricInput": {
+      "description": "What the judge `rubric` reads: the question, the rubric and the answer.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "description": "The record of the case, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "input": {
+              "description": "The input of the target, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "question": {
+                  "description": "The question or the task the target was given.",
+                  "type": "string"
+                },
+                "rubric": {
+                  "description": "The criteria a good answer meets, as text.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question",
+                "rubric"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": true
+        },
+        "observation": {
+          "description": "What was observed when the target ran for the case. `output` is left out when the run failed; the judge then sees an empty answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The output of the run, of which the judge reads the answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "answer": {
+                  "description": "The answer the target gave.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "case",
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "HallucinationInput": {
+      "description": "What the judge `hallucination` reads: the question, the reference answer of the case and the answer.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "description": "The record of the case, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "input": {
+              "description": "The input of the target, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "question": {
+                  "description": "The question or the task the target was given.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question"
+              ],
+              "additionalProperties": true
+            },
+            "expected": {
+              "description": "The expected output of the target, of which the judge reads the reference answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "answer": {
+                  "description": "A reference answer that is known to be correct.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": true
+        },
+        "observation": {
+          "description": "What was observed when the target ran for the case. `output` is left out when the run failed; the judge then sees an empty answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The output of the run, of which the judge reads the answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "answer": {
+                  "description": "The answer the target gave.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "case",
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "ToneInput": {
+      "description": "What the judge `tone` reads: the tone asked for, when the input gives one, and the answer.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "description": "The record of the case, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "input": {
+              "description": "The input of the target, of which the judge reads the members below. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "tone": {
+                  "description": "The tone the answer should have, such as `formal and courteous`. When it is left out, the judge uses a courteous, professional and plain tone.",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": true
+        },
+        "observation": {
+          "description": "What was observed when the target ran for the case. `output` is left out when the run failed; the judge then sees an empty answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The output of the run, of which the judge reads the answer. It is open, so that the input of a metric for any target whose types have these members can be given to the judge.",
+              "type": "object",
+              "properties": {
+                "answer": {
+                  "description": "The answer the target gave.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "case",
+        "observation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

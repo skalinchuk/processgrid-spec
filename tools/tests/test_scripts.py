@@ -596,6 +596,10 @@ def spec_without_cases(checkout: Checkout) -> None:
     checkout.remove("conformance/selftest/**/*.yaml", "conformance/cases/**/*.yaml")
 
 
+def spec_without_library(checkout: Checkout) -> None:
+    checkout.remove("library/**/*")
+
+
 def spec_without_invalid_examples(checkout: Checkout) -> None:
     checkout.remove("examples/invalid/**/*.json", "examples/invalid/**/*.yaml")
 
@@ -667,6 +671,7 @@ EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("spec", empty_spec, "nothing to check: 0 schemas"),
     ("spec", spec_without_cases, "nothing to check: 0 cases"),
     ("spec", spec_without_invalid_examples, "nothing to check: 0 invalid examples"),
+    ("spec", spec_without_library, "nothing to check: 0 library files"),
     ("shell", empty_shell, "no scripts found under scripts/"),
     ("workflows", empty_workflows, ".github/workflows/ci.yml is missing"),
     ("workflows", missing_workflow_directory, ".github/workflows/ci.yml is missing"),
