@@ -15,6 +15,7 @@ from typing import Any, cast
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 from pgspec.api import (
+    API_AREA,
     ERRORS_REF,
     HTTP_CASES,
     INDEPENDENT_HTTP,
@@ -444,11 +445,26 @@ def _response_findings(contract: Contract, exchange: _Exchange) -> list[Finding]
         message, at = problem
         return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + at)]
     if not isinstance(body, dict):
+        if status >= _ERROR_STATUS:
+            message = (
+                f"the error response {label} expects no diagnostic of severity `error`, which "
+                "every error body holds (api/README.md, Errors)"
+            )
+            return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where)]
         return []
     media = _mapping_of(content.get(JSON_MEDIA))
     schema_pointer = f"{base}/content/{_pointer_token(JSON_MEDIA)}/schema"
-    place = _Expected(path, where, label, schema_pointer, status, media)
+    place = _Expected(
+        path, where, label, schema_pointer, status, media, _request_manifests(exchange.request)
+    )
     return _body_findings(contract, place, body)
+
+
+def _request_manifests(request: dict[str, JsonValue]) -> frozenset[str]:
+    """The names of the manifests a request body gives, under `manifests`."""
+    body = request.get("body")
+    manifests = body.get("manifests") if isinstance(body, dict) else None
+    return frozenset(manifests) if isinstance(manifests, dict) else frozenset()
 
 
 def _media_problem(
@@ -485,6 +501,8 @@ class _Expected:
     status: int
     # The media type object of the declared JSON body.
     media: dict[str, JsonValue]
+    # The names of the manifests of the request body, which a `source` may name.
+    manifests: frozenset[str] = frozenset()
 
 
 def _body_findings(
@@ -500,8 +518,12 @@ def _body_findings(
         findings.append(Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
 
     if match == "equal":
-        for problem in contract.errors(schema_pointer, body.get("value")):
+        problems = contract.errors(schema_pointer, body.get("value"))
+        for problem in problems:
             finding(f"the body does not validate against {label}: {problem}", where + "/body/value")
+        value = body.get("value")
+        if place.status >= _ERROR_STATUS and not problems and isinstance(value, dict):
+            findings.extend(_error_findings(contract, place, value.get("diagnostics"), "value"))
     elif match == "diagnostics":
         schema = place.media.get("schema")
         if not isinstance(schema, dict) or schema.get("$ref") != ERRORS_REF:
@@ -518,7 +540,7 @@ def _body_findings(
         ]
         for problem in contract.errors(schema_pointer, {"diagnostics": diagnostics}):
             finding(f"the diagnostics do not form an error body: {problem}", where + "/body")
-        findings.extend(_catalogue_findings(contract, place, listed))
+        findings.extend(_error_findings(contract, place, listed, None))
     elif match == "schema":
         findings.extend(_schema_matcher_findings(contract, place, body))
     return findings
@@ -553,34 +575,84 @@ def _schema_matcher_findings(
             f"the example does not validate against the schema of the matcher: {problem}",
             where + "/body/schema",
         )
-    for problem in contract.errors(place.schema_pointer, example):
+    declared = contract.errors(place.schema_pointer, example)
+    for problem in declared:
         finding(
             f"the example does not validate against {label}: {problem}", where + "/body/example"
         )
+    if place.status >= _ERROR_STATUS and not declared and isinstance(example, dict):
+        listed = example.get("diagnostics")
+        findings.extend(_error_findings(contract, place, listed, "example"))
+        # The matcher must require an error itself: the declared error body requires a
+        # diagnostic, not its severity, so the example with every error made a warning must
+        # fail the matcher.
+        weakened: dict[str, JsonValue] = dict(example)
+        weakened["diagnostics"] = [
+            {**item, "severity": "warning"} if item.get("severity") == "error" else item
+            for item in _objects(listed)
+        ]
+        if not schema_errors(schema, weakened):
+            message = "the `schema` matcher of an error response requires no error diagnostic"
+            finding(message, where + "/body/schema")
     return findings
 
 
-def _catalogue_findings(contract: Contract, place: _Expected, listed: JsonValue) -> list[Finding]:
-    """Each code of the control API under the status, and at the pointer, its catalogue fixes."""
+# A response with this status or a higher one is an error, whose body is `Errors`.
+_ERROR_STATUS = 400
+
+
+def _error_findings(
+    contract: Contract, place: _Expected, listed: JsonValue, member: str | None
+) -> list[Finding]:
+    """The diagnostics an error response expects, against the catalogue of diagnostic codes.
+
+    ``member`` is where in the body matcher the diagnostics are: under `value` of an `equal`
+    matcher, under `example` of a `schema` matcher, or the `diagnostics` of a `diagnostics`
+    matcher when it is ``None``. Whatever the matcher, every diagnostic has a code of the
+    registry with the severity the registry gives it; a code of the control API has no
+    `source`, and the status and the pointer its catalogue gives it; a `source` names a
+    manifest of the request body; and at least one diagnostic has the severity `error`,
+    which every error body holds (api/README.md, Errors).
+    """
+    inner = f"/{member}" if member else ""
+    base = f"{place.where}/body{inner}/diagnostics"
     findings: list[Finding] = []
-    for index, item in enumerate(listed if isinstance(listed, list) else []):
-        code = item.get("code") if isinstance(item, dict) else None
-        if not isinstance(item, dict) or not isinstance(code, str):
+
+    def finding(message: str, pointer: str) -> None:
+        findings.append(Finding(place.path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
+
+    errors = 0
+    for index, item in enumerate(_objects(listed)):
+        code = item.get("code")
+        if not isinstance(code, str):
             continue
+        where = f"{base}/{index}"
+        registered = contract.severities.get(code)
+        if registered is None:
+            finding(f"{code} is no code of the registry of diagnostic codes", where + "/code")
+        given = item.get("severity")
+        if isinstance(given, str) and registered is not None and given != registered:
+            finding(f"{code} has the severity {registered!r}, not {given!r}", where + "/severity")
+        if (given if isinstance(given, str) else registered) == "error":
+            errors += 1
+        source = item.get("source")
+        if code.startswith(API_AREA) and source is not None:
+            message = f"{code} is about the request, not a manifest: it has no `source`"
+            finding(message, where + "/source")
+        elif isinstance(source, str) and source not in place.manifests:
+            finding(f"`source` {source!r} names no manifest of the request body", where + "/source")
         status, pointer = contract.code_status(code)
-        where = f"{place.where}/body/diagnostics/{index}"
         if status is not None and status != place.status:
             message = f"{code} is answered with {status}, not {place.status} (api/README.md)"
-            findings.append(
-                Finding(place.path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/code")
-            )
-        if pointer is not None and "source" not in item and item.get("pointer") != pointer:
+            finding(message, where + "/code")
+        if pointer is not None and item.get("pointer") != pointer:
             message = (
                 f"{code} is reported at {pointer!r}, not {item.get('pointer')!r} (api/README.md)"
             )
-            findings.append(
-                Finding(place.path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/pointer")
-            )
+            finding(message, where + "/pointer")
+    if errors == 0:
+        message = f"the error response {place.label} expects no diagnostic of severity `error`"
+        finding(message, base)
     return findings
 
 

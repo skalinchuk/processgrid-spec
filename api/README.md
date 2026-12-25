@@ -176,7 +176,7 @@ The codes of the area `A` report a request to the control API that a host cannot
 | <a id="pga011"></a>`PGA011` | error | 401 | Request is not authenticated | `/headers`. |
 | <a id="pga012"></a>`PGA012` | error | 403 | Request is not authorised | `""`, the whole request. |
 
-The [registry of diagnostic codes](../schemas/common/diagnostic-codes.json) gives the status of each code, and its pointer where the table fixes one, in machine-readable form; a test of the checker keeps the two in step, and the checker requires every expected diagnostic of an http case with a code of this area to have that status and that pointer.
+The [registry of diagnostic codes](../schemas/common/diagnostic-codes.json) gives the status of each code, and its pointer where the table fixes one, in machine-readable form; a test of the checker keeps the two in step, and the checker requires every diagnostic that an http case expects with a code of this area, whatever matcher it is in, to have that status and that pointer, the severity `error` and no `source` ([the case format](../conformance/README.md#http)).
 
 The other errors of the control API are reported with the codes of the rules they break: the areas `S` for a schema violation and `V` for `PGV059`, `PGV061`, `PGV062` and `PGV063`.
 

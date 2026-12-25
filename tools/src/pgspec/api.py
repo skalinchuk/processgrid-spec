@@ -96,6 +96,9 @@ class Contract:
     _registry: Any = None
     # The entries of the codes of the control API in the registry of diagnostic codes.
     codes: dict[str, dict[str, JsonValue]] = field(default_factory=dict[str, dict[str, JsonValue]])
+    # The severity of every code of the registry, of every area: the catalogue an expected
+    # diagnostic of an http case is checked against.
+    severities: dict[str, str] = field(default_factory=dict[str, str])
 
     def code_status(self, code: str) -> tuple[int | None, str | None]:
         """The status a code of the control API is answered with, and its fixed pointer."""
@@ -645,23 +648,30 @@ def load_contract(root: Path, files: list[str]) -> tuple[Contract | None, list[F
         return None, [error.finding(CONTRACT_PATH)]
     if not isinstance(document, dict):
         return None, [Finding(CONTRACT_PATH, Code.API_MISSING, "the contract is not an object")]
-    return Contract(document, operations_of(document), codes=_api_codes(root, files)), []
+    registry = _registry_codes(root, files)
+    api_codes = {
+        code: entry
+        for code, entry in registry.items()
+        if code.startswith(API_AREA) and "status" in entry
+    }
+    severities = {
+        code: severity
+        for code, entry in registry.items()
+        if isinstance(severity := entry.get("severity"), str)
+    }
+    return Contract(document, operations_of(document), codes=api_codes, severities=severities), []
 
 
-def _api_codes(root: Path, files: list[str]) -> dict[str, dict[str, JsonValue]]:
-    """The entries of the codes of the control API that give a status, from the registry."""
+def _registry_codes(root: Path, files: list[str]) -> dict[str, dict[str, JsonValue]]:
+    """The entries of every code of the registry of diagnostic codes, by code."""
     if REGISTRY_PATH not in files:
         return {}
     try:
         registry = load_document(root / REGISTRY_PATH)
     except DocumentError:
         return {}
-    codes = _mapping(registry).get("codes") if isinstance(registry, dict) else None
-    return {
-        code: entry
-        for code, entry in _mapping(codes).items()
-        if code.startswith(API_AREA) and isinstance(entry, dict) and "status" in entry
-    }
+    codes = _mapping(registry).get("codes")
+    return {code: entry for code, entry in _mapping(codes).items() if isinstance(entry, dict)}
 
 
 def lint_contract(root: Path, contract: Contract) -> list[Finding]:

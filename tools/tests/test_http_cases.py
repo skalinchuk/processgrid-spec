@@ -374,6 +374,49 @@ def signature_failure_of_an_authenticated_operation(case: Case) -> None:
     }
 
 
+def first_diagnostic(case: Case) -> dict[str, Any]:
+    return cast("dict[str, Any]", first_response(case)["body"]["diagnostics"][0])
+
+
+def api_code_with_a_source(case: Case) -> None:
+    # A source made the check skip the pointer PGA011 has; a code of the area A has none.
+    first_diagnostic(case)["source"] = "ghost.yaml"
+    first_diagnostic(case)["pointer"] = "/spec"
+
+
+def api_code_with_another_severity(case: Case) -> None:
+    # PGA011 is an error; as a warning, the body also holds no diagnostic of severity error.
+    first_diagnostic(case)["severity"] = "warning"
+
+
+def api_code_of_another_status_in_an_equal_body(case: Case) -> None:
+    # A complete PGA011, answered with 401, under the 404 of a version that does not exist.
+    diagnostic = {"code": "PGA011", "severity": "error", "pointer": "/headers", "message": "No."}
+    first_response(case)["body"] = {"match": "equal", "value": {"diagnostics": [diagnostic]}}
+
+
+def warning_only_in_an_equal_body(case: Case) -> None:
+    diagnostic = {"code": "PGV024", "severity": "warning", "pointer": "/path/kind", "message": "?"}
+    first_response(case)["body"] = {"match": "equal", "value": {"diagnostics": [diagnostic]}}
+
+
+def warning_only_in_a_diagnostics_body(case: Case) -> None:
+    first_response(case)["body"]["diagnostics"] = [{"code": "PGV024", "pointer": "/path/kind"}]
+
+
+def code_outside_the_registry(case: Case) -> None:
+    first_diagnostic(case)["code"] = "PGA099"
+    first_diagnostic(case)["severity"] = "error"
+
+
+def source_of_no_manifest_of_the_request(case: Case) -> None:
+    first_diagnostic(case)["source"] = "processes/ghost.yaml"
+
+
+def error_without_a_body(case: Case) -> None:
+    del first_response(case)["body"]
+
+
 Seed = Callable[[Case], None]
 SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
@@ -430,8 +473,17 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("call-api-trigger-async", schema_without_an_example, ["PGC013"]),
     ("call-api-trigger-streaming", json_matcher_on_an_event_stream, ["PGC013"]),
     ("get-version", media_type_the_response_does_not_declare, ["PGC013"]),
+    ("get-version-not-authenticated", api_code_with_a_source, ["PGC013", "PGC013"]),
+    ("get-version-not-authenticated", api_code_with_another_severity, ["PGC013", "PGC013"]),
+    ("get-version-does-not-exist", api_code_of_another_status_in_an_equal_body, ["PGC013"]),
+    ("get-version-does-not-exist", warning_only_in_an_equal_body, ["PGC013"]),
+    ("get-version-does-not-exist", warning_only_in_a_diagnostics_body, ["PGC013"]),
+    ("get-version-does-not-exist", code_outside_the_registry, ["PGC013"]),
+    ("get-version-does-not-exist", error_without_a_body, ["PGC013"]),
+    ("apply-manifests-same-version-other-digest", source_of_no_manifest_of_the_request, ["PGC013"]),
     ("call-api-trigger-streaming", diagnostics_without_a_body, ["PGC013"]),
-    ("get-version-does-not-exist", invalid_diagnostic_code, ["PGC013"]),
+    # A code that is not a code: the error body is invalid, and holds no diagnostic of the registry.
+    ("get-version-does-not-exist", invalid_diagnostic_code, ["PGC013", "PGC013"]),
     ("deliver-webhook-signed-starts-a-run", secret_store_removed, ["PGC014"]),
     ("deliver-webhook-signed-starts-a-run", secret_store_removed_with_secrets_only, ["PGC014"]),
     ("deliver-webhook-without-signature", secret_store_removed, ["PGC014"]),
@@ -696,6 +748,43 @@ def test_a_secret_outside_the_prefix_of_a_shared_store_is_no_finding(contract: C
     case = committed("deliver-webhook-signed-starts-a-run")
     staging_store(case)["secretStore"]["prefix"] = "lab/staging"
     assert codes_of(contract, case) == []
+
+
+def matcher_without_the_severity(case: Case) -> None:
+    # The matcher requires a diagnostic at /query/cursor, but no longer one of severity error.
+    contains = first_response(case)["body"]["schema"]["properties"]["diagnostics"]["contains"]
+    del contains["properties"]["severity"]
+    contains["required"].remove("severity")
+
+
+INDEPENDENT_SEEDS: list[tuple[str, Seed, list[str]]] = [
+    ("not-authenticated", api_code_with_a_source, ["PGC013", "PGC013"]),
+    ("not-authenticated", api_code_with_another_severity, ["PGC013", "PGC013"]),
+    ("list-versions-forged-cursor", matcher_without_the_severity, ["PGC013"]),
+    ("list-versions-forged-cursor", error_without_a_body, ["PGC013"]),
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "seed", "expected"),
+    INDEPENDENT_SEEDS,
+    ids=[f"{name}-{seed.__name__}" for name, seed, _ in INDEPENDENT_SEEDS],
+)
+def test_each_seeded_error_expectation_of_an_independent_sequence_is_reported(
+    tmp_path: Path, contract: Contract, name: str, seed: Seed, expected: list[str]
+) -> None:
+    case = independent(name)
+    path = INDEPENDENT_HTTP + f"http-independent-{name}.yaml"
+    (tmp_path / INDEPENDENT_HTTP).mkdir(parents=True)
+    (tmp_path / path).write_text(json.dumps(case), encoding="utf-8")
+    findings, _sequences, _requests = check_independent_sequences(tmp_path, [path], contract)
+    assert findings == []
+    seed(case)
+    (tmp_path / path).write_text(json.dumps(case), encoding="utf-8")
+    findings, _sequences, _requests = check_independent_sequences(tmp_path, [path], contract)
+    found = sorted(finding.code.value for finding in findings)
+    print(f"{len(found)} findings for {seed.__name__} in {name}")  # noqa: T201 - the count
+    assert found == expected
 
 
 @pytest.mark.parametrize(
