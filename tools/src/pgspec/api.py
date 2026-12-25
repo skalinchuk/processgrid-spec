@@ -26,14 +26,14 @@ from typing import Any, cast
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
 from jsonschema.exceptions import ValidationError
-from referencing import Resource
+from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
 from pgspec.config import CASE_SUITE_ROOT, SPEC_BASE_URI
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
-from pgspec.schemas import ExactValidator, SchemaSet, normalise_schema
+from pgspec.schemas import ExactValidator, SchemaSet, normalise_schema, validation_errors
 
 CONTRACT_PATH = "api/control-api.openapi.yaml"
 # The registry of diagnostic codes: it gives the status, and where it is fixed the pointer, of
@@ -166,9 +166,44 @@ class Contract:
             format_checker=ExactValidator.FORMAT_CHECKER,
         )
         try:
-            return list(validator.iter_errors(cast("Any", instance)))
+            return validation_errors(validator, instance)
         except Unresolvable as error:
             return f"unresolvable reference: {error}"
+
+
+def schema_problems(schema: JsonValue) -> list[str]:
+    """Why ``schema`` is not a JSON Schema 2020-12 object, or nothing when it is one."""
+    if not isinstance(schema, dict):
+        return ["the schema is not an object"]
+    meta = ExactValidator(ExactValidator.META_SCHEMA, registry=Registry())
+    return [
+        f"not a JSON Schema 2020-12: {error.message}"
+        for error in validation_errors(meta, schema)[:1]
+    ]
+
+
+def schema_errors(schema: JsonValue, instance: JsonValue) -> list[str]:
+    """Validate ``instance`` against a schema that a case writes, such as a `schema` matcher.
+
+    The schema stands alone: a reference to anything but a place inside it does not
+    resolve, and is an error, as is a schema that is not valid JSON Schema 2020-12.
+    """
+    problems = schema_problems(schema)
+    if problems or not isinstance(schema, dict):
+        return problems
+    validator = ExactValidator(
+        normalise_schema(schema), registry=Registry(), format_checker=ExactValidator.FORMAT_CHECKER
+    )
+    try:
+        found = validation_errors(validator, instance)
+    except Unresolvable as error:
+        return [f"unresolvable reference: {error}"]
+    except RecursionError:
+        return ["the references of the schema never end"]
+    if not found:
+        return []
+    worst = min(found, key=lambda error: (len(error.absolute_path), error.message))
+    return [f"{worst.message} (at {pointer_of(list(worst.absolute_path))!r})"]
 
 
 def request_segments(target: str) -> list[str] | None:

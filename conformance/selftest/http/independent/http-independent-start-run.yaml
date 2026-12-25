@@ -103,6 +103,16 @@ expect:
             - state
             - startedAt
           additionalProperties: false
+        example:
+          runId: run-0101
+          process:
+            package: lab-tools
+            name: label-sample
+            version: "1.0.0"
+            digest: "sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4"
+          environment: staging
+          state: running
+          startedAt: "2026-03-01T12:00:00Z"
     - status: 200
       headers:
         content-type: application/json
@@ -147,3 +157,14 @@ expect:
           required:
             - items
           additionalProperties: false
+        example:
+          items:
+            - runId: run-0101
+              process:
+                package: lab-tools
+                name: label-sample
+                version: "1.0.0"
+                digest: "sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4"
+              environment: staging
+              state: running
+              startedAt: "2026-03-01T12:00:00Z"

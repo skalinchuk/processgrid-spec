@@ -388,3 +388,11 @@ expect:
           required:
             - valid
             - diagnostics
+        example:
+          valid: false
+          diagnostics:
+            - code: PGV030
+              pointer: "/spec/steps/review/next"
+              source: processes/sample-intake.yaml
+              message: The step names a next step that does not exist.
+              severity: error

@@ -669,6 +669,15 @@ expect:
           required:
             - applied
             - diagnostics
+        example:
+          applied:
+            - source: processes/sample-intake.yaml
+              version: "1.6.0"
+              digest: "sha256:2f166c302ab7c5c45f72ff08207067b3ca8f4566120dba5b2de6197c6a8dc8e0"
+              state: draft
+              kind: Process
+              name: sample-intake
+          diagnostics: []
     - status: 200
       body:
         match: schema
@@ -685,3 +694,53 @@ expect:
             - version
             - digest
             - state
+        example:
+          version: "1.6.0"
+          digest: "sha256:2f166c302ab7c5c45f72ff08207067b3ca8f4566120dba5b2de6197c6a8dc8e0"
+          state: draft
+          kind: Process
+          manifest:
+            apiVersion: processgrid/v1alpha1
+            kind: Process
+            metadata:
+              name: sample-intake
+              version: "1.6.0"
+            spec:
+              input:
+                type: object
+                properties:
+                  sampleId:
+                    type: string
+                required:
+                  - sampleId
+                additionalProperties: false
+              output:
+                type: object
+                properties:
+                  approved:
+                    type: boolean
+                required:
+                  - approved
+                additionalProperties: false
+              start: review
+              steps:
+                review:
+                  kind: human
+                  title: "Review sample ${ input.sampleId }"
+                  form:
+                    type: object
+                    properties:
+                      approved:
+                        type: boolean
+                    required:
+                      - approved
+                    additionalProperties: false
+                  assignees:
+                    - "user:avery.lab"
+                    - "user:robin.lab"
+                  next: done
+                done:
+                  kind: end
+                  output:
+                    approved: "${ steps.review.output.approved }"
+          name: sample-intake

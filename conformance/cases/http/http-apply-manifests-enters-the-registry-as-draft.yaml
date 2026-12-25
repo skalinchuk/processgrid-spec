@@ -388,3 +388,12 @@ expect:
           required:
             - applied
             - diagnostics
+        example:
+          applied:
+            - source: processes/quick-label.yaml
+              kind: Process
+              name: quick-label
+              version: "1.1.0"
+              digest: "sha256:388a916488eedd5934254a57e722c17e29ac0f3f9373da4e701538c854f89baf"
+              state: draft
+          diagnostics: []

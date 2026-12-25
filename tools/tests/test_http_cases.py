@@ -229,7 +229,52 @@ def invalid_diagnostic_code(case: Case) -> None:
 
 
 def invalid_schema(case: Case) -> None:
-    first_response(case)["body"] = {"match": "schema", "schema": {"type": "fictional"}}
+    value = first_response(case)["body"]["value"]
+    first_response(case)["body"] = {
+        "match": "schema",
+        "schema": {"type": "fictional"},
+        "example": value,
+    }
+
+
+def schema_of_another_type(case: Case) -> None:
+    # The operation answers with an object; the example, an object, fails the matcher.
+    first_response(case)["body"]["schema"] = {"type": "string"}
+
+
+def schema_and_example_of_another_type(case: Case) -> None:
+    # Matcher and example agree with each other, and neither with the declared response.
+    first_response(case)["body"]["schema"] = {"type": "string"}
+    first_response(case)["body"]["example"] = "run-0101"
+
+
+def schema_with_a_broken_reference(case: Case) -> None:
+    first_response(case)["body"]["schema"] = {"$ref": "#/$defs/missing"}
+
+
+def schema_with_a_reference_outside_it(case: Case) -> None:
+    first_response(case)["body"]["schema"] = {"$ref": "run-summary.schema.json"}
+
+
+def example_without_a_required_member(case: Case) -> None:
+    # RunSummary requires `environment` and `startedAt`, which the matcher leaves unchecked.
+    example = first_response(case)["body"]["example"]
+    del example["environment"]
+    del example["startedAt"]
+
+
+def schema_without_an_example(case: Case) -> None:
+    del first_response(case)["body"]["example"]
+
+
+def json_matcher_on_an_event_stream(case: Case) -> None:
+    # The value is a valid JSON body of the operation, but the response is an event stream.
+    value = {"runId": "run-0101", "state": "completed", "output": {"labelId": "S-000303"}}
+    first_response(case)["body"] = {"match": "equal", "value": value}
+
+
+def media_type_the_response_does_not_declare(case: Case) -> None:
+    first_response(case)["headers"] = {"content-type": "text/event-stream"}
 
 
 def fewer_responses(case: Case) -> None:
@@ -377,6 +422,14 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("get-version", equal_body_of_an_error, ["PGC013"]),
     ("get-version", diagnostics_of_a_success, ["PGC013"]),
     ("get-version", invalid_schema, ["PGC013"]),
+    ("call-api-trigger-async", schema_of_another_type, ["PGC013"]),
+    ("call-api-trigger-async", schema_and_example_of_another_type, ["PGC013"]),
+    ("call-api-trigger-async", schema_with_a_broken_reference, ["PGC013"]),
+    ("call-api-trigger-async", schema_with_a_reference_outside_it, ["PGC013"]),
+    ("call-api-trigger-async", example_without_a_required_member, ["PGC013"]),
+    ("call-api-trigger-async", schema_without_an_example, ["PGC013"]),
+    ("call-api-trigger-streaming", json_matcher_on_an_event_stream, ["PGC013"]),
+    ("get-version", media_type_the_response_does_not_declare, ["PGC013"]),
     ("call-api-trigger-streaming", diagnostics_without_a_body, ["PGC013"]),
     ("get-version-does-not-exist", invalid_diagnostic_code, ["PGC013"]),
     ("deliver-webhook-signed-starts-a-run", secret_store_removed, ["PGC014"]),

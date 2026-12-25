@@ -14,9 +14,6 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from jsonschema import Draft202012Validator
-from jsonschema.exceptions import SchemaError
-
 from pgspec.api import (
     ERRORS_REF,
     HTTP_CASES,
@@ -26,6 +23,8 @@ from pgspec.api import (
     Operation,
     dereferenced,
     request_segments,
+    schema_errors,
+    schema_problems,
 )
 from pgspec.config import DATA_SUFFIXES
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
@@ -403,38 +402,76 @@ def _declared_response(operation: Operation, status: int) -> str | None:
     return None
 
 
-def _response_findings(
-    contract: Contract,
-    path: str,
-    position: int,
-    operation: Operation,
-    response: dict[str, JsonValue],
-) -> list[Finding]:
-    where = f"/expect/responses/{position}"
+def _media_type(value: JsonValue) -> str | None:
+    """The media type a `content-type` header field names, without its parameters."""
+    return value.split(";")[0].strip().lower() if isinstance(value, str) else None
+
+
+def _pointer_token(text: str) -> str:
+    """``text`` as one token of a JSON pointer (RFC 6901)."""
+    return text.replace("~", "~0").replace("/", "~1")
+
+
+def _response_findings(contract: Contract, exchange: _Exchange) -> list[Finding]:
+    """The expected response against the response its operation declares for its status.
+
+    The declared response, for the media type the response is expected to have, is what a
+    runner validates every actual response against before it applies the matchers of the
+    case (conformance/README.md, http): an expectation that contradicts it can never pass.
+    """
+    path, operation, response = exchange.path, exchange.operation, exchange.response
+    if response is None:
+        return []
+    where = f"/expect/responses/{exchange.position}"
     status = response.get("status")
-    key = _declared_response(operation, int(status)) if isinstance(status, int) else None
-    if key is None:
+    key = _declared_response(operation, status) if isinstance(status, int) else None
+    if key is None or not isinstance(status, int):
         message = f"{operation.operation_id} declares no response {status}"
         return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/status")]
-    declared = dereferenced(
-        contract.document, cast("dict[str, Any]", operation.document["responses"])[key]
-    )
-    content = declared.get("content") if isinstance(declared, dict) else None
-    body = response.get("body")
-    if not isinstance(body, dict):
-        return []
-    if not isinstance(content, dict) or not content:
-        message = f"the response {key} of {operation.operation_id} has no body to compare"
-        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")]
-    raw = cast("dict[str, JsonValue]", operation.document["responses"])[key]
-    if isinstance(raw, dict) and "$ref" in raw:
-        base = str(raw["$ref"])[1:]
+    responses = _mapping_of(operation.document.get("responses"))
+    written = responses.get(key)
+    declared = dereferenced(contract.document, written)
+    content = _mapping_of(declared.get("content") if isinstance(declared, dict) else None)
+    if isinstance(written, dict) and isinstance(reference := written.get("$ref"), str):
+        base = reference[1:]
     else:
         base = f"{operation.pointer}/responses/{key}"
-    schema_pointer = f"{base}/content/{JSON_MEDIA.replace('/', '~1')}/schema"
     label = f"{operation.operation_id} {key}"
-    place = _Expected(path, where, label, schema_pointer, int(cast("int", status)))
-    return _body_findings(contract, place, cast("dict[str, Any]", content), body)
+    named = _media_type(_mapping_of(response.get("headers")).get("content-type"))
+    body = response.get("body")
+    problem = _media_problem(label, content, named, body)
+    if problem is not None:
+        message, at = problem
+        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + at)]
+    if not isinstance(body, dict):
+        return []
+    media = _mapping_of(content.get(JSON_MEDIA))
+    schema_pointer = f"{base}/content/{_pointer_token(JSON_MEDIA)}/schema"
+    place = _Expected(path, where, label, schema_pointer, status, media)
+    return _body_findings(contract, place, body)
+
+
+def _media_problem(
+    label: str, content: dict[str, JsonValue], named: str | None, body: JsonValue
+) -> tuple[str, str] | None:
+    """Why the media type of an expected response contradicts the declared one, and where.
+
+    The media type the case names in `content-type` must be one the response declares, and
+    a body matcher, which compares JSON data, needs a response whose body is JSON.
+    """
+    if named is not None and named not in content:
+        return f"the response {label} declares no media type {named!r}: {sorted(content)}", (
+            "/headers/content-type"
+        )
+    if not isinstance(body, dict):
+        return None
+    if not content:
+        return f"the response {label} has no body to compare", "/body"
+    if named is not None and named != JSON_MEDIA:
+        return f"the body of the response is {named!r}, and a body matcher compares JSON", "/body"
+    if JSON_MEDIA not in content:
+        return f"the response {label} has no JSON body", "/body"
+    return None
 
 
 @dataclass(frozen=True)
@@ -446,28 +483,28 @@ class _Expected:
     label: str
     schema_pointer: str
     status: int
+    # The media type object of the declared JSON body.
+    media: dict[str, JsonValue]
 
 
 def _body_findings(
-    contract: Contract, place: _Expected, content: dict[str, Any], body: dict[str, JsonValue]
+    contract: Contract, place: _Expected, body: dict[str, JsonValue]
 ) -> list[Finding]:
     """Compare the expected body of a response with what the contract declares for it."""
     path, where, label = place.path, place.where, place.label
     schema_pointer = place.schema_pointer
     match = body.get("match")
     findings: list[Finding] = []
-    if match in ("equal", "diagnostics") and JSON_MEDIA not in content:
-        message = f"the response {label} has no JSON body"
-        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")]
+
+    def finding(message: str, pointer: str) -> None:
+        findings.append(Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
+
     if match == "equal":
         for problem in contract.errors(schema_pointer, body.get("value")):
-            message = f"the body does not validate against {label}: {problem}"
-            findings.append(
-                Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body/value")
-            )
+            finding(f"the body does not validate against {label}: {problem}", where + "/body/value")
     elif match == "diagnostics":
-        media = cast("dict[str, Any]", content[JSON_MEDIA])
-        if media.get("schema", {}).get("$ref") != ERRORS_REF:
+        schema = place.media.get("schema")
+        if not isinstance(schema, dict) or schema.get("$ref") != ERRORS_REF:
             message = f"the response {label} is not an error body"
             return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")]
         listed = body.get("diagnostics")
@@ -477,23 +514,49 @@ def _body_findings(
                 "severity": item.get("severity", "error"),
                 "message": _MESSAGE,
             }
-            for item in (listed if isinstance(listed, list) else [])
-            if isinstance(item, dict)
+            for item in _objects(listed)
         ]
         for problem in contract.errors(schema_pointer, {"diagnostics": diagnostics}):
-            message = f"the diagnostics do not form an error body: {problem}"
-            findings.append(
-                Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body")
-            )
+            finding(f"the diagnostics do not form an error body: {problem}", where + "/body")
         findings.extend(_catalogue_findings(contract, place, listed))
     elif match == "schema":
-        try:
-            Draft202012Validator.check_schema(cast("Any", body.get("schema")))
-        except SchemaError as error:
-            message = f"the schema of the body is not a JSON Schema 2020-12: {error.message}"
-            findings.append(
-                Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + "/body/schema")
-            )
+        findings.extend(_schema_matcher_findings(contract, place, body))
+    return findings
+
+
+def _schema_matcher_findings(
+    contract: Contract, place: _Expected, body: dict[str, JsonValue]
+) -> list[Finding]:
+    """A `schema` matcher must agree with the declared response: its example passes both.
+
+    A schema that no body the contract allows can pass, or that leaves out what the contract
+    requires, is caught by the example, which is a body both accept.
+    """
+    path, where, label = place.path, place.where, place.label
+    findings: list[Finding] = []
+
+    def finding(message: str, pointer: str) -> None:
+        findings.append(Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
+
+    schema = body.get("schema")
+    invalid = schema_problems(schema)
+    for problem in invalid:
+        finding(f"the schema of the body is {problem}", where + "/body/schema")
+    if "example" not in body:
+        finding(
+            "the `schema` matcher has no `example` that it and the contract accept", where + "/body"
+        )
+        return findings
+    example = body["example"]
+    for problem in [] if invalid else schema_errors(schema, example):
+        finding(
+            f"the example does not validate against the schema of the matcher: {problem}",
+            where + "/body/schema",
+        )
+    for problem in contract.errors(place.schema_pointer, example):
+        finding(
+            f"the example does not validate against {label}: {problem}", where + "/body/example"
+        )
     return findings
 
 
@@ -603,9 +666,7 @@ def check_http_case(
         exchange = _Exchange(path, position, operation, request, response)
         findings.extend(_rejection_findings(contract, exchange))
         if position < len(responses):
-            findings.extend(
-                _response_findings(contract, path, position, operation, responses[position])
-            )
+            findings.extend(_response_findings(contract, exchange))
     return findings, len(requests), cited
 
 

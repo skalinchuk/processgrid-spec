@@ -394,3 +394,29 @@ expect:
           required:
             - items
             - nextCursor
+        example:
+          items:
+            - type: run.started
+              sequence: 1
+              time: "2026-03-02T10:00:00Z"
+              runId: run-0003
+              process:
+                package: lab
+                name: quick-label
+                version: "1.0.0"
+                digest: "sha256:d653574a82dbfeebc8dcf092fd358c99fdd021b173aa65c72c9ce6beeffe06a4"
+              input:
+                sampleId: S-000103
+              pins: []
+              environment: staging
+              trigger:
+                name: label-sync
+                type: api
+            - type: step.scheduled
+              sequence: 2
+              time: "2026-03-02T10:00:00Z"
+              cause: 1
+              activation: "done#1"
+              attempt: 1
+              kind: end
+          nextCursor: cursor-2

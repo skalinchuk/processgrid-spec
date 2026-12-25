@@ -88,6 +88,31 @@ expect:
             - items
             - nextCursor
           additionalProperties: false
+        example:
+          items:
+            - type: run.started
+              sequence: 1
+              time: "2026-12-01T09:00:00Z"
+              runId: run-b
+              process:
+                package: lab-tools
+                name: review-sample
+                version: "1.0.0"
+                digest: "sha256:c969afd5bfa0d5dd380066b74b1b05897fac9a20cba06559afef3c6c36676f8c"
+              input:
+                sampleId: S-2
+              pins: []
+              environment: staging
+              trigger:
+                type: control-api
+            - type: step.scheduled
+              sequence: 2
+              time: "2026-12-01T09:00:01Z"
+              cause: 1
+              activation: "review#1"
+              attempt: 1
+              kind: human
+          nextCursor: cursor-2
     - status: 200
       headers:
         content-type: application/json

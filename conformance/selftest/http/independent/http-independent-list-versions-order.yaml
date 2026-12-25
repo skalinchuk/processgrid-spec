@@ -222,3 +222,11 @@ expect:
             - items
             - nextCursor
           additionalProperties: false
+        example:
+          items:
+            - kind: Process
+              name: label-sample
+              version: "1.2.0"
+              digest: "sha256:afb60cfb9a5aea205408fa877de1d904a02fcd6f8aa4aca98d11f0f3eb5f5678"
+              state: released
+          nextCursor: cursor-2

@@ -122,3 +122,6 @@ expect:
             - started
             - runId
           additionalProperties: false
+        example:
+          started: true
+          runId: run-0101

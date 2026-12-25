@@ -1337,7 +1337,7 @@
       "additionalProperties": false
     },
     "schemaBody": {
-      "description": "The body is JSON data valid against `schema`.",
+      "description": "The body is JSON data valid against `schema`, with an `example` that the schema and the declared response both accept.",
       "type": "object",
       "properties": {
         "match": {
@@ -1345,14 +1345,18 @@
           "const": "schema"
         },
         "schema": {
-          "description": "A JSON Schema 2020-12 that the body must be valid against, for a body that holds values the host chooses, such as the identifier of a new run. The object is open because it is a schema.",
+          "description": "A JSON Schema 2020-12 that the body must be valid against, for a body that holds values the host chooses, such as the identifier of a new run. It stands alone: a reference in it resolves only to a place inside it. The object is open because it is a schema.",
           "type": "object",
           "additionalProperties": true
+        },
+        "example": {
+          "description": "A body that both `schema` and the response the contract declares accept, as evidence that the two agree: a schema that contradicts the declared response, or that no body can pass, has no such example. It is never compared with the response."
         }
       },
       "required": [
         "match",
-        "schema"
+        "schema",
+        "example"
       ],
       "additionalProperties": false
     },
