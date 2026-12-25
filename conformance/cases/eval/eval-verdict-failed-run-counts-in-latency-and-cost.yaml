@@ -1,0 +1,237 @@
+formatVersion: 1
+id: eval-verdict-failed-run-counts-in-latency-and-cost
+type: eval
+title: The latency and cost of a run that failed count in the budgets of the suite
+description: "Three runs completed in one second at one euro cent each; the fourth failed with `timeout` after 30 seconds and cost 3 cents. A failed run has an observation like any other (H-EVAL-14): its latency is among the latencies, so `p90`, at position ⌈3.6⌉ = 4, is 30000 ms, above the budget of 5s (H-EVAL-9), and its cost is in the sum, 6 cents, above 1 cent times 4 records (H-EVAL-10). The metric scores 1, 1, 1 and 0, a mean of 0.75 that reaches its threshold 0.7, but neither budget holds and the suite fails (H-EVAL-13). The record counts four runs, one of them failed."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-7
+  - H-EVAL-9
+  - H-EVAL-10
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.7
+        budgets:
+          latency:
+            p90: "5s"
+          costPerCase:
+            amount: 1
+            currency: EUR
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: "1.0.0"
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-4:
+      error:
+        type: timeout
+      path: []
+      toolCalls: []
+      latency: 30000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 3
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-3
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-4
+      output:
+        score: 0
+expect:
+  passed: false
+  metrics:
+    reading-matches:
+      score: "0.75"
+      passed: true
+  record:
+    runs: 4
+    failedRuns: 1
+    latency:
+      p50: "1000ms"
+      p90: "30000ms"
+      p95: "30000ms"
+      p99: "30000ms"
+    costs:
+      - amount: 6
+        currency: EUR
+    budgets:
+      latency: false
+      costPerCase: false

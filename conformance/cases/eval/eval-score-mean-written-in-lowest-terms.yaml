@@ -1,0 +1,245 @@
+formatVersion: 1
+id: eval-score-mean-written-in-lowest-terms
+type: eval
+title: "A mean is written as its exact decimal when it has one, and otherwise in lowest terms"
+description: "Three records are scored by two metrics. The first scores 0.5, 0.5 and 0.2, whose mean 1.2 / 3 is exactly 0.4 and is written `0.4`, not `6/15` or `2/5`; the second scores 0.1, 0.2 and 0.4, whose mean 0.7 / 3 = 7/30 has no finite decimal expansion and is written `7/30` (H-EVAL-6, H-EVAL-7). Each call of a skill receives the record and its observation (H-EVAL-3). Both reach their thresholds 0.4 and 0.2 (H-EVAL-8), and the suite passes (H-EVAL-13)."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-3
+  - H-EVAL-6
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.4
+          reading-close:
+            class: deterministic
+            uses: close-reading@^1
+            threshold: 0.2
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/close-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: close-reading
+        version: "1.0.0"
+      spec:
+        description: Scores how close a reading of a vial is to the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: close_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: "1.0.0"
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 0.5
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 0.5
+    - metric: reading-matches
+      record: vial-3
+      output:
+        score: 0.2
+    - metric: reading-close
+      record: vial-1
+      output:
+        score: 0.1
+    - metric: reading-close
+      record: vial-2
+      output:
+        score: 0.2
+    - metric: reading-close
+      record: vial-3
+      output:
+        score: 0.4
+expect:
+  passed: true
+  metrics:
+    reading-matches:
+      score: "0.4"
+      passed: true
+    reading-close:
+      score: "7/30"
+      passed: true

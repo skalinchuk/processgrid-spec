@@ -1,0 +1,264 @@
+formatVersion: 1
+id: eval-aggregate-median-counts-failed-metrics-as-zero
+type: eval
+title: The median counts the score 0 of every failed or invalid answer of a metric
+description: "The metric's skill answers 0.9 for two records, fails with `unavailable` for the third and answers the score as the text \"0.9\" for the fourth, which is not valid against its output type. Both are scores of 0 that keep their failure (H-EVAL-4), and they take part in the aggregate: the scores in ascending order are 0, 0, 0.9 and 0.9, and their median is the mean of the two middle ones, 0.45 (H-EVAL-7). A host that left the failures out would take the median of 0.9 and 0.9. The score misses the threshold 0.5 (H-EVAL-8), and the suite fails (H-EVAL-13)."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-4
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            aggregate: median
+            threshold: 0.5
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: "1.0.0"
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-4:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 0.9
+    - metric: reading-matches
+      record: vial-3
+      error:
+        type: unavailable
+    - metric: reading-matches
+      record: vial-4
+      output:
+        score: "0.9"
+expect:
+  passed: false
+  metrics:
+    reading-matches:
+      score: "0.45"
+      passed: false
+  record:
+    cases:
+      - id: vial-1
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-matches:
+            score: "0.9"
+            output:
+              score: 0.9
+      - id: vial-2
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-matches:
+            score: "0.9"
+            output:
+              score: 0.9
+      - id: vial-3
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-matches:
+            score: "0"
+            error:
+              type: unavailable
+      - id: vial-4
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-matches:
+            score: "0"
+            error:
+              type: output-invalid

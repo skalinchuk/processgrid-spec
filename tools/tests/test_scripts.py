@@ -266,6 +266,8 @@ def seed_operation_without_id(checkout: Checkout) -> None:
 
 
 EVAL_CASE = "conformance/cases/eval/eval-threshold-reached-exactly.yaml"
+# The summary counts every eval case of the suite, so the count is read from the repository.
+EVAL_CASES = len(list((REPOSITORY_ROOT / "conformance/cases/eval").glob("*.yaml")))
 
 
 def seed_wrong_eval_expectation(checkout: Checkout) -> None:
@@ -305,7 +307,11 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
         seed_operation_without_id,
         "control-API contract: pgspec api: 1 findings; 23 operations",
     ),
-    ("spec", seed_wrong_eval_expectation, "eval cases: pgspec evals: 1 findings; 44 eval cases"),
+    (
+        "spec",
+        seed_wrong_eval_expectation,
+        f"eval cases: pgspec evals: 1 findings; {EVAL_CASES} eval cases",
+    ),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),

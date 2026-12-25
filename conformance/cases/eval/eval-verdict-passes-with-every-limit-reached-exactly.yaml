@@ -1,0 +1,297 @@
+formatVersion: 1
+id: eval-verdict-passes-with-every-limit-reached-exactly
+type: eval
+title: "A suite passes when every threshold, budget and regression limit is reached exactly"
+description: "Every limit of the suite is met at its edge. `reading-matches` has the mean 0.75, equal to its threshold, and `reading-close` the median 0.75 of 0.6, 0.7, 0.8 and 0.9, above its threshold 0.7 (H-EVAL-8). The latencies are 500, 1000, 1500 and 2000 milliseconds, so `p95` is at position ⌈3.8⌉ = 4, 2000 ms, equal to the budget of 2s (H-EVAL-9). Each record costs 2 euro cents, 8 in all, equal to 2 times 4 (H-EVAL-10). `reading-matches` falls from its baseline 0.8 by exactly `maxRegression` 0.05, and `reading-close` improves on 0.7; neither regresses (H-EVAL-12). The suite passes (H-EVAL-13)."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-8
+  - H-EVAL-9
+  - H-EVAL-10
+  - H-EVAL-12
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.75
+          reading-close:
+            class: deterministic
+            uses: close-reading@^1
+            aggregate: median
+            threshold: 0.7
+        budgets:
+          latency:
+            p95: "2s"
+          costPerCase:
+            amount: 2
+            currency: EUR
+        baseline:
+          channel: stable
+          maxRegression: 0.05
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/close-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: close-reading
+        version: "1.0.0"
+      spec:
+        description: Scores how close a reading of a vial is to the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: close_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: "1.0.0"
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 500
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 2
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 2
+        currency: EUR
+    vial-3:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1500
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 2
+        currency: EUR
+    vial-4:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 2000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 0.5
+    - metric: reading-matches
+      record: vial-3
+      output:
+        score: 0.5
+    - metric: reading-matches
+      record: vial-4
+      output:
+        score: 1
+    - metric: reading-close
+      record: vial-1
+      output:
+        score: 0.6
+    - metric: reading-close
+      record: vial-2
+      output:
+        score: 0.9
+    - metric: reading-close
+      record: vial-3
+      output:
+        score: 0.7
+    - metric: reading-close
+      record: vial-4
+      output:
+        score: 0.8
+  baseline:
+    version: "1.0.0"
+    scores:
+      reading-matches: "0.8"
+      reading-close: "0.7"
+expect:
+  passed: true
+  metrics:
+    reading-matches:
+      score: "0.75"
+      passed: true
+      baseline: "0.8"
+      regressed: false
+    reading-close:
+      score: "0.75"
+      passed: true
+      baseline: "0.7"
+      regressed: false
+  record:
+    budgets:
+      latency: true
+      costPerCase: true
+    latency:
+      p50: "1000ms"
+      p90: "2000ms"
+      p95: "2000ms"
+      p99: "2000ms"
