@@ -77,6 +77,7 @@ class Code(StrEnum):
     CASE_RULE_UNKNOWN = "PGC017"
     CASE_EXACT_SCORE = "PGC018"
     CASE_EVAL_WRONG = "PGC019"
+    CASE_STANDARD_WRONG = "PGC020"
 
     # The control-API contract.
     API_MISSING = "PGO001"

@@ -1,0 +1,263 @@
+formatVersion: 1
+id: eval-std-tokens-limit-of-zero
+type: eval
+title: tokens of the standard library scores a limit of 0 by whether any token was used
+description: "`tokens` (library/std/metrics.md): tokens equal to their limit score 1; with a limit of 0, a run that used no token scores 1 and one that used 10 scores 0 (H-EVAL-3, H-EVAL-4). The mean is 2/3 (H-EVAL-6, H-EVAL-7) and reaches the threshold 0.6 (H-EVAL-8)."
+tags:
+  - evaluation
+  - standard-library
+rules:
+  - H-EVAL-3
+  - H-EVAL-4
+  - H-EVAL-6
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          std: "^0.1"
+    bench/evals/tokens-limit-of-zero.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: tokens-limit-of-zero
+      spec:
+        target:
+          kind: agent
+          uses: answerer@^1
+        dataset:
+          file: tokens-limit-of-zero.jsonl
+        metrics:
+          tokens-score:
+            class: deterministic
+            uses: tokens@^0.1
+            threshold: 0.6
+    bench/agents/answerer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: answerer
+        version: "1.0.0"
+      spec:
+        description: Answers a question about the services of the laboratory.
+        model:
+          connection: assistant
+        instructions: Answers a question about the services of the laboratory.
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        policy:
+          maxTurns: 4
+    bench/connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    bench/environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          assistant:
+            connection: bench-model
+    std/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: std
+        version: "0.1.0"
+        description: The standard library of metrics and judges for evaluation suites.
+      spec:
+        exports:
+          skills:
+            - tokens
+        adapters:
+          std/metric:
+            description: "Computes one deterministic metric of the standard library inside the engine, by the definition in metrics.md of this package, from the input of the metric alone. The configuration names the metric. No call leaves the engine and nothing is fetched; the endpoint of a skill that uses the adapter is the address of the definition and only names it. The adapter returns an object with the member `score` and nothing else."
+            configuration:
+              type: object
+              properties:
+                metric:
+                  description: The name of the metric whose definition the adapter computes.
+                  type: string
+                  enum:
+                    - exact-match
+                    - fuzzy-match
+                    - schema-validity
+                    - tool-correctness
+                    - path-match
+                    - latency
+                    - tokens
+                    - cost
+              required:
+                - metric
+              additionalProperties: false
+    std/skills/tokens.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: tokens
+        version: "0.1.0"
+        description: "A deterministic metric of the standard library, defined in metrics.md."
+      spec:
+        description: "Scores the tokens of the run, input and output together, against the limit that the metadata of the case gives as `tokenLimit`: 1 within the limit, the limit divided by the tokens beyond it, 0 when the case gives no limit. The score is the exact value cut to six decimal places toward zero."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: "The score of the case, from 0 to 1, where 1 is the best."
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: "https://processgrid.ai/spec/library/std/metrics.md#tokens"
+          configuration:
+            metric: tokens
+  environment: bench
+  suite: tokens-limit-of-zero
+  target: "1.0.0"
+  dataset:
+    - id: at-limit
+      input:
+        question: "Where is the reference laboratory?"
+      metadata:
+        tokenLimit: 500
+    - id: zero-zero
+      input:
+        question: "Where is the reference laboratory?"
+      metadata:
+        tokenLimit: 0
+    - id: zero-ten
+      input:
+        question: "Where is the reference laboratory?"
+      metadata:
+        tokenLimit: 0
+  observations:
+    at-limit:
+      output:
+        answer: Here.
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 400
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    zero-zero:
+      output:
+        answer: Here.
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 2
+        currency: EUR
+    zero-ten:
+      output:
+        answer: Here.
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 10
+        output: 0
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: tokens-score
+      record: at-limit
+      output:
+        score: 1
+    - metric: tokens-score
+      record: zero-zero
+      output:
+        score: 1
+    - metric: tokens-score
+      record: zero-ten
+      output:
+        score: 0
+expect:
+  passed: true
+  metrics:
+    tokens-score:
+      score: "2/3"
+      passed: true
+  record:
+    cases:
+      - id: at-limit
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          tokens-score:
+            score: "1"
+            output:
+              score: 1
+      - id: zero-zero
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          tokens-score:
+            score: "1"
+            output:
+              score: 1
+      - id: zero-ten
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          tokens-score:
+            score: "0"
+            output:
+              score: 0
+    runs: 3
+    failedRuns: 0

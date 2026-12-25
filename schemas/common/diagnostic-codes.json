@@ -1604,6 +1604,12 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGC020": {
+      "title": "Metric of the standard library in an eval case is not the library's skill, or a recorded answer is not what its definition gives",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGB001": {
       "title": "A file the task requires is not in the solution",
       "severity": "error",

@@ -1,0 +1,291 @@
+formatVersion: 1
+id: eval-std-path-match-substitution-and-reorder
+type: eval
+title: "path-match of the standard library counts substitutions, insertions and order"
+description: "`path-match` (library/std/metrics.md): `draft, check, revise, reply` and `draft, escalate, revise, reply, check` are two edits apart, a substitution and an insertion, over five steps: 3/5 = 0.6. Two steps in the other order are two substitutions apart over two: 0 (H-EVAL-3, H-EVAL-4). The mean 0.3 is below the threshold 0.5 (H-EVAL-7, H-EVAL-8), and the suite fails (H-EVAL-13)."
+tags:
+  - evaluation
+  - standard-library
+rules:
+  - H-EVAL-3
+  - H-EVAL-4
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          std: "^0.1"
+    bench/evals/path-match-substitution-and-reorder.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: path-match-substitution-and-reorder
+      spec:
+        target:
+          kind: process
+          uses: triage@^1
+        dataset:
+          file: path-match-substitution-and-reorder.jsonl
+        metrics:
+          path-match-score:
+            class: deterministic
+            uses: path-match@^0.1
+            threshold: 0.5
+    bench/processes/triage.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: triage
+        version: "1.0.0"
+        description: "Drafts a reply to a question, checks it, revises it and sends it."
+      spec:
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        start: draft
+        steps:
+          draft:
+            kind: skill
+            uses: answerer@^1
+            with:
+              question: "${ input.question }"
+            next: check
+          check:
+            kind: skill
+            uses: answerer@^1
+            with:
+              question: "${ input.question }"
+            next: revise
+          revise:
+            kind: skill
+            uses: answerer@^1
+            with:
+              question: "${ input.question }"
+            next: reply
+          reply:
+            kind: end
+            output:
+              answer: "${ steps.revise.output.answer }"
+    bench/agents/answerer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: answerer
+        version: "1.0.0"
+      spec:
+        description: Answers a question about the services of the laboratory.
+        model:
+          connection: assistant
+        instructions: Answers a question about the services of the laboratory.
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        policy:
+          maxTurns: 4
+    bench/connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    bench/environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          assistant:
+            connection: bench-model
+    std/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: std
+        version: "0.1.0"
+        description: The standard library of metrics and judges for evaluation suites.
+      spec:
+        exports:
+          skills:
+            - path-match
+        adapters:
+          std/metric:
+            description: "Computes one deterministic metric of the standard library inside the engine, by the definition in metrics.md of this package, from the input of the metric alone. The configuration names the metric. No call leaves the engine and nothing is fetched; the endpoint of a skill that uses the adapter is the address of the definition and only names it. The adapter returns an object with the member `score` and nothing else."
+            configuration:
+              type: object
+              properties:
+                metric:
+                  description: The name of the metric whose definition the adapter computes.
+                  type: string
+                  enum:
+                    - exact-match
+                    - fuzzy-match
+                    - schema-validity
+                    - tool-correctness
+                    - path-match
+                    - latency
+                    - tokens
+                    - cost
+              required:
+                - metric
+              additionalProperties: false
+    std/skills/path-match.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: path-match
+        version: "0.1.0"
+        description: "A deterministic metric of the standard library, defined in metrics.md."
+      spec:
+        description: "Scores how close the path the process took is to the step identifiers the metadata of the case gives as `expectedPath`: one less the Levenshtein distance over steps divided by the length of the longer path, 1 when both are empty, 0 when the case gives no list. The score is the exact value cut to six decimal places toward zero."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: "The score of the case, from 0 to 1, where 1 is the best."
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: "https://processgrid.ai/spec/library/std/metrics.md#path-match"
+          configuration:
+            metric: path-match
+  environment: bench
+  suite: path-match-substitution-and-reorder
+  target: "1.0.0"
+  dataset:
+    - id: escalated
+      input:
+        question: "Where is the reference laboratory?"
+      metadata:
+        expectedPath:
+          - draft
+          - check
+          - revise
+          - reply
+    - id: reordered
+      input:
+        question: "Where is the reference laboratory?"
+      metadata:
+        expectedPath:
+          - draft
+          - check
+  observations:
+    escalated:
+      output:
+        answer: Here.
+      path:
+        - draft
+        - escalate
+        - revise
+        - reply
+        - check
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    reordered:
+      output:
+        answer: Here.
+      path:
+        - check
+        - draft
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: path-match-score
+      record: escalated
+      output:
+        score: 0.6
+    - metric: path-match-score
+      record: reordered
+      output:
+        score: 0
+expect:
+  passed: false
+  metrics:
+    path-match-score:
+      score: "0.3"
+      passed: false
+  record:
+    cases:
+      - id: escalated
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          path-match-score:
+            score: "0.6"
+            output:
+              score: 0.6
+      - id: reordered
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          path-match-score:
+            score: "0"
+            output:
+              score: 0
+    runs: 2
+    failedRuns: 0

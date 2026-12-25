@@ -305,7 +305,7 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
         seed_operation_without_id,
         "control-API contract: pgspec api: 1 findings; 23 operations",
     ),
-    ("spec", seed_wrong_eval_expectation, "eval cases: pgspec evals: 1 findings; 12 eval cases"),
+    ("spec", seed_wrong_eval_expectation, "eval cases: pgspec evals: 1 findings; 36 eval cases"),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),

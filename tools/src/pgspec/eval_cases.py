@@ -10,7 +10,9 @@ the members of `given` to each other, nor the expectation to them. This module c
 - `PGC017`: the case cites rules of evaluation, and only ones that are defined;
 - `PGC018`: every score is an exact score in its one form;
 - `PGC019`: the expectation is the score record that the rules of evaluation give for the
-  data of the case, computed here independently of the case.
+  data of the case, computed here independently of the case;
+- `PGC020`: a metric of the standard library is the skill the library holds, and every
+  answer the case records for it is the one its definition gives (pgspec.std_metrics).
 
 The computation follows semantics/host/evaluation.md rule by rule, with exact rational
 arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
@@ -28,9 +30,26 @@ from pgspec.config import DATA_SUFFIXES
 from pgspec.conformance import schema_of
 from pgspec.coverage import host_rule_identifiers
 from pgspec.diagnostics import DiagnosticTable
-from pgspec.documents import DocumentError, JsonValue, json_equal, load_document, read_text
+from pgspec.digests import canonical
+from pgspec.documents import (
+    DocumentError,
+    JsonValue,
+    json_equal,
+    load_document,
+    pointer_of,
+    read_text,
+)
 from pgspec.findings import Code, Finding
 from pgspec.schemas import SchemaSet
+from pgspec.std_metrics import (
+    STD_SKILLS,
+    Library,
+    is_standard,
+    load_library,
+    metric_of,
+    score,
+    score_text,
+)
 from pgspec.versions import parse_version, satisfies
 
 EVAL_CASES = "conformance/cases/eval/"
@@ -467,10 +486,89 @@ def _scores_of(case: Json) -> list[tuple[str, str]]:
     return found
 
 
+def _standard_findings(
+    path: str, case: Json, world: _World, library: Library
+) -> tuple[list[Finding], int]:
+    """The findings about the metrics of `std` of a case, and how many answers were recomputed.
+
+    A metric whose skill names the adapter of `std` must be the skill the library holds, of
+    the same name and version and the same content; each answer of it with an output must
+    be the output its definition gives for the record and its observation. A failed call is
+    an answer the definition does not decide, and is not recomputed.
+    """
+    findings: list[Finding] = []
+    recomputed = 0
+    answers = _list(_obj(case.get("given")).get("answers"))
+    for metric, skill in world.skills.items():
+        if not is_standard(skill):
+            continue
+        metadata = _obj(skill.get("metadata"))
+        key = (str(metadata.get("name")), str(metadata.get("version")))
+        held = library.skills.get(key)
+        if held is None or not json_equal(held, skill):
+            message = (
+                f"the skill {key[0]!r} {key[1]} of the metric {metric!r} names the adapter of "
+                f"std but is not the skill of that name and version under {STD_SKILLS}"
+            )
+            names = [
+                n for n, m in _obj(_obj(case.get("given")).get("manifests")).items() if m is skill
+            ]
+            pointer = pointer_of(("given", "manifests", names[0])) if names else "/given"
+            findings.append(Finding(path, Code.CASE_STANDARD_WRONG, message, pointer=pointer))
+            continue
+        definition = metric_of(held) or ""
+        for index, item in enumerate(answers):
+            answer = _obj(item)
+            if answer.get("metric") != metric or "output" not in answer:
+                continue
+            record = str(answer.get("record"))
+            found = [r for r in world.records if r.get("id") == record]
+            if not found:
+                continue
+            observation = _obj(world.observations.get(record))
+            computed = score(definition, found[0], observation)
+            recomputed += 1
+            if not json_equal(answer["output"], {"score": computed}):
+                message = (
+                    f"the definition of {definition} gives the output "
+                    f'{{"score":{score_text(computed)}}} for the record {record!r}, '
+                    f"not {canonical(answer['output'])}"
+                )
+                findings.append(
+                    Finding(
+                        path,
+                        Code.CASE_STANDARD_WRONG,
+                        message,
+                        pointer=f"/given/answers/{index}/output",
+                    )
+                )
+    return findings, recomputed
+
+
 def check_eval_case(
     path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
 ) -> list[Finding]:
-    """Every finding about one eval case of the suite."""
+    """Every finding about one eval case of the suite but those about the metrics of `std`."""
+    return _check_eval_case(path, case, schemas, table, rules)[0]
+
+
+def check_standard_answers(
+    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, library: Library
+) -> tuple[list[Finding], int]:
+    """The findings about the metrics of `std` of one eval case, and the answers recomputed.
+
+    A case whose given does not hold together has none: `check_eval_case` reports it.
+    """
+    world = _world(case, schemas, table)
+    if not isinstance(world, _World):
+        return [], 0
+    return _standard_findings(path, case, world, library)
+
+
+def _check_eval_case(
+    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
+) -> tuple[list[Finding], _World | None]:
+    """Every finding about one eval case but those about `std`, and what its given names."""
     findings: list[Finding] = []
     cited = [rule for rule in _list(case.get("rules")) if isinstance(rule, str)]
     if not any(rule.startswith(RULE_PREFIX) for rule in cited):
@@ -492,7 +590,7 @@ def check_eval_case(
             Finding(path, Code.CASE_EVAL_INCONSISTENT, problem, pointer="/given")
             for problem in world
         )
-        return findings
+        return findings, None
     computed = score_record(world)
     expect = _obj(case.get("expect"))
     for member in ("passed", "metrics"):
@@ -509,7 +607,7 @@ def check_eval_case(
             findings.append(
                 Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/record/{member}")
             )
-    return findings
+    return findings, world
 
 
 @dataclass
@@ -520,6 +618,7 @@ class EvalReport:
     cases: int = 0
     records: int = 0
     answers: int = 0
+    standard: int = 0
     rules: int = 0
     cited: int = 0
 
@@ -527,8 +626,8 @@ class EvalReport:
         """Return the one-line summary of counts."""
         return (
             f"{len(set(self.findings))} findings; {self.cases} eval cases, {self.records} "
-            f"records, {self.answers} answers of metrics, {self.cited} of {self.rules} rules of "
-            "evaluation cited"
+            f"records, {self.answers} answers of metrics, {self.standard} answers of standard "
+            f"metrics recomputed, {self.cited} of {self.rules} rules of evaluation cited"
         )
 
 
@@ -545,8 +644,13 @@ def evaluation_rules(root: Path, files: list[str]) -> set[str]:
 def check_eval_cases(
     root: Path, files: list[str], schemas: SchemaSet, table: DiagnosticTable
 ) -> EvalReport:
-    """Check every eval case of the suite; fail on none, and on no rule of evaluation."""
+    """Check every eval case of the suite; fail on none, on no rule of evaluation, and on no
+    answer of a metric of the standard library recomputed."""
     report = EvalReport()
+    library = load_library(root, files)
+    report.findings.extend(
+        Finding(STD_SKILLS, Code.CASE_STANDARD_WRONG, problem) for problem in library.problems
+    )
     rules = evaluation_rules(root, files)
     report.rules = len(rules)
     if not rules:
@@ -565,7 +669,12 @@ def check_eval_cases(
         report.records += len(_list(given.get("dataset")))
         report.answers += len(_list(given.get("answers")))
         cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
-        report.findings.extend(check_eval_case(path, case, schemas, table, rules))
+        found, world = _check_eval_case(path, case, schemas, table, rules)
+        report.findings.extend(found)
+        if world is not None:
+            standard, recomputed = _standard_findings(path, case, world, library)
+            report.findings.extend(standard)
+            report.standard += recomputed
     report.cited = len(cited)
     if report.cases == 0:
         message = "the suite has no eval case"
@@ -573,4 +682,7 @@ def check_eval_cases(
     elif report.records == 0 or report.answers == 0:
         message = f"the {report.cases} eval cases give no record or no answer"
         report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    if report.cases and report.standard == 0:
+        message = "no eval case records an answer of a metric of the standard library"
+        report.findings.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
     return report
