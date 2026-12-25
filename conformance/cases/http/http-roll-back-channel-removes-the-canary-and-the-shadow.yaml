@@ -1,0 +1,215 @@
+formatVersion: 1
+id: http-roll-back-channel-removes-the-canary-and-the-shadow
+type: http
+title: A rollback moves the version back and removes the canary and the shadow
+description: "`stable` was moved from 1.0.0 to 1.1.0 and has the canary 1.2.0 at 20 % and the shadow 1.2.0. A rollback moves its version back to 1.0.0, the version its latest move came from (H-GATE-5), and removes its canary and its shadow (H-ROLL-1)."
+tags:
+  - channels
+  - canary
+rules:
+  - H-ROLL-1
+  - H-GATE-5
+given:
+  manifests:
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        principals:
+          - "user:avery.lab"
+          - "user:casey.lab"
+          - "user:robin.lab"
+        channels:
+          processes:
+            sample-intake:
+              stable:
+                version: "1.1.0"
+                canary:
+                  version: "1.2.0"
+                  percentage: 20
+                shadow: "1.2.0"
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: "1.0.0"
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: "Review sample ${ input.sampleId }"
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - "user:avery.lab"
+                  - "user:robin.lab"
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: "${ steps.review.output.approved }"
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: "1.1.0"
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: "Review sample ${ input.sampleId }"
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - "user:avery.lab"
+                  - "user:robin.lab"
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: "${ steps.review.output.approved }"
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: "1.2.0"
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: "Review sample ${ input.sampleId }"
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - "user:avery.lab"
+                  - "user:robin.lab"
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: "${ steps.review.output.approved }"
+        state: released
+        package: lab
+    channelMoves:
+      - environment: prod
+        kind: process
+        name: sample-intake
+        channel: stable
+        to: "1.0.0"
+        at: "2026-03-01T08:00:00Z"
+        by: "user:casey.lab"
+      - environment: prod
+        kind: process
+        name: sample-intake
+        channel: stable
+        from: "1.0.0"
+        to: "1.1.0"
+        at: "2026-03-01T12:00:00Z"
+        by: "user:casey.lab"
+  requests:
+    - method: POST
+      path: "/environments/prod/channels/process/sample-intake/stable/rollback"
+      as: "user:casey.lab"
+    - method: GET
+      path: "/environments/prod/channels/process/sample-intake/stable"
+      as: "user:casey.lab"
+expect:
+  responses:
+    - status: 200
+      body:
+        match: equal
+        value:
+          environment: prod
+          kind: process
+          name: sample-intake
+          channel: stable
+          version: "1.0.0"
+    - status: 200
+      body:
+        match: equal
+        value:
+          environment: prod
+          kind: process
+          name: sample-intake
+          channel: stable
+          version: "1.0.0"

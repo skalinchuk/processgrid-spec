@@ -91,8 +91,9 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.cases >= 12
     assert report.records > 0
     assert report.answers > 0
-    assert report.rules == 15
-    assert report.cited == 12
+    assert report.rules == 15 + 13
+    assert report.cited == 12 + 3
+    assert report.analyses >= 8
 
 
 def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) -> None:
@@ -100,11 +101,12 @@ def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) 
     last = capsys.readouterr().out.strip().splitlines()[-1]
     assert last.startswith("pgspec evals: 0 findings; ")
     assert " eval cases, " in last
-    assert " rules of evaluation cited" in last
+    assert " rules of evaluation and of canaries cited" in last
 
 
 def test_the_rules_of_evaluation_are_read_from_the_chapters() -> None:
-    assert evaluation_rules(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == RULES
+    rollouts = {f"H-ROLL-{n}" for n in range(1, 14)}
+    assert evaluation_rules(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == RULES | rollouts
 
 
 # ------------------------------------------------------------------ the arithmetic
@@ -331,6 +333,10 @@ def test_a_suite_without_eval_cases_is_a_finding(
     [
         (["H-TRIG-1"], ["PGC017 /rules the case cites no rule", "PGC017 /rules/0 H-TRIG-1"]),
         (["H-EVAL-7", "H-EVAL-99"], ["PGC017 /rules/1 H-EVAL-99 is no rule of evaluation"]),
+        (
+            ["H-EVAL-7", "H-ROLL-7"],
+            ["PGC017 /rules/1 H-ROLL-7 is a rule of canaries, but the case analyses no canary"],
+        ),
         ([], ["PGC017 /rules the case cites no rule of evaluation"]),
     ],
 )
@@ -360,7 +366,8 @@ def test_chapters_without_rules_of_evaluation_are_a_finding(
     assert "semantics/host/: PGC017 the chapters of the host define no rule of evaluation" in (
         rendered
     )
-    assert report.rules == 0
+    assert report.rules == len(evaluation_rules(root, list_files(root)))
+    assert all(rule.startswith("H-ROLL-") for rule in evaluation_rules(root, list_files(root)))
 
 
 # ------------------------------------------------------------------ PGC018

@@ -111,7 +111,7 @@
       "uniqueItems": true
     },
     "channels": {
-      "description": "The channel pointers of the environment: for each process and each agent, a map from the name of a channel to the version it points to. A caller that targets a channel runs the version it points to when the run starts.",
+      "description": "The channel pointers of the environment: for each process and each agent, a map from the name of a channel to the version it points to, with its canary and its shadow when it has them. A caller that targets a channel runs the version it points to when the run starts, or the canary version when the run is assigned to the canary.",
       "type": "object",
       "properties": {
         "processes": {
@@ -144,7 +144,7 @@
       "additionalProperties": false
     },
     "pointers": {
-      "description": "The channel pointers of one process or agent: a map from the name of a channel, such as `stable` or `canary`, to the exact version it points to. The map is open because its keys are names the author chooses.",
+      "description": "The channel pointers of one process or agent: a map from the name of a channel, such as `stable`, to the exact version it points to, or to that version with a canary and a shadow. The map is open because its keys are names the author chooses.",
       "type": "object",
       "propertyNames": {
         "description": "The name of the channel, a kebab-case name.",
@@ -153,9 +153,41 @@
         "maxLength": 63
       },
       "additionalProperties": {
-        "description": "The version the channel points to: one exact version, never a range.",
-        "$ref": "common/version.schema.json"
+        "$ref": "#/$defs/pointer"
       }
+    },
+    "pointer": {
+      "description": "What one channel points to: the exact version alone, or an object with the version and, optionally, a canary and a shadow.",
+      "anyOf": [
+        {
+          "description": "The version the channel points to: one exact version, never a range.",
+          "$ref": "common/version.schema.json"
+        },
+        {
+          "$ref": "#/$defs/rollout"
+        }
+      ]
+    },
+    "rollout": {
+      "description": "A channel with a canary, a shadow or both, as semantics/host/rollouts.md defines them. Without either it means what the version alone means.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The version the channel points to, which every run started through it runs unless it is assigned to the canary: one exact version, never a range.",
+          "$ref": "common/version.schema.json"
+        },
+        "canary": {
+          "$ref": "common/canary.schema.json"
+        },
+        "shadow": {
+          "description": "The version that, for every run started through the channel, runs a shadow run with the same input: a run whose effects other than reading and calling a model are suppressed, whose result is returned to no one and moves no pointer. One exact version, never a range.",
+          "$ref": "common/version.schema.json"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "additionalProperties": false
     },
     "effects": {
       "description": "The effects that skills may have in this environment. A skill may run only when every effect it declares is allowed and none is denied.",

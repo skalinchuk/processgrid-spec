@@ -1,0 +1,185 @@
+formatVersion: 1
+id: decide-shadow-skill-with-a-write-effect-is-suppressed
+type: decide
+title: In a shadow run, a skill step whose skill writes is not delivered and fails
+description: 'The run is a shadow run: its `run.started` has `shadow`. The start step `weigh` uses `weigh-sample`, which declares `network.read` and `database.write`; `database.write` is suppressed in a shadow run, so the entry is schedule-step with the pinned skill and the input but without `invocation`, and nothing is delivered, then fail-step with `effect-suppressed`, whose payload lists the suppressed effect (H-ROLL-12). The history so records what the call would have sent. No timeout timer is started, because the entry fails the step (I-ENTER-3), and the failure is not retried although the step has a retry, because nothing was delivered (I-RETRY-2). The step has no `onError`, so the run fails with the error.'
+tags:
+  - shadow
+  - skill
+  - effects
+rules:
+  - E-HIST-1
+  - E-HIST-2
+  - E-ORD-1
+  - E-ERR-1
+  - E-RED-4
+  - I-DECIDE-1
+  - I-DECIDE-2
+  - I-DECIDE-3
+  - I-DECIDE-6
+  - I-REACT-1
+  - I-REACT-2
+  - I-ENTER-3
+  - I-SKILL-1
+  - I-ERROR-1
+  - I-RETRY-2
+  - H-ROLL-12
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            submittedBy:
+              type: string
+            aliquots:
+              type: array
+              items:
+                type: string
+            collectAt:
+              type: string
+              format: date-time
+          required:
+            - sampleId
+            - matrix
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: weigh
+        steps:
+          weigh:
+            kind: skill
+            uses: weigh-sample@^1.2
+            with:
+              sampleId: ${ input.sampleId }
+            timeout: 2m
+            next: accept
+            retry:
+              maxAttempts: 3
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/weigh-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: weigh-sample
+        version: 1.2.3
+      spec:
+        description: Weighs a received sample on the bench balance.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            grams:
+              type: number
+              minimum: 0
+          required:
+            - grams
+          additionalProperties: false
+        effects:
+          - network.read
+          - database.write
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:a9d51fe5105195df745d76e574b3a260e68a5b31d52c4fcf2a3fdb413702ce0f
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.weigh_sample
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:02eebf7a6648b2ead4bbb1e4492850e35ec2e6c89317f3f6615929939f34cf48
+      input:
+        sampleId: S-004211
+        matrix: soil
+      pins:
+        - from: lab-analysis
+          reference: weigh-sample@^1.2
+          kind: Skill
+          package: lab-analysis
+          name: weigh-sample
+          version: 1.2.3
+          digest: sha256:a41e8a9cb627c9255cf0b68e08549dc936047b20cdf108b7a994fd421032315b
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+      shadow:
+        runId: run-5b2e9c
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: weigh#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: weigh-sample
+        version: 1.2.3
+        digest: sha256:a41e8a9cb627c9255cf0b68e08549dc936047b20cdf108b7a994fd421032315b
+      input:
+        sampleId: S-004211
+    - type: fail-step
+      cause: 1
+      activation: weigh#1
+      attempt: 1
+      error:
+        type: effect-suppressed
+        payload:
+          effects:
+            - database.write
+    - type: fail-run
+      cause: 3
+      error:
+        type: effect-suppressed
+        payload:
+          effects:
+            - database.write
+  order: ordered

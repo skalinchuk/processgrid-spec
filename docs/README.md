@@ -87,6 +87,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Version lifecycle and promotion](../semantics/host/lifecycle.md) — the rules of a host: applying versions, their transitions, gate results, promotion to channels and rollback.
 - [Requests](../semantics/host/requests.md) — the rules of a host: how a request to the control API is read where the contract leaves a choice, and which error answers a request that breaks two rules.
 - [Evaluation](../semantics/host/evaluation.md) — the rules of a host: running an evaluation suite, scoring by metrics and judges, exact aggregation, thresholds, budgets, the baseline, the verdict and the score record.
+- [Canaries and shadow runs](../semantics/host/rollouts.md) — the rules of a host: the canary and the shadow of a channel, assigning runs to a canary by their identifiers, analysing a canary window by window, promotion and abort, and shadow runs whose effects are suppressed.
 
 ## Profiles
 
@@ -176,6 +177,7 @@ The shared definitions, in [`schemas/common/`](../schemas/common/README.md):
 - [`effect-declarations.schema.json`](../schemas/common/effect-declarations.schema.json) — the effects a package declares.
 - [`effects.json`](../schemas/common/effects.json) — the core effects, as declarations.
 - [`duration.schema.json`](../schemas/common/duration.schema.json) — a duration.
+- [`canary.schema.json`](../schemas/common/canary.schema.json) — the canary of a channel: a version and the percentage of runs it takes.
 - [`money.schema.json`](../schemas/common/money.schema.json) — an amount of money.
 - [`exact-score.schema.json`](../schemas/common/exact-score.schema.json) — a score from 0 to 1 written exactly, as a decimal or a fraction in lowest terms.
 - [`latency-budget.schema.json`](../schemas/common/latency-budget.schema.json) — the longest latencies allowed at percentiles.

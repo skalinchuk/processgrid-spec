@@ -21,6 +21,7 @@ Schema definitions that more than one manifest kind uses, such as the manifest e
 | [`model-provider-configuration.schema.json`](model-provider-configuration.schema.json) | The configuration of a connection of the built-in type `model-provider`. |
 | [`model.schema.json`](model.schema.json) | The model a prompt skill or an agent calls: a connection and the parameters of the calls. |
 | [`duration.schema.json`](duration.schema.json) | A length of time such as `1h30m`. |
+| [`canary.schema.json`](canary.schema.json) | The canary of a channel: the version a share of its runs start with, and that share in per cent. |
 | [`money.schema.json`](money.schema.json) | A non-negative amount of money in minor units of a currency. |
 | [`exact-score.schema.json`](exact-score.schema.json) | A score from 0 to 1 written exactly as text: `0`, `1`, a terminating decimal or a fraction in lowest terms. |
 | [`secret-reference.schema.json`](secret-reference.schema.json) | A reference to a secret by name. |

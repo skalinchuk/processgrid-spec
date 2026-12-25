@@ -9,6 +9,7 @@ The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL N
 - [The manifest](#the-manifest)
 - [The gates](#the-gates)
 - [Promotion](#promotion)
+- [Canary analysis](#canary-analysis)
 - [Static rules](#static-rules)
 
 ## The manifest
@@ -53,6 +54,7 @@ spec:
 | `environments` | yes | The names of the environments the policy applies to. |
 | `allowUnreleased` | no | Whether a channel of these environments may point to a version that is `verified` but not yet `released`; by default `false`. A development environment typically allows it. |
 | `gates` | yes | The required gates, each with its thresholds. |
+| `canary` | no | The [canary analysis](#canary-analysis): how the canaries of the channels of these environments are promoted or aborted. |
 
 A gate is required when it is a member of `gates`; a gate without thresholds of its own is written as the empty object, `unit: {}`. A gate that is not listed is not required. `gates` has exactly the seven members below and no other: a policy that names any other gate is rejected by the schema.
 
@@ -84,6 +86,28 @@ A gate result records the gate, the values it measured that the thresholds above
 
 That a channel is moved only to a version that satisfies the policy of its environment, and the lifecycle states a version must be in, widened by `allowUnreleased`, are required in [Lifecycle](../versioning.md#lifecycle). They are checked when a pointer moves, so that tightening a policy leaves the pointers that stand where they are ([H-GATE-6](../../semantics/host/lifecycle.md#promotion)).
 
+## Canary analysis
+
+`canary` decides how the host analyses the [canary](environment.md#canary-and-shadow) of every channel of the environments the policy applies to. Without it, a canary is never analysed, and stays until a move changes it.
+
+```yaml
+canary:
+  suites:
+    - intake-live-quality
+  window: 1h
+  minRuns: 200
+  maxErrorRate: 0.02
+```
+
+| Member | Required | Meaning |
+| --- | --- | --- |
+| `suites` | yes | The [suites](eval-suite.md) whose metrics score the runs of a window: those whose target names the process or agent of the channel and whose range admits the canary version. Their own thresholds, budgets and baselines apply; their metrics MUST be able to score a case without `expected`, because a run of a window has none. |
+| `window` | yes | The length of a window, a duration greater than zero. The first window begins with the move that set the canary. |
+| `minRuns` | no | The smallest number of runs in a window for its analysis to decide; by default 1. |
+| `maxErrorRate` | yes | The largest proportion, from 0 to 1, of the runs of a window that may fail for the canary to be promoted. |
+
+At the end of each window, the runs assigned to the canary that ended within it are scored by the suites, as an evaluation of the canary version whose records are those runs, and the window decides one verdict ([H-ROLL-5 to H-ROLL-7](../../semantics/host/rollouts.md#analysis-of-a-canary)): `wait` with fewer than `minRuns` runs; otherwise `promote` when every suite passes and no more than `maxErrorRate` of the runs failed; otherwise `abort`. A value exactly at its threshold does not stop a promotion, as for the gates. A promotion moves the version of the channel to the canary version and is checked as every move is; an abort removes the canary ([Promotion and abort](../../semantics/host/rollouts.md#promotion-and-abort)).
+
 ## Static rules
 
 The static rules of a policy — the rules beyond the schemas, checked before anything runs — are stated once, each with its code, severity, location, message and fix, in the catalogue of [static validation](../validation.md#the-catalogue). Every expression is checked in the variables that [`scope`](../validation.md#scope-introspection) gives at its place, with the codes of the [expression profile](../../profiles/expression-cel.md#codes). The rules that concern a policy are:
@@ -92,6 +116,6 @@ The static rules of a policy — the rules beyond the schemas, checked before an
 - [PGV114](../validation.md#pgv114) — More than one policy applies to an environment.
 - [PGV116](../validation.md#pgv116) — Performance gate has no threshold.
 - [PGV115](../validation.md#pgv115) — Drift gate names a metric its suite does not have.
-- [PGV085](../validation.md#pgv085) — Duration must be greater than zero.
+- [PGV085](../validation.md#pgv085) — Duration must be greater than zero, the `window` of the canary analysis among them.
 - [PGV106](../validation.md#pgv106) — Drift gate without payloads kept in full.
 - [PGV117](../validation.md#pgv117) — Drift gate's suite is not in an evaluation gate.

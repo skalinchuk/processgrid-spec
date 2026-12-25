@@ -1,0 +1,23 @@
+apiVersion: processgrid/v1alpha1
+kind: Environment
+metadata:
+  name: prod
+  description: The production laboratory, where 5 % of the runs of sample-intake try 1.5.0 and every run is shadowed by 1.6.0-rc.1.
+spec:
+  channels:
+    processes:
+      sample-intake:
+        stable:
+          version: 1.4.0
+          canary:
+            version: 1.5.0
+            percentage: 5
+          shadow: 1.6.0-rc.1
+        next: 1.5.0
+    agents:
+      sample-classifier:
+        stable:
+          version: 2.1.0
+          canary:
+            version: 2.2.0
+            percentage: 0.5

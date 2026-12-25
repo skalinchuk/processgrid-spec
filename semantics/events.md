@@ -268,6 +268,7 @@ A failure is described by a **typed error**: an object with a `type`, which a pr
 | `budget-exceeded` | An agent would need another model call after its cost or its tokens reached the limit of `policy.budget`. |
 | `guardrail-failed` | A guardrail of an agent returned a verdict that does not pass; `payload.guardrail` is its `check` and `index`, and `payload.reason` the reason of the verdict when it has one. |
 | `loop-limit-exceeded` | A loop of steps that do not wait for anything was entered more often than the interpreter allows ([I-REACT-5](interpreter.md#reactions)). |
+| `effect-suppressed` | A shadow run did not make a call that has a suppressed effect or asks a person, and did not create a task ([H-ROLL-12](host/rollouts.md#suppressed-effects)); `payload.effects` lists the effects that were suppressed. |
 | `limit-exceeded` | An identifier that the run needs — an activation, a timer identifier or an idempotency key — would be longer than its bound ([E-ID-10](#identifiers), [I-REACT-6](interpreter.md#reactions)). |
 
 Which failures are retried is decided by the step's `retry` ([I-RETRY-2](interpreter.md#retry)), not by the error type.
@@ -422,6 +423,7 @@ Recorded by the engine from outside the interpreter. Example: [`run-started.yaml
 | `environment` | `name` | yes | The name of the environment the run executes in. |
 | `trigger` | object | no | What started the run. Absent for a run that another run started as a subprocess. |
 | `parent` | object | no | The step of another run that started this run as a subprocess. Absent for a run that a trigger started. |
+| `shadow` | object | no | Present when the run is a [shadow run](host/rollouts.md#shadow-runs): `runId` is the run started through the channel whose input it was started with. A child run of a shadow run has the same `shadow` ([C-APPLY-9](commands.md#child-runs)). |
 
 ### `run.cancel-requested`
 

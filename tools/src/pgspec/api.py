@@ -275,6 +275,7 @@ class ApiReport:
     requests: int = 0
     independent: int = 0
     independent_requests: int = 0
+    fixed_runs: int = 0
 
     def summary(self) -> str:
         """Return the one-line summary of counts."""
@@ -282,6 +283,7 @@ class ApiReport:
             f"{len(set(self.findings))} findings; {self.operations} operations, "
             f"{self.codes} codes of the control API with a status, "
             f"{self.requests} requests of {self.cases} http cases, "
+            f"{self.fixed_runs} of them with the identifier of their run fixed, "
             f"{self.independent_requests} requests of {self.independent} independent sequences"
         )
 
@@ -765,10 +767,12 @@ def run_api(root: Path, files: list[str], schemas: SchemaSet) -> ApiReport:
     from pgspec.http_cases import (  # noqa: PLC0415 - it imports this module
         check_http_cases,
         check_independent_sequences,
+        fixed_run_ids,
     )
 
     findings, report.cases, report.requests = check_http_cases(root, files, contract)
     report.findings.extend(findings)
+    report.fixed_runs = fixed_run_ids(root, files)
     findings, report.independent, report.independent_requests = check_independent_sequences(
         root, files, contract
     )

@@ -1,0 +1,218 @@
+formatVersion: 1
+id: eval-canary-window-promotes-a-passing-canary
+type: eval
+title: A window whose runs pass the suite and fail no more than allowed promotes the canary
+description: "The channel `stable` of `prod` points to 1.0.0 with the canary 1.1.0, and the policy of `prod` analyses its canary with the suite `ph-live`, `minRuns` 3 and `maxErrorRate` 0.25. The window had three runs assigned to the canary, none failed; they are the records, without `expected`, with what their histories observed (H-ROLL-6). The metric scores 1, 1 and 0.9, a mean of 29/30, above its threshold 0.8, so the suite passes (H-EVAL-13); 0 failed runs is at most 0.25 × 3, and the verdict is `promote` (H-ROLL-7)."
+tags:
+  - evaluation
+  - canary
+rules:
+  - H-ROLL-6
+  - H-ROLL-7
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: plausible-reading@^1
+            threshold: 0.8
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/plausible-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial is a plausible pH, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+        channels:
+          agents:
+            ph-reader:
+              stable:
+                version: "1.0.0"
+                canary:
+                  version: "1.1.0"
+                  percentage: 10
+    policies/prod-canary.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-canary
+      spec:
+        environments:
+          - prod
+        gates:
+          static: {}
+        canary:
+          suites:
+            - ph-live
+          window: "1h"
+          minRuns: 3
+          maxErrorRate: 0.25
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  canary:
+    channel: stable
+  dataset:
+    - id: run-canary-001
+      input: {}
+    - id: run-canary-002
+      input: {}
+    - id: run-canary-003
+      input: {}
+  observations:
+    run-canary-001:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    run-canary-002:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    run-canary-003:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: run-canary-001
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-canary-002
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-canary-003
+      output:
+        score: 0.9
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "29/30"
+      passed: true
+  record:
+    runs: 3
+    failedRuns: 0
+  verdict: promote

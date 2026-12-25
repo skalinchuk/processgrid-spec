@@ -48,6 +48,9 @@
         },
         "gates": {
           "$ref": "#/$defs/gates"
+        },
+        "canary": {
+          "$ref": "#/$defs/canaryAnalysis"
         }
       },
       "required": [
@@ -224,6 +227,35 @@
         "metrics",
         "window",
         "maxDrift"
+      ],
+      "additionalProperties": false
+    },
+    "canaryAnalysis": {
+      "description": "The automatic analysis of the canaries of the channels of the environments: at the end of every window, the runs assigned to a canary that ended in the window are scored by the listed suites, and the canary is promoted or aborted, as semantics/host/rollouts.md says. Without it a canary stays until a move changes it.",
+      "type": "object",
+      "properties": {
+        "suites": {
+          "description": "The suites whose metrics score the runs of a window: each suite whose target names the process or agent of the channel and whose range admits the canary version. Their own thresholds, budgets and baselines apply, and their metrics must be able to score a case without an expected output.",
+          "$ref": "#/$defs/suiteNames"
+        },
+        "window": {
+          "description": "The length of one window, counted from the move that set the canary: the canary is analysed at the end of each window, over the runs that ended within it.",
+          "$ref": "common/duration.schema.json"
+        },
+        "minRuns": {
+          "description": "The smallest number of runs within a window for the analysis to decide; with fewer, the canary waits for the next window. By default 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxErrorRate": {
+          "description": "The largest proportion of the runs of a window that may fail for the canary to be promoted.",
+          "$ref": "#/$defs/rate"
+        }
+      },
+      "required": [
+        "suites",
+        "window",
+        "maxErrorRate"
       ],
       "additionalProperties": false
     }

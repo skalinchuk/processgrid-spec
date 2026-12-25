@@ -30,6 +30,7 @@ from pgspec.config import DATA_SUFFIXES
 from pgspec.digests import document_digest
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
+from pgspec.rollouts import assigned_version, channel_pointer
 
 # A placeholder for the members of a diagnostic that a case never compares.
 _MESSAGE = "A diagnostic as the case expects it."
@@ -849,6 +850,144 @@ def _gate_result_findings(path: str, given: JsonValue) -> list[Finding]:
     return findings
 
 
+# The operation whose request may fix the identifier of the run it starts, and the operations
+# after which the state the case gives no longer says where a channel points.
+_START_RUN = "startRun"
+_MOVES = frozenset({"applyManifests", "applyPackage", "moveChannel", "rollBackChannel"})
+_SUCCESS = 201
+
+
+def _given_run_ids(given: dict[str, JsonValue]) -> set[str]:
+    """The identifiers of the runs the host holds before the first request."""
+    found: set[str] = set()
+    for run in _objects(given.get("runs")):
+        for event in _objects(run.get("history")):
+            if event.get("type") == "run.started" and isinstance(event.get("runId"), str):
+                found.add(str(event["runId"]))
+    return found
+
+
+def _channel_of_start(given: dict[str, JsonValue], target: str) -> JsonValue:
+    """The pointer of the channel that a request to startRun names, from the given manifests."""
+    segments = [unquote(part) for part in urlsplit(target).path.split("/")[1:]]
+    environment, process, channel = segments[1], segments[3], segments[5]
+    for manifest in _objects(list(_mapping_of(given.get("manifests")).values())):
+        metadata = _mapping_of(manifest.get("metadata"))
+        if manifest.get("kind") == "Environment" and metadata.get("name") == environment:
+            channels = _mapping_of(_mapping_of(manifest.get("spec")).get("channels"))
+            return _mapping_of(_mapping_of(channels.get("processes")).get(process)).get(channel)
+    return None
+
+
+def _shown_version(response: dict[str, JsonValue]) -> tuple[str | None, JsonValue, JsonValue]:
+    """The version of the run a response to startRun shows, its body and its schema.
+
+    It is the `process.version` of the value of an `equal` matcher, or of the example of a
+    `schema` matcher, whose schema is returned to be tried on another version.
+    """
+    body = _mapping_of(response.get("body"))
+    shown = body.get("value") if body.get("match") == "equal" else body.get("example")
+    version = _mapping_of(_mapping_of(shown).get("process")).get("version")
+    schema = body.get("schema") if body.get("match") == "schema" else None
+    return (version if isinstance(version, str) else None), shown, schema
+
+
+@dataclass
+class _FixedRun:
+    """A request that fixes the identifier of its run, with what decides about it."""
+
+    run_id: str
+    position: int
+    operation: str | None
+    request: dict[str, JsonValue]
+    response: dict[str, JsonValue] | None
+    taken: bool
+    moved: bool
+
+
+def _run_id_findings(
+    contract: Contract,
+    path: str,
+    given: JsonValue,
+    requests: list[dict[str, JsonValue]],
+    responses: list[dict[str, JsonValue]],
+) -> list[Finding]:
+    """A request that fixes the identifier of its run starts a run, and shows its version.
+
+    `runId` is given only on a request to startRun, and names no run of `given.runs` and no
+    run of another request. Such a request comes before any request that can move a channel,
+    so that the given state says where the channel points; and a `201` that it expects shows,
+    in its body, the version the run is assigned to by its identifier (H-ROLL-3, H-ROLL-4):
+    the version of the channel, or its canary version. A `schema` matcher must reject the
+    example with the other version of the channel.
+    """
+    state = given if isinstance(given, dict) else {}
+    findings: list[Finding] = []
+    seen = _given_run_ids(state)
+    moved = False
+    for position, request in enumerate(requests):
+        operation = contract.match(str(request.get("method")), str(request.get("path")))
+        operation_id = operation.operation_id if operation is not None else None
+        run_id = request.get("runId")
+        if isinstance(run_id, str):
+            response = responses[position] if position < len(responses) else None
+            fixed = _FixedRun(
+                run_id, position, operation_id, request, response, run_id in seen, moved
+            )
+            findings.extend(_fixed_run_findings(path, state, fixed))
+            seen.add(run_id)
+        moved = moved or operation_id in _MOVES
+    return findings
+
+
+def _fixed_run_findings(path: str, given: dict[str, JsonValue], fixed: _FixedRun) -> list[Finding]:
+    where = f"/given/requests/{fixed.position}/runId"
+    problem: str | None = None
+    if fixed.operation != _START_RUN:
+        problem = f"`runId` is given on a request to {fixed.operation}, which starts no run"
+    elif fixed.taken:
+        problem = f"the run {fixed.run_id!r} is a run of `given.runs` or of an earlier request"
+    elif fixed.moved and fixed.response is not None and fixed.response.get("status") == _SUCCESS:
+        problem = (
+            "the request follows a request that can move a channel, so the given state does "
+            "not say which version the run is assigned to"
+        )
+    if problem is not None:
+        return [Finding(path, Code.CASE_REQUEST_INVALID, problem, pointer=where)]
+    if fixed.response is None or fixed.response.get("status") != _SUCCESS:
+        return []
+    at = f"/expect/responses/{fixed.position}/body"
+    message, pointer = _assignment_problem(given, fixed, fixed.response)
+    if message is None:
+        return []
+    return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=at + pointer)]
+
+
+def _assignment_problem(
+    given: dict[str, JsonValue], fixed: _FixedRun, response: dict[str, JsonValue]
+) -> tuple[str | None, str]:
+    """What is wrong with the version a `201` to a request that fixes its run shows."""
+    pointer = _channel_of_start(given, str(fixed.request.get("path")))
+    assigned = assigned_version(pointer, fixed.run_id)
+    version, shown, schema = _shown_version(response)
+    if assigned is None:
+        return "the given environment has no such channel, so no run can start through it", ""
+    if version != assigned:
+        return (
+            f"the run {fixed.run_id!r} is assigned to {assigned} by its bucket, but the body "
+            f"shows {version!r}",
+            "",
+        )
+    stable, canary, _ = channel_pointer(pointer)
+    other = stable if assigned == canary else canary
+    if schema is not None and other is not None and other != assigned:
+        swapped = dict(_mapping_of(shown))
+        swapped["process"] = {**_mapping_of(swapped.get("process")), "version": other}
+        if not schema_errors(schema, swapped):
+            return f"the schema of the body also accepts the other version {other}", "/schema"
+    return None, ""
+
+
 def check_http_case(
     contract: Contract, path: str, case: JsonValue
 ) -> tuple[list[Finding], int, list[str]]:
@@ -886,6 +1025,7 @@ def check_http_case(
         findings.extend(_rejection_findings(contract, exchange))
         if position < len(responses):
             findings.extend(_response_findings(contract, exchange))
+    findings.extend(_run_id_findings(contract, path, given, requests, responses))
     return findings, len(requests), cited
 
 
@@ -950,6 +1090,22 @@ def check_http_cases(
         message = f"the {cases} http cases of the suite send no request"
         findings.append(Finding(HTTP_CASES, Code.API_MISSING, message))
     return findings, cases, requests
+
+
+def fixed_run_ids(root: Path, files: list[str]) -> int:
+    """The number of requests of the http cases of the suite that fix the identifier of a run."""
+    count = 0
+    for path in files:
+        if not is_http_case(path):
+            continue
+        try:
+            case = load_document(root / path)
+        except DocumentError:
+            continue
+        given = case.get("given") if isinstance(case, dict) else None
+        requests = _objects(given.get("requests") if isinstance(given, dict) else None)
+        count += sum(1 for request in requests if "runId" in request)
+    return count
 
 
 def is_independent_sequence(path: str) -> bool:
