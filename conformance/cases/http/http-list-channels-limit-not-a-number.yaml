@@ -2,10 +2,12 @@ formatVersion: 1
 id: http-list-channels-limit-not-a-number
 type: http
 title: A limit that is not an integer is rejected
-description: The parameter limit is not an integer.
+description: The parameter limit is not an integer. The text all spells no integer, so it is read as text, which is not of the type of limit (H-REQ-1).
 tags:
   - channels
   - pagination
+rules:
+  - H-REQ-1
 given:
   manifests:
     environments/staging.yaml:

@@ -77,6 +77,10 @@ The contract lets a client change the registry, move channels, start and cancel 
 - Whether conformance to a version that contains `http` cases is claimed by an engine used as a library, which has no HTTP interface, or only by a host. Today every active case counts toward a claim.
 - The conditions of the transitions of the lifecycle and the record of a transition as the API exposes it, left to the chapter on hosts.
 - How a host lists triggers and environments, and whether the contract should cover the evaluation suites.
+- The code of a cursor that the host did not give or no longer accepts. [Pagination](../api/README.md#pagination) fixes `400` at `/query/cursor`, not the code. Proposed: a new code of the area `A`, "Cursor is not accepted", with that status and pointer. No case asserts a code for it.
+- The state of a run in the answer that starts it — `startRun`, or a call of an `async` trigger — when the run ends at once. Proposed: the state the history has when the host writes the answer, which may be `running` or a final state; a client that needs the result reads it with `getRun`. Every case that asserts the state starts a run that waits for a person.
+- Where the warning `PGV064` of a pointer to a deprecated version goes in the answer of `moveChannel` and `rollBackChannel`, whose body `Channel` has no member for diagnostics. Proposed: a member `diagnostics` of severity `warning` and `info` in that answer, as in the result of an apply. No case moves a channel to a deprecated version.
+- The pin of a process that belongs to no package. `applyManifests` admits such a process, but the pin of the process of a run requires `package`. Proposed: a pin without `package` for a version applied without one. No case starts a run of such a version.
 
 ## Decision
 

@@ -67,7 +67,7 @@ The contract carries the operations and the states of the [lifecycle of a versio
 
 Every body is JSON, with the media type `application/json`, except the stream of a `streaming` trigger. Every schema of the contract is JSON Schema 2020-12 (`jsonSchemaDialect`), and refers to the schemas of the specification wherever one exists: a manifest is an [envelope](../schemas/common/envelope.schema.json), a diagnostic is a [diagnostic](../schemas/common/diagnostic.schema.json), an event of a history is an [event](../schemas/semantics/event.schema.json), and identifiers, principals, timestamps, digests and pins are the [shared values of runs](../schemas/common/run.schema.json). Every object is closed unless its description says why it is open.
 
-A host MUST answer with bodies valid against the schemas of the contract, and MUST reject a request whose body or parameters are not valid against them with the status the contract gives — `400` for a parameter of the query, `422` for the body — and with the diagnostics of the [schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation), each at its place in the [request document](#the-request-document). A manifest of a request whose envelope is valid but which is not valid under the schema of its kind is reported in the same way, with its name in `source` and the pointer into the manifest.
+A host MUST answer with bodies valid against the schemas of the contract, and MUST reject a request whose body or parameters are not valid against them with the status the contract gives — `400` for a parameter of the query, `422` for the body — and with the diagnostics of the [schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation), each at its place in the [request document](#the-request-document). The text of a parameter of the query is read as the type of its schema where it spells a value of that type ([H-REQ-1](../semantics/host/requests.md#parameters-of-the-query)). A manifest of a request whose envelope is valid but which is not valid under the schema of its kind is reported in the same way, with its name in `source` and the pointer into the manifest.
 
 ## Errors
 
@@ -179,6 +179,8 @@ The codes of the area `A` report a request to the control API that a host cannot
 | <a id="pga012"></a>`PGA012` | error | 403 | Request is not authorised | `""`, the whole request. |
 
 The [registry of diagnostic codes](../schemas/common/diagnostic-codes.json) gives the status of each code, and its pointer where the table fixes one, in machine-readable form; a test of the checker keeps the two in step, and the checker requires every diagnostic that an http case expects with a code of this area, whatever matcher it is in, to have that status and that pointer, the severity `error` and no `source` ([the case format](../conformance/README.md#http)).
+
+An action on a task of a run that has ended — `claimTask`, `delegateTask` or `answerTask` — is answered with `PGA003` alone, not with `PGA004` beside it, although the task is not open either ([H-REQ-2](../semantics/host/requests.md#tasks-of-a-run-that-has-ended)).
 
 The other errors of the control API are reported with the codes of the rules they break: the areas `S` for a schema violation and `V` for `PGV059`, `PGV061`, `PGV062` and `PGV063`.
 

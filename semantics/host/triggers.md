@@ -24,6 +24,8 @@ A trigger **fires** when its source produces an occurrence: a call or a request 
 
 **H-TRIG-1. Enabled.** A trigger is **enabled** in an environment from the moment the host holds its manifest in that environment until the host removes it or replaces it with a manifest of other content. A host MUST NOT fire a trigger that is not enabled. A replaced trigger is a new trigger: its schedule, its arming and the messages it remembers start afresh.
 
+**H-TRIG-39. The environments of a trigger.** A `Trigger` manifest names no environment. A host MUST hold every `Trigger` manifest it holds in every environment it holds, so that its endpoint is reached, and its run started, through any of them: the run is started in the environment of the request, through the channel `target.channel` of that environment.
+
 **H-TRIG-2. One firing, one run.** When an enabled trigger fires, the host MUST evaluate its `filter`, when it has one, over the context, and then the input of the run ([H-TRIG-4](#firing-and-the-run-it-starts)). When the filter, if any, is `true` and the input evaluates to a value of the input type of the process, the host MUST start exactly one run of the process that `target.process` names, through the channel that `target.channel` names, in the environment that holds the trigger. Otherwise — the filter is `false` or its evaluation fails, or the input fails or is not of the input type — the host MUST start no run for that firing.
 
 **H-TRIG-3. The record of the trigger.** The `run.started` of a run that a trigger started MUST record, in `trigger`, the `name` of the trigger manifest, its `type`, and the context of the firing as `context`.
@@ -179,7 +181,7 @@ The conformance suite tests a host with cases of the type [`http`](../../conform
 <!-- engine-tested -->
 | Rule | Why no request shows it |
 | --- | --- |
-| `H-TRIG-1` | The control API does not say in which environment a trigger applied through it is held, nor how one is removed, so no case can enable or disable a trigger in the middle of its requests. |
+| `H-TRIG-1` | The control API has no operation that removes a trigger, so no case can disable a trigger in the middle of its requests, and a trigger is enabled from the start of every case that gives it. |
 | `H-TRIG-5` | The firings that wait, queued and caught-up firings, come from schedules, which no request drives. |
 | `H-TRIG-10` | The host posts the run to a URL that a runner would have to receive; a case never names a network address. |
 | `H-TRIG-14` | The time a host takes to compare is not part of a response. |
