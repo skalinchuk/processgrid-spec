@@ -30,7 +30,7 @@ One line per finding, then one summary line:
 
 ```text
 path[:line|#/json/pointer]: CODE message
-pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files, 0 package files
+pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 formatted files, 0 package files, 0 library files
 ```
 
 A location is a path relative to the repository root, refined by a 1-based line
@@ -400,14 +400,19 @@ Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations,
 - a case whose given does not hold together: `suite` or `environment` names no manifest of its kind, or more than one; `target` is no version of the suite's target among the manifests, or does not satisfy its range; the skill of a metric resolves to no skill of the case; a manifest is not valid under the schema of its kind; the records of the dataset do not have unique identifiers; there is not an observation for every record and for no other; there is not exactly one answer, with exactly one of `output` and `error`, for every metric and every record; `baseline` is missing where the baseline channel points to another version than the candidate, given where it does not, names another version than the channel's, names a version that is no manifest of the case, or does not give exactly the metrics of the suite (`PGC016`). The suite without an eval case, and eval cases that give no record or no answer in all, are findings too (`PGC016`);
 - a case that cites no rule of evaluation, or a rule that is not an `H-EVAL-n` rule that a chapter under `semantics/host/` defines; and chapters that define no rule of evaluation (`PGC017`);
 - a score — of `given.baseline`, of `expect.metrics` or of the cases of `expect.record` — that is not an exact score in its one form: not `0`, `1`, a decimal fraction without a trailing zero or a fraction in lowest terms that has no finite decimal expansion, or greater than 1 (`PGC018`);
-- an expectation that differs from the score record that the [rules of evaluation](../semantics/host/evaluation.md) give for the data of the case (`PGC019`). The command computes it independently of the case, with exact rational arithmetic: each answer read against the output type of the skill, the aggregates, the thresholds, the nearest-rank latencies, the budgets, the baseline and the verdict. It reads only an output type written in the skill, not one in a file.
+- an expectation that differs from the score record that the [rules of evaluation](../semantics/host/evaluation.md) give for the data of the case (`PGC019`). The command computes it independently of the case, with exact rational arithmetic: each answer read against the output type of the skill, the aggregates, the thresholds, the nearest-rank latencies, the budgets, the baseline and the verdict. It reads only an output type written in the skill, not one in a file;
+- a metric of the [standard library](../library/README.md) that is not as the library holds it, or an answer that differs from its definition (`PGC020`). A metric is of the library when its skill names the adapter `std/metric`; the skill must then be the skill of `library/std/skills/` of the same name and version, with the same content. For every answer of such a metric with an `output`, the command computes the definition of the metric ([library/std/metrics.md](../library/std/metrics.md)) for the record and its observation, with exact rational arithmetic, cuts it to six places as the definition does, and compares `{"score": …}` with the output as JSON data. A failed call is an answer that the definition does not decide and is not recomputed. A library that lacks one of the eight metrics, and a suite in which no answer of a metric of the library is recomputed, are findings too. The code is in `src/pgspec/std_metrics.py`.
 
-Its summary line counts what it checked: `pgspec evals: 0 findings; 12 eval cases, 41 records, 49 answers of metrics, 12 of 15 rules of evaluation cited`. `scripts/verify.sh spec` runs it after `pgspec api` and fails when it reports a finding or counts no eval case. That every rule of evaluation is cited by an eval case or listed as engine-tested is checked by `pgspec generate`, as for the other rules of the host.
+Its summary line counts what it checked: `pgspec evals: 0 findings; 36 eval cases, 100 records, 108 answers of metrics, 59 answers of standard metrics recomputed, 12 of 15 rules of evaluation cited`. `scripts/verify.sh spec` runs it after `pgspec api` and fails when it reports a finding or counts no eval case. That every rule of evaluation is cited by an eval case or listed as engine-tested is checked by `pgspec generate`, as for the other rules of the host.
 
 ### Packages
 
-A *package* is a directory under `examples/packages/` with a descriptor
-`processgrid.yaml` ([docs/manifests/package.md](../docs/manifests/package.md)). Its
+A *package* is a directory under `examples/packages/` or under `library/` with a descriptor
+`processgrid.yaml` ([docs/manifests/package.md](../docs/manifests/package.md)): the worked
+packages, and the package `std` of the [standard library](../library/README.md), which is
+informative but checked like them. The summary line counts the files of the packages
+checked, and separately those under `library/`; `scripts/verify.sh spec` fails when no
+file under `library/` was checked. Its
 manifests are the files that the descriptor's `manifests` selects — a listed file, or every
 `.yaml` and `.yml` file under a listed directory — or, without `manifests`, every such file
 of the package except the descriptor. Every package is checked as a whole:
@@ -423,7 +428,7 @@ of the package except the descriptor. Every package is checked as a whole:
   against the entry `lockfile` (`PGE010`); it names the package of its descriptor, pins
   exactly the packages of the dependency graph, each at a version in the range of every
   direct dependency (`PGE012`), and every package it pins is a package under
-  `examples/packages/` of that version (`PGE011`) whose package digest is the one recorded
+  `examples/packages/` or `library/` of that version (`PGE011`) whose package digest is the one recorded
   (`PGE014`);
 - the `references` of the lockfile are exactly the references that the manifests of the
   packages of the graph, the package itself included, make to a manifest of another
@@ -446,7 +451,7 @@ Every reference of the package resolves (`PGE011`, at the reference):
   can see, of a kind the position allows and of a version in the range, by the grammar and
   meaning of ranges in [docs/manifests/common.md](../docs/manifests/common.md#version-ranges).
   A manifest sees every manifest of its own package and the exported manifests of the
-  packages under `examples/packages/` that its package depends on directly, as
+  packages under `examples/packages/` and `library/` that its package depends on directly, as
   [docs/manifests/package.md](../docs/manifests/package.md#exports-and-resolution-of-references)
   defines; a name that only a dependency's private manifest has is reported as not
   exported. A reference that matches manifests of more than one kind, or that manifests of
@@ -668,6 +673,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC017` | eval case cites no rule of evaluation, or one that no chapter of the host defines |
 | `PGC018` | score of an eval case is not an exact score in its one form |
 | `PGC019` | expectation of an eval case is not the score record the rules of evaluation give |
+| `PGC020` | metric of the standard library in an eval case is not the skill the library holds, or an answer the case records for it is not what its definition gives; or the library lacks a metric, or no eval case records an answer of one |
 | `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation; or an http case, the suite or the independent expectations send no request |
 | `PGO002` | the contract is not a valid OpenAPI 3.1.1 document |
 | `PGO003` | `$ref` of the contract does not resolve inside the specification |

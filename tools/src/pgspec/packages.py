@@ -1,5 +1,5 @@
-"""Packages under examples/packages/: every manifest against the schema of its kind, and
-every reference of a package resolved against what the package can see.
+"""Packages under examples/packages/ and library/: every manifest against the schema of its
+kind, and every reference of a package resolved against what the package can see.
 
 A package is a directory with a descriptor ``processgrid.yaml``. Its manifests are the
 files that the descriptor's ``manifests`` selects, or every YAML file of the package but the
@@ -16,7 +16,7 @@ connections that skills, agents and suites use; the channels of an environment, 
 and a baseline; the environments, suites and metrics a policy names; and exports.
 
 The lockfile is compared with the graph: it pins the packages of the dependency graph, which
-must be other packages under examples/packages/ of the versions and package digests it
+must be other packages under these roots of the versions and package digests it
 records, and it records every reference that a manifest of a package of the graph makes to
 a manifest of another package, with the kind, package, version and manifest digest that the
 reference resolves to, and nothing else."""
@@ -31,7 +31,7 @@ from pgspec.config import (
     DESCRIPTOR_NAME,
     LOCKFILE_NAME,
     MANIFEST_KINDS,
-    PACKAGES_ROOT,
+    PACKAGE_ROOTS,
     YAML_SUFFIXES,
 )
 from pgspec.diagnostics import DiagnosticTable
@@ -765,7 +765,7 @@ def _file_digest(root: Path, path: str) -> str | None:
 
 @dataclass
 class Graph:
-    """Every package under examples/packages/ by name, with the digests of their content."""
+    """Every package under the package roots by name, with the digests of their content."""
 
     root: Path
     packages: dict[str, Package] = field(default_factory=dict[str, Package])
@@ -888,10 +888,10 @@ def _check_locked_packages(
         pointer = ("packages", dependency, "version")
         sibling = graph.packages.get(dependency)
         if sibling is None:
-            message = f"{dependency!r} is not a package under {PACKAGES_ROOT}"
+            message = f"{dependency!r} is not a package under {' or '.join(PACKAGE_ROOTS)}"
             _report(outcome, Code.PACKAGE_REFERENCE_UNRESOLVED, message, pointer)
         elif version is None or sibling.descriptor is None or sibling.descriptor.version != version:
-            message = f"the package {dependency!r} under {PACKAGES_ROOT} is not version {text!r}"
+            message = f"the package {dependency!r} is not version {text!r}"
             _report(outcome, Code.PACKAGE_REFERENCE_UNRESOLVED, message, pointer)
         else:
             recorded = _str(_obj(entry).get("digest"))
@@ -1036,7 +1036,8 @@ def _descriptors(files: list[str]) -> list[str]:
     return [
         f
         for f in files
-        if f.startswith(PACKAGES_ROOT + "/") and posixpath.basename(f) == DESCRIPTOR_NAME
+        if f.startswith(tuple(f"{root}/" for root in PACKAGE_ROOTS))
+        and posixpath.basename(f) == DESCRIPTOR_NAME
     ]
 
 
@@ -1067,7 +1068,7 @@ def _check_references(package: Package, context: Context, graph: Graph) -> list[
 def check_packages(
     root: Path, files: list[str], schemas: SchemaSet, index: Index, table: DiagnosticTable | None
 ) -> list[Outcome]:
-    """Check every package under examples/packages/; return one outcome per file checked."""
+    """Check every package under the package roots; return one outcome per file checked."""
     descriptors = _descriptors(files)
     if table is None:
         # Without the diagnostics table nothing can be validated; the table is reported.

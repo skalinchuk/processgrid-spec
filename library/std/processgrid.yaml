@@ -1,0 +1,43 @@
+apiVersion: processgrid/v1alpha1
+kind: Package
+metadata:
+  name: std
+  version: 0.1.0
+  description: The standard library of metrics and judges for evaluation suites.
+spec:
+  exports:
+    skills:
+      - exact-match
+      - fuzzy-match
+      - schema-validity
+      - tool-correctness
+      - path-match
+      - latency
+      - tokens
+      - cost
+      - answer-relevancy
+      - faithfulness
+      - rubric
+      - hallucination
+      - tone
+  adapters:
+    std/metric:
+      description: Computes one deterministic metric of the standard library inside the engine, by the definition in metrics.md of this package, from the input of the metric alone. The configuration names the metric. No call leaves the engine and nothing is fetched; the endpoint of a skill that uses the adapter is the address of the definition and only names it. The adapter returns an object with the member `score` and nothing else.
+      configuration:
+        type: object
+        properties:
+          metric:
+            description: The name of the metric whose definition the adapter computes.
+            type: string
+            enum:
+              - exact-match
+              - fuzzy-match
+              - schema-validity
+              - tool-correctness
+              - path-match
+              - latency
+              - tokens
+              - cost
+        required:
+          - metric
+        additionalProperties: false

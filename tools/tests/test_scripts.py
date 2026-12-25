@@ -305,7 +305,7 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
         seed_operation_without_id,
         "control-API contract: pgspec api: 1 findings; 23 operations",
     ),
-    ("spec", seed_wrong_eval_expectation, "eval cases: pgspec evals: 1 findings; 12 eval cases"),
+    ("spec", seed_wrong_eval_expectation, "eval cases: pgspec evals: 1 findings; 36 eval cases"),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),
@@ -586,6 +586,7 @@ def empty_spec(checkout: Checkout) -> None:
         "conformance/**/*.yaml",
         "examples/**/*.json",
         "examples/**/*.yaml",
+        "library/**/*",
     )
     # The normalisation pairs and the chapter that numbers their rules, the data of the
     # check of the pairs, which requires both once either is present.
@@ -594,6 +595,10 @@ def empty_spec(checkout: Checkout) -> None:
 
 def spec_without_cases(checkout: Checkout) -> None:
     checkout.remove("conformance/selftest/**/*.yaml", "conformance/cases/**/*.yaml")
+
+
+def spec_without_library(checkout: Checkout) -> None:
+    checkout.remove("library/**/*")
 
 
 def spec_without_invalid_examples(checkout: Checkout) -> None:
@@ -667,6 +672,7 @@ EMPTY: list[tuple[str, Callable[[Checkout], None], str]] = [
     ("spec", empty_spec, "nothing to check: 0 schemas"),
     ("spec", spec_without_cases, "nothing to check: 0 cases"),
     ("spec", spec_without_invalid_examples, "nothing to check: 0 invalid examples"),
+    ("spec", spec_without_library, "nothing to check: 0 library files"),
     ("shell", empty_shell, "no scripts found under scripts/"),
     ("workflows", empty_workflows, ".github/workflows/ci.yml is missing"),
     ("workflows", missing_workflow_directory, ".github/workflows/ci.yml is missing"),

@@ -1,0 +1,27 @@
+apiVersion: processgrid/v1alpha1
+kind: Skill
+metadata:
+  name: schema-validity
+  version: "0.1.0"
+  description: "A deterministic metric of the standard library, defined in metrics.md."
+spec:
+  description: "Scores 1 when the output of the run is valid against the JSON Schema 2020-12 that the metadata of the case gives as `outputSchema`, and 0 when it is not, when the run failed, and when the case gives no valid schema. The score is the exact value cut to six decimal places toward zero."
+  input: {}
+  output:
+    type: object
+    properties:
+      score:
+        description: "The score of the case, from 0 to 1, where 1 is the best."
+        type: number
+        minimum: 0
+        maximum: 1
+    required:
+      - score
+    additionalProperties: false
+  effects: []
+  implementation:
+    kind: remote
+    adapter: std/metric
+    endpoint: "https://processgrid.ai/spec/library/std/metrics.md#schema-validity"
+    configuration:
+      metric: schema-validity

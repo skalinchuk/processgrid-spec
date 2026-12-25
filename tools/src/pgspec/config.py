@@ -30,8 +30,11 @@ YAML_SUFFIXES = (".yaml", ".yml")
 
 DIAGNOSTIC_CODE_PATTERN = r"^PG[A-Z][0-9]{3}$"
 
-# Packages: directories with a descriptor, below this directory.
+# Packages: directories with a descriptor, below these directories: the worked examples and
+# the standard library, which is informative but shipped and checked like them.
 PACKAGES_ROOT = "examples/packages"
+LIBRARY_ROOT = "library"
+PACKAGE_ROOTS = (PACKAGES_ROOT, LIBRARY_ROOT)
 DESCRIPTOR_NAME = "processgrid.yaml"
 LOCKFILE_NAME = "processgrid.lock"
 # The kinds a manifest of a package has; the descriptor is the one `Package`.

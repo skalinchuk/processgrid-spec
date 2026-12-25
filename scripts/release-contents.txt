@@ -27,3 +27,6 @@ conformance
 
 # Valid and invalid examples of every schema, and the worked packages.
 examples
+
+# The standard library of metrics and judges: informative, with its own version.
+library

@@ -1,0 +1,397 @@
+formatVersion: 1
+id: eval-std-tool-correctness-expected-tools-called
+type: eval
+title: tool-correctness of the standard library scores the share of expected tools called
+description: "`tool-correctness` (library/std/metrics.md) compares the set of skills the agent called with the set `metadata.expectedTools` names: |E ∩ C| / |E ∪ C|. Calling both expected tools scores 1; calling one of the two scores 1/2 (H-EVAL-3, H-EVAL-4). The mean 0.75 reaches the threshold 0.75 exactly (H-EVAL-7, H-EVAL-8)."
+tags:
+  - evaluation
+  - standard-library
+rules:
+  - H-EVAL-3
+  - H-EVAL-4
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          std: "^0.1"
+    bench/evals/tool-correctness-expected-tools-called.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: tool-correctness-expected-tools-called
+      spec:
+        target:
+          kind: agent
+          uses: researcher@^1
+        dataset:
+          file: tool-correctness-expected-tools-called.jsonl
+        metrics:
+          tool-correctness-score:
+            class: deterministic
+            uses: tool-correctness@^0.1
+            threshold: 0.75
+    bench/agents/researcher.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: researcher
+        version: "1.0.0"
+      spec:
+        description: Finds the method and the price of an analysis with its tools.
+        model:
+          connection: assistant
+        instructions: Finds the method and the price of an analysis with its tools.
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        skills:
+          - search-catalogue@^1
+          - read-method@^1
+          - convert-units@^1
+          - price-quote@^1
+        policy:
+          maxTurns: 4
+    bench/skills/search-catalogue.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: search-catalogue
+        version: "1.0.0"
+      spec:
+        description: "A tool of the researcher: search catalogue."
+        input:
+          type: object
+          properties:
+            query:
+              type: string
+          required:
+            - query
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            text:
+              type: string
+          required:
+            - text
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          assistant: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: assistant
+          template: "Answer briefly: {{ query }}"
+          variables:
+            query: "${ input.query }"
+    bench/skills/read-method.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: read-method
+        version: "1.0.0"
+      spec:
+        description: "A tool of the researcher: read method."
+        input:
+          type: object
+          properties:
+            query:
+              type: string
+          required:
+            - query
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            text:
+              type: string
+          required:
+            - text
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          assistant: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: assistant
+          template: "Answer briefly: {{ query }}"
+          variables:
+            query: "${ input.query }"
+    bench/skills/convert-units.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: convert-units
+        version: "1.0.0"
+      spec:
+        description: "A tool of the researcher: convert units."
+        input:
+          type: object
+          properties:
+            query:
+              type: string
+          required:
+            - query
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            text:
+              type: string
+          required:
+            - text
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          assistant: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: assistant
+          template: "Answer briefly: {{ query }}"
+          variables:
+            query: "${ input.query }"
+    bench/skills/price-quote.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: price-quote
+        version: "1.0.0"
+      spec:
+        description: "A tool of the researcher: price quote."
+        input:
+          type: object
+          properties:
+            query:
+              type: string
+          required:
+            - query
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            text:
+              type: string
+          required:
+            - text
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          assistant: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: assistant
+          template: "Answer briefly: {{ query }}"
+          variables:
+            query: "${ input.query }"
+    bench/connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    bench/environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          assistant:
+            connection: bench-model
+    std/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: std
+        version: "0.1.0"
+        description: The standard library of metrics and judges for evaluation suites.
+      spec:
+        exports:
+          skills:
+            - tool-correctness
+        adapters:
+          std/metric:
+            description: "Computes one deterministic metric of the standard library inside the engine, by the definition in metrics.md of this package, from the input of the metric alone. The configuration names the metric. No call leaves the engine and nothing is fetched; the endpoint of a skill that uses the adapter is the address of the definition and only names it. The adapter returns an object with the member `score` and nothing else."
+            configuration:
+              type: object
+              properties:
+                metric:
+                  description: The name of the metric whose definition the adapter computes.
+                  type: string
+                  enum:
+                    - exact-match
+                    - fuzzy-match
+                    - schema-validity
+                    - tool-correctness
+                    - path-match
+                    - latency
+                    - tokens
+                    - cost
+              required:
+                - metric
+              additionalProperties: false
+    std/skills/tool-correctness.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: tool-correctness
+        version: "0.1.0"
+        description: "A deterministic metric of the standard library, defined in metrics.md."
+      spec:
+        description: "Scores how well the skills an agent called match the names the metadata of the case gives as `expectedTools`: the number of names in both sets divided by the number in either, 1 when both are empty, 0 when the case gives no list. The score is the exact value cut to six decimal places toward zero."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: "The score of the case, from 0 to 1, where 1 is the best."
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: "https://processgrid.ai/spec/library/std/metrics.md#tool-correctness"
+          configuration:
+            metric: tool-correctness
+  environment: bench
+  suite: tool-correctness-expected-tools-called
+  target: "1.0.0"
+  dataset:
+    - id: both
+      input:
+        question: "How is nitrate measured and what does it cost?"
+      metadata:
+        expectedTools:
+          - search-catalogue
+          - read-method
+    - id: one
+      input:
+        question: "How is nitrate measured?"
+      metadata:
+        expectedTools:
+          - search-catalogue
+          - read-method
+  observations:
+    both:
+      output:
+        answer: By ion chromatography.
+      path: []
+      toolCalls:
+        - skill: search-catalogue
+          version: "1.0.0"
+          input:
+            query: nitrate
+          output:
+            text: found
+        - skill: read-method
+          version: "1.0.0"
+          input:
+            query: nitrate
+          output:
+            text: found
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    one:
+      output:
+        answer: By ion chromatography.
+      path: []
+      toolCalls:
+        - skill: search-catalogue
+          version: "1.0.0"
+          input:
+            query: nitrate
+          output:
+            text: found
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: tool-correctness-score
+      record: both
+      output:
+        score: 1
+    - metric: tool-correctness-score
+      record: one
+      output:
+        score: 0.5
+expect:
+  passed: true
+  metrics:
+    tool-correctness-score:
+      score: "0.75"
+      passed: true
+  record:
+    cases:
+      - id: both
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          tool-correctness-score:
+            score: "1"
+            output:
+              score: 1
+      - id: one
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          tool-correctness-score:
+            score: "0.5"
+            output:
+              score: 0.5
+    runs: 2
+    failedRuns: 0

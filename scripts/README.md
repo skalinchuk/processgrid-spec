@@ -39,7 +39,7 @@ A check fails when it cannot do its work, and never passes for want of something
 - a tool that is not installed fails the check that needs it;
 - `lint` and `types` fail when the tools have no Python sources;
 - `tests` fails when no test passed;
-- `spec` fails when the checker counted no schemas, no valid examples, no invalid examples, no cases or no formatted files;
+- `spec` fails when the checker counted no schemas, no valid examples, no invalid examples, no cases, no formatted files or no file of the standard library under `library/`;
 - `shell` fails when there is no script;
 - `workflows` fails when `.github/workflows/ci.yml` is missing;
 - `spikes` fails when there is no spike, and when a spike has no `verify.sh`;

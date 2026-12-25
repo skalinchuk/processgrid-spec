@@ -250,7 +250,7 @@ Areas in use:
 | `F` | `PGF001`–`PGF006` | [`tools/README.md`](../tools/README.md#finding-codes) | A file that is not in canonical form. |
 | `M` | `PGM001`–`PGM008` | [`tools/README.md`](../tools/README.md#finding-codes) | A schema file that breaks a rule for schemas. |
 | `E` | `PGE001`–`PGE012` | [`tools/README.md`](../tools/README.md#finding-codes) | An example, its sidecar or the index, and the packages of the examples. |
-| `C` | `PGC001`–`PGC006`, `PGC010`–`PGC019` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
+| `C` | `PGC001`–`PGC006`, `PGC010`–`PGC020` | [`tools/README.md`](../tools/README.md#finding-codes) | A conformance case that violates the case format or its rules. |
 | `O` | `PGO001`–`PGO011` | [`tools/README.md`](../tools/README.md#finding-codes) | The control-API contract that breaks a rule of OpenAPI or of this repository. |
 | `B` | `PGB001`–`PGB007` | [`benchmarks/authoring/checker/README.md`](../benchmarks/authoring/checker/README.md#codes) | A solution of a task of the authoring benchmark that fails a check of the benchmark itself: a missing file, an assertion, the behaviour of an expression; or a check that could not be decided. |
 

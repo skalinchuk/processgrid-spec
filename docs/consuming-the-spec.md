@@ -39,6 +39,7 @@ The artefact holds what an engine author needs to implement the specification an
 | `api/` | The control API: the HTTP contract a host of an engine exposes, and its chapter. |
 | `conformance/` | The case format, the result format, the cases of the suite, the self-tests of the format, the coverage report and the result files of the checkers of this repository, which are examples of the result format. |
 | `examples/` | Valid and invalid examples of every schema, each invalid one with its expected diagnostic, and the worked packages. An engine can use them as tests beyond the suite. |
+| `library/` | The standard library of metrics and judges, the package `std` with its own version. It is informative and not part of the normative specification; an engine may offer it to the authors of suites. |
 
 Left out, because an engine needs none of it to implement the specification or to run the suite:
 

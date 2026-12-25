@@ -1,0 +1,280 @@
+formatVersion: 1
+id: eval-std-exact-match-without-normalisation
+type: eval
+title: exact-match of the standard library normalises nothing and scores a missing value 0
+description: "`exact-match` (library/std/metrics.md) compares strings by their Unicode code points without normalisation: `café` with a composed é and with an e and a combining accent are not equal and score 0. A run that failed has no output and a record without `expected` has nothing to compare: both score 0, with no failure of the metric. Only the record whose output is equal scores 1 (H-EVAL-3, H-EVAL-4). The mean 0.25 reaches the threshold 0.25 exactly (H-EVAL-7, H-EVAL-8), and the suite passes (H-EVAL-13)."
+tags:
+  - evaluation
+  - standard-library
+rules:
+  - H-EVAL-3
+  - H-EVAL-4
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: bench
+        version: "1.0.0"
+      spec:
+        dependencies:
+          std: "^0.1"
+    bench/evals/exact-match-without-normalisation.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: exact-match-without-normalisation
+      spec:
+        target:
+          kind: agent
+          uses: labeller@^1
+        dataset:
+          file: exact-match-without-normalisation.jsonl
+        metrics:
+          exact-match-score:
+            class: deterministic
+            uses: exact-match@^0.1
+            threshold: 0.25
+    bench/agents/labeller.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: labeller
+        version: "1.0.0"
+      spec:
+        description: Writes the label text of a sample as plain text.
+        model:
+          connection: assistant
+        instructions: Writes the label text of a sample as plain text.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: string
+        policy:
+          maxTurns: 4
+    bench/connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    bench/environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          assistant:
+            connection: bench-model
+    std/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: std
+        version: "0.1.0"
+        description: The standard library of metrics and judges for evaluation suites.
+      spec:
+        exports:
+          skills:
+            - exact-match
+        adapters:
+          std/metric:
+            description: "Computes one deterministic metric of the standard library inside the engine, by the definition in metrics.md of this package, from the input of the metric alone. The configuration names the metric. No call leaves the engine and nothing is fetched; the endpoint of a skill that uses the adapter is the address of the definition and only names it. The adapter returns an object with the member `score` and nothing else."
+            configuration:
+              type: object
+              properties:
+                metric:
+                  description: The name of the metric whose definition the adapter computes.
+                  type: string
+                  enum:
+                    - exact-match
+                    - fuzzy-match
+                    - schema-validity
+                    - tool-correctness
+                    - path-match
+                    - latency
+                    - tokens
+                    - cost
+              required:
+                - metric
+              additionalProperties: false
+    std/skills/exact-match.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: exact-match
+        version: "0.1.0"
+        description: "A deterministic metric of the standard library, defined in metrics.md."
+      spec:
+        description: "Scores 1 when the output of the run equals the expected output of the case as JSON data, without any normalisation, and 0 when it does not, when the case expects nothing and when the run failed. The score is the exact value cut to six decimal places toward zero."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: "The score of the case, from 0 to 1, where 1 is the best."
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: "https://processgrid.ai/spec/library/std/metrics.md#exact-match"
+          configuration:
+            metric: exact-match
+  environment: bench
+  suite: exact-match-without-normalisation
+  target: "1.0.0"
+  dataset:
+    - id: composed
+      input:
+        sampleId: S-1
+      expected: "café"
+    - id: failed
+      input:
+        sampleId: S-2
+      expected: "café"
+    - id: no-expected
+      input:
+        sampleId: S-3
+    - id: equal
+      input:
+        sampleId: S-4
+      expected: "café"
+  observations:
+    composed:
+      output: "café"
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    failed:
+      error:
+        type: max-turns-exceeded
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    no-expected:
+      output: "café"
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    equal:
+      output: "café"
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: exact-match-score
+      record: composed
+      output:
+        score: 0
+    - metric: exact-match-score
+      record: failed
+      output:
+        score: 0
+    - metric: exact-match-score
+      record: no-expected
+      output:
+        score: 0
+    - metric: exact-match-score
+      record: equal
+      output:
+        score: 1
+expect:
+  passed: true
+  metrics:
+    exact-match-score:
+      score: "0.25"
+      passed: true
+  record:
+    cases:
+      - id: composed
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          exact-match-score:
+            score: "0"
+            output:
+              score: 0
+      - id: failed
+        outcome: failed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          exact-match-score:
+            score: "0"
+            output:
+              score: 0
+      - id: no-expected
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          exact-match-score:
+            score: "0"
+            output:
+              score: 0
+      - id: equal
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          exact-match-score:
+            score: "1"
+            output:
+              score: 1
+    runs: 4
+    failedRuns: 1

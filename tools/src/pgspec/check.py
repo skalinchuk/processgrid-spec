@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from pgspec.config import LIBRARY_ROOT
 from pgspec.diagnostics import DiagnosticTable, TableError, load_table
 from pgspec.documents import JsonValue
 from pgspec.examples import Outcome, check_cases, check_examples, load_index
@@ -32,6 +33,14 @@ class Report:
         """Return the number of examples or cases of ``kind``."""
         return sum(1 for outcome in self.outcomes if outcome.kind == kind)
 
+    def library_files(self) -> int:
+        """Return the number of files of the packages of the library that were checked."""
+        return sum(
+            1
+            for outcome in self.outcomes
+            if outcome.kind == "package-file" and outcome.path.startswith(LIBRARY_ROOT + "/")
+        )
+
     def sorted_findings(self) -> list[Finding]:
         """Return the distinct findings in a stable order."""
         return sorted(
@@ -48,7 +57,8 @@ class Report:
             f"{self.count('invalid-example')} invalid examples, "
             f"{self.count('case')} cases, "
             f"{self.formatted_files} formatted files, "
-            f"{self.count('package-file')} package files"
+            f"{self.count('package-file')} package files, "
+            f"{self.library_files()} library files"
             + (f", {self.pairs.summary()}" if self.pairs is not None else "")
         )
 
