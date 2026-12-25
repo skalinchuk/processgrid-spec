@@ -339,6 +339,14 @@ def header_read_by_a_trigger_of_another_type(case: Case) -> None:
     lims_notify(case)["type"] = "api"
 
 
+def receipt_without_a_run_that_names_one(case: Case) -> None:
+    first_response(case)["body"]["value"] = {"started": False, "runId": "run-0101"}
+
+
+def receipt_with_a_run_that_names_none(case: Case) -> None:
+    first_response(case)["body"]["value"] = {"started": True}
+
+
 def accept_of_no_declared_media_type(case: Case) -> None:
     first_request(case)["headers"] = {"accept": "text/html"}
 
@@ -524,6 +532,8 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
         ["PGC012", "PGC012", "PGC012", "PGC012"],
     ),
     ("get-version", accept_of_no_declared_media_type, ["PGC012"]),
+    ("deliver-webhook-filtered-out", receipt_without_a_run_that_names_one, ["PGC013"]),
+    ("deliver-webhook-filtered-out", receipt_with_a_run_that_names_none, ["PGC013"]),
     ("get-run-history-does-not-exist", code_under_another_status, ["PGC013"]),
     (
         "get-run-history-does-not-exist",

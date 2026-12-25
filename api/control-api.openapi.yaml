@@ -1671,15 +1671,36 @@ components:
         - state
       additionalProperties: false
     WebhookReceipt:
-      description: What a verified webhook request did.
+      description: >-
+        What a verified webhook request did. `runId` is given exactly when `started` is true
+        (semantics/host/triggers.md, H-TRIG-18).
       type: object
       properties:
         started:
-          description: Whether the request started a run; false when the `filter` of the trigger was false.
+          description: >-
+            Whether the request started a run; false when the `filter` of the trigger was false or
+            failed, and when its `input` failed or gave a value that does not have the input type of
+            the process.
           type: boolean
         runId:
-          description: The run the request started, when it started one.
+          description: The run the request started, given exactly when it started one.
           $ref: "../schemas/common/run.schema.json"
       required:
         - started
+      if:
+        description: A receipt of a request that started a run.
+        properties:
+          started:
+            description: The request started a run.
+            const: true
+      then:
+        description: It names the run.
+        required:
+          - runId
+      else:
+        description: It names no run.
+        not:
+          description: A receipt with a run.
+          required:
+            - runId
       additionalProperties: false

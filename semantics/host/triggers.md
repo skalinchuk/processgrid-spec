@@ -24,7 +24,7 @@ A trigger **fires** when its source produces an occurrence: a call or a request 
 
 **H-TRIG-1. Enabled.** A trigger is **enabled** in an environment from the moment the host holds its manifest in that environment until the host removes it or replaces it with a manifest of other content. A host MUST NOT fire a trigger that is not enabled. A replaced trigger is a new trigger: its schedule, its arming and the messages it remembers start afresh.
 
-**H-TRIG-2. One firing, one run.** When an enabled trigger fires, the host MUST evaluate its `filter`, when it has one, over the context, and MUST start exactly one run of the process that `target.process` names, through the channel that `target.channel` names, in the environment that holds the trigger. When the filter is `false`, or its evaluation fails, the host MUST start no run for that firing.
+**H-TRIG-2. One firing, one run.** When an enabled trigger fires, the host MUST evaluate its `filter`, when it has one, over the context, and then the input of the run ([H-TRIG-4](#firing-and-the-run-it-starts)). When the filter, if any, is `true` and the input evaluates to a value of the input type of the process, the host MUST start exactly one run of the process that `target.process` names, through the channel that `target.channel` names, in the environment that holds the trigger. Otherwise — the filter is `false` or its evaluation fails, or the input fails or is not of the input type — the host MUST start no run for that firing.
 
 **H-TRIG-3. The record of the trigger.** The `run.started` of a run that a trigger started MUST record, in `trigger`, the `name` of the trigger manifest, its `type`, and the context of the firing as `context`.
 
@@ -69,7 +69,7 @@ A request that does not verify MUST be answered with `401` and [`PGA010`](../../
 
 **H-TRIG-17. The payload.** A verified request whose body does not have the `payload` type of the trigger MUST be rejected with `422` and the diagnostics of the [schema violation](../../docs/diagnostics.md#diagnostics-of-a-schema-violation) at `/body/...`, and MUST start no run.
 
-**H-TRIG-18. The receipt.** A verified request whose body has the `payload` type MUST be answered with `202` and the receipt `{started: true, runId}` when it started a run by [H-TRIG-2](#firing-and-the-run-it-starts), and `{started: false}` when the filter of the trigger was `false` or its evaluation failed.
+**H-TRIG-18. The receipt.** A verified request whose body has the `payload` type MUST be answered with `202` and a receipt: `{started: true, runId}` when it started a run by [H-TRIG-2](#firing-and-the-run-it-starts), and `{started: false}`, without `runId`, when it started none — because the filter of the trigger was `false` or its evaluation failed, or because the `input` of the trigger failed to evaluate or gave a value that does not have the input type of the process ([H-TRIG-4](#firing-and-the-run-it-starts)). A receipt has `runId` exactly when `started` is `true`.
 
 ## Retries of an endpoint
 
