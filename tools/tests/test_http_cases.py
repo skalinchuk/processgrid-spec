@@ -564,7 +564,9 @@ def test_each_seeded_violation_is_reported(
     case = committed(name)
     assert codes_of(contract, case) == []
     seed(case)
-    assert codes_of(contract, case) == expected
+    found = codes_of(contract, case)
+    print(f"{len(found)} findings for {seed.__name__} in {name}")  # noqa: T201 - the count
+    assert found == expected
 
 
 def test_a_header_the_operation_requires_is_missing(contract: Contract) -> None:
@@ -871,6 +873,7 @@ def test_each_seeded_violation_of_an_independent_sequence_is_reported(
     (tmp_path / path).write_text(json.dumps(case), encoding="utf-8")
     findings, sequences, _requests = check_independent_sequences(tmp_path, [path], contract)
     assert sequences == 1
+    print(f"{len(findings)} findings for {seed.__name__}")  # noqa: T201 - the count
     assert sorted(finding.code.value for finding in findings) == expected
     assert {finding.path for finding in findings} == {path}
 
