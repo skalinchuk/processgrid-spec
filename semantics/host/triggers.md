@@ -45,9 +45,9 @@ The endpoint of an `api` trigger is the operation [`callApiTrigger`](../../api/R
 
 **H-TRIG-10. The callback.** When a call that is answered with `202` has the header `Callback-Url`, the host MUST post the run, as `getRun` gives it, to that URL once the run has ended. A host SHOULD try again when the post fails, and MUST NOT post the run more than once after one of the posts has been answered with a status below `300`.
 
-**H-TRIG-11. `streaming`.** A call to a trigger of the mode `streaming` MUST be answered with `200` and the media type `text/event-stream`: a stream of server-sent events in which each event of the history of the run, from `run.started` on and in the order of `sequence`, is one server-sent event whose name is the `type` of the event and whose data is the event as JSON. The stream MUST end after the final event of the run.
+**H-TRIG-11. `streaming`.** A call to a trigger of the mode `streaming` MUST be answered with `200` and the media type `text/event-stream`: a stream of server-sent events in which each event of the history of the run, from `run.started` on and in the order of `sequence`, is one server-sent event whose name is the `type` of the event and whose data is the event as JSON. The host MUST send the status and the first event no later than when it records `run.started`, and the stream MUST end after the final event of the run. Once the host has sent the status `200`, the stream MUST go on in this way to the final event of the run, however long the run lasts: the `timeout` of the trigger no longer applies to the call ([H-TRIG-12](#api)).
 
-**H-TRIG-12. The timeout.** A call to a trigger of the mode `sync` or `streaming` that is still open when the `timeout` of the trigger has passed since it arrived MUST be answered as a call of the mode `async` is ([H-TRIG-9](#api)), with `202`. The run continues.
+**H-TRIG-12. The timeout.** A call to a trigger of the mode `sync` that is still open when the `timeout` of the trigger has passed since it arrived MUST be answered as a call of the mode `async` is ([H-TRIG-9](#api)), with `202`. A call to a trigger of the mode `streaming` MUST be answered so only when the host has sent no status for it when the `timeout` passes; a host MUST NOT send a second status for a call. In both modes the run continues.
 
 ## `webhook`
 

@@ -1,0 +1,640 @@
+formatVersion: 1
+id: http-call-api-trigger-streaming-outlasts-its-timeout
+type: http
+title: A stream that has begun goes on past the timeout of its trigger
+description: 'The trigger label-stream-slow streams with a timeout of one second, and its run waits two seconds before it ends. The host sends 200 and run.started when the run starts, before the timeout passes; once the status is sent, the timeout no longer applies, so the call is never answered with 202: the stream goes on, after the second has passed, to the final event of the run. The times and the identifier of the run are the host''s and are not compared.'
+tags:
+  - triggers
+rules:
+  - H-TRIG-11
+  - H-TRIG-12
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:casey.lab
+          - user:robin.lab
+        channels:
+          processes:
+            sample-intake:
+              stable: 1.1.0
+              canary: 1.1.0
+            quick-label:
+              stable: 1.0.0
+            slow-label:
+              stable: 1.0.0
+    triggers/intake-async.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: intake-async
+      spec:
+        type: api
+        target:
+          process: sample-intake
+          channel: stable
+        mode: async
+    triggers/label-sync.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-sync
+      spec:
+        type: api
+        target:
+          process: quick-label
+          channel: stable
+        mode: sync
+    triggers/label-stream.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-stream
+      spec:
+        type: api
+        target:
+          process: quick-label
+          channel: stable
+        mode: streaming
+    triggers/courier-delivery.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: courier-delivery
+      spec:
+        type: webhook
+        target:
+          process: sample-intake
+          channel: stable
+        signature:
+          scheme: hmac
+          algorithm: sha256
+          header: X-Courier-Signature
+          encoding: hex
+          prefix: sha256=
+          secret:
+            secret: courier/webhook-key
+        payload:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        input:
+          sampleId: ${ trigger.payload.sampleId }
+    triggers/lims-notify.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: lims-notify
+      spec:
+        type: webhook
+        target:
+          process: sample-intake
+          channel: stable
+        signature:
+          scheme: none
+        payload:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            urgent:
+              type: boolean
+          required:
+            - sampleId
+            - urgent
+          additionalProperties: false
+        filter: ${ trigger.payload.urgent }
+        input:
+          sampleId: ${ trigger.payload.sampleId }
+    triggers/label-stream-slow.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-stream-slow
+      spec:
+        type: api
+        target:
+          process: slow-label
+          channel: stable
+        mode: streaming
+        timeout: 1s
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.2.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: draft
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: quick-label
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: slow-label
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: settle
+            steps:
+              settle:
+                kind: wait
+                until:
+                  type: duration
+                  duration: 2s
+                next: done
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab
+    channelMoves:
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: stable
+        to: 1.0.0
+        at: '2026-03-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: stable
+        from: 1.0.0
+        to: 1.1.0
+        at: '2026-03-01T12:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: canary
+        to: 1.1.0
+        at: '2026-03-01T12:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: quick-label
+        channel: stable
+        to: 1.0.0
+        at: '2026-03-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: slow-label
+        channel: stable
+        to: 1.0.0
+        at: '2026-03-01T08:00:00Z'
+        by: user:casey.lab
+  requests:
+    - method: POST
+      path: /environments/staging/triggers/label-stream-slow/calls
+      headers:
+        accept: text/event-stream
+      as: user:casey.lab
+      body:
+        sampleId: S-000311
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: text/event-stream
+      stream:
+        events:
+          - event: run.started
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: run.started
+                  sequence:
+                    const: 1
+                  input:
+                    const:
+                      sampleId: S-000311
+                  environment:
+                    const: staging
+                required:
+                  - type
+                  - sequence
+                  - input
+                  - environment
+              example:
+                type: run.started
+                sequence: 1
+                time: '2026-03-01T12:30:00Z'
+                runId: run-0311
+                process:
+                  package: lab
+                  name: slow-label
+                  version: 1.0.0
+                  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+                input:
+                  sampleId: S-000311
+                pins: []
+                environment: staging
+                trigger:
+                  name: label-stream-slow
+                  type: api
+                  context: {}
+          - event: step.scheduled
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: step.scheduled
+                  sequence:
+                    const: 2
+                  cause:
+                    const: 1
+                  activation:
+                    const: settle#1
+                  attempt:
+                    const: 1
+                  kind:
+                    const: wait
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - activation
+                  - attempt
+                  - kind
+              example:
+                type: step.scheduled
+                sequence: 2
+                time: '2026-03-01T12:30:00Z'
+                cause: 1
+                activation: settle#1
+                attempt: 1
+                kind: wait
+          - event: timer.started
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: timer.started
+                  sequence:
+                    const: 3
+                  cause:
+                    const: 1
+                  timer:
+                    const: settle#1/wait
+                  duration:
+                    const: 2000
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - timer
+                  - duration
+              example:
+                type: timer.started
+                sequence: 3
+                time: '2026-03-01T12:30:00Z'
+                cause: 1
+                timer: settle#1/wait
+                duration: 2000
+                fireAt: '2026-03-01T12:30:02Z'
+          - event: timer.fired
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: timer.fired
+                  sequence:
+                    const: 4
+                  timer:
+                    const: settle#1/wait
+                required:
+                  - type
+                  - sequence
+                  - timer
+              example:
+                type: timer.fired
+                sequence: 4
+                time: '2026-03-01T12:30:02Z'
+                timer: settle#1/wait
+          - event: step.completed
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: step.completed
+                  sequence:
+                    const: 5
+                  cause:
+                    const: 4
+                  activation:
+                    const: settle#1
+                  attempt:
+                    const: 1
+                  output:
+                    const: {}
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - activation
+                  - attempt
+                  - output
+              example:
+                type: step.completed
+                sequence: 5
+                time: '2026-03-01T12:30:02Z'
+                cause: 4
+                activation: settle#1
+                attempt: 1
+                output: {}
+          - event: step.scheduled
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: step.scheduled
+                  sequence:
+                    const: 6
+                  cause:
+                    const: 5
+                  activation:
+                    const: done#1
+                  attempt:
+                    const: 1
+                  kind:
+                    const: end
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - activation
+                  - attempt
+                  - kind
+              example:
+                type: step.scheduled
+                sequence: 6
+                time: '2026-03-01T12:30:02Z'
+                cause: 5
+                activation: done#1
+                attempt: 1
+                kind: end
+          - event: step.completed
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: step.completed
+                  sequence:
+                    const: 7
+                  cause:
+                    const: 5
+                  activation:
+                    const: done#1
+                  attempt:
+                    const: 1
+                  output:
+                    const:
+                      labelId: S-000311
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - activation
+                  - attempt
+                  - output
+              example:
+                type: step.completed
+                sequence: 7
+                time: '2026-03-01T12:30:02Z'
+                cause: 5
+                activation: done#1
+                attempt: 1
+                output:
+                  labelId: S-000311
+          - event: run.completed
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: run.completed
+                  sequence:
+                    const: 8
+                  cause:
+                    const: 7
+                  output:
+                    const:
+                      labelId: S-000311
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - output
+              example:
+                type: run.completed
+                sequence: 8
+                time: '2026-03-01T12:30:02Z'
+                cause: 7
+                output:
+                  labelId: S-000311

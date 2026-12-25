@@ -23,7 +23,7 @@
       ]
     },
     "timeout": {
-      "description": "In the modes `sync` and `streaming`, how long a call stays open. When it passes before the run has ended, the call is answered as in the mode `async` and the run goes on.",
+      "description": "In the modes `sync` and `streaming`, how long a call waits for its answer. When it passes before a `sync` call has been answered, or before a `streaming` call has been sent a status, the call is answered as in the mode `async` and the run goes on; a stream that has begun goes on to the final event of the run.",
       "$ref": "../common/duration.schema.json"
     }
   },

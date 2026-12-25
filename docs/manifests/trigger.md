@@ -73,7 +73,7 @@ A run starts when a caller calls the endpoint that the environment exposes for t
 | Member | Required | Meaning |
 | --- | --- | --- |
 | `mode` | yes | `sync`, `async` or `streaming`. |
-| `timeout` | no | In `sync` and `streaming`, how long the call stays open before it is answered as in `async`. |
+| `timeout` | no | In `sync`, how long the call stays open before it is answered as in `async`; in `streaming`, how long the call waits for the stream to begin before it is answered so. A stream that has begun goes on to the end of the run. |
 
 - `sync`: the call waits for the run and is answered with its output or with its typed failure.
 - `async`: the call is answered at once with the identifier of the run. The caller polls for the result with that identifier, or gives a callback URL with the call, to which the result is posted when the run ends.

@@ -757,8 +757,11 @@ paths:
         The endpoint the environment exposes for a trigger of the type `api` (docs/manifests/trigger.md).
         The body is the input of the run. The `mode` of the trigger decides the response: `sync`
         answers with the result of the run, `streaming` with a stream of its events that ends with its
-        result, and `async` at once with the run. A `sync` or `streaming` call that stays open longer
-        than the `timeout` of the trigger is answered as an `async` call is.
+        result, and `async` at once with the run. A `sync` call that stays open longer than the
+        `timeout` of the trigger is answered as an `async` call is, and so is a `streaming` call for
+        which the host has sent no status when the `timeout` passes; once a stream has begun with
+        `200`, it goes on to the final event of the run (semantics/host/triggers.md, H-TRIG-11 and
+        H-TRIG-12).
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
         - name: Callback-Url
@@ -793,7 +796,10 @@ paths:
                 description: The stream of server-sent events, as text.
                 type: string
         "202":
-          description: The answer of an `async` trigger, and of a call that stayed open too long.
+          description: >-
+            The answer of an `async` trigger, of a `sync` call that stayed open longer than the
+            `timeout` of its trigger, and of a `streaming` call whose `timeout` passed before the
+            host sent a status for it.
           content:
             application/json:
               schema:
