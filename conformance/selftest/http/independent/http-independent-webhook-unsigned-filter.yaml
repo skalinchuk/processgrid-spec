@@ -2,7 +2,7 @@ formatVersion: 1
 id: http-independent-webhook-unsigned-filter
 type: http
 title: An unsigned webhook verifies any request; a false filter starts no run
-description: 'With `scheme: none` every request verifies, whatever header fields it has (H-TRIG-16). A body for which the filter is false is answered 202 with `started: false`; one for which it is true starts a run (H-TRIG-2, H-TRIG-18).'
+description: 'With `scheme: none` every request verifies, without a header of a signature (H-TRIG-16). A body for which the filter is false is answered 202 with `started: false`; one for which it is true starts a run (H-TRIG-2, H-TRIG-18).'
 tags:
   - independent
   - success
@@ -88,12 +88,9 @@ given:
   requests:
     - method: POST
       path: /environments/staging/webhooks/urgent-hook
-      headers:
-        x-lab-signature: sha256=00
       body:
         batch: B-1
         urgent: false
-      outsideContract: /headers/x-lab-signature
     - method: POST
       path: /environments/staging/webhooks/urgent-hook
       body:
@@ -125,3 +122,6 @@ expect:
             - started
             - runId
           additionalProperties: false
+        example:
+          started: true
+          runId: run-0101

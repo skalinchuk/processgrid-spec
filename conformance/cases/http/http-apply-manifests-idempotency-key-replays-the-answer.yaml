@@ -420,10 +420,26 @@ expect:
           required:
             - applied
             - diagnostics
+        example:
+          applied:
+            - version: "1.1.0"
+              state: draft
+              kind: Process
+              name: quick-label
+              source: processes/quick-label.yaml
+          diagnostics: []
     - status: 200
       body:
         match: schema
         schema: *id002
+        example:
+          applied:
+            - version: "1.1.0"
+              state: draft
+              kind: Process
+              name: quick-label
+              source: processes/quick-label.yaml
+          diagnostics: []
     - status: 422
       body:
         match: diagnostics

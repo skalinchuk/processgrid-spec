@@ -385,3 +385,12 @@ expect:
           required:
             - applied
             - diagnostics
+        example:
+          applied:
+            - source: processes/quick-label.yaml
+              name: quick-label
+              version: "1.0.0"
+              digest: "sha256:d653574a82dbfeebc8dcf092fd358c99fdd021b173aa65c72c9ce6beeffe06a4"
+              state: released
+              kind: Process
+          diagnostics: []

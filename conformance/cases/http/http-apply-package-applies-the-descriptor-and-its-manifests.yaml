@@ -416,3 +416,17 @@ expect:
           required:
             - applied
             - diagnostics
+        example:
+          applied:
+            - source: processes/quick-label.yaml
+              kind: Process
+              package: lab
+              name: quick-label
+              version: "2.0.0"
+              state: draft
+            - source: processgrid.yaml
+              kind: Package
+              name: lab
+              version: "2.0.0"
+              state: draft
+          diagnostics: []

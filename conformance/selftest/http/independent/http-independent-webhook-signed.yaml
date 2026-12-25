@@ -125,6 +125,9 @@ expect:
             - started
             - runId
           additionalProperties: false
+        example:
+          started: true
+          runId: run-0101
     - status: 202
       headers:
         content-type: application/json
@@ -142,3 +145,6 @@ expect:
             - started
             - runId
           additionalProperties: false
+        example:
+          started: true
+          runId: run-0101

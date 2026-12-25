@@ -62,3 +62,5 @@ expect:
           type: object
           required:
             - fictionalId
+        example:
+          fictionalId: selftest-1

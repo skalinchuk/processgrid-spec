@@ -2,7 +2,7 @@ formatVersion: 1
 id: http-independent-list-versions-forged-cursor
 type: http
 title: A cursor the host did not give is answered 400
-description: A cursor that the host did not give MUST be answered with 400 and a diagnostic at `/query/cursor` (api/README.md, Pagination). The code of that diagnostic is not given anywhere, so only the status is compared.
+description: A cursor that the host did not give MUST be answered with 400 and a diagnostic at `/query/cursor` (api/README.md, Pagination). The code of that diagnostic is not given anywhere, so the body is matched by a schema that requires a diagnostic of severity `error` at `/query/cursor` and leaves its code open; the code of the example is one a host might choose.
 tags:
   - independent
   - error
@@ -46,3 +46,28 @@ given:
 expect:
   responses:
     - status: 400
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            diagnostics:
+              type: array
+              contains:
+                type: object
+                properties:
+                  pointer:
+                    const: /query/cursor
+                  severity:
+                    const: error
+                required:
+                  - pointer
+                  - severity
+          required:
+            - diagnostics
+        example:
+          diagnostics:
+            - code: PGS003
+              severity: error
+              pointer: /query/cursor
+              message: The cursor was not given by this host.

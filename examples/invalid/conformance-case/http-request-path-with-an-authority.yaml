@@ -1,0 +1,13 @@
+formatVersion: 1
+id: http-example-request-path-with-an-authority
+type: http
+title: A request path that names another host
+description: The path of a request is relative to the base URL of the host, so it does not begin with two slashes, which would name an authority.
+given:
+  requests:
+    - method: GET
+      path: //other/runs
+      as: user:avery.lab
+expect:
+  responses:
+    - status: 200

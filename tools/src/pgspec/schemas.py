@@ -231,6 +231,11 @@ def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
     return result
 
 
+def validation_errors(validator: Validator, instance: JsonValue) -> list[ValidationError]:
+    """Every error of validating ``instance``, with the precise type `_errors` gives them."""
+    return _errors(validator, instance)
+
+
 def _errors(validator: Validator, instance: JsonValue) -> list[ValidationError]:
     # The published stubs leave one overload of `iter_errors` partly untyped, type its
     # items loosely and do not count `Decimal` among the values a document can hold; this

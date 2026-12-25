@@ -1212,26 +1212,35 @@
           ]
         },
         "path": {
-          "description": "The path of the request relative to the base URL of the control API, with its query string, percent-encoded as it is sent.",
+          "description": "The path of the request relative to the base URL of the control API, with its query string, percent-encoded as it is sent. It has no scheme and no authority, and no segment of it is empty: it does not begin with two slashes and does not end with one.",
           "type": "string",
-          "pattern": "^/[^\\s#]*$",
+          "pattern": "^(/[^/?#\\s]+)+(\\?[^#\\s]*)?$",
           "maxLength": 2048
         },
         "headers": {
           "$ref": "#/$defs/httpHeaders"
         },
         "as": {
-          "description": "The principal the host authenticates the request as. Left out, the request is not authenticated: the runner gives the host's authentication hook nothing that authenticates it, and every operation behind the hook answers it with 401 and PGA011.",
-          "$ref": "../schemas/common/run.schema.json#/$defs/principal"
+          "description": "The principal the host authenticates the request as: a user, `user:` followed by an identifier, because authentication authenticates a person and never a group. Left out, the request is not authenticated: the runner gives the host's authentication hook nothing that authenticates it, and every operation behind the hook answers it with 401 and PGA011.",
+          "type": "string",
+          "pattern": "^user:[A-Za-z0-9][A-Za-z0-9._@+-]*$",
+          "maxLength": 255
         },
         "body": {
           "description": "The body of the request as JSON data, which the runner sends as JSON text with the media type `application/json`. Left out, the request has no body."
         },
         "outsideContract": {
-          "description": "The part of the request that deliberately does not validate against the contract, as a JSON pointer into the request document of the control API: a parameter, such as /query/limit, or the body or a place inside it, such as /body or /body/to. The part violates the schema the contract gives it, is a header field or a parameter the operation does not declare, or is a body the operation requires and the request lacks. The checker of this repository requires that the request fails the contract at that part or inside it and passes it everywhere else, and that every request without the mark passes it.",
+          "description": "The part of the request that deliberately does not validate against the contract, as a JSON pointer into the request document of the control API: a parameter, such as /query/limit, or the body or a place inside it, such as /body or /body/to. The part violates the schema the contract gives it, is a header field or a parameter the operation does not declare, or is a parameter or a body the operation requires and the request lacks. The checker of this repository requires that the request fails the contract at that part or inside it and passes it everywhere else, and that every request without the mark passes it.",
           "type": "string",
           "pattern": "^(/body(/.*)?|/(path|query|headers)/[^/]+)$",
           "maxLength": 512
+        },
+        "earlierFailure": {
+          "description": "A failure that the host finds before it validates a request marked `outsideContract`, and that it answers with 401 instead of rejecting the part outside the contract: `authentication`, for a request without `as` to an operation behind the authentication hook; `signature`, for a webhook request whose signature does not verify. Left out, the request has no earlier failure, and its rejection is the one its part outside the contract gives.",
+          "enum": [
+            "authentication",
+            "signature"
+          ]
         }
       },
       "required": [
@@ -1288,10 +1297,52 @@
         },
         "body": {
           "$ref": "#/$defs/httpBody"
+        },
+        "stream": {
+          "$ref": "#/$defs/httpStream"
         }
       },
       "required": [
         "status"
+      ],
+      "additionalProperties": false
+    },
+    "httpStream": {
+      "description": "How a body that is a finite stream of server-sent events, of the media type `text/event-stream`, is compared: it holds exactly the events of `events`, in their order and no others, and ends after the last, which is a final event of the run. Left out, the stream is not compared.",
+      "type": "object",
+      "properties": {
+        "events": {
+          "description": "The events of the stream, in order, at least one; the last is a final event of the run: `run.completed`, `run.failed` or `run.cancelled`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/httpStreamEvent"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "httpStreamEvent": {
+      "description": "One server-sent event of a stream: its name, and how its data, an event of the history as JSON, is compared.",
+      "type": "object",
+      "properties": {
+        "event": {
+          "description": "The name of the server-sent event, the `type` of the event of the history it carries, such as `run.started`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*\\.[a-z][a-z-]*$",
+          "maxLength": 100
+        },
+        "data": {
+          "$ref": "#/$defs/httpBody",
+          "description": "How the data of the event is compared as JSON data, by `equal` or by `schema`; the data is an event of the history whose `type` is the name of the event."
+        }
+      },
+      "required": [
+        "event",
+        "data"
       ],
       "additionalProperties": false
     },
@@ -1328,7 +1379,7 @@
       "additionalProperties": false
     },
     "schemaBody": {
-      "description": "The body is JSON data valid against `schema`.",
+      "description": "The body is JSON data valid against `schema`, with an `example` that the schema and the declared response both accept.",
       "type": "object",
       "properties": {
         "match": {
@@ -1336,14 +1387,18 @@
           "const": "schema"
         },
         "schema": {
-          "description": "A JSON Schema 2020-12 that the body must be valid against, for a body that holds values the host chooses, such as the identifier of a new run. The object is open because it is a schema.",
+          "description": "A JSON Schema 2020-12 that the body must be valid against, for a body that holds values the host chooses, such as the identifier of a new run. It stands alone: a reference in it resolves only to a place inside it. The object is open because it is a schema.",
           "type": "object",
           "additionalProperties": true
+        },
+        "example": {
+          "description": "A body that both `schema` and the response the contract declares accept, as evidence that the two agree: a schema that contradicts the declared response, or that no body can pass, has no such example. It is never compared with the response."
         }
       },
       "required": [
         "match",
-        "schema"
+        "schema",
+        "example"
       ],
       "additionalProperties": false
     },

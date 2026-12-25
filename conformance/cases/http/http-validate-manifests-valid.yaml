@@ -369,6 +369,9 @@ expect:
           required:
             - valid
             - diagnostics
+        example:
+          valid: true
+          diagnostics: []
     - status: 200
       body:
         match: equal

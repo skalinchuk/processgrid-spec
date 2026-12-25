@@ -343,3 +343,13 @@ expect:
             - runId
             - process
             - state
+        example:
+          runId: run-0101
+          process:
+            package: lab
+            name: sample-intake
+            version: "1.1.0"
+            digest: "sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5"
+          state: running
+          environment: staging
+          startedAt: "2026-03-01T12:00:00Z"

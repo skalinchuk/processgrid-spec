@@ -380,12 +380,12 @@ needs no case schema.
 
 About each http case under `conformance/cases/http/` it reports:
 
-- a request whose method and path are no operation of the contract (`PGC011`);
-- a request whose parameters or body do not validate against its operation, or whose operation requires a body it does not have — or, for a request marked `outsideContract`, one that validates at the part the mark names, or fails the contract at any other part (`PGC012`);
-- an expected response whose status the operation does not declare; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12; and a number of expected responses other than the number of requests (`PGC013`);
+- a request whose method and path are no operation of the contract (`PGC011`). The path is relative to the base URL of the host: a path with a scheme or an authority, such as `//other/runs`, or with an empty segment, such as `/runs/`, is no operation;
+- a request whose parameters or body do not validate against its operation, or whose operation requires a parameter of the path or the query, or a body, that it does not have — or, for a request marked `outsideContract`, one that validates at the part the mark names, or fails the contract at any other part; a request that names an `earlierFailure` and is not marked, that names `authentication` and is authenticated or addresses an operation outside the authentication hook, or `signature` and addresses an operation behind it; and a marked request without `as` to an operation behind the hook that names no `earlierFailure` (`PGC012`);
+- an expected response whose status the operation does not declare; a response to a request marked `outsideContract` whose status is not the rejection the [case format](../conformance/README.md#http) gives for it, `422` for the body, `400` for a parameter of the path or the query, `401` for an earlier failure and 4xx for a header field; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12, has a reference that does not resolve inside it, or has no `example` that validates against it and against the declared body; a `content-type` that the response does not declare, and a body matcher on a response whose declared or expected media type is not JSON; a `stream` in a response that does not name `content-type: text/event-stream`, with no event, with an event that is no type of the history or whose data is compared by `diagnostics`, whose `equal` value or `schema` example does not validate against the schema of an event of its type, or whose last event is not a final event of the run; an error response that expects no diagnostic of severity `error`, or a diagnostic, in any matcher, whose code is not in the registry, whose severity is not the one the registry gives, whose `source` names no manifest of the request body, or, for a code of the area `A`, that has a `source` or another status or pointer than its catalogue gives; and a number of expected responses other than the number of requests (`PGC013`);
 - a secret in `given.environments`, listed in `secrets` or given a value in `secretValues`, for an environment whose `Environment` manifest has no `secretStore`, which supplies no secret (`PGC014`). A name outside the `prefix` of the store is not a finding: a store that several environments share holds the secrets of each.
 
-The suite without an http case is a finding (`PGO001`). The sequences under `conformance/selftest/http/independent/`, the [independent expectations](../conformance/README.md#independent-expectations-for-the-http-cases) for the http cases, are checked as the http cases are, with the same findings, and none of them is a finding (`PGO001`). The other self-tests and the examples of the case format are synthetic and are not checked against the contract.
+The suite without an http case is a finding (`PGO001`), and so are a case that sends no request — a file that is not an object, or whose `given.requests` is missing or empty, even when it can be read — and a suite whose cases send no request in all (`PGO001`). The sequences under `conformance/selftest/http/independent/`, the [independent expectations](../conformance/README.md#independent-expectations-for-the-http-cases) for the http cases, are checked as the http cases are, with the same findings, and none of them, or none that sends a request, is a finding (`PGO001`). The other self-tests and the examples of the case format are synthetic and are not checked against the contract.
 
 Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 12 codes of the control API with a status, 156 requests of 113 http cases, 125 requests of 56 independent sequences`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
 
@@ -478,7 +478,11 @@ in a fixed order, so that the same tree always gives the same text:
   `skip` with the reason for every other case;
 - `conformance/COVERAGE.md`, the coverage report (`src/pgspec/coverage.py`). It discovers
   the cases of every type and the rule identifiers of `semantics/`; nothing in it is
-  listed by hand except the reasons why an engine-specific code has no case. Its section
+  listed by hand except the reasons why an engine-specific code has no case, and why a
+  code of the control API that the case format cannot express has none (`FORMAT_LIMITS`).
+  Generation fails when a code of the area `A` that an engine reports is expected by no
+  case and has no such reason, and when a reason is written for a code a case expects or
+  for no code of the registry. Its section
   on the rules of the host lists, for every rule `H-...` of `semantics/host/`, the http
   cases that cite it, or the reason from the table that follows the marker
   `<!-- engine-tested -->` in its chapter. Generation fails when a rule of the host is
@@ -644,7 +648,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC012` | request of an http case does not validate against its operation, or, when marked `outsideContract`, validates at the part the mark names or fails anywhere else |
 | `PGC013` | expected response of an http case is not declared by its operation, its body does not validate against the declared one, or the case expects a number of responses other than its number of requests |
 | `PGC014` | http case gives a secret, or the value of one, for an environment whose manifest has no secret store |
-| `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation |
+| `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation; or an http case, the suite or the independent expectations send no request |
 | `PGO002` | the contract is not a valid OpenAPI 3.1.1 document |
 | `PGO003` | `$ref` of the contract does not resolve inside the specification |
 | `PGO004` | operation has no `operationId`, or one that is not unique |

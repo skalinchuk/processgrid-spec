@@ -120,3 +120,8 @@ expect:
             - state
             - output
           additionalProperties: false
+        example:
+          runId: run-0101
+          state: completed
+          output:
+            labelId: S-1

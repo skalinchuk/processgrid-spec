@@ -26,14 +26,14 @@ from typing import Any, cast
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
 from jsonschema.exceptions import ValidationError
-from referencing import Resource
+from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
-from referencing.jsonschema import DRAFT202012
+from referencing.jsonschema import DRAFT202012, SchemaRegistry
 
 from pgspec.config import CASE_SUITE_ROOT, SPEC_BASE_URI
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
-from pgspec.schemas import ExactValidator, SchemaSet, normalise_schema
+from pgspec.schemas import ExactValidator, SchemaSet, normalise_schema, validation_errors
 
 CONTRACT_PATH = "api/control-api.openapi.yaml"
 # The registry of diagnostic codes: it gives the status, and where it is fixed the pointer, of
@@ -41,6 +41,9 @@ CONTRACT_PATH = "api/control-api.openapi.yaml"
 REGISTRY_PATH = "schemas/common/diagnostic-codes.json"
 API_AREA = "PGA"
 CONTRACT_URI = SPEC_BASE_URI + CONTRACT_PATH
+# The schema of an event of the history, which the events of a stream are validated against.
+EVENT_SCHEMA_PATH = "schemas/semantics/event.schema.json"
+EVENT_SCHEMA_URI = SPEC_BASE_URI + EVENT_SCHEMA_PATH
 OPENAPI_VERSION = "3.1.1"
 HTTP_CASES = CASE_SUITE_ROOT + "/http/"
 # The independent expectations for the http cases: self-tests that are not synthetic, and
@@ -70,6 +73,9 @@ class Operation:
     # The path item the operation belongs to, after its `$ref` is followed, and where it is.
     item: dict[str, JsonValue] = field(default_factory=dict[str, JsonValue])
     item_pointer: str = ""
+    # The pointer of the schema of each of `parameters`, in the same order, where the
+    # parameter is written after its `$ref` is followed.
+    parameter_schemas: tuple[str, ...] = ()
 
     @property
     def pointer(self) -> str:
@@ -93,9 +99,12 @@ class Contract:
     document: dict[str, JsonValue]
     operations: list[Operation]
     schemas: SchemaSet | None = None
-    _registry: Any = None
+    _registry: SchemaRegistry | None = None
     # The entries of the codes of the control API in the registry of diagnostic codes.
     codes: dict[str, dict[str, JsonValue]] = field(default_factory=dict[str, dict[str, JsonValue]])
+    # The severity of every code of the registry, of every area: the catalogue an expected
+    # diagnostic of an http case is checked against.
+    severities: dict[str, str] = field(default_factory=dict[str, str])
 
     def code_status(self, code: str) -> tuple[int | None, str | None]:
         """The status a code of the control API is answered with, and its fixed pointer."""
@@ -107,8 +116,14 @@ class Contract:
         )
 
     def match(self, method: str, path: str) -> Operation | None:
-        """Return the operation a request of ``method`` to ``path`` addresses."""
-        segments = urlsplit(path).path.strip("/").split("/")
+        """Return the operation a request of ``method`` to ``path`` addresses.
+
+        A path that is not relative to the base URL of the host, by `request_segments`,
+        addresses no operation.
+        """
+        segments = request_segments(path)
+        if segments is None:
+            return None
         for operation in self.operations:
             if operation.method != method.lower():
                 continue
@@ -124,7 +139,22 @@ class Contract:
 
     def errors(self, pointer: str, instance: JsonValue) -> list[str]:
         """Validate ``instance`` against the schema at ``pointer`` of the contract."""
-        found = self._violations(pointer, instance)
+        return self._worst(self._violations(CONTRACT_URI + "#" + pointer, instance))
+
+    def event_errors(self, event_type: str, instance: JsonValue) -> list[str]:
+        """Validate ``instance`` against the schema of an event of the type ``event_type``."""
+        uri = f"{EVENT_SCHEMA_URI}#/$defs/{event_type}"
+        return self._worst(self._violations(uri, instance))
+
+    def event_types(self) -> set[str]:
+        """The types of the events of the history: the names of the definitions of its schema."""
+        schema = self.schemas.schemas.get(EVENT_SCHEMA_PATH) if self.schemas else None
+        definitions = schema.get("$defs") if isinstance(schema, dict) else None
+        return set(definitions) if isinstance(definitions, dict) else set()
+
+    @staticmethod
+    def _worst(found: list[ValidationError] | str) -> list[str]:
+        """The one violation to report: the outermost, or why nothing could be validated."""
         if isinstance(found, str):
             return [found]
         if not found:
@@ -137,7 +167,7 @@ class Contract:
         self, pointer: str, instance: JsonValue
     ) -> list[tuple[tuple[str | int, ...], str]]:
         """Every violation of the schema at ``pointer`` by ``instance``, with its place in it."""
-        found = self._violations(pointer, instance)
+        found = self._violations(CONTRACT_URI + "#" + pointer, instance)
         if isinstance(found, str):
             return [((), found)]
         return sorted(
@@ -145,8 +175,9 @@ class Contract:
             key=lambda item: (len(item[0]), [str(part) for part in item[0]], item[1]),
         )
 
-    def _violations(self, pointer: str, instance: JsonValue) -> list[ValidationError] | str:
-        """The errors of validating ``instance``, or why it cannot be validated."""
+    def _violations(self, uri: str, instance: JsonValue) -> list[ValidationError] | str:
+        """The errors of validating ``instance`` against the schema at ``uri``, or why it
+        cannot be validated."""
         if self.schemas is None:
             return "the contract cannot be validated against"
         if self._registry is None:
@@ -155,14 +186,64 @@ class Contract:
             )
             self._registry = self.schemas.registry.with_resource(CONTRACT_URI, resource)
         validator = ExactValidator(
-            {"$ref": CONTRACT_URI + "#" + pointer},
+            {"$ref": uri},
             registry=self._registry,
             format_checker=ExactValidator.FORMAT_CHECKER,
         )
         try:
-            return list(validator.iter_errors(cast("Any", instance)))
+            return validation_errors(validator, instance)
         except Unresolvable as error:
             return f"unresolvable reference: {error}"
+
+
+def schema_problems(schema: JsonValue) -> list[str]:
+    """Why ``schema`` is not a JSON Schema 2020-12 object, or nothing when it is one."""
+    if not isinstance(schema, dict):
+        return ["the schema is not an object"]
+    meta = ExactValidator(ExactValidator.META_SCHEMA, registry=Registry())
+    return [
+        f"not a JSON Schema 2020-12: {error.message}"
+        for error in validation_errors(meta, schema)[:1]
+    ]
+
+
+def schema_errors(schema: JsonValue, instance: JsonValue) -> list[str]:
+    """Validate ``instance`` against a schema that a case writes, such as a `schema` matcher.
+
+    The schema stands alone: a reference to anything but a place inside it does not
+    resolve, and is an error, as is a schema that is not valid JSON Schema 2020-12.
+    """
+    problems = schema_problems(schema)
+    if problems or not isinstance(schema, dict):
+        return problems
+    validator = ExactValidator(
+        normalise_schema(schema), registry=Registry(), format_checker=ExactValidator.FORMAT_CHECKER
+    )
+    try:
+        found = validation_errors(validator, instance)
+    except Unresolvable as error:
+        return [f"unresolvable reference: {error}"]
+    except RecursionError:
+        return ["the references of the schema never end"]
+    if not found:
+        return []
+    worst = min(found, key=lambda error: (len(error.absolute_path), error.message))
+    return [f"{worst.message} (at {pointer_of(list(worst.absolute_path))!r})"]
+
+
+def request_segments(target: str) -> list[str] | None:
+    """The segments of the path of a request, or ``None`` when it addresses no operation.
+
+    The path of a request is relative to the base URL of the host: it has no scheme and no
+    authority, so `//other/runs` names another host and not `/runs`; and its segments are
+    kept as they are written, so an empty segment, as in `/runs/` or `/a//b`, is never
+    dropped to make the path match a template.
+    """
+    split = urlsplit(target)
+    if split.scheme or split.netloc or not split.path.startswith("/"):
+        return None
+    segments = split.path[1:].split("/")
+    return None if "" in segments else segments
 
 
 def _mapping(value: JsonValue) -> dict[str, JsonValue]:
@@ -173,9 +254,9 @@ def _mapping(value: JsonValue) -> dict[str, JsonValue]:
 def _normalised(document: dict[str, JsonValue]) -> dict[str, JsonValue]:
     """Return the contract with its component schemas prepared as the checker's schemas are."""
     components = document.get("components")
-    if not isinstance(components, dict) or not isinstance(components.get("schemas"), dict):
+    schemas = components.get("schemas") if isinstance(components, dict) else None
+    if not isinstance(components, dict) or not isinstance(schemas, dict):
         return document
-    schemas = cast("dict[str, JsonValue]", components["schemas"])
     prepared = {
         name: normalise_schema(schema) if isinstance(schema, dict) else schema
         for name, schema in schemas.items()
@@ -307,12 +388,16 @@ def _structural_findings(root: Path, document: dict[str, JsonValue]) -> list[Fin
     class Validator(OpenAPIV31SpecValidator):
         """The OpenAPI 3.1 validator, reading referenced files from this repository only."""
 
+        # A library boundary: the stubs of the library type the handlers as a mapping of its
+        # own, which a mapping from schemes to a reading function satisfies at run time.
         resolver_handlers = cast(
             "Any", {"<all_urls>": read, "http": read, "https": read, "file": read}
         )
 
     errors: list[ValidationError] = []
     try:
+        # A library boundary: the validator types a specification as its own mapping, which
+        # the parsed contract, an object of JSON data, is.
         errors = list(Validator(cast("Any", document), base_uri=CONTRACT_URI).iter_errors())
     except Exception as failure:
         detail = " ".join(f"{type(failure).__name__}: {failure}".split())[:300]
@@ -320,7 +405,7 @@ def _structural_findings(root: Path, document: dict[str, JsonValue]) -> list[Fin
             Finding(CONTRACT_PATH, Code.API_NOT_OPENAPI, f"cannot be validated: {detail}")
         )
     for error in errors:
-        where = pointer_of([str(part) for part in cast("list[object]", list(error.absolute_path))])
+        where = pointer_of([str(part) for part in error.absolute_path])
         message = " ".join(str(error.message).split())[:300]
         findings.append(
             Finding(
@@ -378,24 +463,55 @@ def path_items(document: dict[str, JsonValue]) -> list[tuple[str, str, dict[str,
     return found
 
 
+def _followed(
+    document: dict[str, JsonValue], written: JsonValue, pointer: str
+) -> tuple[JsonValue, str]:
+    """What ``written``, at ``pointer``, is after its local `$ref` is followed, and where."""
+    node, seen = written, 0
+    while isinstance(node, dict) and "$ref" in node and seen < 10:
+        reference = node["$ref"]
+        node = _component(document, reference)
+        if not isinstance(reference, str):
+            break
+        pointer, seen = reference[1:], seen + 1
+    return node, pointer
+
+
+def _parameters_of(
+    document: dict[str, JsonValue], lists: list[tuple[str, JsonValue]]
+) -> tuple[tuple[dict[str, JsonValue], ...], tuple[str, ...]]:
+    """The parameters of an operation, each with the pointer of its schema.
+
+    ``lists`` are the `parameters` of the path item and of the operation, each with the
+    pointer of its owner. A list that is not a list, an entry that is not an object and a
+    reference that resolves to nothing give no parameter: the lint reports them.
+    """
+    parameters: list[dict[str, JsonValue]] = []
+    schemas: list[str] = []
+    for owner, listed in lists:
+        for position, written in enumerate(listed if isinstance(listed, list) else []):
+            target, pointer = _followed(document, written, f"{owner}/parameters/{position}")
+            if isinstance(target, dict):
+                parameters.append(target)
+                schemas.append(pointer + "/schema")
+    return tuple(parameters), tuple(schemas)
+
+
 def operations_of(document: dict[str, JsonValue]) -> list[Operation]:
     """Return every operation of the contract, in the order of the document."""
     found: list[Operation] = []
     for template, item_pointer, item in path_items(document):
-        shared = item.get("parameters")
         for method in METHODS:
             operation = item.get(method)
             if not isinstance(operation, dict):
                 continue
-            own = operation.get("parameters")
-            parameters = [
-                cast("dict[str, JsonValue]", dereferenced(document, parameter))
-                for parameter in [
-                    *(shared if isinstance(shared, list) else []),
-                    *(own if isinstance(own, list) else []),
-                ]
-                if isinstance(dereferenced(document, parameter), dict)
-            ]
+            parameters, schemas = _parameters_of(
+                document,
+                [
+                    (item_pointer, item.get("parameters")),
+                    (f"{item_pointer}/{method}", operation.get("parameters")),
+                ],
+            )
             identifier = operation.get("operationId")
             found.append(
                 Operation(
@@ -403,9 +519,10 @@ def operations_of(document: dict[str, JsonValue]) -> list[Operation]:
                     method,
                     template,
                     operation,
-                    tuple(parameters),
+                    parameters,
                     item,
                     item_pointer,
+                    schemas,
                 )
             )
     return found
@@ -477,7 +594,7 @@ def _rule_findings(document: dict[str, JsonValue], operations: list[Operation]) 
             message = f"{label} has no error response (4xx or 5xx)"
             findings.append(Finding(CONTRACT_PATH, Code.API_NO_ERROR, message, pointer=where))
         for code in errors:
-            response = dereferenced(document, cast("dict[str, JsonValue]", responses)[code])
+            response = dereferenced(document, _mapping(responses).get(code))
             content = response.get("content") if isinstance(response, dict) else None
             media = content.get(JSON_MEDIA) if isinstance(content, dict) else None
             schema = media.get("schema") if isinstance(media, dict) else None
@@ -589,23 +706,30 @@ def load_contract(root: Path, files: list[str]) -> tuple[Contract | None, list[F
         return None, [error.finding(CONTRACT_PATH)]
     if not isinstance(document, dict):
         return None, [Finding(CONTRACT_PATH, Code.API_MISSING, "the contract is not an object")]
-    return Contract(document, operations_of(document), codes=_api_codes(root, files)), []
+    registry = _registry_codes(root, files)
+    api_codes = {
+        code: entry
+        for code, entry in registry.items()
+        if code.startswith(API_AREA) and "status" in entry
+    }
+    severities = {
+        code: severity
+        for code, entry in registry.items()
+        if isinstance(severity := entry.get("severity"), str)
+    }
+    return Contract(document, operations_of(document), codes=api_codes, severities=severities), []
 
 
-def _api_codes(root: Path, files: list[str]) -> dict[str, dict[str, JsonValue]]:
-    """The entries of the codes of the control API that give a status, from the registry."""
+def _registry_codes(root: Path, files: list[str]) -> dict[str, dict[str, JsonValue]]:
+    """The entries of every code of the registry of diagnostic codes, by code."""
     if REGISTRY_PATH not in files:
         return {}
     try:
         registry = load_document(root / REGISTRY_PATH)
     except DocumentError:
         return {}
-    codes = _mapping(registry).get("codes") if isinstance(registry, dict) else None
-    return {
-        code: entry
-        for code, entry in _mapping(codes).items()
-        if code.startswith(API_AREA) and isinstance(entry, dict) and "status" in entry
-    }
+    codes = _mapping(registry).get("codes")
+    return {code: entry for code, entry in _mapping(codes).items() if isinstance(entry, dict)}
 
 
 def lint_contract(root: Path, contract: Contract) -> list[Finding]:

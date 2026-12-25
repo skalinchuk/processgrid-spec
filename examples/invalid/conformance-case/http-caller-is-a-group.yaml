@@ -1,0 +1,13 @@
+formatVersion: 1
+id: http-example-caller-is-a-group
+type: http
+title: A request authenticated as a group
+description: A host authenticates a request as a user, never as a group, so `as` names a user.
+given:
+  requests:
+    - method: GET
+      path: /runs
+      as: group:reviewers
+expect:
+  responses:
+    - status: 200

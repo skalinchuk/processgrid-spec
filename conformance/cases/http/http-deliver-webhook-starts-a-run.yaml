@@ -338,3 +338,6 @@ expect:
           required:
             - started
             - runId
+        example:
+          started: true
+          runId: run-0101

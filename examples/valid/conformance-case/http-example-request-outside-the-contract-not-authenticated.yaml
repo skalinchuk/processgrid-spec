@@ -1,0 +1,21 @@
+formatVersion: 1
+id: http-example-request-outside-the-contract-not-authenticated
+type: http
+title: A request outside the contract that is not authenticated fails its authentication first
+description: An example of the format, not a case of the suite. The request marks its body as outside the contract and has no `as`; the host answers 401 before it reads the body, which the request names as its earlier failure.
+given:
+  requests:
+    - method: POST
+      path: /runs/run-0001/signals
+      body:
+        payload: {}
+      outsideContract: /body
+      earlierFailure: authentication
+expect:
+  responses:
+    - status: 401
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA011
+            pointer: /headers

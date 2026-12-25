@@ -341,3 +341,8 @@ expect:
             - runId
             - state
             - output
+        example:
+          runId: run-0101
+          state: completed
+          output:
+            labelId: S-000301

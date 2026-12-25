@@ -343,3 +343,18 @@ expect:
           required:
             - items
             - nextCursor
+        example:
+          items:
+            - kind: Process
+              package: lab
+              name: sample-intake
+              version: "1.0.0"
+              digest: "sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b"
+              state: released
+            - kind: Process
+              package: lab
+              name: sample-intake
+              version: "1.1.0"
+              digest: "sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5"
+              state: released
+          nextCursor: cursor-2
