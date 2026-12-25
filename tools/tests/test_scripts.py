@@ -586,6 +586,7 @@ def empty_spec(checkout: Checkout) -> None:
         "conformance/**/*.yaml",
         "examples/**/*.json",
         "examples/**/*.yaml",
+        "library/**/*",
     )
     # The normalisation pairs and the chapter that numbers their rules, the data of the
     # check of the pairs, which requires both once either is present.
