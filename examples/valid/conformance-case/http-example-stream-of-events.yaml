@@ -1,0 +1,42 @@
+formatVersion: 1
+id: http-example-stream-of-events
+type: http
+title: A response that is a stream of events is compared event by event
+description: An example of the format, not a case of the suite. The response is a stream of server-sent events; the case lists every event in order, the last a final event of the run, and compares the data of each.
+given:
+  requests:
+    - method: POST
+      path: /environments/staging/triggers/label-stream/calls
+      headers:
+        accept: text/event-stream
+      as: user:avery.lab
+      body:
+        sampleId: S-1
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: text/event-stream
+      stream:
+        events:
+          - event: run.started
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: run.started
+                required:
+                  - type
+              example:
+                type: run.started
+          - event: run.completed
+            data:
+              match: equal
+              value:
+                type: run.completed
+                sequence: 2
+                time: '2026-01-01T00:00:00Z'
+                cause: 1
+                output: {}

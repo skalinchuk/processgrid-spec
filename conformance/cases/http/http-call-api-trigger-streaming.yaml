@@ -2,10 +2,11 @@ formatVersion: 1
 id: http-call-api-trigger-streaming
 type: http
 title: A streaming call answers with a stream of events
-description: The trigger label-stream streams the events of the run as server-sent events.
+description: The trigger label-stream streams the events of the run as server-sent events, from `run.started` to the final event and in the order of `sequence`. Its process ends at once, so the stream holds exactly the four events of the run, and `run.started` records the trigger by its name and type. The identifier of the run and the times of the events are the host's to choose and are not compared, and neither is the context of the trigger, which for `api` has no member.
 tags:
   - triggers
 rules:
+  - H-TRIG-3
   - H-TRIG-11
 given:
   manifests:
@@ -327,3 +328,159 @@ expect:
     - status: 200
       headers:
         content-type: text/event-stream
+      stream:
+        events:
+          - event: run.started
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: run.started
+                  sequence:
+                    const: 1
+                  process:
+                    const:
+                      package: lab
+                      name: quick-label
+                      version: 1.0.0
+                      digest: sha256:d653574a82dbfeebc8dcf092fd358c99fdd021b173aa65c72c9ce6beeffe06a4
+                  input:
+                    const:
+                      sampleId: S-000303
+                  pins:
+                    const: []
+                  environment:
+                    const: staging
+                  trigger:
+                    type: object
+                    properties:
+                      name:
+                        const: label-stream
+                      type:
+                        const: api
+                    required:
+                      - name
+                      - type
+                required:
+                  - type
+                  - sequence
+                  - process
+                  - input
+                  - pins
+                  - environment
+                  - trigger
+              example:
+                type: run.started
+                sequence: 1
+                time: '2026-03-01T12:30:00Z'
+                runId: run-0303
+                process:
+                  package: lab
+                  name: quick-label
+                  version: 1.0.0
+                  digest: sha256:d653574a82dbfeebc8dcf092fd358c99fdd021b173aa65c72c9ce6beeffe06a4
+                input:
+                  sampleId: S-000303
+                pins: []
+                environment: staging
+                trigger:
+                  name: label-stream
+                  type: api
+                  context: {}
+          - event: step.scheduled
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: step.scheduled
+                  sequence:
+                    const: 2
+                  cause:
+                    const: 1
+                  activation:
+                    const: done#1
+                  attempt:
+                    const: 1
+                  kind:
+                    const: end
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - activation
+                  - attempt
+                  - kind
+              example:
+                type: step.scheduled
+                sequence: 2
+                time: '2026-03-01T12:30:00Z'
+                cause: 1
+                activation: done#1
+                attempt: 1
+                kind: end
+          - event: step.completed
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: step.completed
+                  sequence:
+                    const: 3
+                  cause:
+                    const: 1
+                  activation:
+                    const: done#1
+                  attempt:
+                    const: 1
+                  output:
+                    const:
+                      labelId: S-000303
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - activation
+                  - attempt
+                  - output
+              example:
+                type: step.completed
+                sequence: 3
+                time: '2026-03-01T12:30:00Z'
+                cause: 1
+                activation: done#1
+                attempt: 1
+                output:
+                  labelId: S-000303
+          - event: run.completed
+            data:
+              match: schema
+              schema:
+                type: object
+                properties:
+                  type:
+                    const: run.completed
+                  sequence:
+                    const: 4
+                  cause:
+                    const: 3
+                  output:
+                    const:
+                      labelId: S-000303
+                required:
+                  - type
+                  - sequence
+                  - cause
+                  - output
+              example:
+                type: run.completed
+                sequence: 4
+                time: '2026-03-01T12:30:00Z'
+                cause: 3
+                output:
+                  labelId: S-000303

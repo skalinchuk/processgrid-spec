@@ -41,6 +41,9 @@ CONTRACT_PATH = "api/control-api.openapi.yaml"
 REGISTRY_PATH = "schemas/common/diagnostic-codes.json"
 API_AREA = "PGA"
 CONTRACT_URI = SPEC_BASE_URI + CONTRACT_PATH
+# The schema of an event of the history, which the events of a stream are validated against.
+EVENT_SCHEMA_PATH = "schemas/semantics/event.schema.json"
+EVENT_SCHEMA_URI = SPEC_BASE_URI + EVENT_SCHEMA_PATH
 OPENAPI_VERSION = "3.1.1"
 HTTP_CASES = CASE_SUITE_ROOT + "/http/"
 # The independent expectations for the http cases: self-tests that are not synthetic, and
@@ -133,7 +136,22 @@ class Contract:
 
     def errors(self, pointer: str, instance: JsonValue) -> list[str]:
         """Validate ``instance`` against the schema at ``pointer`` of the contract."""
-        found = self._violations(pointer, instance)
+        return self._worst(self._violations(CONTRACT_URI + "#" + pointer, instance))
+
+    def event_errors(self, event_type: str, instance: JsonValue) -> list[str]:
+        """Validate ``instance`` against the schema of an event of the type ``event_type``."""
+        uri = f"{EVENT_SCHEMA_URI}#/$defs/{event_type}"
+        return self._worst(self._violations(uri, instance))
+
+    def event_types(self) -> set[str]:
+        """The types of the events of the history: the names of the definitions of its schema."""
+        schema = self.schemas.schemas.get(EVENT_SCHEMA_PATH) if self.schemas else None
+        definitions = schema.get("$defs") if isinstance(schema, dict) else None
+        return set(definitions) if isinstance(definitions, dict) else set()
+
+    @staticmethod
+    def _worst(found: list[ValidationError] | str) -> list[str]:
+        """The one violation to report: the outermost, or why nothing could be validated."""
         if isinstance(found, str):
             return [found]
         if not found:
@@ -146,7 +164,7 @@ class Contract:
         self, pointer: str, instance: JsonValue
     ) -> list[tuple[tuple[str | int, ...], str]]:
         """Every violation of the schema at ``pointer`` by ``instance``, with its place in it."""
-        found = self._violations(pointer, instance)
+        found = self._violations(CONTRACT_URI + "#" + pointer, instance)
         if isinstance(found, str):
             return [((), found)]
         return sorted(
@@ -154,8 +172,9 @@ class Contract:
             key=lambda item: (len(item[0]), [str(part) for part in item[0]], item[1]),
         )
 
-    def _violations(self, pointer: str, instance: JsonValue) -> list[ValidationError] | str:
-        """The errors of validating ``instance``, or why it cannot be validated."""
+    def _violations(self, uri: str, instance: JsonValue) -> list[ValidationError] | str:
+        """The errors of validating ``instance`` against the schema at ``uri``, or why it
+        cannot be validated."""
         if self.schemas is None:
             return "the contract cannot be validated against"
         if self._registry is None:
@@ -164,7 +183,7 @@ class Contract:
             )
             self._registry = self.schemas.registry.with_resource(CONTRACT_URI, resource)
         validator = ExactValidator(
-            {"$ref": CONTRACT_URI + "#" + pointer},
+            {"$ref": uri},
             registry=self._registry,
             format_checker=ExactValidator.FORMAT_CHECKER,
         )

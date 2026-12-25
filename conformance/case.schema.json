@@ -1297,10 +1297,52 @@
         },
         "body": {
           "$ref": "#/$defs/httpBody"
+        },
+        "stream": {
+          "$ref": "#/$defs/httpStream"
         }
       },
       "required": [
         "status"
+      ],
+      "additionalProperties": false
+    },
+    "httpStream": {
+      "description": "How a body that is a finite stream of server-sent events, of the media type `text/event-stream`, is compared: it holds exactly the events of `events`, in their order and no others, and ends after the last, which is a final event of the run. Left out, the stream is not compared.",
+      "type": "object",
+      "properties": {
+        "events": {
+          "description": "The events of the stream, in order, at least one; the last is a final event of the run: `run.completed`, `run.failed` or `run.cancelled`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/httpStreamEvent"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "httpStreamEvent": {
+      "description": "One server-sent event of a stream: its name, and how its data, an event of the history as JSON, is compared.",
+      "type": "object",
+      "properties": {
+        "event": {
+          "description": "The name of the server-sent event, the `type` of the event of the history it carries, such as `run.started`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*\\.[a-z][a-z-]*$",
+          "maxLength": 100
+        },
+        "data": {
+          "$ref": "#/$defs/httpBody",
+          "description": "How the data of the event is compared as JSON data, by `equal` or by `schema`; the data is an event of the history whose `type` is the name of the event."
+        }
+      },
+      "required": [
+        "event",
+        "data"
       ],
       "additionalProperties": false
     },

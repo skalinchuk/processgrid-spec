@@ -444,14 +444,17 @@ def _response_findings(contract: Contract, exchange: _Exchange) -> list[Finding]
     if problem is not None:
         message, at = problem
         return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where + at)]
+    stream = response.get("stream")
+    if stream is not None:
+        return _stream_findings(contract, _Stream(path, where, named), stream)
     if not isinstance(body, dict):
-        if status >= _ERROR_STATUS:
-            message = (
-                f"the error response {label} expects no diagnostic of severity `error`, which "
-                "every error body holds (api/README.md, Errors)"
-            )
-            return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where)]
-        return []
+        # A response without a body matcher compares no body, but an error body holds an error.
+        message = (
+            f"the error response {label} expects no diagnostic of severity `error`, which "
+            "every error body holds (api/README.md, Errors)"
+        )
+        missing = Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=where)
+        return [missing] if status >= _ERROR_STATUS else []
     media = _mapping_of(content.get(JSON_MEDIA))
     schema_pointer = f"{base}/content/{_pointer_token(JSON_MEDIA)}/schema"
     place = _Expected(
@@ -488,6 +491,89 @@ def _media_problem(
     if JSON_MEDIA not in content:
         return f"the response {label} has no JSON body", "/body"
     return None
+
+
+# The media type of a stream of server-sent events, and the final events of a run, the last
+# event of every stream (semantics/interpreter.md, I-STATE-1).
+EVENT_STREAM_MEDIA = "text/event-stream"
+FINAL_EVENTS = ("run.completed", "run.failed", "run.cancelled")
+
+
+@dataclass(frozen=True)
+class _Stream:
+    """Where an expected stream is: its case, its response, and the media type it names."""
+
+    path: str
+    where: str
+    named: str | None
+
+
+def _stream_findings(contract: Contract, place: _Stream, stream: JsonValue) -> list[Finding]:
+    """A stream matcher: events of the history, in order, the last of them a final event.
+
+    Each event has a type of the history, and its data matcher agrees with the schema of an
+    event of that type the way a body matcher agrees with the declared response.
+    """
+    path, where = place.path, place.where + "/stream"
+    findings: list[Finding] = []
+
+    def finding(message: str, pointer: str) -> None:
+        findings.append(Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
+
+    if place.named != EVENT_STREAM_MEDIA:
+        message = f"a stream is compared only in a response the case names `{EVENT_STREAM_MEDIA}`"
+        finding(message, place.where + "/headers")
+    events = _mapping_of(stream).get("events")
+    listed = _objects(events)
+    if not listed or len(listed) != len(events if isinstance(events, list) else []):
+        finding("the stream names no events, or an event that is not an object", where + "/events")
+        return findings
+    types = contract.event_types()
+    for index, event in enumerate(listed):
+        at = f"{where}/events/{index}"
+        name = event.get("event")
+        if not isinstance(name, str) or name not in types:
+            finding(f"{name!r} is no type of an event of the history", at + "/event")
+            continue
+        findings.extend(_event_data_findings(contract, path, at, name, event.get("data")))
+    last = listed[-1].get("event")
+    if last not in FINAL_EVENTS:
+        message = f"the stream ends after {last!r}, which is not a final event of the run"
+        finding(message, f"{where}/events/{len(listed) - 1}/event")
+    return findings
+
+
+def _event_data_findings(
+    contract: Contract, path: str, at: str, name: str, data: JsonValue
+) -> list[Finding]:
+    """The data matcher of one event of a stream, against the schema of its type."""
+    findings: list[Finding] = []
+
+    def finding(message: str, pointer: str) -> None:
+        findings.append(Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
+
+    matcher = _mapping_of(data)
+    match = matcher.get("match")
+    if match == "equal":
+        instance, member = matcher.get("value"), "value"
+    elif match == "schema":
+        schema = matcher.get("schema")
+        for problem in schema_problems(schema):
+            finding(f"the schema of the data is {problem}", at + "/data/schema")
+        if "example" not in matcher:
+            finding("the `schema` matcher has no `example`", at + "/data")
+            return findings
+        instance, member = matcher["example"], "example"
+        for problem in schema_errors(schema, instance) if not findings else []:
+            message = f"the example does not validate against the schema of the matcher: {problem}"
+            finding(message, at + "/data/schema")
+    else:
+        finding("the data of an event is compared by `equal` or by `schema`", at + "/data")
+        return findings
+    for problem in contract.event_errors(name, instance):
+        message = f"the {member} is not an event of the type {name!r}: {problem}"
+        finding(message, f"{at}/data/{member}")
+    return findings
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,19 @@
+formatVersion: 1
+id: http-example-stream-without-events
+type: http
+title: A stream that names no event
+description: A stream ends after a final event of the run, so a stream matcher names at least one event.
+given:
+  requests:
+    - method: POST
+      path: /environments/staging/triggers/label-stream/calls
+      as: user:avery.lab
+      body:
+        sampleId: S-1
+expect:
+  responses:
+    - status: 200
+      headers:
+        content-type: text/event-stream
+      stream:
+        events: []

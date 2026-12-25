@@ -417,6 +417,54 @@ def error_without_a_body(case: Case) -> None:
     del first_response(case)["body"]
 
 
+def stream_events(case: Case) -> list[dict[str, Any]]:
+    return cast("list[dict[str, Any]]", first_response(case)["stream"]["events"])
+
+
+def empty_stream(case: Case) -> None:
+    stream_events(case).clear()
+
+
+def stream_ending_before_the_final_event(case: Case) -> None:
+    stream_events(case).pop()
+
+
+def event_data_against_the_event_schema(case: Case) -> None:
+    # A step.scheduled without its kind: the matcher and the example agree, the schema does not.
+    data = stream_events(case)[1]["data"]
+    del data["schema"]["properties"]["kind"]
+    data["schema"]["required"].remove("kind")
+    del data["example"]["kind"]
+
+
+def event_data_against_its_matcher(case: Case) -> None:
+    stream_events(case)[3]["data"]["example"]["output"] = {"labelId": "S-000000"}
+
+
+def event_of_no_type_of_the_history(case: Case) -> None:
+    stream_events(case)[1]["event"] = "step.fictional"
+
+
+def event_data_matched_by_diagnostics(case: Case) -> None:
+    stream_events(case)[2]["data"] = {
+        "match": "diagnostics",
+        "diagnostics": [{"code": "PGA001", "pointer": "/path/trigger"}],
+    }
+
+
+def event_data_without_an_example(case: Case) -> None:
+    del stream_events(case)[0]["data"]["example"]
+
+
+def equal_event_data_of_another_type(case: Case) -> None:
+    value = dict(stream_events(case)[3]["data"]["example"], type="run.failed")
+    stream_events(case)[3]["data"] = {"match": "equal", "value": value}
+
+
+def stream_of_a_response_that_is_not_a_stream(case: Case) -> None:
+    del first_response(case)["headers"]
+
+
 Seed = Callable[[Case], None]
 SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
@@ -473,6 +521,15 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("call-api-trigger-async", schema_without_an_example, ["PGC013"]),
     ("call-api-trigger-streaming", json_matcher_on_an_event_stream, ["PGC013"]),
     ("get-version", media_type_the_response_does_not_declare, ["PGC013"]),
+    ("call-api-trigger-streaming", empty_stream, ["PGC013"]),
+    ("call-api-trigger-streaming", stream_ending_before_the_final_event, ["PGC013"]),
+    ("call-api-trigger-streaming", event_data_against_the_event_schema, ["PGC013"]),
+    ("call-api-trigger-streaming", event_data_against_its_matcher, ["PGC013"]),
+    ("call-api-trigger-streaming", event_of_no_type_of_the_history, ["PGC013"]),
+    ("call-api-trigger-streaming", event_data_matched_by_diagnostics, ["PGC013"]),
+    ("call-api-trigger-streaming", event_data_without_an_example, ["PGC013"]),
+    ("call-api-trigger-streaming", equal_event_data_of_another_type, ["PGC013"]),
+    ("call-api-trigger-streaming", stream_of_a_response_that_is_not_a_stream, ["PGC013"]),
     ("get-version-not-authenticated", api_code_with_a_source, ["PGC013", "PGC013"]),
     ("get-version-not-authenticated", api_code_with_another_severity, ["PGC013", "PGC013"]),
     ("get-version-does-not-exist", api_code_of_another_status_in_an_equal_body, ["PGC013"]),
