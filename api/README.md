@@ -33,7 +33,7 @@ A host MUST offer every operation of the contract, at the paths it gives relativ
 
 | Operation | Method and path | What it does |
 | --- | --- | --- |
-| `applyManifests` | `POST /manifests` | Applies manifests: a versioned kind enters the registry as `draft`. |
+| `applyManifests` | `POST /manifests` | Applies manifests after the static gate passes on all of them: a versioned kind enters the registry as `draft`. |
 | `applyPackage` | `POST /packages` | Applies a package as a whole, its descriptor as a version of the kind `Package`. |
 | `validateManifests` | `POST /validate` | Validates manifests statically and changes nothing. |
 | `listVersions` | `GET /versions` | Lists the versions of the registry. |
@@ -59,7 +59,7 @@ A host MUST offer every operation of the contract, at the paths it gives relativ
 
 An operation that records an event in the history of a run MUST record it as the [external event](../semantics/events.md#the-history) of that name, subject to the rules of the history: [E-HIST-7](../semantics/events.md#the-history) on what may be recorded, [E-HIST-8](../semantics/events.md#the-history) on what is checked first and [E-HIST-9](../semantics/events.md#the-history) on who may act on a task. When a rule of the history forbids the event, the host MUST NOT record it and MUST answer with the error the [catalogue](#the-catalogue) gives for it.
 
-The contract carries the operations and the states of the [lifecycle of a version](../docs/versioning.md#lifecycle). What a host does when a version is applied, when a transition is requested and when a channel moves or is rolled back — the conditions it checks, the error it answers with, and what it records — is defined once in [Version lifecycle and promotion](../semantics/host/lifecycle.md): a version applied again with another digest is answered with `409` and [`PGV059`](../docs/validation.md#pgv059), which names the manifest in `source` and points at its `/metadata/version`; a transition the lifecycle does not allow or whose condition does not hold, with `409` and [`PGV061`](../docs/validation.md#pgv061) at `/body/to`; a breaking release, with `409` and [`PGV062`](../docs/validation.md#pgv062) at `/path/version`; a channel pointer that is not allowed, with `409` and [`PGV063`](../docs/validation.md#pgv063) at `/body/version` of a move, or at `/path/channel` of a rollback.
+The contract carries the operations and the states of the [lifecycle of a version](../docs/versioning.md#lifecycle). What a host does when a version is applied — the static gate runs on every manifest of the request, and an error rejects the whole request with `422` ([H-LIFE-1](../semantics/host/lifecycle.md#applying-a-version)) — when a transition is requested and when a channel moves or is rolled back — the conditions it checks, the error it answers with, and what it records — is defined once in [Version lifecycle and promotion](../semantics/host/lifecycle.md): a version applied again with another digest is answered with `409` and [`PGV059`](../docs/validation.md#pgv059), which names the manifest in `source` and points at its `/metadata/version`; a transition the lifecycle does not allow or whose condition does not hold, with `409` and [`PGV061`](../docs/validation.md#pgv061) at `/body/to`; a breaking release, with `409` and [`PGV062`](../docs/validation.md#pgv062) at `/path/version`; a channel pointer that is not allowed, with `409` and [`PGV063`](../docs/validation.md#pgv063) at `/body/version` of a move, or at `/path/channel` of a rollback.
 
 `startRun` resolves the channel once and pins the version it points to, as [Channels](../docs/versioning.md#channels) requires. The `run.started` of such a run has the `trigger` `{type: control-api}`, without a `name`.
 
@@ -80,7 +80,7 @@ Every response with a status of `400` or more MUST have the body `Errors` of the
 | `403` | The principal may not do what it asks (`PGA012`), or may not act on the task (`PGA006`). |
 | `404` | Something the path names does not exist (`PGA001`). |
 | `409` | The request contradicts the state of the host: a run that has ended, a task that is not open or has a claimant, a channel without an earlier version, a transition or a pointer that is not allowed, a breaking release, a version applied again with another digest. |
-| `422` | The body violates the contract or a schema it is checked against, a principal does not exist, or an idempotency key is reused for another request. |
+| `422` | The body violates the contract or a schema it is checked against, a manifest of an apply fails the static gate, a principal does not exist, or an idempotency key is reused for another request. |
 
 When a request has several mistakes, a host MAY report each of them; a client MUST NOT rely on the order of the diagnostics.
 

@@ -41,10 +41,12 @@ paths:
       operationId: applyManifests
       summary: Apply manifests to the registry.
       description: >-
-        Applies a set of manifests. A manifest of a versioned kind enters the registry as a version in
-        the state `draft`, or is recognised as the version already there when its digest is the same;
-        a manifest of another kind replaces the manifest of its kind and name. The set is applied as a
-        whole: when any manifest is rejected, nothing is applied.
+        Applies a set of manifests. The static gate runs on every manifest of the set first, and an
+        error it reports about any of them rejects the whole set with 422 and its diagnostics
+        (semantics/host/lifecycle.md, H-LIFE-1). A manifest of a versioned kind then enters the
+        registry as a version in the state `draft`, or is recognised as the version already there when
+        its digest is the same; a manifest of another kind replaces the manifest of its kind and name.
+        The set is applied as a whole: when any manifest is rejected, nothing is applied.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -79,7 +81,8 @@ paths:
       description: >-
         Applies a package as a whole: its descriptor, `processgrid.yaml`, becomes a version of the kind
         `Package`, and every manifest of the package is applied as `applyManifests` applies it, as a
-        manifest of that package. When any manifest is rejected, nothing is applied.
+        manifest of that package, the static gate running on the descriptor and every manifest first
+        (semantics/host/lifecycle.md, H-LIFE-1). When any manifest is rejected, nothing is applied.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -1009,8 +1012,9 @@ components:
     Unprocessable:
       description: >-
         The request is well-formed but cannot be carried out: its body violates the contract or a
-        schema it is checked against, a manifest is not valid under its schema, a principal does not
-        exist, or an idempotency key is reused for another request.
+        schema it is checked against, a manifest of an apply is not valid under its schema or fails
+        the static gate, a principal does not exist, or an idempotency key is reused for another
+        request.
       content:
         application/json:
           schema:
@@ -1133,7 +1137,9 @@ components:
         - manifests
       additionalProperties: false
     ApplyResult:
-      description: What applying manifests did, and the warnings it reported.
+      description: >-
+        What applying manifests did, and the diagnostics of severity `warning` and `info` that the
+        static gate reported about them; an error of the gate rejects the apply instead.
       type: object
       properties:
         applied:
