@@ -1,9 +1,9 @@
 # RFC 0010: The run-time rules of a host
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-24
-- Decided: —
+- Decided: 2026-12-25
 - Supersedes: —
 - Superseded by: —
 
