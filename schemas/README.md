@@ -2,7 +2,7 @@
 
 The manifest schemas: one schema for each manifest kind, written in JSON Schema 2020-12. A schema defines which documents are well-formed manifests of that kind. This directory is normative.
 
-Each of the nine manifest kinds has its schema here, with the step kinds of a process in [`steps/`](steps/), the built-in trigger types in [`triggers/`](triggers/), the history of a run in [`semantics/`](semantics/) and the dataset record of an evaluation, with the observation of a case and the input of a metric, in [`evals/`](evals/). The definitions they share — the envelope and metadata, names, versions, references, types, expressions, effects, durations, secret and file references — and the diagnostic format are in [`common/`](common/README.md), explained in [the chapter on shared definitions](../docs/manifests/common.md). Every schema is registered in `index.json`, which maps a schema name to its file.
+Each of the nine manifest kinds has its schema here, with the step kinds of a process in [`steps/`](steps/), the built-in trigger types in [`triggers/`](triggers/), the history of a run in [`semantics/`](semantics/) and the dataset record of an evaluation, with the observation of a case, the input of a metric and the score record of a run, in [`evals/`](evals/). The definitions they share — the envelope and metadata, names, versions, references, types, expressions, effects, durations, secret and file references — and the diagnostic format are in [`common/`](common/README.md), explained in [the chapter on shared definitions](../docs/manifests/common.md). Every schema is registered in `index.json`, which maps a schema name to its file.
 
 ## What belongs here
 

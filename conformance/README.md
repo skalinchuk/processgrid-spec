@@ -51,7 +51,7 @@ Every case, of every type, has the same envelope:
 | --- | --- | --- |
 | `formatVersion` | yes | The version of the case format, the integer `1`. |
 | `id` | yes | The identifier of the case. |
-| `type` | yes | The type of the case: `validation`, `expression`, `decide` or `http`. |
+| `type` | yes | The type of the case: `validation`, `expression`, `decide`, `http` or `eval`. |
 | `title` | yes | A short name of the behaviour, at most 100 characters. |
 | `description` | yes | What the case exercises and why the expected result is the right one. |
 | `tags` | no | Labels in kebab-case for selecting and grouping cases. They never affect the result. |
@@ -63,7 +63,7 @@ The envelope is closed: a case has no other fields.
 
 **`formatVersion`.** The number increases when the format changes the meaning of a case that the previous format admitted, so that an existing runner would read such a case wrongly. A change that only adds members or values to the format leaves it as it is; it is a [breaking change](../docs/conventions.md#conformance-suite) for runners, which have to implement the additions before they run the suite of a release that uses them. `formatVersion` versions the meaning of cases, not how a runner scores an engine's output against them: it stays `1` when only the scoring changes, as for the rule below that a reported diagnostic without `source` matches nothing in a case of more than one document, and for the new values of the members of expression cases; such a change is breaking for runners ([RFC 0005](../rfcs/0005-case-format-gaps.md#a-reported-diagnostic-without-source)). A runner MUST report a case whose `formatVersion` it does not know with the outcome `error` and MUST NOT guess at its meaning.
 
-**`id`.** The identifier is written in kebab-case, matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, is at most 100 characters long and begins with the type of the case and a hyphen: `validation-`, `expression-`, `decide-` or `http-`. The rest says what is tested, most general part first, for example `decide-map-empty-collection`. The schema enforces the form and the prefix. An `id` MUST be unique among all cases of the repository, MUST NOT change once a release contains the case, and MUST NOT be reused after a case is removed: results refer to a case by its `id` alone. The checker reports two cases that share an `id` (`PGC002`) and a suite case that does not lie at `cases/<type>/<id>.yaml` (`PGC003`). Stability across releases is checked in review.
+**`id`.** The identifier is written in kebab-case, matches `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, is at most 100 characters long and begins with the type of the case and a hyphen: `validation-`, `expression-`, `decide-`, `http-` or `eval-`. The rest says what is tested, most general part first, for example `decide-map-empty-collection`. The schema enforces the form and the prefix. An `id` MUST be unique among all cases of the repository, MUST NOT change once a release contains the case, and MUST NOT be reused after a case is removed: results refer to a case by its `id` alone. The checker reports two cases that share an `id` (`PGC002`) and a suite case that does not lie at `cases/<type>/<id>.yaml` (`PGC003`). Stability across releases is checked in review.
 
 ### Manifests are embedded
 
@@ -327,7 +327,7 @@ expect:
 | `given.files` | no | The files the manifests refer to, as for a validation case. |
 | `given.registry.versions` | no | The versions of the registry: each a `manifest` of a [versioned kind](../docs/versioning.md#identity), its lifecycle `state`, and the `package` that holds it. A version's digest is that of its manifest, by the [digest rule](../docs/versioning.md#the-digest-rule). |
 | `given.registry.channelMoves` | no | The moves of channel pointers so far, oldest first: `environment`, `kind`, `name`, `channel`, the version it moved `from` (absent for the first move) and `to`, `at` and `by`. The latest move of each channel is the version the channel of the environment manifest points to; the earlier ones are what a rollback reads. |
-| `given.registry.gateResults` | no | The results of gates the host holds, in the order they were obtained: each with the `digest` of the version it is stored against, the `gate`, what the gate measured, the `environment` it ran in — required for `evaluation`, `performance` and `drift` — and `at`. What a result measured depends on its gate: `errors` and `warnings` for `static`; `passRate` for `unit` and `simulation`; `suites`, whether each suite run passed at its own thresholds, for `evaluation`; `highestSeverity` for `security`; `suites`, `latency` and `errorRate` for `performance`; `suite`, `window`, `runs` and `drift` for `drift`. A result does not say whether it passed: the policy of each environment decides that at its own thresholds, so that one result can pass one policy and fail another. Each is stored against the digest of a version of `versions`; the checker reports one that is not (`PGC015`). The rules that read them are [H-GATE-1 and H-GATE-2](../semantics/host/lifecycle.md#gate-results). |
+| `given.registry.gateResults` | no | The results of gates the host holds, in the order they were obtained: each with the `digest` of the version it is stored against, the `gate`, what the gate measured, the `environment` it ran in — required for `evaluation`, `performance` and `drift` — and `at`. What a result measured depends on its gate: `errors` and `warnings` for `static`; `passRate` for `unit` and `simulation`; `suites`, whether each suite run passed at its own thresholds, for `evaluation`; `highestSeverity` for `security`; `suites`, `latency`, `runs` and `failedRuns` for `performance`; `suite`, `window`, `runs` and `drift` for `drift`. A result does not say whether it passed: the policy of each environment decides that at its own thresholds, so that one result can pass one policy and fail another. Each is stored against the digest of a version of `versions`; the checker reports one that is not (`PGC015`). The rules that read them are [H-GATE-1 and H-GATE-2](../semantics/host/lifecycle.md#gate-results). |
 | `given.environments` | no | The state of each environment beyond its manifest: its `secrets` by name and its `principals`, and, only where a case must compute something from a secret, such as the signature of a webhook request, the value of that secret in `secretValues`. |
 | `given.runs` | no | The runs the host holds, each as its `history`: [events](../schemas/semantics/event.schema.json) of the history, oldest first, as the host recorded them. |
 | `given.requests` | yes | The requests, in the order they are sent, at least one. |
@@ -362,17 +362,80 @@ The case passes when every response passes. A case that fails at one response is
 
 **No engine runs these cases yet.** They test a host, and an engine used as a library has none. The result files of this repository list them as `skip`, with the reason. Whether an engine without a host claims conformance without them is an open question of [RFC 0009](../rfcs/0009-control-api.md#unresolved-questions); until it is decided, every active case counts, as [Claiming conformance](#claiming-conformance) says.
 
-### Reserved type: `eval`
+### `eval`
 
-One more case type is reserved. It is **not yet active**:
+An eval case gives an [evaluation suite](../docs/manifests/eval-suite.md) with everything one run of it needs, and expects what the host makes of it: `host(suite, observations, answers) → score record`. It tests the [rules of evaluation](../semantics/host/evaluation.md). Nothing in it runs a target, a skill or a model: what each run of the target observed and what each call of a metric's skill answered are data of the case.
 
-| Type | What it will test |
-| --- | --- |
-| `eval` | An evaluation case and recorded responses of a model, and the score of a metric that is expected for them. |
+```yaml
+formatVersion: 1
+id: eval-selftest-two-records
+type: eval
+title: "Self-test: an eval case with two records and one metric"
+description: Exercises the case format only.
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  environment: selftest-environment
+  suite: selftest-suite
+  target: 1.0.0
+  dataset:
+    - id: first
+      input: {}
+    - id: second
+      input: {}
+  observations:
+    first: {output: {}, path: [], toolCalls: [], latency: 100, tokens: {input: 0, output: 0}, cost: {amount: 1, currency: EUR}}
+    second: {output: {}, path: [], toolCalls: [], latency: 300, tokens: {input: 0, output: 0}, cost: {amount: 1, currency: EUR}}
+  answers:
+    - metric: fictional-metric
+      record: first
+      output: {score: 1}
+    - metric: fictional-metric
+      record: second
+      error: {type: unavailable}
+expect:
+  passed: false
+  metrics:
+    fictional-metric: {score: "0.5", passed: false}
+  record:
+    latency: {p50: 100ms, p90: 300ms, p95: 300ms, p99: 300ms}
+```
 
-The name `eval` and the `id` prefix `eval-` are reserved for this type. A case of it will have the envelope above; its `given` and `expect` are not defined.
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `given.manifests` | yes | The manifests: the suite, every version of its target the case names, the skills of its metrics, the `Environment` it runs in and the connections that environment binds. Keyed by name, as in a [validation case](#validation). |
+| `given.files` | no | The files the manifests refer to other than the dataset, as for a validation case. |
+| `given.environment` | yes | The `metadata.name` of the environment the suite runs in. |
+| `given.suite` | yes | The `metadata.name` of the suite that is run. |
+| `given.target` | yes | The version of the target that is evaluated, the candidate: a manifest of the case of the kind and name the suite's `target` names, whose version satisfies its range. |
+| `given.dataset` | yes | The records of the dataset, in order, at least one, each a [record](../schemas/evals/record.schema.json). The file the suite's `dataset` names holds the [canonical JSON](../docs/versioning.md#canonical-json) of each record on a line of its own, followed by a line feed, in this order; the case does not give it in `files`. |
+| `given.observations` | yes | The [observation](../schemas/evals/observation.schema.json) of the run of the candidate for each record, by the `id` of the record: one for every record. |
+| `given.answers` | yes | The answer to each call of the skill of a metric: the `metric`, the `record`, and the `output` the skill returned or the typed `error` of the call — one for every metric and every record. For a model-judged metric the output is what the judge's model answered with. |
+| `given.baseline` | when the suite has a baseline whose channel points to another version | The `version` the baseline channel of the target points to in the environment, and the `scores` of every metric in the latest [score record](../schemas/evals/score-record.schema.json) of that version obtained in the environment with a suite of the same digest. |
+| `expect.passed` | yes | The verdict of the run of the suite, the `passed` of its score record. |
+| `expect.metrics` | yes | The `metrics` of the score record: for every metric its `score`, whether it `passed` and, with a baseline, the `baseline` score and whether it `regressed`. |
+| `expect.record` | no | Further members of the score record: `judge`, `cases`, `latency`, `costs`, `runs`, `failedRuns` and `budgets`. The members that hold digests or the time are not among them. |
 
-A case of a reserved type is rejected by the schema: `type` accepts the active types only. The alternative, accepting such a case and marking it inactive, was not chosen, because a marked case is still a file in the suite whose `given` and `expect` nobody has specified: it would pass every check while meaning nothing, and each runner would have to know to leave it out. With rejection, nobody can add a case of an inactive type by accident. Activating a type means changing the schema, which is a change to the case format and needs [an RFC](../rfcs/README.md#when-an-rfc-is-required); `http` was activated by [RFC 0009](../rfcs/0009-control-api.md). [`examples/invalid/conformance-case/`](../examples/invalid/conformance-case) holds a case of the reserved type, with the diagnostics it is rejected with.
+**What a runner gives the host.** A runner MUST give the host the manifests and files of the case and the dataset file built from `dataset`, and the score record of `baseline`, which it holds as obtained in the environment with the suite as the case gives it; it then asks the host to run the suite for the version `target` in the environment `environment`. The runner MUST NOT let the host run the candidate: it gives the host the observation of each record as that of its run. It MUST answer every call of the skill of a metric with the answer the case gives for that metric and record, and fails the case when the host calls the skill of a metric with another input than the one [H-EVAL-3](../semantics/host/evaluation.md#metrics) gives for the record, calls it twice for one record, or calls a model, a skill or a target otherwise. How a runner arranges this — by the executor and the model provider it gives the host, or by an interface of its engine — is its own; the case fixes what the host is given and what it is asked.
+
+**Scores are exact text.** Every score of a case and of a score record is an [exact score](../schemas/common/exact-score.schema.json), a text: `0`, `1`, a decimal fraction without a trailing zero, or a fraction in lowest terms such as `1/3`. A JSON number cannot hold the mean of 1, 0 and 0, and one rounded to the nearest binary fraction would make an expected score depend on the arithmetic of an engine, and a comparison with a threshold ambiguous at its edge. Each value has exactly one such text ([H-EVAL-6](../semantics/host/evaluation.md#scores)), so scores are compared as strings, with no tolerance. The latencies of a score record are written in milliseconds alone, such as `2210ms`, for the same reason.
+
+The case passes when the run of the suite has a score record and:
+
+- its `passed` is `expect.passed`;
+- its `metrics` is [equal](#comparing-json-values) to `expect.metrics`;
+- for every member of `expect.record`, the member of that name of the score record is equal to it.
+
+**What the checker of this repository checks.** The schema cannot relate the members of `given` to each other or the expectation to them. `pgspec evals` checks every eval case of the suite: that `environment`, `suite` and `target` name manifests of the case, that the skill of every metric and the version the baseline channel points to are manifests of the case, that every manifest is valid under the schema of its kind, that there is an observation for every record and for no other, that there is exactly one answer, with exactly one of `output` and `error`, for every metric and every record, and that `baseline` is given exactly when it is needed and names the version the channel points to (`PGC016`); that the case cites at least one rule of evaluation and only rules of evaluation that are defined (`PGC017`); that every score is an exact score in its one form (`PGC018`); and, computing the score record from the given data by the [rules of evaluation](../semantics/host/evaluation.md) independently of the case, that the expectation is what those rules give (`PGC019`).
+
+**Rules a case cites.** An eval case names in `rules` the rules of evaluation, `H-EVAL-n`, it exercises. Every rule of evaluation is cited by at least one eval case, or is listed in its chapter as a rule that no case shows, with the reason; [`COVERAGE.md`](COVERAGE.md#host-rules) lists both.
+
+**No engine runs these cases yet.** They test a host that runs suites. The result files of this repository list them as `skip`, with the reason; every active case counts, as [Claiming conformance](#claiming-conformance) says.
+
+### Types that are not active
+
+A case of a type that is not listed above is rejected by the schema: `type` accepts the active types only, so nobody can add a case whose `given` and `expect` nobody has specified. Activating a type means changing the schema, which is a change to the case format and needs [an RFC](../rfcs/README.md#when-an-rfc-is-required): `http` was activated by [RFC 0009](../rfcs/0009-control-api.md) and `eval`, reserved until then, by [RFC 0011](../rfcs/0011-evaluation.md). [`examples/invalid/conformance-case/`](../examples/invalid/conformance-case) holds a case of an unknown type, with the diagnostics it is rejected with.
 
 ### Generated cases
 
@@ -386,7 +449,7 @@ The checker of this repository is not an engine, but it validates documents agai
 
 [`selftest/`](selftest) holds two cases for each active type, plus three: one for the context a validation case can give, one for the `expected` member of a diagnostic, and one for an expression case that expects an absent value. They test the case format: that the schema accepts what this document describes, in every variant. They are **not part of the suite**, and an engine does not run them:
 
-- Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, the paths of the requests of http self-tests address no operation of the control API, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
+- Their content is synthetic. The documents under `manifests` are not manifests of any kind, the expression language `selftest-language` does not exist, the event and command types beginning with `selftest.` are not part of the specification, the paths of the requests of http self-tests address no operation of the control API, the suites, environments, metrics and versions that eval self-tests name are not among their manifests, and the diagnostic codes are codes of the area `Z`, which [mean nothing](../docs/conventions.md#codes).
 - Their expectations are arbitrary. No engine could produce them, and none is asked to.
 
 A runner MAY use the self-tests to test its own reading of the format. It MUST NOT count them in a result file. The suite is the content of `cases/` and nothing else.
@@ -442,7 +505,7 @@ Every case of the suite has exactly one entry, with one of four outcomes:
 
 A `skip` records that a case was not run and why. The `reason` is for a human reader; it explains the skip and never excuses it: a skipped case [counts against conformance](#claiming-conformance) like a failed one, whatever the reason.
 
-`actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`; for an http case an object with the `responses`, each with the `status`, the `headers` the case names and the `body` as JSON data, or without `body` when the body is not JSON, and, for a stream of events, the `stream` with its `events`, each with its `event` and its `data` as JSON data. The schema does not constrain it.
+`actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`; for an http case an object with the `responses`, each with the `status`, the `headers` the case names and the `body` as JSON data, or without `body` when the body is not JSON, and, for a stream of events, the `stream` with its `events`, each with its `event` and its `data` as JSON data; for an eval case the score record, without the members that hold digests or the time. The schema does not constrain it.
 
 The numbers in `totals` MUST be the numbers of entries in `cases`: `totals.cases` is the number of entries and equals the sum of the other four. The schema cannot express this. A reader of a result file MUST count the entries itself and MUST treat a file whose totals disagree with its entries as invalid.
 

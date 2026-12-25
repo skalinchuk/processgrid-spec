@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/conformance/case.schema.json",
   "title": "Conformance case",
-  "description": "One conformance case: an envelope that identifies the case, the input an engine is given and the output that is expected of it. A case is data only. The cases of each type are a branch of the union, told apart by `type`; only active types are accepted, and the name `eval` is reserved for a type that is not yet active, so a case of a reserved or unknown type is rejected. The format, the comparison rules and the reserved case types are explained in conformance/README.md.",
+  "description": "One conformance case: an envelope that identifies the case, the input an engine is given and the output that is expected of it. A case is data only. The cases of each type are a branch of the union, told apart by `type`; only the active types `validation`, `expression`, `decide`, `http` and `eval` are accepted, so a case of an unknown type is rejected. The format and the comparison rules are explained in conformance/README.md.",
   "anyOf": [
     {
       "$ref": "#/$defs/validationCase"
@@ -15,6 +15,9 @@
     },
     {
       "$ref": "#/$defs/httpCase"
+    },
+    {
+      "$ref": "#/$defs/evalCase"
     }
   ],
   "$defs": {
@@ -1322,7 +1325,7 @@
               "uniqueItems": true
             },
             "latency": {
-              "description": "The latencies measured at the percentiles a latency budget can limit, each a duration.",
+              "description": "The latencies of the runs at the percentiles a latency budget can limit, each a duration, by the nearest-rank definition of H-EVAL-9.",
               "type": "object",
               "properties": {
                 "p50": {
@@ -1350,11 +1353,15 @@
               ],
               "additionalProperties": false
             },
-            "errorRate": {
-              "description": "The proportion of the runs that failed, from 0 to 1, compared with `maxErrorRate`.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
+            "runs": {
+              "description": "The number of runs of the version, one for each record of the datasets of the suites.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "failedRuns": {
+              "description": "The number of those runs that failed. A policy's `performance` gate passes when it is at most `maxErrorRate` times `runs`, compared exactly.",
+              "type": "integer",
+              "minimum": 0
             },
             "environment": {
               "description": "The `metadata.name` of the environment the gate ran in. The result counts in that environment only.",
@@ -1373,7 +1380,8 @@
             "gate",
             "suites",
             "latency",
-            "errorRate",
+            "runs",
+            "failedRuns",
             "environment",
             "at"
           ],
@@ -1772,6 +1780,242 @@
       "required": [
         "code",
         "pointer"
+      ],
+      "additionalProperties": false
+    },
+    "evalCase": {
+      "description": "A case that gives an evaluation suite with everything a run of it needs — the manifests, the dataset, what each run of the target observed and what each call of a metric's skill answered — so that no target runs and no model is called, and expects the score and the verdict of every metric, the verdict of the suite and, optionally, members of its score record.",
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "$ref": "#/$defs/formatVersion"
+        },
+        "id": {
+          "description": "The identifier of the case: unique in the repository, never changed and never reused. It is written in kebab-case and begins with `eval-`.",
+          "type": "string",
+          "pattern": "^eval(-[a-z0-9]+)+$",
+          "maxLength": 100
+        },
+        "type": {
+          "description": "The type of the case, which decides the shape of `given` and `expect`.",
+          "const": "eval"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "description": {
+          "$ref": "#/$defs/caseDescription"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "rules": {
+          "$ref": "#/$defs/rules"
+        },
+        "given": {
+          "$ref": "#/$defs/evalGiven"
+        },
+        "expect": {
+          "$ref": "#/$defs/evalExpect"
+        }
+      },
+      "required": [
+        "formatVersion",
+        "id",
+        "type",
+        "title",
+        "description",
+        "given",
+        "expect"
+      ],
+      "additionalProperties": false
+    },
+    "evalGiven": {
+      "description": "The input of an eval case: the suite, the version of its target and the environment it runs in, the dataset, the observation of the run of every record and the answer of every call of a metric's skill, and, with a baseline, the scores of the baseline version.",
+      "type": "object",
+      "properties": {
+        "manifests": {
+          "$ref": "#/$defs/manifests"
+        },
+        "files": {
+          "$ref": "#/$defs/files"
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63,
+          "description": "The `metadata.name` of the `Environment` manifest of the case that the suite runs in: it binds the connections, among them the judge connection, and its channels name the baseline."
+        },
+        "suite": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63,
+          "description": "The `metadata.name` of the `EvalSuite` manifest of the case that is run."
+        },
+        "target": {
+          "description": "The version of the target of the suite that is evaluated: a manifest of the case of the kind and name the suite's `target` names, with this version, which satisfies its range.",
+          "$ref": "../schemas/common/version.schema.json"
+        },
+        "dataset": {
+          "description": "The records of the dataset of the suite, in the order of the file. The file that the suite's `dataset` names holds, on each line, the canonical JSON of one record, in this order, each followed by a line feed; a case does not give that file in `files`.",
+          "type": "array",
+          "items": {
+            "$ref": "../schemas/evals/record.schema.json"
+          },
+          "minItems": 1
+        },
+        "observations": {
+          "description": "What the run of the target observed for each record, by the `id` of the record: one observation for every record and for no other. The host is given these instead of running the target. The map is open because its keys are the identifiers of records.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The `id` of a record of the dataset.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "maxLength": 128
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/evals/observation.schema.json"
+          }
+        },
+        "answers": {
+          "description": "The answer to every call of the skill of a metric: one for each metric of the suite and each record, and no other. A runner answers each call from this list, so that no skill runs and no model is called.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalAnswer"
+          },
+          "minItems": 1
+        },
+        "baseline": {
+          "$ref": "#/$defs/evalBaseline"
+        }
+      },
+      "required": [
+        "manifests",
+        "environment",
+        "suite",
+        "target",
+        "dataset",
+        "observations",
+        "answers"
+      ],
+      "additionalProperties": false
+    },
+    "evalAnswer": {
+      "description": "The recorded answer of the skill of one metric for one record: the output it returned, or the typed failure of the call. For a model-judged metric the output is the value the judge's model answered with. Exactly one of `output` and `error` is present; the checker enforces it.",
+      "type": "object",
+      "properties": {
+        "metric": {
+          "description": "The name of a metric of the suite.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "record": {
+          "description": "The `id` of a record of the dataset.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "maxLength": 128
+        },
+        "output": {
+          "description": "The output the skill returned, whatever it is: an output that is not valid against the output type of the skill is a defined outcome of the case, not a mistake of it."
+        },
+        "error": {
+          "description": "The typed failure of the call.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/error"
+        }
+      },
+      "required": [
+        "metric",
+        "record"
+      ],
+      "additionalProperties": false
+    },
+    "evalBaseline": {
+      "description": "The score record the host holds for the baseline version, by the part a run of the suite reads: the version the baseline channel points to in the environment, and the score of each metric of the suite in the latest score record of that version, obtained in the environment with a suite of the same digest. Given exactly when the suite has a baseline whose channel points to a version other than the evaluated one.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The version the baseline channel points to.",
+          "$ref": "../schemas/common/version.schema.json"
+        },
+        "scores": {
+          "description": "The score of every metric of the suite in the baseline's score record, by the name of the metric.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a metric of the suite.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/common/exact-score.schema.json"
+          }
+        }
+      },
+      "required": [
+        "version",
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "evalExpect": {
+      "description": "The expected result of an eval case: the verdict of the suite, the result of every metric and, optionally, further members of the score record.",
+      "type": "object",
+      "properties": {
+        "passed": {
+          "description": "Whether the suite passes at its own thresholds, budgets and baseline: the `passed` of its score record.",
+          "type": "boolean"
+        },
+        "metrics": {
+          "description": "The result of every metric of the suite, by its name, as the `metrics` of the score record gives it; compared as JSON data.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a metric of the suite.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/evals/score-record.schema.json#/$defs/metric"
+          }
+        },
+        "record": {
+          "description": "Further members of the score record, each compared as JSON data with the member of that name; a member that is not given is not compared. The members that depend on digests and on the time are not among them.",
+          "type": "object",
+          "properties": {
+            "judge": {
+              "description": "The `metadata.name` of the connection bound to the judge connection.",
+              "$ref": "../schemas/common/name.schema.json"
+            },
+            "cases": {
+              "$ref": "../schemas/evals/score-record.schema.json#/$defs/cases"
+            },
+            "latency": {
+              "$ref": "../schemas/evals/score-record.schema.json#/$defs/latencies"
+            },
+            "costs": {
+              "$ref": "../schemas/evals/score-record.schema.json#/$defs/costs"
+            },
+            "runs": {
+              "description": "The number of runs of the target.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "failedRuns": {
+              "description": "The number of runs of the target that failed.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "budgets": {
+              "$ref": "../schemas/evals/score-record.schema.json#/$defs/budgets"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "passed",
+        "metrics"
       ],
       "additionalProperties": false
     }

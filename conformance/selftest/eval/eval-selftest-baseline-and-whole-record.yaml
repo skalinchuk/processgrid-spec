@@ -1,0 +1,83 @@
+formatVersion: 1
+id: eval-selftest-baseline-and-whole-record
+type: eval
+title: "Self-test: an eval case with a baseline that expects every comparable member of the record"
+description: Exercises the case format only.
+given:
+  manifests:
+    selftest/first.yaml:
+      selftestDocument: 1
+    selftest/second.yaml:
+      selftestDocument: 2
+  files:
+    selftest/notes.md: A file the manifests refer to.
+  environment: selftest-environment
+  suite: selftest-suite
+  target: 2.0.0
+  dataset:
+    - id: only
+      input:
+        fictional: true
+      expected:
+        fictional: true
+      metadata:
+        fictionalNote: a value the metrics may read
+  observations:
+    only:
+      error:
+        type: execution-failed
+      path:
+        - fictionalStep
+      toolCalls: []
+      latency: 1840
+      tokens:
+        input: 12
+        output: 3
+      cost:
+        amount: 5
+        currency: USD
+  answers:
+    - metric: fictional-metric
+      record: only
+      output:
+        score: 0.25
+        explanation: kept and not interpreted
+  baseline:
+    version: 1.0.0
+    scores:
+      fictional-metric: 1/3
+expect:
+  passed: false
+  metrics:
+    fictional-metric:
+      score: "0.25"
+      passed: true
+      baseline: 1/3
+      regressed: true
+  record:
+    judge: selftest-judge
+    cases:
+      - id: only
+        outcome: failed
+        latency: 1840
+        cost:
+          amount: 5
+          currency: USD
+        scores:
+          fictional-metric:
+            score: "0.25"
+            output:
+              score: 0.25
+              explanation: kept and not interpreted
+    latency:
+      p50: 1840ms
+      p90: 1840ms
+      p95: 1840ms
+      p99: 1840ms
+    costs:
+      - amount: 5
+        currency: USD
+    runs: 1
+    failedRuns: 1
+    budgets:
+      costPerCase: false

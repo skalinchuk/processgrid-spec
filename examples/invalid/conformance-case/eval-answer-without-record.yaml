@@ -1,0 +1,60 @@
+formatVersion: 1
+id: eval-example-answer-without-record
+type: eval
+title: 'Example: an answer of a metric that names no record'
+description: An example of a document the case format rejects. Every answer names the metric and the record it answers for.
+given:
+  manifests:
+    selftest/only.yaml:
+      selftestDocument: true
+  environment: selftest-environment
+  suite: selftest-suite
+  target: 1.0.0
+  dataset:
+    - id: first
+      input: {}
+    - id: second
+      input: {}
+  observations:
+    first:
+      output: {}
+      path: []
+      toolCalls: []
+      latency: 100
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    second:
+      output: {}
+      path: []
+      toolCalls: []
+      latency: 300
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: fictional-metric
+      output:
+        score: 1
+    - metric: fictional-metric
+      record: second
+      error:
+        type: unavailable
+expect:
+  passed: false
+  metrics:
+    fictional-metric:
+      score: '0.5'
+      passed: false
+  record:
+    latency:
+      p50: 100ms
+      p90: 300ms
+      p95: 300ms
+      p99: 300ms

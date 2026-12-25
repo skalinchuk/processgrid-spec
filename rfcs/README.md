@@ -23,6 +23,7 @@ An RFC is not normative. Once an RFC is accepted, the specification is changed a
 | [0008](0008-metric-input-and-mapped-lists.md) | The input of a metric and the length of a mapped list | accepted |
 | [0009](0009-control-api.md) | The control API | accepted |
 | [0010](0010-host-rules.md) | The run-time rules of a host | accepted |
+| [0011](0011-evaluation.md) | Evaluation rules and the eval case type | proposed |
 
 The `Status` line of each RFC is authoritative; this index follows it.
 

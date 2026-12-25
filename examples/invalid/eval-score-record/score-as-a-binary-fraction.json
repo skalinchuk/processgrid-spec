@@ -1,0 +1,124 @@
+{
+  "suite": {
+    "name": "classification-accuracy",
+    "digest": "sha256:2c1f0b9e8d7a6c5b4a3928170f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c"
+  },
+  "target": {
+    "kind": "agent",
+    "name": "sample-classifier",
+    "version": "2.4.0",
+    "digest": "sha256:7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b"
+  },
+  "environment": "staging",
+  "judge": "judge-model",
+  "at": "2026-12-20T10:15:42.120Z",
+  "baseline": {
+    "version": "2.3.1",
+    "digest": "sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
+  },
+  "cases": [
+    {
+      "id": "spectrum-13",
+      "outcome": "completed",
+      "latency": 1840,
+      "cost": {
+        "amount": 2,
+        "currency": "EUR"
+      },
+      "scores": {
+        "label-match": {
+          "score": "1",
+          "output": {
+            "score": 1
+          }
+        },
+        "reasoning-sound": {
+          "score": "0.8",
+          "output": {
+            "score": 0.8,
+            "explanation": "The reasoning names the peak that decides the label."
+          }
+        }
+      }
+    },
+    {
+      "id": "spectrum-14",
+      "outcome": "completed",
+      "latency": 2210,
+      "cost": {
+        "amount": 3,
+        "currency": "EUR"
+      },
+      "scores": {
+        "label-match": {
+          "score": "0",
+          "output": {
+            "score": 0
+          }
+        },
+        "reasoning-sound": {
+          "score": "0",
+          "error": {
+            "type": "output-invalid"
+          }
+        }
+      }
+    },
+    {
+      "id": "spectrum-15",
+      "outcome": "failed",
+      "latency": 8000,
+      "cost": {
+        "amount": 1,
+        "currency": "EUR"
+      },
+      "scores": {
+        "label-match": {
+          "score": "0",
+          "output": {
+            "score": 0
+          }
+        },
+        "reasoning-sound": {
+          "score": "0.5",
+          "output": {
+            "score": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "label-match": {
+      "score": 0.3333333333333333,
+      "passed": false,
+      "baseline": "2/3",
+      "regressed": true
+    },
+    "reasoning-sound": {
+      "score": "0.5",
+      "passed": false,
+      "baseline": "0.5",
+      "regressed": false
+    }
+  },
+  "latency": {
+    "p50": "2210ms",
+    "p90": "8000ms",
+    "p95": "8000ms",
+    "p99": "8000ms"
+  },
+  "costs": [
+    {
+      "amount": 6,
+      "currency": "EUR"
+    }
+  ],
+  "runs": 3,
+  "failedRuns": 1,
+  "budgets": {
+    "latency": false,
+    "costPerCase": true
+  },
+  "passed": false
+}
