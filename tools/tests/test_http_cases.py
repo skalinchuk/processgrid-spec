@@ -347,6 +347,10 @@ def receipt_with_a_run_that_names_none(case: Case) -> None:
     first_response(case)["body"]["value"] = {"started": True}
 
 
+def gate_result_of_no_version(case: Case) -> None:
+    case["given"]["registry"]["gateResults"][0]["digest"] = "sha256:" + "0" * 64
+
+
 def accept_of_no_declared_media_type(case: Case) -> None:
     first_request(case)["headers"] = {"accept": "text/html"}
 
@@ -533,6 +537,7 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ),
     ("get-version", accept_of_no_declared_media_type, ["PGC012"]),
     ("deliver-webhook-filtered-out", receipt_without_a_run_that_names_one, ["PGC013"]),
+    ("move-channel-one-result-two-policies", gate_result_of_no_version, ["PGC015"]),
     ("deliver-webhook-filtered-out", receipt_with_a_run_that_names_none, ["PGC013"]),
     ("get-run-history-does-not-exist", code_under_another_status, ["PGC013"]),
     (

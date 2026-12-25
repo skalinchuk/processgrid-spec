@@ -27,6 +27,7 @@ from pgspec.api import (
     schema_problems,
 )
 from pgspec.config import DATA_SUFFIXES
+from pgspec.digests import document_digest
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
 from pgspec.findings import Code, Finding
 
@@ -817,6 +818,37 @@ def _secret_findings(path: str, given: JsonValue) -> list[Finding]:
     return findings
 
 
+def _version_digests(registry: dict[str, JsonValue]) -> set[str]:
+    """The digests of the versions of the registry of a case, each of its manifest alone."""
+    return {
+        document_digest(version["manifest"], {})
+        for version in _objects(registry.get("versions"))
+        if "manifest" in version
+    }
+
+
+def _gate_result_findings(path: str, given: JsonValue) -> list[Finding]:
+    """Every gate result must be stored against the digest of a version of the registry.
+
+    A result counts for the version whose digest it is stored with and for no other
+    (semantics/host/lifecycle.md, H-GATE-1): a result of a digest the registry of the case
+    does not hold is never a result that counts, and tests nothing.
+    """
+    registry = given.get("registry") if isinstance(given, dict) else None
+    if not isinstance(registry, dict):
+        return []
+    results = _objects(registry.get("gateResults"))
+    digests = _version_digests(registry) if results else set()
+    findings: list[Finding] = []
+    for index, result in enumerate(results):
+        digest = result.get("digest")
+        if isinstance(digest, str) and digest not in digests:
+            message = f"{digest} is the digest of no version of the registry of the case"
+            pointer = f"/given/registry/gateResults/{index}/digest"
+            findings.append(Finding(path, Code.CASE_GATE_RESULT_UNKNOWN, message, pointer=pointer))
+    return findings
+
+
 def check_http_case(
     contract: Contract, path: str, case: JsonValue
 ) -> tuple[list[Finding], int, list[str]]:
@@ -831,7 +863,7 @@ def check_http_case(
     given, expect = case.get("given"), case.get("expect")
     requests = _objects(given.get("requests") if isinstance(given, dict) else None)
     responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
-    findings: list[Finding] = _secret_findings(path, given)
+    findings: list[Finding] = _secret_findings(path, given) + _gate_result_findings(path, given)
     if not requests:
         message = "the case sends no request"
         findings.append(Finding(path, Code.API_MISSING, message, pointer="/given/requests"))

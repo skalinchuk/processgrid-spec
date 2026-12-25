@@ -1087,48 +1087,364 @@
       "additionalProperties": false
     },
     "gateResult": {
-      "description": "One result of a gate for one version, as the host stored it.",
-      "type": "object",
-      "properties": {
-        "digest": {
-          "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
-          "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+      "description": "One result of a gate for one version, as the host stored it: what the gate observed, not whether it passed. Each policy decides whether the result passes at its own thresholds, so one result can pass the policy of one environment and fail that of another. Discriminated by `gate`.",
+      "anyOf": [
+        {
+          "description": "A result of the static gate: the counts of the diagnostics it reported. A policy's `static` gate passes when there is no error and, with `failOnWarnings`, no warning.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `static`.",
+              "const": "static"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "errors": {
+              "description": "The number of diagnostics of severity `error` the static gate reported.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "warnings": {
+              "description": "The number of diagnostics of severity `warning` the static gate reported.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. Left out for a result that was obtained outside any environment; the result of this gate counts in every environment either way.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "errors",
+            "warnings",
+            "at"
+          ],
+          "additionalProperties": false
         },
-        "gate": {
-          "description": "The gate, one of the gates a policy can require.",
-          "enum": [
-            "static",
-            "unit",
-            "simulation",
-            "evaluation",
-            "security",
-            "performance",
-            "drift"
-          ]
+        {
+          "description": "A result of the unit tests the package provides for the version.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `unit`.",
+              "const": "unit"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "passRate": {
+              "description": "The proportion of the tests or scenarios that passed, from 0 to 1. A policy compares it with its `minPassRate`.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. Left out for a result that was obtained outside any environment; the result of this gate counts in every environment either way.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "passRate",
+            "at"
+          ],
+          "additionalProperties": false
         },
-        "passed": {
-          "description": "Whether the gate passed at the thresholds of every policy of the case that requires it.",
-          "type": "boolean"
+        {
+          "description": "A result of the scenarios the package provides for the version.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `simulation`.",
+              "const": "simulation"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "passRate": {
+              "description": "The proportion of the tests or scenarios that passed, from 0 to 1. A policy compares it with its `minPassRate`.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. Left out for a result that was obtained outside any environment; the result of this gate counts in every environment either way.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "passRate",
+            "at"
+          ],
+          "additionalProperties": false
         },
-        "environment": {
-          "description": "The `metadata.name` of the environment the gate ran in. Left out for a gate whose result does not depend on the environment and that ran outside any.",
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-          "maxLength": 63
+        {
+          "description": "A result of the evaluation suites run for the version in an environment.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `evaluation`.",
+              "const": "evaluation"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "suites": {
+              "description": "Whether each suite that was run for the version passed, by the name of the suite, at the thresholds, budgets and baseline of the suite itself. A policy's `evaluation` gate passes when every suite it lists that targets the version is here and passed, and at least one is here.",
+              "type": "object",
+              "propertyNames": {
+                "description": "The `metadata.name` of an `EvalSuite`.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 63
+              },
+              "additionalProperties": {
+                "description": "Whether the suite passed.",
+                "type": "boolean"
+              }
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. The result counts in that environment only.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "suites",
+            "environment",
+            "at"
+          ],
+          "additionalProperties": false
         },
-        "at": {
-          "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
-          "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        {
+          "description": "A result of the security checks of the version.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `security`.",
+              "const": "security"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "highestSeverity": {
+              "description": "The severity of the most severe finding, or `none` when there was none. A policy's `security` gate passes when it is not more severe than `maxSeverity` and is not `critical`.",
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. Left out for a result that was obtained outside any environment; the result of this gate counts in every environment either way.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "highestSeverity",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A result of the performance gate in an environment.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `performance`.",
+              "const": "performance"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "suites": {
+              "description": "The names of the suites whose datasets the version was run with. A policy's `performance` gate counts the result only when these are the suites it lists.",
+              "type": "array",
+              "items": {
+                "description": "The `metadata.name` of an `EvalSuite`.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 63
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "latency": {
+              "description": "The latencies measured at the percentiles a latency budget can limit, each a duration.",
+              "type": "object",
+              "properties": {
+                "p50": {
+                  "description": "The measured latency at the percentile p50.",
+                  "$ref": "../schemas/common/duration.schema.json"
+                },
+                "p90": {
+                  "description": "The measured latency at the percentile p90.",
+                  "$ref": "../schemas/common/duration.schema.json"
+                },
+                "p95": {
+                  "description": "The measured latency at the percentile p95.",
+                  "$ref": "../schemas/common/duration.schema.json"
+                },
+                "p99": {
+                  "description": "The measured latency at the percentile p99.",
+                  "$ref": "../schemas/common/duration.schema.json"
+                }
+              },
+              "required": [
+                "p50",
+                "p90",
+                "p95",
+                "p99"
+              ],
+              "additionalProperties": false
+            },
+            "errorRate": {
+              "description": "The proportion of the runs that failed, from 0 to 1, compared with `maxErrorRate`.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. The result counts in that environment only.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "suites",
+            "latency",
+            "errorRate",
+            "environment",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A result of the drift gate in an environment.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `drift`.",
+              "const": "drift"
+            },
+            "digest": {
+              "description": "The digest of the version the gate ran for. The result counts for the version of the registry that has this digest and for no other.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/digest"
+            },
+            "suite": {
+              "description": "The `metadata.name` of the suite whose metrics scored the runs; the policy's `drift` gate counts the result only for its own `suite`.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "window": {
+              "description": "The window of the runs, which the policy's `window` must equal for the result to count.",
+              "$ref": "../schemas/common/duration.schema.json"
+            },
+            "runs": {
+              "description": "The number of runs of the version in the window, compared with `minRuns`.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "drift": {
+              "description": "For each metric that scored the runs, by its name, how far the score of the runs lies below the score of the version in evaluation; compared with `maxDrift` for every metric the policy lists.",
+              "type": "object",
+              "propertyNames": {
+                "description": "The name of a metric of the suite.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 63
+              },
+              "additionalProperties": {
+                "description": "The drift of the metric.",
+                "type": "number"
+              }
+            },
+            "environment": {
+              "description": "The `metadata.name` of the environment the gate ran in. The result counts in that environment only.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            },
+            "at": {
+              "description": "When the gate ran, as an RFC 3339 date and time with an offset.",
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "digest",
+            "gate",
+            "suite",
+            "window",
+            "runs",
+            "drift",
+            "environment",
+            "at"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "digest",
-        "gate",
-        "passed",
-        "at"
-      ],
-      "additionalProperties": false
+      ]
     },
     "hostRun": {
       "description": "One run the host holds.",

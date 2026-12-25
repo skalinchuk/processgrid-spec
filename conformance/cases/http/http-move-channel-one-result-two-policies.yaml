@@ -1,0 +1,130 @@
+formatVersion: 1
+id: http-move-channel-one-result-two-policies
+type: http
+title: One gate result passes one policy and fails another at its own thresholds
+description: quick-label 1.0.0 is released, and its one result of the static gate measured no error and one warning. The policy of staging requires the static gate without failOnWarnings, so the warning does not fail it there, and the channel stable of staging is moved to 1.0.0. The policy of prod requires the static gate with failOnWarnings, so the same result fails it there, and the move of stable in prod is refused with PGV063 at the version. Each policy decides at its own thresholds from what the result measured.
+tags:
+  - channels
+  - gates
+rules:
+  - H-GATE-1
+  - H-GATE-2
+  - H-GATE-3
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:casey.lab
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        principals:
+          - user:avery.lab
+          - user:casey.lab
+    policies/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: staging-promotion
+      spec:
+        environments:
+          - staging
+        gates:
+          static:
+            failOnWarnings: false
+    policies/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-promotion
+      spec:
+        environments:
+          - prod
+        gates:
+          static:
+            failOnWarnings: true
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: quick-label
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab
+    gateResults:
+      - digest: sha256:d653574a82dbfeebc8dcf092fd358c99fdd021b173aa65c72c9ce6beeffe06a4
+        gate: static
+        errors: 0
+        warnings: 1
+        at: '2026-02-20T10:00:00Z'
+  requests:
+    - method: PUT
+      path: /environments/staging/channels/process/quick-label/stable
+      as: user:casey.lab
+      body:
+        version: 1.0.0
+    - method: PUT
+      path: /environments/prod/channels/process/quick-label/stable
+      as: user:casey.lab
+      body:
+        version: 1.0.0
+    - method: GET
+      path: /environments/prod/channels
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 200
+      body:
+        match: equal
+        value:
+          environment: staging
+          kind: process
+          name: quick-label
+          channel: stable
+          version: 1.0.0
+    - status: 409
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGV063
+            pointer: /body/version
+            severity: error
+    - status: 200
+      body:
+        match: equal
+        value:
+          items: []

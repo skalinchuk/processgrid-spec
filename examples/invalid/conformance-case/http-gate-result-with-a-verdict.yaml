@@ -1,0 +1,19 @@
+formatVersion: 1
+id: http-example-gate-result-with-a-verdict
+type: http
+title: A gate result that records a verdict instead of what it measured
+description: A gate result records what the gate measured, and each policy decides at its own thresholds whether that passes; a result of the static gate gives the numbers of errors and warnings, and has no member `passed`.
+given:
+  registry:
+    gateResults:
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: static
+        passed: true
+        at: '2026-02-20T10:00:00Z'
+  requests:
+    - method: GET
+      path: /environments/prod/channels/process/sample-intake/stable
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 200

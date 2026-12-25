@@ -76,7 +76,7 @@ Further rules for the gates:
 - **`performance`.** Each record of the datasets is one run. The latency of a run is measured as for an [evaluation](eval-suite.md#metrics); a run counts against `maxErrorRate` when it fails.
 - **`drift`.** The runs are those of the version, through any channel, that ended in the environment within `window` before the gate runs; each is a case whose record has the run's input and no `expected`, and whose observation is what the history of the run recorded. The listed metrics MUST be able to score a case without `expected`. The score of each metric over the runs is compared with its score in the latest passing evaluation of the version by that suite. With fewer than `minRuns` runs the gate fails. A drift gate is how a version that was tried through a `canary` channel earns a place on `stable`.
 
-A gate result records the gate, whether it passed, the values it measured against its thresholds, when it ran, and the digests of the version and of every suite it ran; [Lifecycle](../versioning.md#lifecycle) says how a transition refers to these results.
+A gate result records the gate, the values it measured that the thresholds above are compared with, when it ran, and the digests of the version and of every suite it ran. It does not record whether the gate passed: that depends on the thresholds, so each policy decides it at its own, and one result of the static gate with one warning passes a policy without `failOnWarnings` and fails one with it ([H-GATE-1, H-GATE-2](../../semantics/host/lifecycle.md#gate-results)). [Lifecycle](../versioning.md#lifecycle) says how a transition refers to these results.
 
 ## Promotion
 

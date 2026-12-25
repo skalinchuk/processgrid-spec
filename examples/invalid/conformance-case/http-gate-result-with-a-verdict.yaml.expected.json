@@ -1,0 +1,10 @@
+[
+  {
+    "code": "PGS001",
+    "pointer": "/given/registry/gateResults/0"
+  },
+  {
+    "code": "PGS005",
+    "pointer": "/given/registry/gateResults/0/passed"
+  }
+]

@@ -18,7 +18,8 @@ given:
     gateResults:
       - digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         environment: selftest
         at: "2026-01-01T00:00:00Z"
   environments:
