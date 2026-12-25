@@ -32,6 +32,23 @@ ENGINE_SPECIFIC = {
     ),
 }
 
+# Codes of the control API that no http case can carry, each with the limitation of the case
+# format that keeps it out. Every code of the area A that no case expects needs a reason,
+# here or above; `pgspec generate` fails on one without (`unexplained_codes`).
+FORMAT_LIMITS = {
+    "PGA002": (
+        "the body of a request of an http case is JSON data, which a runner sends as its "
+        "canonical JSON, so no case can send a body that is not JSON data"
+    ),
+    "PGA012": (
+        "which principal may call which operation is decided by the host; a case names the "
+        "principal a request is authenticated as, but has no fixture that denies a principal "
+        "an operation"
+    ),
+}
+# The area whose uncovered codes must each have a reason.
+_EXPLAINED_AREA = "A"
+
 CHECKER_REASON = (
     "a finding of the checker of this repository about its own files; an engine never reports it,"
     " and the tests of the checker cover it"
@@ -423,6 +440,8 @@ def _codes(
                 why = f"engine-specific: {ENGINE_SPECIFIC[code]}"
             elif code in unreachable:
                 why = f"not reachable: {unreachable[code]}"
+            elif code in FORMAT_LIMITS:
+                why = f"not expressible in the case format: {FORMAT_LIMITS[code]}"
             else:
                 why = "not covered yet"
             lines.append(f"| `{code}` | {why} |")
@@ -445,6 +464,37 @@ def _codes(
             "",
         ]
     return lines
+
+
+def unexplained_codes(
+    cases: list[SuiteCase],
+    registry: dict[str, dict[str, JsonValue]],
+    unreachable: dict[str, str],
+    limits: dict[str, str] | None = None,
+) -> list[str]:
+    """The problems with the reasons of the codes of the control API that no case expects.
+
+    A code of the area A that an engine reports and no case expects needs a written reason:
+    engine-specific, not reachable, or a limitation of the case format. A limitation written
+    for a code that a case does expect is stale, and is a problem as well.
+    """
+    limits = FORMAT_LIMITS if limits is None else limits
+    covered = {code for case in cases for code in expected_codes(case.document)}
+    problems: list[str] = []
+    for code, entry in sorted(registry.items()):
+        if code[2:3] != _EXPLAINED_AREA or entry.get("reportedBy") != "engine":
+            continue
+        explained = code in ENGINE_SPECIFIC or code in unreachable or code in limits
+        if code not in covered and not explained:
+            problems.append(f"{code} is expected by no case and has no reason written for it")
+        if code in covered and code in limits:
+            problems.append(f"{code} is expected by a case, but is listed as not expressible")
+    problems.extend(
+        f"{code} is listed as not expressible, but is no code of the registry"
+        for code in sorted(limits)
+        if code not in registry
+    )
+    return problems
 
 
 def _rules(cases: list[SuiteCase], rules: dict[str, str]) -> list[str]:

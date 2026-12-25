@@ -23,7 +23,14 @@ from pgspec.api import (
     operations_of,
 )
 from pgspec.cli import main
-from pgspec.coverage import OperationCases, operations_section, undercited_operations
+from pgspec.coverage import (
+    FORMAT_LIMITS,
+    OperationCases,
+    SuiteCase,
+    operations_section,
+    undercited_operations,
+    unexplained_codes,
+)
 from pgspec.documents import JsonValue, load_document
 from pgspec.findings import Code
 from pgspec.generate import GenerationError
@@ -866,3 +873,66 @@ def test_each_seeded_violation_of_an_independent_sequence_is_reported(
     assert sequences == 1
     assert sorted(finding.code.value for finding in findings) == expected
     assert {finding.path for finding in findings} == {path}
+
+
+def test_every_uncovered_code_of_the_control_api_has_a_written_reason() -> None:
+    registry = {
+        "PGA001": {"reportedBy": "engine"},
+        "PGA002": {"reportedBy": "engine"},
+        "PGA013": {"reportedBy": "engine"},
+        "PGV999": {"reportedBy": "engine"},
+    }
+    expecting = SuiteCase(
+        "http-a",
+        "p",
+        {
+            "id": "http-a",
+            "type": "http",
+            "expect": {
+                "responses": [
+                    {
+                        "status": 404,
+                        "body": {"match": "diagnostics", "diagnostics": [{"code": "PGA001"}]},
+                    }
+                ]
+            },
+        },
+    )
+    limits = {"PGA002": "a reason", "PGA001": "a stale reason", "PGA077": "a code of nothing"}
+    problems = unexplained_codes([expecting], cast("Any", registry), {}, limits)
+    print(f"{len(problems)} problems with the reasons of uncovered codes")  # noqa: T201
+    assert problems == [
+        "PGA001 is expected by a case, but is listed as not expressible",
+        "PGA013 is expected by no case and has no reason written for it",
+        "PGA077 is listed as not expressible, but is no code of the registry",
+    ]
+
+
+def test_the_committed_reasons_cover_the_codes_of_the_control_api_without_a_case() -> None:
+    assert sorted(FORMAT_LIMITS) == ["PGA002", "PGA012"]
+
+
+def test_the_generator_fails_on_a_code_of_the_control_api_without_a_reason(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "root"
+    shutil.copytree(
+        REPOSITORY_ROOT,
+        root,
+        ignore=shutil.ignore_patterns(".git", ".venv", ".verify-logs", "benchmarks"),
+    )
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+    registry = json.loads((root / REGISTRY_PATH).read_text(encoding="utf-8"))
+    registry["codes"]["PGA013"] = dict(registry["codes"]["PGA012"], title="A new code")
+    (root / REGISTRY_PATH).write_text(json.dumps(registry), encoding="utf-8")
+    from pgspec.generate import generate  # noqa: PLC0415 - as the other tests of the generator
+
+    with pytest.raises(GenerationError, match="PGA013 is expected by no case and has no reason"):
+        generate(root)
+
+
+def test_the_report_writes_the_reason_of_each_code_without_a_case() -> None:
+    report = (REPOSITORY_ROOT / "conformance" / "COVERAGE.md").read_text(encoding="utf-8")
+    for code in FORMAT_LIMITS:
+        assert f"| `{code}` | not expressible in the case format: " in report
+    assert "not covered yet" not in report

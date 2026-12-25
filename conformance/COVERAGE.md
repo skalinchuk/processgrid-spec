@@ -251,8 +251,8 @@ Every code of [the registry](../schemas/common/diagnostic-codes.json) that an en
 | `PGV091` | engine-specific: which runtimes of code an engine supports is up to the engine |
 | `PGV095` | engine-specific: the currencies an engine can account cost in are up to the engine |
 | `PGX309` | engine-specific: the cost limit of an evaluation is a permission of an engine (MAY), not a requirement every engine meets at the same point |
-| `PGA002` | not covered yet |
-| `PGA012` | not covered yet |
+| `PGA002` | not expressible in the case format: the body of a request of an http case is JSON data, which a runner sends as its canonical JSON, so no case can send a body that is not JSON data |
+| `PGA012` | not expressible in the case format: which principal may call which operation is decided by the host; a case names the principal a request is authenticated as, but has no fixture that denies a principal an operation |
 
 ### Codes of the checker
 
@@ -1113,7 +1113,7 @@ Whether the checker of this repository executes each validation case. The checke
 
 ## Host rules
 
-Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the http cases that cite it in their `rules`, or, for a rule that no request to the control API can show, the reason its chapter gives. `pgspec generate` fails when a rule is in neither list or in both, and when a bold identifier of a rule of the host is not a definition in the canonical form under `semantics/host/`, is defined twice, or leaves a gap in the numbers of its area. Cited: 29 of 55 (52.7 %); engine-tested: 26.
+Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the http cases that cite it in their `rules`, or, for a rule that no request to the control API can show, the reason its chapter gives. `pgspec generate` fails when a rule is in neither list or in both, and when a bold identifier of a rule of the host is not a definition in the canonical form under `semantics/host/`, is defined twice, or leaves a gap in the numbers of its area. Cited: 30 of 55 (54.5 %); engine-tested: 25.
 
 | Rule | Defined in | Http cases |
 | --- | --- | --- |
@@ -1137,7 +1137,7 @@ Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with
 | `H-LIFE-12` | [semantics/host/lifecycle.md](../semantics/host/lifecycle.md) | `http-roll-back-channel-keeps-the-pins-of-a-running-run`, `http-transition-version-retired-version-keeps-its-runs` |
 | `H-TRIG-1` | [semantics/host/triggers.md](../semantics/host/triggers.md) | engine-tested: The control API does not say in which environment a trigger applied through it is held, nor how one is removed, so no case can enable or disable a trigger in the middle of its requests. |
 | `H-TRIG-2` | [semantics/host/triggers.md](../semantics/host/triggers.md) | `http-call-api-trigger-async`, `http-call-api-trigger-sync`, `http-deliver-webhook-filtered-out`, `http-deliver-webhook-signed-starts-a-run`, `http-deliver-webhook-starts-a-run` |
-| `H-TRIG-3` | [semantics/host/triggers.md](../semantics/host/triggers.md) | engine-tested: The history of a run is read by its identifier, which the host chooses when it starts a run through a trigger, and a case cannot carry an identifier from one response into a later request. |
+| `H-TRIG-3` | [semantics/host/triggers.md](../semantics/host/triggers.md) | `http-call-api-trigger-streaming` |
 | `H-TRIG-4` | [semantics/host/triggers.md](../semantics/host/triggers.md) | `http-call-api-trigger-sync`, `http-deliver-webhook-input-fails` |
 | `H-TRIG-5` | [semantics/host/triggers.md](../semantics/host/triggers.md) | engine-tested: The firings that wait, queued and caught-up firings, come from schedules, which no request drives. |
 | `H-TRIG-6` | [semantics/host/triggers.md](../semantics/host/triggers.md) | `http-call-api-trigger-of-another-type`, `http-deliver-webhook-unknown-trigger` |

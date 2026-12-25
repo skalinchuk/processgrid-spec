@@ -478,7 +478,11 @@ in a fixed order, so that the same tree always gives the same text:
   `skip` with the reason for every other case;
 - `conformance/COVERAGE.md`, the coverage report (`src/pgspec/coverage.py`). It discovers
   the cases of every type and the rule identifiers of `semantics/`; nothing in it is
-  listed by hand except the reasons why an engine-specific code has no case. Its section
+  listed by hand except the reasons why an engine-specific code has no case, and why a
+  code of the control API that the case format cannot express has none (`FORMAT_LIMITS`).
+  Generation fails when a code of the area `A` that an engine reports is expected by no
+  case and has no such reason, and when a reason is written for a code a case expects or
+  for no code of the registry. Its section
   on the rules of the host lists, for every rule `H-...` of `semantics/host/`, the http
   cases that cite it, or the reason from the table that follows the marker
   `<!-- engine-tested -->` in its chapter. Generation fails when a rule of the host is

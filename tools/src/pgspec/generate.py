@@ -35,6 +35,7 @@ from pgspec.coverage import (
     operations_section,
     rule_identifiers,
     undercited_operations,
+    unexplained_codes,
     unreachable_schema_codes,
 )
 from pgspec.diagnostics import load_table
@@ -135,6 +136,15 @@ def _operations(root: Path, files: list[str], cases: list[SuiteCase]) -> dict[st
     return operations
 
 
+def _require_reasons(
+    cases: list[SuiteCase], codes: dict[str, dict[str, JsonValue]], unreachable: dict[str, str]
+) -> None:
+    """Fail unless every code of the control API without a case has a written reason."""
+    unexplained = unexplained_codes(cases, codes, unreachable)
+    if unexplained:
+        raise GenerationError(f"{REGISTRY_PATH}: " + "; ".join(unexplained))
+
+
 def generate(root: Path) -> Generated:
     """Return the generated files of the repository at ``root``."""
     files = list_files(root)
@@ -181,6 +191,7 @@ def generate(root: Path) -> Generated:
     unreachable = unreachable_schema_codes(
         {str(k): str(v) for k, v in keywords.items()}, fallback, list(manifest_schemas)
     )
+    _require_reasons(cases, typed_codes, unreachable)
     operations = _operations(root, files, cases)
     generated.operations = len(operations)
     report = coverage_report(cases, entries, typed_codes, rule_identifiers(chapters), unreachable)
