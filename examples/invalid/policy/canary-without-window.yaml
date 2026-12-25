@@ -1,0 +1,13 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: production-canary
+spec:
+  environments:
+    - prod
+  gates:
+    static: {}
+  canary:
+    suites:
+      - intake-live-quality
+    maxErrorRate: 0.02

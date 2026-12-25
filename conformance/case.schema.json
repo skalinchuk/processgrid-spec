@@ -1565,6 +1565,12 @@
             "authentication",
             "signature"
           ]
+        },
+        "runId": {
+          "description": "The identifier the host gives the run that the request starts, for a request to startRun: the runner makes the host give the run this identifier, so that a case can expect what depends on it, such as whether the run is assigned to the canary of its channel. Left out, the host chooses the identifier. It has the form that E-ID-1 of semantics/events.md gives the identifier of a run that a trigger or a person starts, and is the identifier of no run of `given.runs` and of no other request of the case.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "maxLength": 128
         }
       },
       "required": [
@@ -1887,6 +1893,22 @@
         },
         "baseline": {
           "$ref": "#/$defs/evalBaseline"
+        },
+        "canary": {
+          "description": "Present when the run of the suite is the analysis of one window of the canary of a channel: the records of the dataset are the runs assigned to the canary that ended within the window, each with the run's input and without an expected output, and their observations are what the histories of those runs recorded. `target` is the canary version of the channel, and the policy that applies to the environment has a `canary` analysis that lists the suite.",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "description": "The name of the channel of the suite's target, in the environment, whose canary is analysed.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 63
+            }
+          },
+          "required": [
+            "channel"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -2011,6 +2033,14 @@
             }
           },
           "additionalProperties": false
+        },
+        "verdict": {
+          "description": "With `given.canary`, and only then: what the analysis of the window decides, `promote`, `abort` or `wait`, as semantics/host/rollouts.md defines it.",
+          "enum": [
+            "promote",
+            "abort",
+            "wait"
+          ]
         }
       },
       "required": [

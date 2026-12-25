@@ -1,0 +1,30 @@
+formatVersion: 1
+id: validation-schema-environment-canary-percentage-above-one-hundred
+type: validation
+title: A canary of more than 100 per cent
+description: "The percentage of a canary lies from 0 to 100: `PGS016` at the percentage."
+tags:
+  - schema
+  - canary
+given:
+  manifests:
+    manifests/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            check-vial:
+              stable:
+                version: "1.0.0"
+                canary:
+                  version: "1.1.0"
+                  percentage: 120
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGS016
+      pointer: "/spec/channels/processes/check-vial/stable/canary/percentage"
+      severity: error

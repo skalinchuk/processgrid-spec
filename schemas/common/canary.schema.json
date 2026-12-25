@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/common/canary.schema.json",
+  "title": "Canary",
+  "description": "The canary of a channel: a second version that a share of the runs started through the channel run instead of the version the channel points to. Which runs run it is decided from the identifier of each run, the same way on every host, and a canary is promoted or aborted from the runs it had, as semantics/host/rollouts.md says. Explained in docs/manifests/environment.md.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "The version the runs assigned to the canary run: one exact version, never a range.",
+      "$ref": "version.schema.json"
+    },
+    "percentage": {
+      "description": "The share of the runs started through the channel that run the canary version, in per cent from 0 to 100 in steps of 0.01. A run runs the canary when its bucket, a number from 0 to 9999 computed from its identifier, is less than the percentage times 100: none at 0, every run at 100.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "multipleOf": 0.01
+    }
+  },
+  "required": [
+    "version",
+    "percentage"
+  ],
+  "additionalProperties": false
+}

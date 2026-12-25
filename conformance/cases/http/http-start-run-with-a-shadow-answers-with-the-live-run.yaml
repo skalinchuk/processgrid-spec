@@ -1,0 +1,286 @@
+formatVersion: 1
+id: http-start-run-with-a-shadow-answers-with-the-live-run
+type: http
+title: A run through a channel with a shadow is answered alone, and its shadow run starts beside it
+description: "`stable` points to 1.0.0 with the shadow 1.1.0. Starting `run-000001` through it answers with that run, of 1.0.0, as if the channel had no shadow (H-ROLL-11). The host has also started a shadow run of 1.1.0 with the same input, whose identifier is its own choice (H-ROLL-10): listing the runs of the process gives both, the live run and one run of 1.1.0."
+tags:
+  - runs
+  - channels
+  - shadow
+rules:
+  - H-ROLL-10
+  - H-ROLL-11
+given:
+  manifests:
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        principals:
+          - "user:avery.lab"
+          - "user:casey.lab"
+          - "user:robin.lab"
+        channels:
+          processes:
+            sample-intake:
+              stable:
+                version: "1.0.0"
+                shadow: "1.1.0"
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: "1.0.0"
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: "Review sample ${ input.sampleId }"
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - "user:avery.lab"
+                  - "user:robin.lab"
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: "${ steps.review.output.approved }"
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: "1.1.0"
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: "Review sample ${ input.sampleId }"
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - "user:avery.lab"
+                  - "user:robin.lab"
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: "${ steps.review.output.approved }"
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: "1.2.0"
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: "Review sample ${ input.sampleId }"
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - "user:avery.lab"
+                  - "user:robin.lab"
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: "${ steps.review.output.approved }"
+        state: draft
+        package: lab
+    channelMoves:
+      - environment: prod
+        kind: process
+        name: sample-intake
+        channel: stable
+        to: "1.0.0"
+        at: "2026-03-01T08:00:00Z"
+        by: "user:casey.lab"
+  requests:
+    - method: POST
+      path: "/environments/prod/processes/sample-intake/channels/stable/runs"
+      as: "user:casey.lab"
+      runId: run-000001
+      body:
+        input:
+          sampleId: S-000341
+    - method: GET
+      path: "/runs?process=sample-intake"
+      as: "user:casey.lab"
+expect:
+  responses:
+    - status: 201
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              const: run-000001
+            process:
+              const:
+                package: lab
+                name: sample-intake
+                version: "1.0.0"
+                digest: "sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b"
+            environment:
+              const: prod
+            state:
+              const: running
+          required:
+            - runId
+            - process
+            - environment
+            - state
+            - startedAt
+        example:
+          runId: run-000001
+          process:
+            package: lab
+            name: sample-intake
+            version: "1.0.0"
+            digest: "sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b"
+          environment: prod
+          state: running
+          startedAt: "2026-03-02T09:00:00Z"
+    - status: 200
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            items:
+              type: array
+              minItems: 2
+              maxItems: 2
+              allOf:
+                - contains:
+                    type: object
+                    properties:
+                      runId:
+                        const: run-000001
+                      process:
+                        const:
+                          package: lab
+                          name: sample-intake
+                          version: "1.0.0"
+                          digest: "sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b"
+                    required:
+                      - runId
+                      - process
+                - contains:
+                    type: object
+                    properties:
+                      process:
+                        const:
+                          package: lab
+                          name: sample-intake
+                          version: "1.1.0"
+                          digest: "sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5"
+                      environment:
+                        const: prod
+                    required:
+                      - process
+                      - environment
+          required:
+            - items
+        example:
+          items:
+            - runId: run-000001
+              process:
+                package: lab
+                name: sample-intake
+                version: "1.0.0"
+                digest: "sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b"
+              environment: prod
+              state: running
+              startedAt: "2026-03-02T09:00:00Z"
+            - runId: run-shadow-1
+              process:
+                package: lab
+                name: sample-intake
+                version: "1.1.0"
+                digest: "sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5"
+              environment: prod
+              state: running
+              startedAt: "2026-03-02T09:00:00Z"

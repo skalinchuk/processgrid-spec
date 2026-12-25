@@ -24,6 +24,7 @@ An RFC is not normative. Once an RFC is accepted, the specification is changed a
 | [0009](0009-control-api.md) | The control API | accepted |
 | [0010](0010-host-rules.md) | The run-time rules of a host | accepted |
 | [0011](0011-evaluation.md) | Evaluation rules and the eval case type | proposed |
+| [0012](0012-canary-and-shadow.md) | Percentage canaries and shadow runs | proposed |
 
 The `Status` line of each RFC is authoritative; this index follows it.
 

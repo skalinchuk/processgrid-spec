@@ -322,6 +322,28 @@ BREAKS = [
     ),
     pytest.param(
         ENVIRONMENT,
+        "      sample-request:\n        stable: 1.0.0",
+        "      sample-request:\n        stable:\n          version: 1.0.0\n"
+        "          canary:\n            version: 1.2.0\n            percentage: 5",
+        f"{ENVIRONMENT}#/spec/channels/processes/sample-request/stable/canary/version: {REF}",
+        id="canary-of-a-missing-version",
+    ),
+    pytest.param(
+        ENVIRONMENT,
+        "      sample-request:\n        stable: 1.0.0",
+        "      sample-request:\n        stable:\n          version: 1.0.0\n          shadow: 1.3.0",
+        f"{ENVIRONMENT}#/spec/channels/processes/sample-request/stable/shadow: {REF}",
+        id="shadow-of-a-missing-version",
+    ),
+    pytest.param(
+        ENVIRONMENT,
+        "      sample-request:\n        stable: 1.0.0",
+        "      sample-request:\n        stable:\n          version: 1.4.0",
+        f"{ENVIRONMENT}#/spec/channels/processes/sample-request/stable/version: {REF}",
+        id="channel-object-to-a-missing-version",
+    ),
+    pytest.param(
+        ENVIRONMENT,
         "      reply-writer:",
         "      reply-drafter:",
         f"{ENVIRONMENT}#/spec/channels/agents/reply-drafter: {REF}",

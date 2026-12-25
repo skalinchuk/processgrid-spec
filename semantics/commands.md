@@ -58,7 +58,8 @@ Some commands only record a decision: `complete-step` and `join-map`, for instan
 - `pins` the resolutions of the parent run that the process of the command reaches ([I-RUN-3](interpreter.md#run-start)), from the package of that process and by their `from`, `reference` and `kind`, each unchanged and in the order of the parent's `pins`;
 - `environment` the environment of the parent run;
 - `parent` the parent's run identifier, the activation and attempt of the step, and the mode;
-- no `trigger`.
+- no `trigger`;
+- the `shadow` of the parent's `run.started` when it has one, so that the child of a [shadow run](host/rollouts.md#shadow-runs) is a shadow run too ([H-ROLL-13](host/rollouts.md#suppressed-effects)).
 
 The child run then proceeds as every run does. When the child run of a step whose mode is `sync` cannot be created, the engine records `subprocess.failed` in the parent, with the child's identifier and the error type `unavailable`; for the mode `detached`, nothing is recorded in the parent ([E-HIST-7](events.md#the-history)).
 

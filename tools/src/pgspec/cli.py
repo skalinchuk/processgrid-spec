@@ -128,7 +128,7 @@ def _generate(arguments: argparse.Namespace, root: Path) -> int:
         return EXIT_FINDINGS
     rules, cited, engine_tested = generated.host_rules
     print(  # noqa: T201 - the count is part of the output of this program
-        f"pgspec generate: {rules} host rules; {cited} cited by http and eval cases; "
+        f"pgspec generate: {rules} host rules; {cited} cited by http, eval and decide cases; "
         f"{engine_tested} engine-tested; {generated.operations} operations of the control API, "
         "each with an http case that succeeds and one that fails"
     )

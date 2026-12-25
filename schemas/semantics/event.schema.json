@@ -229,6 +229,20 @@
             "mode"
           ],
           "additionalProperties": false
+        },
+        "shadow": {
+          "description": "Present when the run is a shadow run: a run of the shadow version of a channel, started with the input of a run started through the channel, in which every effect other than reading and calling a model is suppressed. Absent for every other run. A child run of a shadow run carries the same member.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "../common/run.schema.json#/$defs/runId",
+              "description": "The run started through the channel whose input the shadow run was started with."
+            }
+          },
+          "required": [
+            "runId"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

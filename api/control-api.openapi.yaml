@@ -301,8 +301,10 @@ paths:
       summary: Point a channel to a version.
       description: >-
         Moves the pointer, or creates it when the channel does not exist yet, as applying the
-        environment with another version for it would. A version the channel may not point to is
-        rejected with `PGV063`.
+        environment with another version for it would. The channel takes the canary and the shadow
+        the request gives, and loses those it leaves out (semantics/host/rollouts.md). A version
+        the channel may not point to, as its version, its canary or its shadow, is rejected with
+        `PGV063`.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -1354,6 +1356,12 @@ components:
         version:
           description: The version the channel points to.
           $ref: "../schemas/common/version.schema.json"
+        canary:
+          description: The canary of the channel, when it has one.
+          $ref: "../schemas/common/canary.schema.json"
+        shadow:
+          description: The version that runs a shadow run for every run started through the channel, when the channel has one.
+          $ref: "../schemas/common/version.schema.json"
       required:
         - environment
         - kind
@@ -1376,11 +1384,19 @@ components:
         - items
       additionalProperties: false
     MoveRequest:
-      description: The version a channel is to point to.
+      description: >-
+        The version a channel is to point to, with its canary and its shadow. The channel takes exactly
+        what the request gives: a canary or a shadow that the request leaves out is removed.
       type: object
       properties:
         version:
           description: The exact version, never a range.
+          $ref: "../schemas/common/version.schema.json"
+        canary:
+          description: The canary the channel is to have.
+          $ref: "../schemas/common/canary.schema.json"
+        shadow:
+          description: The exact version the shadow runs of the channel are to run.
           $ref: "../schemas/common/version.schema.json"
         reason:
           description: Why the pointer moves, for a human reader.

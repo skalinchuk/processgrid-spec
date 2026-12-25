@@ -4541,6 +4541,46 @@
       ]
     },
     {
+      "id": "validation-schema-environment-canary-percentage-above-one-hundred",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGS016",
+          "pointer": "/spec/channels/processes/check-vial/stable/canary/percentage",
+          "source": "manifests/bench.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGS016",
+          "pointer": "/spec/channels/processes/check-vial/stable/canary/percentage",
+          "source": "manifests/bench.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "validation-schema-environment-canary-percentage-finer-than-a-basis-point",
+      "outcome": "pass",
+      "expected": [
+        {
+          "code": "PGS017",
+          "pointer": "/spec/channels/processes/check-vial/stable/canary/percentage",
+          "source": "manifests/bench.yaml",
+          "severity": "error"
+        }
+      ],
+      "actual": [
+        {
+          "code": "PGS017",
+          "pointer": "/spec/channels/processes/check-vial/stable/canary/percentage",
+          "source": "manifests/bench.yaml",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "id": "validation-schema-environment-channel-points-to-range",
       "outcome": "pass",
       "expected": [
@@ -6272,6 +6312,7 @@
       "validation-process-declares-core-error-type"
     ],
     "PGV085": [
+      "validation-policy-canary-window-of-zero",
       "validation-process-zero-timeout"
     ],
     "PGV086": [
@@ -6603,6 +6644,12 @@
       "decide-set-assignments-read-the-state-before-the-step",
       "decide-set-in-a-cancelled-branch-completes-a-wait-outside-it",
       "decide-set-in-map-items-sees-the-state-of-the-item-before",
+      "decide-shadow-guardrail-that-writes-fails-the-step",
+      "decide-shadow-human-step-asks-no-one",
+      "decide-shadow-skill-that-only-reads-is-invoked",
+      "decide-shadow-skill-with-a-write-effect-is-suppressed",
+      "decide-shadow-suppressed-tool-call-resolves-the-turn",
+      "decide-shadow-tool-call-that-sends-is-rejected",
       "decide-signal-available-at-entry-is-consumed",
       "decide-signal-before-its-wait-stays-available",
       "decide-signal-completes-the-waiting-step",
@@ -6637,6 +6684,14 @@
     "a case of the type `eval`: the reference checker only executes validation cases": [
       "eval-baseline-channel-points-to-the-candidate",
       "eval-baseline-regression-beyond-its-limit",
+      "eval-canary-window-aborts-above-the-error-rate",
+      "eval-canary-window-aborts-when-a-metric-fails",
+      "eval-canary-window-at-every-threshold-promotes",
+      "eval-canary-window-one-run-meets-the-default-minimum",
+      "eval-canary-window-promotes-a-passing-canary",
+      "eval-canary-window-regression-at-its-limit-promotes",
+      "eval-canary-window-regression-from-the-channel-aborts",
+      "eval-canary-window-with-too-few-runs-waits",
       "eval-cost-budget-compared-without-dividing",
       "eval-cost-budget-in-another-currency",
       "eval-failed-run-is-scored",
@@ -7006,6 +7061,7 @@
       "http-answer-task",
       "http-answer-task-by-an-assignee-not-the-claimant",
       "http-answer-task-not-of-its-form",
+      "http-apply-environment-canary-to-a-draft-refused",
       "http-apply-manifests-enters-the-registry-as-draft",
       "http-apply-manifests-idempotency-key-replays-the-answer",
       "http-apply-manifests-identical-version-is-a-no-op",
@@ -7058,6 +7114,7 @@
       "http-get-channel",
       "http-get-channel-does-not-exist",
       "http-get-channel-pointer-stands-after-the-policy-changed",
+      "http-get-channel-with-a-canary-and-a-shadow",
       "http-get-run-completed",
       "http-get-run-does-not-exist",
       "http-get-run-history",
@@ -7084,6 +7141,7 @@
       "http-list-versions-page-with-a-cursor",
       "http-list-versions-unknown-state",
       "http-move-channel",
+      "http-move-channel-canary-to-a-draft-refused",
       "http-move-channel-environment-independent-result-counts-anywhere",
       "http-move-channel-environment-result-counts-only-there",
       "http-move-channel-latest-result-counts",
@@ -7092,6 +7150,7 @@
       "http-move-channel-promotes-when-the-gates-pass",
       "http-move-channel-promotion-refused-when-a-gate-failed",
       "http-move-channel-result-of-another-digest-does-not-count",
+      "http-move-channel-sets-and-removes-a-canary",
       "http-move-channel-to-a-draft",
       "http-move-channel-to-a-missing-version",
       "http-move-channel-verified-refused-where-unreleased-not-allowed",
@@ -7101,15 +7160,21 @@
       "http-roll-back-channel-does-not-exist",
       "http-roll-back-channel-keeps-the-pins-of-a-running-run",
       "http-roll-back-channel-refused-when-the-policy-is-not-satisfied",
+      "http-roll-back-channel-removes-the-canary-and-the-shadow",
       "http-roll-back-channel-to-a-retired-version-refused",
       "http-roll-back-channel-twice-returns-to-where-it-started",
       "http-roll-back-channel-without-earlier-version",
       "http-signal-run",
       "http-signal-run-that-has-ended",
       "http-signal-run-without-name",
+      "http-start-run-canary-assigned-by-the-bucket",
+      "http-start-run-canary-at-a-fraction-of-a-per-cent",
+      "http-start-run-canary-at-one-hundred-per-cent",
+      "http-start-run-canary-at-zero-per-cent",
       "http-start-run-input-not-of-its-type",
       "http-start-run-through-a-channel",
       "http-start-run-unknown-channel",
+      "http-start-run-with-a-shadow-answers-with-the-live-run",
       "http-transition-version-breaking-change-not-released",
       "http-transition-version-deprecates-a-released-version",
       "http-transition-version-does-not-exist",
@@ -7118,6 +7183,7 @@
       "http-transition-version-not-authenticated-changes-nothing",
       "http-transition-version-not-verified-without-a-passing-gate",
       "http-transition-version-releases-a-compatible-version",
+      "http-transition-version-retire-refused-while-a-canary-points",
       "http-transition-version-retire-refused-while-a-channel-points",
       "http-transition-version-retired-is-final",
       "http-transition-version-retired-version-keeps-its-runs",

@@ -608,11 +608,32 @@ def _check_environment(package: Package, environment: Member) -> None:
                 message = f"{name!r} names no {kind} of the package"
                 environment.unresolved(message, ("spec", "channels", group, name))
                 continue
-            for channel, text in _obj(pointers).items():
-                version = parse_version(_str(text) or "")
-                if version not in versions:
-                    message = f"the package has no version {text!r} of {kind} {name!r}"
-                    environment.unresolved(message, ("spec", "channels", group, name, channel))
+            for channel, pointer in _obj(pointers).items():
+                for text, place in pointed_versions(pointer):
+                    version = parse_version(text)
+                    if version not in versions:
+                        message = f"the package has no version {text!r} of {kind} {name!r}"
+                        environment.unresolved(
+                            message, ("spec", "channels", group, name, channel, *place)
+                        )
+
+
+def pointed_versions(pointer: JsonValue) -> list[tuple[str, tuple[str, ...]]]:
+    """Every version a channel pointer names, with its place inside the pointer.
+
+    A pointer is a version, or an object with the `version` and, optionally, the `version`
+    of its `canary` and its `shadow` (docs/manifests/environment.md, Channels).
+    """
+    if isinstance(pointer, str):
+        return [(pointer, ())]
+    rollout = _obj(pointer)
+    found: list[tuple[str, tuple[str, ...]]] = [(_str(rollout.get("version")) or "", ("version",))]
+    if "canary" in rollout:
+        canary = _str(_obj(rollout.get("canary")).get("version")) or ""
+        found.append((canary, ("canary", "version")))
+    if "shadow" in rollout:
+        found.append((_str(rollout.get("shadow")) or "", ("shadow",)))
+    return found
 
 
 def _channel_exists(package: Package, group: str, name: str, channel: str) -> bool:

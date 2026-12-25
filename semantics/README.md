@@ -10,7 +10,7 @@ The execution semantics: what it means to run a process. A schema says which man
 | [`commands.md`](commands.md) | How an engine applies commands, delivers invocations and creates child runs, and every command type. Schema: [`schemas/semantics/command.schema.json`](../schemas/semantics/command.schema.json). |
 | [`interpreter.md`](interpreter.md) | The contract `decide(manifests, history) → commands`, determinism, reactions, the state of a run, and the rules every step shares: run start, entry, routing, retry, timeouts, failure and `onError`, suspension, cancellation and the end of a run. |
 | [`steps/`](steps/) | The rules of each step kind: [`skill`](steps/skill.md), [`agent`](steps/agent.md), [`branch`](steps/branch.md), [`map`](steps/map.md), [`parallel`](steps/parallel.md), [`subprocess`](steps/subprocess.md), [`wait`](steps/wait.md), [`human`](steps/human.md), [`set`](steps/set.md), [`end`](steps/end.md). |
-| [`host/`](host/) | The rules of a host, the program that runs an engine as a service: [trigger dispatch](host/triggers.md), when a trigger fires and what run it starts, the [version lifecycle and promotion](host/lifecycle.md), how versions are applied, move through their states and reach the channels of environments through the gates of their policies, [requests](host/requests.md), how a request to the control API is read where the contract leaves a choice and which error answers a request that breaks two rules, and [evaluation](host/evaluation.md), how a suite is run, scored and judged and what its score record holds. |
+| [`host/`](host/) | The rules of a host, the program that runs an engine as a service: [trigger dispatch](host/triggers.md), when a trigger fires and what run it starts, the [version lifecycle and promotion](host/lifecycle.md), how versions are applied, move through their states and reach the channels of environments through the gates of their policies, [requests](host/requests.md), how a request to the control API is read where the contract leaves a choice and which error answers a request that breaks two rules, [evaluation](host/evaluation.md), how a suite is run, scored and judged and what its score record holds, and [canaries and shadow runs](host/rollouts.md), how the runs of a channel are assigned to its canary, how a canary is promoted or aborted, and how a shadow version runs on live inputs with its effects suppressed. |
 
 Examples of events and commands are in [`examples/valid/event/`](../examples/valid/event) and [`examples/valid/command/`](../examples/valid/command), one per type.
 
@@ -50,6 +50,7 @@ Every requirement of the semantics has an identifier, so that a conformance case
 | `H-GATE-n` | gate results and promotion | [host/lifecycle.md](host/lifecycle.md) |
 | `H-REQ-n` | reading requests to the control API | [host/requests.md](host/requests.md) |
 | `H-EVAL-n` | running and scoring an evaluation suite | [host/evaluation.md](host/evaluation.md) |
+| `H-ROLL-n` | canaries, their assignment, analysis, promotion and abort, and shadow runs | [host/rollouts.md](host/rollouts.md) |
 
 An identifier is stable. Once a release contains a rule, its identifier keeps its meaning; a rule that is removed leaves a gap that is never filled, and a new rule takes the next number of its area. A rule that changes so much that a case citing it would be misled gets a new identifier.
 

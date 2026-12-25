@@ -6,11 +6,15 @@ expects the score record (conformance/README.md, `eval`). The schema of a case c
 the members of `given` to each other, nor the expectation to them. This module checks both:
 
 - `PGC016`: what `given` names is there, and an answer and an observation exist exactly
-  where a run of the suite needs one;
-- `PGC017`: the case cites rules of evaluation, and only ones that are defined;
+  where a run of the suite needs one; for the analysis of a window of a canary, the channel
+  has the canary, the policy of the environment analyses it with the suite, and the records
+  have no expected output;
+- `PGC017`: the case cites rules of evaluation, and only ones that are defined — and rules of
+  canaries only when it analyses a window of a canary;
 - `PGC018`: every score is an exact score in its one form;
 - `PGC019`: the expectation is the score record that the rules of evaluation give for the
-  data of the case, computed here independently of the case.
+  data of the case, and the verdict that the rules of canaries give for the window,
+  computed here independently of the case.
 
 The computation follows semantics/host/evaluation.md rule by rule, with exact rational
 arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
@@ -30,12 +34,14 @@ from pgspec.coverage import host_rule_identifiers
 from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import DocumentError, JsonValue, json_equal, load_document, read_text
 from pgspec.findings import Code, Finding
+from pgspec.rollouts import channel_pointer
 from pgspec.schemas import SchemaSet
 from pgspec.versions import parse_version, satisfies
 
 EVAL_CASES = "conformance/cases/eval/"
 HOST_ROOT = "semantics/host/"
 RULE_PREFIX = "H-EVAL-"
+ROLLOUT_PREFIX = "H-ROLL-"
 
 type Json = dict[str, JsonValue]
 
@@ -153,6 +159,7 @@ class _World:
     observations: Json
     answers: dict[tuple[str, str], Json]
     baseline: Json | None
+    analysis: Json | None = None
 
 
 def _manifests(given: Json) -> list[Json]:
@@ -178,10 +185,16 @@ def _resolve(manifests: list[Json], kind: str, written: str) -> Json | None:
     return max(found, key=lambda item: item[0])[1] if found else None
 
 
-def _baseline_pointer(world: _World, channel: str) -> str | None:
+def _pointer(world: _World, channel: str) -> JsonValue:
+    """The pointer of a channel of the target in the environment, as the manifest writes it."""
     channels = _obj(_obj(world.environment.get("spec")).get("channels"))
     group = _obj(channels.get(_CHANNEL_GROUPS[world.kind]))
-    return _str(_obj(group.get(world.name)).get(channel))
+    return _obj(group.get(world.name)).get(channel)
+
+
+def _baseline_pointer(world: _World, channel: str) -> str | None:
+    """The version a channel points to: its version, never its canary (H-ROLL-2)."""
+    return channel_pointer(_pointer(world, channel))[0]
 
 
 def _manifest_problems(given: Json, schemas: SchemaSet, table: DiagnosticTable) -> list[str]:
@@ -330,7 +343,99 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
         baseline=None,
     )
     _baseline(world, given, manifests, problems)
+    _canary(world, case, manifests, problems)
     return problems if problems else world
+
+
+def _policies_of(manifests: list[Json], environment: str) -> list[Json]:
+    """The policies that apply to an environment."""
+    return [
+        m
+        for m in manifests
+        if m.get("kind") == "Policy"
+        and environment in _list(_obj(m.get("spec")).get("environments"))
+    ]
+
+
+def _targets(suite: Json, world: _World, version: str) -> bool:
+    """Whether a suite targets the version of the target of the case."""
+    target = _obj(_obj(suite.get("spec")).get("target"))
+    name, _, version_range = str(target.get("uses")).partition("@")
+    parsed = parse_version(version)
+    return (
+        str(target.get("kind")) == world.kind
+        and name == world.name
+        and parsed is not None
+        and satisfies(parsed, version_range)
+    )
+
+
+def _canary(world: _World, case: Json, manifests: list[Json], problems: list[str]) -> None:
+    """Check `given.canary` and `expect.verdict`; keep the canary analysis when it holds.
+
+    The run of the suite is the analysis of one window of the canary of a channel
+    (semantics/host/rollouts.md, H-ROLL-6): the channel has a canary of the version `target`,
+    exactly one policy applies to the environment and has a canary analysis that lists the
+    suite, every suite it lists is a manifest of the case and none but the suite of the case
+    targets the canary, and the records, which are runs, have no expected output.
+    """
+    given, expect = _obj(case.get("given")), _obj(case.get("expect"))
+    if "canary" not in given:
+        if "verdict" in expect:
+            problems.append("`expect.verdict` is given, but the case analyses no canary")
+        return
+    if "verdict" not in expect:
+        problems.append("`expect.verdict` is missing: the case analyses a canary")
+    channel = str(_obj(given.get("canary")).get("channel"))
+    canary = _obj(_obj(_pointer(world, channel)).get("canary"))
+    if canary.get("version") != given.get("target"):
+        problems.append(
+            f"the channel {channel!r} of {world.name!r} has no canary of the version "
+            f"{given.get('target')}"
+        )
+    environment = str(_obj(world.environment.get("metadata")).get("name"))
+    policies = _policies_of(manifests, environment)
+    analysis = _obj(_obj(policies[0].get("spec")).get("canary")) if len(policies) == 1 else {}
+    if not analysis:
+        problems.append(
+            f"no one policy of the case with a canary analysis applies to {environment!r}"
+        )
+        return
+    listed = [str(name) for name in _list(analysis.get("suites"))]
+    suite = str(_obj(world.suite.get("metadata")).get("name"))
+    if suite not in listed:
+        problems.append(f"the canary analysis of the policy does not list the suite {suite!r}")
+    version = str(given.get("target"))
+    for name in listed:
+        found = _named(manifests, "EvalSuite", name)
+        if not found:
+            problems.append(f"the canary analysis lists {name!r}, which is no suite of the case")
+        elif name != suite and _targets(found[0], world, version):
+            problems.append(
+                f"the canary analysis also runs {name!r} for the canary; a case runs one suite"
+            )
+    for index, record in enumerate(world.records):
+        if "expected" in record:
+            problems.append(f"record {index} has `expected`, which a run of a window has not")
+    world.analysis = analysis
+
+
+def canary_verdict(analysis: Json, record: Json) -> str:
+    """The verdict of a window of a canary from the score record of its one suite (H-ROLL-7).
+
+    `wait` with fewer runs than `minRuns`; otherwise `promote` when the suite passed and the
+    failed runs are at most `maxErrorRate` times the runs, compared exactly; otherwise `abort`.
+    """
+    runs, failed = record.get("runs"), record.get("failedRuns")
+    runs = runs if isinstance(runs, int) else 0
+    failed = failed if isinstance(failed, int) else 0
+    minimum = analysis.get("minRuns", 1)
+    if runs < (minimum if isinstance(minimum, int) else 1):
+        return "wait"
+    rate = _number(analysis.get("maxErrorRate")) or Fraction(0)
+    if record.get("passed") is True and failed <= rate * runs:
+        return "promote"
+    return "abort"
 
 
 def _case_score(world: _World, metric: str, record: str) -> tuple[Fraction, Json]:
@@ -467,21 +572,30 @@ def _scores_of(case: Json) -> list[tuple[str, str]]:
     return found
 
 
-def check_eval_case(
-    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
-) -> list[Finding]:
-    """Every finding about one eval case of the suite."""
+def _citation_findings(path: str, case: Json, rules: set[str]) -> list[Finding]:
+    """The rules an eval case cites: one of evaluation at least, and of canaries only with one."""
     findings: list[Finding] = []
     cited = [rule for rule in _list(case.get("rules")) if isinstance(rule, str)]
+    analyses = "canary" in _obj(case.get("given"))
     if not any(rule.startswith(RULE_PREFIX) for rule in cited):
         message = "the case cites no rule of evaluation `H-EVAL-n`"
         findings.append(Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer="/rules"))
     for index, rule in enumerate(cited):
-        if not rule.startswith(RULE_PREFIX) or rule not in rules:
-            message = f"{rule} is no rule of evaluation that semantics/host/ defines"
-            findings.append(
-                Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer=f"/rules/{index}")
-            )
+        if rule.startswith(ROLLOUT_PREFIX) and not analyses:
+            message = f"{rule} is a rule of canaries, but the case analyses no canary"
+        elif rule not in rules or not rule.startswith((RULE_PREFIX, ROLLOUT_PREFIX)):
+            message = f"{rule} is no rule of evaluation or of canaries that semantics/host/ defines"
+        else:
+            continue
+        findings.append(Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer=f"/rules/{index}"))
+    return findings
+
+
+def check_eval_case(
+    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
+) -> list[Finding]:
+    """Every finding about one eval case of the suite."""
+    findings = _citation_findings(path, case, rules)
     for pointer, text in _scores_of(case):
         if parse_exact(text) is None:
             message = f"{text!r} is not an exact score from 0 to 1 in its one form"
@@ -509,6 +623,11 @@ def check_eval_case(
             findings.append(
                 Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/record/{member}")
             )
+    if world.analysis is not None:
+        verdict = canary_verdict(world.analysis, computed)
+        if expect.get("verdict") != verdict:
+            message = f"`verdict` is not what the rules of canaries give: {verdict!r}"
+            findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/verdict"))
     return findings
 
 
@@ -522,24 +641,26 @@ class EvalReport:
     answers: int = 0
     rules: int = 0
     cited: int = 0
+    analyses: int = 0
 
     def summary(self) -> str:
         """Return the one-line summary of counts."""
         return (
             f"{len(set(self.findings))} findings; {self.cases} eval cases, {self.records} "
-            f"records, {self.answers} answers of metrics, {self.cited} of {self.rules} rules of "
-            "evaluation cited"
+            f"records, {self.answers} answers of metrics, {self.analyses} analyses of a "
+            f"canary, {self.cited} of {self.rules} rules of evaluation and of canaries cited"
         )
 
 
 def evaluation_rules(root: Path, files: list[str]) -> set[str]:
-    """The rules of evaluation the chapters of the host define."""
+    """The rules of evaluation and of canaries the chapters of the host define."""
     chapters = {
         path: read_text(root / path)
         for path in files
         if path.startswith(HOST_ROOT) and path.endswith(".md")
     }
-    return {rule for rule in host_rule_identifiers(chapters) if rule.startswith(RULE_PREFIX)}
+    prefixes = (RULE_PREFIX, ROLLOUT_PREFIX)
+    return {rule for rule in host_rule_identifiers(chapters) if rule.startswith(prefixes)}
 
 
 def check_eval_cases(
@@ -549,7 +670,7 @@ def check_eval_cases(
     report = EvalReport()
     rules = evaluation_rules(root, files)
     report.rules = len(rules)
-    if not rules:
+    if not any(rule.startswith(RULE_PREFIX) for rule in rules):
         message = "the chapters of the host define no rule of evaluation"
         report.findings.append(Finding(HOST_ROOT, Code.CASE_RULE_UNKNOWN, message))
     cited: set[str] = set()
@@ -564,6 +685,7 @@ def check_eval_cases(
         given = _obj(case.get("given"))
         report.records += len(_list(given.get("dataset")))
         report.answers += len(_list(given.get("answers")))
+        report.analyses += "canary" in given
         cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
         report.findings.extend(check_eval_case(path, case, schemas, table, rules))
     report.cited = len(cited)

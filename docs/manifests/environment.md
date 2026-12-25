@@ -109,6 +109,36 @@ channels:
 
 Moving a pointer is applying the environment with another version for it; a rollback moves it back. What a pointer may point to, how a run started through it pins its version, and why a run that has started never changes its version, are defined in [Channels](../versioning.md#channels).
 
+### Canary and shadow
+
+A channel MAY point to an object instead of a version: `version`, the version it points to, with a `canary`, a `shadow`, or both.
+
+```yaml
+channels:
+  processes:
+    sample-intake:
+      stable:
+        version: 1.4.0
+        canary:
+          version: 1.5.0
+          percentage: 5
+        shadow: 1.6.0-rc.1
+```
+
+| Member | Required | Meaning |
+| --- | --- | --- |
+| `version` | yes | The version the channel points to. |
+| `canary.version` | with `canary` | The version that the runs assigned to the canary start with. |
+| `canary.percentage` | with `canary` | The share of the runs started through the channel that are assigned to the canary, in per cent from 0 to 100 in steps of 0.01. |
+| `shadow` | no | The version that runs beside every run started through the channel, on the same input, with its effects suppressed. |
+
+A pointer that is a version alone is the same as the object with that `version` and nothing else. The schema of the canary is [`canary.schema.json`](../../schemas/common/canary.schema.json).
+
+- **Canary.** Every run started through the channel is assigned to the canary or not by its identifier alone, the same way on every host: a run whose **bucket**, a number from 0 to 9999 computed from the SHA-256 hash of its identifier, is less than the percentage times 100 starts with the canary version, and every other run with the version of the channel ([H-ROLL-3, H-ROLL-4](../../semantics/host/rollouts.md#assignment)). When the [policy](policy.md#canary-analysis) of the environment has a canary analysis, the host scores the runs assigned to the canary window by window and promotes the canary to the version of the channel, or removes it ([Analysis of a canary](../../semantics/host/rollouts.md#analysis-of-a-canary)).
+- **Shadow.** For every run started through the channel, the host also starts a **shadow run** of the shadow version with the same input. A shadow run reads and calls models, but every other effect of it is suppressed, it asks no person anything, its result is returned to no one and it moves no pointer ([Shadow runs](../../semantics/host/rollouts.md#shadow-runs)).
+- The canary version and the shadow version are set and moved like the version of the channel, under the same conditions ([H-ROLL-1](../../semantics/host/rollouts.md#the-canary-and-the-shadow-of-a-channel)), and a version that is one of them cannot be retired.
+- A channel named `canary`, as in the example above, is an ordinary channel that callers target by name; a `canary` member gives a share of the runs of one channel to another version without the callers choosing it.
+
 ## Effects
 
 `effects` decides which [effects](common.md#effects) the skills that run in the environment may have.

@@ -507,6 +507,36 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "decide-shadow-guardrail-that-writes-fails-the-step",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-shadow-human-step-asks-no-one",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-shadow-skill-that-only-reads-is-invoked",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-shadow-skill-with-a-write-effect-is-suppressed",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-shadow-suppressed-tool-call-resolves-the-turn",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "decide-shadow-tool-call-that-sends-is-rejected",
+      "outcome": "skip",
+      "reason": "a case of the type `decide`: the reference checker only executes validation cases"
+    },
+    {
       "id": "decide-signal-available-at-entry-is-consumed",
       "outcome": "skip",
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
@@ -663,6 +693,46 @@
     },
     {
       "id": "eval-baseline-regression-beyond-its-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-aborts-above-the-error-rate",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-aborts-when-a-metric-fails",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-at-every-threshold-promotes",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-one-run-meets-the-default-minimum",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-promotes-a-passing-canary",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-regression-at-its-limit-promotes",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-regression-from-the-channel-aborts",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-window-with-too-few-runs-waits",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -2492,6 +2562,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-apply-environment-canary-to-a-draft-refused",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-apply-manifests-enters-the-registry-as-draft",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2752,6 +2827,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-get-channel-with-a-canary-and-a-shadow",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-get-run-completed",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2882,6 +2962,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-move-channel-canary-to-a-draft-refused",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-move-channel-environment-independent-result-counts-anywhere",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2918,6 +3003,11 @@
     },
     {
       "id": "http-move-channel-result-of-another-digest-does-not-count",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-sets-and-removes-a-canary",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2967,6 +3057,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-roll-back-channel-removes-the-canary-and-the-shadow",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-roll-back-channel-to-a-retired-version-refused",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2997,6 +3092,26 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-start-run-canary-assigned-by-the-bucket",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-start-run-canary-at-a-fraction-of-a-per-cent",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-start-run-canary-at-one-hundred-per-cent",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-start-run-canary-at-zero-per-cent",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-start-run-input-not-of-its-type",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -3008,6 +3123,11 @@
     },
     {
       "id": "http-start-run-unknown-channel",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-start-run-with-a-shadow-answers-with-the-live-run",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -3048,6 +3168,11 @@
     },
     {
       "id": "http-transition-version-releases-a-compatible-version",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-transition-version-retire-refused-while-a-canary-points",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -5008,6 +5133,11 @@
       "reason": "cites rules the reference checker does not implement: PGV070"
     },
     {
+      "id": "validation-policy-canary-window-of-zero",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV085"
+    },
+    {
       "id": "validation-policy-drift-metric-unknown",
       "outcome": "skip",
       "reason": "cites rules the reference checker does not implement: PGV115"
@@ -5378,6 +5508,14 @@
     },
     {
       "id": "validation-schema-environment-binding-without-connection",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-canary-percentage-above-one-hundred",
+      "outcome": "pass"
+    },
+    {
+      "id": "validation-schema-environment-canary-percentage-finer-than-a-basis-point",
       "outcome": "pass"
     },
     {
@@ -6048,10 +6186,10 @@
     }
   ],
   "totals": {
-    "cases": 1290,
-    "pass": 410,
+    "cases": 1318,
+    "pass": 412,
     "fail": 0,
-    "skip": 880,
+    "skip": 906,
     "error": 0
   }
 }
