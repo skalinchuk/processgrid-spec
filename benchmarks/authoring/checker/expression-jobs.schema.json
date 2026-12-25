@@ -10,6 +10,11 @@
       "type": "integer",
       "const": 1
     },
+    "revision": {
+      "description": "The revision of the task set whose tasks the jobs are of, when the jobs were written for a revision (`authoring-check expressions --revision N`); absent in jobs written from a directory of tasks, as the first jobs of revision 1 were.",
+      "type": "integer",
+      "minimum": 1
+    },
     "jobs": {
       "description": "The jobs, ordered by task, language, solution, file, pointer and offset.",
       "type": "array",

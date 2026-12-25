@@ -1,0 +1,280 @@
+{
+  "description": "Layouts of a task set and how every resolver of its revisions reads them: the runner's (authoring_runner.tasks), the reference checker's (authoring_checker.revisions) and the TypeScript checker's (checker-ts/src/revisions.ts). Each case lists the files to create below an empty benchmark directory (a task.yaml is written with the id of its directory, any other file empty) and the revision to resolve; it expects either `revisions`, every revision of the task set, and `tasks`, the task directories of the revision relative to the benchmark in the order of family and identifier, or `error`, a text that the message of the refusal contains. The three resolvers read this one file, so that they cannot drift apart.",
+  "cases": [
+    {
+      "name": "the tasks alone are revision 1",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/create/route-sample/task.yaml",
+        "tasks/repair/fix-filter/task.yaml"
+      ],
+      "revision": 1,
+      "revisions": [
+        1
+      ],
+      "tasks": [
+        "tasks/change/rename-step",
+        "tasks/create/route-sample",
+        "tasks/repair/fix-filter"
+      ]
+    },
+    {
+      "name": "revision 1 is unchanged by a later revision",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/create/route-sample/task.yaml",
+        "revisions/2/change/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "revisions": [
+        1,
+        2
+      ],
+      "tasks": [
+        "tasks/change/rename-step",
+        "tasks/create/route-sample"
+      ]
+    },
+    {
+      "name": "a revision replaces a whole task directory and keeps the others",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/change/rename-step/prompt.md",
+        "tasks/create/route-sample/task.yaml",
+        "revisions/2/change/rename-step/task.yaml"
+      ],
+      "revision": 2,
+      "revisions": [
+        1,
+        2
+      ],
+      "tasks": [
+        "revisions/2/change/rename-step",
+        "tasks/create/route-sample"
+      ]
+    },
+    {
+      "name": "a revision adds a task of a new identifier",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/repair/fix-filter/task.yaml",
+        "revisions/2/create/new-task/task.yaml"
+      ],
+      "revision": 2,
+      "revisions": [
+        1,
+        2
+      ],
+      "tasks": [
+        "tasks/change/rename-step",
+        "revisions/2/create/new-task",
+        "tasks/repair/fix-filter"
+      ]
+    },
+    {
+      "name": "a revision builds on the one before",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/create/route-sample/task.yaml",
+        "revisions/2/change/rename-step/task.yaml",
+        "revisions/3/create/route-sample/task.yaml",
+        "revisions/3/create/added/task.yaml"
+      ],
+      "revision": 3,
+      "revisions": [
+        1,
+        2,
+        3
+      ],
+      "tasks": [
+        "revisions/2/change/rename-step",
+        "revisions/3/create/added",
+        "revisions/3/create/route-sample"
+      ]
+    },
+    {
+      "name": "an intermediate revision is resolved without the later ones",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yaml",
+        "revisions/3/create/added/task.yaml"
+      ],
+      "revision": 2,
+      "revisions": [
+        1,
+        2,
+        3
+      ],
+      "tasks": [
+        "revisions/2/change/rename-step"
+      ]
+    },
+    {
+      "name": "two tasks of one identifier in the tasks are refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/create/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "error": "share an identifier"
+    },
+    {
+      "name": "two tasks of one identifier in a revision are refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/other/task.yaml",
+        "revisions/2/create/other/task.yaml"
+      ],
+      "revision": 2,
+      "error": "share an identifier"
+    },
+    {
+      "name": "a revision that moves a task to another family is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/create/rename-step/task.yaml"
+      ],
+      "revision": 2,
+      "error": "moves the task rename-step to another family"
+    },
+    {
+      "name": "a gap in the numbers of the revisions is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/3/change/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "error": "are [3], not [2]"
+    },
+    {
+      "name": "a gap after a revision is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yaml",
+        "revisions/4/change/rename-step/task.yaml"
+      ],
+      "revision": 2,
+      "error": "are [2, 4], not [2, 3]"
+    },
+    {
+      "name": "a revision directory not named by a number is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/two/change/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "error": "is not a revision: a directory named by a number from 2"
+    },
+    {
+      "name": "revision 1 under revisions is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/1/change/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "error": "is not a revision: a directory named by a number from 2"
+    },
+    {
+      "name": "a number with a leading zero is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/02/change/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "error": "is not a revision: a directory named by a number from 2"
+    },
+    {
+      "name": "a file beside the revisions is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/notes.md"
+      ],
+      "revision": 1,
+      "error": "is not a revision: a directory named by a number from 2"
+    },
+    {
+      "name": "a revision that changes no task is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/readme.md"
+      ],
+      "revision": 2,
+      "error": "revision 2 changes no task"
+    },
+    {
+      "name": "a revised task without task.yaml is refused, not passed over",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yml",
+        "revisions/2/create/route-sample/task.yaml"
+      ],
+      "revision": 2,
+      "error": "rename-step is not a task directory: it holds no task.yaml"
+    },
+    {
+      "name": "a file in a family of a revision is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yaml",
+        "revisions/2/change/notes.md"
+      ],
+      "revision": 2,
+      "error": "notes.md is not a task directory: it holds no task.yaml"
+    },
+    {
+      "name": "a directory of no family in a revision is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yaml",
+        "revisions/2/other/x/task.yaml"
+      ],
+      "revision": 2,
+      "error": "is not the directory of a family"
+    },
+    {
+      "name": "a hidden file in a revision is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yaml",
+        "revisions/2/.hidden"
+      ],
+      "revision": 2,
+      "error": ".hidden is not the directory of a family"
+    },
+    {
+      "name": "a half-written task in the tasks is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/create/half-written/prompt.md"
+      ],
+      "revision": 1,
+      "error": "half-written is not a task directory: it holds no task.yaml"
+    },
+    {
+      "name": "a file beside the families of the tasks is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "tasks/notes.md"
+      ],
+      "revision": 1,
+      "error": "notes.md is not the directory of a family"
+    },
+    {
+      "name": "a revision that does not exist is refused",
+      "files": [
+        "tasks/change/rename-step/task.yaml",
+        "revisions/2/change/rename-step/task.yaml"
+      ],
+      "revision": 3,
+      "error": "the task set has no revision 3: it has [1, 2]"
+    },
+    {
+      "name": "a benchmark without tasks is refused",
+      "files": [
+        "revisions/2/change/rename-step/task.yaml"
+      ],
+      "revision": 1,
+      "error": "is not a directory"
+    }
+  ]
+}

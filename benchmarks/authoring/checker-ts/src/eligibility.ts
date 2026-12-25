@@ -58,15 +58,22 @@ export class JobError extends Error {}
 const JOBS_SCHEMA = new URL('../../checker/expression-jobs.schema.json', import.meta.url)
 let validateJobs: ValidateFunction | undefined
 
-/** Read the jobs file, valid against `expression-jobs.schema.json`. */
-export function readJobs(data: unknown): Job[] {
+/** The jobs file, valid against `expression-jobs.schema.json`: its jobs, and the revision of the
+ * task set they were written for, or null when they were written from a directory of tasks. */
+export function readJobsFile(data: unknown): { revision: number | null; jobs: Job[] } {
   validateJobs ??= new Ajv2020({ allErrors: false, strict: true }).compile(JSON.parse(readFileSync(JOBS_SCHEMA, 'utf8')) as object)
   if (!validateJobs(data)) {
     const [first] = validateJobs.errors ?? []
     const where = first === undefined ? '' : first.instancePath || '/'
     throw new JobError(`the jobs do not match expression-jobs.schema.json: ${where} ${first?.message ?? ''}`.trim())
   }
-  return (data as { jobs: Job[] }).jobs
+  const valid = data as { revision?: number; jobs: Job[] }
+  return { revision: valid.revision ?? null, jobs: valid.jobs }
+}
+
+/** Read the jobs file, valid against `expression-jobs.schema.json`. */
+export function readJobs(data: unknown): Job[] {
+  return readJobsFile(data).jobs
 }
 
 /** The diagnostics of one expression, relative to the expression. */
@@ -189,13 +196,17 @@ function unquote(raw: string): string {
   return /^(['"]).*\1$/.test(value) ? value.slice(1, -1) : value
 }
 
-/** Every cell of the table: every task below `tasks` in every language. */
-export function readMatrix(tasks: string): MatrixCell[] {
-  const directories = filesBelow(tasks)
-    .filter((path) => path.endsWith('/task.yaml'))
-    .map((path) => path.slice(0, -'/task.yaml'.length))
-    .sort(byPathSegments)
-  if (directories.length === 0) throw new JobError(`no task below ${tasks}`)
+/** Every cell of the table: every task below the directory `tasks`, or every task directory of
+ * the list `tasks` (the task directories of a revision, `revisions.ts`), in every language. */
+export function readMatrix(tasks: string | readonly string[]): MatrixCell[] {
+  const directories =
+    typeof tasks === 'string'
+      ? filesBelow(tasks)
+          .filter((path) => path.endsWith('/task.yaml'))
+          .map((path) => path.slice(0, -'/task.yaml'.length))
+          .sort(byPathSegments)
+      : [...tasks]
+  if (directories.length === 0) throw new JobError(typeof tasks === 'string' ? `no task below ${tasks}` : 'the list of task directories holds no task')
   const cells: MatrixCell[] = []
   for (const directory of directories) {
     const text = readFileSync(join(directory, 'task.yaml'), 'utf8')
@@ -253,8 +264,9 @@ function notMeasured(cell: MatrixCell): Cell {
 
 type Counts = Record<'cells' | 'passed' | 'pairs' | 'inexpressible' | 'noExpression' | 'missing', number>
 
-/** The table: one cell for every task and language of the matrix, the pairs judged from the jobs. */
-export function eligibility(jobs: readonly Job[], matrix: readonly MatrixCell[]): { [key: string]: Json } {
+/** The table: one cell for every task and language of the matrix, the pairs judged from the jobs;
+ * it names the revision of the task set when one is given. */
+export function eligibility(jobs: readonly Job[], matrix: readonly MatrixCell[], revision: number | null = null): { [key: string]: Json } {
   const counts = Object.fromEntries(
     LANGUAGES.map((l) => [l, { cells: 0, passed: 0, pairs: 0, inexpressible: 0, noExpression: 0, missing: 0 }])
   ) as Record<Language, Counts>
@@ -272,6 +284,7 @@ export function eligibility(jobs: readonly Job[], matrix: readonly MatrixCell[])
   }
   return {
     formatVersion: 2,
+    ...(revision === null ? {} : { revision }),
     ecosystem: 'typescript',
     checker: { name: 'checker-ts', version: VERSION },
     implementations: { ...IMPLEMENTATIONS },

@@ -1,8 +1,8 @@
 """The command line: `authoring-check`.
 
     authoring-check TASK-DIR --language L [--solution DIR] [--backend B]
-    authoring-check expressions [--tasks DIR] --out FILE
-    authoring-check eligibility [--tasks DIR] [--jobs FILE] --out FILE
+    authoring-check expressions [--revision N | --tasks DIR] --out FILE
+    authoring-check eligibility [--revision N | --tasks DIR] [--jobs FILE] --out FILE
     authoring-check task-set --language L [--backend B] [--revision N | --tasks DIR] [--out FILE]
     authoring-check conformance [--out-dir DIR] [--check]
     authoring-check engine
@@ -13,7 +13,10 @@ decides validity and behaviour: `reference` (the default) or `processgrid`, for 
 `expressions` writes every expression of the paired controls with its scope, as jobs
 (`expression-jobs.schema.json`). `eligibility` writes the table of every task and language of the
 task set, judging the pairs from the jobs, derived or read with `--jobs`; it exits 0 when every
-pair passed and no cell is missing, and 1 otherwise. `conformance` runs the validation cases the
+pair passed and no cell is missing, and 1 otherwise. Both read the tasks below `--tasks`, by
+default `tasks/` (revision 1, written without a revision as the first tables were), or the tasks
+of the revision `--revision N` of the task set, which the file they write then names; jobs read
+with `--jobs` must name the same revision. `conformance` runs the validation cases the
 checker implements and writes the result files, or with `--check` compares them with the files of
 the repository; it exits 1 when a case fails or a file differs. `task-set` judges every reference
 solution, alternative and wrong solution of a revision of the task set (by default the latest),
@@ -40,6 +43,7 @@ from authoring_checker.conformance import DETAILS_PATH, RESULT_PATH, render, run
 from authoring_checker.eligibility import eligibility, matrix
 from authoring_checker.engine import BackendError, project_of, read_pin, unavailable
 from authoring_checker.jobs import Job, all_jobs
+from authoring_checker.jobs import task_directories as below
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import LANGUAGES
 from authoring_checker.revisions import RevisionError, latest, task_directories
@@ -92,36 +96,69 @@ def _write(path: Path, document: dict[str, Json]) -> None:
     path.write_text(render(document), encoding="utf-8")
 
 
+def _chosen_tasks(parser: _Parser) -> None:
+    chosen = parser.add_mutually_exclusive_group()
+    chosen.add_argument("--revision", type=int, help="the tasks of this revision of the task set")
+    chosen.add_argument("--tasks", type=Path, help="the directory of the tasks")
+
+
+def _tasks_of(parser: _Parser, options: argparse.Namespace) -> tuple[Path, list[Path], int | None]:
+    """The specification root, the task directories and the revision named, if one is."""
+    revision: int | None = options.revision
+    if revision is None:
+        root, tasks = _tasks(parser, options.tasks)
+        return root, list(below(tasks)), None
+    root = find_spec_root()
+    try:
+        return root, task_directories(root / "benchmarks" / "authoring", revision), revision
+    except RevisionError as error:
+        parser.error(str(error))
+        raise  # pragma: no cover - parser.error exits
+
+
 def _expressions(arguments: Sequence[str]) -> int:
     parser = _Parser(
         prog="authoring-check expressions",
         description="Write every expression of the paired controls, with its scope, as jobs.",
     )
-    parser.add_argument("--tasks", type=Path, help="the directory of the tasks")
+    _chosen_tasks(parser)
     parser.add_argument("--out", type=Path, required=True, help="the file to write")
     options = parser.parse_args(arguments)
-    root, tasks = _tasks(parser, options.tasks)
+    root, tasks, revision = _tasks_of(parser, options)
+    if not tasks:
+        parser.error("there is no task to derive jobs from")
     jobs = all_jobs(tasks, root)
-    _write(options.out, {"formatVersion": 1, "jobs": cast("Json", jobs)})
-    print(f"{len(jobs)} jobs")  # noqa: T201
+    head: dict[str, Json] = {} if revision is None else {"revision": revision}
+    _write(options.out, {"formatVersion": 1, **head, "jobs": cast("Json", jobs)})
+    named = "" if revision is None else f" of revision {revision}"
+    print(f"{len(jobs)} jobs of {len(tasks)} tasks{named}")  # noqa: T201
     return 0
 
 
 def _eligibility(arguments: Sequence[str]) -> int:
     parser = _Parser(prog="authoring-check eligibility", description="Run the paired controls.")
-    parser.add_argument("--tasks", type=Path, help="the directory of the tasks")
+    _chosen_tasks(parser)
     parser.add_argument("--jobs", type=Path, help="judge these jobs instead of deriving them")
     parser.add_argument("--out", type=Path, required=True, help="the file to write")
     options = parser.parse_args(arguments)
-    root, tasks = _tasks(parser, options.tasks)
+    root, tasks, revision = _tasks_of(parser, options)
+    if not tasks:
+        parser.error("there is no task to enumerate the cells from")
     if options.jobs is not None:
         document = json.loads(Path(options.jobs).read_text(encoding="utf-8"))
+        if document.get("revision") != revision:
+            parser.error(
+                f"the jobs in {options.jobs} are of revision {document.get('revision')}, "
+                f"not of revision {revision}"
+            )
         jobs = cast("list[Job]", document["jobs"])
     else:
         jobs = all_jobs(tasks, root)
-    table = eligibility(jobs, matrix(tasks))
+    table = eligibility(jobs, matrix(tasks), revision)
     _write(options.out, table)
     summary = cast("dict[str, dict[str, int | bool]]", table["summary"])
+    if revision is not None:
+        print(f"revision {revision}: {len(tasks)} tasks, {len(jobs)} jobs")  # noqa: T201
     for language, counts in summary.items():
         print(  # noqa: T201
             f"{language}: {counts['passed']} of {counts['pairs']} pairs pass; "

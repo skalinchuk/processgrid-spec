@@ -28,10 +28,10 @@ from authoring_checker import __version__
 from authoring_checker.jobs import (
     CONTROL,
     Job,
+    directories_of,
     has_expression,
     judge,
     names_field,
-    task_directories,
 )
 from authoring_checker.jsondata import Json
 from authoring_checker.languages import IMPLEMENTATIONS, LANGUAGES
@@ -73,11 +73,12 @@ def category(task: Task, language: str) -> Cell:
     return Cell(task.id, language, PAIR, field)
 
 
-def matrix(tasks: Path) -> list[Cell]:
-    """Every cell of the table: every task of the task set in every language."""
+def matrix(tasks: Path | Sequence[Path]) -> list[Cell]:
+    """Every cell of the table: every task of the task set in every language, the tasks below a
+    directory or the task directories given."""
     return [
         category(load_task(directory), language)
-        for directory in task_directories(tasks)
+        for directory in directories_of(tasks)
         for language in LANGUAGES
     ]
 
@@ -135,8 +136,11 @@ def _not_measured(cell: Cell) -> dict[str, Json]:
     }
 
 
-def eligibility(jobs: Sequence[Job], cells: Sequence[Cell]) -> dict[str, Json]:
-    """The table: one cell for every task and language, with the counts of each category."""
+def eligibility(
+    jobs: Sequence[Job], cells: Sequence[Cell], revision: int | None = None
+) -> dict[str, Json]:
+    """The table: one cell for every task and language, with the counts of each category; it
+    names the revision of the task set when one is given."""
     summary = {
         language: {"cells": 0, "passed": 0, **dict.fromkeys(COUNTS.values(), 0)}
         for language in LANGUAGES
@@ -153,8 +157,10 @@ def eligibility(jobs: Sequence[Job], cells: Sequence[Cell]) -> dict[str, Json]:
         counts["cells"] += 1
         counts[COUNTS[cell.category]] += 1
         counts["passed"] += 1 if cell.category == PAIR and judged["pass"] is True else 0
+    head: dict[str, Json] = {} if revision is None else {"revision": revision}
     return {
         "formatVersion": 2,
+        **head,
         "ecosystem": "python",
         "checker": {"name": "authoring-checker", "version": __version__},
         "implementations": cast("Json", dict(IMPLEMENTATIONS)),
