@@ -1234,6 +1234,13 @@
           "type": "string",
           "pattern": "^(/body(/.*)?|/(path|query|headers)/[^/]+)$",
           "maxLength": 512
+        },
+        "earlierFailure": {
+          "description": "A failure that the host finds before it validates a request marked `outsideContract`, and that it answers with 401 instead of rejecting the part outside the contract: `authentication`, for a request without `as` to an operation behind the authentication hook; `signature`, for a webhook request whose signature does not verify. Left out, the request has no earlier failure, and its rejection is the one its part outside the contract gives.",
+          "enum": [
+            "authentication",
+            "signature"
+          ]
         }
       },
       "required": [

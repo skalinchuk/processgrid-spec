@@ -284,6 +284,51 @@ def code_at_another_pointer(case: Case) -> None:
     first_response(case)["body"]["diagnostics"][0]["pointer"] = "/body"
 
 
+def success_of_a_rejected_body(case: Case) -> None:
+    # The body lacks `version`, which the case marks; a host rejects it, never moves the channel.
+    case["expect"]["responses"][0] = {"status": 200}
+
+
+def success_of_a_rejected_limit(case: Case) -> None:
+    first_request(case)["path"] = "/versions?limit=0"
+    first_request(case)["outsideContract"] = "/query/limit"
+
+
+def other_status_of_a_rejected_query(case: Case) -> None:
+    # A query parameter outside the contract is rejected with 400; listVersions declares 403.
+    first_response(case)["status"] = 403
+
+
+def earlier_failure_of_an_authenticated_request(case: Case) -> None:
+    first_request(case)["earlierFailure"] = "authentication"
+
+
+def unauthenticated_without_an_earlier_failure(case: Case) -> None:
+    del first_request(case)["as"]
+    case["expect"]["responses"][0] = {
+        "status": 401,
+        "body": {
+            "match": "diagnostics",
+            "diagnostics": [{"code": "PGA011", "pointer": "/headers"}],
+        },
+    }
+
+
+def earlier_failure_without_a_mark(case: Case) -> None:
+    first_request(case)["earlierFailure"] = "signature"
+
+
+def signature_failure_of_an_authenticated_operation(case: Case) -> None:
+    first_request(case)["earlierFailure"] = "signature"
+    case["expect"]["responses"][0] = {
+        "status": 401,
+        "body": {
+            "match": "diagnostics",
+            "diagnostics": [{"code": "PGA011", "pointer": "/headers"}],
+        },
+    }
+
+
 Seed = Callable[[Case], None]
 SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", unknown_route, ["PGC011"]),
@@ -291,7 +336,8 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", invalid_request_body, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", missing_request_body, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", invalid_path_parameter, ["PGC012"]),
-    ("transition-version-deprecates-a-released-version", outside_but_valid, ["PGC012"]),
+    # Marked, it also expects a success, which a request outside the contract never gets.
+    ("transition-version-deprecates-a-released-version", outside_but_valid, ["PGC012", "PGC013"]),
     ("transition-version-deprecates-a-released-version", undeclared_status, ["PGC013"]),
     ("signal-run-without-name", outside_with_other_mistakes, ["PGC012", "PGC012"]),
     ("apply-manifests-idempotency-key-replays-the-answer", header_against_its_pattern, ["PGC012"]),
@@ -305,7 +351,8 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
         ["PGC013", "PGC013"],
     ),
     ("cancel-run-that-has-ended", code_at_another_pointer, ["PGC013"]),
-    ("signal-run-without-name", outside_at_another_part, ["PGC012", "PGC012"]),
+    # The query is rejected with 400, and the case expects 422.
+    ("signal-run-without-name", outside_at_another_part, ["PGC012", "PGC012", "PGC013"]),
     ("signal-run-without-name", outside_deeper_than_the_violation, ["PGC012", "PGC012"]),
     ("list-versions-limit-out-of-range", outside_query_with_a_bad_body, ["PGC012"]),
     ("transition-version-deprecates-a-released-version", invalid_equal_body, ["PGC013"]),
@@ -315,6 +362,17 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("list-runs-in-order", path_with_an_authority, ["PGC011"]),
     ("list-runs-in-order", path_with_a_trailing_slash, ["PGC011"]),
     ("get-version", path_with_an_empty_segment, ["PGC011"]),
+    ("move-channel-without-version", success_of_a_rejected_body, ["PGC013"]),
+    ("list-versions-in-order", success_of_a_rejected_limit, ["PGC013"]),
+    ("list-versions-limit-out-of-range", other_status_of_a_rejected_query, ["PGC013"]),
+    ("signal-run-without-name", earlier_failure_of_an_authenticated_request, ["PGC012", "PGC013"]),
+    ("signal-run-without-name", unauthenticated_without_an_earlier_failure, ["PGC012"]),
+    ("get-version", earlier_failure_without_a_mark, ["PGC012"]),
+    (
+        "signal-run-without-name",
+        signature_failure_of_an_authenticated_operation,
+        ["PGC012"],
+    ),
     ("list-versions-in-order", invalid_query_parameter, ["PGC012"]),
     ("get-version", equal_body_of_an_error, ["PGC013"]),
     ("get-version", diagnostics_of_a_success, ["PGC013"]),
@@ -389,6 +447,29 @@ def test_an_omitted_required_parameter_marked_outside_the_contract_is_expected(
     assert found == []
     # The same mark on a contract that does not require it names a part that validates.
     assert codes_of(contract, case) == ["PGC012"]
+
+
+def test_an_earlier_failure_that_the_case_names_is_expected(contract: Contract) -> None:
+    case = committed("signal-run-without-name")
+    unauthenticated_without_an_earlier_failure(case)
+    first_request(case)["earlierFailure"] = "authentication"
+    found = codes_of(contract, case)
+    print(f"{len(found)} findings for a named earlier failure")  # noqa: T201 - the count
+    assert found == []
+
+
+def test_a_rejected_request_never_counts_as_a_success(contract: Contract) -> None:
+    case = committed("list-versions-in-order")
+    success_of_a_rejected_limit(case)
+    outcomes = operation_outcomes(contract, cast("JsonValue", case))
+    print(f"{len(outcomes)} outcomes of a rejected request")  # noqa: T201 - the count
+    assert outcomes == [("listVersions", None)]
+    case = committed("move-channel-without-version")
+    success_of_a_rejected_body(case)
+    assert operation_outcomes(contract, cast("JsonValue", case)) == [("moveChannel", None)]
+    assert operation_outcomes(
+        contract, cast("JsonValue", committed("move-channel-without-version"))
+    ) == [("moveChannel", 422)]
 
 
 def test_a_case_is_checked_against_a_path_item_the_contract_refers_to(contract: Contract) -> None:

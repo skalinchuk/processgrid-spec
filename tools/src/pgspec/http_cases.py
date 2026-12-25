@@ -307,6 +307,92 @@ def _request_findings(
     return operation, findings
 
 
+# The statuses a request marked `outsideContract` is rejected with, by the part it violates
+# (conformance/README.md, http): the body with 422, a parameter of the path or the query with
+# 400. A header field is rejected with a status of 4xx that the contract does not fix.
+_REJECTION_STATUS = {"body": 422, "path": 400, "query": 400}
+# The failures a host finds before it validates a request, each with the status it answers.
+_EARLIER_FAILURES = {"authentication": 401, "signature": 401}
+
+
+def _authenticated(contract: Contract, operation: Operation) -> bool:
+    """Whether the operation lies behind the authentication hook of the host."""
+    security = operation.document.get("security", contract.document.get("security"))
+    return isinstance(security, list) and bool(security)
+
+
+@dataclass(frozen=True)
+class _Exchange:
+    """One request of a case, the operation it addresses and the response the case expects."""
+
+    path: str
+    position: int
+    operation: Operation
+    request: dict[str, JsonValue]
+    response: dict[str, JsonValue] | None
+
+
+def _rejection_findings(contract: Contract, exchange: _Exchange) -> list[Finding]:
+    """A request marked `outsideContract` expects its rejection, never a success.
+
+    The status is the one the violated part is rejected with, unless the request names an
+    earlier failure, which the host finds first: a request without `as` to an operation
+    behind the authentication hook, or a webhook request whose signature does not verify.
+    """
+    path, position, operation = exchange.path, exchange.position, exchange.operation
+    request, response = exchange.request, exchange.response
+    where = f"/given/requests/{position}"
+    outside, earlier = request.get("outsideContract"), request.get("earlierFailure")
+    findings: list[Finding] = []
+
+    def finding(code: Code, message: str, pointer: str) -> None:
+        findings.append(Finding(path, code, message, pointer=pointer))
+
+    if not isinstance(outside, str):
+        if earlier is not None:
+            message = "`earlierFailure` names a failure of a request not marked `outsideContract`"
+            finding(Code.CASE_REQUEST_INVALID, message, where + "/earlierFailure")
+        return findings
+    unauthenticated = _authenticated(contract, operation) and "as" not in request
+    expected: int | None = None
+    if isinstance(earlier, str) and earlier in _EARLIER_FAILURES:
+        expected = _EARLIER_FAILURES[earlier]
+        if earlier == "authentication" and not unauthenticated:
+            message = (
+                "`earlierFailure` is `authentication`, but the request is authenticated or "
+                f"{operation.operation_id} does not authenticate it"
+            )
+            finding(Code.CASE_REQUEST_INVALID, message, where + "/earlierFailure")
+        if earlier == "signature" and _authenticated(contract, operation):
+            message = f"`earlierFailure` is `signature`, but {operation.operation_id} has none"
+            finding(Code.CASE_REQUEST_INVALID, message, where + "/earlierFailure")
+    elif unauthenticated:
+        message = (
+            f"the request has no `as`, so {operation.operation_id} answers it with 401 before it "
+            "reads the part outside the contract; name `earlierFailure: authentication`"
+        )
+        finding(Code.CASE_REQUEST_INVALID, message, where)
+    else:
+        expected = _REJECTION_STATUS.get(outside.split("/")[1])
+    status = response.get("status") if response is not None else None
+    if not isinstance(status, int):
+        return findings
+    at = f"/expect/responses/{position}/status"
+    if expected is not None and status != expected:
+        message = (
+            f"the request is marked `outsideContract` at {outside!r}, so it is rejected with "
+            f"{expected}, not answered with {status}"
+        )
+        finding(Code.CASE_RESPONSE_INVALID, message, at)
+    elif expected is None and status // 100 != 4:
+        message = (
+            f"the request is marked `outsideContract` at {outside!r}, so it is rejected with a "
+            f"status of 4xx, not answered with {status}"
+        )
+        finding(Code.CASE_RESPONSE_INVALID, message, at)
+    return findings
+
+
 def _declared_response(operation: Operation, status: int) -> str | None:
     responses = operation.document.get("responses")
     if not isinstance(responses, dict):
@@ -513,6 +599,9 @@ def check_http_case(
         if operation is None:
             continue
         cited.append(operation.operation_id)
+        response = responses[position] if position < len(responses) else None
+        exchange = _Exchange(path, position, operation, request, response)
+        findings.extend(_rejection_findings(contract, exchange))
         if position < len(responses):
             findings.extend(
                 _response_findings(contract, path, position, operation, responses[position])
@@ -521,7 +610,11 @@ def check_http_case(
 
 
 def operation_outcomes(contract: Contract, case: JsonValue) -> list[tuple[str, int | None]]:
-    """The operation each request of an http case addresses, with the status it expects."""
+    """The operation each request of an http case addresses, with the status it expects.
+
+    A request marked `outsideContract` is rejected: its status is given only when it is one
+    of 4xx, so that it never counts as a success, whatever its case expects.
+    """
     given = case.get("given") if isinstance(case, dict) else None
     expect = case.get("expect") if isinstance(case, dict) else None
     responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
@@ -533,7 +626,10 @@ def operation_outcomes(contract: Contract, case: JsonValue) -> list[tuple[str, i
         if operation is None:
             continue
         status = responses[index].get("status") if index < len(responses) else None
-        outcomes.append((operation.operation_id, status if isinstance(status, int) else None))
+        known = status if isinstance(status, int) else None
+        if "outsideContract" in request and known is not None and known // 100 != 4:
+            known = None
+        outcomes.append((operation.operation_id, known))
     return outcomes
 
 
