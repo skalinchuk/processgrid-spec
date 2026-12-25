@@ -199,6 +199,14 @@ def _missing_observation(case: Json) -> None:
     del at(given(case), "observations")["vial-2"]
 
 
+def _observation_with_both(case: Json) -> None:
+    at(given(case), "observations", "vial-1")["error"] = {"type": "unavailable"}
+
+
+def _observation_with_neither(case: Json) -> None:
+    del at(given(case), "observations", "vial-2")["output"]
+
+
 def _missing_answer(case: Json) -> None:
     answers = given(case)["answers"]
     assert isinstance(answers, list)
@@ -230,6 +238,8 @@ SEEDS_016 = [
     (_invalid_manifest, "is not valid under its schema: PGS005"),
     (_duplicate_record, "are not unique"),
     (_missing_observation, "the observations are not one for each record"),
+    (_observation_with_both, "observation of 'vial-1' has not exactly one of `output`"),
+    (_observation_with_neither, "observation of 'vial-2' has not exactly one of `output`"),
     (_missing_answer, "no answer of the metric 'reading-matches' for the record 'vial-3'"),
     (_answer_twice, "answers the metric 'reading-matches' for 'vial-1' again"),
     (_answer_with_both, "has not exactly one of `output` and `error`"),

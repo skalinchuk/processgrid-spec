@@ -249,10 +249,17 @@ def _skills(manifests: list[Json], metrics: Json, problems: list[str]) -> dict[s
 
 
 def _record_problems(ids: list[str], observations: Json) -> list[str]:
-    """Unique records, and an observation for every record and for no other."""
+    """Unique records, and an observation for every record and for no other, each with
+    exactly one of `output` and `error`, as the run either completed or failed."""
     problems: list[str] = []
     if len(set(ids)) != len(ids):
         problems.append("the identifiers of the records of the dataset are not unique")
+    for record, observation in observations.items():
+        held = _obj(observation)
+        if ("output" in held) == ("error" in held):
+            problems.append(
+                f"the observation of {record!r} has not exactly one of `output` and `error`"
+            )
     if set(observations) != set(ids):
         missing = sorted(set(ids) - set(observations))
         extra = sorted(set(observations) - set(ids))
