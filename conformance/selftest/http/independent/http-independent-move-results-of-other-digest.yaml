@@ -104,16 +104,18 @@ given:
     gateResults:
       - digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         at: '2026-12-01T09:00:00Z'
       - digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
         gate: unit
-        passed: true
+        passRate: 1
         environment: staging
         at: '2026-12-01T09:00:01Z'
       - digest: sha256:27c61c0f0e9f1ee5deef010930609bc60d9eac351bcf7239638a2dcb7aa4b8f4
         gate: evaluation
-        passed: true
+        suites:
+          label-accuracy: true
         environment: prod
         at: '2026-12-01T09:00:02Z'
   requests:

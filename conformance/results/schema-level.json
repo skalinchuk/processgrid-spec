@@ -2477,6 +2477,11 @@
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
+      "id": "http-apply-manifests-static-error-applies-nothing",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "http-apply-manifests-without-manifests",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
@@ -2492,12 +2497,22 @@
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
+      "id": "http-apply-package-static-error-applies-nothing",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "http-apply-package-without-descriptor",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
       "id": "http-call-api-trigger-async",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-held-in-every-environment",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
@@ -2512,7 +2527,17 @@
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
+      "id": "http-call-api-trigger-retry-with-another-callback",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "http-call-api-trigger-streaming",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-call-api-trigger-streaming-outlasts-its-timeout",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
@@ -2543,6 +2568,11 @@
     },
     {
       "id": "http-claim-task-by-someone-not-assigned",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-claim-task-of-a-run-that-has-ended",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
@@ -2582,7 +2612,22 @@
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
+      "id": "http-deliver-webhook-input-not-of-the-input-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "http-deliver-webhook-payload-not-of-its-type",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-retry-reads-the-headers-its-filter-reads",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-deliver-webhook-retry-with-a-bad-signature",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
@@ -2792,6 +2837,16 @@
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
     {
+      "id": "http-move-channel-one-result-two-policies",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-move-channel-policy-checked-when-a-pointer-moves",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
       "id": "http-move-channel-promotes-when-the-gates-pass",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
@@ -2808,6 +2863,11 @@
     },
     {
       "id": "http-move-channel-to-a-draft",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
+    },
+    {
+      "id": "http-move-channel-to-a-missing-version",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `http`: only a host of an engine answers requests to its control API"
     },
@@ -6247,10 +6307,10 @@
     }
   ],
   "totals": {
-    "cases": 1266,
+    "cases": 1278,
     "pass": 91,
     "fail": 0,
-    "skip": 1175,
+    "skip": 1187,
     "error": 0
   }
 }

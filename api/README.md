@@ -33,7 +33,7 @@ A host MUST offer every operation of the contract, at the paths it gives relativ
 
 | Operation | Method and path | What it does |
 | --- | --- | --- |
-| `applyManifests` | `POST /manifests` | Applies manifests: a versioned kind enters the registry as `draft`. |
+| `applyManifests` | `POST /manifests` | Applies manifests after the static gate passes on all of them: a versioned kind enters the registry as `draft`. |
 | `applyPackage` | `POST /packages` | Applies a package as a whole, its descriptor as a version of the kind `Package`. |
 | `validateManifests` | `POST /validate` | Validates manifests statically and changes nothing. |
 | `listVersions` | `GET /versions` | Lists the versions of the registry. |
@@ -59,7 +59,7 @@ A host MUST offer every operation of the contract, at the paths it gives relativ
 
 An operation that records an event in the history of a run MUST record it as the [external event](../semantics/events.md#the-history) of that name, subject to the rules of the history: [E-HIST-7](../semantics/events.md#the-history) on what may be recorded, [E-HIST-8](../semantics/events.md#the-history) on what is checked first and [E-HIST-9](../semantics/events.md#the-history) on who may act on a task. When a rule of the history forbids the event, the host MUST NOT record it and MUST answer with the error the [catalogue](#the-catalogue) gives for it.
 
-The contract carries the operations and the states of the [lifecycle of a version](../docs/versioning.md#lifecycle). What a host does when a version is applied, when a transition is requested and when a channel moves or is rolled back — the conditions it checks, the error it answers with, and what it records — is defined once in [Version lifecycle and promotion](../semantics/host/lifecycle.md): a version applied again with another digest is answered with `409` and [`PGV059`](../docs/validation.md#pgv059), which names the manifest in `source` and points at its `/metadata/version`; a transition the lifecycle does not allow or whose condition does not hold, with `409` and [`PGV061`](../docs/validation.md#pgv061) at `/body/to`; a breaking release, with `409` and [`PGV062`](../docs/validation.md#pgv062) at `/path/version`; a channel pointer that is not allowed, with `409` and [`PGV063`](../docs/validation.md#pgv063) at `/body/version` of a move, or at `/path/channel` of a rollback.
+The contract carries the operations and the states of the [lifecycle of a version](../docs/versioning.md#lifecycle). What a host does when a version is applied — the static gate runs on every manifest of the request, and an error rejects the whole request with `422` ([H-LIFE-1](../semantics/host/lifecycle.md#applying-a-version)) — when a transition is requested and when a channel moves or is rolled back — the conditions it checks, the error it answers with, and what it records — is defined once in [Version lifecycle and promotion](../semantics/host/lifecycle.md): a version applied again with another digest is answered with `409` and [`PGV059`](../docs/validation.md#pgv059), which names the manifest in `source` and points at its `/metadata/version`; a transition the lifecycle does not allow or whose condition does not hold, with `409` and [`PGV061`](../docs/validation.md#pgv061) at `/body/to`; a breaking release, with `409` and [`PGV062`](../docs/validation.md#pgv062) at `/path/version`; a channel pointer that is not allowed, with `409` and [`PGV063`](../docs/validation.md#pgv063) at `/body/version` of a move, or at `/path/channel` of a rollback.
 
 `startRun` resolves the channel once and pins the version it points to, as [Channels](../docs/versioning.md#channels) requires. The `run.started` of such a run has the `trigger` `{type: control-api}`, without a `name`.
 
@@ -67,7 +67,7 @@ The contract carries the operations and the states of the [lifecycle of a versio
 
 Every body is JSON, with the media type `application/json`, except the stream of a `streaming` trigger. Every schema of the contract is JSON Schema 2020-12 (`jsonSchemaDialect`), and refers to the schemas of the specification wherever one exists: a manifest is an [envelope](../schemas/common/envelope.schema.json), a diagnostic is a [diagnostic](../schemas/common/diagnostic.schema.json), an event of a history is an [event](../schemas/semantics/event.schema.json), and identifiers, principals, timestamps, digests and pins are the [shared values of runs](../schemas/common/run.schema.json). Every object is closed unless its description says why it is open.
 
-A host MUST answer with bodies valid against the schemas of the contract, and MUST reject a request whose body or parameters are not valid against them with the status the contract gives — `400` for a parameter of the query, `422` for the body — and with the diagnostics of the [schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation), each at its place in the [request document](#the-request-document). A manifest of a request whose envelope is valid but which is not valid under the schema of its kind is reported in the same way, with its name in `source` and the pointer into the manifest.
+A host MUST answer with bodies valid against the schemas of the contract, and MUST reject a request whose body or parameters are not valid against them with the status the contract gives — `400` for a parameter of the query, `422` for the body — and with the diagnostics of the [schema violation](../docs/diagnostics.md#diagnostics-of-a-schema-violation), each at its place in the [request document](#the-request-document). The text of a parameter of the query is read as the type of its schema where it spells a value of that type ([H-REQ-1](../semantics/host/requests.md#parameters-of-the-query)). A manifest of a request whose envelope is valid but which is not valid under the schema of its kind is reported in the same way, with its name in `source` and the pointer into the manifest.
 
 ## Errors
 
@@ -80,7 +80,7 @@ Every response with a status of `400` or more MUST have the body `Errors` of the
 | `403` | The principal may not do what it asks (`PGA012`), or may not act on the task (`PGA006`). |
 | `404` | Something the path names does not exist (`PGA001`). |
 | `409` | The request contradicts the state of the host: a run that has ended, a task that is not open or has a claimant, a channel without an earlier version, a transition or a pointer that is not allowed, a breaking release, a version applied again with another digest. |
-| `422` | The body violates the contract or a schema it is checked against, a principal does not exist, or an idempotency key is reused for another request. |
+| `422` | The body violates the contract or a schema it is checked against, a manifest of an apply fails the static gate, a principal does not exist, or an idempotency key is reused for another request. |
 
 When a request has several mistakes, a host MAY report each of them; a client MUST NOT rely on the order of the diagnostics.
 
@@ -112,9 +112,10 @@ Authentication is a hook of the host. The contract declares it — the security 
 
 Every operation that changes state takes the header `Idempotency-Key`, a key of at most 255 printable ASCII characters that the client chooses. A client SHOULD send one with every such request it may retry.
 
-- A host MUST remember the key of a request it carried out, together with the operation, the path, the body and the principal, for at least 24 hours.
-- When a request arrives with a key it remembers for the same operation, path, body and principal, the host MUST NOT carry the request out again and MUST answer with the status and the body of its first answer.
-- When a request arrives with a key it remembers for another operation, path, body or principal, the host MUST reject it with `422` and `PGA009` at `/headers/idempotency-key`, and MUST NOT carry it out.
+- A host MUST remember the key of a request it carried out, together with its **identity**: the operation, the path, the body, the principal, and the header fields that change what the operation does — for the endpoints of triggers, those [H-TRIG-38](../semantics/host/triggers.md#retries-of-an-endpoint) names: the `Callback-Url` of a call, and the header fields that the `filter` or the `input` of a webhook trigger reads — for at least 24 hours.
+- A host MUST compare a request with the identity it remembers for its key only after it has authenticated the request, or verified the signature of a webhook delivery; a request that fails either is answered as such, never with a remembered answer.
+- When a request arrives with a key it remembers for the same identity, the host MUST NOT carry the request out again and MUST answer with the status and the body of its first answer.
+- When a request arrives with a key it remembers for another identity, the host MUST reject it with `422` and `PGA009` at `/headers/idempotency-key`, and MUST NOT carry it out.
 - A request without the header is carried out each time it arrives.
 
 The key of a request is not the [idempotency key of an invocation](../semantics/events.md#the-idempotency-key); the two are unrelated.
@@ -155,7 +156,8 @@ A run and a task are read from the history of the run, and are the same on every
 
 - a trigger that the environment does not hold, or of another type: [H-TRIG-6](../semantics/host/triggers.md#api);
 - the input of a call and the modes `sync`, `async` and `streaming`, the callback and the timeout: [H-TRIG-7](../semantics/host/triggers.md#api) to [H-TRIG-12](../semantics/host/triggers.md#api);
-- the signature of a webhook, the order of the checks, the payload and the receipt: [H-TRIG-13](../semantics/host/triggers.md#webhook) to [H-TRIG-18](../semantics/host/triggers.md#webhook).
+- the signature of a webhook, the order of the checks, the payload and the receipt: [H-TRIG-13](../semantics/host/triggers.md#webhook) to [H-TRIG-18](../semantics/host/triggers.md#webhook);
+- what makes a call or a delivery a retry: [H-TRIG-38](../semantics/host/triggers.md#retries-of-an-endpoint).
 
 ## The catalogue
 
@@ -178,10 +180,12 @@ The codes of the area `A` report a request to the control API that a host cannot
 
 The [registry of diagnostic codes](../schemas/common/diagnostic-codes.json) gives the status of each code, and its pointer where the table fixes one, in machine-readable form; a test of the checker keeps the two in step, and the checker requires every diagnostic that an http case expects with a code of this area, whatever matcher it is in, to have that status and that pointer, the severity `error` and no `source` ([the case format](../conformance/README.md#http)).
 
+An action on a task of a run that has ended — `claimTask`, `delegateTask` or `answerTask` — is answered with `PGA003` alone, not with `PGA004` beside it, although the task is not open either ([H-REQ-2](../semantics/host/requests.md#tasks-of-a-run-that-has-ended)).
+
 The other errors of the control API are reported with the codes of the rules they break: the areas `S` for a schema violation and `V` for `PGV059`, `PGV061`, `PGV062` and `PGV063`.
 
 ## Conformance and checks
 
 The conformance suite tests the contract with cases of the type [`http`](../conformance/README.md#http), in [`conformance/cases/http/`](../conformance/cases/http): each gives the state of a host and a sequence of requests, and expects the response to each. Every operation has at least one case that succeeds, with a `2xx` response to it, and one that fails, with a `4xx` or `5xx` response to it, which `pgspec generate` checks; a request marked as outside the contract never counts as one that succeeds; [`COVERAGE.md`](../conformance/COVERAGE.md#operations-of-the-control-api) lists the cases of each operation.
 
-`uv run --project tools pgspec api` checks the contract and the cases ([tools/README.md](../tools/README.md#the-control-api)): the contract is OpenAPI 3.1.1, every `$ref` of it resolves inside the specification, and every operation has an `operationId`, a success response and an error response with the error body; every request of a case is an operation of the contract and validates against it — its parameters of the path and the query, its header fields against the header parameters the operation declares, except the signature header that the addressed webhook trigger names, and its body — except at the one part a request marked as outside the contract names, and every expected response agrees with the response the operation declares, as [the case format](../conformance/README.md#http) requires, with each code of the area `A` under the status and at the pointer the catalogue gives it.
+`uv run --project tools pgspec api` checks the contract and the cases ([tools/README.md](../tools/README.md#the-control-api)): the contract is OpenAPI 3.1.1, every `$ref` of it resolves inside the specification, and every operation has an `operationId`, a success response and an error response with the error body; every request of a case is an operation of the contract and validates against it — its parameters of the path and the query, its header fields against the header parameters the operation declares, except the header fields that the addressed webhook trigger reads — its signature header, and those its `filter` or its `input` reads — and its body — except at the one part a request marked as outside the contract names, and every expected response agrees with the response the operation declares, as [the case format](../conformance/README.md#http) requires, with each code of the area `A` under the status and at the pointer the catalogue gives it.

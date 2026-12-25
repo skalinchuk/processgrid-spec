@@ -330,7 +330,7 @@ Every version of a versioned kind in a registry is in exactly one of six states.
 
 What each state allows:
 
-- A [channel](#channels) of an environment MAY point only to a version that [satisfies the policy](manifests/policy.md#promotion) of that environment and that is `released` or `deprecated`. In an environment whose policy [allows unreleased versions](manifests/policy.md#the-manifest), it MAY also point to a `verified` version, so that a version can be tried before it is released.
+- A [channel](#channels) of an environment MAY be moved only to a version that [satisfies the policy](manifests/policy.md#promotion) of that environment and that is `released` or `deprecated`. In an environment whose policy [allows unreleased versions](manifests/policy.md#the-manifest), it MAY also be moved to a `verified` version, so that a version can be tried before it is released. These conditions are checked when the pointer moves, not while it stands: a pointer whose version no longer satisfies a policy that was tightened after the move stays where it is ([H-GATE-6](../semantics/host/lifecycle.md#promotion)).
 - A channel that points to a `deprecated` version is reported as a warning.
 
 **Records.** A host records every transition, with the two states, when, who made it, the gate results it relies on and the reason ([H-LIFE-11](../semantics/host/lifecycle.md#transitions)). The exchange format of these records is not yet part of this specification.
@@ -342,7 +342,8 @@ A **channel** is a named pointer from a process or an agent to one of its versio
 - A caller targets a channel, never a version: a [trigger](manifests/trigger.md#target) names a process and a channel, and the [baseline](manifests/eval-suite.md#baseline) of an evaluation names a channel.
 - When a run starts through a channel, the engine MUST resolve the pointer once, at the start, and MUST pin the version it points to by its digest, together with the digest of every manifest that version refers to, as its lockfile resolves them. The run keeps these pins to its end.
 - A pointer moves when the environment is applied with another version for it. Moving it changes the version that later runs start with; a run that has already started keeps its version ([H-LIFE-12](../semantics/host/lifecycle.md#runs-keep-their-versions)). A move is recorded as [H-GATE-4](../semantics/host/lifecycle.md#promotion) says.
-- A **rollback** is moving a pointer back to an earlier version. It is an ordinary move, under the same conditions as any other ([H-GATE-5](../semantics/host/lifecycle.md#promotion)): the earlier version is not retired, and its gate results satisfy the policy of the environment.
+- A **rollback** is moving a pointer back to an earlier version. It is an ordinary move, under the same conditions as any other, checked when the rollback is asked for ([H-GATE-5](../semantics/host/lifecycle.md#promotion)): the earlier version is not retired, and its gate results satisfy the policy of the environment.
+- Applying the environment with the version a pointer already points to is not a move, and checks nothing about it ([H-GATE-6](../semantics/host/lifecycle.md#promotion)).
 - A pointer that is removed makes every later start through it fail. A version that a pointer points to cannot be retired.
 
 ## Static rules

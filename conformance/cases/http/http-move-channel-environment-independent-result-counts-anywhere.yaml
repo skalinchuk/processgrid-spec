@@ -492,68 +492,78 @@ given:
     gateResults:
       - digest: sha256:2fcad9eee56e3d5afe0de1bc22d2cc97c768b52293b956f23be365fb02271ed1
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:2fcad9eee56e3d5afe0de1bc22d2cc97c768b52293b956f23be365fb02271ed1
         gate: unit
-        passed: true
+        passRate: 1
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:2fcad9eee56e3d5afe0de1bc22d2cc97c768b52293b956f23be365fb02271ed1
         gate: evaluation
-        passed: true
+        suites:
+          intake-accuracy: true
         environment: prod
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b
         gate: unit
-        passed: true
+        passRate: 1
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:e7a969aeb8aeeaf542f8f021020640c7a568c578d02f4c694b0c5ad53b80021b
         gate: evaluation
-        passed: true
+        suites:
+          intake-accuracy: true
         environment: prod
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
         gate: unit
-        passed: true
+        passRate: 1
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
         gate: evaluation
-        passed: true
+        suites:
+          intake-accuracy: true
         environment: prod
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:22e6132238baada5fdb942e195e61dabde1638bd19956209c7dbf35b53f095a8
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:22e6132238baada5fdb942e195e61dabde1638bd19956209c7dbf35b53f095a8
         gate: unit
-        passed: true
+        passRate: 1
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:628e924515d4e3536fac4f18bfc48c9a08a72b1aa187353e0219ded0e608b873
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:45fda030033baa896fe6459b3cd7bc67311a162c266470022e266f156dac009c
         gate: static
-        passed: true
+        errors: 0
+        warnings: 0
         environment: staging
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:45fda030033baa896fe6459b3cd7bc67311a162c266470022e266f156dac009c
         gate: unit
-        passed: true
+        passRate: 1
         environment: staging
         at: '2026-02-20T10:00:00Z'
       - digest: sha256:45fda030033baa896fe6459b3cd7bc67311a162c266470022e266f156dac009c
         gate: evaluation
-        passed: true
+        suites:
+          intake-accuracy: true
         environment: prod
         at: '2026-02-20T10:00:00Z'
   runs:

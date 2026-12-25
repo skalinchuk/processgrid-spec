@@ -9,6 +9,7 @@ This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL 
 - [Firing and the run it starts](#firing-and-the-run-it-starts)
 - [`api`](#api)
 - [`webhook`](#webhook)
+- [Retries of an endpoint](#retries-of-an-endpoint)
 - [`schedule`](#schedule)
 - [`event`](#event)
 - [`condition`](#condition)
@@ -23,7 +24,9 @@ A trigger **fires** when its source produces an occurrence: a call or a request 
 
 **H-TRIG-1. Enabled.** A trigger is **enabled** in an environment from the moment the host holds its manifest in that environment until the host removes it or replaces it with a manifest of other content. A host MUST NOT fire a trigger that is not enabled. A replaced trigger is a new trigger: its schedule, its arming and the messages it remembers start afresh.
 
-**H-TRIG-2. One firing, one run.** When an enabled trigger fires, the host MUST evaluate its `filter`, when it has one, over the context, and MUST start exactly one run of the process that `target.process` names, through the channel that `target.channel` names, in the environment that holds the trigger. When the filter is `false`, or its evaluation fails, the host MUST start no run for that firing.
+**H-TRIG-39. The environments of a trigger.** A `Trigger` manifest names no environment. A host MUST hold every `Trigger` manifest it holds in every environment it holds, so that its endpoint is reached, and its run started, through any of them: the run is started in the environment of the request, through the channel `target.channel` of that environment.
+
+**H-TRIG-2. One firing, one run.** When an enabled trigger fires, the host MUST evaluate its `filter`, when it has one, over the context, and then the input of the run ([H-TRIG-4](#firing-and-the-run-it-starts)). When the filter, if any, is `true` and the input evaluates to a value of the input type of the process, the host MUST start exactly one run of the process that `target.process` names, through the channel that `target.channel` names, in the environment that holds the trigger. Otherwise — the filter is `false` or its evaluation fails, or the input fails or is not of the input type — the host MUST start no run for that firing.
 
 **H-TRIG-3. The record of the trigger.** The `run.started` of a run that a trigger started MUST record, in `trigger`, the `name` of the trigger manifest, its `type`, and the context of the firing as `context`.
 
@@ -43,11 +46,11 @@ The endpoint of an `api` trigger is the operation [`callApiTrigger`](../../api/R
 
 **H-TRIG-9. `async`.** A call to a trigger of the mode `async` MUST be answered at once with `202` and the run, as `listRuns` gives it.
 
-**H-TRIG-10. The callback.** When a call that is answered with `202` has the header `Callback-Url`, the host MUST post the run, as `getRun` gives it, to that URL once the run has ended. A host SHOULD try again when the post fails, and MUST NOT post the run more than once after one of the posts has been answered with a status below `300`.
+**H-TRIG-10. The callback.** The header `Callback-Url` of a call is an absolute URL of the scheme `https`, as the contract requires. A host MAY restrict by a delivery policy of its own the URLs it posts to; a call whose callback that policy does not admit MUST be answered with `403` and [`PGA012`](../../api/README.md#pga012), and MUST start no run. When a call that is answered with `202` has the header `Callback-Url`, the host MUST post the run, as `getRun` gives it, to that URL once the run has ended. A host SHOULD try again when the post fails, and MUST NOT post the run more than once after one of the posts has been answered with a status below `300`.
 
-**H-TRIG-11. `streaming`.** A call to a trigger of the mode `streaming` MUST be answered with `200` and the media type `text/event-stream`: a stream of server-sent events in which each event of the history of the run, from `run.started` on and in the order of `sequence`, is one server-sent event whose name is the `type` of the event and whose data is the event as JSON. The stream MUST end after the final event of the run.
+**H-TRIG-11. `streaming`.** A call to a trigger of the mode `streaming` MUST be answered with `200` and the media type `text/event-stream`: a stream of server-sent events in which each event of the history of the run, from `run.started` on and in the order of `sequence`, is one server-sent event whose name is the `type` of the event and whose data is the event as JSON. The host MUST send the status and the first event no later than when it records `run.started`, and the stream MUST end after the final event of the run. Once the host has sent the status `200`, the stream MUST go on in this way to the final event of the run, however long the run lasts: the `timeout` of the trigger no longer applies to the call ([H-TRIG-12](#api)).
 
-**H-TRIG-12. The timeout.** A call to a trigger of the mode `sync` or `streaming` that is still open when the `timeout` of the trigger has passed since it arrived MUST be answered as a call of the mode `async` is ([H-TRIG-9](#api)), with `202`. The run continues.
+**H-TRIG-12. The timeout.** A call to a trigger of the mode `sync` that is still open when the `timeout` of the trigger has passed since it arrived MUST be answered as a call of the mode `async` is ([H-TRIG-9](#api)), with `202`. A call to a trigger of the mode `streaming` MUST be answered so only when the host has sent no status for it when the `timeout` passes; a host MUST NOT send a second status for a call. In both modes the run continues.
 
 ## `webhook`
 
@@ -68,7 +71,13 @@ A request that does not verify MUST be answered with `401` and [`PGA010`](../../
 
 **H-TRIG-17. The payload.** A verified request whose body does not have the `payload` type of the trigger MUST be rejected with `422` and the diagnostics of the [schema violation](../../docs/diagnostics.md#diagnostics-of-a-schema-violation) at `/body/...`, and MUST start no run.
 
-**H-TRIG-18. The receipt.** A verified request whose body has the `payload` type MUST be answered with `202` and the receipt `{started: true, runId}` when it started a run by [H-TRIG-2](#firing-and-the-run-it-starts), and `{started: false}` when the filter of the trigger was `false` or its evaluation failed.
+**H-TRIG-18. The receipt.** A verified request whose body has the `payload` type MUST be answered with `202` and a receipt: `{started: true, runId}` when it started a run by [H-TRIG-2](#firing-and-the-run-it-starts), and `{started: false}`, without `runId`, when it started none — because the filter of the trigger was `false` or its evaluation failed, or because the `input` of the trigger failed to evaluate or gave a value that does not have the input type of the process ([H-TRIG-4](#firing-and-the-run-it-starts)). A receipt has `runId` exactly when `started` is `true`.
+
+## Retries of an endpoint
+
+A client that may not receive the answer to a call or a delivery sends it again with the same `Idempotency-Key` ([Idempotency](../../api/README.md#idempotency)). What a host remembers with the key, and so what makes a request a retry, includes what the endpoint reads beyond the path, the body and the principal.
+
+**H-TRIG-38. The identity of a retry.** For `callApiTrigger`, the request that a host remembers with an idempotency key MUST include, beside the operation, the path, the body and the principal, the value of the header `Callback-Url`, or its absence. For `deliverWebhook`, which has no principal, it MUST include the trigger, the body, and the value, or the absence, of every header field that the `filter` or the `input` of the trigger reads: a field that an expression reads as `trigger.headers.<name>` or `trigger.headers["<name>"]`, and every field of the request when an expression reads `trigger.headers` in any other way. A request whose key the host remembers with another identity MUST be rejected with `422` and [`PGA009`](../../api/README.md#pga009), and MUST start no run. The host MUST decide whether a request is a retry only after it has authenticated a call, or verified the signature of a delivery ([H-TRIG-13](#webhook)): a delivery that does not verify MUST be answered with `401` and `PGA010` whatever key it has, and MUST NOT be answered with the answer remembered for its key.
 
 ## `schedule`
 
@@ -172,7 +181,7 @@ The conformance suite tests a host with cases of the type [`http`](../../conform
 <!-- engine-tested -->
 | Rule | Why no request shows it |
 | --- | --- |
-| `H-TRIG-1` | The control API does not say in which environment a trigger applied through it is held, nor how one is removed, so no case can enable or disable a trigger in the middle of its requests. |
+| `H-TRIG-1` | The control API has no operation that removes a trigger, so no case can disable a trigger in the middle of its requests, and a trigger is enabled from the start of every case that gives it. |
 | `H-TRIG-5` | The firings that wait, queued and caught-up firings, come from schedules, which no request drives. |
 | `H-TRIG-10` | The host posts the run to a URL that a runner would have to receive; a case never names a network address. |
 | `H-TRIG-14` | The time a host takes to compare is not part of a response. |

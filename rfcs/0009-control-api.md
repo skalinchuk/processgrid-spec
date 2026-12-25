@@ -70,13 +70,17 @@ Nothing that exists changes meaning: the contract adds a directory, a code area 
 
 ## Security and privacy
 
-The contract lets a client change the registry, move channels, start and cancel runs and answer tasks. Who may do which is the host's decision, behind the authentication hook; the contract only requires that every request be authenticated as a principal and that the rules of the history on tasks hold whatever the host allows. Webhook endpoints are not behind the hook and rely on the signature of their trigger, which a host verifies before it reads the body. Secrets are never part of a body: an environment names them. Idempotency keys are remembered with the request they belong to, so that a key cannot replay another principal's request.
+The contract lets a client change the registry, move channels, start and cancel runs and answer tasks. Who may do which is the host's decision, behind the authentication hook; the contract only requires that every request be authenticated as a principal and that the rules of the history on tasks hold whatever the host allows. Webhook endpoints are not behind the hook and rely on the signature of their trigger, which a host verifies before it reads the body. Secrets are never part of a body: an environment names them. Idempotency keys are remembered with the identity of the request they belong to — its operation, path, body and principal, and the header fields that change what it does, such as the callback of a trigger call or the header fields a webhook's filter or input reads — so that a key cannot replay another principal's request, nor a request whose effects differ; a request is compared with the remembered one only after it is authenticated or its signature verifies, so that a retry with a bad signature is never answered with a replay. A callback is an absolute `https` URL that the host's delivery policy admits.
 
 ## Unresolved questions
 
 - Whether conformance to a version that contains `http` cases is claimed by an engine used as a library, which has no HTTP interface, or only by a host. Today every active case counts toward a claim.
 - The conditions of the transitions of the lifecycle and the record of a transition as the API exposes it, left to the chapter on hosts.
 - How a host lists triggers and environments, and whether the contract should cover the evaluation suites.
+- The code of a cursor that the host did not give or no longer accepts. [Pagination](../api/README.md#pagination) fixes `400` at `/query/cursor`, not the code. Proposed: a new code of the area `A`, "Cursor is not accepted", with that status and pointer. No case asserts a code for it.
+- The state of a run in the answer that starts it — `startRun`, or a call of an `async` trigger — when the run ends at once. Proposed: the state the history has when the host writes the answer, which may be `running` or a final state; a client that needs the result reads it with `getRun`. Every case that asserts the state starts a run that waits for a person.
+- Where the warning `PGV064` of a pointer to a deprecated version goes in the answer of `moveChannel` and `rollBackChannel`, whose body `Channel` has no member for diagnostics. Proposed: a member `diagnostics` of severity `warning` and `info` in that answer, as in the result of an apply. No case moves a channel to a deprecated version.
+- The pin of a process that belongs to no package. `applyManifests` admits such a process, but the pin of the process of a run requires `package`. Proposed: a pin without `package` for a version applied without one. No case starts a run of such a version.
 
 ## Decision
 

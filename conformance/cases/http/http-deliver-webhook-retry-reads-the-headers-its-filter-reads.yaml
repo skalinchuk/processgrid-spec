@@ -1,0 +1,418 @@
+formatVersion: 1
+id: http-deliver-webhook-retry-reads-the-headers-its-filter-reads
+type: http
+title: A retried delivery is the same only with the header fields its filter reads
+description: 'The filter of the unsigned trigger lims-notify reads the header field x-lims-event and starts a run only for sample.received. A delivery with the key lims-delivery-1 starts a run, and the same delivery again is a retry, answered as the first was, starting nothing. The same key and body with x-lims-event sample.updated is another request, because a header field the filter reads is part of what the host remembers with the key: it is rejected with PGA009. Sent with a key of its own, that delivery is verified and its filter is false, so it starts no run, and the host holds one run.'
+tags:
+  - triggers
+  - webhooks
+  - idempotency
+rules:
+  - H-TRIG-2
+  - H-TRIG-18
+  - H-TRIG-38
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        principals:
+          - user:avery.lab
+          - user:casey.lab
+          - user:robin.lab
+        channels:
+          processes:
+            sample-intake:
+              stable: 1.1.0
+              canary: 1.1.0
+            quick-label:
+              stable: 1.0.0
+    triggers/intake-async.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: intake-async
+      spec:
+        type: api
+        target:
+          process: sample-intake
+          channel: stable
+        mode: async
+    triggers/label-sync.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-sync
+      spec:
+        type: api
+        target:
+          process: quick-label
+          channel: stable
+        mode: sync
+    triggers/label-stream.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: label-stream
+      spec:
+        type: api
+        target:
+          process: quick-label
+          channel: stable
+        mode: streaming
+    triggers/courier-delivery.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: courier-delivery
+      spec:
+        type: webhook
+        target:
+          process: sample-intake
+          channel: stable
+        signature:
+          scheme: hmac
+          algorithm: sha256
+          header: X-Courier-Signature
+          encoding: hex
+          prefix: sha256=
+          secret:
+            secret: courier/webhook-key
+        payload:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        input:
+          sampleId: ${ trigger.payload.sampleId }
+    triggers/lims-notify.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Trigger
+      metadata:
+        name: lims-notify
+      spec:
+        type: webhook
+        target:
+          process: sample-intake
+          channel: stable
+        signature:
+          scheme: none
+        payload:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        filter: ${ trigger.headers["x-lims-event"] == "sample.received" }
+        input:
+          sampleId: ${ trigger.payload.sampleId }
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: released
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: sample-intake
+            version: 1.2.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                approved:
+                  type: boolean
+              required:
+                - approved
+              additionalProperties: false
+            start: review
+            steps:
+              review:
+                kind: human
+                title: Review sample ${ input.sampleId }
+                form:
+                  type: object
+                  properties:
+                    approved:
+                      type: boolean
+                  required:
+                    - approved
+                  additionalProperties: false
+                assignees:
+                  - user:avery.lab
+                  - user:robin.lab
+                next: done
+              done:
+                kind: end
+                output:
+                  approved: ${ steps.review.output.approved }
+        state: draft
+        package: lab
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: quick-label
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                labelId:
+                  type: string
+              required:
+                - labelId
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  labelId: ${ input.sampleId }
+        state: released
+        package: lab
+    channelMoves:
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: stable
+        to: 1.0.0
+        at: '2026-03-01T08:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: stable
+        from: 1.0.0
+        to: 1.1.0
+        at: '2026-03-01T12:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: sample-intake
+        channel: canary
+        to: 1.1.0
+        at: '2026-03-01T12:00:00Z'
+        by: user:casey.lab
+      - environment: staging
+        kind: process
+        name: quick-label
+        channel: stable
+        to: 1.0.0
+        at: '2026-03-01T08:00:00Z'
+        by: user:casey.lab
+  requests:
+    - method: POST
+      path: /environments/staging/webhooks/lims-notify
+      headers:
+        idempotency-key: lims-delivery-1
+        x-lims-event: sample.received
+      body:
+        sampleId: S-000420
+    - method: POST
+      path: /environments/staging/webhooks/lims-notify
+      headers:
+        idempotency-key: lims-delivery-1
+        x-lims-event: sample.received
+      body:
+        sampleId: S-000420
+    - method: POST
+      path: /environments/staging/webhooks/lims-notify
+      headers:
+        idempotency-key: lims-delivery-1
+        x-lims-event: sample.updated
+      body:
+        sampleId: S-000420
+    - method: POST
+      path: /environments/staging/webhooks/lims-notify
+      headers:
+        idempotency-key: lims-delivery-2
+        x-lims-event: sample.updated
+      body:
+        sampleId: S-000420
+    - method: GET
+      path: /runs
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 202
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            started:
+              const: true
+            runId:
+              type: string
+          required:
+            - started
+            - runId
+        example:
+          started: true
+          runId: run-0101
+    - status: 202
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            started:
+              const: true
+            runId:
+              type: string
+          required:
+            - started
+            - runId
+        example:
+          started: true
+          runId: run-0101
+    - status: 422
+      body:
+        match: diagnostics
+        diagnostics:
+          - code: PGA009
+            pointer: /headers/idempotency-key
+            severity: error
+    - status: 202
+      body:
+        match: equal
+        value:
+          started: false
+    - status: 200
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            items:
+              type: array
+              minItems: 1
+              maxItems: 1
+          required:
+            - items
+        example:
+          items:
+            - runId: run-0101
+              process:
+                package: lab
+                name: sample-intake
+                version: 1.1.0
+                digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+              state: running
+              environment: staging
+              startedAt: '2026-03-01T12:00:00Z'

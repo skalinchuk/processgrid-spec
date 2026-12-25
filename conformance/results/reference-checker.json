@@ -2477,6 +2477,11 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-apply-manifests-static-error-applies-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-apply-manifests-without-manifests",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2492,12 +2497,22 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-apply-package-static-error-applies-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-apply-package-without-descriptor",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
       "id": "http-call-api-trigger-async",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-call-api-trigger-held-in-every-environment",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2512,7 +2527,17 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-call-api-trigger-retry-with-another-callback",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-call-api-trigger-streaming",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-call-api-trigger-streaming-outlasts-its-timeout",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2543,6 +2568,11 @@
     },
     {
       "id": "http-claim-task-by-someone-not-assigned",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-claim-task-of-a-run-that-has-ended",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2582,7 +2612,22 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-deliver-webhook-input-not-of-the-input-type",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-deliver-webhook-payload-not-of-its-type",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-retry-reads-the-headers-its-filter-reads",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-deliver-webhook-retry-with-a-bad-signature",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -2792,6 +2837,16 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-move-channel-one-result-two-policies",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-policy-checked-when-a-pointer-moves",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-move-channel-promotes-when-the-gates-pass",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
@@ -2808,6 +2863,11 @@
     },
     {
       "id": "http-move-channel-to-a-draft",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-to-a-missing-version",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -5928,10 +5988,10 @@
     }
   ],
   "totals": {
-    "cases": 1266,
+    "cases": 1278,
     "pass": 410,
     "fail": 0,
-    "skip": 856,
+    "skip": 868,
     "error": 0
   }
 }

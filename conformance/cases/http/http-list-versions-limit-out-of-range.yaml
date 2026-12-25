@@ -2,9 +2,11 @@ formatVersion: 1
 id: http-list-versions-limit-out-of-range
 type: http
 title: A limit below 1 is rejected
-description: The parameter limit is 0. The request is rejected with the diagnostic of the schema violation at the parameter of the query.
+description: The parameter limit is 0. The request is rejected with the diagnostic of the schema violation at the parameter of the query. A parameter of the query is read as the type of its schema when its text spells one, so 0 is the integer 0, below the minimum (H-REQ-1).
 tags:
   - pagination
+rules:
+  - H-REQ-1
 given:
   manifests:
     environments/staging.yaml:
