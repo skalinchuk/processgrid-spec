@@ -25,6 +25,7 @@ from pgspec.api import (
     Contract,
     Operation,
     dereferenced,
+    request_segments,
 )
 from pgspec.config import DATA_SUFFIXES
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
@@ -71,7 +72,7 @@ def _parameter_problems(
     problems: list[_Problem] = []
     split = urlsplit(request_path)
     template = operation.segments()
-    given = split.path.strip("/").split("/")
+    given = request_segments(request_path) or []
     values: dict[tuple[str, str], str] = {}
     for part, segment in zip(template, given, strict=False):
         if part.startswith("{") and part.endswith("}"):
@@ -97,6 +98,13 @@ def _parameter_problems(
         for problem in contract.errors(pointer, _parameter_value(schema, value)):
             message = f"the {place} parameter {name!r} of {operation.operation_id}: {problem}"
             problems.append(_Problem(at, message, where))
+    for (place, name), parameter in declared.items():
+        # Every required parameter is compared with what the request supplies, not only the
+        # ones it supplies: an omitted one is a violation at its place in the request document.
+        required = place in ("path", "query") and parameter.get("required") is True
+        if required and (place, name) not in values:
+            message = f"{operation.operation_id} requires the {place} parameter {name!r}"
+            problems.append(_Problem(_request_pointer(place, name), message, where))
     return problems
 
 
@@ -187,7 +195,7 @@ def _signature_headers(given: JsonValue) -> dict[str, set[str]]:
 
 def _addressed_trigger(operation: Operation, request_path: str) -> str | None:
     """The trigger a request names in its path, when its operation takes one."""
-    given = urlsplit(request_path).path.strip("/").split("/")
+    given = request_segments(request_path) or []
     for part, segment in zip(operation.segments(), given, strict=False):
         if part == "{trigger}":
             return unquote(segment)

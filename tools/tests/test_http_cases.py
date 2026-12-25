@@ -143,6 +143,19 @@ def invalid_path_parameter(case: Case) -> None:
     first_request(case)["path"] = "/versions/process/sample-intake/one/transitions"
 
 
+def path_with_an_authority(case: Case) -> None:
+    # `//other/runs` names the host `other`; it is not the path `/runs` of the base URL.
+    first_request(case)["path"] = "//other/runs"
+
+
+def path_with_a_trailing_slash(case: Case) -> None:
+    first_request(case)["path"] = "/runs/"
+
+
+def path_with_an_empty_segment(case: Case) -> None:
+    first_request(case)["path"] = "/versions/process//1.0.0"
+
+
 def unknown_query_parameter(case: Case) -> None:
     first_request(case)["path"] = "/versions?fictional=1"
 
@@ -293,6 +306,9 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("transition-version-deprecates-a-released-version", fewer_responses, ["PGC013"]),
     ("get-version", body_for_an_operation_without_one, ["PGC012"]),
     ("list-versions-in-order", unknown_query_parameter, ["PGC012"]),
+    ("list-runs-in-order", path_with_an_authority, ["PGC011"]),
+    ("list-runs-in-order", path_with_a_trailing_slash, ["PGC011"]),
+    ("get-version", path_with_an_empty_segment, ["PGC011"]),
     ("list-versions-in-order", invalid_query_parameter, ["PGC012"]),
     ("get-version", equal_body_of_an_error, ["PGC013"]),
     ("get-version", diagnostics_of_a_success, ["PGC013"]),
@@ -329,6 +345,44 @@ def test_a_header_the_operation_requires_is_missing(contract: Contract) -> None:
     found = codes_of(requiring, case)
     print(f"{len(found)} findings for a missing required header")  # noqa: T201 - the count
     assert found == ["PGC012"]
+
+
+def requiring_the_limit(contract: Contract) -> Contract:
+    """A copy of the contract in which the query parameter `limit` is required."""
+    requiring = copy.deepcopy(contract)
+    parameters = cast("dict[str, Any]", requiring.document["components"])["parameters"]
+    parameters["Limit"]["required"] = True
+    requiring.operations = operations_of(requiring.document)
+    requiring._registry = None  # pyright: ignore[reportPrivateUsage]
+    return requiring
+
+
+def test_a_required_query_parameter_that_is_omitted_is_reported(contract: Contract) -> None:
+    requiring = requiring_the_limit(contract)
+    case = committed("list-versions-in-order")
+    assert codes_of(contract, case) == []
+    found = codes_of(requiring, case)
+    print(f"{len(found)} findings for an omitted required query parameter")  # noqa: T201
+    assert found == ["PGC012"]
+    first_request(case)["path"] = "/versions?limit=2"
+    assert codes_of(requiring, case) == []
+
+
+def test_an_omitted_required_parameter_marked_outside_the_contract_is_expected(
+    contract: Contract,
+) -> None:
+    requiring = requiring_the_limit(contract)
+    case = committed("list-versions-in-order")
+    first_request(case)["outsideContract"] = "/query/limit"
+    case["expect"]["responses"][0] = {
+        "status": 400,
+        "body": {"match": "diagnostics", "diagnostics": [{"code": "PGS001", "pointer": "/query"}]},
+    }
+    found = codes_of(requiring, case)
+    print(f"{len(found)} findings for an omitted parameter marked outside the contract")  # noqa: T201
+    assert found == []
+    # The same mark on a contract that does not require it names a part that validates.
+    assert codes_of(contract, case) == ["PGC012"]
 
 
 def test_a_case_is_checked_against_a_path_item_the_contract_refers_to(contract: Contract) -> None:

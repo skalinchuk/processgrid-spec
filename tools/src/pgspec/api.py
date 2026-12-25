@@ -107,8 +107,14 @@ class Contract:
         )
 
     def match(self, method: str, path: str) -> Operation | None:
-        """Return the operation a request of ``method`` to ``path`` addresses."""
-        segments = urlsplit(path).path.strip("/").split("/")
+        """Return the operation a request of ``method`` to ``path`` addresses.
+
+        A path that is not relative to the base URL of the host, by `request_segments`,
+        addresses no operation.
+        """
+        segments = request_segments(path)
+        if segments is None:
+            return None
         for operation in self.operations:
             if operation.method != method.lower():
                 continue
@@ -163,6 +169,21 @@ class Contract:
             return list(validator.iter_errors(cast("Any", instance)))
         except Unresolvable as error:
             return f"unresolvable reference: {error}"
+
+
+def request_segments(target: str) -> list[str] | None:
+    """The segments of the path of a request, or ``None`` when it addresses no operation.
+
+    The path of a request is relative to the base URL of the host: it has no scheme and no
+    authority, so `//other/runs` names another host and not `/runs`; and its segments are
+    kept as they are written, so an empty segment, as in `/runs/` or `/a//b`, is never
+    dropped to make the path match a template.
+    """
+    split = urlsplit(target)
+    if split.scheme or split.netloc or not split.path.startswith("/"):
+        return None
+    segments = split.path[1:].split("/")
+    return None if "" in segments else segments
 
 
 def _mapping(value: JsonValue) -> dict[str, JsonValue]:
