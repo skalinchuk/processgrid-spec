@@ -82,7 +82,7 @@ A gate result records the gate, whether it passed, the values it measured agains
 
 **Promotion** is pointing a [channel](../versioning.md#channels) of an environment at a version. A version **satisfies** the policy of an environment when it has a passing result, at the thresholds of the policy, for every gate the policy requires. A result obtained in another environment counts only for the gates whose result does not depend on the environment: `static`, `unit`, `simulation` and `security`. A result of the `evaluation`, `performance` or `drift` gate counts only in the environment it was obtained in, because it depends on the connections and the runs of that environment. An environment to which no policy applies requires no gate, and every `validated` version satisfies it.
 
-That a channel points only to a version that satisfies the policy of its environment, and the lifecycle states a version must be in, widened by `allowUnreleased`, are required in [Lifecycle](../versioning.md#lifecycle).
+That a channel is moved only to a version that satisfies the policy of its environment, and the lifecycle states a version must be in, widened by `allowUnreleased`, are required in [Lifecycle](../versioning.md#lifecycle). They are checked when a pointer moves, so that tightening a policy leaves the pointers that stand where they are ([H-GATE-6](../../semantics/host/lifecycle.md#promotion)).
 
 ## Static rules
 
