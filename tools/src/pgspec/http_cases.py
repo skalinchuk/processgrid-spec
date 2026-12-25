@@ -838,7 +838,7 @@ def _gate_result_findings(path: str, given: JsonValue) -> list[Finding]:
     if not isinstance(registry, dict):
         return []
     results = _objects(registry.get("gateResults"))
-    digests = _version_digests(registry) if results else set()
+    digests: set[str] = _version_digests(registry) if results else set()
     findings: list[Finding] = []
     for index, result in enumerate(results):
         digest = result.get("digest")

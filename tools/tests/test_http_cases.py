@@ -993,27 +993,27 @@ def test_the_report_writes_the_reason_of_each_code_without_a_case() -> None:
     assert "not covered yet" not in report
 
 
-@pytest.mark.parametrize(
-    ("spec", "expected"),
-    [
-        ({"filter": '${ trigger.headers["X-Lims-Event"] == "a" }'}, {"x-lims-event"}),
-        ({"filter": "${ trigger.headers['x-one'] == trigger.headers.x_two }"}, {"x-one", "x_two"}),
-        ({"input": {"event": {"name": "${ trigger.headers.source }"}}}, {"source"}),
-        ({"input": ["${ trigger . headers [ 'x-spaced' ] }"]}, {"x-spaced"}),
-        ({"filter": '${ "x-a" in trigger.headers }'}, {ANY_HEADER}),
-        ({"filter": "${ trigger.headers.size() > 0 }"}, {ANY_HEADER}),
-        ({"input": {"all": "${ trigger.headers }"}}, {ANY_HEADER}),
-        (
-            {"filter": '${ trigger.headers.x_a == "1" && trigger.headers.exists(h, true) }'},
-            {"x_a", ANY_HEADER},
-        ),
-        (
-            {"filter": "${ trigger.payload.urgent }", "input": {"id": "${ trigger.payload.id }"}},
-            set(),
-        ),
-        ({}, set()),
-    ],
-)
+HEADER_READINGS: list[tuple[dict[str, Any], set[str]]] = [
+    ({"filter": '${ trigger.headers["X-Lims-Event"] == "a" }'}, {"x-lims-event"}),
+    ({"filter": "${ trigger.headers['x-one'] == trigger.headers.x_two }"}, {"x-one", "x_two"}),
+    ({"input": {"event": {"name": "${ trigger.headers.source }"}}}, {"source"}),
+    ({"input": ["${ trigger . headers [ 'x-spaced' ] }"]}, {"x-spaced"}),
+    ({"filter": '${ "x-a" in trigger.headers }'}, {ANY_HEADER}),
+    ({"filter": "${ trigger.headers.size() > 0 }"}, {ANY_HEADER}),
+    ({"input": {"all": "${ trigger.headers }"}}, {ANY_HEADER}),
+    (
+        {"filter": '${ trigger.headers.x_a == "1" && trigger.headers.exists(h, true) }'},
+        {"x_a", ANY_HEADER},
+    ),
+    (
+        {"filter": "${ trigger.payload.urgent }", "input": {"id": "${ trigger.payload.id }"}},
+        set(),
+    ),
+    ({}, set()),
+]
+
+
+@pytest.mark.parametrize(("spec", "expected"), HEADER_READINGS)
 def test_the_header_fields_a_webhook_trigger_reads(
     spec: dict[str, Any], expected: set[str]
 ) -> None:
