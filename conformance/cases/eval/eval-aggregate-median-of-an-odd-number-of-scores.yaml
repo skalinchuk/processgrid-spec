@@ -1,0 +1,293 @@
+formatVersion: 1
+id: eval-aggregate-median-of-an-odd-number-of-scores
+type: eval
+title: "The median of an odd number of scores is the middle one, not the mean"
+description: "Two metrics score five records alike, 0.3, 1, 0.1, 0.7 and 0.5, and both have the threshold 0.51. With `median` the score is the middle score in ascending order, the third of 0.1, 0.3, 0.5, 0.7 and 1, which is 0.5; with `mean` it is 2.6 / 5 = 0.52 (H-EVAL-7). The median misses its threshold and the mean reaches it (H-EVAL-8), so the suite fails (H-EVAL-13)."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-median:
+            class: deterministic
+            uses: match-reading@^1
+            aggregate: median
+            threshold: 0.51
+          reading-mean:
+            class: deterministic
+            uses: close-reading@^1
+            aggregate: mean
+            threshold: 0.51
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/close-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: close-reading
+        version: "1.0.0"
+      spec:
+        description: Scores how close a reading of a vial is to the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: close_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: "1.0.0"
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-5
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-4:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-5:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-median
+      record: vial-1
+      output:
+        score: 0.3
+    - metric: reading-median
+      record: vial-2
+      output:
+        score: 1
+    - metric: reading-median
+      record: vial-3
+      output:
+        score: 0.1
+    - metric: reading-median
+      record: vial-4
+      output:
+        score: 0.7
+    - metric: reading-median
+      record: vial-5
+      output:
+        score: 0.5
+    - metric: reading-mean
+      record: vial-1
+      output:
+        score: 0.3
+    - metric: reading-mean
+      record: vial-2
+      output:
+        score: 1
+    - metric: reading-mean
+      record: vial-3
+      output:
+        score: 0.1
+    - metric: reading-mean
+      record: vial-4
+      output:
+        score: 0.7
+    - metric: reading-mean
+      record: vial-5
+      output:
+        score: 0.5
+expect:
+  passed: false
+  metrics:
+    reading-median:
+      score: "0.5"
+      passed: false
+    reading-mean:
+      score: "0.52"
+      passed: true

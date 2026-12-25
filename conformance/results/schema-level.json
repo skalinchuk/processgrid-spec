@@ -657,12 +657,47 @@
       "reason": "awaits an engine: a case of the type `decide`: only an engine evaluates expressions and decides commands"
     },
     {
+      "id": "eval-aggregate-median-counts-failed-metrics-as-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-aggregate-median-of-an-odd-number-of-scores",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-aggregate-min-of-a-failed-call-is-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-baseline-channel-points-to-a-later-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-baseline-channel-points-to-the-candidate",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-baseline-fall-of-a-third-beyond-a-rounded-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-baseline-improvement-never-regresses",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-baseline-regression-beyond-its-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-baseline-without-max-regression-allows-no-fall",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -677,6 +712,26 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-cost-budget-is-a-mean-not-a-maximum",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-cost-budget-of-zero-fails-on-one-minor-unit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-cost-in-three-currencies-without-a-budget",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-cost-of-zero-in-another-currency-fails-the-budget",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-failed-run-is-scored",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -687,12 +742,57 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-judge-answers-of-the-wrong-type-score-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-judge-call-failure-keeps-its-typed-error",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-judge-score-out-of-range-is-not-clamped",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-latency-budget-exceeded-at-p95",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
       "id": "eval-latency-budget-held-at-its-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-latency-budget-limits-only-the-percentiles-it-gives",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-latency-p90-at-an-exact-rank",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-latency-p95-ignores-the-slowest-of-twenty-records",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-latency-p95-of-twenty-records-at-its-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-latency-p95-of-twenty-records-one-millisecond-over",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-latency-percentiles-of-a-single-record",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -708,6 +808,11 @@
     },
     {
       "id": "eval-metric-failure-scores-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-score-mean-written-in-lowest-terms",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -832,7 +937,52 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-threshold-around-a-third",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-threshold-exceeded-by-one-step-of-its-last-digit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-threshold-missed-by-one-step-of-its-last-digit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-threshold-of-one-needs-every-score-perfect",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-threshold-of-zero-passes-when-every-call-fails",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-threshold-reached-exactly",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-threshold-reached-where-binary-floating-point-falls-short",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-verdict-failed-run-counts-in-latency-and-cost",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-verdict-fails-for-one-budget-while-everything-else-holds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-verdict-passes-with-every-limit-reached-exactly",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -6487,10 +6637,10 @@
     }
   ],
   "totals": {
-    "cases": 1314,
+    "cases": 1344,
     "pass": 91,
     "fail": 0,
-    "skip": 1223,
+    "skip": 1253,
     "error": 0
   }
 }

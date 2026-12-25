@@ -1,0 +1,547 @@
+formatVersion: 1
+id: eval-latency-p95-of-twenty-records-at-its-limit
+type: eval
+title: "The p95 of twenty latencies is the nineteenth, and a budget equal to it holds"
+description: "Twenty records took 100, 200, …, 2000 milliseconds. By the nearest rank `p50` is the latency at position ⌈50 × 20 / 100⌉ = 10, 1000 ms, `p90` at position 18, 1800 ms, `p95` at position 19, 1900 ms, and `p99` at position ⌈19.8⌉ = 20, 2000 ms (H-EVAL-9). The budget limits `p95` to 1900ms and `p99` to 2s: each measured latency equals its limit, so the budget holds, and the suite passes (H-EVAL-13)."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-9
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.5
+        budgets:
+          latency:
+            p95: "1900ms"
+            p99: "2s"
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: "1.0.0"
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-5
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-6
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-7
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-8
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-9
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-10
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-11
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-12
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-13
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-14
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-15
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-16
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-17
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-18
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-19
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-20
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 100
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 300
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-4:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 400
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-5:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 500
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-6:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 600
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-7:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 700
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-8:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 800
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-9:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 900
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-10:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-11:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1100
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-12:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-13:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1300
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-14:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1400
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-15:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1500
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-16:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1600
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-17:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1700
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-18:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1800
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-19:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1900
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-20:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 2000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-3
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-4
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-5
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-6
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-7
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-8
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-9
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-10
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-11
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-12
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-13
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-14
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-15
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-16
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-17
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-18
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-19
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-20
+      output:
+        score: 1
+expect:
+  passed: true
+  metrics:
+    reading-matches:
+      score: "1"
+      passed: true
+  record:
+    latency:
+      p50: "1000ms"
+      p90: "1800ms"
+      p95: "1900ms"
+      p99: "2000ms"
+    budgets:
+      latency: true
