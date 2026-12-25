@@ -1,0 +1,280 @@
+formatVersion: 1
+id: eval-judge-answer-is-not-repaired
+type: eval
+title: A judge's answer that is not of its output type scores 0 and is not repaired
+description: 'The judge''s model answers four records. The first answer is valid and its explanation is kept and not interpreted; the second gives the score as the text "0.9", and the third gives no score at all. The host reads the answers as they are and repairs neither: both are `output-invalid` and score 0 (H-EVAL-5, H-EVAL-4). The mean of 0.9, 0, 0 and 0.6 is 0.375, below the threshold 0.7, so the suite fails (H-EVAL-7, H-EVAL-13). The record names `judge-model`, the connection the environment binds to the judge connection (H-EVAL-14).'
+tags:
+  - evaluation
+rules:
+  - H-EVAL-4
+  - H-EVAL-5
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.7
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: 1.0.0
+      spec:
+        description: Asks a model whether a reading of a vial is plausible.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            explanation:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: Is the reading of the vial plausible? Answer with a score from 0 to 1.
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    connections/judge-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: judge-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-large-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+          judge:
+            connection: judge-model
+        channels:
+          agents:
+            ph-reader:
+              stable: 1.0.0
+  environment: bench
+  suite: ph-accuracy
+  target: 1.1.0
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.2
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 4.1
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 5.5
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-4:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 0.9
+        explanation: The reading matches the label.
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: '0.9'
+    - metric: reading-plausible
+      record: vial-3
+      output:
+        verdict: plausible
+    - metric: reading-plausible
+      record: vial-4
+      output:
+        score: 0.6
+expect:
+  passed: false
+  metrics:
+    reading-plausible:
+      score: '0.375'
+      passed: false
+  record:
+    judge: judge-model
+    cases:
+      - id: vial-1
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: '0.9'
+            output:
+              score: 0.9
+              explanation: The reading matches the label.
+      - id: vial-2
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: '0'
+            error:
+              type: output-invalid
+      - id: vial-3
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: '0'
+            error:
+              type: output-invalid
+      - id: vial-4
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: '0.6'
+            output:
+              score: 0.6

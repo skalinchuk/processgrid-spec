@@ -1,0 +1,475 @@
+"""The eval cases: the checker of their given, their rules, their scores and their expectation.
+
+Every kind of finding is seeded once into a copy of a committed case; the committed cases
+have none of them.
+"""
+
+import copy
+import shutil
+import subprocess
+from collections.abc import Callable
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+from pgspec.cli import main
+from pgspec.coverage import (
+    EngineTested,
+    SuiteCase,
+    host_citations,
+    host_rule_problems,
+)
+from pgspec.diagnostics import DiagnosticTable
+from pgspec.documents import JsonValue, load_document
+from pgspec.eval_cases import (
+    EVAL_CASES,
+    aggregate,
+    check_eval_case,
+    check_eval_cases,
+    duration_ms,
+    evaluation_rules,
+    exact_text,
+    nearest_rank,
+    parse_exact,
+)
+from pgspec.findings import Finding
+from pgspec.repo import list_files
+from pgspec.schemas import SchemaSet
+
+from .conftest import REPOSITORY_ROOT
+
+type Json = dict[str, JsonValue]
+
+THIRD = "eval-mean-of-scores-is-an-exact-third"
+BASELINE = "eval-baseline-regression-beyond-its-limit"
+RULES = {f"H-EVAL-{n}" for n in range(1, 16)}
+
+
+def load(identifier: str) -> Json:
+    document = load_document(REPOSITORY_ROOT / EVAL_CASES / f"{identifier}.yaml")
+    assert isinstance(document, dict)
+    return copy.deepcopy(document)
+
+
+def given(case: Json) -> Json:
+    value = case["given"]
+    assert isinstance(value, dict)
+    return value
+
+
+def at(value: JsonValue, *path: str | int) -> Json:
+    """The object at ``path`` inside ``value``; a test fails when it is not one."""
+    for part in path:
+        if isinstance(part, int):
+            assert isinstance(value, list)
+            value = value[part]
+        else:
+            assert isinstance(value, dict)
+            value = value[part]
+    assert isinstance(value, dict)
+    return value
+
+
+def findings(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> list[str]:
+    return [
+        f"{f.code.value} {f.pointer} {f.message}"
+        for f in check_eval_case("case.yaml", case, schemas, table, RULES)
+    ]
+
+
+# ------------------------------------------------------------------ the committed cases
+
+
+def test_the_committed_eval_cases_have_no_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    report = check_eval_cases(
+        REPOSITORY_ROOT, list_files(REPOSITORY_ROOT), repository_schemas, repository_table
+    )
+    assert report.findings == []
+    assert report.cases >= 12
+    assert report.records > 0
+    assert report.answers > 0
+    assert report.rules == 15
+    assert report.cited == 12
+
+
+def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--root", str(REPOSITORY_ROOT), "evals"]) == 0
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.startswith("pgspec evals: 0 findings; ")
+    assert " eval cases, " in last
+    assert " rules of evaluation cited" in last
+
+
+def test_the_rules_of_evaluation_are_read_from_the_chapters() -> None:
+    assert evaluation_rules(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == RULES
+
+
+# ------------------------------------------------------------------ the arithmetic
+
+
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        (Fraction(0), "0"),
+        (Fraction(1), "1"),
+        (Fraction(1, 3), "1/3"),
+        (Fraction(3, 4), "0.75"),
+        (Fraction(1, 2), "0.5"),
+        (Fraction(1, 80), "0.0125"),
+        (Fraction(7, 30), "7/30"),
+    ],
+)
+def test_an_exact_score_has_one_form(value: Fraction, text: str) -> None:
+    assert exact_text(value) == text
+    assert parse_exact(text) == value
+
+
+@pytest.mark.parametrize("text", ["0.50", "3/4", "2/6", "4/3", "1.0", "01", ".5", "1/1", "0/3"])
+def test_other_forms_are_not_exact_scores(text: str) -> None:
+    assert parse_exact(text) is None
+
+
+def test_the_worked_example_of_the_nearest_rank() -> None:
+    twenty = [100 * n for n in range(20, 0, -1)]
+    assert nearest_rank(twenty, 95) == 1900
+    assert nearest_rank(twenty, 50) == 1000
+    assert nearest_rank(twenty, 99) == 2000
+    three = [8000, 1840, 2210]
+    assert nearest_rank(three, 50) == 2210
+    assert [nearest_rank(three, p) for p in (90, 95, 99)] == [8000, 8000, 8000]
+
+
+def test_aggregation_is_exact() -> None:
+    scores = [Fraction(1), Fraction(0), Fraction(0)]
+    assert aggregate("mean", scores) == Fraction(1, 3)
+    four = [Fraction(2, 10), Fraction(9, 10), Fraction(6, 10), Fraction(4, 10)]
+    assert aggregate("median", four) == Fraction(1, 2)
+    assert aggregate("median", four[:3]) == Fraction(6, 10)
+    assert aggregate("min", four) == Fraction(1, 5)
+
+
+@pytest.mark.parametrize(
+    ("text", "ms"), [("1s", 1000), ("4s999ms", 4999), ("1d1h1m1s1ms", 90_061_001), ("x", None)]
+)
+def test_a_duration_is_read_in_milliseconds(text: str, ms: int | None) -> None:
+    assert duration_ms(text) == ms
+
+
+# ------------------------------------------------------------------ PGC016
+
+
+def _no_suite(case: Json) -> None:
+    given(case)["suite"] = "other-suite"
+
+
+def _no_environment(case: Json) -> None:
+    given(case)["environment"] = "elsewhere"
+
+
+def _unknown_target(case: Json) -> None:
+    given(case)["target"] = "1.2.0"
+
+
+def _target_outside_range(case: Json) -> None:
+    manifests = at(given(case), "manifests")
+    agent = copy.deepcopy(at(manifests, "agents/ph-reader-1.1.0.yaml"))
+    at(agent, "metadata")["version"] = "2.0.0"
+    manifests["agents/ph-reader-2.0.0.yaml"] = agent
+    given(case)["target"] = "2.0.0"
+
+
+def _unresolved_skill(case: Json) -> None:
+    del at(given(case), "manifests")["skills/match-reading.yaml"]
+
+
+def _invalid_manifest(case: Json) -> None:
+    at(given(case), "manifests", "environments/bench.yaml", "spec")["colour"] = "blue"
+
+
+def _duplicate_record(case: Json) -> None:
+    dataset = given(case)["dataset"]
+    assert isinstance(dataset, list)
+    at(dataset, 1)["id"] = "vial-1"
+
+
+def _missing_observation(case: Json) -> None:
+    del at(given(case), "observations")["vial-2"]
+
+
+def _missing_answer(case: Json) -> None:
+    answers = given(case)["answers"]
+    assert isinstance(answers, list)
+    answers.pop()
+
+
+def _answer_twice(case: Json) -> None:
+    answers = given(case)["answers"]
+    assert isinstance(answers, list)
+    answers.append(copy.deepcopy(answers[0]))
+
+
+def _answer_with_both(case: Json) -> None:
+    at(given(case), "answers", 0)["error"] = {"type": "unavailable"}
+
+
+def _answer_of_no_metric(case: Json) -> None:
+    answers = given(case)["answers"]
+    assert isinstance(answers, list)
+    answers.append({"metric": "reading-other", "record": "vial-1", "output": {"score": 1}})
+
+
+SEEDS_016 = [
+    (_no_suite, "`suite` names 0 EvalSuite manifests"),
+    (_no_environment, "`environment` names 0 Environment manifests"),
+    (_unknown_target, "`target` 1.2.0 is no agent 'ph-reader'"),
+    (_target_outside_range, "does not satisfy the range"),
+    (_unresolved_skill, "is no skill of the case"),
+    (_invalid_manifest, "is not valid under its schema: PGS005"),
+    (_duplicate_record, "are not unique"),
+    (_missing_observation, "the observations are not one for each record"),
+    (_missing_answer, "no answer of the metric 'reading-matches' for the record 'vial-3'"),
+    (_answer_twice, "answers the metric 'reading-matches' for 'vial-1' again"),
+    (_answer_with_both, "has not exactly one of `output` and `error`"),
+    (_answer_of_no_metric, "which the suite does not call"),
+]
+
+
+@pytest.mark.parametrize(("seed", "fragment"), SEEDS_016)
+def test_a_given_that_does_not_hold_together_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    case = load(THIRD)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def _baseline_missing(case: Json) -> None:
+    del given(case)["baseline"]
+
+
+def _baseline_other_version(case: Json) -> None:
+    at(given(case), "baseline")["version"] = "1.1.0"
+
+
+def _baseline_other_metrics(case: Json) -> None:
+    del at(given(case), "baseline", "scores")["reading-close"]
+
+
+def _baseline_version_not_a_manifest(case: Json) -> None:
+    del at(given(case), "manifests")["agents/ph-reader-1.0.0.yaml"]
+
+
+def _baseline_not_needed(case: Json) -> None:
+    channels = at(given(case), "manifests", "environments/bench.yaml", "spec", "channels")
+    at(channels, "agents", "ph-reader")["stable"] = "1.1.0"
+
+
+def _baseline_channel_missing(case: Json) -> None:
+    channels = at(given(case), "manifests", "environments/bench.yaml", "spec", "channels")
+    del at(channels, "agents", "ph-reader")["stable"]
+
+
+@pytest.mark.parametrize(
+    ("seed", "fragment"),
+    [
+        (_baseline_missing, "`baseline` is missing"),
+        (_baseline_other_version, "`baseline.version` is not 1.0.0"),
+        (_baseline_other_metrics, "does not give exactly the metrics"),
+        (_baseline_version_not_a_manifest, "the baseline version 1.0.0 is no manifest"),
+        (_baseline_not_needed, "`baseline` is given, but the run of the suite has no baseline"),
+        (_baseline_channel_missing, "points to no version"),
+    ],
+)
+def test_a_baseline_that_does_not_fit_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    case = load(BASELINE)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016") and fragment in line for line in found), found
+
+
+def _copy_repository(tmp_path: Path) -> Path:
+    root = tmp_path / "root"
+    shutil.copytree(
+        REPOSITORY_ROOT, root, ignore=shutil.ignore_patterns(".git", ".venv", ".verify-logs")
+    )
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+    return root
+
+
+def _rendered(report_findings: list[Finding]) -> list[str]:
+    return [f.render() for f in report_findings]
+
+
+def test_a_suite_without_eval_cases_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    shutil.rmtree(root / EVAL_CASES)
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    assert report.cases == 0
+    assert _rendered(report.findings) == [f"{EVAL_CASES}: PGC016 the suite has no eval case"]
+    assert main(["--root", str(root), "evals"]) == 1
+
+
+# ------------------------------------------------------------------ PGC017
+
+
+@pytest.mark.parametrize(
+    ("rules", "expected"),
+    [
+        (["H-TRIG-1"], ["PGC017 /rules the case cites no rule", "PGC017 /rules/0 H-TRIG-1"]),
+        (["H-EVAL-7", "H-EVAL-99"], ["PGC017 /rules/1 H-EVAL-99 is no rule of evaluation"]),
+        ([], ["PGC017 /rules the case cites no rule of evaluation"]),
+    ],
+)
+def test_rules_that_are_not_rules_of_evaluation_are_findings(
+    rules: list[JsonValue],
+    expected: list[str],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    case = load(THIRD)
+    case["rules"] = rules
+    found = [
+        line for line in findings(case, repository_schemas, repository_table) if "PGC017" in line
+    ]
+    assert len(found) == len(expected)
+    for line, fragment in zip(found, expected, strict=True):
+        assert line.startswith(fragment), found
+
+
+def test_chapters_without_rules_of_evaluation_are_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    (root / "semantics/host/evaluation.md").unlink()
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    rendered = _rendered(report.findings)
+    assert "semantics/host/: PGC017 the chapters of the host define no rule of evaluation" in (
+        rendered
+    )
+    assert report.rules == 0
+
+
+# ------------------------------------------------------------------ PGC018
+
+
+@pytest.mark.parametrize(
+    ("place", "text"),
+    [
+        ("/expect/metrics/reading-matches/score", "2/6"),
+        ("/given/baseline/scores/reading-close", "0.90"),
+        ("/expect/metrics/reading-close/baseline", "9/10"),
+    ],
+)
+def test_a_score_in_another_form_is_a_finding(
+    place: str, text: str, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(BASELINE)
+    *parents, last = place.strip("/").split("/")
+    at(case, *parents)[last] = text
+    found = findings(case, repository_schemas, repository_table)
+    assert f"PGC018 {place} {text!r} is not an exact score from 0 to 1 in its one form" in found
+
+
+def test_a_score_of_a_case_in_the_record_in_another_form_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    at(case, "expect", "record", "cases", 0, "scores", "reading-matches")["score"] = "1/1"
+    found = findings(case, repository_schemas, repository_table)
+    pointer = "/expect/record/cases/0/scores/reading-matches/score"
+    assert any(line.startswith(f"PGC018 {pointer} ") for line in found), found
+
+
+# ------------------------------------------------------------------ PGC019
+
+
+def test_a_wrong_verdict_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    at(case, "expect")["passed"] = False
+    found = findings(case, repository_schemas, repository_table)
+    assert found == ["PGC019 /expect/passed `passed` is not what the rules give: True"]
+
+
+def test_a_wrong_score_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    at(case, "expect", "metrics", "reading-matches")["score"] = "0.3"
+    found = findings(case, repository_schemas, repository_table)
+    assert len(found) == 1
+    assert found[0].startswith("PGC019 /expect/metrics `metrics` is not what the rules give")
+
+
+def test_a_wrong_member_of_the_record_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    at(case, "expect", "record")["failedRuns"] = 1
+    found = findings(case, repository_schemas, repository_table)
+    assert found == [
+        "PGC019 /expect/record/failedRuns the record's `failedRuns` is not what the rules give: 0"
+    ]
+
+
+def test_a_regression_at_exactly_its_limit_is_not_one(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """The committed case holds a metric 0.05 below its baseline; claiming it regressed fails."""
+    case = load(BASELINE)
+    at(case, "expect", "metrics", "reading-close")["regressed"] = True
+    found = findings(case, repository_schemas, repository_table)
+    assert len(found) == 1
+    assert found[0].startswith("PGC019 /expect/metrics")
+
+
+# ------------------------------------------------------------------ coverage
+
+
+def suite_case(identifier: str, kind: str, rules: list[str]) -> SuiteCase:
+    document: Json = {"id": identifier, "type": kind, "rules": list(rules)}
+    return SuiteCase(identifier, f"conformance/cases/{kind}/{identifier}.yaml", document)
+
+
+def test_rules_of_evaluation_count_only_when_an_eval_case_cites_them() -> None:
+    cases = [
+        suite_case("eval-a", "eval", ["H-EVAL-1", "H-TRIG-1"]),
+        suite_case("http-a", "http", ["H-EVAL-2", "H-TRIG-2"]),
+    ]
+    assert host_citations(cases) == {"H-EVAL-1": ["eval-a"], "H-TRIG-2": ["http-a"]}
+
+
+def test_a_rule_of_evaluation_without_an_eval_case_is_a_problem() -> None:
+    rules = {"H-EVAL-1": "semantics/host/evaluation.md", "H-EVAL-2": "semantics/host/x.md"}
+    citing = host_citations([suite_case("eval-a", "eval", ["H-EVAL-1"])])
+    problems = host_rule_problems(rules, EngineTested({}, []), citing)
+    assert problems == ["H-EVAL-2 is cited by no eval case and not listed as engine-tested"]
+
+
+def test_unreadable_cases_and_cases_without_records_are_findings(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    shutil.rmtree(root / EVAL_CASES)
+    (root / EVAL_CASES).mkdir()
+    (root / EVAL_CASES / "eval-broken.yaml").write_text("a: [\n", encoding="utf-8")
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    rendered = _rendered(report.findings)
+    assert report.cases == 1
+    assert any(line.startswith(f"{EVAL_CASES}eval-broken.yaml") for line in rendered), rendered
+    assert f"{EVAL_CASES}: PGC016 the 1 eval cases give no record or no answer" in rendered

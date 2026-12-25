@@ -1,6 +1,6 @@
 # EvalSuite
 
-An `EvalSuite` manifest describes an evaluation of an agent or a process: a dataset of cases, the metrics that score each case, the thresholds the scores must reach, budgets of latency and cost, and a baseline the target must not fall behind. The [evaluation gate](policy.md#the-gates) of a policy runs suites, and their results decide whether a version may be promoted. The schema is [`eval-suite.schema.json`](../../schemas/eval-suite.schema.json); a record of a dataset has the schema [`evals/record.schema.json`](../../schemas/evals/record.schema.json), the input of a metric [`evals/metric-input.schema.json`](../../schemas/evals/metric-input.schema.json) with the observation of a case [`evals/observation.schema.json`](../../schemas/evals/observation.schema.json), and a latency budget [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json).
+An `EvalSuite` manifest describes an evaluation of an agent or a process: a dataset of cases, the metrics that score each case, the thresholds the scores must reach, budgets of latency and cost, and a baseline the target must not fall behind. The [evaluation gate](policy.md#the-gates) of a policy runs suites, and their results decide whether a version may be promoted. The schema is [`eval-suite.schema.json`](../../schemas/eval-suite.schema.json); a record of a dataset has the schema [`evals/record.schema.json`](../../schemas/evals/record.schema.json), the input of a metric [`evals/metric-input.schema.json`](../../schemas/evals/metric-input.schema.json) with the observation of a case [`evals/observation.schema.json`](../../schemas/evals/observation.schema.json), the score record of a run [`evals/score-record.schema.json`](../../schemas/evals/score-record.schema.json), and a latency budget [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json).
 
 The chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. It builds on the [shared definitions](common.md) and on [Versions of manifests](../versioning.md). The examples come from the laboratory of the other chapters; complete suites are in [`examples/valid/eval-suite/`](../../examples/valid/eval-suite/).
 
@@ -136,19 +136,13 @@ The **observation** is an object with these members; its schema is [`evals/obser
 
 This type MUST be [assignable](../../profiles/assignability.md) to the input type of the metric's skill ([PGV021](../validation.md#pgv021)). The values that a metric receives have it: the `input` and the `expected` of every record have the types of the target ([PGV110](../validation.md#pgv110)), and so has the output of a run that completed. A skill can therefore declare the types it reads, and a judge read them in its expressions, where a skill with the input type `{}` accepts the case of every target and can read nothing of it. When the `target` does not resolve, or a type of it cannot be used, the input of the metric is not checked ([How the rules are applied](../validation.md#how-the-rules-are-applied)).
 
-The output type of the skill MUST be a record with the member `score`, a number from 0 to 1, where 1 is the best; it MAY have further members, such as an explanation, which are recorded and not interpreted. A score outside 0 to 1 is a failure of the metric. A metric whose skill fails for a case gives that case the score 0, and the failure is recorded with the result.
+The output type of the skill MUST be a record with the member `score`, a number from 0 to 1, where 1 is the best; it MAY have further members, such as an explanation, which are recorded and not interpreted. A score outside 0 to 1 is a failure of the metric, and a metric whose skill fails for a case gives that case the score 0, with the failure kept in the score record ([H-EVAL-4](../../semantics/host/evaluation.md#metrics)); a judge's answer is read as it is, without repair ([H-EVAL-5](../../semantics/host/evaluation.md#metrics)).
 
 A failed run is a case like any other: the metric receives the failure in `observation.error` and decides its score.
 
 ### Aggregation
 
-The scores of the cases are aggregated into the score of the metric:
-
-- `mean`: the arithmetic mean of the scores;
-- `median`: the middle score of the scores in ascending order, or the arithmetic mean of the two middle scores when their number is even;
-- `min`: the lowest score.
-
-Aggregation is exact: scores are not rounded before they are compared with a threshold.
+The scores of the cases are aggregated into the score of the metric by `mean`, `median` or `min` ([H-EVAL-7](../../semantics/host/evaluation.md#scores)). Aggregation is exact, and a score exactly at the threshold passes ([H-EVAL-6, H-EVAL-8](../../semantics/host/evaluation.md#scores)).
 
 ## Judge
 
@@ -160,8 +154,8 @@ The judge connection replaces the model connection of the metric's skill, the lo
 
 `budgets` limits what running the target costs. A suite whose cases exceed a budget fails, whatever its scores.
 
-- `latency` is a **latency budget**: the longest latency allowed at each of the percentiles `p50`, `p90`, `p95` and `p99`, each a [duration](common.md#durations), over the latencies of the cases. A percentile that is not given is not limited. The percentile *p* of a set of latencies is the smallest latency of the set that at least *p* per cent of the latencies do not exceed: of the latencies 1, 2, 3 and 9 seconds, `p50` is 2 seconds and `p90` is 9 seconds. The schema of a latency budget is [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json); the [performance gate](policy.md#the-gates) uses it too.
-- `costPerCase` is the largest mean cost of a case, an amount of money.
+- `latency` is a **latency budget**: the longest latency allowed at each of the percentiles `p50`, `p90`, `p95` and `p99`, each a [duration](common.md#durations), over the latencies of the cases. A percentile that is not given is not limited. The percentile *p* of a set of latencies is the smallest latency of the set that at least *p* per cent of the latencies do not exceed, the nearest rank: of the latencies 1, 2, 3 and 9 seconds, `p50` is 2 seconds and `p90` is 9 seconds ([H-EVAL-9](../../semantics/host/evaluation.md#budgets)). The schema of a latency budget is [`common/latency-budget.schema.json`](../../schemas/common/latency-budget.schema.json); the [performance gate](policy.md#the-gates) uses it too.
+- `costPerCase` is the largest mean cost of a case, an amount of money, compared without dividing ([H-EVAL-10](../../semantics/host/evaluation.md#budgets)).
 
 ### Money
 
@@ -169,17 +163,13 @@ An amount of money is an object with an `amount`, a non-negative integer number 
 
 ## Baseline
 
-`baseline` compares the target with another version of itself: the version that the channel `channel` of the target points to in the environment the suite runs in. The suite is run for the baseline version as for the candidate, or a result of the suite for the baseline version, obtained with a suite of the same digest, is reused. The suite fails when the score of any metric of the candidate is lower than the score of the same metric of the baseline by more than `maxRegression`, a difference on the scale of scores, by default 0. A baseline that names no channel is rejected by the schema.
+`baseline` compares the target with another version of itself: the version that the channel `channel` of the target points to in the environment the suite runs in. Which score record of the baseline version is used, and when the suite is run for it, is [H-EVAL-11](../../semantics/host/evaluation.md#baseline). The suite fails when the score of any metric of the candidate is lower than the score of the same metric of the baseline by more than `maxRegression`, a difference on the scale of scores, by default 0 ([H-EVAL-12](../../semantics/host/evaluation.md#baseline)). A baseline that names no channel is rejected by the schema.
 
 ## The result of a suite
 
-A run of a suite gives a result for one version of the target. The suite **passes** when all of these hold:
+A run of a suite gives a result for one version of the target. The suite **passes** when the score of every metric reaches its threshold, every budget holds and, with a baseline, no metric regresses by more than `maxRegression` ([H-EVAL-13](../../semantics/host/evaluation.md#the-verdict-and-the-score-record)). Every case of the dataset is run, and a suite of which a case was not run does not pass ([H-EVAL-1](../../semantics/host/evaluation.md#running-a-suite)).
 
-- the score of every metric reaches its threshold;
-- every budget holds;
-- with a baseline, no metric regresses by more than `maxRegression`.
-
-A result records the digests of the suite and of the target version, the version of the baseline, the score of every metric with the score of every case, the measured latencies and costs, and whether the suite passed. An engine MUST run every case of the dataset; a suite of which a case was not run does not pass.
+What a host keeps of the run is its **score record**, of the schema [`evals/score-record.schema.json`](../../schemas/evals/score-record.schema.json): the digests of the suite and of the target version, the version of the baseline, the score of every metric with the score of every case, the measured latencies and costs, and whether the suite passed ([H-EVAL-14](../../semantics/host/evaluation.md#the-verdict-and-the-score-record)).
 
 ## Static rules
 

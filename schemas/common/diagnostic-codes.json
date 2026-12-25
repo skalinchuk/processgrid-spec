@@ -1580,6 +1580,30 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGC016": {
+      "title": "Eval case names what its given does not hold, or lacks an answer or an observation a run needs",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC017": {
+      "title": "Eval case cites no rule of evaluation, or one that is not defined",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC018": {
+      "title": "Score of an eval case is not an exact score in its one form",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
+    "PGC019": {
+      "title": "Expectation of an eval case is not what the rules of evaluation give",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGB001": {
       "title": "A file the task requires is not in the solution",
       "severity": "error",

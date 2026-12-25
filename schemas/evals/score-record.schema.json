@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/evals/score-record.schema.json",
+  "title": "Score record",
+  "description": "What a host keeps of one run of an `EvalSuite` for one version of its target in one environment: the suite and the version by their digests, the score of every metric for every case with what the metric answered, the score and the verdict of every metric, the measured latencies, costs and failed runs, whether each budget held, the baseline it was compared with, and whether the suite passed at its own thresholds. The evaluation and performance gates take their results from it, and a later run uses it as the baseline. Every score is an exact score. Explained in semantics/host/evaluation.md.",
+  "type": "object",
+  "properties": {
+    "suite": {
+      "description": "The suite that was run.",
+      "$ref": "#/$defs/suite"
+    },
+    "target": {
+      "description": "The version of the target that was evaluated.",
+      "$ref": "#/$defs/target"
+    },
+    "environment": {
+      "description": "The `metadata.name` of the environment the suite ran in.",
+      "$ref": "../common/name.schema.json"
+    },
+    "judge": {
+      "description": "The `metadata.name` of the connection the environment binds to the judge connection of the suite, through which every model-judged metric called its model. Left out when the suite has no judge.",
+      "$ref": "../common/name.schema.json"
+    },
+    "at": {
+      "description": "When the run of the suite ended.",
+      "$ref": "../common/run.schema.json#/$defs/timestamp"
+    },
+    "baseline": {
+      "description": "The version the scores were compared with: the version the baseline channel of the suite pointed to. Left out when the suite has no baseline, and when that channel pointed to the evaluated version itself.",
+      "$ref": "#/$defs/version"
+    },
+    "cases": {
+      "$ref": "#/$defs/cases"
+    },
+    "metrics": {
+      "description": "The result of every metric of the suite, by its name.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of a metric, as the suite's `metrics` names it.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/metric"
+      }
+    },
+    "latency": {
+      "$ref": "#/$defs/latencies"
+    },
+    "costs": {
+      "$ref": "#/$defs/costs"
+    },
+    "runs": {
+      "description": "The number of runs of the target, one for each case.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "failedRuns": {
+      "description": "The number of runs of the target that failed. With `runs` it gives the proportion of failed runs exactly, as the performance gate compares it with its `maxErrorRate`.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "budgets": {
+      "$ref": "#/$defs/budgets"
+    },
+    "passed": {
+      "description": "Whether the suite passed at its own thresholds, budgets and baseline. It is what a result of the evaluation gate holds for the suite.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "suite",
+    "target",
+    "environment",
+    "at",
+    "cases",
+    "metrics",
+    "latency",
+    "costs",
+    "runs",
+    "failedRuns",
+    "budgets",
+    "passed"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "suite": {
+      "description": "A suite by its name and the digest of its manifest, which covers its dataset.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The `metadata.name` of the suite.",
+          "$ref": "../common/name.schema.json"
+        },
+        "digest": {
+          "description": "The digest of the suite.",
+          "$ref": "../common/run.schema.json#/$defs/digest"
+        }
+      },
+      "required": [
+        "name",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "description": "The evaluated version of an agent or a process.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of the target, as the suite names it: `agent` or `process`.",
+          "type": "string",
+          "enum": [
+            "agent",
+            "process"
+          ]
+        },
+        "name": {
+          "description": "The `metadata.name` of the target.",
+          "$ref": "../common/name.schema.json"
+        },
+        "version": {
+          "description": "The version that was evaluated.",
+          "$ref": "../common/version.schema.json"
+        },
+        "digest": {
+          "description": "The digest of that version. The record counts for the version with this digest and for no other.",
+          "$ref": "../common/run.schema.json#/$defs/digest"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "version": {
+      "description": "A version of the target by its version number and its digest.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The version number.",
+          "$ref": "../common/version.schema.json"
+        },
+        "digest": {
+          "description": "The digest of the version.",
+          "$ref": "../common/run.schema.json#/$defs/digest"
+        }
+      },
+      "required": [
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "description": "One case: its record, how its run ended, what the run measured, and the score every metric gave it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The `id` of the record.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "maxLength": 128
+        },
+        "outcome": {
+          "description": "`completed` when the run of the target completed with an output, `failed` when it failed.",
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "latency": {
+          "description": "The latency of the run in milliseconds, as its observation gives it.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "description": "The cost of the run, as its observation gives it.",
+          "$ref": "../common/money.schema.json"
+        },
+        "scores": {
+          "description": "The score of the case for every metric of the suite, by the name of the metric.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a metric, as the suite's `metrics` names it.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/caseScore"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "outcome",
+        "latency",
+        "cost",
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "caseScore": {
+      "description": "The score one metric gave one case, with what its skill answered: the whole output when the call succeeded, or the typed failure of the call, with the score 0, when it failed or answered an output that is not valid. Exactly one of `output` and `error` is present.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "$ref": "../common/exact-score.schema.json"
+        },
+        "output": {
+          "description": "The output of the metric's skill, with `score` and any further members it has, which are kept and not interpreted."
+        },
+        "error": {
+          "description": "The typed failure of the metric's skill for the case.",
+          "$ref": "../common/run.schema.json#/$defs/error"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "description": "The result of one metric: its score over the cases, whether it reached its threshold, and, with a baseline, the baseline's score and whether the metric regressed.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "$ref": "../common/exact-score.schema.json"
+        },
+        "passed": {
+          "description": "Whether the score reached the threshold of the metric: a score equal to the threshold reaches it.",
+          "type": "boolean"
+        },
+        "baseline": {
+          "description": "The score of the same metric for the baseline version. Present exactly when the record has a `baseline`.",
+          "$ref": "../common/exact-score.schema.json"
+        },
+        "regressed": {
+          "description": "Whether the score lies below the baseline's by more than the suite's `maxRegression`. Present exactly when the record has a `baseline`.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "score",
+        "passed"
+      ],
+      "additionalProperties": false
+    },
+    "milliseconds": {
+      "description": "A latency as a duration written in milliseconds only, such as `1840ms`, so that equal latencies are written alike.",
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)ms$",
+      "maxLength": 32
+    },
+    "cases": {
+      "description": "One entry for every record of the dataset, in the order of the dataset.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "minItems": 1
+    },
+    "latencies": {
+      "description": "The latencies of the cases at the percentiles a latency budget can limit, each by the nearest-rank definition and written in milliseconds: the same members as the latency that a result of the performance gate holds.",
+      "type": "object",
+      "properties": {
+        "p50": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "p90": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "p95": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "p99": {
+          "$ref": "#/$defs/milliseconds"
+        }
+      },
+      "required": [
+        "p50",
+        "p90",
+        "p95",
+        "p99"
+      ],
+      "additionalProperties": false
+    },
+    "costs": {
+      "description": "The cost of all the cases, one amount for each currency their costs were accounted in, in ascending order of the code of the currency.",
+      "type": "array",
+      "items": {
+        "$ref": "../common/money.schema.json"
+      },
+      "minItems": 1
+    },
+    "budgets": {
+      "description": "Whether each budget of the suite held, by the name of the budget; a budget the suite does not have is left out.",
+      "type": "object",
+      "properties": {
+        "latency": {
+          "description": "Whether the latency budget held at every percentile it limits.",
+          "type": "boolean"
+        },
+        "costPerCase": {
+          "description": "Whether the mean cost of a case was at most the cost budget.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

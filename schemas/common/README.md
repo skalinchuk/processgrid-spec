@@ -22,6 +22,7 @@ Schema definitions that more than one manifest kind uses, such as the manifest e
 | [`model.schema.json`](model.schema.json) | The model a prompt skill or an agent calls: a connection and the parameters of the calls. |
 | [`duration.schema.json`](duration.schema.json) | A length of time such as `1h30m`. |
 | [`money.schema.json`](money.schema.json) | A non-negative amount of money in minor units of a currency. |
+| [`exact-score.schema.json`](exact-score.schema.json) | A score from 0 to 1 written exactly as text: `0`, `1`, a terminating decimal or a fraction in lowest terms. |
 | [`secret-reference.schema.json`](secret-reference.schema.json) | A reference to a secret by name. |
 | [`file-reference.schema.json`](file-reference.schema.json) | A reference to a file of the package by relative path. |
 | [`trigger-type-declarations.schema.json`](trigger-type-declarations.schema.json) | The trigger types a package declares, each with its configuration and the type of its `trigger` scope. |

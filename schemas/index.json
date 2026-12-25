@@ -55,10 +55,12 @@
   "eval-record": "schemas/evals/record.schema.json",
   "eval-observation": "schemas/evals/observation.schema.json",
   "eval-metric-input": "schemas/evals/metric-input.schema.json",
+  "eval-score-record": "schemas/evals/score-record.schema.json",
   "latency-budget": "schemas/common/latency-budget.schema.json",
   "policy": "schemas/policy.schema.json",
   "event": "schemas/semantics/event.schema.json",
   "command": "schemas/semantics/command.schema.json",
   "run": "schemas/common/run.schema.json",
-  "diagnostic-codes": "schemas/common/diagnostic-codes.schema.json"
+  "diagnostic-codes": "schemas/common/diagnostic-codes.schema.json",
+  "exact-score": "schemas/common/exact-score.schema.json"
 }

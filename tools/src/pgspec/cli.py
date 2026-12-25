@@ -1,4 +1,4 @@
-"""Command line: ``pgspec check``, ``api``, ``generate``, ``pins``, ``fmt`` and ``validate``."""
+"""Command line: ``check``, ``api``, ``evals``, ``generate``, ``pins``, ``fmt``, ``validate``."""
 
 import argparse
 import json
@@ -53,6 +53,11 @@ def _parser() -> argparse.ArgumentParser:
         "api",
         parents=[common],
         help="lint the control-API contract and check the http cases against it",
+    )
+    commands.add_parser(
+        "evals",
+        parents=[common],
+        help="check the eval cases: what they give, the rules they cite and what they expect",
     )
     generate = commands.add_parser(
         "generate",
@@ -123,7 +128,7 @@ def _generate(arguments: argparse.Namespace, root: Path) -> int:
         return EXIT_FINDINGS
     rules, cited, engine_tested = generated.host_rules
     print(  # noqa: T201 - the count is part of the output of this program
-        f"pgspec generate: {rules} host rules; {cited} cited by http cases; "
+        f"pgspec generate: {rules} host rules; {cited} cited by http and eval cases; "
         f"{engine_tested} engine-tested; {generated.operations} operations of the control API, "
         "each with an http case that succeeds and one that fails"
     )
@@ -189,9 +194,26 @@ def _api(root: Path) -> int:
     return EXIT_FINDINGS if findings else EXIT_OK
 
 
+def _evals(root: Path) -> int:
+    # Imported here: the module needs the OpenAPI library, as `api` does.
+    from pgspec.eval_cases import check_eval_cases  # noqa: PLC0415
+
+    files = list_files(root)
+    schemas, _findings, _count = load_schemas(root, files)
+    report = check_eval_cases(root, files, schemas, load_table(root))
+    findings = sorted(
+        set(report.findings), key=lambda f: (f.path, f.pointer or "", f.code.value, f.message)
+    )
+    for finding in findings:
+        print(finding.render())  # noqa: T201 - findings are the output of this program
+    print(f"pgspec evals: {report.summary()}")  # noqa: T201 - the summary is the output
+    return EXIT_FINDINGS if findings else EXIT_OK
+
+
 def _run(arguments: argparse.Namespace, root: Path) -> int:
-    if arguments.command == "api":
-        return _api(root)
+    commands = {"api": _api, "evals": _evals}
+    if arguments.command in commands:
+        return commands[arguments.command](root)
     if arguments.command == "pins":
         return _pins(arguments, root)
     if arguments.command == "validate":

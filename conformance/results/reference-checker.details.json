@@ -6634,6 +6634,20 @@
       "decide-wait-until-timestamp-in-utc",
       "decide-wait-until-timestamp-with-a-fraction"
     ],
+    "a case of the type `eval`: the reference checker only executes validation cases": [
+      "eval-baseline-channel-points-to-the-candidate",
+      "eval-baseline-regression-beyond-its-limit",
+      "eval-cost-budget-compared-without-dividing",
+      "eval-cost-budget-in-another-currency",
+      "eval-failed-run-is-scored",
+      "eval-judge-answer-is-not-repaired",
+      "eval-latency-budget-exceeded-at-p95",
+      "eval-latency-budget-held-at-its-limit",
+      "eval-mean-of-scores-is-an-exact-third",
+      "eval-median-and-min-aggregates",
+      "eval-metric-failure-scores-zero",
+      "eval-threshold-reached-exactly"
+    ],
     "a case of the type `expression`: the reference checker only executes validation cases": [
       "expression-absent-last-field-of-a-present-object",
       "expression-absent-not-for-a-larger-expression",

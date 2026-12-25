@@ -14,6 +14,7 @@ uv run --project tools pgspec pins --check
 uv run --project tools python -m pgspec check --results results.json
 uv run --project tools pgspec validate FILE...  # documents against the schemas
 uv run --project tools pgspec api       # the control-API contract and the http cases
+uv run --project tools pgspec evals     # the eval cases
 ```
 
 `--root DIR` selects the repository to check. By default it is the checkout this package
@@ -392,6 +393,17 @@ Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations,
 
 `pgspec generate` lists, in `conformance/COVERAGE.md`, the http cases that send a request to each operation of the contract, with how many of them expect a success (`2xx`) and a failure (`4xx` or `5xx`) in response to it, and fails when an operation has no case that succeeds or none that fails.
 
+### Eval cases
+
+`pgspec evals` checks every eval case of the suite, under `conformance/cases/eval/` ([the case format](../conformance/README.md#eval)). The code is in `src/pgspec/eval_cases.py`. The schema of a case cannot relate the members of `given` to each other or the expectation to them; this command does, and reports:
+
+- a case whose given does not hold together: `suite` or `environment` names no manifest of its kind, or more than one; `target` is no version of the suite's target among the manifests, or does not satisfy its range; the skill of a metric resolves to no skill of the case; a manifest is not valid under the schema of its kind; the records of the dataset do not have unique identifiers; there is not an observation for every record and for no other; there is not exactly one answer, with exactly one of `output` and `error`, for every metric and every record; `baseline` is missing where the baseline channel points to another version than the candidate, given where it does not, names another version than the channel's, names a version that is no manifest of the case, or does not give exactly the metrics of the suite (`PGC016`). The suite without an eval case, and eval cases that give no record or no answer in all, are findings too (`PGC016`);
+- a case that cites no rule of evaluation, or a rule that is not an `H-EVAL-n` rule that a chapter under `semantics/host/` defines; and chapters that define no rule of evaluation (`PGC017`);
+- a score — of `given.baseline`, of `expect.metrics` or of the cases of `expect.record` — that is not an exact score in its one form: not `0`, `1`, a decimal fraction without a trailing zero or a fraction in lowest terms that has no finite decimal expansion, or greater than 1 (`PGC018`);
+- an expectation that differs from the score record that the [rules of evaluation](../semantics/host/evaluation.md) give for the data of the case (`PGC019`). The command computes it independently of the case, with exact rational arithmetic: each answer read against the output type of the skill, the aggregates, the thresholds, the nearest-rank latencies, the budgets, the baseline and the verdict. It reads only an output type written in the skill, not one in a file.
+
+Its summary line counts what it checked: `pgspec evals: 0 findings; 12 eval cases, 41 records, 49 answers of metrics, 12 of 15 rules of evaluation cited`. `scripts/verify.sh spec` runs it after `pgspec api` and fails when it reports a finding or counts no eval case. That every rule of evaluation is cited by an eval case or listed as engine-tested is checked by `pgspec generate`, as for the other rules of the host.
+
 ### Packages
 
 A *package* is a directory under `examples/packages/` with a descriptor
@@ -484,15 +496,17 @@ in a fixed order, so that the same tree always gives the same text:
   Generation fails when a code of the area `A` that an engine reports is expected by no
   case and has no such reason, and when a reason is written for a code a case expects or
   for no code of the registry. Its section
-  on the rules of the host lists, for every rule `H-...` of `semantics/host/`, the http
-  cases that cite it, or the reason from the table that follows the marker
-  `<!-- engine-tested -->` in its chapter. Generation fails when a rule of the host is
-  cited by no http case and not in that table, is in both, when the table names a rule
-  no chapter defines or an http case cites one, when a row of the table is malformed or
-  the table is empty, and when the semantics define no rule of the host.
+  on the rules of the host lists, for every rule `H-...` of `semantics/host/`, the cases
+  that cite it — eval cases for a rule of evaluation `H-EVAL-n`, http cases for every
+  other — or the reason from the table that follows the marker `<!-- engine-tested -->`
+  in its chapter. A citation by a case of the other type does not count. Generation fails
+  when a rule of the host is cited by no case of its type and not in that table, is in
+  both, when the table names a rule no chapter defines or a case cites one, when a row of
+  the table is malformed or the table is empty, and when the semantics define no rule of
+  the host.
 
-Every run prints the number of rules of the host, how many http cases cite and how many
-are engine-tested.
+Every run prints the number of rules of the host, how many http and eval cases cite and
+how many are engine-tested.
 
 ```sh
 uv run --project tools pgspec generate               # write them into the repository
@@ -650,6 +664,10 @@ and is checked and rewritten as every other YAML file is.
 | `PGC013` | expected response of an http case is not declared by its operation, its body does not validate against the declared one, or the case expects a number of responses other than its number of requests |
 | `PGC014` | http case gives a secret, or the value of one, for an environment whose manifest has no secret store |
 | `PGC015` | gate result of an http case is stored against the digest of no version of the registry of the case |
+| `PGC016` | given of an eval case names what the case does not hold, or lacks an observation or an answer that a run of its suite needs; or the suite has no eval case |
+| `PGC017` | eval case cites no rule of evaluation, or one that no chapter of the host defines |
+| `PGC018` | score of an eval case is not an exact score in its one form |
+| `PGC019` | expectation of an eval case is not the score record the rules of evaluation give |
 | `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation; or an http case, the suite or the independent expectations send no request |
 | `PGO002` | the contract is not a valid OpenAPI 3.1.1 document |
 | `PGO003` | `$ref` of the contract does not resolve inside the specification |

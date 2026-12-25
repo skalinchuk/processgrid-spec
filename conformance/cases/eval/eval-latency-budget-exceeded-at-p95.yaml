@@ -1,0 +1,246 @@
+formatVersion: 1
+id: eval-latency-budget-exceeded-at-p95
+type: eval
+title: A latency budget fails when one percentile it limits is exceeded by a millisecond
+description: The latencies are 100, 200, 300, 400 and 5000 milliseconds, so `p95` is the latency at position ⌈4.75⌉ = 5, 5000 ms (H-EVAL-9). The budget limits `p95` to 4s999ms, one millisecond less, and so does not hold, although every metric passes; the suite fails (H-EVAL-13).
+tags:
+  - evaluation
+rules:
+  - H-EVAL-9
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 1
+        budgets:
+          latency:
+            p50: 1s
+            p95: 4s999ms
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: 1.0.0
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: 1.0.0
+  environment: bench
+  suite: ph-accuracy
+  target: 1.1.0
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-4
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-5
+      input: {}
+      expected:
+        ph: 6.5
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 100
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-3:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 300
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-4:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 400
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-5:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 5000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-3
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-4
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-5
+      output:
+        score: 1
+expect:
+  passed: false
+  metrics:
+    reading-matches:
+      score: '1'
+      passed: true
+  record:
+    latency:
+      p50: 300ms
+      p90: 5000ms
+      p95: 5000ms
+      p99: 5000ms
+    budgets:
+      latency: false

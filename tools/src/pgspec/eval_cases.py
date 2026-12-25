@@ -1,0 +1,576 @@
+"""The eval cases of the suite: their given holds together, and their expectation is right.
+
+An eval case gives a suite with everything one run of it needs — the manifests, the dataset,
+the observation of every record and the answer of every call of a metric's skill — and
+expects the score record (conformance/README.md, `eval`). The schema of a case cannot relate
+the members of `given` to each other, nor the expectation to them. This module checks both:
+
+- `PGC016`: what `given` names is there, and an answer and an observation exist exactly
+  where a run of the suite needs one;
+- `PGC017`: the case cites rules of evaluation, and only ones that are defined;
+- `PGC018`: every score is an exact score in its one form;
+- `PGC019`: the expectation is the score record that the rules of evaluation give for the
+  data of the case, computed here independently of the case.
+
+The computation follows semantics/host/evaluation.md rule by rule, with exact rational
+arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
+"""
+
+import math
+import re
+from dataclasses import dataclass, field
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+
+from pgspec.api import schema_errors
+from pgspec.config import DATA_SUFFIXES
+from pgspec.conformance import schema_of
+from pgspec.coverage import host_rule_identifiers
+from pgspec.diagnostics import DiagnosticTable
+from pgspec.documents import DocumentError, JsonValue, json_equal, load_document, read_text
+from pgspec.findings import Code, Finding
+from pgspec.schemas import SchemaSet
+from pgspec.versions import parse_version, satisfies
+
+EVAL_CASES = "conformance/cases/eval/"
+HOST_ROOT = "semantics/host/"
+RULE_PREFIX = "H-EVAL-"
+
+type Json = dict[str, JsonValue]
+
+# An exact score: 0, 1, a decimal fraction without a trailing zero, or a fraction n/d.
+_EXACT = re.compile(r"^(?:0|1|0\.[0-9]*[1-9]|[1-9][0-9]*/[1-9][0-9]*)$")
+_DURATION = re.compile(r"^(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?(?:([0-9]+)ms)?$")
+_UNITS = (86_400_000, 3_600_000, 60_000, 1_000, 1)
+PERCENTILES = (("p50", 50), ("p90", 90), ("p95", 95), ("p99", 99))
+_CHANNEL_GROUPS = {"agent": "agents", "process": "processes"}
+_KINDS = {"agent": "Agent", "process": "Process"}
+
+
+def is_eval_case(path: str) -> bool:
+    """Whether ``path`` is the place of an eval case of the suite."""
+    return path.startswith(EVAL_CASES) and path.endswith(DATA_SUFFIXES)
+
+
+def _obj(value: JsonValue) -> Json:
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value: JsonValue) -> list[JsonValue]:
+    return value if isinstance(value, list) else []
+
+
+def _str(value: JsonValue) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+# ------------------------------------------------------------------ exact scores
+
+
+def exact_text(value: Fraction) -> str:
+    """Write a value in the form of an exact score (H-EVAL-6)."""
+    if value.denominator == 1:
+        return str(value.numerator)
+    rest = value.denominator
+    twos = fives = 0
+    while rest % 2 == 0:
+        rest //= 2
+        twos += 1
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest != 1:
+        return f"{value.numerator}/{value.denominator}"
+    places = max(twos, fives)
+    digits = str(value.numerator * 10**places // value.denominator).rjust(places + 1, "0")
+    whole, fraction = digits[:-places], digits[-places:].rstrip("0")
+    return f"{whole}.{fraction}"
+
+
+def parse_exact(text: str) -> Fraction | None:
+    """The value of an exact score, or ``None`` when ``text`` is not one in its one form.
+
+    The text has the form of the pattern, is the form `exact_text` writes for its value, and
+    the value lies from 0 to 1.
+    """
+    if not _EXACT.match(text):
+        return None
+    value = Fraction(text) if "/" in text else Fraction(Decimal(text))
+    if value > 1 or exact_text(value) != text:
+        return None
+    return value
+
+
+def _number(value: JsonValue) -> Fraction | None:
+    """The exact value of a JSON number, or ``None`` for anything else."""
+    if isinstance(value, bool) or not isinstance(value, int | Decimal):
+        return None
+    return Fraction(value)
+
+
+def duration_ms(text: str) -> int | None:
+    """The length of a duration in milliseconds, or ``None`` when it is not one."""
+    match = _DURATION.match(text)
+    if match is None or not text:
+        return None
+    return sum(int(part or 0) * unit for part, unit in zip(match.groups(), _UNITS, strict=True))
+
+
+def nearest_rank(latencies: list[int], percent: int) -> int:
+    """The percentile of H-EVAL-9: the latency at position ⌈p·N/100⌉ in ascending order."""
+    ordered = sorted(latencies)
+    position = math.ceil(Fraction(percent * len(ordered), 100))
+    return ordered[position - 1]
+
+
+def aggregate(method: str, scores: list[Fraction]) -> Fraction:
+    """The score of a metric over its records (H-EVAL-7)."""
+    if method == "min":
+        return min(scores)
+    ordered = sorted(scores)
+    if method == "median":
+        middle = len(ordered) // 2
+        if len(ordered) % 2:
+            return ordered[middle]
+        return (ordered[middle - 1] + ordered[middle]) / 2
+    return Fraction(sum(ordered)) / len(ordered)
+
+
+# ------------------------------------------------------------------ the case
+
+
+@dataclass
+class _World:
+    """What the given of one case names, once it has been found to hold together."""
+
+    suite: Json
+    environment: Json
+    kind: str
+    name: str
+    skills: dict[str, Json]
+    records: list[Json]
+    observations: Json
+    answers: dict[tuple[str, str], Json]
+    baseline: Json | None
+
+
+def _manifests(given: Json) -> list[Json]:
+    return [m for m in _obj(given.get("manifests")).values() if isinstance(m, dict)]
+
+
+def _named(manifests: list[Json], kind: str, name: str | None) -> list[Json]:
+    return [
+        m
+        for m in manifests
+        if m.get("kind") == kind and _obj(m.get("metadata")).get("name") == name
+    ]
+
+
+def _resolve(manifests: list[Json], kind: str, written: str) -> Json | None:
+    """The highest version of ``kind`` among ``manifests`` that a reference resolves to."""
+    name, _, version_range = written.partition("@")
+    found: list[tuple[tuple[object, ...], Json]] = []
+    for manifest in _named(manifests, kind, name):
+        version = parse_version(str(_obj(manifest.get("metadata")).get("version")))
+        if version is not None and satisfies(version, version_range):
+            found.append((version.key(), manifest))
+    return max(found, key=lambda item: item[0])[1] if found else None
+
+
+def _baseline_pointer(world: _World, channel: str) -> str | None:
+    channels = _obj(_obj(world.environment.get("spec")).get("channels"))
+    group = _obj(channels.get(_CHANNEL_GROUPS[world.kind]))
+    return _str(_obj(group.get(world.name)).get(channel))
+
+
+def _manifest_problems(given: Json, schemas: SchemaSet, table: DiagnosticTable) -> list[str]:
+    """Every manifest of the case that is not valid under the schema of its kind."""
+    problems: list[str] = []
+    for name, manifest in _obj(given.get("manifests")).items():
+        problems.extend(
+            f"the manifest {name!r} is not valid under its schema: {d.code} at {d.pointer!r}"
+            for d in schemas.diagnose(schema_of(manifest), manifest, table)
+        )
+    return problems
+
+
+def _versions_of(manifests: list[Json], kind: str, name: str) -> list[str]:
+    """The versions of the manifests of a target kind and name."""
+    return [
+        str(_obj(m.get("metadata")).get("version"))
+        for m in _named(manifests, _KINDS.get(kind, ""), name)
+    ]
+
+
+def _target_problems(given: Json, manifests: list[Json], target: Json) -> list[str]:
+    """Whether `given.target` is a version of the suite's target that its range admits."""
+    kind, written = str(target.get("kind")), str(target.get("uses"))
+    name, _, version_range = written.partition("@")
+    version = str(given.get("target"))
+    parsed = parse_version(version)
+    if _versions_of(manifests, kind, name).count(version) != 1:
+        return [f"`target` {version} is no {kind} {name!r} of the case"]
+    if parsed is None or not satisfies(parsed, version_range):
+        return [f"`target` {version} does not satisfy the range of {written!r}"]
+    return []
+
+
+def _skills(manifests: list[Json], metrics: Json, problems: list[str]) -> dict[str, Json]:
+    """The skill each metric resolves to; a metric whose skill does not resolve is a problem."""
+    skills: dict[str, Json] = {}
+    for metric, definition in metrics.items():
+        uses = str(_obj(definition).get("uses"))
+        skill = _resolve(manifests, "Skill", uses)
+        if skill is None:
+            problems.append(f"the skill {uses!r} of the metric {metric!r} is no skill of the case")
+        else:
+            skills[metric] = skill
+    return skills
+
+
+def _record_problems(ids: list[str], observations: Json) -> list[str]:
+    """Unique records, and an observation for every record and for no other."""
+    problems: list[str] = []
+    if len(set(ids)) != len(ids):
+        problems.append("the identifiers of the records of the dataset are not unique")
+    if set(observations) != set(ids):
+        missing = sorted(set(ids) - set(observations))
+        extra = sorted(set(observations) - set(ids))
+        problems.append(
+            f"the observations are not one for each record: missing {missing}, extra {extra}"
+        )
+    return problems
+
+
+def _answers(
+    given: Json, metrics: Json, ids: list[str], problems: list[str]
+) -> dict[tuple[str, str], Json]:
+    """The answers by metric and record: exactly one for each, with one of output and error."""
+    answers: dict[tuple[str, str], Json] = {}
+    for index, item in enumerate(_list(given.get("answers"))):
+        answer = _obj(item)
+        key = (str(answer.get("metric")), str(answer.get("record")))
+        if ("output" in answer) == ("error" in answer):
+            problems.append(f"answer {index} has not exactly one of `output` and `error`")
+        if key in answers:
+            problems.append(f"answer {index} answers the metric {key[0]!r} for {key[1]!r} again")
+        answers[key] = answer
+    wanted = {(metric, record) for metric in metrics for record in ids}
+    for metric, record in sorted(wanted - set(answers)):
+        problems.append(f"no answer of the metric {metric!r} for the record {record!r}")
+    for metric, record in sorted(set(answers) - wanted):
+        problems.append(f"an answer of {metric!r} for {record!r}, which the suite does not call")
+    return answers
+
+
+def _baseline(world: _World, given: Json, manifests: list[Json], problems: list[str]) -> None:
+    """Check `given.baseline` against the suite and the environment, and keep it when needed."""
+    spec = _obj(world.suite.get("spec"))
+    baseline = _obj(spec.get("baseline"))
+    if not baseline:
+        if "baseline" in given:
+            problems.append("`baseline` is given, but the run of the suite has no baseline")
+        return
+    pointer = _baseline_pointer(world, str(baseline.get("channel")))
+    if pointer is None:
+        problems.append(f"the baseline channel {baseline.get('channel')!r} points to no version")
+        return
+    given_baseline = given.get("baseline")
+    if pointer == given.get("target"):
+        if given_baseline is not None:
+            problems.append("`baseline` is given, but the run of the suite has no baseline")
+        return
+    if not isinstance(given_baseline, dict):
+        problems.append(f"`baseline` is missing: the baseline channel points to {pointer}")
+        return
+    if given_baseline.get("version") != pointer:
+        problems.append(f"`baseline.version` is not {pointer}, where the channel points")
+    if pointer not in _versions_of(manifests, world.kind, world.name):
+        problems.append(f"the baseline version {pointer} is no manifest of the case")
+    if set(_obj(given_baseline.get("scores"))) != set(_obj(spec.get("metrics"))):
+        problems.append("`baseline.scores` does not give exactly the metrics of the suite")
+    world.baseline = given_baseline
+
+
+def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | list[str]:
+    """Find what the given of ``case`` names; return the problems when it does not hold."""
+    given = _obj(case.get("given"))
+    manifests = _manifests(given)
+    problems = _manifest_problems(given, schemas, table)
+    suites = _named(manifests, "EvalSuite", _str(given.get("suite")))
+    environments = _named(manifests, "Environment", _str(given.get("environment")))
+    if len(suites) != 1:
+        problems.append(f"`suite` names {len(suites)} EvalSuite manifests of the case, not one")
+    if len(environments) != 1:
+        problems.append(
+            f"`environment` names {len(environments)} Environment manifests of the case, not one"
+        )
+    if problems:
+        return problems
+    spec = _obj(suites[0].get("spec"))
+    target = _obj(spec.get("target"))
+    metrics = _obj(spec.get("metrics"))
+    problems.extend(_target_problems(given, manifests, target))
+    skills = _skills(manifests, metrics, problems)
+    records = [r for r in _list(given.get("dataset")) if isinstance(r, dict)]
+    ids = [str(r.get("id")) for r in records]
+    observations = _obj(given.get("observations"))
+    problems.extend(_record_problems(ids, observations))
+    answers = _answers(given, metrics, ids, problems)
+    world = _World(
+        suite=suites[0],
+        environment=environments[0],
+        kind=str(target.get("kind")),
+        name=str(target.get("uses")).partition("@")[0],
+        skills=skills,
+        records=records,
+        observations=observations,
+        answers=answers,
+        baseline=None,
+    )
+    _baseline(world, given, manifests, problems)
+    return problems if problems else world
+
+
+def _case_score(world: _World, metric: str, record: str) -> tuple[Fraction, Json]:
+    """The score of one record for one metric, and what the record keeps (H-EVAL-4, -5)."""
+    answer = world.answers[(metric, record)]
+    if "error" in answer:
+        return Fraction(0), {"score": "0", "error": answer["error"]}
+    output = answer.get("output")
+    output_type = _obj(world.skills[metric].get("spec")).get("output")
+    score = _number(_obj(output).get("score"))
+    if schema_errors(output_type, output) or score is None or not 0 <= score <= 1:
+        return Fraction(0), {"score": "0", "error": {"type": "output-invalid"}}
+    return score, {"score": exact_text(score), "output": output}
+
+
+@dataclass
+class _Measured:
+    """What the runs of the records measured and what the metrics gave each record."""
+
+    cases: list[JsonValue] = field(default_factory=list[JsonValue])
+    scores: dict[str, list[Fraction]] = field(default_factory=dict[str, list[Fraction]])
+    latencies: list[int] = field(default_factory=list[int])
+    totals: dict[str, int] = field(default_factory=dict[str, int])
+    failed: int = 0
+
+
+def _measure(world: _World, metrics: Json) -> _Measured:
+    """The cases of the score record, with the scores, latencies and costs (H-EVAL-4, -14)."""
+    measured = _Measured(scores={metric: [] for metric in metrics})
+    for record in world.records:
+        identifier = str(record.get("id"))
+        observation = _obj(world.observations.get(identifier))
+        latency = observation.get("latency")
+        latency = latency if isinstance(latency, int) else 0
+        cost = _obj(observation.get("cost"))
+        currency, amount = str(cost.get("currency")), cost.get("amount")
+        added = amount if isinstance(amount, int) else 0
+        measured.totals[currency] = measured.totals.get(currency, 0) + added
+        measured.latencies.append(latency)
+        outcome = "completed" if "output" in observation else "failed"
+        measured.failed += outcome == "failed"
+        kept: Json = {}
+        for metric in metrics:
+            value, kept[metric] = _case_score(world, metric, identifier)
+            measured.scores[metric].append(value)
+        measured.cases.append(
+            {"id": identifier, "outcome": outcome, "latency": latency, "cost": cost, "scores": kept}
+        )
+    return measured
+
+
+def _metric_results(world: _World, spec: Json, measured: _Measured) -> Json:
+    """The result of every metric: score, threshold and regression (H-EVAL-7, -8, -12)."""
+    results: Json = {}
+    max_regression = _number(_obj(spec.get("baseline")).get("maxRegression")) or Fraction(0)
+    for metric, definition in _obj(spec.get("metrics")).items():
+        method = str(_obj(definition).get("aggregate", "mean"))
+        value = aggregate(method, measured.scores[metric])
+        threshold = _number(_obj(definition).get("threshold")) or Fraction(0)
+        result: Json = {"score": exact_text(value), "passed": value >= threshold}
+        if world.baseline is not None:
+            text = str(_obj(world.baseline.get("scores")).get(metric))
+            before = parse_exact(text) or Fraction(0)
+            result["baseline"] = text
+            result["regressed"] = before - value > max_regression
+        results[metric] = result
+    return results
+
+
+def _budgets(spec: Json, measured: _Measured, latencies: dict[str, int], records: int) -> Json:
+    """Whether each budget the suite gives holds (H-EVAL-9, H-EVAL-10)."""
+    budgets: Json = {}
+    budget = _obj(spec.get("budgets"))
+    if "latency" in budget:
+        limits = _obj(budget.get("latency"))
+        budgets["latency"] = all(
+            latencies[name] <= (duration_ms(str(limits[name])) or 0)
+            for name, _ in PERCENTILES
+            if name in limits
+        )
+    if "costPerCase" in budget:
+        limit = _obj(budget.get("costPerCase"))
+        amount, currency = limit.get("amount"), limit.get("currency")
+        budgets["costPerCase"] = (
+            set(measured.totals) == {str(currency)}
+            and isinstance(amount, int)
+            and measured.totals[str(currency)] <= amount * records
+        )
+    return budgets
+
+
+def score_record(world: _World) -> Json:
+    """The comparable members of the score record of the run of the suite (H-EVAL-14)."""
+    spec = _obj(world.suite.get("spec"))
+    measured = _measure(world, _obj(spec.get("metrics")))
+    results = _metric_results(world, spec, measured)
+    latencies = {name: nearest_rank(measured.latencies, percent) for name, percent in PERCENTILES}
+    budgets = _budgets(spec, measured, latencies, len(world.records))
+    passed = all(
+        _obj(result).get("passed") is True and _obj(result).get("regressed") is not True
+        for result in results.values()
+    ) and all(value is True for value in budgets.values())
+    record: Json = {
+        "passed": passed,
+        "metrics": results,
+        "cases": measured.cases,
+        "latency": {name: f"{value}ms" for name, value in latencies.items()},
+        "costs": [{"amount": measured.totals[c], "currency": c} for c in sorted(measured.totals)],
+        "runs": len(world.records),
+        "failedRuns": measured.failed,
+        "budgets": budgets,
+    }
+    judge = _str(_obj(spec.get("judge")).get("connection"))
+    if judge is not None:
+        bound = _obj(_obj(_obj(world.environment.get("spec")).get("connections")).get(judge))
+        record["judge"] = bound.get("connection")
+    return record
+
+
+def _scores_of(case: Json) -> list[tuple[str, str]]:
+    """Every exact score a case writes, with its place."""
+    found: list[tuple[str, str]] = []
+    scores = _obj(_obj(_obj(case.get("given")).get("baseline")).get("scores"))
+    found.extend((f"/given/baseline/scores/{m}", str(t)) for m, t in scores.items())
+    expect = _obj(case.get("expect"))
+    for metric, result in _obj(expect.get("metrics")).items():
+        for member in ("score", "baseline"):
+            if member in _obj(result):
+                found.append((f"/expect/metrics/{metric}/{member}", str(_obj(result)[member])))
+    for index, item in enumerate(_list(_obj(expect.get("record")).get("cases"))):
+        for metric, result in _obj(_obj(item).get("scores")).items():
+            text = str(_obj(result).get("score"))
+            found.append((f"/expect/record/cases/{index}/scores/{metric}/score", text))
+    return found
+
+
+def check_eval_case(
+    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
+) -> list[Finding]:
+    """Every finding about one eval case of the suite."""
+    findings: list[Finding] = []
+    cited = [rule for rule in _list(case.get("rules")) if isinstance(rule, str)]
+    if not any(rule.startswith(RULE_PREFIX) for rule in cited):
+        message = "the case cites no rule of evaluation `H-EVAL-n`"
+        findings.append(Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer="/rules"))
+    for index, rule in enumerate(cited):
+        if not rule.startswith(RULE_PREFIX) or rule not in rules:
+            message = f"{rule} is no rule of evaluation that semantics/host/ defines"
+            findings.append(
+                Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer=f"/rules/{index}")
+            )
+    for pointer, text in _scores_of(case):
+        if parse_exact(text) is None:
+            message = f"{text!r} is not an exact score from 0 to 1 in its one form"
+            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
+    world = _world(case, schemas, table)
+    if not isinstance(world, _World):
+        findings.extend(
+            Finding(path, Code.CASE_EVAL_INCONSISTENT, problem, pointer="/given")
+            for problem in world
+        )
+        return findings
+    computed = score_record(world)
+    expect = _obj(case.get("expect"))
+    for member in ("passed", "metrics"):
+        if not json_equal(expect.get(member), computed[member]):
+            message = f"`{member}` is not what the rules give: {computed[member]!r}"
+            findings.append(
+                Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/{member}")
+            )
+    for member, value in _obj(expect.get("record")).items():
+        if not json_equal(value, computed.get(member)):
+            message = (
+                f"the record's `{member}` is not what the rules give: {computed.get(member)!r}"
+            )
+            findings.append(
+                Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/record/{member}")
+            )
+    return findings
+
+
+@dataclass
+class EvalReport:
+    """The findings about the eval cases and what was counted."""
+
+    findings: list[Finding] = field(default_factory=list[Finding])
+    cases: int = 0
+    records: int = 0
+    answers: int = 0
+    rules: int = 0
+    cited: int = 0
+
+    def summary(self) -> str:
+        """Return the one-line summary of counts."""
+        return (
+            f"{len(set(self.findings))} findings; {self.cases} eval cases, {self.records} "
+            f"records, {self.answers} answers of metrics, {self.cited} of {self.rules} rules of "
+            "evaluation cited"
+        )
+
+
+def evaluation_rules(root: Path, files: list[str]) -> set[str]:
+    """The rules of evaluation the chapters of the host define."""
+    chapters = {
+        path: read_text(root / path)
+        for path in files
+        if path.startswith(HOST_ROOT) and path.endswith(".md")
+    }
+    return {rule for rule in host_rule_identifiers(chapters) if rule.startswith(RULE_PREFIX)}
+
+
+def check_eval_cases(
+    root: Path, files: list[str], schemas: SchemaSet, table: DiagnosticTable
+) -> EvalReport:
+    """Check every eval case of the suite; fail on none, and on no rule of evaluation."""
+    report = EvalReport()
+    rules = evaluation_rules(root, files)
+    report.rules = len(rules)
+    if not rules:
+        message = "the chapters of the host define no rule of evaluation"
+        report.findings.append(Finding(HOST_ROOT, Code.CASE_RULE_UNKNOWN, message))
+    cited: set[str] = set()
+    for path in sorted(p for p in files if is_eval_case(p)):
+        report.cases += 1
+        try:
+            document = load_document(root / path)
+        except DocumentError as error:
+            report.findings.append(error.finding(path))
+            continue
+        case = _obj(document)
+        given = _obj(case.get("given"))
+        report.records += len(_list(given.get("dataset")))
+        report.answers += len(_list(given.get("answers")))
+        cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
+        report.findings.extend(check_eval_case(path, case, schemas, table, rules))
+    report.cited = len(cited)
+    if report.cases == 0:
+        message = "the suite has no eval case"
+        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    elif report.records == 0 or report.answers == 0:
+        message = f"the {report.cases} eval cases give no record or no answer"
+        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    return report

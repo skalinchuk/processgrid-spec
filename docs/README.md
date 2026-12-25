@@ -86,6 +86,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Trigger dispatch](../semantics/host/triggers.md) — the rules of a host: when a trigger fires and what run it starts.
 - [Version lifecycle and promotion](../semantics/host/lifecycle.md) — the rules of a host: applying versions, their transitions, gate results, promotion to channels and rollback.
 - [Requests](../semantics/host/requests.md) — the rules of a host: how a request to the control API is read where the contract leaves a choice, and which error answers a request that breaks two rules.
+- [Evaluation](../semantics/host/evaluation.md) — the rules of a host: running an evaluation suite, scoring by metrics and judges, exact aggregation, thresholds, budgets, the baseline, the verdict and the score record.
 
 ## Profiles
 
@@ -126,6 +127,7 @@ The kinds:
 - [`evals/record.schema.json`](../schemas/evals/record.schema.json) — a record of the dataset of a suite.
 - [`evals/observation.schema.json`](../schemas/evals/observation.schema.json) — what was observed when the target of a suite ran for one case.
 - [`evals/metric-input.schema.json`](../schemas/evals/metric-input.schema.json) — the input of the skill of a metric.
+- [`evals/score-record.schema.json`](../schemas/evals/score-record.schema.json) — what a host keeps of one run of a suite: scores, verdicts and measurements.
 - [`policy.schema.json`](../schemas/policy.schema.json) — a `Policy`.
 
 The step kinds, in [`schemas/steps/`](../schemas/steps/):
@@ -175,6 +177,7 @@ The shared definitions, in [`schemas/common/`](../schemas/common/README.md):
 - [`effects.json`](../schemas/common/effects.json) — the core effects, as declarations.
 - [`duration.schema.json`](../schemas/common/duration.schema.json) — a duration.
 - [`money.schema.json`](../schemas/common/money.schema.json) — an amount of money.
+- [`exact-score.schema.json`](../schemas/common/exact-score.schema.json) — a score from 0 to 1 written exactly, as a decimal or a fraction in lowest terms.
 - [`latency-budget.schema.json`](../schemas/common/latency-budget.schema.json) — the longest latencies allowed at percentiles.
 - [`secret-reference.schema.json`](../schemas/common/secret-reference.schema.json) — a secret named and never written.
 - [`file-reference.schema.json`](../schemas/common/file-reference.schema.json) — a file of the package.

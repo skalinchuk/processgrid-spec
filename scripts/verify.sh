@@ -37,6 +37,8 @@ Checks (all of them when none is named):
   spec       pgspec check: schemas, examples, conformance cases, formatting;
              pgspec api: the control-API contract, which must have operations, and the
              http cases and the independent expectations for them against it;
+             pgspec evals: the eval cases, which must exist, against their given
+             and against the rules of evaluation;
              pgspec generate --check: the generated files are what the generator writes
   shell      shellcheck over scripts/*.sh
   workflows  actionlint over .github/workflows/, which must hold ci.yml
@@ -169,6 +171,21 @@ check_spec() {
     return 1
   fi
   SUMMARY+="; ${api#pgspec api: 0 findings; }"
+  # The eval cases: what they give holds together, and they expect what the rules give.
+  local evals
+  status=0
+  evals="$(in_tools pgspec --root "$ROOT" evals 2>&1)" || status=$?
+  printf '%s\n' "$evals"
+  evals="$(printf '%s\n' "$evals" | tail -n 1)"
+  if ((status != 0)); then
+    SUMMARY="eval cases: ${evals}"
+    return 1
+  fi
+  if ! printf '%s\n' "$evals" | grep --quiet --extended-regexp "; [1-9][0-9]* eval cases,"; then
+    SUMMARY="nothing to check: 0 eval cases (${evals})"
+    return 1
+  fi
+  SUMMARY+="; ${evals#pgspec evals: 0 findings; }"
   # The generated files — the assignability cases, the result file of the schema-level
   # cases and the coverage report — are written again and compared with the committed ones.
   local generated

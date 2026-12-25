@@ -41,6 +41,7 @@ _ENGINE_ONLY = {
     "http": (
         "a case of the type `http`: only a host of an engine answers requests to its control API"
     ),
+    "eval": "a case of the type `eval`: only a host of an engine runs an evaluation suite",
 }
 
 
