@@ -1,0 +1,220 @@
+formatVersion: 1
+id: eval-baseline-channel-points-to-the-candidate
+type: eval
+title: No regression is compared when the baseline channel points to the candidate itself
+description: 'The channel `stable` points to 1.1.0, the version evaluated, so the run has no baseline and nothing is compared (H-EVAL-11): the metrics have no baseline score, and the suite passes on its thresholds alone (H-EVAL-13). The case gives no baseline, since the host needs none.'
+tags:
+  - evaluation
+rules:
+  - H-EVAL-11
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.5
+          reading-close:
+            class: deterministic
+            uses: close-reading@^1
+            threshold: 0.5
+        baseline:
+          channel: stable
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/close-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: close-reading
+        version: 1.0.0
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: close_reading
+          artifact:
+            digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: 1.0.0
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: 1.1.0
+  environment: bench
+  suite: ph-accuracy
+  target: 1.1.0
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.2
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.2
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 1
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 0.6
+    - metric: reading-close
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-close
+      record: vial-2
+      output:
+        score: 0.8
+expect:
+  passed: true
+  metrics:
+    reading-matches:
+      score: '0.8'
+      passed: true
+    reading-close:
+      score: '0.85'
+      passed: true

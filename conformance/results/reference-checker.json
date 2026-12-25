@@ -657,6 +657,66 @@
       "reason": "a case of the type `decide`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-baseline-channel-points-to-the-candidate",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-baseline-regression-beyond-its-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-cost-budget-compared-without-dividing",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-cost-budget-in-another-currency",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-failed-run-is-scored",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-judge-answer-is-not-repaired",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-latency-budget-exceeded-at-p95",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-latency-budget-held-at-its-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-mean-of-scores-is-an-exact-third",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-median-and-min-aggregates",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-metric-failure-scores-zero",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-threshold-reached-exactly",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "expression-absent-last-field-of-a-present-object",
       "outcome": "skip",
       "reason": "a case of the type `expression`: the reference checker only executes validation cases"
@@ -5988,10 +6048,10 @@
     }
   ],
   "totals": {
-    "cases": 1278,
+    "cases": 1290,
     "pass": 410,
     "fail": 0,
-    "skip": 868,
+    "skip": 880,
     "error": 0
   }
 }
