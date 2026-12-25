@@ -11,7 +11,6 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, cast
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 from pgspec.api import (
@@ -94,7 +93,7 @@ def _parameter_problems(
             continue
         index = operation.parameters.index(parameter)
         schema = parameter.get("schema")
-        pointer = _parameter_pointer(contract, operation, index)
+        pointer = _parameter_pointer(operation, index)
         for problem in contract.errors(pointer, _parameter_value(schema, value)):
             message = f"the {place} parameter {name!r} of {operation.operation_id}: {problem}"
             problems.append(_Problem(at, message, where))
@@ -148,7 +147,7 @@ def _header_problems(
     for name, value in given.items():
         at = _request_pointer("headers", name)
         if name in declared:
-            pointer = _parameter_pointer(contract, operation, declared[name])
+            pointer = _parameter_pointer(operation, declared[name])
             for problem in contract.errors(pointer, value):
                 message = f"the header {name!r} of {operation.operation_id}: {problem}"
                 problems.append(_Problem(at, message, where + "/headers"))
@@ -202,30 +201,9 @@ def _addressed_trigger(operation: Operation, request_path: str) -> str | None:
     return None
 
 
-def _parameter_pointer(contract: Contract, operation: Operation, index: int) -> str:
+def _parameter_pointer(operation: Operation, index: int) -> str:
     """The pointer of the schema of a parameter in the contract."""
-    item = cast("dict[str, Any]", operation.item)
-    document = cast("dict[str, Any]", operation.document)
-    shared = [
-        cast("dict[str, Any]", p)
-        for p in cast("list[object]", item.get("parameters") or [])
-        if isinstance(p, dict)
-    ]
-    own = [
-        cast("dict[str, Any]", p)
-        for p in cast("list[object]", document.get("parameters") or [])
-        if isinstance(p, dict)
-    ]
-    listed: list[tuple[str, int, dict[str, Any]]] = [
-        *[("shared", i, p) for i, p in enumerate(shared)],
-        *[("own", i, p) for i, p in enumerate(own)],
-    ]
-    _origin, position, written = listed[index]
-    if "$ref" in written:
-        return str(written["$ref"])[1:] + "/schema"
-    if _origin == "shared":
-        return f"{operation.base}/parameters/{position}/schema"
-    return f"{operation.pointer}/parameters/{position}/schema"
+    return operation.parameter_schemas[index]
 
 
 def _request_body_pointer(contract: Contract, operation: Operation) -> tuple[str | None, bool]:

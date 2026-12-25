@@ -1,6 +1,9 @@
 """The lint of the control-API contract: each rule is seeded once into a copy of the contract."""
 
 import copy
+import json
+import shutil
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
@@ -10,6 +13,8 @@ import pytest
 
 from pgspec.api import (
     CONTRACT_PATH,
+    HTTP_CASES,
+    INDEPENDENT_HTTP,
     REGISTRY_PATH,
     Contract,
     lint_contract,
@@ -350,3 +355,48 @@ def test_an_operation_of_a_referenced_path_item_is_where_the_reference_leads() -
     assert run.pointer == "/components/pathItems/Run/get"
     assert run.template == "/runs/{runId}"
     assert [p.get("name") for p in run.parameters] == ["runId"]
+
+
+def malformed_parameter_collections(document: dict[str, Any]) -> None:
+    """A path item whose parameters are an object, and an operation with a string among them."""
+    document["paths"]["/versions"]["parameters"] = {}
+    own = document["paths"]["/versions"]["get"]["parameters"]
+    own.insert(0, "a parameter that is a string")
+
+
+def parameter_that_resolves_to_nothing(document: dict[str, Any]) -> None:
+    """A shared parameter whose reference names nothing, before the parameters of the path."""
+    shared = document["paths"]["/versions/{kind}/{name}/{version}"]["parameters"]
+    shared.insert(0, {"$ref": "#/components/parameters/Absent"})
+
+
+@pytest.mark.parametrize(
+    ("seed", "code"),
+    [(malformed_parameter_collections, "PGO002"), (parameter_that_resolves_to_nothing, "PGO003")],
+    ids=["malformed-parameter-collections", "parameter-that-resolves-to-nothing"],
+)
+def test_a_malformed_contract_is_a_finding_and_never_an_internal_error(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    seed: Callable[[dict[str, Any]], None],
+    code: str,
+) -> None:
+    # The cases are checked after the lint of the contract found it malformed, so the checks
+    # of the cases cannot assume a well-formed contract: each malformed part is a finding.
+    root = tmp_path / "root"
+    document = committed()
+    seed(document)
+    (root / "api").mkdir(parents=True)
+    (root / CONTRACT_PATH).write_text(json.dumps(document), encoding="utf-8")
+    shutil.copytree(REPOSITORY_ROOT / "schemas", root / "schemas")
+    for directory in (HTTP_CASES, INDEPENDENT_HTTP):
+        shutil.copytree(REPOSITORY_ROOT / directory, root / directory)
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+    status = main(["--root", str(root), "api"])
+    lines = capsys.readouterr().out.splitlines()
+    print(lines[-1])  # noqa: T201 - the counts
+    assert status == 1
+    assert not any("internal error" in line or " PGT" in line for line in lines)
+    assert any(line.startswith(CONTRACT_PATH) and f": {code} " in line for line in lines)
+    # Each parameter keeps its own schema: a valid request of a case stays valid.
+    assert not any(line.startswith(HTTP_CASES + "http-get-version.yaml") for line in lines)
