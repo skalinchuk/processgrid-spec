@@ -61,6 +61,7 @@
   "policy": "schemas/policy.schema.json",
   "event": "schemas/semantics/event.schema.json",
   "command": "schemas/semantics/command.schema.json",
+  "host-event": "schemas/semantics/host-event.schema.json",
   "run": "schemas/common/run.schema.json",
   "diagnostic-codes": "schemas/common/diagnostic-codes.schema.json",
   "exact-score": "schemas/common/exact-score.schema.json"

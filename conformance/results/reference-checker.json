@@ -747,6 +747,66 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-drift-breach-is-recorded-once-while-it-lasts",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-canary-version-is-watched",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-each-metric-by-its-own-aggregate",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-fall-beyond-max-drift-breaches",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-fall-of-exactly-max-drift-does-not-breach",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-gap-neither-ends-nor-starts-a-breach",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-held-window-ends-a-breach",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-run-ending-at-a-window-end-counts-in-the-next",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-scores-that-hold-record-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-too-few-runs-record-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-window-that-has-not-ended-is-not-analysed",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-without-a-passing-evaluation-records-nothing",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-failed-run-is-scored",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
@@ -6306,10 +6366,10 @@
     }
   ],
   "totals": {
-    "cases": 1342,
+    "cases": 1354,
     "pass": 412,
     "fail": 0,
-    "skip": 930,
+    "skip": 942,
     "error": 0
   }
 }

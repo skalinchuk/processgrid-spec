@@ -1,0 +1,11 @@
+type: state
+target:
+  process: drift-review
+  channel: stable
+process: sample-intake
+events:
+  - drift-breached
+filter: ${ trigger.drift.environment == 'prod' }
+input:
+  version: ${ trigger.drift.target.version }
+  windowEnd: ${ trigger.drift.window.end }

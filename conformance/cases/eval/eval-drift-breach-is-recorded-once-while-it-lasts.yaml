@@ -1,0 +1,221 @@
+formatVersion: 1
+id: eval-drift-breach-is-recorded-once-while-it-lasts
+type: eval
+title: "Windows that breach one after another record one event, with an exact fraction"
+description: "From 2 March every window breaches: the first with the three runs 1, 0.5 and 0.5, a mean of 2/3 and a drift of 0.9 − 2/3 = 7/30, written as a fraction because it has no finite decimal expansion (H-EVAL-6, H-DRIFT-6); then 0.7 and 0.6. Only the first window records `drift.breached`, because no earlier window exists; the next two follow a breached window and record nothing (H-DRIFT-9)."
+tags:
+  - evaluation
+  - drift
+rules:
+  - H-EVAL-7
+  - H-EVAL-13
+  - H-DRIFT-1
+  - H-DRIFT-2
+  - H-DRIFT-4
+  - H-DRIFT-5
+  - H-DRIFT-6
+  - H-DRIFT-7
+  - H-EVAL-6
+  - H-DRIFT-9
+  - H-DRIFT-10
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: plausible-reading@^1
+            threshold: 0.8
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/plausible-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial is a plausible pH, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.1.0"
+    policies/prod-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-drift
+      spec:
+        environments:
+          - prod
+        gates:
+          evaluation:
+            suites:
+              - ph-live
+          drift:
+            suite: ph-live
+            metrics:
+              - reading-plausible
+            window: "1d"
+            minRuns: 2
+            maxDrift: 0.05
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+    - id: vial-2
+      input: {}
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: 0.9
+  timeline:
+    from: "2026-03-02T00:00:00Z"
+    until: "2026-03-05T00:00:00Z"
+    runs:
+      - run: run-0001
+        at: "2026-03-02T01:00:00Z"
+        scores:
+          reading-plausible: "1"
+      - run: run-0002
+        at: "2026-03-02T02:00:00Z"
+        scores:
+          reading-plausible: "0.5"
+      - run: run-0003
+        at: "2026-03-02T03:00:00Z"
+        scores:
+          reading-plausible: "0.5"
+      - run: run-0004
+        at: "2026-03-03T03:00:00Z"
+        scores:
+          reading-plausible: "0.7"
+      - run: run-0005
+        at: "2026-03-03T15:00:00Z"
+        scores:
+          reading-plausible: "0.7"
+      - run: run-0006
+        at: "2026-03-04T03:00:00Z"
+        scores:
+          reading-plausible: "0.6"
+      - run: run-0007
+        at: "2026-03-04T15:00:00Z"
+        scores:
+          reading-plausible: "0.6"
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.9"
+      passed: true
+  breaches:
+    - window:
+        start: "2026-03-02T00:00:00Z"
+        end: "2026-03-03T00:00:00Z"
+      runs: 3
+      metrics:
+        reading-plausible:
+          score: "2/3"
+          baseline: "0.9"
+          drift: "7/30"
+          breached: true

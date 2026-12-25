@@ -8,12 +8,16 @@ the members of `given` to each other, nor the expectation to them. This module c
 - `PGC016`: what `given` names is there, and an answer and an observation exist exactly
   where a run of the suite needs one; for the analysis of a window of a canary, the channel
   has the canary, the policy of the environment analyses it with the suite, and the records
-  have no expected output;
+  have no expected output; for a timeline of drift, the policy of the environment has a
+  drift gate on the suite, the version is watched, and every run of the timeline has a
+  score of every drift metric that its skill can answer;
 - `PGC017`: the case cites rules of evaluation, and only ones that are defined — and rules of
-  canaries only when it analyses a window of a canary;
-- `PGC018`: every score is an exact score in its one form;
+  canaries only when it analyses a window of a canary, rules of drift only with a timeline;
+- `PGC018`: every score is an exact score in its one form, and the score of a run of a
+  timeline is a decimal;
 - `PGC019`: the expectation is the score record that the rules of evaluation give for the
-  data of the case, and the verdict that the rules of canaries give for the window,
+  data of the case, the verdict that the rules of canaries give for the window, and the
+  events `drift.breached` that the rules of drift give for the timeline (pgspec.drift),
   computed here independently of the case;
 - `PGC020`: a metric of the standard library is the skill the library holds, and every
   answer the case records for it is the one its definition gives (pgspec.std_metrics).
@@ -27,6 +31,7 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 
 from pgspec.api import schema_errors
@@ -42,6 +47,17 @@ from pgspec.documents import (
     load_document,
     pointer_of,
     read_text,
+)
+from pgspec.drift import (
+    Aggregate,
+    Gate,
+    TimedRun,
+    Timeline,
+    Window,
+    analyse,
+    breaches,
+    instant_ns,
+    timestamp_text,
 )
 from pgspec.findings import Code, Finding
 from pgspec.rollouts import channel_pointer
@@ -61,6 +77,8 @@ EVAL_CASES = "conformance/cases/eval/"
 HOST_ROOT = "semantics/host/"
 RULE_PREFIX = "H-EVAL-"
 ROLLOUT_PREFIX = "H-ROLL-"
+DRIFT_PREFIX = "H-DRIFT-"
+_PREFIXES = (RULE_PREFIX, ROLLOUT_PREFIX, DRIFT_PREFIX)
 
 type Json = dict[str, JsonValue]
 
@@ -179,6 +197,16 @@ class _World:
     answers: dict[tuple[str, str], Json]
     baseline: Json | None
     analysis: Json | None = None
+    watch: "_Watch | None" = None
+
+
+@dataclass
+class _Watch:
+    """What a timeline of drift gives, once it has been found to hold together."""
+
+    timeline: Timeline
+    gate: Gate
+    metrics: list[str]
 
 
 def _manifests(given: Json) -> list[Json]:
@@ -363,6 +391,7 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     )
     _baseline(world, given, manifests, problems)
     _canary(world, case, manifests, problems)
+    _timeline(world, case, manifests, problems)
     return problems if problems else world
 
 
@@ -455,6 +484,178 @@ def canary_verdict(analysis: Json, record: Json) -> str:
     if record.get("passed") is True and failed <= rate * runs:
         return "promote"
     return "abort"
+
+
+def _drift_gate(world: _World, manifests: list[Json], problems: list[str]) -> Json:
+    """The drift gate of the one policy of the environment, on the suite of the case."""
+    environment = str(_obj(world.environment.get("metadata")).get("name"))
+    policies = _policies_of(manifests, environment)
+    gate = _obj(_obj(_obj(policies[0].get("spec")).get("gates")).get("drift")) if policies else {}
+    if len(policies) != 1 or not gate:
+        problems.append(f"no one policy of the case with a drift gate applies to {environment!r}")
+        return {}
+    suite = str(_obj(world.suite.get("metadata")).get("name"))
+    if gate.get("suite") != suite:
+        problems.append(f"the drift gate of the policy is on {gate.get('suite')!r}, not {suite!r}")
+        return {}
+    metrics = _obj(_obj(world.suite.get("spec")).get("metrics"))
+    for name in _list(gate.get("metrics")):
+        if name not in metrics:
+            problems.append(f"the drift gate lists {name!r}, which is no metric of the suite")
+    return gate
+
+
+def _watched(world: _World, version: str) -> bool:
+    """Whether a version is the version or the canary version of a channel (H-DRIFT-1)."""
+    channels = _obj(_obj(world.environment.get("spec")).get("channels"))
+    pointers = _obj(_obj(channels.get(_CHANNEL_GROUPS[world.kind])).get(world.name))
+    return any(version in channel_pointer(p)[:2] for p in pointers.values())
+
+
+def _timed_runs(
+    world: _World, timeline: Json, metrics: list[str], problems: list[str]
+) -> list[TimedRun]:
+    """The runs of a timeline; a run that does not fit the drift gate is a problem."""
+    runs: list[TimedRun] = []
+    seen: set[str] = set()
+    for index, item in enumerate(_list(timeline.get("runs"))):
+        run = _obj(item)
+        identifier = str(run.get("run"))
+        if identifier in seen:
+            problems.append(f"the run {identifier!r} is in the timeline twice")
+        seen.add(identifier)
+        instant = instant_ns(str(run.get("at")))
+        scores = _obj(run.get("scores"))
+        if set(scores) != set(metrics):
+            problems.append(
+                f"run {index} of the timeline does not give exactly the drift metrics {metrics}"
+            )
+            continue
+        values: dict[str, Fraction] = {}
+        for metric in metrics:
+            text = str(scores[metric])
+            value = parse_exact(text)
+            if value is None or "/" in text:
+                continue  # PGC018 reports it
+            output_type = _obj(world.skills.get(metric, {}).get("spec")).get("output")
+            if metric in world.skills and schema_errors(output_type, {"score": Decimal(text)}):
+                problems.append(
+                    f"the skill of {metric!r} cannot answer run {index} of the timeline with "
+                    f'the output {{"score": {text}}}'
+                )
+            values[metric] = value
+        if instant is not None and len(values) == len(metrics):
+            runs.append(TimedRun(identifier, instant, values))
+    return runs
+
+
+def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[str]) -> None:
+    """Check `given.timeline` and `expect.breaches`; keep the watch when it holds.
+
+    The case watches the version `target` for drift (semantics/host/drift.md): exactly one
+    policy applies to the environment and has a drift gate on the suite of the case, whose
+    metrics are metrics of the suite; the version is the version or the canary version of a
+    channel; the watch ends after it began; and every run of the timeline is unique and
+    gives a score of every drift metric, and of no other, that the metric's skill can give.
+    """
+    given, expect = _obj(case.get("given")), _obj(case.get("expect"))
+    if "timeline" not in given:
+        if "breaches" in expect:
+            problems.append("`expect.breaches` is given, but the case gives no timeline")
+        return
+    if "breaches" not in expect:
+        problems.append("`expect.breaches` is missing: the case gives a timeline")
+    if "canary" in given:
+        problems.append("a case gives a timeline or a canary, not both")
+    gate = _drift_gate(world, manifests, problems)
+    version = str(given.get("target"))
+    if not _watched(world, version):
+        problems.append(
+            f"the version {version} is neither the version nor the canary version of a channel "
+            f"of {world.name!r}, so it is not watched"
+        )
+    timeline = _obj(given.get("timeline"))
+    start = instant_ns(str(timeline.get("from")))
+    until = instant_ns(str(timeline.get("until")))
+    if start is None or until is None or until <= start:
+        problems.append("the timeline does not end after it begins")
+    length = duration_ms(str(gate.get("window", "")))
+    if gate and not length:
+        problems.append(f"the window {gate.get('window')!r} of the drift gate is not a duration")
+    metrics = [str(name) for name in _list(gate.get("metrics"))]
+    runs = _timed_runs(world, timeline, metrics, problems)
+    minimum = gate.get("minRuns", 1)
+    if not gate or start is None or until is None or not length:
+        return
+    world.watch = _Watch(
+        timeline=Timeline(start, until, runs),
+        gate=Gate(
+            window_ms=length,
+            min_runs=minimum if isinstance(minimum, int) else 1,
+            max_drift=_number(gate.get("maxDrift")) or Fraction(0),
+        ),
+        metrics=metrics,
+    )
+
+
+def drift_events(world: _World, record: Json) -> tuple[list[Json], list[Window]]:
+    """The events `drift.breached` of the timeline, as a case compares them, and every window.
+
+    The release baseline is the score of each drift metric in the score record of the case
+    when it passed, and there is none when it did not (H-DRIFT-2).
+    """
+    watch = world.watch
+    if watch is None:
+        return [], []
+    results = _obj(record.get("metrics"))
+    baseline = (
+        {
+            m: parse_exact(str(_obj(results.get(m)).get("score"))) or Fraction(0)
+            for m in watch.metrics
+        }
+        if record.get("passed") is True
+        else None
+    )
+    definitions = _obj(_obj(world.suite.get("spec")).get("metrics"))
+    aggregates: dict[str, Aggregate] = {}
+    for metric in watch.metrics:
+        method = str(_obj(definitions.get(metric)).get("aggregate", "mean"))
+        aggregates[metric] = partial(aggregate, method)
+    windows = analyse(watch.timeline, watch.gate, baseline, aggregates)
+    events: list[Json] = [
+        {
+            "window": {"start": timestamp_text(w.start), "end": timestamp_text(w.end)},
+            "runs": w.runs,
+            "metrics": {
+                name: {
+                    "score": exact_text(d.score),
+                    "baseline": exact_text(d.baseline),
+                    "drift": exact_text(d.drift),
+                    "breached": d.breached,
+                }
+                for name, d in w.metrics.items()
+            },
+        }
+        for w in breaches(windows)
+    ]
+    return events, windows
+
+
+def _same_events(expected: JsonValue, computed: list[Json]) -> bool:
+    """Whether the expected events are the computed ones, their windows compared as instants."""
+    items = _list(expected)
+    if not isinstance(expected, list) or len(items) != len(computed):
+        return False
+    for item, event in zip(items, computed, strict=True):
+        written, window = _obj(item), _obj(event["window"])
+        bounds = _obj(written.get("window"))
+        for member in ("start", "end"):
+            if instant_ns(str(bounds.get(member))) != instant_ns(str(window[member])):
+                return False
+        rest = {k: v for k, v in written.items() if k != "window"}
+        if not json_equal(rest, {k: v for k, v in event.items() if k != "window"}):
+            return False
+    return True
 
 
 def _case_score(world: _World, metric: str, record: str) -> tuple[Fraction, Json]:
@@ -588,22 +789,44 @@ def _scores_of(case: Json) -> list[tuple[str, str]]:
         for metric, result in _obj(_obj(item).get("scores")).items():
             text = str(_obj(result).get("score"))
             found.append((f"/expect/record/cases/{index}/scores/{metric}/score", text))
+    for index, item in enumerate(_list(expect.get("breaches"))):
+        for metric, result in _obj(_obj(item).get("metrics")).items():
+            for member in ("score", "baseline", "drift"):
+                text = str(_obj(result).get(member))
+                found.append((f"/expect/breaches/{index}/metrics/{metric}/{member}", text))
     return found
 
 
+def _run_scores_of(case: Json) -> list[tuple[str, str]]:
+    """Every score of a run of a timeline, with its place: the number a metric answered."""
+    timeline = _obj(_obj(case.get("given")).get("timeline"))
+    return [
+        (f"/given/timeline/runs/{index}/scores/{metric}", str(text))
+        for index, item in enumerate(_list(timeline.get("runs")))
+        for metric, text in _obj(_obj(item).get("scores")).items()
+    ]
+
+
 def _citation_findings(path: str, case: Json, rules: set[str]) -> list[Finding]:
-    """The rules an eval case cites: one of evaluation at least, and of canaries only with one."""
+    """The rules an eval case cites: one of evaluation at least, of canaries only with one,
+    and of drift only with a timeline."""
     findings: list[Finding] = []
     cited = [rule for rule in _list(case.get("rules")) if isinstance(rule, str)]
     analyses = "canary" in _obj(case.get("given"))
+    watches = "timeline" in _obj(case.get("given"))
     if not any(rule.startswith(RULE_PREFIX) for rule in cited):
         message = "the case cites no rule of evaluation `H-EVAL-n`"
         findings.append(Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer="/rules"))
     for index, rule in enumerate(cited):
         if rule.startswith(ROLLOUT_PREFIX) and not analyses:
             message = f"{rule} is a rule of canaries, but the case analyses no canary"
-        elif rule not in rules or not rule.startswith((RULE_PREFIX, ROLLOUT_PREFIX)):
-            message = f"{rule} is no rule of evaluation or of canaries that semantics/host/ defines"
+        elif rule.startswith(DRIFT_PREFIX) and not watches:
+            message = f"{rule} is a rule of drift, but the case gives no timeline"
+        elif rule not in rules or not rule.startswith(_PREFIXES):
+            message = (
+                f"{rule} is no rule of evaluation, of canaries or of drift that semantics/host/ "
+                "defines"
+            )
         else:
             continue
         findings.append(Finding(path, Code.CASE_RULE_UNKNOWN, message, pointer=f"/rules/{index}"))
@@ -669,6 +892,25 @@ def _standard_findings(
     return findings, recomputed
 
 
+def _score_findings(path: str, case: Json) -> list[Finding]:
+    """Every score of a case that is not an exact score in its one form (`PGC018`)."""
+    findings: list[Finding] = []
+    for pointer, text in _scores_of(case):
+        if parse_exact(text) is None:
+            message = f"{text!r} is not an exact score from 0 to 1 in its one form"
+            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
+    for pointer, text in _run_scores_of(case):
+        if parse_exact(text) is None:
+            message = f"{text!r} is not an exact score from 0 to 1 in its one form"
+            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
+        elif "/" in text:
+            message = (
+                f"{text!r} is a fraction, but the score of a run is a number a metric answered"
+            )
+            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
+    return findings
+
+
 def check_eval_case(
     path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
 ) -> list[Finding]:
@@ -693,11 +935,7 @@ def _check_eval_case(
     path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
 ) -> tuple[list[Finding], _World | None]:
     """Every finding about one eval case but those about `std`, and what its given names."""
-    findings = _citation_findings(path, case, rules)
-    for pointer, text in _scores_of(case):
-        if parse_exact(text) is None:
-            message = f"{text!r} is not an exact score from 0 to 1 in its one form"
-            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
+    findings = _citation_findings(path, case, rules) + _score_findings(path, case)
     world = _world(case, schemas, table)
     if not isinstance(world, _World):
         findings.extend(
@@ -726,6 +964,13 @@ def _check_eval_case(
         if expect.get("verdict") != verdict:
             message = f"`verdict` is not what the rules of canaries give: {verdict!r}"
             findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/verdict"))
+    if world.watch is not None:
+        events, _ = drift_events(world, computed)
+        if not _same_events(expect.get("breaches"), events):
+            message = f"`breaches` is not what the rules of drift give: {events!r}"
+            findings.append(
+                Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/breaches")
+            )
     return findings, world
 
 
@@ -741,26 +986,30 @@ class EvalReport:
     rules: int = 0
     cited: int = 0
     analyses: int = 0
+    timelines: int = 0
+    windows: int = 0
+    breaches: int = 0
 
     def summary(self) -> str:
         """Return the one-line summary of counts."""
         return (
             f"{len(set(self.findings))} findings; {self.cases} eval cases, {self.records} "
             f"records, {self.answers} answers of metrics, {self.standard} answers of standard "
-            f"metrics recomputed, {self.analyses} analyses of a canary, {self.cited} of "
-            f"{self.rules} rules of evaluation and of canaries cited"
+            f"metrics recomputed, {self.analyses} analyses of a canary, {self.timelines} "
+            f"timelines of drift with {self.windows} windows and {self.breaches} breaches "
+            f"recomputed, {self.cited} of {self.rules} rules of evaluation, of canaries and of "
+            "drift cited"
         )
 
 
 def evaluation_rules(root: Path, files: list[str]) -> set[str]:
-    """The rules of evaluation and of canaries the chapters of the host define."""
+    """The rules of evaluation, of canaries and of drift the chapters of the host define."""
     chapters = {
         path: read_text(root / path)
         for path in files
         if path.startswith(HOST_ROOT) and path.endswith(".md")
     }
-    prefixes = (RULE_PREFIX, ROLLOUT_PREFIX)
-    return {rule for rule in host_rule_identifiers(chapters) if rule.startswith(prefixes)}
+    return {rule for rule in host_rule_identifiers(chapters) if rule.startswith(_PREFIXES)}
 
 
 def check_eval_cases(
@@ -791,9 +1040,14 @@ def check_eval_cases(
         report.records += len(_list(given.get("dataset")))
         report.answers += len(_list(given.get("answers")))
         report.analyses += "canary" in given
+        report.timelines += "timeline" in given
         cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
         found, world = _check_eval_case(path, case, schemas, table, rules)
         report.findings.extend(found)
+        if world is not None and world.watch is not None:
+            events, windows = drift_events(world, score_record(world))
+            report.windows += len(windows)
+            report.breaches += len(events)
         if world is not None:
             standard, recomputed = _standard_findings(path, case, world, library)
             report.findings.extend(standard)
@@ -804,6 +1058,12 @@ def check_eval_cases(
         report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
     elif report.records == 0 or report.answers == 0:
         message = f"the {report.cases} eval cases give no record or no answer"
+        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    if report.cases and report.timelines == 0:
+        message = "no eval case gives a timeline of drift"
+        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    elif report.timelines and report.windows == 0:
+        message = f"the {report.timelines} timelines of drift end before any window does"
         report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
     if report.cases and report.standard == 0:
         message = "no eval case records an answer of a metric of the standard library"

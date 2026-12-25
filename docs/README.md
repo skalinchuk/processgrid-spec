@@ -88,6 +88,7 @@ A test of the checker, `tools/tests/test_index.py`, reads this file and fails wh
 - [Requests](../semantics/host/requests.md) — the rules of a host: how a request to the control API is read where the contract leaves a choice, and which error answers a request that breaks two rules.
 - [Evaluation](../semantics/host/evaluation.md) — the rules of a host: running an evaluation suite, scoring by metrics and judges, exact aggregation, thresholds, budgets, the baseline, the verdict and the score record.
 - [Canaries and shadow runs](../semantics/host/rollouts.md) — the rules of a host: the canary and the shadow of a channel, assigning runs to a canary by their identifiers, analysing a canary window by window, promotion and abort, and shadow runs whose effects are suppressed.
+- [Drift](../semantics/host/drift.md) — the rules of a host: watching the versions a channel points to on their live runs, the release baseline, windows and gaps, when a fall in a score breaches the drift gate's `maxDrift`, and the event `drift.breached` that a `state` trigger can react to.
 
 ## Profiles
 
@@ -159,6 +160,7 @@ The semantics, in [`schemas/semantics/`](../schemas/semantics/):
 
 - [`event.schema.json`](../schemas/semantics/event.schema.json) — an event of the history of a run.
 - [`command.schema.json`](../schemas/semantics/command.schema.json) — a command of the interpreter.
+- [`host-event.schema.json`](../schemas/semantics/host-event.schema.json) — an event a host records about a version in an environment, outside the history of a run: `drift.breached`.
 
 The shared definitions, in [`schemas/common/`](../schemas/common/README.md):
 

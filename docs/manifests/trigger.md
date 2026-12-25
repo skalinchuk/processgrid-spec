@@ -59,7 +59,7 @@ Each type defines a **context**: the value of the scope [`trigger`](../../profil
 | `schedule` | `scheduledFor`, the time the firing was scheduled for; `firedAt`, the time it fired, a later time after jitter or catch-up |
 | `event` | `payload`, the payload of the message; `topic`; `id`, the identifier of the message; `publishedAt`, a timestamp |
 | `condition` | `value`, the polled value, of the output type of the source; `observedAt`, the time of the poll |
-| `state` | `event`, the lifecycle event that fired; `run`, with the `id`, the `process`, the `version` and, for `run-failed`, the `error` of the watched run, a typed failure with `type`, `message` and `payload`; `step`, with the `id` and the `output` or `error` of the step, for the events of steps and tasks; `state`, the state of the watched run after the event |
+| `state` | `event`, the lifecycle event that fired; `run`, with the `id`, the `process`, the `version` and, for `run-failed`, the `error` of the watched run, a typed failure with `type`, `message` and `payload`; `step`, with the `id` and the `output` or `error` of the step, for the events of steps and tasks; `state`, the state of the watched run after the event; for `drift-breached`, `event` and `drift` alone, the event [`drift.breached`](../../semantics/host/drift.md#the-event) as the host recorded it, of the schema [`host-event.schema.json`](../../schemas/semantics/host-event.schema.json) |
 | `channel` | the context schema that the package declares for the trigger type |
 
 A context is a closed record with exactly the members of the table. Times are timestamps of the expression profile, identifiers and names are strings, the `payload` of `webhook` and `event` has the payload type the trigger declares, or is any JSON value when it declares none, and the `output` and `state` of a watched run have the types the watched process declares.
@@ -148,7 +148,7 @@ The trigger is **armed** when it is enabled. An armed trigger fires when the con
 
 ### `state`
 
-A run starts when a lifecycle event of a run, a step or a task of another process occurs and passes the filter. Schema: [`triggers/state.schema.json`](../../schemas/triggers/state.schema.json).
+A run starts when a lifecycle event of a run, a step or a task of another process occurs, or when the host records that a version of that process drifted, and the event passes the filter. Schema: [`triggers/state.schema.json`](../../schemas/triggers/state.schema.json).
 
 | Member | Required | Meaning |
 | --- | --- | --- |
@@ -163,8 +163,9 @@ A run starts when a lifecycle event of a run, a step or a task of another proces
 | `state-changed` | the state of a run changes; with a filter, this selects a state field reaching a value |
 | `step-completed`, `step-failed` | a step completes or fails after its last attempt |
 | `task-created`, `task-overdue`, `task-answered` | the task of a `human` step is created, passes its due time or is answered |
+| `drift-breached` | the host records the event `drift.breached` for a version of the process in the environment: its live runs fell further below its release baseline than the drift gate of the policy allows ([Drift](../../semantics/host/drift.md)) |
 
-Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers), and when the trigger fires in [H-TRIG-35](../../semantics/host/triggers.md#state).
+Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers), and when the trigger fires in [H-TRIG-35](../../semantics/host/triggers.md#state); `drift-breached` is no event of a history, and fires the trigger as [H-TRIG-40](../../semantics/host/triggers.md#state) says. `steps` does not apply to it.
 
 ### `channel`
 

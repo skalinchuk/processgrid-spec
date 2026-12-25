@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://processgrid.ai/spec/schemas/triggers/state.schema.json",
   "title": "State trigger",
-  "description": "The `spec` of a trigger of type `state`: a run starts when a lifecycle event of a run or of a step of another process occurs and passes the filter. Explained in docs/manifests/trigger.md.",
+  "description": "The `spec` of a trigger of type `state`: a run starts when a lifecycle event of a run or of a step of another process occurs, or when the host records that a version of that process breached its drift gate, and the event passes the filter. Explained in docs/manifests/trigger.md.",
   "type": "object",
   "properties": {
     "type": {
@@ -14,7 +14,7 @@
       "$ref": "../trigger.schema.json#/$defs/target"
     },
     "process": {
-      "description": "The name of the process whose runs are watched. Runs of every version of it are watched.",
+      "description": "The name of the process whose runs, and whose versions for `drift-breached`, are watched. Runs of every version of it are watched.",
       "$ref": "../common/name.schema.json"
     },
     "events": {
@@ -54,7 +54,7 @@
   "additionalProperties": false,
   "$defs": {
     "event": {
-      "description": "A lifecycle event: of a run (`run-started`, `run-completed`, `run-failed`, `run-cancelled`, and `state-changed` when its state changes), of a step (`step-completed`, `step-failed`), or of the task of a `human` step (`task-created`, `task-overdue`, `task-answered`).",
+      "description": "A lifecycle event: of a run (`run-started`, `run-completed`, `run-failed`, `run-cancelled`, and `state-changed` when its state changes), of a step (`step-completed`, `step-failed`), of the task of a `human` step (`task-created`, `task-overdue`, `task-answered`), or of a version of the process (`drift-breached`, when the host records the event `drift.breached` for it).",
       "type": "string",
       "enum": [
         "run-started",
@@ -66,7 +66,8 @@
         "step-failed",
         "task-created",
         "task-overdue",
-        "task-answered"
+        "task-answered",
+        "drift-breached"
       ]
     }
   }
