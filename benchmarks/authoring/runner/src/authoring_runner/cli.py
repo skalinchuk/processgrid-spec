@@ -273,16 +273,27 @@ def _rescore_command(
     if args.command == "committed":
         root = repository_root(args.results, tools.git)
 
+        not_rescored: dict[str, str] = {}
+        unusable: tuple[type[Exception], ...] = (CheckerUnavailableError, *checker_errors())
+
         def rescore_here(run: Path) -> bool:
             backend = str(recorded_checker(run).get("backend"))
-            checker = checker_of(backend)
-            return _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
+            try:
+                checker = checker_of(backend)
+                return _rescore_check(run, args.bench, checker, recorder.secrets, stdout) == EXIT_OK
+            except unusable as error:
+                # Not re-scored, which is not the same as re-scored with other numbers.
+                not_rescored[run.name] = f"its checker cannot be used here: {error}"
+                stdout.write(f"{run}: not re-scored: {error}\n")
+                return False
 
         with Replayer(root, stdout, git=tools.git, command=tools.command) as replay:
             checks = Checks(
                 audit=lambda run: _audit(run, recorder.secrets, stdout),
                 replay=replay,
                 rescore_here=rescore_here,
+                not_replayed=replay.not_replayed,
+                not_rescored=not_rescored,
             )
             ok = check_committed(args.results, checks, stdout)
         return EXIT_OK if ok else EXIT_INCOMPLETE

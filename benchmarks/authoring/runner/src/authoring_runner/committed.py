@@ -24,8 +24,8 @@ repository stands behind now.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
@@ -121,6 +121,12 @@ class Checks:
     """It re-scores exactly at the tree it was measured at."""
     rescore_here: RunCheck
     """It re-scores exactly at the current revision: for the baseline only."""
+    not_replayed: Mapping[str, str] = field(default_factory=dict[str, str])
+    """Why a run that failed ``replay`` was not re-scored at all, by its name; filled by the
+    replay. A run named here was not replayed, so the verdict never says it differs."""
+    not_rescored: Mapping[str, str] = field(default_factory=dict[str, str])
+    """Why the baseline was not re-scored at the current revision, by its name; filled by
+    ``rescore_here`` when the current checker cannot be used."""
 
 
 def _provenance(results: Path, index: Index, problems: list[str]) -> dict[str, Provenance]:
@@ -159,7 +165,8 @@ def check_committed(results: Path, checks: Checks, out: TextIO) -> bool:
         run = results / name
         out.write(f"--> {name}: recordings, then a replay at tree {provenance[name].tree}\n")
         if not checks.audit(run) or not checks.replay(run, provenance[name].tree):
-            failed.append(name)
+            why = checks.not_replayed.get(name)
+            failed.append(f"{name} (not replayed: {why})" if why else name)
     trees = len({p.tree for p in provenance.values()})
     replayed = f"{len(index.runs)} runs replayed at their own trees ({trees} trees)"
     if index.baseline is None:
@@ -168,6 +175,10 @@ def check_committed(results: Path, checks: Checks, out: TextIO) -> bool:
         out.write(f"--> {index.baseline}: the baseline, re-scored at this revision\n")
         if checks.rescore_here(results / index.baseline):
             baseline = f"baseline {index.baseline} re-scored exactly at this revision"
+        elif index.baseline in checks.not_rescored:
+            why = checks.not_rescored[index.baseline]
+            baseline = f"baseline {index.baseline} not re-scored at this revision: {why}"
+            failed.append(f"{index.baseline} (as the baseline, not re-scored)")
         else:
             baseline = f"baseline {index.baseline} differs at this revision"
             failed.append(f"{index.baseline} (as the baseline)")

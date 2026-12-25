@@ -222,3 +222,112 @@ def test_staging_reads_the_lock_of_the_tree(tmp_path: Path) -> None:
         (tree / PROJECT / "uv.lock").write_text(lock, encoding="utf-8")
         with pytest.raises(ProvenanceError, match=message):
             stage_engine_wheel(tree, checkout, {})
+
+
+# Replay of a run whose tree pins a local wheel, after the checkout's own pin has moved on: the
+# run's recorded lock is the one read, never rewritten, and the exact file is staged by its digest.
+
+INDEX_LOCK_DIGEST = hashlib.sha256(b"the wheel as a package index serves it").hexdigest()
+
+
+def test_a_historical_path_lock_replays_from_a_staged_file_after_the_pin_moves_to_an_index(
+    committed: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = committed.parents[2]
+    # The engine is published: the checkout's lock now takes it from an index, wheels/ is gone.
+    write_backend(root, INDEX_LOCK_DIGEST, local=False)
+    shutil.rmtree(root / PROJECT / "wheels")
+    commit(root, "take the engine from a package index")
+    assert locked_wheel(root / PROJECT) is None
+    tree = Provenance.read(committed / "measured").tree
+    recorded_lock = git(root, "show", f"{tree}:{PROJECT.as_posix()}/uv.lock")
+    assert f'path = "wheels/{WHEEL}"' in recorded_lock
+
+    kept = tmp_path / "kept-wheels"
+    kept.mkdir()
+    (kept / "downloaded.whl").write_bytes(WHEEL_BYTES)  # the exact file, under any name
+    monkeypatch.setenv(WHEELS_VARIABLE, str(kept))
+    replayer = InProcess()
+    code, out = replay(committed, replayer)
+    assert code == 0, out
+    assert f"measured: staged the wheel of processgrid {DIGEST}" in out
+    assert replayer.checker.seen
+    # The recorded lock is read, never rewritten.
+    assert git(root, "show", f"{tree}:{PROJECT.as_posix()}/uv.lock") == recorded_lock
+
+
+def test_a_file_of_the_pinned_name_with_another_digest_is_refused_naming_both(
+    committed: Path,
+) -> None:
+    root = committed.parents[2]
+    wrong = root / PROJECT / "wheels" / WHEEL
+    wrong.write_bytes(b"a rebuild of the same version")
+    found = hashlib.sha256(b"a rebuild of the same version").hexdigest()
+    replayer = InProcess()
+    code, out = replay(committed, replayer)
+    assert code == 1
+    assert replayer.calls == []
+    assert f"{wrong} has SHA-256 {found}" in out
+    assert f"the run was checked with SHA-256 {DIGEST}" in out
+    assert out.splitlines()[-1].startswith("committed runs: 1 failed: measured (not replayed: ")
+
+
+def test_a_missing_wheel_fails_with_how_to_stage_it(committed: Path, tmp_path: Path) -> None:
+    root = committed.parents[2]
+    (root / PROJECT / "wheels" / WHEEL).unlink()
+    replayer = InProcess()
+    code, out = replay(committed, replayer)
+    assert code == 1
+    assert replayer.calls == []
+    assert f"no file with SHA-256 {DIGEST}" in out
+    assert f"sha256sum {WHEEL}" in out
+    assert (
+        f"put it in {root / PROJECT / 'wheels'} or in the directory {WHEELS_VARIABLE} names" in out
+    )
+    assert "benchmarks/authoring/README.md" in out
+    verdict = out.splitlines()[-1]
+    assert verdict.startswith("committed runs: 1 failed: measured (not replayed: ")
+    assert "replayed at their own trees" not in verdict
+
+
+def test_the_lock_of_the_tree_must_pin_the_digest_the_run_recorded(tmp_path: Path) -> None:
+    tree, checkout = tmp_path / "tree", tmp_path / "checkout"
+    write_backend(tree)
+    (checkout / PROJECT / "wheels").mkdir(parents=True)
+    (checkout / PROJECT / "wheels" / WHEEL).write_bytes(WHEEL_BYTES)
+    assert stage_engine_wheel(tree, checkout, {}, recorded=DIGEST) == DIGEST
+    with pytest.raises(
+        ProvenanceError, match=f"records SHA-256 {INDEX_LOCK_DIGEST}.*pins SHA-256 {DIGEST}"
+    ):
+        stage_engine_wheel(tree, checkout, {}, recorded=INDEX_LOCK_DIGEST)
+
+
+def test_a_baseline_without_its_engine_is_reported_not_re_scored_never_as_differing(
+    committed: Path,
+) -> None:
+    root = committed.parents[2]
+    (committed / "runs.json").write_text(
+        json.dumps({"format": 1, "runs": ["measured"], "baseline": "measured", "not_runs": {}}),
+        encoding="utf-8",
+    )
+    commit(root, "name the baseline")
+    (root / PROJECT / "wheels" / WHEEL).unlink()
+
+    def unavailable(task_dir: Path, language: str, files: Mapping[str, str]) -> StubResult:
+        del task_dir, language, files
+        raise checking.CheckerUnavailableError("the engine's wheel is not on this machine")
+
+    out = io.StringIO()
+    code = main(
+        ["committed", "--results", str(committed), "--bench", str(committed.parent)],
+        check=unavailable, out=out, err=out, git=run_git, command=InProcess(),
+    )  # fmt: skip
+    verdict = out.getvalue().splitlines()[-1]
+    assert code == 1
+    assert verdict == (
+        "committed runs: 2 failed: measured (not replayed: the engine's wheel it was checked "
+        "with is not on this machine), measured (as the baseline, not re-scored); baseline "
+        "measured not re-scored at this revision: its checker cannot be used here: the engine's "
+        "wheel is not on this machine"
+    )
+    assert "differs" not in verdict
