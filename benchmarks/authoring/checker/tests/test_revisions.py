@@ -3,6 +3,7 @@ judges a revision."""
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -186,3 +187,77 @@ def test_the_command_lists_the_disagreements_of_a_revision(
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == "DISAGREES t solution reference: it does not solve the task"
     assert lines[-1].startswith("task-set cel with reference at revision 7: 1 tasks")
+
+
+def _on_revisions(monkeypatch: pytest.MonkeyPatch, bench: Path) -> list[int]:
+    """Make the commands read the revisions of `bench`; returns the revisions asked for."""
+    asked: list[int] = []
+
+    def directories(_: Path, revision: int) -> list[Path]:
+        asked.append(revision)
+        return task_directories(bench, revision)
+
+    monkeypatch.setattr(cli, "task_directories", directories)
+    return asked
+
+
+def test_the_jobs_and_the_table_of_a_revision_name_it(
+    bench: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    revised = _revise(bench, *ACIDIC)
+    asked = _on_revisions(monkeypatch, bench)
+    jobs_file, table_file = bench / "jobs.json", bench / "table.json"
+    assert main(["expressions", "--revision", "2", "--out", str(jobs_file)]) == 0
+    jobs = json.loads(jobs_file.read_text(encoding="utf-8"))
+    assert jobs["revision"] == 2
+    assert list(jobs)[:2] == ["formatVersion", "revision"]
+    assert jobs["jobs"]
+    assert "jobs of 3 tasks of revision 2" in capsys.readouterr().out
+    assert main(
+        ["eligibility", "--revision", "2", "--jobs", str(jobs_file), "--out", str(table_file)]
+    ) in (0, 1)
+    table = json.loads(table_file.read_text(encoding="utf-8"))
+    assert table["revision"] == 2
+    assert [row["task"] for row in table["tasks"]] == [d.name for d in task_directories(bench, 2)]
+    assert f"revision 2: 3 tasks, {len(jobs['jobs'])} jobs" in capsys.readouterr().out
+    assert asked == [2, 2]
+    # The revised task is read from its revision: its jobs are of the revised directory.
+    assert revised in task_directories(bench, 2)
+
+
+def test_the_jobs_of_another_revision_are_refused(
+    bench: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _revise(bench, *ACIDIC)
+    _on_revisions(monkeypatch, bench)
+    of_tasks = bench / "jobs.json"
+    of_tasks.write_text(json.dumps({"formatVersion": 1, "jobs": []}), encoding="utf-8")
+    of_two = bench / "jobs-2.json"
+    of_two.write_text(json.dumps({"formatVersion": 1, "revision": 2, "jobs": []}), encoding="utf-8")
+    out = str(bench / "x.json")
+    for arguments, message in (
+        (["--revision", "2", "--jobs", str(of_tasks)], "are of revision None, not of revision 2"),
+        (["--tasks", str(TASKS), "--jobs", str(of_two)], "are of revision 2, not of revision None"),
+        (["--revision", "2", "--tasks", str(TASKS)], "not allowed"),
+    ):
+        with pytest.raises(SystemExit) as exit_:
+            main(["eligibility", *arguments, "--out", out])
+        assert exit_.value.code == 2
+        assert message in capsys.readouterr().err
+
+
+def test_an_unknown_revision_or_an_empty_task_set_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = str(tmp_path / "x.json")
+    for command in ("expressions", "eligibility"):
+        with pytest.raises(SystemExit) as exit_:
+            main([command, "--revision", "999", "--out", out])
+        assert exit_.value.code == 2
+        assert "no revision 999" in capsys.readouterr().err
+        empty = tmp_path / f"empty-{command}"
+        empty.mkdir()
+        with pytest.raises(SystemExit) as exit_:
+            main([command, "--tasks", str(empty), "--out", out])
+        assert exit_.value.code == 2
+        assert "there is no task" in capsys.readouterr().err

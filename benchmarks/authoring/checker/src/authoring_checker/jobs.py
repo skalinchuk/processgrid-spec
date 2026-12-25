@@ -8,7 +8,7 @@ checker judges a job; the eligibility table of this checker is computed from the
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import cast
 
@@ -82,14 +82,21 @@ def task_jobs(task: Task, language_name: str, solution: str, spec_root: Path) ->
     return jobs
 
 
-def all_jobs(tasks: Path, spec_root: Path) -> list[Job]:
-    """The jobs of every task, every language and both members of the pair.
+def directories_of(tasks: Path | Sequence[Path]) -> list[Path]:
+    """The task directories below a directory, or the task directories given, such as those of a
+    revision of the task set (`authoring_checker.revisions.task_directories`)."""
+    return list(task_directories(tasks)) if isinstance(tasks, Path) else list(tasks)
+
+
+def all_jobs(tasks: Path | Sequence[Path], spec_root: Path) -> list[Job]:
+    """The jobs of every task, every language and both members of the pair: of the tasks below a
+    directory, or of the task directories given.
 
     A task contributes jobs in every language it does not declare inexpressible whose reference
     solution holds an expression, whether or not the task is marked as turning on expressions.
     """
     jobs: list[Job] = []
-    for directory in task_directories(tasks):
+    for directory in directories_of(tasks):
         task = load_task(directory)
         for language_name in LANGUAGES:
             if language_name in task.inexpressible or not has_expression(task, language_name):

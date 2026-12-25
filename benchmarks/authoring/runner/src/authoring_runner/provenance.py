@@ -282,33 +282,86 @@ def wheel_directories(checkout: Path, environment: Mapping[str, str]) -> list[Pa
     return found
 
 
-def stage_engine_wheel(tree: Path, checkout: Path, environment: Mapping[str, str]) -> str | None:
+STAGING = 'benchmarks/authoring/README.md, section "Replaying a run checked with a local wheel"'
+"""Where the procedure to stage an engine's wheel for a replay is written."""
+
+
+class WheelMissingError(ProvenanceError):
+    """No file with the SHA-256 of the engine's wheel a run was checked with is on this machine."""
+
+
+class WheelRefusedError(ProvenanceError):
+    """No file has the SHA-256 of the engine's wheel a run was checked with, and a file of its
+    name has another: a different build, which is refused."""
+
+
+def stage_engine_wheel(
+    tree: Path, checkout: Path, environment: Mapping[str, str], *, recorded: str | None = None
+) -> str | None:
     """Put the engine's wheel that the lock of an extracted ``tree`` pins where that lock names
     it, from a file with the pinned SHA-256 in one of ``wheel_directories``.
 
+    The lock read is the tree's own, whatever the lock of this checkout says now, and it is never
+    rewritten: the exact file the run was checked with is staged, found by its SHA-256 under any
+    name. ``recorded`` is the SHA-256 the run's provenance records; the tree's lock must pin it.
+
     Returns the SHA-256 staged, or None when the lock takes the engine from a package index.
-    Raises ``ProvenanceError`` when no file has that SHA-256.
+    Raises ``ProvenanceError`` when the tree's lock pins another SHA-256 than ``recorded``;
+    ``WheelRefusedError`` when no file has the pinned SHA-256 but a file of the pinned name has
+    another (a rebuild, not the file the run was checked with); ``WheelMissingError`` when no file
+    of either kind is there.
     """
     pinned = locked_wheel(tree / BACKEND_PROJECT)
     if pinned is None:
         return None
     target, digest = pinned
+    if recorded is not None and recorded != digest:
+        raise ProvenanceError(
+            f"the run's provenance records SHA-256 {recorded} for the wheel of {ENGINE} and the "
+            f"lock of its tree pins SHA-256 {digest}: the run cannot be replayed with either"
+        )
     directories = wheel_directories(checkout, environment)
+    impostors: list[tuple[Path, str]] = []
     for directory in directories:
         candidates = sorted(directory.iterdir()) if directory.is_dir() else []
         for candidate in candidates:
-            if candidate.is_file() and _sha256(candidate) == digest:
+            if not candidate.is_file():
+                continue
+            found = _sha256(candidate)
+            if found == digest:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(candidate, target)
                 if _sha256(target) != digest:  # pragma: no cover - a copy that changed on disk
                     raise ProvenanceError(f"{target}: the staged wheel changed while copied")
                 return digest
+            if candidate.name == target.name:
+                impostors.append((candidate, found))
     searched = " or ".join(str(d) for d in directories)
-    raise ProvenanceError(
-        f"the wheel of {ENGINE} that the run's tree pins ({target.name}, SHA-256 {digest}) is "
-        f"not in the tree, and no file in {searched} has that SHA-256: put the wheel there, or "
-        f"name a directory that holds it in {WHEELS_VARIABLE}"
+    how = (
+        f"to stage it, get that exact file (the file of the published package {ENGINE} or the "
+        f"release asset of the engine), check it with `sha256sum {target.name}`, which must print "
+        f"{digest}, and put it in {directories[0]} or in the directory {WHEELS_VARIABLE} names "
+        f"({STAGING})"
     )
+    if impostors:
+        named = "; ".join(f"{path} has SHA-256 {found}" for path, found in impostors)
+        raise WheelRefusedError(
+            f"refused: {named}, but the run was checked with SHA-256 {digest} ({target.name}, "
+            f"which the run's tree pins); no file in {searched} has that SHA-256: a file of the "
+            f"same name built again is not the engine the run was checked with; {how}"
+        )
+    raise WheelMissingError(
+        f"the wheel of {ENGINE} the run was checked with, {target.name}, SHA-256 {digest}, is "
+        f"pinned by the run's tree but not held in it, and there is no file with SHA-256 "
+        f"{digest} in {searched}: {how}"
+    )
+
+
+def recorded_wheel(provenance: Provenance) -> str | None:
+    """The SHA-256 of the engine's wheel a run's provenance records, if it records one."""
+    engine = (provenance.checker or {}).get("engine")
+    digest = engine.get("sha256") if isinstance(engine, dict) else None
+    return digest if isinstance(digest, str) else None
 
 
 def replay_environment() -> dict[str, str]:
@@ -334,6 +387,9 @@ class Replayer:
         self.command = command
         self._scratch = tempfile.TemporaryDirectory(prefix="authoring-replay-")
         self._trees: dict[str, Path] = {}
+        self.not_replayed: dict[str, str] = {}
+        """Why a run was not replayed, by the name of its directory: it was not re-scored at all,
+        which is not the same as re-scored with other numbers."""
 
     def close(self) -> None:
         """Remove every extracted tree."""
@@ -375,10 +431,23 @@ class Replayer:
         """
         try:
             directory = self.extract(tree)
-            if Provenance.read(run).backend == ENGINE:
-                staged = stage_engine_wheel(directory, self.root, os.environ)
+            provenance = Provenance.read(run)
+            if provenance.backend == ENGINE:
+                staged = stage_engine_wheel(
+                    directory, self.root, os.environ, recorded=recorded_wheel(provenance)
+                )
                 if staged is not None:
                     self.out.write(f"{run.name}: staged the wheel of {ENGINE} {staged}\n")
+        except WheelMissingError as error:
+            self.not_replayed[run.name] = (
+                "the engine's wheel it was checked with is not on this machine"
+            )
+            self.out.write(f"{run.name}: not replayed: {error}\n")
+            return False
+        except WheelRefusedError as error:
+            self.not_replayed[run.name] = "a file of its engine's wheel has another SHA-256"
+            self.out.write(f"{run.name}: not replayed: {error}\n")
+            return False
         except (ProvenanceError, DataError) as error:
             self.out.write(f"{run.name}: {error}\n")
             return False

@@ -45,7 +45,8 @@ Checks (all of them when none is named):
              checker and the runner, and of the processgrid backend when the engine's
              wheel is on this machine (skipped with the reason when it is not; the
              summary says which), the task set's tests, the TypeScript checker, the
-             committed eligibility results and conformance result file, and every
+             committed eligibility results of every revision of the task set, the
+             conformance result file, and every
              committed run listed in benchmarks/authoring/results/runs.json replayed
              at the git tree it was measured at; the summary says how many were
              replayed and whether a baseline was re-scored at this revision
@@ -290,25 +291,54 @@ in_checker() {
   (cd "$ROOT/$CHECKER" && uv run --locked "$@")
 }
 
-# check_eligibility: the committed expression jobs and both eligibility columns are what the
-# checkers produce now from the task set.
+# check_eligibility: the committed expression jobs and both eligibility columns of every revision
+# of the task set are what the checkers produce now from that revision. Revision 1 is kept as it
+# was first written, from tasks/ and without a revision, in results/eligibility/; revision n, from
+# 2 on, is in results/eligibility/revision-<n>/ and names its revision. Which revisions were
+# checked, and how many files, is kept in ELIGIBILITY for the summary.
+ELIGIBILITY=""
 check_eligibility() {
-  local committed="$ROOT/benchmarks/authoring/results/eligibility" fresh status=0
+  local committed="$ROOT/benchmarks/authoring/results/eligibility" fresh status=0 compared=0
+  local checker_ts="$ROOT/benchmarks/authoring/checker-ts/bin/checker-ts.js"
+  local revisions=(1) directory number name
+  for directory in "$ROOT"/benchmarks/authoring/revisions/*/; do
+    [[ -d "$directory" ]] && revisions+=("$(basename "$directory")")
+  done
   fresh="$(mktemp -d)"
-  in_checker authoring-check expressions --tasks ../tasks --out "$fresh/expression-jobs.json" \
-    >/dev/null || status=1
-  in_checker authoring-check eligibility --jobs "$committed/expression-jobs.json" \
-    --out "$fresh/python.json" >/dev/null || status=1
-  node "$ROOT/benchmarks/authoring/checker-ts/bin/checker-ts.js" eligibility \
-    --jobs "$committed/expression-jobs.json" --out "$fresh/typescript.json" >/dev/null || status=1
-  local name
-  for name in expression-jobs python typescript; do
-    if ! cmp -s "$fresh/$name.json" "$committed/$name.json"; then
-      echo "benchmarks/authoring/results/eligibility/$name.json differs from what the checkers produce"
-      status=1
+  for number in "${revisions[@]}"; do
+    local into="$fresh" from="$committed" choice=(--tasks ../tasks)
+    if [[ "$number" != 1 ]]; then
+      into="$fresh/revision-$number"
+      from="$committed/revision-$number"
+      choice=(--revision "$number")
+      mkdir -p "$into"
     fi
+    # The TypeScript checker reads the task set of its own benchmark unless told otherwise.
+    local ts_choice=()
+    [[ "$number" != 1 ]] && ts_choice=(--revision "$number")
+    in_checker authoring-check expressions "${choice[@]}" --out "$into/expression-jobs.json" \
+      >/dev/null || status=1
+    in_checker authoring-check eligibility "${choice[@]}" --jobs "$from/expression-jobs.json" \
+      --out "$into/python.json" >/dev/null || status=1
+    node "$checker_ts" eligibility "${ts_choice[@]}" --jobs "$from/expression-jobs.json" \
+      --out "$into/typescript.json" >/dev/null || status=1
+    for name in expression-jobs python typescript; do
+      if [[ ! -f "$from/$name.json" ]] || ! cmp -s "$into/$name.json" "$from/$name.json"; then
+        echo "${from#"$ROOT"/}/$name.json differs from what the checkers produce for revision $number"
+        status=1
+      else
+        compared=$((compared + 1))
+      fi
+    done
   done
   rm -rf "$fresh"
+  local joined
+  joined="$(printf '%s, ' "${revisions[@]}")"
+  ELIGIBILITY="eligibility of revisions ${joined%, }: ${compared} files as the checkers produce them"
+  echo "$ELIGIBILITY"
+  if ((compared == 0)); then
+    status=1
+  fi
   return "$status"
 }
 
@@ -396,7 +426,7 @@ check_benchmarks() {
   local conformance
   conformance="$(in_checker authoring-check conformance --check 2>&1)" || broken+=("conformance")
   printf '%s\n' "$conformance"
-  conclude "${result}${coverage:+; coverage ${coverage}}; ${BACKEND}; $(printf '%s\n' "$conformance" | tail -n 1); ${RECORDED_RUNS}" \
+  conclude "${result}${coverage:+; coverage ${coverage}}; ${BACKEND}; ${ELIGIBILITY}; $(printf '%s\n' "$conformance" | tail -n 1); ${RECORDED_RUNS}" \
     "${broken[@]}"
 }
 

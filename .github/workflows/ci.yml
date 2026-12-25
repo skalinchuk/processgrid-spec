@@ -45,6 +45,10 @@ jobs:
     steps:
       # The benchmarks check replays every committed run at the git tree it was measured at,
       # so it needs the whole history; the other checks need only the latest revision.
+      # No engine wheel is staged here (AUTHORING_ENGINE_WHEELS is not set): the replay of a run
+      # checked with the processgrid backend fails, naming the run as not replayed, until a step
+      # stages the exact file (benchmarks/authoring/README.md, "Replaying a run checked with a
+      # local wheel"). It is never skipped and never counted as replayed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: ${{ matrix.check == 'benchmarks' && '0' || '1' }}
