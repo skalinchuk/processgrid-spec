@@ -265,6 +265,17 @@ def seed_operation_without_id(checkout: Checkout) -> None:
     checkout.write(CONTRACT, contract.replace("      operationId: getRun\n", "", 1))
 
 
+EVAL_CASE = "conformance/cases/eval/eval-threshold-reached-exactly.yaml"
+
+
+def seed_wrong_eval_expectation(checkout: Checkout) -> None:
+    case = (checkout.root / EVAL_CASE).read_text(encoding="utf-8")
+    assert "expect:\n  passed: true\n" in case
+    checkout.write(
+        EVAL_CASE, case.replace("expect:\n  passed: true\n", "expect:\n  passed: false\n")
+    )
+
+
 def seed_shell(checkout: Checkout) -> None:
     checkout.write("scripts/seeded.sh", "#!/usr/bin/env bash\necho $1\n")
 
@@ -294,6 +305,7 @@ SEEDS: list[tuple[str, Callable[[Checkout], None], str]] = [
         seed_operation_without_id,
         "control-API contract: pgspec api: 1 findings; 23 operations",
     ),
+    ("spec", seed_wrong_eval_expectation, "eval cases: pgspec evals: 1 findings; 12 eval cases"),
     ("shell", seed_shell, "shellcheck reported problems"),
     ("workflows", seed_workflows, "actionlint reported problems"),
     ("spikes", seed_spikes, "  failing FAIL, passing PASS"),

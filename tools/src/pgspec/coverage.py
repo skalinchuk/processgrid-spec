@@ -210,17 +210,31 @@ def host_rule_problems(
         problems.append("the semantics define no rule of the host")
     for rule in sorted(rules, key=_rule_order):
         cited, listed = rule in citing, rule in engine_tested.reasons
+        kind = citing_type(rule)
         if cited and listed:
             cases = ", ".join(sorted(citing[rule]))
-            problems.append(f"{rule} is cited by http cases ({cases}) and listed as engine-tested")
+            problems.append(
+                f"{rule} is cited by {kind} cases ({cases}) and listed as engine-tested"
+            )
         elif not cited and not listed:
-            problems.append(f"{rule} is cited by no http case and not listed as engine-tested")
+            problems.append(f"{rule} is cited by no {kind} case and not listed as engine-tested")
     for rule in sorted(set(engine_tested.reasons) - set(rules)):
         problems.append(f"{rule} is listed as engine-tested but defined nowhere")
     for rule in sorted(set(citing) - set(rules)):
         cases = ", ".join(sorted(citing[rule]))
-        problems.append(f"{rule} is cited by http cases ({cases}) but defined nowhere")
+        problems.append(
+            f"{rule} is cited by {citing_type(rule)} cases ({cases}) but defined nowhere"
+        )
     return problems
+
+
+# The rules of evaluation are cited by eval cases; every other rule of the host by http cases.
+EVALUATION_PREFIX = "H-EVAL-"
+
+
+def citing_type(rule: str) -> str:
+    """The type of the cases that cite a rule of the host: `eval` or `http`."""
+    return "eval" if rule.startswith(EVALUATION_PREFIX) else "http"
 
 
 def http_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
@@ -235,6 +249,22 @@ def http_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
     return citing
 
 
+def host_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
+    """Map every rule of the host to the cases of its type that cite it.
+
+    A rule of evaluation counts as cited by an eval case, and every other rule of the host
+    by an http case; a citation by a case of another type does not count.
+    """
+    citing: dict[str, list[str]] = {}
+    for case in cases:
+        if case.kind not in ("http", "eval"):
+            continue
+        for rule in case.rules:
+            if rule.startswith("H-") and citing_type(rule) == case.kind:
+                citing.setdefault(rule, []).append(case.identifier)
+    return citing
+
+
 def host_rules_section(
     rules: dict[str, str], engine_tested: EngineTested, citing: dict[str, list[str]]
 ) -> str:
@@ -245,15 +275,16 @@ def host_rules_section(
         "## Host rules",
         "",
         "Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the "
-        "http cases that cite it in their `rules`, or, for a rule that no request to the "
-        "control API can show, the reason its chapter gives. `pgspec generate` fails when a "
+        "cases that cite it in their `rules` — eval cases for the rules of evaluation, http "
+        "cases for the others — or, for a rule that no case can show, the reason its chapter "
+        "gives. `pgspec generate` fails when a "
         "rule is in neither list or in both, and when a bold identifier of a rule of the host "
         "is not a definition in the canonical form under `semantics/host/`, is defined twice, "
         "or leaves a gap in the numbers of its area. "
         f"Cited: {_percent(len(cited), len(ordered))}; engine-tested: "
         f"{len(ordered) - len(cited)}.",
         "",
-        "| Rule | Defined in | Http cases |",
+        "| Rule | Defined in | Cases |",
         "| --- | --- | --- |",
     ]
     for rule in ordered:
@@ -293,7 +324,7 @@ def _summary(cases: list[SuiteCase], entries: dict[str, Entry]) -> list[str]:
         "| Type | Cases | Executed by the checker of this repository | Await an engine |",
         "| --- | --- | --- | --- |",
     ]
-    for kind in ("validation", "expression", "decide", "http"):
+    for kind in ("validation", "expression", "decide", "http", "eval"):
         of_kind = [case for case in cases if case.kind == kind]
         executed = sum(1 for case in of_kind if entries[case.identifier].outcome != "skip")
         lines.append(f"| {kind} | {len(of_kind)} | {executed} | {len(of_kind) - executed} |")

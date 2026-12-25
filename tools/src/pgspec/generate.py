@@ -28,10 +28,10 @@ from pgspec.coverage import (
     SuiteCase,
     coverage_report,
     engine_tested_rules,
+    host_citations,
     host_rule_definitions,
     host_rule_problems,
     host_rules_section,
-    http_citations,
     operations_section,
     rule_identifiers,
     undercited_operations,
@@ -62,7 +62,7 @@ class Generated:
 
     files: dict[str, str] = field(default_factory=dict[str, str])
     stale: list[str] = field(default_factory=list[str])
-    # The rules of the host: how many there are, how many http cases cite, and how many
+    # The rules of the host: how many there are, how many cases cite, and how many
     # are tested by an engine of its own.
     host_rules: tuple[int, int, int] = (0, 0, 0)
     # The operations of the control API, each with a case that succeeds and one that fails.
@@ -200,7 +200,7 @@ def generate(root: Path) -> Generated:
     }
     host_rules, malformed = host_rule_definitions(chapters)
     engine_tested = engine_tested_rules(host_chapters)
-    citing = http_citations(cases)
+    citing = host_citations(cases)
     unaccounted = malformed + host_rule_problems(host_rules, engine_tested, citing)
     if unaccounted:
         raise GenerationError("; ".join(unaccounted))
