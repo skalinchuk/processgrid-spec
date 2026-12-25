@@ -36,9 +36,11 @@ from pgspec.findings import Code
 from pgspec.generate import GenerationError
 from pgspec.generate import _operations as generated_operations  # pyright: ignore[reportPrivateUsage]
 from pgspec.http_cases import (
+    ANY_HEADER,
     check_http_case,
     check_http_cases,
     check_independent_sequences,
+    headers_read,
     operation_outcomes,
     operations_cited,
 )
@@ -318,6 +320,25 @@ def signature_header_of_no_trigger(case: Case) -> None:
     headers["x-other-signature"] = headers.pop("x-courier-signature")
 
 
+def lims_notify(case: Case) -> dict[str, Any]:
+    return cast("dict[str, Any]", case["given"]["manifests"]["triggers/lims-notify.yaml"]["spec"])
+
+
+def header_the_filter_does_not_read(case: Case) -> None:
+    headers = first_request(case)["headers"]
+    headers["x-lims-other"] = headers.pop("x-lims-event")
+
+
+def filter_that_reads_no_header(case: Case) -> None:
+    lims_notify(case)["filter"] = "${ trigger.payload.sampleId != '' }"
+
+
+def header_read_by_a_trigger_of_another_type(case: Case) -> None:
+    # The trigger reads the header in its filter, but is no webhook trigger, so nothing
+    # can send it the header: an api trigger has no filter and no headers in its context.
+    lims_notify(case)["type"] = "api"
+
+
 def accept_of_no_declared_media_type(case: Case) -> None:
     first_request(case)["headers"] = {"accept": "text/html"}
 
@@ -486,6 +507,22 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("apply-manifests-idempotency-key-replays-the-answer", header_against_its_pattern, ["PGC012"]),
     ("apply-manifests-idempotency-key-replays-the-answer", undeclared_header, ["PGC012"]),
     ("deliver-webhook-signed-starts-a-run", signature_header_of_no_trigger, ["PGC012"]),
+    (
+        "deliver-webhook-retry-reads-the-headers-its-filter-reads",
+        header_the_filter_does_not_read,
+        ["PGC012"],
+    ),
+    # Every one of the four deliveries sends the header that the filter no longer reads.
+    (
+        "deliver-webhook-retry-reads-the-headers-its-filter-reads",
+        filter_that_reads_no_header,
+        ["PGC012", "PGC012", "PGC012", "PGC012"],
+    ),
+    (
+        "deliver-webhook-retry-reads-the-headers-its-filter-reads",
+        header_read_by_a_trigger_of_another_type,
+        ["PGC012", "PGC012", "PGC012", "PGC012"],
+    ),
     ("get-version", accept_of_no_declared_media_type, ["PGC012"]),
     ("get-run-history-does-not-exist", code_under_another_status, ["PGC013"]),
     (
@@ -939,3 +976,37 @@ def test_the_report_writes_the_reason_of_each_code_without_a_case() -> None:
     for code in FORMAT_LIMITS:
         assert f"| `{code}` | not expressible in the case format: " in report
     assert "not covered yet" not in report
+
+
+@pytest.mark.parametrize(
+    ("spec", "expected"),
+    [
+        ({"filter": '${ trigger.headers["X-Lims-Event"] == "a" }'}, {"x-lims-event"}),
+        ({"filter": "${ trigger.headers['x-one'] == trigger.headers.x_two }"}, {"x-one", "x_two"}),
+        ({"input": {"event": {"name": "${ trigger.headers.source }"}}}, {"source"}),
+        ({"input": ["${ trigger . headers [ 'x-spaced' ] }"]}, {"x-spaced"}),
+        ({"filter": '${ "x-a" in trigger.headers }'}, {ANY_HEADER}),
+        ({"filter": "${ trigger.headers.size() > 0 }"}, {ANY_HEADER}),
+        ({"input": {"all": "${ trigger.headers }"}}, {ANY_HEADER}),
+        (
+            {"filter": '${ trigger.headers.x_a == "1" && trigger.headers.exists(h, true) }'},
+            {"x_a", ANY_HEADER},
+        ),
+        (
+            {"filter": "${ trigger.payload.urgent }", "input": {"id": "${ trigger.payload.id }"}},
+            set(),
+        ),
+        ({}, set()),
+    ],
+)
+def test_the_header_fields_a_webhook_trigger_reads(
+    spec: dict[str, Any], expected: set[str]
+) -> None:
+    assert headers_read(cast("JsonValue", spec)) == expected
+
+
+def test_a_filter_that_reads_every_header_admits_any_header(contract: Contract) -> None:
+    case = committed("deliver-webhook-retry-reads-the-headers-its-filter-reads")
+    lims_notify(case)["filter"] = "${ trigger.headers.size() > 0 }"
+    first_request(case)["headers"]["x-anything"] = "1"
+    assert codes_of(contract, case) == []

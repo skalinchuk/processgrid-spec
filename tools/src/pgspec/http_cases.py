@@ -128,13 +128,13 @@ def _header_problems(
     contract: Contract,
     operation: Operation,
     request: dict[str, JsonValue],
-    signatures: set[str],
+    read: set[str],
     where: str,
 ) -> list[_Problem]:
     """The header fields of a request against the header parameters of its operation.
 
-    ``signatures`` are the header fields a trigger the request addresses names for its
-    signature: the contract cannot declare them, because the manifest chooses their names.
+    ``read`` are the header fields the webhook trigger the request addresses reads: the header
+    of its signature and those its `filter` and `input` read, or ``ANY_HEADER`` for all.
     """
     headers = request.get("headers")
     given = headers if isinstance(headers, dict) else {}
@@ -168,7 +168,7 @@ def _header_problems(
                     f"does not declare: {sorted(offered)}"
                 )
                 problems.append(_Problem(at, message, where + "/headers"))
-        elif name not in signatures:
+        elif name not in read and ANY_HEADER not in read:
             message = f"{operation.operation_id} has no header parameter {name!r}"
             problems.append(_Problem(at, message, where + "/headers"))
     for name, index in declared.items():
@@ -178,17 +178,68 @@ def _header_problems(
     return problems
 
 
-def _signature_headers(given: JsonValue) -> dict[str, set[str]]:
-    """The signature header of every webhook trigger of a case, by the name of the trigger."""
+# The header fields an expression reads from the context of a webhook trigger: by a field
+# selection, `trigger.headers.<name>`, or by an index with a string literal,
+# `trigger.headers["<name>"]`. Any other reading of `trigger.headers` may read every field.
+_HEADERS_READ = re.compile(r"trigger\s*\.\s*headers\b")
+_HEADER_SELECTED = re.compile(
+    r"""trigger\s*\.\s*headers\s*(?:\.\s*([A-Za-z_][A-Za-z0-9_]*)\b(?!\s*\()"""
+    r"""|\[\s*(?:"([^"\\]*)"|'([^'\\]*)')\s*\])"""
+)
+# Stands for every header field, when an expression reads the map of header fields as a whole.
+ANY_HEADER = "*"
+
+
+def _strings(value: JsonValue) -> list[str]:
+    """Every string inside ``value``, at any depth."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [text for item in value.values() for text in _strings(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in _strings(item)]
+    return []
+
+
+def headers_read(spec: JsonValue) -> set[str]:
+    """The header fields the `filter` and the `input` of a webhook trigger read, in lower case.
+
+    The set holds ``ANY_HEADER`` when an expression reads `trigger.headers` other than by one
+    named field (semantics/host/triggers.md, H-TRIG-38).
+    """
+    texts = _strings([spec.get("filter"), spec.get("input")]) if isinstance(spec, dict) else []
+    found: set[str] = set()
+    for text in texts:
+        named = 0
+        for match in _HEADER_SELECTED.finditer(text):
+            named += 1
+            found.add(next(group for group in match.groups() if group is not None).lower())
+        if len(_HEADERS_READ.findall(text)) > named:
+            found.add(ANY_HEADER)
+    return found
+
+
+def _trigger_headers(given: JsonValue) -> dict[str, set[str]]:
+    """The header fields each trigger of a case reads, by the name of the trigger.
+
+    They are the signature header of a webhook trigger, and the header fields its `filter` and
+    its `input` read: the contract cannot declare them, because the manifest chooses them.
+    """
     found: dict[str, set[str]] = {}
     manifests = given.get("manifests") if isinstance(given, dict) else None
     for manifest in _objects(list(manifests.values()) if isinstance(manifests, dict) else None):
         metadata, spec = manifest.get("metadata"), manifest.get("spec")
         name = metadata.get("name") if isinstance(metadata, dict) else None
-        signature = spec.get("signature") if isinstance(spec, dict) else None
+        if manifest.get("kind") != "Trigger" or not isinstance(name, str):
+            continue
+        if not isinstance(spec, dict) or spec.get("type") != "webhook":
+            continue
+        signature = spec.get("signature")
         header = signature.get("header") if isinstance(signature, dict) else None
-        if manifest.get("kind") == "Trigger" and isinstance(name, str) and isinstance(header, str):
-            found.setdefault(name, set()).add(header.lower())
+        names = found.setdefault(name, set())
+        if isinstance(header, str):
+            names.add(header.lower())
+        names.update(headers_read(spec))
     return found
 
 
@@ -233,7 +284,7 @@ def _request_findings(
     path: str,
     position: int,
     request: dict[str, JsonValue],
-    signatures: dict[str, set[str]],
+    triggers: dict[str, set[str]],
 ) -> tuple[Operation | None, list[Finding]]:
     """Check a request against its operation.
 
@@ -248,7 +299,7 @@ def _request_findings(
         return None, [Finding(path, Code.CASE_REQUEST_UNKNOWN, message, pointer=where)]
     problems = _parameter_problems(contract, operation, target, where)
     trigger = _addressed_trigger(operation, target)
-    named: set[str] = signatures.get(trigger, set()) if trigger is not None else set()
+    named: set[str] = triggers.get(trigger, set()) if trigger is not None else set()
     problems.extend(_header_problems(contract, operation, request, named, where))
     pointer, required = _request_body_pointer(contract, operation)
     if "body" not in request:
@@ -792,7 +843,7 @@ def check_http_case(
     cited: list[str] = []
     for position, request in enumerate(requests):
         operation, problems = _request_findings(
-            contract, path, position, request, _signature_headers(given)
+            contract, path, position, request, _trigger_headers(given)
         )
         findings.extend(problems)
         if operation is None:

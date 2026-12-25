@@ -112,9 +112,10 @@ Authentication is a hook of the host. The contract declares it — the security 
 
 Every operation that changes state takes the header `Idempotency-Key`, a key of at most 255 printable ASCII characters that the client chooses. A client SHOULD send one with every such request it may retry.
 
-- A host MUST remember the key of a request it carried out, together with the operation, the path, the body and the principal, for at least 24 hours.
-- When a request arrives with a key it remembers for the same operation, path, body and principal, the host MUST NOT carry the request out again and MUST answer with the status and the body of its first answer.
-- When a request arrives with a key it remembers for another operation, path, body or principal, the host MUST reject it with `422` and `PGA009` at `/headers/idempotency-key`, and MUST NOT carry it out.
+- A host MUST remember the key of a request it carried out, together with its **identity**: the operation, the path, the body, the principal, and the header fields that change what the operation does — for the endpoints of triggers, those [H-TRIG-38](../semantics/host/triggers.md#retries-of-an-endpoint) names: the `Callback-Url` of a call, and the header fields that the `filter` or the `input` of a webhook trigger reads — for at least 24 hours.
+- A host MUST compare a request with the identity it remembers for its key only after it has authenticated the request, or verified the signature of a webhook delivery; a request that fails either is answered as such, never with a remembered answer.
+- When a request arrives with a key it remembers for the same identity, the host MUST NOT carry the request out again and MUST answer with the status and the body of its first answer.
+- When a request arrives with a key it remembers for another identity, the host MUST reject it with `422` and `PGA009` at `/headers/idempotency-key`, and MUST NOT carry it out.
 - A request without the header is carried out each time it arrives.
 
 The key of a request is not the [idempotency key of an invocation](../semantics/events.md#the-idempotency-key); the two are unrelated.
@@ -155,7 +156,8 @@ A run and a task are read from the history of the run, and are the same on every
 
 - a trigger that the environment does not hold, or of another type: [H-TRIG-6](../semantics/host/triggers.md#api);
 - the input of a call and the modes `sync`, `async` and `streaming`, the callback and the timeout: [H-TRIG-7](../semantics/host/triggers.md#api) to [H-TRIG-12](../semantics/host/triggers.md#api);
-- the signature of a webhook, the order of the checks, the payload and the receipt: [H-TRIG-13](../semantics/host/triggers.md#webhook) to [H-TRIG-18](../semantics/host/triggers.md#webhook).
+- the signature of a webhook, the order of the checks, the payload and the receipt: [H-TRIG-13](../semantics/host/triggers.md#webhook) to [H-TRIG-18](../semantics/host/triggers.md#webhook);
+- what makes a call or a delivery a retry: [H-TRIG-38](../semantics/host/triggers.md#retries-of-an-endpoint).
 
 ## The catalogue
 
@@ -184,4 +186,4 @@ The other errors of the control API are reported with the codes of the rules the
 
 The conformance suite tests the contract with cases of the type [`http`](../conformance/README.md#http), in [`conformance/cases/http/`](../conformance/cases/http): each gives the state of a host and a sequence of requests, and expects the response to each. Every operation has at least one case that succeeds, with a `2xx` response to it, and one that fails, with a `4xx` or `5xx` response to it, which `pgspec generate` checks; a request marked as outside the contract never counts as one that succeeds; [`COVERAGE.md`](../conformance/COVERAGE.md#operations-of-the-control-api) lists the cases of each operation.
 
-`uv run --project tools pgspec api` checks the contract and the cases ([tools/README.md](../tools/README.md#the-control-api)): the contract is OpenAPI 3.1.1, every `$ref` of it resolves inside the specification, and every operation has an `operationId`, a success response and an error response with the error body; every request of a case is an operation of the contract and validates against it — its parameters of the path and the query, its header fields against the header parameters the operation declares, except the signature header that the addressed webhook trigger names, and its body — except at the one part a request marked as outside the contract names, and every expected response agrees with the response the operation declares, as [the case format](../conformance/README.md#http) requires, with each code of the area `A` under the status and at the pointer the catalogue gives it.
+`uv run --project tools pgspec api` checks the contract and the cases ([tools/README.md](../tools/README.md#the-control-api)): the contract is OpenAPI 3.1.1, every `$ref` of it resolves inside the specification, and every operation has an `operationId`, a success response and an error response with the error body; every request of a case is an operation of the contract and validates against it — its parameters of the path and the query, its header fields against the header parameters the operation declares, except the header fields that the addressed webhook trigger reads — its signature header, and those its `filter` or its `input` reads — and its body — except at the one part a request marked as outside the contract names, and every expected response agrees with the response the operation declares, as [the case format](../conformance/README.md#http) requires, with each code of the area `A` under the status and at the pointer the catalogue gives it.

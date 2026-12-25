@@ -9,6 +9,7 @@ This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL 
 - [Firing and the run it starts](#firing-and-the-run-it-starts)
 - [`api`](#api)
 - [`webhook`](#webhook)
+- [Retries of an endpoint](#retries-of-an-endpoint)
 - [`schedule`](#schedule)
 - [`event`](#event)
 - [`condition`](#condition)
@@ -43,7 +44,7 @@ The endpoint of an `api` trigger is the operation [`callApiTrigger`](../../api/R
 
 **H-TRIG-9. `async`.** A call to a trigger of the mode `async` MUST be answered at once with `202` and the run, as `listRuns` gives it.
 
-**H-TRIG-10. The callback.** When a call that is answered with `202` has the header `Callback-Url`, the host MUST post the run, as `getRun` gives it, to that URL once the run has ended. A host SHOULD try again when the post fails, and MUST NOT post the run more than once after one of the posts has been answered with a status below `300`.
+**H-TRIG-10. The callback.** The header `Callback-Url` of a call is an absolute URL of the scheme `https`, as the contract requires. A host MAY restrict by a delivery policy of its own the URLs it posts to; a call whose callback that policy does not admit MUST be answered with `403` and [`PGA012`](../../api/README.md#pga012), and MUST start no run. When a call that is answered with `202` has the header `Callback-Url`, the host MUST post the run, as `getRun` gives it, to that URL once the run has ended. A host SHOULD try again when the post fails, and MUST NOT post the run more than once after one of the posts has been answered with a status below `300`.
 
 **H-TRIG-11. `streaming`.** A call to a trigger of the mode `streaming` MUST be answered with `200` and the media type `text/event-stream`: a stream of server-sent events in which each event of the history of the run, from `run.started` on and in the order of `sequence`, is one server-sent event whose name is the `type` of the event and whose data is the event as JSON. The host MUST send the status and the first event no later than when it records `run.started`, and the stream MUST end after the final event of the run. Once the host has sent the status `200`, the stream MUST go on in this way to the final event of the run, however long the run lasts: the `timeout` of the trigger no longer applies to the call ([H-TRIG-12](#api)).
 
@@ -69,6 +70,12 @@ A request that does not verify MUST be answered with `401` and [`PGA010`](../../
 **H-TRIG-17. The payload.** A verified request whose body does not have the `payload` type of the trigger MUST be rejected with `422` and the diagnostics of the [schema violation](../../docs/diagnostics.md#diagnostics-of-a-schema-violation) at `/body/...`, and MUST start no run.
 
 **H-TRIG-18. The receipt.** A verified request whose body has the `payload` type MUST be answered with `202` and the receipt `{started: true, runId}` when it started a run by [H-TRIG-2](#firing-and-the-run-it-starts), and `{started: false}` when the filter of the trigger was `false` or its evaluation failed.
+
+## Retries of an endpoint
+
+A client that may not receive the answer to a call or a delivery sends it again with the same `Idempotency-Key` ([Idempotency](../../api/README.md#idempotency)). What a host remembers with the key, and so what makes a request a retry, includes what the endpoint reads beyond the path, the body and the principal.
+
+**H-TRIG-38. The identity of a retry.** For `callApiTrigger`, the request that a host remembers with an idempotency key MUST include, beside the operation, the path, the body and the principal, the value of the header `Callback-Url`, or its absence. For `deliverWebhook`, which has no principal, it MUST include the trigger, the body, and the value, or the absence, of every header field that the `filter` or the `input` of the trigger reads: a field that an expression reads as `trigger.headers.<name>` or `trigger.headers["<name>"]`, and every field of the request when an expression reads `trigger.headers` in any other way. A request whose key the host remembers with another identity MUST be rejected with `422` and [`PGA009`](../../api/README.md#pga009), and MUST start no run. The host MUST decide whether a request is a retry only after it has authenticated a call, or verified the signature of a delivery ([H-TRIG-13](#webhook)): a delivery that does not verify MUST be answered with `401` and `PGA010` whatever key it has, and MUST NOT be answered with the answer remembered for its key.
 
 ## `schedule`
 

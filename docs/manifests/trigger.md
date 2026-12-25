@@ -55,7 +55,7 @@ Each type defines a **context**: the value of the scope [`trigger`](../../profil
 | Type | Context |
 | --- | --- |
 | `api`, `manual` | none visible to expressions; the input is the body of the call or the answer of the form |
-| `webhook` | `payload`, the body of the request; `headers`, a map from lower-case header name to value; `receivedAt`, a timestamp |
+| `webhook` | `payload`, the body of the request; `headers`, a map from lower-case header name to value, of which the header fields a `filter` or an `input` reads are part of what makes a retried request the same request ([H-TRIG-38](../../semantics/host/triggers.md#retries-of-an-endpoint)); `receivedAt`, a timestamp |
 | `schedule` | `scheduledFor`, the time the firing was scheduled for; `firedAt`, the time it fired, a later time after jitter or catch-up |
 | `event` | `payload`, the payload of the message; `topic`; `id`, the identifier of the message; `publishedAt`, a timestamp |
 | `condition` | `value`, the polled value, of the output type of the source; `observedAt`, the time of the poll |
@@ -76,7 +76,7 @@ A run starts when a caller calls the endpoint that the environment exposes for t
 | `timeout` | no | In `sync`, how long the call stays open before it is answered as in `async`; in `streaming`, how long the call waits for the stream to begin before it is answered so. A stream that has begun goes on to the end of the run. |
 
 - `sync`: the call waits for the run and is answered with its output or with its typed failure.
-- `async`: the call is answered at once with the identifier of the run. The caller polls for the result with that identifier, or gives a callback URL with the call, to which the result is posted when the run ends.
+- `async`: the call is answered at once with the identifier of the run. The caller polls for the result with that identifier, or gives a callback URL with the call, an absolute `https` URL, to which the result is posted when the run ends ([H-TRIG-10](../../semantics/host/triggers.md#api)).
 - `streaming`: the call is answered with a stream of server-sent events that report the progress of the run and end with its result.
 
 What a host answers in each mode, the callback, the timeout, and a body that does not have the input type of the process are defined in [H-TRIG-7](../../semantics/host/triggers.md#api) to [H-TRIG-12](../../semantics/host/triggers.md#api).
