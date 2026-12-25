@@ -385,7 +385,7 @@ About each http case under `conformance/cases/http/` it reports:
 - an expected response whose status the operation does not declare; an expected body compared by `equal` that does not validate against the declared body; a body compared by `diagnostics` for a response that is not an error body, or whose diagnostics do not form one; a body compared by `schema` whose schema is not JSON Schema 2020-12; and a number of expected responses other than the number of requests (`PGC013`);
 - a secret in `given.environments`, listed in `secrets` or given a value in `secretValues`, for an environment whose `Environment` manifest has no `secretStore`, which supplies no secret (`PGC014`). A name outside the `prefix` of the store is not a finding: a store that several environments share holds the secrets of each.
 
-The suite without an http case is a finding (`PGO001`). The sequences under `conformance/selftest/http/independent/`, the [independent expectations](../conformance/README.md#independent-expectations-for-the-http-cases) for the http cases, are checked as the http cases are, with the same findings, and none of them is a finding (`PGO001`). The other self-tests and the examples of the case format are synthetic and are not checked against the contract.
+The suite without an http case is a finding (`PGO001`), and so are a case that sends no request — a file that is not an object, or whose `given.requests` is missing or empty, even when it can be read — and a suite whose cases send no request in all (`PGO001`). The sequences under `conformance/selftest/http/independent/`, the [independent expectations](../conformance/README.md#independent-expectations-for-the-http-cases) for the http cases, are checked as the http cases are, with the same findings, and none of them, or none that sends a request, is a finding (`PGO001`). The other self-tests and the examples of the case format are synthetic and are not checked against the contract.
 
 Its summary line counts what it checked: `pgspec api: 0 findings; 23 operations, 12 codes of the control API with a status, 156 requests of 113 http cases, 125 requests of 56 independent sequences`. `scripts/verify.sh spec` runs it after `pgspec check` and fails when it reports a finding or counts no operation.
 
@@ -644,7 +644,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC012` | request of an http case does not validate against its operation, or, when marked `outsideContract`, validates at the part the mark names or fails anywhere else |
 | `PGC013` | expected response of an http case is not declared by its operation, its body does not validate against the declared one, or the case expects a number of responses other than its number of requests |
 | `PGC014` | http case gives a secret, or the value of one, for an environment whose manifest has no secret store |
-| `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation |
+| `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation; or an http case, the suite or the independent expectations send no request |
 | `PGO002` | the contract is not a valid OpenAPI 3.1.1 document |
 | `PGO003` | `$ref` of the contract does not resolve inside the specification |
 | `PGO004` | operation has no `operationId`, or one that is not unique |

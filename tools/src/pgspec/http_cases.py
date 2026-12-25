@@ -484,13 +484,21 @@ def _secret_findings(path: str, given: JsonValue) -> list[Finding]:
 def check_http_case(
     contract: Contract, path: str, case: JsonValue
 ) -> tuple[list[Finding], int, list[str]]:
-    """Check one http case; return the findings, the number of requests and the operations."""
+    """Check one http case; return the findings, the number of requests and the operations.
+
+    A case without a request asks nothing of a host, whatever else it holds: a file that is
+    not an object, or one whose `given.requests` is missing or empty, is a finding.
+    """
     if not isinstance(case, dict):
-        return [], 0, []
+        message = "the case is not an object, so it sends no request"
+        return [Finding(path, Code.API_MISSING, message)], 0, []
     given, expect = case.get("given"), case.get("expect")
     requests = _objects(given.get("requests") if isinstance(given, dict) else None)
     responses = _objects(expect.get("responses") if isinstance(expect, dict) else None)
     findings: list[Finding] = _secret_findings(path, given)
+    if not requests:
+        message = "the case sends no request"
+        findings.append(Finding(path, Code.API_MISSING, message, pointer="/given/requests"))
     if len(requests) != len(responses):
         message = f"{len(requests)} requests and {len(responses)} expected responses"
         findings.append(
@@ -562,6 +570,9 @@ def check_http_cases(
     )
     if cases == 0:
         findings.append(Finding(HTTP_CASES, Code.API_MISSING, "the suite has no http case"))
+    elif requests == 0:
+        message = f"the {cases} http cases of the suite send no request"
+        findings.append(Finding(HTTP_CASES, Code.API_MISSING, message))
     return findings, cases, requests
 
 
@@ -584,5 +595,8 @@ def check_independent_sequences(
     )
     if sequences == 0:
         message = "there is no independent expectation for the http cases"
+        findings.append(Finding(INDEPENDENT_HTTP, Code.API_MISSING, message))
+    elif requests == 0:
+        message = f"the {sequences} independent sequences send no request"
         findings.append(Finding(INDEPENDENT_HTTP, Code.API_MISSING, message))
     return findings, sequences, requests

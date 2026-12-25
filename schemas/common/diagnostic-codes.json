@@ -1710,7 +1710,7 @@
       "pointer": ""
     },
     "PGO001": {
-      "title": "The contract is missing, cannot be read or has no operation",
+      "title": "The contract is missing, cannot be read or has no operation, or the http cases send no request",
       "severity": "error",
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"

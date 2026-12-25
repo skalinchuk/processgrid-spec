@@ -17,10 +17,12 @@ from pgspec.api import (
     CONTRACT_PATH,
     HTTP_CASES,
     INDEPENDENT_HTTP,
+    REGISTRY_PATH,
     Contract,
     load_contract,
     operations_of,
 )
+from pgspec.cli import main
 from pgspec.coverage import OperationCases, operations_section, undercited_operations
 from pgspec.documents import JsonValue, load_document
 from pgspec.findings import Code
@@ -108,7 +110,11 @@ def test_an_unreadable_case_is_a_finding(tmp_path: Path, contract: Contract) -> 
     (tmp_path / path).write_text("key: [unclosed\n", encoding="utf-8")
     findings, cases, _requests = check_http_cases(tmp_path, [path], contract)
     assert cases == 1
-    assert len(findings) == 1
+    # The file cannot be read, and so the suite, which is that file alone, sends no request.
+    assert [(finding.path, finding.code) for finding in findings] == [
+        (path, Code.YAML_SYNTAX),
+        (HTTP_CASES, Code.API_MISSING),
+    ]
 
 
 def first_request(case: Case) -> dict[str, Any]:
@@ -399,8 +405,56 @@ def test_a_case_is_checked_against_a_path_item_the_contract_refers_to(contract: 
     assert codes_of(moved, case) == ["PGC012", "PGC012"]
 
 
-def test_a_case_that_is_not_an_object_has_no_request(contract: Contract) -> None:
-    assert check_http_case(contract, "case.yaml", []) == ([], 0, [])
+def test_a_case_that_is_not_an_object_has_no_request_and_is_a_finding(
+    contract: Contract,
+) -> None:
+    # This test expected no finding for a list: a case that sends no request was counted as a
+    # case that passed, so a suite of such files reported success with zero requests.
+    findings, count, cited = check_http_case(contract, "case.yaml", [])
+    assert (count, cited) == (0, [])
+    assert [finding.code for finding in findings] == [Code.API_MISSING]
+
+
+@pytest.mark.parametrize("document", [{}, {"given": {"requests": []}}, {"given": {}}])
+def test_a_case_without_a_request_is_a_finding(contract: Contract, document: Case) -> None:
+    findings, count, _cited = check_http_case(contract, "case.yaml", cast("JsonValue", document))
+    print(f"{len(findings)} findings for a case without a request")  # noqa: T201 - the count
+    assert count == 0
+    assert Code.API_MISSING in [finding.code for finding in findings]
+
+
+EMPTY_DATA = ["[]\n", "{}\n"]
+
+
+@pytest.mark.parametrize("text", EMPTY_DATA, ids=["list", "object"])
+@pytest.mark.parametrize("directory", [HTTP_CASES, INDEPENDENT_HTTP], ids=["suite", "independent"])
+def test_readable_but_empty_cases_fail_the_command(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], directory: str, text: str
+) -> None:
+    root = tmp_path / "root"
+    for path in (CONTRACT_PATH, REGISTRY_PATH):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPOSITORY_ROOT / path, root / path)
+    # The other directory holds a committed case, so that only ``directory`` is empty.
+    other, name = (
+        (INDEPENDENT_HTTP, "http-independent-start-run.yaml")
+        if directory == HTTP_CASES
+        else (HTTP_CASES, "http-get-version.yaml")
+    )
+    (root / other).mkdir(parents=True)
+    shutil.copyfile(REPOSITORY_ROOT / other / name, root / other / name)
+    (root / directory).mkdir(parents=True, exist_ok=True)
+    (root / directory / "http-empty.yaml").write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+    status = main(["--root", str(root), "api"])
+    output = capsys.readouterr().out
+    print(output.splitlines()[-1])  # noqa: T201 - the counts
+    assert status == 1
+    named = [line for line in output.splitlines() if line.startswith(f"{directory}http-empty")]
+    assert any("PGO001" in line and "sends no request" in line for line in named)
+    assert f"{directory}: PGO001" in output
+    assert "send no request" in output
+    assert "0 requests of 1 " in output.splitlines()[-1]
 
 
 def test_the_operations_a_case_cites_are_listed_once_in_order(contract: Contract) -> None:
