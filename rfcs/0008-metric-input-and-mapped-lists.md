@@ -1,9 +1,9 @@
 # RFC 0008: The input of a metric and the length of a mapped list
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-18
-- Decided: —
+- Decided: 2026-12-20
 - Supersedes: —
 - Superseded by: —
 

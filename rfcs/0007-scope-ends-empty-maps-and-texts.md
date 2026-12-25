@@ -1,9 +1,9 @@
 # RFC 0007: The end of a branch or an item, the empty map and the type of a text
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-17
-- Decided: —
+- Decided: 2026-12-20
 - Supersedes: —
 - Superseded by: —
 

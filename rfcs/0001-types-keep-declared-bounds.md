@@ -1,9 +1,9 @@
 # RFC 0001: Static types keep their declared bounds
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-12
-- Decided: —
+- Decided: 2026-12-12
 - Supersedes: —
 - Superseded by: —
 

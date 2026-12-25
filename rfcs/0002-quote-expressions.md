@@ -1,9 +1,9 @@
 # RFC 0002: Quote expressions that contain a colon and a space
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-12
-- Decided: —
+- Decided: 2026-12-12
 - Supersedes: —
 - Superseded by: —
 
