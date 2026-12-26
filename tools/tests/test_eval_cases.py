@@ -208,6 +208,13 @@ def _duplicate_record(case: Json) -> None:
     at(dataset, 1)["id"] = "vial-1"
 
 
+def _empty_dataset(case: Json) -> None:
+    """Behind the schema's `minItems: 1`: no record, so no mean and no percentile."""
+    given(case)["dataset"] = []
+    given(case)["observations"] = {}
+    given(case)["answers"] = []
+
+
 def _missing_observation(case: Json) -> None:
     del at(given(case), "observations")["vial-2"]
 
@@ -271,6 +278,7 @@ SEEDS_016 = [
     (_unresolved_skill, "is no skill of the case"),
     (_invalid_manifest, "is not valid under its schema: PGS005"),
     (_duplicate_record, "are not unique"),
+    (_empty_dataset, "the dataset has no record, so the suite scores nothing"),
     (_missing_observation, "the observations are not one for each record"),
     (_observation_with_both, "observation of 'vial-1' has not exactly one of `output`"),
     (_observation_with_neither, "observation of 'vial-2' has not exactly one of `output`"),

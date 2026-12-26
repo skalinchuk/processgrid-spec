@@ -326,6 +326,8 @@ def _record_problems(ids: list[str], observations: Json) -> list[str]:
     """Unique records, and an observation for every record and for no other, each with
     exactly one of `output` and `error`, as the run either completed or failed."""
     problems: list[str] = []
+    if not ids:
+        problems.append("the dataset has no record, so the suite scores nothing")
     if len(set(ids)) != len(ids):
         problems.append("the identifiers of the records of the dataset are not unique")
     for record, observation in observations.items():
