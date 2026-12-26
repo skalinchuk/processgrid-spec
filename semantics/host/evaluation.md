@@ -68,7 +68,7 @@ Of the 20 latencies 100, 200, …, 2000 milliseconds, `p95` is at position ⌈95
 | `judge` | The name of the connection the environment binds to the judge connection, when the suite has a `judge`. |
 | `at` | When the run of the suite ended. |
 | `baseline` | The version and the digest of the baseline version, when the run has a baseline (H-EVAL-11). |
-| `cases` | For each record, in the order of the dataset: its `id`; `outcome`, `completed` or `failed` as its run ended; the `latency` and the `cost` of its observation; and for each metric its `score`, with the `output` or the `error` of H-EVAL-4. |
+| `cases` | For each record, in the order of the dataset: its `id`; `outcome`, `completed` or `failed` as its run ended; the `latency` and the `cost` of its observation; and for each metric exactly one of two answers of H-EVAL-4: `outcome` `answered`, with its `score` and the whole `output`, when the call completed with a valid output; or `outcome` `failed`, with the `score` `0` and the `error`, when the metric failed. |
 | `metrics` | For each metric: its `score` (H-EVAL-7) and whether it `passed` (H-EVAL-8); with a baseline, also the `baseline` score and whether it `regressed` (H-EVAL-12). |
 | `latency` | The latencies at `p50`, `p90`, `p95` and `p99` (H-EVAL-9), each written as a whole number of milliseconds and `ms`, such as `2210ms`. |
 | `costs` | For each currency in which the cost of a record was accounted, the sum of the costs in it, in ascending order of the code of the currency. |

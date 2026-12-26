@@ -222,6 +222,7 @@ expect:
           currency: EUR
         scores:
           fuzzy-match-score:
+            outcome: answered
             score: "1"
             output:
               score: 1
@@ -233,6 +234,7 @@ expect:
           currency: EUR
         scores:
           fuzzy-match-score:
+            outcome: answered
             score: "0"
             output:
               score: 0
@@ -244,6 +246,7 @@ expect:
           currency: EUR
         scores:
           fuzzy-match-score:
+            outcome: answered
             score: "0"
             output:
               score: 0

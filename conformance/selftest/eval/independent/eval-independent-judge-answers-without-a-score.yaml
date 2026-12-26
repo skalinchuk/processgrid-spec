@@ -226,6 +226,7 @@ expect:
           currency: EUR
         scores:
           reading-sound:
+            outcome: failed
             score: '0'
             error: &id001
               type: output-invalid
@@ -237,6 +238,7 @@ expect:
           currency: EUR
         scores:
           reading-sound:
+            outcome: answered
             score: '0.7'
             output:
               score: 0.7
@@ -248,5 +250,6 @@ expect:
           currency: EUR
         scores:
           reading-sound:
+            outcome: failed
             score: '0'
             error: *id001

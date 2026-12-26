@@ -29,7 +29,7 @@ The case format reserves `eval` and defines nothing for it, so none of this can 
 ### Schemas and profiles
 
 - [`schemas/common/exact-score.schema.json`](../schemas/common/exact-score.schema.json): a score from 0 to 1 as text, `0`, `1`, a decimal fraction without a trailing zero, or a fraction in lowest terms; every value has one form, so equal scores are equal texts. The text has no greatest length, so that every score a metric can answer and every aggregate of such scores has one.
-- [`schemas/evals/score-record.schema.json`](../schemas/evals/score-record.schema.json): the suite and the target version with their digests, the environment, the judge connection, the time, the baseline version, every case with its outcome, latency, cost and the score and output or error of every metric, every metric's score, verdict, baseline score and regression, the latencies at `p50`, `p90`, `p95` and `p99` in milliseconds, the costs by currency, the numbers of runs and of failed runs, the budgets that held, and the verdict.
+- [`schemas/evals/score-record.schema.json`](../schemas/evals/score-record.schema.json): the suite and the target version with their digests, the environment, the judge connection, the time, the baseline version, every case with its outcome, latency, cost and, for every metric, exactly one answer — `answered`, with the score and the output, or `failed`, with the score `0` and the error —, every metric's score, verdict, baseline score and regression, the latencies at `p50`, `p90`, `p95` and `p99` in milliseconds, the costs by currency, the numbers of runs and of failed runs, the budgets that held, and the verdict.
 
 No manifest changes.
 

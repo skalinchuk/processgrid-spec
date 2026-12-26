@@ -236,6 +236,7 @@ expect:
           currency: EUR
         scores:
           cost-score:
+            outcome: answered
             score: "1"
             output:
               score: 1
@@ -247,6 +248,7 @@ expect:
           currency: USD
         scores:
           cost-score:
+            outcome: answered
             score: "0"
             output:
               score: 0
@@ -258,6 +260,7 @@ expect:
           currency: EUR
         scores:
           cost-score:
+            outcome: answered
             score: "0"
             output:
               score: 0

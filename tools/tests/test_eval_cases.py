@@ -554,6 +554,19 @@ def test_a_wrong_member_of_the_record_is_a_finding(
     ]
 
 
+def test_a_case_score_with_the_wrong_outcome_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """A score of 0 that a metric answered is not a failed metric, and the record says which."""
+    case = load(THIRD)
+    kept = at(case, "expect", "record", "cases", 1, "scores", "reading-matches")
+    assert kept == {"outcome": "answered", "score": "0", "output": {"score": 0}}
+    kept["outcome"] = "failed"
+    found = findings(case, repository_schemas, repository_table)
+    assert len(found) == 1
+    assert found[0].startswith("PGC019 /expect/record/cases the record's `cases` is not"), found
+
+
 def test_a_regression_at_exactly_its_limit_is_not_one(
     repository_schemas: SchemaSet, repository_table: DiagnosticTable
 ) -> None:

@@ -825,12 +825,13 @@ def _case_score(world: _World, metric: str, record: str) -> tuple[Fraction, Json
     """The score of one record for one metric, and what the record keeps (H-EVAL-4, -5)."""
     answer = world.answers[(metric, record)]
     if "error" in answer:
-        return Fraction(0), {"score": "0", "error": answer["error"]}
+        return Fraction(0), {"outcome": "failed", "score": "0", "error": answer["error"]}
     output = answer.get("output")
     score = _number(_obj(output).get("score"))
     if world.output_errors(metric, output) or score is None or not 0 <= score <= 1:
-        return Fraction(0), {"score": "0", "error": {"type": "output-invalid"}}
-    return score, {"score": exact_text(score), "output": output}
+        invalid: Json = {"type": "output-invalid"}
+        return Fraction(0), {"outcome": "failed", "score": "0", "error": invalid}
+    return score, {"outcome": "answered", "score": exact_text(score), "output": output}
 
 
 @dataclass

@@ -202,6 +202,7 @@ expect:
           currency: EUR
         scores:
           fuzzy-match-score:
+            outcome: answered
             score: "0.571428"
             output:
               score: 0.571428
@@ -213,6 +214,7 @@ expect:
           currency: EUR
         scores:
           fuzzy-match-score:
+            outcome: answered
             score: "0.5"
             output:
               score: 0.5

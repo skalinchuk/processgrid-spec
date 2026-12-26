@@ -273,6 +273,7 @@ expect:
           currency: EUR
         scores:
           path-match-score:
+            outcome: answered
             score: "0.6"
             output:
               score: 0.6
@@ -284,6 +285,7 @@ expect:
           currency: EUR
         scores:
           path-match-score:
+            outcome: answered
             score: "0"
             output:
               score: 0

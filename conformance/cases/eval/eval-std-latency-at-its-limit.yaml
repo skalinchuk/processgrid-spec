@@ -232,6 +232,7 @@ expect:
           currency: EUR
         scores:
           latency-score:
+            outcome: answered
             score: "1"
             output:
               score: 1
@@ -243,6 +244,7 @@ expect:
           currency: EUR
         scores:
           latency-score:
+            outcome: answered
             score: "0.999"
             output:
               score: 0.999
@@ -254,6 +256,7 @@ expect:
           currency: EUR
         scores:
           latency-score:
+            outcome: answered
             score: "0"
             output:
               score: 0

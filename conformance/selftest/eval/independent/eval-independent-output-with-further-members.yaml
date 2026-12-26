@@ -168,6 +168,7 @@ expect:
           currency: EUR
         scores:
           reading-plausible:
+            outcome: answered
             score: '0.6'
             output:
               score: 0.6
