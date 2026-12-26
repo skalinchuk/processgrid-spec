@@ -1,0 +1,223 @@
+formatVersion: 1
+id: eval-judge-output-type-in-a-schema-file
+type: eval
+title: A judge whose output type is a reference to a schema file is read against that file
+description: "The judge declares its output as `$ref: ../types/verdict.schema.json`, a schema file of the package given in `files`, as the judges of the standard library do; the reference is resolved relative to the skill, as the static gate resolves it (PGV006). The verdict type requires a `score` and an `explanation`. The answer for `vial-1` has both and scores 1; the answer for `vial-2` has no explanation, is not valid against the type in the file and scores 0 as `output-invalid` (H-EVAL-4, H-EVAL-5). The mean is 1/2 (H-EVAL-7), which reaches the threshold 0.5, and the suite passes (H-EVAL-8, H-EVAL-13); the record names the connection bound to the judge connection (H-EVAL-14)."
+tags:
+  - evaluation
+rules:
+  - H-EVAL-4
+  - H-EVAL-5
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.5
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: "1.0.0"
+      spec:
+        description: Asks a model whether a reading of a vial is plausible.
+        input: {}
+        output:
+          $ref: ../types/verdict.schema.json
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Is the reading of the vial plausible? Answer with a score from 0 to 1."
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    connections/judge-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: judge-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-large-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+          judge:
+            connection: judge-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.0.0"
+  files:
+    types/verdict.schema.json: |
+      {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The answer of the judge for one case.",
+        "type": "object",
+        "properties": {
+          "score": {"type": "number", "minimum": 0, "maximum": 1},
+          "explanation": {"type": "string"}
+        },
+        "required": ["score", "explanation"],
+        "additionalProperties": false
+      }
+  environment: bench
+  suite: ph-accuracy
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 7.0
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.0
+  observations:
+    vial-1:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 7.0
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 1
+        explanation: The reading matches the label.
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: 1
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.5"
+      passed: true
+  record:
+    judge: judge-model
+    cases:
+      - id: vial-1
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: "1"
+            output:
+              score: 1
+              explanation: The reading matches the label.
+      - id: vial-2
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: "0"
+            error:
+              type: output-invalid

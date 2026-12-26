@@ -473,6 +473,80 @@ def test_a_regression_at_exactly_its_limit_is_not_one(
     assert found[0].startswith("PGC019 /expect/metrics")
 
 
+# ------------------------------------------------------------------ types in files
+
+SCORE_TYPE = (
+    '{"type": "object", "properties": {"score": {"type": "number", "minimum": 0, '
+    '"maximum": 1}}, "required": ["score"], "additionalProperties": false}'
+)
+
+
+def _output_in_a_file(case: Json, files: Json) -> None:
+    """The skill of the metric declares its output by a reference to a schema file."""
+    skill = at(given(case), "manifests", "skills/match-reading.yaml", "spec")
+    skill["output"] = {"$ref": "../types/score.schema.json"}
+    given(case)["files"] = files
+
+
+def test_an_output_type_in_a_schema_file_is_resolved_among_the_files(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """The answers are valid against the type the reference leads to, so they score."""
+    case = load(THIRD)
+    _output_in_a_file(case, {"types/score.schema.json": SCORE_TYPE})
+    assert findings(case, repository_schemas, repository_table) == []
+
+
+def test_an_output_type_in_a_schema_file_still_rejects_an_invalid_answer(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """An answer the type in the file rejects is `output-invalid`, scored 0."""
+    case = load(THIRD)
+    _output_in_a_file(case, {"types/score.schema.json": SCORE_TYPE})
+    at(given(case), "answers", 0)["output"] = {"score": 1, "colour": "red"}
+    found = findings(case, repository_schemas, repository_table)
+    assert found and all(line.startswith("PGC019") for line in found), found
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {},
+        {"types/score.schema.json": "not json"},
+        {"types/score.schema.json": "[]"},
+        {"types/score.schema.json": {"type": "bytes", "base64": "e30="}},
+        {"types/other.schema.json": SCORE_TYPE},
+    ],
+)
+def test_an_output_type_that_does_not_resolve_is_a_finding(
+    files: Json, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """A reference that leads to no schema file of the case is reported, not scored 0."""
+    case = load(THIRD)
+    _output_in_a_file(case, files)
+    found = findings(case, repository_schemas, repository_table)
+    assert found == [
+        "PGC016 /given the output type of the skill of the metric 'reading-matches' cannot be "
+        "used: the reference '../types/score.schema.json' does not resolve among the files"
+    ]
+
+
+def test_a_reference_inside_a_schema_file_is_resolved_relative_to_it(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    outer = '{"$ref": "parts/score.schema.json#/$defs/Score"}'
+    inner = '{"$defs": {"Score": ' + SCORE_TYPE + "}}"
+    files: Json = {"types/score.schema.json": outer, "types/parts/score.schema.json": inner}
+    _output_in_a_file(case, files)
+    assert findings(case, repository_schemas, repository_table) == []
+    del files["types/parts/score.schema.json"]
+    found = findings(case, repository_schemas, repository_table)
+    assert len(found) == 1 and "'parts/score.schema.json#/$defs/Score' does not resolve" in (
+        found[0]
+    ), found
+
+
 # ------------------------------------------------------------------ coverage
 
 

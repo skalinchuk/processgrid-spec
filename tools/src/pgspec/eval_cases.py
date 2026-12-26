@@ -35,7 +35,7 @@ from fractions import Fraction
 from functools import partial
 from pathlib import Path
 
-from pgspec.api import schema_errors
+from pgspec.case_types import CaseTypes
 from pgspec.config import DATA_SUFFIXES
 from pgspec.conformance import schema_of
 from pgspec.coverage import host_rule_identifiers
@@ -215,8 +215,20 @@ class _World:
     observations: Json
     answers: dict[tuple[str, str], Json]
     baseline: Json | None
+    types: CaseTypes = field(default_factory=lambda: CaseTypes({}))
+    places: dict[int, str] = field(default_factory=dict[int, str])
     analysis: Json | None = None
     watch: "_Watch | None" = None
+
+    def place(self, manifest: Json) -> str:
+        """The name a manifest has among the manifests of the case."""
+        return self.places.get(id(manifest), "")
+
+    def output_errors(self, metric: str, output: JsonValue) -> list[str]:
+        """Validate an answer against the output type of the skill of a metric."""
+        skill = self.skills[metric]
+        output_type = _obj(skill.get("spec")).get("output")
+        return self.types.errors(output_type, self.place(skill), output)
 
 
 @dataclass
@@ -404,6 +416,14 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     observations = _obj(given.get("observations"))
     problems.extend(_record_problems(ids, observations))
     answers = _answers(given, metrics, ids, problems)
+    types = CaseTypes(_obj(given.get("files")))
+    places = {id(m): name for name, m in _obj(given.get("manifests")).items()}
+    for metric, skill in skills.items():
+        output_type = _obj(skill.get("spec")).get("output")
+        for problem in types.problems(output_type, places.get(id(skill), "")):
+            problems.append(
+                f"the output type of the skill of the metric {metric!r} cannot be used: {problem}"
+            )
     world = _World(
         suite=suites[0],
         environment=environments[0],
@@ -414,6 +434,8 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
         observations=observations,
         answers=answers,
         baseline=None,
+        types=types,
+        places=places,
     )
     _baseline(world, given, manifests, problems)
     _canary(world, case, manifests, problems)
@@ -563,8 +585,7 @@ def _timed_runs(
             value = parse_exact(text)
             if value is None or "/" in text:
                 continue  # PGC018 reports it
-            output_type = _obj(world.skills.get(metric, {}).get("spec")).get("output")
-            if metric in world.skills and schema_errors(output_type, {"score": Decimal(text)}):
+            if metric in world.skills and world.output_errors(metric, {"score": Decimal(text)}):
                 problems.append(
                     f"the skill of {metric!r} cannot answer run {index} of the timeline with "
                     f'the output {{"score": {text}}}'
@@ -690,9 +711,8 @@ def _case_score(world: _World, metric: str, record: str) -> tuple[Fraction, Json
     if "error" in answer:
         return Fraction(0), {"score": "0", "error": answer["error"]}
     output = answer.get("output")
-    output_type = _obj(world.skills[metric].get("spec")).get("output")
     score = _number(_obj(output).get("score"))
-    if schema_errors(output_type, output) or score is None or not 0 <= score <= 1:
+    if world.output_errors(metric, output) or score is None or not 0 <= score <= 1:
         return Fraction(0), {"score": "0", "error": {"type": "output-invalid"}}
     return score, {"score": exact_text(score), "output": output}
 
