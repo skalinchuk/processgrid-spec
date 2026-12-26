@@ -480,6 +480,28 @@ def test_a_broken_reference_is_reported_where_it_is(
     assert any(line.startswith(expected + " ") for line in found), found
 
 
+CANARY_ANALYSIS = (
+    "  canary:\n    suites:\n      - {suite}\n    window: 1h\n    maxErrorRate: 0.02\n"
+)
+
+
+def test_a_suite_of_the_canary_analysis_resolves(packages: Packages) -> None:
+    """A canary analysis that names a suite of the package adds no finding."""
+    text = packages.read(POLICY) + CANARY_ANALYSIS.format(suite="classification-accuracy")
+    packages.write(POLICY, text)
+    assert packages.findings() == []
+
+
+def test_a_missing_suite_named_only_by_the_canary_analysis_is_reported(
+    packages: Packages,
+) -> None:
+    """A suite that no gate names and the canary analysis names is resolved too."""
+    packages.write(POLICY, packages.read(POLICY) + CANARY_ANALYSIS.format(suite="live-quality"))
+    assert packages.findings() == [
+        f"{POLICY}#/spec/canary/suites/0: {REF} 'live-quality' names no EvalSuite of the package"
+    ]
+
+
 def test_a_dangling_reference_in_a_new_package_is_the_only_finding(packages: Packages) -> None:
     base = f"{PACKAGES}/bench-tools"
     packages.write(

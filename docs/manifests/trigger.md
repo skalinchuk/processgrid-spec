@@ -165,7 +165,7 @@ A run starts when a lifecycle event of a run, a step or a task of another proces
 | `task-created`, `task-overdue`, `task-answered` | the task of a `human` step is created, passes its due time or is answered |
 | `drift-breached` | the host records the event `drift.breached` for a version of the process in the environment: its live runs fell further below its release baseline than the drift gate of the policy allows ([Drift](../../semantics/host/drift.md)) |
 
-Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers), and when the trigger fires in [H-TRIG-35](../../semantics/host/triggers.md#state); `drift-breached` is no event of a history, and fires the trigger as [H-TRIG-40](../../semantics/host/triggers.md#state) says. `steps` does not apply to it.
+Which event of the history of a run each lifecycle event corresponds to is defined in [Lifecycle events of state triggers](../../semantics/events.md#lifecycle-events-of-state-triggers), and when the trigger fires in [H-TRIG-35](../../semantics/host/triggers.md#state): the runs watched are those of the process, never a [shadow run](../../semantics/host/rollouts.md#shadow-runs) or a child it starts, so a run with a shadow starts, completes or fails once for the trigger; `drift-breached` is no event of a history, and fires the trigger as [H-TRIG-40](../../semantics/host/triggers.md#state) says. `steps` does not apply to it.
 
 ### `channel`
 

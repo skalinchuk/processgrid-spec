@@ -29,8 +29,8 @@ from pgspec.api import (
     schema_problems,
 )
 from pgspec.config import DATA_SUFFIXES
-from pgspec.digests import document_digest
-from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
+from pgspec.digests import canonical, document_digest
+from pgspec.documents import DocumentError, JsonValue, json_equal, load_document, pointer_of
 from pgspec.findings import Code, Finding
 from pgspec.rollouts import assigned_version, channel_pointer
 
@@ -859,6 +859,10 @@ _MOVES = frozenset({"applyManifests", "applyPackage", "moveChannel", "rollBackCh
 _SUCCESS = 201
 # The percentage of a canary that takes every run started through its channel.
 _ALL = 100
+# The index of the name of the process among the segments of the path of startRun.
+_PROCESS_SEGMENT = 3
+# The keywords of a schema that constrain nothing.
+_ANNOTATIONS = frozenset({"title", "description", "$comment", "examples", "default"})
 
 
 def _given_run_ids(given: dict[str, JsonValue]) -> set[str]:
@@ -881,6 +885,54 @@ def _channel_of_start(given: dict[str, JsonValue], target: str) -> JsonValue:
             channels = _mapping_of(_mapping_of(manifest.get("spec")).get("channels"))
             return _mapping_of(_mapping_of(channels.get("processes")).get(process)).get(channel)
     return None
+
+
+def real_pins(given: dict[str, JsonValue], target: str) -> dict[str, dict[str, JsonValue]]:
+    """The pin of every version of the registry of the process a request to startRun names.
+
+    A pin is complete: the package, the name, the version and the digest of the manifest, as
+    a run that started a version shows it in `process`. Keyed by the version.
+    """
+    segments = [unquote(part) for part in urlsplit(target).path.split("/")[1:]]
+    name = segments[3] if len(segments) > _PROCESS_SEGMENT else None
+    registry = _mapping_of(given.get("registry"))
+    pins: dict[str, dict[str, JsonValue]] = {}
+    for version in _objects(registry.get("versions")):
+        manifest = _mapping_of(version.get("manifest"))
+        metadata = _mapping_of(manifest.get("metadata"))
+        number, package = metadata.get("version"), version.get("package")
+        if (
+            manifest.get("kind") == "Process"
+            and metadata.get("name") == name
+            and isinstance(number, str)
+            and isinstance(package, str)
+        ):
+            digest = document_digest(version["manifest"], {})
+            pins[number] = {"package": package, "name": name, "version": number, "digest": digest}
+    return pins
+
+
+def _pinned_by_equality(schema: JsonValue, member: str, value: JsonValue) -> bool:
+    """Whether a schema requires ``member`` and admits for it ``value`` and nothing else.
+
+    The schema states it at its root: ``member`` is in `required`, and its subschema under
+    `properties` is `{"const": value}` or `{"enum": [value]}`, beside annotations alone.
+    """
+    root = _mapping_of(schema)
+    required = root.get("required")
+    sub = _mapping_of(_mapping_of(root.get("properties")).get(member))
+    if not isinstance(required, list) or member not in required:
+        return False
+    constraints = {key for key in sub if key not in _ANNOTATIONS}
+    if constraints == {"const"}:
+        return json_equal(sub["const"], value)
+    enum = sub.get("enum")
+    return (
+        constraints == {"enum"}
+        and isinstance(enum, list)
+        and len(enum) == 1
+        and json_equal(enum[0], value)
+    )
 
 
 def _shown_version(response: dict[str, JsonValue]) -> tuple[str | None, JsonValue, JsonValue]:
@@ -1016,6 +1068,7 @@ def _unfixed_run_findings(
     ):
         return []
     other = stable if version == canary else canary
+    pin = real_pins(given, str(request.get("path"))).get(other)
     at = f"/expect/responses/{position}/body"
     message = (
         f"the request gives no `runId` and the canary takes {_percent(percentage)} % of the "
@@ -1025,7 +1078,10 @@ def _unfixed_run_findings(
     if schema is None:
         message += f"the body shows {version} alone"
         return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=at)]
-    if schema_errors(schema, _with_member(shown, "process", other)):
+    alternative: JsonValue = _with_member(shown, "process", other)
+    if pin is not None:
+        alternative = {**_mapping_of(shown), "process": dict(pin)}
+    if schema_errors(schema, alternative):
         message += f"the schema of the body rejects the other version {other}"
         return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=at + "/schema")]
     return []
@@ -1036,8 +1092,10 @@ def _assignment_problem(
 ) -> tuple[str | None, str]:
     """What is wrong with the run a `201` to a request that fixes its run shows.
 
-    It shows the identifier the request fixes, and the version that identifier is assigned
-    to; a `schema` matcher rejects its example with another identifier or the other version.
+    It shows the identifier the request fixes, and the complete pin of the version that
+    identifier is assigned to; a `schema` matcher rejects its example with the other version
+    of the channel and with every other real pin of the registry, and requires the identifier
+    by equality, so that it accepts no other.
     """
     version, shown, schema = _shown_version(response)
     pointer = _channel_of_start(given, str(fixed.request.get("path")))
@@ -1050,7 +1108,19 @@ def _assignment_problem(
             f"shows {version!r}",
             "",
         )
-    stable, canary, _ = channel_pointer(pointer)
+    found = _pin_problem(given, fixed, assigned, shown, schema)
+    return found if found is not None else _run_id_problem(fixed, shown, schema)
+
+
+def _pin_problem(
+    given: dict[str, JsonValue],
+    fixed: _FixedRun,
+    assigned: str,
+    shown: JsonValue,
+    schema: JsonValue,
+) -> tuple[str, str] | None:
+    """The body pins the assigned version exactly: its complete pin, and no other."""
+    stable, canary, _ = channel_pointer(_channel_of_start(given, str(fixed.request.get("path"))))
     other = stable if assigned == canary else canary
     if (
         schema is not None
@@ -1059,16 +1129,48 @@ def _assignment_problem(
         and not schema_errors(schema, _with_member(shown, "process", other))
     ):
         return f"the schema of the body also accepts the other version {other}", "/schema"
+    pins = real_pins(given, str(fixed.request.get("path")))
+    pin = pins.get(assigned)
+    process = _mapping_of(shown).get("process")
+    if pin is not None and not json_equal(process, pin):
+        return (
+            f"the run {fixed.run_id!r} pins {canonical(pin)}, the version of the registry it is "
+            f"assigned to, but the body shows {canonical(process)}",
+            "",
+        )
+    for number, alternative in sorted(pins.items()):
+        if (
+            schema is not None
+            and number != assigned
+            and not schema_errors(schema, {**_mapping_of(shown), "process": alternative})
+        ):
+            return (
+                f"the schema of the body also accepts the pin of {number} of the registry",
+                "/schema",
+            )
+    return None
+
+
+def _run_id_problem(
+    fixed: _FixedRun, shown: JsonValue, schema: JsonValue
+) -> tuple[str | None, str]:
+    """The body shows the identifier the request fixes, and a schema admits no other."""
     shown_id = _mapping_of(shown).get("runId")
     if shown_id != fixed.run_id:
         return (
             f"the request fixes the run {fixed.run_id!r}, but the body shows the run {shown_id!r}",
             "",
         )
-    if schema is not None and not schema_errors(
-        schema, _with_member(shown, "runId", _other_run_id(fixed.run_id))
-    ):
+    if schema is None:
+        return None, ""
+    if not schema_errors(schema, _with_member(shown, "runId", _other_run_id(fixed.run_id))):
         return f"the schema of the body also accepts a run other than {fixed.run_id!r}", "/schema"
+    if not _pinned_by_equality(schema, "runId", fixed.run_id):
+        return (
+            f"the schema of the body does not require `runId` to be {fixed.run_id!r} by `const` "
+            "or by an `enum` of that one value, so it may accept another identifier",
+            "/schema",
+        )
     return None, ""
 
 

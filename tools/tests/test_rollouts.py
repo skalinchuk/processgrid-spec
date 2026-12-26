@@ -28,7 +28,7 @@ from pgspec.eval_cases import (
     citation_findings,
     shown_by_types,
 )
-from pgspec.http_cases import check_http_case, fixed_run_ids
+from pgspec.http_cases import check_http_case, fixed_run_ids, real_pins
 from pgspec.repo import list_files
 from pgspec.rollouts import (
     MINIMUM_VECTORS,
@@ -433,6 +433,74 @@ def test_each_fault_of_a_canary_case_is_named(
     assert any(line.startswith(fragment) for line in found), found
 
 
+def _rename_run(case: Json, old: str, new: str) -> None:
+    """Give the run ``old`` of a canary case the identifier ``new`` wherever the case names it."""
+    given = _at(case, "given")
+    dataset = given["dataset"]
+    assert isinstance(dataset, list)
+    for record in dataset:
+        assert isinstance(record, dict)
+        if record["id"] == old:
+            record["id"] = new
+    observations = _at(case, "given", "observations")
+    observations[new] = observations.pop(old)
+    answers = given["answers"]
+    assert isinstance(answers, list)
+    for answer in answers:
+        assert isinstance(answer, dict)
+        if answer["record"] == old:
+            answer["record"] = new
+
+
+def _first_record(case: Json) -> str:
+    dataset = _at(case, "given")["dataset"]
+    assert isinstance(dataset, list) and isinstance(dataset[0], dict)
+    identifier = dataset[0]["id"]
+    assert isinstance(identifier, str)
+    return identifier
+
+
+@pytest.mark.parametrize(
+    ("run", "assigned"),
+    [
+        pytest.param("run-031524", True, id="bucket-999-below-the-cutoff"),
+        pytest.param("run-031333", False, id="bucket-1000-at-the-cutoff"),
+        pytest.param("run-025350", False, id="bucket-9999"),
+    ],
+)
+def test_a_run_of_a_window_is_assigned_to_the_canary_by_its_bucket(
+    run: str, assigned: bool, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """The canary takes 10 %, so the cutoff is the bucket 1000: below it, the canary."""
+    case = _load(_PROMOTES)
+    assert bucket(run) in {999, 1000, 9999}
+    _rename_run(case, _first_record(case), run)
+    found = _eval_findings(case, repository_schemas, repository_table)
+    expected = [
+        f"PGC016 /given record 0, the run {run!r} of bucket {bucket(run)}, is assigned to the "
+        "version of the channel at 10 %, not to its canary (H-ROLL-4)"
+    ]
+    assert found == ([] if assigned else expected)
+
+
+def test_a_run_of_a_window_is_assigned_at_the_percentage_of_the_case(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """At 6.5 % the cutoff is the bucket 650: the runs of buckets 619 and 555 stay the
+    canary's, and the run of bucket 962 is the version's."""
+    case = _load(_PROMOTES)
+    pointer = _at(
+        case, "given", "manifests", "environments/prod.yaml", "spec", "channels", "agents"
+    )["ph-reader"]
+    assert isinstance(pointer, dict)
+    _at(pointer, "stable", "canary")["percentage"] = Decimal("6.5")
+    found = _eval_findings(case, repository_schemas, repository_table)
+    assert [line for line in found if "assigned" in line] == [
+        "PGC016 /given record 0, the run 'run-canary-143' of bucket 962, is assigned to the "
+        "version of the channel at 6.5 %, not to its canary (H-ROLL-4)",
+    ], found
+
+
 def test_a_verdict_without_a_canary_is_a_finding(
     repository_schemas: SchemaSet, repository_table: DiagnosticTable
 ) -> None:
@@ -510,6 +578,54 @@ def _schema_takes_either(case: Json) -> None:
     schema["process"] = {"type": "object"}
 
 
+def _example_process(case: Json, position: int) -> Json:
+    return _at(_responses(case)[position], "body", "example", "process")
+
+
+def _schema_takes_both_real_pins(case: Json) -> None:
+    """Both pins a host could answer with, each complete and real, in one `enum`."""
+    both: list[JsonValue] = [_example_process(case, 0), _example_process(case, 1)]
+    _at(_responses(case)[0], "body", "schema", "properties")["process"] = {"enum": both}
+
+
+def _schema_takes_a_draft_too(case: Json) -> None:
+    """The assigned pin and the real pin of 1.2.0, which no pointer of the channel names."""
+    assigned = _example_process(case, 0)
+    draft = _real_pins_of(case)["1.2.0"]
+    _at(_responses(case)[0], "body", "schema", "properties")["process"] = {
+        "enum": [assigned, draft]
+    }
+
+
+def _real_pins_of(case: Json) -> dict[str, Json]:
+    path = str(_requests(case)[0]["path"])
+    return real_pins(_at(case, "given"), path)
+
+
+def _shows_a_pin_of_another_digest(case: Json) -> None:
+    body = _at(_responses(case)[0], "body")
+    fabricated = "sha256:" + "1" * 64
+    _at(body, "schema", "properties", "process", "const")["digest"] = fabricated
+    _at(body, "example", "process")["digest"] = fabricated
+
+
+def _schema_takes_a_short_run(case: Json) -> None:
+    """An identifier of at most ten characters: `run-003743`, and `run-003551` too."""
+    properties = _at(_responses(case)[0], "body", "schema", "properties")
+    properties["runId"] = {"type": "string", "maxLength": 10}
+
+
+def _schema_pins_the_run_by_an_enum(case: Json) -> None:
+    properties = _at(_responses(case)[0], "body", "schema", "properties")
+    properties["runId"] = {"enum": ["run-003743"], "description": "The fixed run."}
+
+
+def test_a_fixed_run_pinned_by_an_enum_of_one_value_is_no_finding(contract: Contract) -> None:
+    case = _http(_ASSIGNED)
+    _schema_pins_the_run_by_an_enum(case)
+    assert _http_findings(contract, case) == []
+
+
 def _unknown_channel(case: Json) -> None:
     request = _requests(case)[0]
     request["path"] = "/environments/prod/processes/sample-intake/channels/next/runs"
@@ -549,6 +665,30 @@ def _unknown_channel(case: Json) -> None:
             _unknown_channel,
             "PGC013 /expect/responses/0/body the given environment has no such channel",
             id="unknown-channel",
+        ),
+        pytest.param(
+            _schema_takes_both_real_pins,
+            "PGC013 /expect/responses/0/body/schema the schema of the body also accepts the pin "
+            "of 1.0.0 of the registry",
+            id="enum-of-both-real-pins",
+        ),
+        pytest.param(
+            _schema_takes_a_draft_too,
+            "PGC013 /expect/responses/0/body/schema the schema of the body also accepts the pin "
+            "of 1.2.0 of the registry",
+            id="enum-with-a-draft",
+        ),
+        pytest.param(
+            _shows_a_pin_of_another_digest,
+            "PGC013 /expect/responses/0/body the run 'run-003743' pins "
+            '{"digest":"sha256:0faaa0e8',
+            id="pin-of-another-digest",
+        ),
+        pytest.param(
+            _schema_takes_a_short_run,
+            "PGC013 /expect/responses/0/body/schema the schema of the body does not require "
+            "`runId` to be 'run-003743' by `const`",
+            id="run-id-of-at-most-ten-characters",
         ),
     ],
 )
@@ -634,6 +774,42 @@ def test_a_start_without_run_id_with_an_equal_body_is_a_finding(contract: Contra
         and line.endswith("the body shows 1.1.0 alone")
         for line in found
     ), found
+
+
+def test_a_start_without_run_id_that_accepts_both_complete_pins_is_no_finding(
+    contract: Contract,
+) -> None:
+    """An `enum` of the two real pins accepts whichever version the host's identifier gets."""
+    case = _http(_FRACTION)
+    response = _unfixed(case)
+    pins = _real_pins_of(case)
+    properties = _at(response, "body", "schema", "properties")
+    properties["runId"] = {"type": "string"}
+    properties["process"] = {"enum": [pins["1.0.0"], pins["1.1.0"]]}
+    assert _http_findings(contract, case) == []
+
+
+def test_a_start_without_run_id_that_fixes_the_digest_rejects_the_other_pin(
+    contract: Contract,
+) -> None:
+    """A schema that admits any version with the canary's digest rejects the real pin of the
+    version of the channel, whose digest is another."""
+    case = _http(_FRACTION)
+    response = _unfixed(case)
+    properties = _at(response, "body", "schema", "properties")
+    digest = _at(response, "body", "example", "process")["digest"]
+    properties["runId"] = {"type": "string"}
+    properties["process"] = {
+        "type": "object",
+        "properties": {"digest": {"const": digest}},
+        "required": ["digest"],
+    }
+    found = _http_findings(contract, case)
+    assert found == [
+        "PGC013 /expect/responses/0/body/schema the request gives no `runId` and the canary "
+        "takes 0.02 % of the runs, so the host's choice of the identifier decides between "
+        "1.0.0 and 1.1.0, but the schema of the body rejects the other version 1.0.0"
+    ], found
 
 
 def test_a_start_without_run_id_that_accepts_either_version_is_no_finding(

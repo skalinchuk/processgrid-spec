@@ -149,14 +149,14 @@ given:
   canary:
     channel: stable
   dataset:
-    - id: run-canary-021
+    - id: run-canary-086
       input: {}
-    - id: run-canary-022
+    - id: run-canary-093
       input: {}
-    - id: run-canary-023
+    - id: run-canary-099
       input: {}
   observations:
-    run-canary-021:
+    run-canary-086:
       output:
         ph: 6.5
       path: []
@@ -168,7 +168,7 @@ given:
       cost:
         amount: 1
         currency: EUR
-    run-canary-022:
+    run-canary-093:
       output:
         ph: 6.5
       path: []
@@ -180,7 +180,7 @@ given:
       cost:
         amount: 1
         currency: EUR
-    run-canary-023:
+    run-canary-099:
       output:
         ph: 6.5
       path: []
@@ -194,15 +194,15 @@ given:
         currency: EUR
   answers:
     - metric: reading-plausible
-      record: run-canary-021
+      record: run-canary-086
       output:
         score: 0.9
     - metric: reading-plausible
-      record: run-canary-022
+      record: run-canary-093
       output:
         score: 0.6
     - metric: reading-plausible
-      record: run-canary-023
+      record: run-canary-099
       output:
         score: 0.6
 expect:

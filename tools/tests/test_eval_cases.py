@@ -98,6 +98,7 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.rules == 15 + 13 + 11
     assert report.cited == 15 + 3 + 9
     assert report.analyses >= 8
+    assert report.assigned >= 24
     assert report.timelines >= 10
     assert report.windows > report.timelines
     assert report.breaches > 0
@@ -109,6 +110,7 @@ def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) 
     last = capsys.readouterr().out.strip().splitlines()[-1]
     assert last.startswith("pgspec evals: 0 findings; ")
     assert " eval cases, " in last
+    assert " runs of a canary assigned to it by their buckets, " in last
     assert " timelines of drift with " in last
     assert " rules of evaluation, of canaries and of drift cited, " in last
     assert last.endswith(" independent eval scenarios checked")

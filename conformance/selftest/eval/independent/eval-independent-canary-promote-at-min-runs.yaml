@@ -150,17 +150,17 @@ given:
   suite: reading-quality
   target: 1.1.0
   dataset:
-    - id: run-000101
+    - id: run-000160
       input:
         sampleId: S-000001
-    - id: run-000102
+    - id: run-000166
       input:
         sampleId: S-000002
-    - id: run-000103
+    - id: run-000173
       input:
         sampleId: S-000003
   observations:
-    run-000101:
+    run-000160:
       output:
         reading: 7
       path:
@@ -173,7 +173,7 @@ given:
       cost:
         amount: 1
         currency: EUR
-    run-000102:
+    run-000166:
       output:
         reading: 7
       path:
@@ -186,7 +186,7 @@ given:
       cost:
         amount: 1
         currency: EUR
-    run-000103:
+    run-000173:
       output:
         reading: 7
       path:
@@ -201,15 +201,15 @@ given:
         currency: EUR
   answers:
     - metric: reading-plausible
-      record: run-000101
+      record: run-000160
       output:
         score: 0.9
     - metric: reading-plausible
-      record: run-000102
+      record: run-000166
       output:
         score: 0.8
     - metric: reading-plausible
-      record: run-000103
+      record: run-000173
       output:
         score: 1
   canary:
