@@ -145,6 +145,35 @@ def test_other_forms_are_not_exact_scores(text: str) -> None:
     assert parse_exact(text) is None
 
 
+EXACT_SCORE = "schemas/common/exact-score.schema.json"
+
+
+@pytest.mark.parametrize(
+    ("value", "length"),
+    [
+        # An answer whose text was over the old limit of 256 characters.
+        (Fraction(1, 10**260), 262),
+        # A mean whose denominator grows with the number of scores: 1e-260, 0 and 0.
+        (Fraction(1, 3 * 10**260), 263),
+        # The mean of seven scores of 1e-300 and 1/7: the denominator grows again.
+        ((7 * Fraction(1, 10**300) + Fraction(1, 7)) / 8, None),
+    ],
+)
+def test_a_long_exact_score_is_valid_and_has_one_form(
+    value: Fraction,
+    length: int | None,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """Every admitted score and aggregate has a text the schema accepts, however long."""
+    text = exact_text(value)
+    if length is not None:
+        assert len(text) == length
+    assert len(text) > 256
+    assert parse_exact(text) == value
+    assert repository_schemas.diagnose(EXACT_SCORE, text, repository_table) == []
+
+
 def test_the_worked_example_of_the_nearest_rank() -> None:
     twenty = [100 * n for n in range(20, 0, -1)]
     assert nearest_rank(twenty, 95) == 1900
