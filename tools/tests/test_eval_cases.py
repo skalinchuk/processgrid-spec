@@ -367,6 +367,76 @@ def test_a_judge_without_its_binding_is_a_finding(
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
 
 
+def _metric_made_model_judged(case: Json) -> None:
+    """Only the class changes: the skill stays a code skill and the suite has no judge."""
+    suite = at(given(case), "manifests", "evals/ph-accuracy.yaml", "spec")
+    at(suite, "metrics", "reading-matches")["class"] = "model-judged"
+
+
+def _judge_removed(case: Json) -> None:
+    del at(given(case), "manifests", "evals/ph-accuracy.yaml", "spec")["judge"]
+
+
+def _judge_skill_of_code(case: Json) -> None:
+    code = at(load(THIRD), "given", "manifests", "skills/match-reading.yaml", "spec")
+    skill = at(given(case), "manifests", "skills/judge-reading.yaml", "spec")
+    for member in ("effects", "implementation"):
+        skill[member] = copy.deepcopy(code[member])
+    del skill["connections"]
+
+
+def _canary_window_of_zero(case: Json) -> None:
+    at(_policy(case), "canary")["window"] = "0s"
+
+
+def _drift_window_of_zero(case: Json) -> None:
+    at(_policy(case), "gates", "drift")["window"] = "0ms"
+
+
+@pytest.mark.parametrize(
+    ("identifier", "seed", "fragments"),
+    [
+        (
+            THIRD,
+            _metric_made_model_judged,
+            [
+                "the metric 'reading-matches' is model-judged, but its skill is a code skill, "
+                "not a prompt skill (PGV111)",
+                "the suite has the model-judged metrics ['reading-matches'] but no `judge`",
+            ],
+        ),
+        (JUDGE, _judge_removed, ["but no `judge` to call their model through (PGV112)"]),
+        (JUDGE, _judge_skill_of_code, ["its skill is a code skill, not a prompt skill"]),
+        (
+            "eval-canary-window-at-every-threshold-promotes",
+            _canary_window_of_zero,
+            ["the window '0s' of the canary analysis is not a duration greater than zero"],
+        ),
+        (
+            "eval-drift-fall-beyond-max-drift-breaches",
+            _drift_window_of_zero,
+            ["the window '0ms' of the drift gate is not a duration greater than zero"],
+        ),
+    ],
+)
+def test_a_case_a_host_could_not_run_is_a_finding(
+    identifier: str,
+    seed: Callable[[Json], None],
+    fragments: list[str],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A model-judged metric needs a prompt skill and a judge (H-EVAL-5), and a window of a
+    canary or of drift must end (H-ROLL-5, H-DRIFT-4): a case that breaks one is reported
+    before its expectation is computed, not scored as if a host could run it."""
+    case = load(identifier)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    for fragment in fragments:
+        assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+    assert not any(line.startswith("PGC019") for line in found), found
+
+
 def _baseline_missing(case: Json) -> None:
     del given(case)["baseline"]
 

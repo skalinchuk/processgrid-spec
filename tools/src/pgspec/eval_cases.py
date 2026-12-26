@@ -397,6 +397,32 @@ def _typed_problems(
     return problems
 
 
+def _judged_problems(suite: Json, skills: dict[str, Json]) -> list[str]:
+    """What a host needs to call a model-judged metric (H-EVAL-5): its skill is a prompt skill
+    (`PGV111`), and the suite has a judge to call its model through (`PGV112`)."""
+    spec = _obj(suite.get("spec"))
+    problems: list[str] = []
+    judged = [
+        metric
+        for metric, definition in _obj(spec.get("metrics")).items()
+        if _obj(definition).get("class") == "model-judged"
+    ]
+    for metric in judged:
+        skill = skills.get(metric)
+        kind = _obj(_obj(skill.get("spec")).get("implementation")).get("kind") if skill else None
+        if skill is not None and kind != "prompt":
+            problems.append(
+                f"the metric {metric!r} is model-judged, but its skill is a {kind} skill, "
+                "not a prompt skill (PGV111)"
+            )
+    if judged and "judge" not in spec:
+        problems.append(
+            f"the suite has the model-judged metrics {judged} but no `judge` to call their "
+            "model through (PGV112)"
+        )
+    return problems
+
+
 def _judge_problems(suite: Json, environment: Json, manifests: list[Json]) -> list[str]:
     """The judge connection of the suite is bound to a model provider of the case (`PGV047`)."""
     judge = _str(_obj(_obj(suite.get("spec")).get("judge")).get("connection"))
@@ -514,6 +540,7 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     candidate = _candidate(manifests, world.kind, world.name, str(given.get("target")))
     if candidate is not None:
         problems.extend(_typed_problems(world, candidate, records, observations))
+    problems.extend(_judged_problems(suites[0], skills))
     problems.extend(_judge_problems(suites[0], environments[0], manifests))
     _baseline(world, given, manifests, problems)
     _canary(world, case, manifests, problems)
@@ -575,6 +602,11 @@ def _canary(world: _World, case: Json, manifests: list[Json], problems: list[str
             f"no one policy of the case with a canary analysis applies to {environment!r}"
         )
         return
+    if not duration_ms(str(analysis.get("window", ""))):
+        problems.append(
+            f"the window {analysis.get('window')!r} of the canary analysis is not a duration "
+            "greater than zero (PGV085), so no window would ever end"
+        )
     listed = [str(name) for name in _list(analysis.get("suites"))]
     suite = str(_obj(world.suite.get("metadata")).get("name"))
     if suite not in listed:
@@ -736,7 +768,10 @@ def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[s
         problems.append("the timeline does not end after it begins")
     length = duration_ms(str(gate.get("window", "")))
     if gate and not length:
-        problems.append(f"the window {gate.get('window')!r} of the drift gate is not a duration")
+        problems.append(
+            f"the window {gate.get('window')!r} of the drift gate is not a duration greater "
+            "than zero (PGV085)"
+        )
     metrics = [str(name) for name in _list(gate.get("metrics"))]
     runs = _timed_runs(world, timeline, metrics, problems)
     if start is not None and until is not None:
