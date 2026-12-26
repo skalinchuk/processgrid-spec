@@ -506,6 +506,21 @@ def test_a_suite_without_timelines_is_a_finding(
     assert main(["--root", str(root), "evals"]) == 1
 
 
+def test_a_suite_without_runs_of_a_canary_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """Without a case that gives runs of a canary, the check of assignment counts nothing."""
+    root = _copy_repository(tmp_path)
+    for path in (root / EVAL_CASES).glob("eval-*canary*.yaml"):
+        path.unlink()
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    assert report.assigned == 0
+    rendered = [f.render() for f in report.findings]
+    message = "no eval case gives a run of a canary whose assignment could be checked"
+    assert f"{EVAL_CASES}: PGC016 {message}" in rendered
+    assert main(["--root", str(root), "evals"]) == 1
+
+
 def test_timelines_that_end_before_any_window_are_a_finding(
     tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
 ) -> None:

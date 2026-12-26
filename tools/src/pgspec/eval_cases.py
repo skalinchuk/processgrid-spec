@@ -1306,6 +1306,9 @@ def check_eval_cases(
     if report.cases and report.standard == 0:
         message = "no eval case records an answer of a metric of the standard library"
         report.findings.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
+    if report.cases and report.assigned == 0:
+        message = "no eval case gives a run of a canary whose assignment could be checked"
+        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
     check_independent(root, files, _full_check(schemas, table, rules, library, shown_by), report)
     return report
 
