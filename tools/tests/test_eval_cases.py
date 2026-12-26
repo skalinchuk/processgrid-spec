@@ -242,7 +242,28 @@ def _answer_of_no_metric(case: Json) -> None:
     answers.append({"metric": "reading-other", "record": "vial-1", "output": {"score": 1}})
 
 
+def _output_of_another_type(case: Json) -> None:
+    at(given(case), "observations", "vial-1")["output"] = {"colour": "red"}
+
+
+def _input_of_another_type(case: Json) -> None:
+    at(given(case), "dataset", 0)["input"] = {"anything": [1, 2]}
+
+
+def _expected_of_another_type(case: Json) -> None:
+    at(given(case), "dataset", 1)["expected"] = {"ph": "seven"}
+
+
+def _target_type_that_does_not_resolve(case: Json) -> None:
+    agent = at(given(case), "manifests", "agents/ph-reader-1.1.0.yaml", "spec")
+    agent["output"] = {"$ref": "../types/reading.schema.json"}
+
+
 SEEDS_016 = [
+    (_output_of_another_type, "the output of the run of 'vial-1' is not valid against the type"),
+    (_input_of_another_type, "the `input` of record 0 is not valid against the type"),
+    (_expected_of_another_type, "the `expected` of record 1 is not valid against the type"),
+    (_target_type_that_does_not_resolve, "the output type of the target cannot be used"),
     (_no_suite, "`suite` names 0 EvalSuite manifests"),
     (_no_environment, "`environment` names 0 Environment manifests"),
     (_unknown_target, "`target` 1.2.0 is no agent 'ph-reader'"),
@@ -268,6 +289,40 @@ def test_a_given_that_does_not_hold_together_is_a_finding(
     repository_table: DiagnosticTable,
 ) -> None:
     case = load(THIRD)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+JUDGE = "eval-judge-call-failure-keeps-its-typed-error"
+
+
+def _judge_unbound(case: Json) -> None:
+    environment = at(given(case), "manifests", "environments/bench.yaml", "spec")
+    del at(environment, "connections")["judge"]
+
+
+def _judge_bound_to_nothing(case: Json) -> None:
+    environment = at(given(case), "manifests", "environments/bench.yaml", "spec")
+    at(environment, "connections", "judge")["connection"] = "missing-model"
+
+
+@pytest.mark.parametrize(
+    ("seed", "fragment"),
+    [
+        (_judge_unbound, "the judge connection 'judge' of the suite is not bound"),
+        (_judge_bound_to_nothing, "is bound to 'missing-model', which is no connection"),
+    ],
+)
+def test_a_judge_without_its_binding_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """Without the binding a host rejects the suite (PGV047); the record could name no judge."""
+    case = load(JUDGE)
+    assert findings(case, repository_schemas, repository_table) == []
     seed(case)
     found = findings(case, repository_schemas, repository_table)
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found

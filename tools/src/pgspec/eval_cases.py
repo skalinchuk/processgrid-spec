@@ -342,6 +342,74 @@ def _record_problems(ids: list[str], observations: Json) -> list[str]:
     return problems
 
 
+# The input type of an agent that declares none: it takes no input (docs/manifests/agent.md).
+_NO_INPUT: Json = {"type": "object", "properties": {}, "additionalProperties": False}
+
+
+def _candidate(manifests: list[Json], kind: str, name: str, version: str) -> Json | None:
+    """The manifest of the version of the target that is evaluated."""
+    for manifest in _named(manifests, _KINDS.get(kind, ""), name):
+        if str(_obj(manifest.get("metadata")).get("version")) == version:
+            return manifest
+    return None
+
+
+def _typed_problems(
+    world: _World, candidate: Json, records: list[Json], observations: Json
+) -> list[str]:
+    """Every value of the case that does not have the type of the target it is a value of.
+
+    The `input` of a record has the input type of the target and its `expected` the output
+    type (`PGV110`), and so has the output of a run that completed: a host rejects a dataset
+    otherwise, and a run never completes with an output of another type.
+    """
+    spec = _obj(candidate.get("spec"))
+    place = world.place(candidate)
+    input_type = spec.get("input", _NO_INPUT) if world.kind == "agent" else spec.get("input")
+    output_type = spec.get("output")
+    problems: list[str] = []
+    for member, schema in (("input", input_type), ("output", output_type)):
+        problems.extend(
+            f"the {member} type of the target cannot be used: {problem}"
+            for problem in world.types.problems(schema, place)
+        )
+    if problems:
+        return problems
+    checked: list[tuple[str, JsonValue, JsonValue]] = []
+    for index, record in enumerate(records):
+        checked.append((f"the `input` of record {index}", input_type, record.get("input")))
+        if "expected" in record:
+            checked.append((f"the `expected` of record {index}", output_type, record["expected"]))
+    for record, observation in observations.items():
+        held = _obj(observation)
+        if "output" in held and "error" not in held:
+            checked.append((f"the output of the run of {record!r}", output_type, held["output"]))
+    for what, schema, value in checked:
+        problems.extend(
+            f"{what} is not valid against the type of the target: {error}"
+            for error in world.types.errors(schema, place, value)
+        )
+    return problems
+
+
+def _judge_problems(suite: Json, environment: Json, manifests: list[Json]) -> list[str]:
+    """The judge connection of the suite is bound to a model provider of the case (`PGV047`)."""
+    judge = _str(_obj(_obj(suite.get("spec")).get("judge")).get("connection"))
+    if judge is None:
+        return []
+    bindings = _obj(_obj(environment.get("spec")).get("connections"))
+    if judge not in bindings:
+        return [f"the judge connection {judge!r} of the suite is not bound in the environment"]
+    bound = _str(_obj(bindings[judge]).get("connection"))
+    found = _named(manifests, "Connection", bound)
+    if len(found) != 1 or _obj(found[0].get("spec")).get("type") != "model-provider":
+        return [
+            f"the judge connection {judge!r} is bound to {bound!r}, which is no connection of "
+            "the type `model-provider` of the case"
+        ]
+    return []
+
+
 def _answers(
     given: Json, metrics: Json, ids: list[str], problems: list[str]
 ) -> dict[tuple[str, str], Json]:
@@ -438,6 +506,10 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
         types=types,
         places=places,
     )
+    candidate = _candidate(manifests, world.kind, world.name, str(given.get("target")))
+    if candidate is not None:
+        problems.extend(_typed_problems(world, candidate, records, observations))
+    problems.extend(_judge_problems(suites[0], environments[0], manifests))
     _baseline(world, given, manifests, problems)
     _canary(world, case, manifests, problems)
     _timeline(world, case, manifests, problems)
