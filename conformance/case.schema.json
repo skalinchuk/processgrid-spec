@@ -1325,7 +1325,7 @@
               "uniqueItems": true
             },
             "latency": {
-              "description": "The latencies of the runs at the percentiles a latency budget can limit, each a duration, by the nearest-rank definition of H-EVAL-9.",
+              "description": "The latencies of the runs at the percentiles a latency budget can limit, each a duration, by the nearest-rank definition of H-EVAL-9. Left out, with `runs` and `failedRuns`, when the run of a suite of the gate failed and has no score record (H-EVAL-15): such a result passes no policy.",
               "type": "object",
               "properties": {
                 "p50": {
@@ -1359,7 +1359,7 @@
               "minimum": 1
             },
             "failedRuns": {
-              "description": "The number of those runs that failed. A policy's `performance` gate passes when it is at most `maxErrorRate` times `runs`, compared exactly.",
+              "description": "The number of those runs that failed. A policy's `performance` gate with `maxErrorRate` passes only when it is at most `maxErrorRate` times `runs`, compared exactly.",
               "type": "integer",
               "minimum": 0
             },
@@ -1379,9 +1379,6 @@
             "digest",
             "gate",
             "suites",
-            "latency",
-            "runs",
-            "failedRuns",
             "environment",
             "at"
           ],
@@ -1871,7 +1868,7 @@
           "minItems": 1
         },
         "observations": {
-          "description": "What the run of the target observed for each record, by the `id` of the record: one observation for every record and for no other. The host is given these instead of running the target. The map is open because its keys are the identifiers of records.",
+          "description": "What the run of the target observed for each record, by the `id` of the record: one observation for every record whose run completed or failed, and for no other — none for a record of `interrupted`, and none at all when the baseline cannot be obtained (`baseline.interrupted`), since the candidate is then not run. The host is given these instead of running the target; with `histories`, the observation of a record is what the host derives from its history. The map is open because its keys are the identifiers of records.",
           "type": "object",
           "propertyNames": {
             "description": "The `id` of a record of the dataset.",
@@ -1884,12 +1881,32 @@
           }
         },
         "answers": {
-          "description": "The answer to every call of the skill of a metric: one for each metric of the suite and each record, and no other. A runner answers each call from this list, so that no skill runs and no model is called.",
+          "description": "The answer to every call of the skill of a metric: one for each metric of the suite and each record whose run completed or failed, and no other. A runner answers each call from this list, so that no skill runs and no model is called. Empty when no record's run is to be scored.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/evalAnswer"
+          }
+        },
+        "interrupted": {
+          "$ref": "#/$defs/evalInterrupted"
+        },
+        "histories": {
+          "description": "The history of the run of some or all of the records whose run completed or failed, by the `id` of the record. A runner gives the host each history as that of the run of its record, and the observation the host passes to the metrics is the one H-EVAL-2 derives from it, which `observations` gives: the cost of the run, which a history does not hold, is given to the host as the cost the engine accounts for the run. The map is open because its keys are the identifiers of records.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The `id` of a record of the dataset.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "maxLength": 128
           },
-          "minItems": 1
+          "additionalProperties": {
+            "description": "The events of the run, oldest first, beginning with `run.started` and ending with `run.completed` or `run.failed`. Each is an event of the specification.",
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/semantics/event.schema.json"
+            },
+            "minItems": 2
+          }
         },
         "baseline": {
           "$ref": "#/$defs/evalBaseline"
@@ -1912,6 +1929,9 @@
         },
         "timeline": {
           "$ref": "#/$defs/evalTimeline"
+        },
+        "gate": {
+          "$ref": "#/$defs/evalGate"
         }
       },
       "required": [
@@ -1956,7 +1976,7 @@
       "additionalProperties": false
     },
     "evalBaseline": {
-      "description": "The score record the host holds for the baseline version, by the part a run of the suite reads: the version the baseline channel points to in the environment, and the score of each metric of the suite in the latest score record of that version, obtained in the environment with a suite of the same digest. Given exactly when the suite has a baseline whose channel points to a version other than the evaluated one.",
+      "description": "The score record the host holds for the baseline version, by the part a run of the suite reads: the version the baseline channel points to in the environment, and either the score of each metric of the suite in the latest score record of that version, obtained in the environment with a suite of the same digest, or, when the host holds no such record, `interrupted`: how the run of every record failed in the run of the suite for the baseline version that the host makes first (H-EVAL-11). Exactly one of `scores` and `interrupted`; the checker enforces it. Given exactly when the suite has a baseline whose channel points to a version other than the evaluated one.",
       "type": "object",
       "properties": {
         "version": {
@@ -1975,24 +1995,27 @@
           "additionalProperties": {
             "$ref": "../schemas/common/exact-score.schema.json"
           }
+        },
+        "interrupted": {
+          "$ref": "#/$defs/evalInterrupted",
+          "description": "Instead of `scores`: the host holds no score record of the baseline version, and in the run of the suite it makes for that version the run of every record fails to end, as this says, so that the run gives no score record. It lists every record of the dataset: a case gives no observation of a run of the baseline version."
         }
       },
       "required": [
-        "version",
-        "scores"
+        "version"
       ],
       "additionalProperties": false
     },
     "evalExpect": {
-      "description": "The expected result of an eval case: the verdict of the suite, the result of every metric and, optionally, further members of the score record.",
+      "description": "The expected result of an eval case: the verdict of the suite, the result of every metric and, optionally, further members of the score record; with `given.gate`, the result of the gate.",
       "type": "object",
       "properties": {
         "passed": {
-          "description": "Whether the suite passes at its own thresholds, budgets and baseline: the `passed` of its score record.",
+          "description": "Whether the suite passes at its own thresholds, budgets and baseline: the `passed` of its score record, and `false` when the run of the suite fails and has no score record (H-EVAL-1, H-EVAL-11).",
           "type": "boolean"
         },
         "metrics": {
-          "description": "The result of every metric of the suite, by its name, as the `metrics` of the score record gives it; compared as JSON data.",
+          "description": "The result of every metric of the suite, by its name, as the `metrics` of the score record gives it; compared as JSON data. Left out, with `record`, exactly when the run of the suite has no score record: a record of `interrupted`, or a baseline that cannot be obtained.",
           "type": "object",
           "propertyNames": {
             "description": "The name of a metric of the suite.",
@@ -2051,11 +2074,28 @@
           "items": {
             "$ref": "#/$defs/evalBreach"
           }
+        },
+        "gate": {
+          "description": "With `given.gate`, and only then: the result the gate stores for the version, by the members a case compares, and whether it passes the gate of the policy of the environment. Being the latest, it is the result that counts.",
+          "type": "object",
+          "properties": {
+            "result": {
+              "$ref": "#/$defs/evalGateResult"
+            },
+            "passes": {
+              "description": "Whether the result passes the gate of the policy that applies to the environment, at the thresholds of that policy (H-EVAL-15, H-GATE-2).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "result",
+            "passes"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
-        "passed",
-        "metrics"
+        "passed"
       ],
       "additionalProperties": false
     },
@@ -2151,6 +2191,179 @@
         "metrics"
       ],
       "additionalProperties": false
+    },
+    "evalInterrupted": {
+      "description": "The records whose run of the target neither completed nor failed, by the `id` of the record, each with how: `not-started`, the run could not be started; `cancelled`, the run was cancelled; `unfinished`, the run had not ended when the run of the suite ended. With any of them the run of the suite fails: it has no score record and does not pass (H-EVAL-1). How a runner brings each about — by refusing the start, by cancelling the run, or by ending the run of the suite while the run of the record waits — is its own. The map is open because its keys are the identifiers of records.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The `id` of a record of the dataset.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+        "maxLength": 128
+      },
+      "additionalProperties": {
+        "description": "How the run of the record failed to end.",
+        "type": "string",
+        "enum": [
+          "not-started",
+          "cancelled",
+          "unfinished"
+        ]
+      }
+    },
+    "evalGate": {
+      "description": "Present when the case runs a gate of the policy of the environment for the version `target`: the evaluation gate or the performance gate, which runs every suite of its `suites` that targets the version (H-EVAL-15). The suite of the case is one of them; the others, without a baseline, are given in `suites`. The policy that applies to the environment requires the gate.",
+      "type": "object",
+      "properties": {
+        "gate": {
+          "description": "The gate that runs.",
+          "type": "string",
+          "enum": [
+            "evaluation",
+            "performance"
+          ]
+        },
+        "earlier": {
+          "$ref": "#/$defs/evalGateResult",
+          "description": "A result of the same gate that the host holds already for the version in the environment, obtained before this one: the runner gives it to the host as stored against the digest of the version. Left out, the host holds none."
+        },
+        "suites": {
+          "description": "The runs of the other suites the gate runs for the version, besides the suite of the case, each with its dataset, observations and answers as for the suite of the case. Left out when the gate runs the suite of the case alone.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalSuiteRun"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "gate"
+      ],
+      "additionalProperties": false
+    },
+    "evalSuiteRun": {
+      "description": "The run of a further suite of a gate: the suite, the records of its dataset, the observation of the run of each record and the answer of each call of a metric's skill, read as `dataset`, `observations`, `answers` and `interrupted` of the case are.",
+      "type": "object",
+      "properties": {
+        "suite": {
+          "description": "The `metadata.name` of an `EvalSuite` manifest of the case that the gate lists and that targets the version; it has no baseline.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 63
+        },
+        "dataset": {
+          "description": "The records of the dataset of this suite, in the order of its file, which the runner writes as for the suite of the case.",
+          "type": "array",
+          "items": {
+            "$ref": "../schemas/evals/record.schema.json"
+          },
+          "minItems": 1
+        },
+        "observations": {
+          "description": "What the run of the target observed for each record of this suite whose run completed or failed, by the `id` of the record. The map is open because its keys are the identifiers of records.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The `id` of a record of the dataset.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "maxLength": 128
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/evals/observation.schema.json"
+          }
+        },
+        "answers": {
+          "description": "The answer to every call of the skill of a metric of this suite: one for each of its metrics and each record whose run completed or failed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalAnswer"
+          }
+        },
+        "interrupted": {
+          "$ref": "#/$defs/evalInterrupted"
+        }
+      },
+      "required": [
+        "suite",
+        "dataset",
+        "observations",
+        "answers"
+      ],
+      "additionalProperties": false
+    },
+    "evalGateResult": {
+      "description": "A result of the evaluation or the performance gate for the version in the environment, by the members that depend neither on digests nor on the time: what the gate measured, not whether it passed. Discriminated by `gate`.",
+      "anyOf": [
+        {
+          "description": "A result of the evaluation gate.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `evaluation`.",
+              "const": "evaluation"
+            },
+            "suites": {
+              "description": "For each suite the gate ran, by its name, the `passed` of the score record of its run, or `false` when the run failed and has no score record.",
+              "type": "object",
+              "propertyNames": {
+                "description": "The `metadata.name` of an `EvalSuite`.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 63
+              },
+              "additionalProperties": {
+                "description": "Whether the run of the suite passed.",
+                "type": "boolean"
+              }
+            }
+          },
+          "required": [
+            "gate",
+            "suites"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A result of the performance gate.",
+          "type": "object",
+          "properties": {
+            "gate": {
+              "description": "The gate, `performance`.",
+              "const": "performance"
+            },
+            "suites": {
+              "description": "The names of the suites the gate ran, in ascending order.",
+              "type": "array",
+              "items": {
+                "description": "The `metadata.name` of an `EvalSuite`.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 63
+              },
+              "uniqueItems": true
+            },
+            "latency": {
+              "$ref": "../schemas/evals/score-record.schema.json#/$defs/latencies",
+              "description": "The latencies at the four percentiles over the cases of the score records of all the suites together, in milliseconds. Left out, with `runs` and `failedRuns`, when the run of a suite failed and has no score record, or the gate ran no suite: such a result passes no policy."
+            },
+            "runs": {
+              "description": "The number of the cases of those score records together.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "failedRuns": {
+              "description": "The number of those cases whose run failed.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "gate",
+            "suites"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

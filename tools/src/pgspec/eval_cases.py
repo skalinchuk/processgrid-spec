@@ -64,6 +64,8 @@ from pgspec.drift import (
     window_count,
 )
 from pgspec.findings import Code, Finding
+from pgspec.observations import derive
+from pgspec.pins import check_case as check_pins
 from pgspec.rollouts import channel_pointer
 from pgspec.schemas import SchemaSet
 from pgspec.std_metrics import (
@@ -222,6 +224,11 @@ class _World:
     places: dict[int, str] = field(default_factory=dict[int, str])
     analysis: Json | None = None
     watch: "_Watch | None" = None
+    # The records whose run completed or failed: every record, unless the run of the suite
+    # fails (H-EVAL-1, H-EVAL-11), which it does when `failed` is set.
+    ended: list[str] = field(default_factory=list[str])
+    failed: bool = False
+    gate: "_GateRun | None" = None
 
     def place(self, manifest: Json) -> str:
         """The name a manifest has among the manifests of the case."""
@@ -323,25 +330,31 @@ def _skills(manifests: list[Json], metrics: Json, problems: list[str]) -> dict[s
     return skills
 
 
-def _record_problems(ids: list[str], observations: Json) -> list[str]:
-    """Unique records, and an observation for every record and for no other, each with
-    exactly one of `output` and `error`, as the run either completed or failed."""
+def _record_problems(
+    ids: list[str], ended: list[str], interrupted: Json, observations: Json
+) -> list[str]:
+    """Unique records, and an observation for every record whose run completed or failed and
+    for no other, each with exactly one of `output` and `error`, as the run either completed
+    or failed; a record whose run did not end is a record of the dataset."""
     problems: list[str] = []
     if not ids:
         problems.append("the dataset has no record, so the suite scores nothing")
     if len(set(ids)) != len(ids):
         problems.append("the identifiers of the records of the dataset are not unique")
+    for record in sorted(set(interrupted) - set(ids)):
+        problems.append(f"`interrupted` names {record!r}, which is no record of the dataset")
     for record, observation in observations.items():
         held = _obj(observation)
         if ("output" in held) == ("error" in held):
             problems.append(
                 f"the observation of {record!r} has not exactly one of `output` and `error`"
             )
-    if set(observations) != set(ids):
-        missing = sorted(set(ids) - set(observations))
-        extra = sorted(set(observations) - set(ids))
+    if set(observations) != set(ended):
+        missing = sorted(set(ended) - set(observations))
+        extra = sorted(set(observations) - set(ended))
         problems.append(
-            f"the observations are not one for each record: missing {missing}, extra {extra}"
+            "the observations are not one for each record whose run completed or failed: "
+            f"missing {missing}, extra {extra}"
         )
     return problems
 
@@ -486,7 +499,17 @@ def _baseline(world: _World, given: Json, manifests: list[Json], problems: list[
         problems.append(f"`baseline.version` is not {pointer}, where the channel points")
     if pointer not in _versions_of(manifests, world.kind, world.name):
         problems.append(f"the baseline version {pointer} is no manifest of the case")
-    if set(_obj(given_baseline.get("scores"))) != set(_obj(spec.get("metrics"))):
+    if ("scores" in given_baseline) == ("interrupted" in given_baseline):
+        problems.append("`baseline` has not exactly one of `scores` and `interrupted`")
+    elif "interrupted" in given_baseline:
+        ids = {str(record.get("id")) for record in world.records}
+        if set(_obj(given_baseline.get("interrupted"))) != ids:
+            problems.append(
+                "`baseline.interrupted` does not name every record of the dataset: a case "
+                "gives no observation of a run of the baseline version"
+            )
+        return
+    elif set(_obj(given_baseline.get("scores"))) != set(_obj(spec.get("metrics"))):
         problems.append("`baseline.scores` does not give exactly the metrics of the suite")
     world.baseline = given_baseline
 
@@ -514,8 +537,12 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     records = [r for r in _list(given.get("dataset")) if isinstance(r, dict)]
     ids = [str(r.get("id")) for r in records]
     observations = _obj(given.get("observations"))
-    problems.extend(_record_problems(ids, observations))
-    answers = _answers(given, metrics, ids, problems)
+    interrupted = _obj(given.get("interrupted"))
+    unobtainable = "interrupted" in _obj(given.get("baseline"))
+    # When the baseline cannot be obtained, the candidate is not run at all (H-EVAL-11).
+    ended = [] if unobtainable else [i for i in ids if i not in interrupted]
+    problems.extend(_record_problems(ids, ended, interrupted, observations))
+    answers = _answers(given, metrics, ended, problems)
     types = CaseTypes(_obj(given.get("files")))
     places = {id(m): name for name, m in _obj(given.get("manifests")).items()}
     for metric, skill in skills.items():
@@ -536,6 +563,8 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
         baseline=None,
         types=types,
         places=places,
+        ended=ended,
+        failed=bool(interrupted) or unobtainable,
     )
     candidate = _candidate(manifests, world.kind, world.name, str(given.get("target")))
     if candidate is not None:
@@ -545,7 +574,90 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     _baseline(world, given, manifests, problems)
     _canary(world, case, manifests, problems)
     _timeline(world, case, manifests, problems)
+    problems.extend(_history_problems(world, given))
+    if world.failed and ("canary" in given or "timeline" in given):
+        problems.append(
+            "the run of the suite fails, which a window of a canary and the evaluation a "
+            "timeline is watched from do not: a case gives `interrupted` or an unobtainable "
+            "baseline without `canary` and `timeline`"
+        )
+    if "gate" in _obj(case.get("given")):
+        _gate(world, case, manifests, problems, (schemas, table))
+    elif "gate" in _obj(case.get("expect")):
+        problems.append("`expect.gate` is given, but the case runs no gate")
     return problems if problems else world
+
+
+def _history_problems(world: _World, given: Json) -> list[str]:
+    """Every history of `histories` belongs to a record whose run completed or failed, began
+    with the input of the record, ended as its observation says, and is one an observation
+    can be derived from (H-EVAL-2)."""
+    problems: list[str] = []
+    inputs = {str(record.get("id")): record.get("input") for record in world.records}
+    for record, history in _obj(given.get("histories")).items():
+        if record not in world.ended:
+            problems.append(
+                f"`histories` gives a history of {record!r}, which is no record whose run "
+                "completed or failed"
+            )
+            continue
+        events = _list(history)
+        started = _obj(events[0]) if events else {}
+        if "input" in started and not json_equal(started["input"], inputs[record]):
+            problems.append(
+                f"the history of {record!r} starts its run with another input than the record's"
+            )
+        problems.extend(
+            f"the history of {record!r}: {problem}"
+            for problem in derive(events, world.kind == "process").problems
+        )
+        observation = _obj(world.observations.get(record))
+        ended_as = _obj(events[-1]).get("type") if events else None
+        if ("output" in observation) != (ended_as == "run.completed"):
+            problems.append(
+                f"the history of {record!r} ends with {ended_as}, which its observation does not"
+            )
+    return problems
+
+
+def _history_findings(path: str, case: Json, world: _World) -> list[Finding]:
+    """The observations the histories give (`PGC019`), and the pins of each history.
+
+    A host derives the observation of a record from the history of its run (H-EVAL-2); the
+    case gives that observation, which the metrics receive, so it must be the one derived.
+    The cost of the run is not in its history and is not compared. The pins of `run.started`
+    and of every event are those the manifests of the case give, as in a decide case.
+    """
+    given = _obj(case.get("given"))
+    findings: list[Finding] = []
+    for record, history in _obj(given.get("histories")).items():
+        derived = derive(_list(history), world.kind == "process").observation
+        written = {k: v for k, v in _obj(world.observations.get(record)).items() if k != "cost"}
+        if not json_equal(written, derived):
+            message = (
+                f"the observation of {record!r} is not the one H-EVAL-2 derives from its "
+                f"history: {derived!r}"
+            )
+            place = pointer_of(("given", "observations", record))
+            findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer=place))
+        pinned: Json = {
+            "given": {
+                "manifests": given.get("manifests", {}),
+                "files": given.get("files", {}),
+                "history": history,
+            }
+        }
+        prefix = pointer_of(("given", "histories", record))
+        findings.extend(
+            Finding(
+                path,
+                finding.code,
+                finding.message,
+                pointer=(finding.pointer or "").replace("/given/history", prefix, 1),
+            )
+            for finding in check_pins(path, pinned)
+        )
+    return findings
 
 
 def _policies_of(manifests: list[Json], environment: str) -> list[Json]:
@@ -640,6 +752,147 @@ def canary_verdict(analysis: Json, record: Json) -> str:
     if record.get("passed") is True and failed <= rate * runs:
         return "promote"
     return "abort"
+
+
+@dataclass
+class _GateRun:
+    """What a gate that a case runs gives: the gate, its thresholds in the policy, the suites
+    it lists that target the version, and the run of each other suite."""
+
+    gate: str
+    thresholds: Json
+    listed: list[str]
+    others: list[_World]
+
+
+def _other_suite(case: Json, item: Json) -> Json:
+    """The case of the run of a further suite of a gate: the given of the case with the
+    suite, the dataset, the observations, the answers and the interrupted records of that
+    run, and nothing else that the run of the suite of the case has."""
+    left_out = ("baseline", "canary", "timeline", "gate", "histories", "interrupted")
+    given = {k: v for k, v in _obj(case.get("given")).items() if k not in left_out}
+    for member in ("suite", "dataset", "observations", "answers", "interrupted"):
+        if member in item:
+            given[member] = item[member]
+    return {"given": given, "expect": {}}
+
+
+def _gate(
+    world: _World,
+    case: Json,
+    manifests: list[Json],
+    problems: list[str],
+    checker: tuple[SchemaSet, DiagnosticTable],
+) -> None:
+    """Check `given.gate` and `expect.gate`; keep the run of the gate when it holds.
+
+    The case runs the evaluation or the performance gate of the one policy of the
+    environment for the version (H-EVAL-15): the gate runs every suite it lists that targets
+    the version, so those are the suite of the case and the further suites of `gate.suites`,
+    each of which holds together as the suite of a case does and has no baseline.
+    """
+    given, expect = _obj(case.get("given")), _obj(case.get("expect"))
+    run = _obj(given.get("gate"))
+    gate = str(run.get("gate"))
+    if "gate" not in expect:
+        problems.append("`expect.gate` is missing: the case runs a gate")
+    if "canary" in given or "timeline" in given:
+        problems.append("a case runs a gate, or gives a canary or a timeline, not both")
+    if "earlier" in run and _obj(run.get("earlier")).get("gate") != gate:
+        problems.append(f"`gate.earlier` is no result of the {gate} gate")
+    environment = str(_obj(world.environment.get("metadata")).get("name"))
+    policies = _policies_of(manifests, environment)
+    gates = _obj(_obj(policies[0].get("spec")).get("gates")) if len(policies) == 1 else {}
+    if gate not in gates:
+        problems.append(f"no one policy of the case with a {gate} gate applies to {environment!r}")
+        return
+    thresholds = _obj(gates[gate])
+    version = str(given.get("target"))
+    listed: list[str] = []
+    for written in _list(thresholds.get("suites")):
+        name = str(written)
+        found = _named(manifests, "EvalSuite", name)
+        if not found:
+            problems.append(f"the {gate} gate lists {name!r}, which is no suite of the case")
+        elif _targets(found[0], world, version):
+            listed.append(name)
+    others: list[_World] = []
+    for index, item in enumerate(_list(run.get("suites"))):
+        further = _str(_obj(item).get("suite"))
+        if any("baseline" in _obj(m.get("spec")) for m in _named(manifests, "EvalSuite", further)):
+            problems.append(f"the further suite {further!r} has a baseline, which a case gives not")
+            continue
+        other = _world(_other_suite(case, _obj(item)), *checker)
+        if not isinstance(other, _World):
+            problems.extend(f"the run of suite {index} of `gate.suites`: {p}" for p in other)
+            continue
+        others.append(other)
+    ran: list[str] = [_name_of(w.suite) for w in (world, *others)]
+    if sorted(ran) != sorted(listed) or len(set(ran)) != len(ran):
+        problems.append(
+            f"the {gate} gate runs the suites {sorted(listed)} it lists that target {version}, "
+            f"but the case runs {sorted(ran)}"
+        )
+    world.gate = _GateRun(gate, thresholds, listed, others)
+
+
+def _name_of(manifest: Json) -> str:
+    return str(_obj(manifest.get("metadata")).get("name"))
+
+
+def _performance(run: _GateRun, held: list[Json]) -> tuple[Json, bool]:
+    """The measured members of a result of the performance gate, pooled over the cases of
+    the score records, and whether they pass the policy (H-EVAL-15)."""
+    cases = [_obj(c) for record in held for c in _list(record.get("cases"))]
+    latencies = [whole_number(c.get("latency")) or 0 for c in cases]
+    measured = {name: nearest_rank(latencies, percent) for name, percent in PERCENTILES}
+    runs, failed = len(cases), sum(c.get("outcome") == "failed" for c in cases)
+    limits = _obj(run.thresholds.get("latency"))
+    passes = all(
+        measured[name] <= (duration_ms(str(limits[name])) or 0)
+        for name, _ in PERCENTILES
+        if name in limits
+    )
+    if "maxErrorRate" in run.thresholds:
+        rate = _number(run.thresholds.get("maxErrorRate")) or Fraction(0)
+        passes = passes and failed <= rate * runs
+    members: Json = {
+        "latency": {name: f"{value}ms" for name, value in measured.items()},
+        "runs": runs,
+        "failedRuns": failed,
+    }
+    return members, passes
+
+
+def gate_result(world: _World) -> tuple[Json, bool]:
+    """The result the gate that a case runs stores, and whether it passes the policy
+    (H-EVAL-15).
+
+    The evaluation gate holds the `passed` of each score record, `false` for a run that
+    failed, and passes when every suite it lists that targets the version passed, at least
+    one. The performance gate holds the pooled latencies and the numbers of runs and failed
+    runs when every run completed, and passes when it holds them, every percentile its
+    `latency` gives is at most its limit, and, when it gives `maxErrorRate`, the failed runs
+    are at most that rate times the runs, compared exactly.
+    """
+    run = world.gate
+    if run is None:
+        return {}, False
+    records = {
+        _name_of(w.suite): (None if w.failed else score_record(w)) for w in (world, *run.others)
+    }
+    if run.gate == "evaluation":
+        suites: Json = {name: bool(r and r.get("passed") is True) for name, r in records.items()}
+        passes = bool(run.listed) and all(suites.get(name) is True for name in run.listed)
+        return {"gate": "evaluation", "suites": suites}, passes
+    names: list[JsonValue] = [*sorted(records)]
+    result: Json = {"gate": "performance", "suites": names}
+    held = [record for record in records.values() if record is not None]
+    if not held or len(held) != len(records):
+        return result, False
+    members, passes = _performance(run, held)
+    result.update(members)
+    return result, passes
 
 
 def _drift_gate(world: _World, manifests: list[Json], problems: list[str]) -> Json:
@@ -1141,6 +1394,54 @@ def check_standard_answers(
     return _standard_findings(path, case, world, library)
 
 
+def _failed_findings(path: str, expect: Json) -> list[Finding]:
+    """A run of a suite that fails has no score record and does not pass (H-EVAL-1)."""
+    findings: list[Finding] = []
+    if expect.get("passed") is not False:
+        message = "`passed` is not what the rules give: False, as the run of the suite fails"
+        findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/passed"))
+    for member in ("metrics", "record"):
+        if member in expect:
+            message = f"`{member}` is given, but the run of the suite fails and has no score record"
+            findings.append(
+                Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/{member}")
+            )
+    return findings
+
+
+def _record_findings(path: str, expect: Json, computed: Json) -> list[Finding]:
+    """The expected verdict, metrics and members of the score record against the computed."""
+    findings: list[Finding] = []
+    for member in ("passed", "metrics"):
+        if member not in expect:
+            message = f"`{member}` is missing: the run of the suite completes with a score record"
+        elif not json_equal(expect.get(member), computed[member]):
+            message = f"`{member}` is not what the rules give: {computed[member]!r}"
+        else:
+            continue
+        findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/{member}"))
+    for member, value in _obj(expect.get("record")).items():
+        if not json_equal(value, computed.get(member)):
+            message = (
+                f"the record's `{member}` is not what the rules give: {computed.get(member)!r}"
+            )
+            findings.append(
+                Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/record/{member}")
+            )
+    return findings
+
+
+def _gate_findings(path: str, expect: Json, world: _World) -> list[Finding]:
+    """The expected result of the gate the case runs against the computed (H-EVAL-15)."""
+    if world.gate is None:
+        return []
+    result, passes = gate_result(world)
+    if json_equal(expect.get("gate"), {"result": result, "passes": passes}):
+        return []
+    message = f"`gate` is not what the rules give: {{'result': {result!r}, 'passes': {passes}}}"
+    return [Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/gate")]
+
+
 def _check_eval_case(
     path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable
 ) -> tuple[list[Finding], _World | None]:
@@ -1154,22 +1455,13 @@ def _check_eval_case(
             for problem in world
         )
         return findings, None
-    computed = score_record(world)
     expect = _obj(case.get("expect"))
-    for member in ("passed", "metrics"):
-        if not json_equal(expect.get(member), computed[member]):
-            message = f"`{member}` is not what the rules give: {computed[member]!r}"
-            findings.append(
-                Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/{member}")
-            )
-    for member, value in _obj(expect.get("record")).items():
-        if not json_equal(value, computed.get(member)):
-            message = (
-                f"the record's `{member}` is not what the rules give: {computed.get(member)!r}"
-            )
-            findings.append(
-                Finding(path, Code.CASE_EVAL_WRONG, message, pointer=f"/expect/record/{member}")
-            )
+    findings.extend(_history_findings(path, case, world))
+    findings.extend(_gate_findings(path, expect, world))
+    if world.failed:
+        return findings + _failed_findings(path, expect), world
+    computed = score_record(world)
+    findings.extend(_record_findings(path, expect, computed))
     if world.analysis is not None:
         verdict = canary_verdict(world.analysis, computed)
         if expect.get("verdict") != verdict:
@@ -1200,6 +1492,9 @@ class EvalReport:
     timelines: int = 0
     windows: int = 0
     breaches: int = 0
+    histories: int = 0
+    gates: int = 0
+    failed: int = 0
     independent: int = 0
 
     def summary(self) -> str:
@@ -1209,7 +1504,9 @@ class EvalReport:
             f"records, {self.answers} answers of metrics, {self.standard} answers of standard "
             f"metrics recomputed, {self.analyses} analyses of a canary, {self.timelines} "
             f"timelines of drift with {self.windows} windows and {self.breaches} breaches "
-            f"recomputed, {self.cited} of {self.rules} rules of evaluation, of canaries and of "
+            f"recomputed, {self.histories} observations derived from histories, {self.gates} "
+            f"results of gates recomputed, {self.failed} runs of a suite that fail, "
+            f"{self.cited} of {self.rules} rules of evaluation, of canaries and of "
             f"drift cited, {self.independent} independent eval scenarios checked"
         )
 
@@ -1231,6 +1528,35 @@ def evaluation_rules(root: Path, files: list[str]) -> set[str]:
 def shown_by_types(root: Path, files: list[str]) -> ShownBy:
     """The types of the cases that can show each rule that a table of its chapter lists."""
     return rule_citing_types(_host_chapters(root, files)).types
+
+
+def _count_findings(report: EvalReport) -> list[Finding]:
+    """What the eval cases of the suite must hold at least one of, when they hold none."""
+    found: list[Finding] = []
+    if report.cases == 0:
+        message = "the suite has no eval case"
+        found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    elif report.records == 0 or report.answers == 0:
+        message = f"the {report.cases} eval cases give no record or no answer"
+        found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    if report.cases and report.timelines == 0:
+        message = "no eval case gives a timeline of drift"
+        found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    elif report.timelines and report.windows == 0:
+        message = f"the {report.timelines} timelines of drift end before any window does"
+        found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    for count, what in (
+        (report.histories, "derives an observation from a history"),
+        (report.gates, "runs a gate"),
+        (report.failed, "has a run of a suite that fails"),
+    ):
+        if report.cases and count == 0:
+            message = f"no eval case {what}"
+            found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
+    if report.cases and report.standard == 0:
+        message = "no eval case records an answer of a metric of the standard library"
+        found.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
+    return found
 
 
 def check_eval_cases(
@@ -1265,30 +1591,19 @@ def check_eval_cases(
         cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
         found, world = _check_eval_case(path, case, schemas, table)
         report.findings.extend(citation_findings(path, case, rules, shown_by) + found)
-        if world is not None and world.watch is not None:
+        if world is not None and world.watch is not None and not world.failed:
             events, _ = drift_events(world, score_record(world))
             report.windows += window_count(world.watch.timeline, world.watch.gate)
             report.breaches += len(events)
         if world is not None:
+            report.histories += len(_obj(given.get("histories")))
+            report.gates += world.gate is not None
+            report.failed += world.failed
             standard, recomputed = _standard_findings(path, case, world, library)
             report.findings.extend(standard)
             report.standard += recomputed
     report.cited = len(cited)
-    if report.cases == 0:
-        message = "the suite has no eval case"
-        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
-    elif report.records == 0 or report.answers == 0:
-        message = f"the {report.cases} eval cases give no record or no answer"
-        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
-    if report.cases and report.timelines == 0:
-        message = "no eval case gives a timeline of drift"
-        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
-    elif report.timelines and report.windows == 0:
-        message = f"the {report.timelines} timelines of drift end before any window does"
-        report.findings.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
-    if report.cases and report.standard == 0:
-        message = "no eval case records an answer of a metric of the standard library"
-        report.findings.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
+    report.findings.extend(_count_findings(report))
     check_independent(root, files, _full_check(schemas, table, rules, library, shown_by), report)
     return report
 
