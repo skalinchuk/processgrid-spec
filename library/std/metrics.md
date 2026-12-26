@@ -44,8 +44,8 @@ Whether the run produced the output the record expects.
 How close the output is to the expected output, as text.
 
 - **Reads** `case.expected` and `observation.output`.
-- **Normalisation** each value is turned into a text: a string is its own text; any other value is its [canonical JSON](../../docs/versioning.md#canonical-json). The texts are sequences of Unicode code points: no Unicode normalisation, no case folding and no trimming. A character beyond the Basic Multilingual Plane, such as `🧪` (U+1F9EA), is one code point, not two UTF-16 code units.
-- **Value** the similarity of the two texts as sequences of code points: 1 − distance / max(length). Two empty texts have the similarity 1; an empty text and a text that is not empty, 0. With no `expected`, or a run that failed, the value is 0.
+- **Normalisation** each value is turned into a text: a string is its own text; any other value is its [canonical JSON](../../docs/versioning.md#canonical-json). A value that holds a number that does not survive the round trip of canonical JSON, such as `7.2500000000000000001`, has no canonical JSON and so no text. The texts are sequences of Unicode code points: no Unicode normalisation, no case folding and no trimming. A character beyond the Basic Multilingual Plane, such as `🧪` (U+1F9EA), is one code point, not two UTF-16 code units.
+- **Value** the similarity of the two texts as sequences of code points: 1 − distance / max(length). Two empty texts have the similarity 1; an empty text and a text that is not empty, 0. With no `expected`, a run that failed, or a value that has no text, the value is 0.
 
 `kitten` and `sitting` have the distance 3 and the longer has 7 code points: *v* = 4/7, the score `0.571428`.
 

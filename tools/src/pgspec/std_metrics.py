@@ -21,7 +21,7 @@ from referencing.exceptions import Unresolvable
 
 from pgspec.api import schema_problems
 from pgspec.config import LIBRARY_ROOT, YAML_SUFFIXES
-from pgspec.digests import canonical
+from pgspec.digests import NoDigestError, canonical
 from pgspec.documents import DocumentError, JsonValue, json_equal, load_document
 from pgspec.schemas import (
     SUPPORTED_FORMATS,
@@ -107,8 +107,14 @@ def within(measured: int, limit: int) -> Fraction:
     return Fraction(1) if measured <= limit else Fraction(limit, measured)
 
 
-def _text(value: JsonValue) -> str:
-    return value if isinstance(value, str) else canonical(value)
+def _text(value: JsonValue) -> str | None:
+    """The text of a value: a string itself, anything else its canonical JSON, if it has one."""
+    if isinstance(value, str):
+        return value
+    try:
+        return canonical(value)
+    except NoDigestError:
+        return None
 
 
 def _valid(schema: JsonValue, instance: JsonValue) -> bool:
@@ -141,8 +147,11 @@ def _fuzzy_match(case: Json, observation: Json) -> Fraction:
     pair = _expected_and_output(case, observation)
     if pair is None:
         return Fraction(0)
+    expected, output = _text(pair[0]), _text(pair[1])
+    if expected is None or output is None:
+        return Fraction(0)
     # A Python string is a sequence of code points, never of UTF-16 code units.
-    return similarity(_text(pair[0]), _text(pair[1]))
+    return similarity(expected, output)
 
 
 def _schema_validity(case: Json, observation: Json) -> Fraction:

@@ -124,6 +124,20 @@ def test_the_edit_distance_and_the_similarity() -> None:
         # Not a string: canonical JSON on both sides, keys sorted.
         ("fuzzy-match", {"expected": {"b": 1, "a": 2}}, observation(output={"a": 2, "b": 1}), 1),
         ("fuzzy-match", {}, observation(output="x"), 0),
+        # A number that does not survive the round trip of canonical JSON: no text, value 0.
+        (
+            "fuzzy-match",
+            {"expected": {"reading": Decimal("7.2500000000000000001")}},
+            observation(output={"reading": Decimal("7.25")}),
+            0,
+        ),
+        (
+            "fuzzy-match",
+            {"expected": {"reading": Decimal("7.25")}},
+            observation(output={"reading": Decimal("7.2500000000000000001")}),
+            0,
+        ),
+        ("fuzzy-match", {"expected": "7.25"}, observation(output="7.25"), 1),
         ("schema-validity", {"metadata": {"outputSchema": {"type": "object"}}}, observation(), 1),
         ("schema-validity", {"metadata": {"outputSchema": {"type": "array"}}}, observation(), 0),
         ("schema-validity", {"metadata": {"outputSchema": {"type": "strin"}}}, observation(), 0),
