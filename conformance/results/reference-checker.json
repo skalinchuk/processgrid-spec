@@ -862,6 +862,11 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-drift-without-min-runs-one-run-decides",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-failed-run-is-scored",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
@@ -973,6 +978,11 @@
     },
     {
       "id": "eval-std-exact-match-without-normalisation",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-std-fuzzy-match-canonical-json-of-objects",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -6516,10 +6526,10 @@
     }
   ],
   "totals": {
-    "cases": 1384,
+    "cases": 1386,
     "pass": 412,
     "fail": 0,
-    "skip": 972,
+    "skip": 974,
     "error": 0
   }
 }

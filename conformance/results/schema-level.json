@@ -862,6 +862,11 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-drift-without-min-runs-one-run-decides",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-failed-run-is-scored",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -973,6 +978,11 @@
     },
     {
       "id": "eval-std-exact-match-without-normalisation",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-std-fuzzy-match-canonical-json-of-objects",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -6835,10 +6845,10 @@
     }
   ],
   "totals": {
-    "cases": 1384,
+    "cases": 1386,
     "pass": 93,
     "fail": 0,
-    "skip": 1291,
+    "skip": 1293,
     "error": 0
   }
 }
