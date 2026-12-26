@@ -1,0 +1,264 @@
+formatVersion: 1
+id: eval-independent-canary-error-rate-exactly-max
+type: eval
+title: A window in which exactly maxErrorRate of the runs failed is promoted
+description: 'Five runs, one failed; `maxErrorRate` is 0.2. One failed run is not more than 0.2 × 5 = 1, so the error rate does not stop the promotion (H-ROLL-7). `minRuns` is not given and is 1. The failed run is still a record: its metric scored 0.5, and the mean of 1, 1, 1, 1 and 0.5 is 0.9.'
+tags:
+  - independent
+rules:
+  - H-ROLL-6
+  - H-ROLL-7
+  - H-EVAL-13
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable:
+                version: 1.0.0
+                canary:
+                  version: 1.1.0
+                  percentage: 5
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.8
+    policies/staging-canary.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: staging-canary
+      spec:
+        environments:
+          - staging
+        gates: {}
+        canary:
+          suites:
+            - reading-quality
+          window: 1h
+          maxErrorRate: 0.2
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: run-000101
+      input:
+        sampleId: S-000001
+    - id: run-000102
+      input:
+        sampleId: S-000002
+    - id: run-000103
+      input:
+        sampleId: S-000003
+    - id: run-000104
+      input:
+        sampleId: S-000004
+    - id: run-000105
+      input:
+        sampleId: S-000005
+  observations:
+    run-000101:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    run-000102:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    run-000103:
+      error:
+        type: execution-failed
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    run-000104:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    run-000105:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: run-000101
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-000102
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-000103
+      output:
+        score: 0.5
+    - metric: reading-plausible
+      record: run-000104
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-000105
+      output:
+        score: 1
+  canary:
+    channel: stable
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: '0.9'
+      passed: true
+  record:
+    runs: 5
+    failedRuns: 1
+  verdict: promote

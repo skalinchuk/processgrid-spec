@@ -1,0 +1,215 @@
+formatVersion: 1
+id: eval-independent-canary-abort-for-a-regression
+type: eval
+title: A canary that regresses against the version of its channel is aborted
+description: 'The suite''s baseline channel is `stable`, the channel of the canary, so the baseline is the version of the channel, 1.0.0 (H-ROLL-6), which scored 0.9. The canary scores 0.85 and 0.86, a mean of 0.855: a fall of 0.045, more than `maxRegression` 0.04, so the metric regresses, the suite fails and the verdict is `abort` (H-ROLL-7).'
+tags:
+  - independent
+rules:
+  - H-ROLL-6
+  - H-ROLL-7
+  - H-EVAL-11
+  - H-EVAL-12
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable:
+                version: 1.0.0
+                canary:
+                  version: 1.1.0
+                  percentage: 5
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.8
+        baseline:
+          channel: stable
+          maxRegression: 0.04
+    policies/staging-canary.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: staging-canary
+      spec:
+        environments:
+          - staging
+        gates: {}
+        canary:
+          suites:
+            - reading-quality
+          window: 1h
+          maxErrorRate: 0
+          minRuns: 1
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: run-000101
+      input:
+        sampleId: S-000001
+    - id: run-000102
+      input:
+        sampleId: S-000002
+  observations:
+    run-000101:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    run-000102:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: run-000101
+      output:
+        score: 0.85
+    - metric: reading-plausible
+      record: run-000102
+      output:
+        score: 0.86
+  canary:
+    channel: stable
+  baseline:
+    version: 1.0.0
+    scores:
+      reading-plausible: '0.9'
+expect:
+  passed: false
+  metrics:
+    reading-plausible:
+      score: '0.855'
+      passed: true
+      baseline: '0.9'
+      regressed: true
+  record:
+    runs: 2
+    failedRuns: 0
+  verdict: abort

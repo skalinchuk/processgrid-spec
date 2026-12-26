@@ -1,0 +1,184 @@
+formatVersion: 1
+id: eval-independent-output-with-further-members
+type: eval
+title: A valid output is kept whole, with members the host does not interpret
+description: 'The skill answers `{"score": 0.6, "note": "pH within range"}`, valid against its output type. The score is 0.6, and the whole output, `note` included, is kept with it in the case of the score record (H-EVAL-4, H-EVAL-14).'
+tags:
+  - independent
+rules:
+  - H-EVAL-4
+  - H-EVAL-14
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.6
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 850
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 4
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: r1
+      output:
+        score: 0.6
+        note: pH within range
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: '0.6'
+      passed: true
+  record:
+    cases:
+      - id: r1
+        outcome: completed
+        latency: 850
+        cost:
+          amount: 4
+          currency: EUR
+        scores:
+          reading-plausible:
+            score: '0.6'
+            output:
+              score: 0.6
+              note: pH within range
+    latency:
+      p50: 850ms
+      p90: 850ms
+      p95: 850ms
+      p99: 850ms
+    costs:
+      - amount: 4
+        currency: EUR
+    runs: 1
+    failedRuns: 0

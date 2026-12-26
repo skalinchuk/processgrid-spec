@@ -1,0 +1,189 @@
+formatVersion: 1
+id: eval-independent-regression-exactly-max
+type: eval
+title: A metric that falls by exactly maxRegression does not regress
+description: The baseline channel `stable` points to 1.0.0, whose score is 0.8; the candidate 1.1.0 scores 0.78. The fall, 0.02, equals `maxRegression` and is not greater than it, so the metric does not regress (H-EVAL-12) and the suite passes. The baseline score is the given score of 1.0.0 (H-EVAL-11).
+tags:
+  - independent
+rules:
+  - H-EVAL-11
+  - H-EVAL-12
+  - H-EVAL-13
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.7
+        baseline:
+          channel: stable
+          maxRegression: 0.02
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+    - id: r2
+      input:
+        sampleId: S-000002
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r2:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: r1
+      output:
+        score: 0.78
+    - metric: reading-plausible
+      record: r2
+      output:
+        score: 0.78
+  baseline:
+    version: 1.0.0
+    scores:
+      reading-plausible: '0.8'
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: '0.78'
+      passed: true
+      baseline: '0.8'
+      regressed: false

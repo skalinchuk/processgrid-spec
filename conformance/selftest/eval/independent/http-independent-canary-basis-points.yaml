@@ -1,0 +1,188 @@
+formatVersion: 1
+id: http-independent-canary-basis-points
+type: http
+title: A canary of 12.34 % takes bucket 1233 and leaves bucket 1234
+description: 'The bucket of `intake-002464` is 1233 and that of `intake-004191` is 1234, by the first eight bytes of the SHA-256 hash of the identifier modulo 10 000 (H-ROLL-3). At 12.34 % a run starts the canary when its bucket is less than 1234 (H-ROLL-4): the first run starts 1.1.0 and the second, exactly at the bound, 1.0.0.'
+tags:
+  - independent
+  - success
+rules:
+  - H-ROLL-3
+  - H-ROLL-4
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable:
+                version: 1.0.0
+                canary:
+                  version: 1.1.0
+                  percentage: 12.34
+        principals:
+          - user:avery.lab
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: ph-reader
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                reading:
+                  type: number
+              required:
+                - reading
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  reading: 7
+        state: released
+        package: lab-tools
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: ph-reader
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                reading:
+                  type: number
+              required:
+                - reading
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  reading: 7
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/processes/ph-reader/channels/stable/runs
+      as: user:avery.lab
+      runId: intake-002464
+      body:
+        input:
+          sampleId: S-000001
+    - method: POST
+      path: /environments/staging/processes/ph-reader/channels/stable/runs
+      as: user:avery.lab
+      runId: intake-004191
+      body:
+        input:
+          sampleId: S-000001
+expect:
+  responses:
+    - status: 201
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              const: intake-002464
+            process:
+              const: &id001
+                package: lab-tools
+                name: ph-reader
+                version: 1.1.0
+                digest: sha256:f4c0c8493c6afd1dda80d0078f11cc02b023acea62b44027daf6bf3f93c8900b
+            environment:
+              const: staging
+            state:
+              enum:
+                - running
+                - completed
+            startedAt:
+              type: string
+            endedAt:
+              type: string
+          required:
+            - runId
+            - process
+            - environment
+            - state
+            - startedAt
+          additionalProperties: false
+        example:
+          runId: intake-002464
+          process: *id001
+          environment: staging
+          state: running
+          startedAt: '2026-03-01T12:00:00Z'
+    - status: 201
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              const: intake-004191
+            process:
+              const: &id002
+                package: lab-tools
+                name: ph-reader
+                version: 1.0.0
+                digest: sha256:127e455f26bcf679a71d5b598e6ac749e60dd58b230810fafe9a03899a278bd0
+            environment:
+              const: staging
+            state:
+              enum:
+                - running
+                - completed
+            startedAt:
+              type: string
+            endedAt:
+              type: string
+          required:
+            - runId
+            - process
+            - environment
+            - state
+            - startedAt
+          additionalProperties: false
+        example:
+          runId: intake-004191
+          process: *id002
+          environment: staging
+          state: running
+          startedAt: '2026-03-01T12:00:00Z'

@@ -1,0 +1,216 @@
+formatVersion: 1
+id: eval-independent-cost-at-budget
+type: eval
+title: A total cost exactly at the budget times the records holds
+description: The costs are 3, 1 and 2 cents; their sum, 6, equals 2 times 3 records, so the cost budget holds (H-EVAL-10) and the suite passes.
+tags:
+  - independent
+rules:
+  - H-EVAL-10
+  - H-EVAL-13
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.5
+        budgets:
+          costPerCase:
+            amount: 2
+            currency: EUR
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+    - id: r2
+      input:
+        sampleId: S-000002
+    - id: r3
+      input:
+        sampleId: S-000003
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 3
+        currency: EUR
+    r2:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r3:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: r1
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r2
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r3
+      output:
+        score: 1
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: '1'
+      passed: true
+  record:
+    latency:
+      p50: 1000ms
+      p90: 1000ms
+      p95: 1000ms
+      p99: 1000ms
+    budgets:
+      costPerCase: true
+    costs:
+      - amount: 6
+        currency: EUR
+    runs: 3
+    failedRuns: 0

@@ -1,0 +1,165 @@
+formatVersion: 1
+id: decide-independent-shadow-skill-suppressed
+type: decide
+title: A shadow run does not deliver a skill that writes, and fails the step
+description: 'The run is a shadow run: its `run.started` has `shadow`. Its first step calls `analyse-sample`, which declares `network.write`, a suppressed effect. At the entry the interpreter emits `schedule-step` for attempt 1 with the kind, `uses` and the evaluated input, without `invocation`, then `fail-step` with `effect-suppressed` listing `network.write` (H-ROLL-12). No timer is started and the failure is not retried although the step has a retry, because nothing was delivered; the step has no `onError`, so the run fails with the same error.'
+tags:
+  - independent
+  - shadow
+rules:
+  - H-ROLL-12
+  - I-ENTER-3
+  - I-RETRY-2
+  - I-ERROR-1
+given:
+  manifests:
+    processes/sample-analysis.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: sample-analysis
+        version: 1.4.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            matrix:
+              type: string
+              enum:
+                - soil
+                - water
+            reading:
+              type: string
+          required:
+            - sampleId
+            - matrix
+            - reading
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            sampleId:
+              type: string
+            accepted:
+              type: boolean
+          required:
+            - sampleId
+            - accepted
+          additionalProperties: false
+        start: analyse
+        steps:
+          analyse:
+            kind: skill
+            uses: analyse-sample@^3
+            with:
+              sampleId: ${ input.sampleId }
+              grams: ${ double(input.reading) }
+            retry:
+              maxAttempts: 3
+            timeout: 5m
+            next: accept
+          accept:
+            kind: end
+            output:
+              sampleId: ${ input.sampleId }
+              accepted: true
+    skills/analyse-sample.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: analyse-sample
+        version: 3.1.0
+      spec:
+        description: Analyses a weighed sample.
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+              pattern: ^S-[0-9]{6}$
+            grams:
+              type: number
+          required:
+            - sampleId
+            - grams
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            result:
+              type: string
+          required:
+            - result
+          additionalProperties: false
+        effects:
+          - network.write
+        implementation:
+          kind: code
+          runtime: python
+          function: run
+          artifact:
+            digest: sha256:8021899068d368167cc8fa8f33b92923cb955ab73f2efeb5bec3e34912314e6e
+            name: lab-skills
+            version: 1.4.0
+            module: lab_skills.analyse_sample
+  history:
+    - type: run.started
+      sequence: 1
+      time: '2026-03-02T09:15:00Z'
+      runId: run-7c41a2
+      process:
+        package: lab-analysis
+        name: sample-analysis
+        version: 1.4.0
+        digest: sha256:a0150e15c9656e9864c4a52ef5aa80d23e35e887b7e6b8b5de81daa7a180dcf9
+      input:
+        sampleId: S-004211
+        matrix: soil
+        reading: '12.5'
+      pins:
+        - from: lab-analysis
+          reference: analyse-sample@^3
+          kind: Skill
+          package: lab-analysis
+          name: analyse-sample
+          version: 3.1.0
+          digest: sha256:618587076628da9b6780234a42b34b87f0c5e9b9da14e25264f704b7f5dd0a0f
+      environment: staging
+      trigger:
+        name: sample-registered
+        type: event
+        context:
+          topic: lab.samples.registered
+      shadow: run-7c41a1
+expect:
+  commands:
+    - type: schedule-step
+      cause: 1
+      activation: analyse#1
+      attempt: 1
+      kind: skill
+      uses:
+        kind: Skill
+        package: lab-analysis
+        name: analyse-sample
+        version: 3.1.0
+        digest: sha256:618587076628da9b6780234a42b34b87f0c5e9b9da14e25264f704b7f5dd0a0f
+      input:
+        sampleId: S-004211
+        grams: 12.5
+    - type: fail-step
+      cause: 1
+      activation: analyse#1
+      attempt: 1
+      error: &id001
+        type: effect-suppressed
+        payload:
+          effects:
+            - network.write
+    - type: fail-run
+      cause: 3
+      error: *id001
+  order: ordered

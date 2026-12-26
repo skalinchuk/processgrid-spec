@@ -1,0 +1,222 @@
+formatVersion: 1
+id: eval-independent-drift-window-ends-at-until
+type: eval
+title: A window that ends exactly when the clock stops is analysed
+description: The runs of 2 March score 0.7 and 0.7 and breach. `until` is 3 March 00:00, the instant the window ends. The case format lets the clock of the host reach `until`, and a window is analysed when it ends (H-DRIFT-4), so this reading records the event. The other reading, that the case ends before an analysis due at `until` is made, would expect no event; the text does not say which.
+tags:
+  - independent
+rules:
+  - H-DRIFT-4
+  - H-DRIFT-9
+  - H-EVAL-13
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.1.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.8
+    policies/staging-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: staging-drift
+      spec:
+        environments:
+          - staging
+        gates:
+          evaluation:
+            suites:
+              - reading-quality
+          drift:
+            suite: reading-quality
+            metrics:
+              - reading-plausible
+            window: 1d
+            maxDrift: 0.05
+            minRuns: 2
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+    - id: r2
+      input:
+        sampleId: S-000002
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r2:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: r1
+      output:
+        score: 0.9
+    - metric: reading-plausible
+      record: r2
+      output:
+        score: 0.9
+  timeline:
+    from: '2026-03-02T00:00:00Z'
+    until: '2026-03-03T00:00:00Z'
+    runs:
+      - run: run-000001
+        at: '2026-03-02T08:00:00Z'
+        scores:
+          reading-plausible: '0.7'
+      - run: run-000002
+        at: '2026-03-02T16:00:00Z'
+        scores:
+          reading-plausible: '0.7'
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: '0.9'
+      passed: true
+  breaches:
+    - window:
+        start: '2026-03-02T00:00:00Z'
+        end: '2026-03-03T00:00:00Z'
+      runs: 2
+      metrics:
+        reading-plausible:
+          score: '0.7'
+          baseline: '0.9'
+          drift: '0.2'
+          breached: true

@@ -1,0 +1,252 @@
+formatVersion: 1
+id: eval-independent-judge-answers-without-a-score
+type: eval
+title: A judge answer that is text, or an object without a score, scores 0
+description: 'The judge answers the text `score: 0.9` for `r1`, `{"score": 0.7}` for `r2` and the empty object for `r3`. No score is read out of text and the model is not asked again (H-EVAL-5): `r1` and `r3` score 0 with `output-invalid` (H-EVAL-4). The mean of 0, 0.7 and 0 is exactly 7/30, written as the fraction (H-EVAL-6), above the threshold 0.2.'
+tags:
+  - independent
+rules:
+  - H-EVAL-4
+  - H-EVAL-5
+  - H-EVAL-6
+  - H-EVAL-7
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+        connections:
+          judge-model:
+            connection: judge-provider
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-sound:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.2
+        judge:
+          connection: judge-model
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: 1.0.0
+      spec:
+        description: Asks a model whether a pH reading is plausible and returns a score from 0 to 1.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          judge: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: judge
+          template: 'Score from 0 to 1 how plausible the reading of this run is.
+
+            '
+    connections/judge-provider.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: judge-provider
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-judge-2026-01-15
+          endpoint: https://models.example.com/v1
+        secrets:
+          credentials:
+            secret: model-provider/api-key
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+    - id: r2
+      input:
+        sampleId: S-000002
+    - id: r3
+      input:
+        sampleId: S-000003
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r2:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r3:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-sound
+      record: r1
+      output: 'score: 0.9'
+    - metric: reading-sound
+      record: r2
+      output:
+        score: 0.7
+    - metric: reading-sound
+      record: r3
+      output: {}
+expect:
+  passed: true
+  metrics:
+    reading-sound:
+      score: 7/30
+      passed: true
+  record:
+    judge: judge-provider
+    cases:
+      - id: r1
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-sound:
+            score: '0'
+            error: &id001
+              type: output-invalid
+      - id: r2
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-sound:
+            score: '0.7'
+            output:
+              score: 0.7
+      - id: r3
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          reading-sound:
+            score: '0'
+            error: *id001

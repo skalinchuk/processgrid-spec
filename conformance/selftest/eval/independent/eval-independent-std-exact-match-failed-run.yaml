@@ -1,0 +1,205 @@
+formatVersion: 1
+id: eval-independent-std-exact-match-failed-run
+type: eval
+title: 'exact-match: 7.20 equals 7.2, and a failed run scores 0'
+description: '`r1` produced `{"reading": 7.20}` and expects `{"reading": 7.2}`: equal as JSON data, 1. The run of `r2` failed, which `exact-match` scores 0 (library/std/metrics.md). The mean, 0.5, meets the threshold. The failed run is a case like any other: its outcome is `failed`, and it is counted in `failedRuns` (H-EVAL-14).'
+tags:
+  - independent
+rules:
+  - H-EVAL-4
+  - H-EVAL-7
+  - H-EVAL-14
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          exact-match:
+            class: deterministic
+            uses: exact-match@^0.1
+            threshold: 0.5
+    skills/exact-match.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: exact-match
+        version: 0.1.0
+        description: A deterministic metric of the standard library, defined in metrics.md.
+      spec:
+        description: Scores 1 when the output of the run equals the expected output of the case as JSON data, without any normalisation, and 0 when it does not, when the case expects nothing and when the run failed. The score is the exact value cut to six decimal places toward zero.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: The score of the case, from 0 to 1, where 1 is the best.
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: https://processgrid.ai/spec/library/std/metrics.md#exact-match
+          configuration:
+            metric: exact-match
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+      expected: &id001
+        reading: 7.2
+    - id: r2
+      input:
+        sampleId: S-000002
+      expected: *id001
+  observations:
+    r1:
+      output:
+        reading: 7.2
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r2:
+      error:
+        type: execution-failed
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: exact-match
+      record: r1
+      output:
+        score: 1
+    - metric: exact-match
+      record: r2
+      output:
+        score: 0
+expect:
+  passed: true
+  metrics:
+    exact-match:
+      score: '0.5'
+      passed: true
+  record:
+    runs: 2
+    failedRuns: 1
+    cases:
+      - id: r1
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          exact-match:
+            score: '1'
+            output:
+              score: 1
+      - id: r2
+        outcome: failed
+        latency: 1000
+        cost:
+          amount: 1
+          currency: EUR
+        scores:
+          exact-match:
+            score: '0'
+            output:
+              score: 0

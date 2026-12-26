@@ -1,0 +1,162 @@
+formatVersion: 1
+id: eval-independent-std-path-match-similarity
+type: eval
+title: 'path-match: a path that skips one of three expected steps scores 0.666666'
+description: 'The record expects the path `weigh`, `measure`, `done`; the run took `weigh`, `done`. The edit distance is 1 and the longer path has 3 steps: 2/3, cut to 0.666666 (library/std/metrics.md), above 0.6.'
+tags:
+  - independent
+rules:
+  - H-EVAL-4
+  - H-EVAL-7
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          path-match:
+            class: deterministic
+            uses: path-match@^0.1
+            threshold: 0.6
+    skills/path-match.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: path-match
+        version: 0.1.0
+        description: A deterministic metric of the standard library, defined in metrics.md.
+      spec:
+        description: 'Scores how close the path the process took is to the step identifiers the metadata of the case gives as `expectedPath`: one less the Levenshtein distance over steps divided by the length of the longer path, 1 when both are empty, 0 when the case gives no list. The score is the exact value cut to six decimal places toward zero.'
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: The score of the case, from 0 to 1, where 1 is the best.
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: https://processgrid.ai/spec/library/std/metrics.md#path-match
+          configuration:
+            metric: path-match
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+      metadata:
+        expectedPath:
+          - weigh
+          - measure
+          - done
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - weigh
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: path-match
+      record: r1
+      output:
+        score: 0.666666
+expect:
+  passed: true
+  metrics:
+    path-match:
+      score: '0.666666'
+      passed: true

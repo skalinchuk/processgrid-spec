@@ -1,0 +1,175 @@
+formatVersion: 1
+id: eval-independent-std-tool-correctness-sets
+type: eval
+title: tool-correctness is the Jaccard index of the expected and the called tools
+description: 'The record expects `lookup-spectra` and `weigh-sample`; the run called `weigh-sample` once and `calibrate-meter` twice, one call failing. The sets are {lookup-spectra, weigh-sample} and {weigh-sample, calibrate-meter}: one in common of three, 1/3, cut to 0.333333 (library/std/metrics.md). The score of the metric is that number as answered, not 1/3.'
+tags:
+  - independent
+rules:
+  - H-EVAL-4
+  - H-EVAL-6
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          tool-correctness:
+            class: deterministic
+            uses: tool-correctness@^0.1
+            threshold: 0.3
+    skills/tool-correctness.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: tool-correctness
+        version: 0.1.0
+        description: A deterministic metric of the standard library, defined in metrics.md.
+      spec:
+        description: 'Scores how well the skills an agent called match the names the metadata of the case gives as `expectedTools`: the number of names in both sets divided by the number in either, 1 when both are empty, 0 when the case gives no list. The score is the exact value cut to six decimal places toward zero.'
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: The score of the case, from 0 to 1, where 1 is the best.
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: https://processgrid.ai/spec/library/std/metrics.md#tool-correctness
+          configuration:
+            metric: tool-correctness
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+      metadata:
+        expectedTools:
+          - lookup-spectra
+          - weigh-sample
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls:
+        - skill: weigh-sample
+          version: 1.2.0
+          input:
+            sampleId: S-000001
+          output:
+            grams: 2.5
+        - skill: calibrate-meter
+          version: 1.0.0
+          input: {}
+          error:
+            type: unavailable
+        - skill: calibrate-meter
+          version: 1.0.0
+          input: {}
+          output: {}
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: tool-correctness
+      record: r1
+      output:
+        score: 0.333333
+expect:
+  passed: true
+  metrics:
+    tool-correctness:
+      score: '0.333333'
+      passed: true

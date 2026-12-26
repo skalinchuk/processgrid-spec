@@ -1,0 +1,142 @@
+formatVersion: 1
+id: http-independent-canary-hundred-percent
+type: http
+title: At 100 % even bucket 9999 starts the canary
+description: The bucket of `intake-000666` is 9999 (H-ROLL-3). At 100 % the bound is 10 000, and every bucket is less than it, so the run starts the canary 1.1.0 (H-ROLL-4).
+tags:
+  - independent
+  - success
+rules:
+  - H-ROLL-3
+  - H-ROLL-4
+given:
+  manifests:
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable:
+                version: 1.0.0
+                canary:
+                  version: 1.1.0
+                  percentage: 100
+        principals:
+          - user:avery.lab
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: ph-reader
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                reading:
+                  type: number
+              required:
+                - reading
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  reading: 7
+        state: released
+        package: lab-tools
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: ph-reader
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                sampleId:
+                  type: string
+              required:
+                - sampleId
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                reading:
+                  type: number
+              required:
+                - reading
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  reading: 7
+        state: released
+        package: lab-tools
+  requests:
+    - method: POST
+      path: /environments/staging/processes/ph-reader/channels/stable/runs
+      as: user:avery.lab
+      runId: intake-000666
+      body:
+        input:
+          sampleId: S-000001
+expect:
+  responses:
+    - status: 201
+      headers:
+        content-type: application/json
+      body:
+        match: schema
+        schema:
+          type: object
+          properties:
+            runId:
+              const: intake-000666
+            process:
+              const: &id001
+                package: lab-tools
+                name: ph-reader
+                version: 1.1.0
+                digest: sha256:f4c0c8493c6afd1dda80d0078f11cc02b023acea62b44027daf6bf3f93c8900b
+            environment:
+              const: staging
+            state:
+              enum:
+                - running
+                - completed
+            startedAt:
+              type: string
+            endedAt:
+              type: string
+          required:
+            - runId
+            - process
+            - environment
+            - state
+            - startedAt
+          additionalProperties: false
+        example:
+          runId: intake-000666
+          process: *id001
+          environment: staging
+          state: running
+          startedAt: '2026-03-01T12:00:00Z'

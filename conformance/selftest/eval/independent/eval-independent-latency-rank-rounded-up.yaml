@@ -1,0 +1,356 @@
+formatVersion: 1
+id: eval-independent-latency-rank-rounded-up
+type: eval
+title: Of ten latencies, p95 is the tenth, so a budget of 999 ms at p95 fails
+description: 'Latencies 100 to 1000 ms in steps of 100. p50 is at position 5, 500 ms; p90 at 9, 900 ms; p95 at ⌈9.5⌉ = 10 and p99 at ⌈9.9⌉ = 10, 1000 ms (H-EVAL-9). The budget `p90: 900ms` holds and `p95: 999ms` does not, so the latency budget does not hold and the suite fails (H-EVAL-13).'
+tags:
+  - independent
+rules:
+  - H-EVAL-9
+  - H-EVAL-13
+given:
+  manifests:
+    processes/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    processes/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        input:
+          type: object
+          properties:
+            sampleId:
+              type: string
+          required:
+            - sampleId
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            reading:
+              type: number
+          required:
+            - reading
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              reading: 7
+    skills/score-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: score-reading
+        version: 1.0.0
+      spec:
+        description: Scores whether the pH reading of a run is plausible for its sample.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            note:
+              type: string
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: score_reading
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    environments/staging.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: staging
+      spec:
+        channels:
+          processes:
+            ph-reader:
+              stable: 1.0.0
+    suites/reading-quality.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: reading-quality
+      spec:
+        target:
+          kind: process
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: score-reading@^1
+            threshold: 0.5
+        budgets:
+          latency:
+            p90: 900ms
+            p95: 999ms
+  environment: staging
+  suite: reading-quality
+  target: 1.1.0
+  dataset:
+    - id: r1
+      input:
+        sampleId: S-000001
+    - id: r2
+      input:
+        sampleId: S-000002
+    - id: r3
+      input:
+        sampleId: S-000003
+    - id: r4
+      input:
+        sampleId: S-000004
+    - id: r5
+      input:
+        sampleId: S-000005
+    - id: r6
+      input:
+        sampleId: S-000006
+    - id: r7
+      input:
+        sampleId: S-000007
+    - id: r8
+      input:
+        sampleId: S-000008
+    - id: r9
+      input:
+        sampleId: S-000009
+    - id: r10
+      input:
+        sampleId: S-000010
+  observations:
+    r1:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r2:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 900
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r3:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 800
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r4:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 700
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r5:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 600
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r6:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 500
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r7:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 400
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r8:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 300
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r9:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 200
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+    r10:
+      output:
+        reading: 7
+      path:
+        - done
+      toolCalls: []
+      latency: 100
+      tokens:
+        input: 0
+        output: 0
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: r1
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r2
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r3
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r4
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r5
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r6
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r7
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r8
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r9
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: r10
+      output:
+        score: 1
+expect:
+  passed: false
+  metrics:
+    reading-plausible:
+      score: '1'
+      passed: true
+  record:
+    latency:
+      p50: 500ms
+      p90: 900ms
+      p95: 1000ms
+      p99: 1000ms
+    budgets:
+      latency: false
+    costs:
+      - amount: 10
+        currency: EUR
+    runs: 10
+    failedRuns: 0
