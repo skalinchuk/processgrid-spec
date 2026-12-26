@@ -822,6 +822,11 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-drift-branch-shift-at-constant-score-breaches",
+      "outcome": "error",
+      "message": "the case does not validate against the case schema"
+    },
+    {
       "id": "eval-drift-breach-is-recorded-once-while-it-lasts",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -6995,10 +7000,10 @@
     }
   ],
   "totals": {
-    "cases": 1416,
+    "cases": 1417,
     "pass": 93,
     "fail": 0,
     "skip": 1323,
-    "error": 0
+    "error": 1
   }
 }

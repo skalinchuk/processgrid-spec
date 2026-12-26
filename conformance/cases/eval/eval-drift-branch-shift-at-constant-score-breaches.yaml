@@ -1,0 +1,510 @@
+formatVersion: 1
+id: eval-drift-branch-shift-at-constant-score-breaches
+type: eval
+title: A shift of the branches a process takes, at a constant score, holds at its threshold and breaches beyond it
+description: "The drift gate names the distribution measure `branches` with the threshold 0.25 (H-DRIFT-15). The process `triage` takes one of two paths: `draft, check, send` for a draft of 20 code points or more, and `draft, check, revise, reply` for a shorter one. The window of 2 March is the baseline window, its four live runs the distribution baseline (H-DRIFT-14): three sent their draft and one revised it, so `draft` and `check` are in the path of every run, `send` in 3/4 of them and `revise` and `reply` in 1/4. In the window of 3 March two runs of four sent their draft and two revised it: the shares of `send`, `revise` and `reply` each move by 1/4, exactly the threshold, and the window holds, as a distance of exactly its threshold does not breach (H-DRIFT-7). In the window of 4 March one run sent its draft and three revised it: the shares move by 1/2, beyond 0.25, so the host records `drift.breached` from the source `distribution`, with the baseline window and the measure (H-DRIFT-9, H-DRIFT-10). Every live run scores 0.9, as the passing evaluation did, so the source `sampling` holds in every window."
+tags:
+  - evaluation
+  - drift
+  - distribution
+  - threshold
+rules:
+  - H-EVAL-7
+  - H-EVAL-13
+  - H-DRIFT-1
+  - H-DRIFT-4
+  - H-DRIFT-7
+  - H-DRIFT-9
+  - H-DRIFT-10
+  - H-DRIFT-14
+  - H-DRIFT-15
+given:
+  manifests:
+    evals/triage-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: triage-live
+      spec:
+        target:
+          kind: process
+          uses: triage@^1
+        dataset:
+          file: evals/live-questions.jsonl
+        metrics:
+          answer-plausible:
+            class: deterministic
+            uses: plausible-answer@^1
+            threshold: 0.8
+    processes/triage.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: triage
+        version: "1.0.0"
+        description: Drafts an answer to a question, checks its length, revises a short draft and sends the answer.
+      spec:
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        start: draft
+        steps:
+          draft:
+            kind: agent
+            description: Drafts an answer to the question.
+            uses: answerer@^1
+            with:
+              question: ${ input.question }
+            next: check
+          check:
+            kind: branch
+            description: Sends a draft of 20 code points or more as it is, and has a shorter one revised.
+            cases:
+              - when: ${ size(steps.draft.output.answer) < 20 }
+                next: revise
+            default: send
+          revise:
+            kind: agent
+            description: Answers the question again, in full.
+            uses: answerer@^1
+            with:
+              question: ${ input.question }
+            next: reply
+          send:
+            kind: end
+            output:
+              answer: ${ steps.draft.output.answer }
+          reply:
+            kind: end
+            output:
+              answer: ${ steps.revise.output.answer }
+    agents/answerer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: answerer
+        version: "1.0.0"
+      spec:
+        description: Answers a question about the services of the laboratory.
+        model:
+          connection: assistant
+        instructions: Answers a question about the services of the laboratory.
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        policy:
+          maxTurns: 4
+    skills/plausible-answer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-answer
+        version: "1.0.0"
+      spec:
+        description: Scores whether an answer to a question about the laboratory is plausible, without an expected value.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_answer
+          artifact:
+            digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+            name: desk-metrics
+            version: "1.0.0"
+            module: desk_metrics.answers
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          assistant:
+            connection: prod-model
+        channels:
+          processes:
+            triage:
+              stable: "1.0.0"
+    policies/prod-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-drift
+      spec:
+        environments:
+          - prod
+        gates:
+          evaluation:
+            suites:
+              - triage-live
+          drift:
+            suite: triage-live
+            metrics:
+              - answer-plausible
+            window: 1d
+            minRuns: 4
+            maxDrift: 0.05
+            distribution:
+              branches: 0.25
+  environment: prod
+  suite: triage-live
+  target: "1.0.0"
+  dataset:
+    - id: sent
+      input: &id001
+        question: Where is the reference laboratory?
+    - id: revised
+      input: *id001
+  observations:
+    sent:
+      output:
+        answer: The reference laboratory is in Paris.
+      path: &id002
+        - draft
+        - check
+        - send
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    revised:
+      output:
+        answer: The laboratory in Paris.
+      path: &id003
+        - draft
+        - check
+        - revise
+        - reply
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: answer-plausible
+      record: sent
+      output:
+        score: 0.9
+    - metric: answer-plausible
+      record: revised
+      output:
+        score: 0.9
+  timeline:
+    from: "2026-03-02T00:00:00Z"
+    until: "2026-03-05T00:00:00Z"
+    runs:
+      - run: run-0001
+        at: "2026-03-02T03:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The reference laboratory is in Paris.
+          path: *id002
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0002
+        at: "2026-03-02T09:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The reference laboratory is in Paris.
+          path: *id002
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0003
+        at: "2026-03-02T12:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The reference laboratory is in Paris.
+          path: *id002
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0004
+        at: "2026-03-02T15:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The laboratory in Paris.
+          path: *id003
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0005
+        at: "2026-03-03T03:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The reference laboratory is in Paris.
+          path: *id002
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0006
+        at: "2026-03-03T09:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The laboratory in Paris.
+          path: *id003
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0007
+        at: "2026-03-03T12:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The reference laboratory is in Paris.
+          path: *id002
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0008
+        at: "2026-03-03T15:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The laboratory in Paris.
+          path: *id003
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0009
+        at: "2026-03-04T03:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The laboratory in Paris.
+          path: *id003
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0010
+        at: "2026-03-04T09:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The reference laboratory is in Paris.
+          path: *id002
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0011
+        at: "2026-03-04T12:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The laboratory in Paris.
+          path: *id003
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+      - run: run-0012
+        at: "2026-03-04T15:00:00Z"
+        input:
+          question: Where is the reference laboratory?
+        observation:
+          output:
+            answer: The laboratory in Paris.
+          path: *id003
+          toolCalls: []
+          latency: 1000
+          tokens:
+            input: 300
+            output: 100
+          cost:
+            amount: 2
+            currency: EUR
+        answers:
+          answer-plausible:
+            output:
+              score: 0.9
+expect:
+  passed: true
+  metrics:
+    answer-plausible:
+      score: "0.9"
+      passed: true
+  breaches:
+    - source: distribution
+      window:
+        start: "2026-03-04T00:00:00Z"
+        end: "2026-03-05T00:00:00Z"
+      runs: 4
+      baseline:
+        start: "2026-03-02T00:00:00Z"
+        end: "2026-03-03T00:00:00Z"
+        runs: 4
+      measures:
+        branches:
+          distance: "0.5"
+          maxShift: "0.25"
+          breached: true

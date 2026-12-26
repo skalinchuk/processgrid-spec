@@ -428,6 +428,59 @@ def test_a_target_whose_references_or_path_do_not_hold_is_a_finding(
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
 
 
+BRANCHES = "eval-drift-branch-shift-at-constant-score-breaches"
+
+
+def drift_findings(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> list[str]:
+    """The findings about a case with a timeline, which cites the rules of drift that
+    `findings` does not read."""
+    rules = RULES | {f"H-DRIFT-{n}" for n in range(1, 16)}
+    return [
+        f"{f.code.value} {f.pointer} {f.message}"
+        for f in check_eval_case("case.yaml", case, schemas, table, rules)
+    ]
+
+
+def _live_run_through_no_step(case: Json) -> None:
+    path = at(given(case), "timeline", "runs", 5, "observation")["path"]
+    assert isinstance(path, list)
+    path.insert(1, "escalate")
+
+
+def _re_evaluated_run_through_no_step(case: Json) -> None:
+    revised = copy.deepcopy(at(given(case), "observations", "revised"))
+    revised["path"] = ["draft", "escalate", "reply"]
+    at(given(case), "timeline")["reevaluations"] = [{"observations": {"revised": revised}}]
+
+
+@pytest.mark.parametrize(
+    ("seed", "fragment"),
+    [
+        (
+            _live_run_through_no_step,
+            "the path of run 5 of the timeline visits 'escalate', which is no step of the target",
+        ),
+        (
+            _re_evaluated_run_through_no_step,
+            "the path of the run of 'revised' in scheduled re-evaluation 0 visits 'escalate'",
+        ),
+    ],
+)
+def test_a_path_of_a_run_of_a_timeline_through_no_step_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """The live runs of a timeline and the runs of a scheduled re-evaluation are runs of the
+    target too: their paths, which the measure `branches` reads, hold only its steps."""
+    case = load(BRANCHES)
+    assert drift_findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = drift_findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
 def _agent_with_a_missing_skill(case: Json) -> None:
     agent = at(given(case), "manifests", "agents/ph-reader-1.1.0.yaml", "spec")
     agent["skills"] = ["weigh-sample@^1"]

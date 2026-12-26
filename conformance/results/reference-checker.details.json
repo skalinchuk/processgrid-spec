@@ -6709,6 +6709,7 @@
       "eval-cost-budget-of-zero-fails-on-one-minor-unit",
       "eval-cost-in-three-currencies-without-a-budget",
       "eval-cost-of-zero-in-another-currency-fails-the-budget",
+      "eval-drift-branch-shift-at-constant-score-breaches",
       "eval-drift-breach-is-recorded-once-while-it-lasts",
       "eval-drift-canary-version-is-watched",
       "eval-drift-distribution-shift-at-constant-score-breaches",

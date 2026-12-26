@@ -447,17 +447,34 @@ def _reference_problems(manifests: list[Json], candidate: Json) -> list[str]:
     return problems
 
 
-def _path_problems(candidate: Json, observations: Json) -> list[str]:
+def _observed(given: Json) -> dict[str, JsonValue]:
+    """Every observation the case gives of a run of the target, by a description of the run:
+    of a record of the suite, of a live run of a timeline and of a record of a scheduled
+    re-evaluation."""
+    found: dict[str, JsonValue] = {
+        f"the run of {record!r}": observation
+        for record, observation in _obj(given.get("observations")).items()
+    }
+    timeline = _obj(given.get("timeline"))
+    for index, run in enumerate(_list(timeline.get("runs"))):
+        if "observation" in _obj(run):
+            found[f"run {index} of the timeline"] = _obj(run)["observation"]
+    for index, again in enumerate(_list(timeline.get("reevaluations"))):
+        for record, observation in _obj(_obj(again).get("observations")).items():
+            found[f"the run of {record!r} in scheduled re-evaluation {index}"] = observation
+    return found
+
+
+def _path_problems(candidate: Json, observed: Mapping[str, JsonValue]) -> list[str]:
     """Every step identifier of an observed path that is not a step of the process (H-EVAL-2:
     the path is made of the steps of the run's own events)."""
     known = {identifier for identifier, _step in _steps(_obj(candidate.get("spec")))}
     problems: list[str] = []
-    for record, observation in observations.items():
+    for place, observation in observed.items():
         for step in _list(_obj(observation).get("path")):
             if step not in known:
                 problems.append(
-                    f"the path of the run of {record!r} visits {step!r}, which is no step of "
-                    "the target"
+                    f"the path of {place} visits {step!r}, which is no step of the target"
                 )
     return problems
 
@@ -662,7 +679,7 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
         problems.extend(_typed_problems(world, candidate, records, observations))
         problems.extend(_reference_problems(manifests, candidate))
         if world.kind == "process":
-            problems.extend(_path_problems(candidate, observations))
+            problems.extend(_path_problems(candidate, _observed(given)))
     problems.extend(_judged_problems(suites[0], skills))
     problems.extend(_judge_problems(suites[0], environments[0], manifests))
     _baseline(world, given, manifests, problems)
