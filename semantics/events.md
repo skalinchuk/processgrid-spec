@@ -294,7 +294,7 @@ A `step.started` and an executor's result can also arrive after an activation en
 
 ## Lifecycle events of state triggers
 
-A trigger of the type `state` ([`state`](../docs/manifests/trigger.md#state)) names lifecycle events of the runs of a process. This table is where they are defined in terms of the history: a lifecycle event occurs when the history of a watched run records the event in the second column.
+A trigger of the type `state` ([`state`](../docs/manifests/trigger.md#state)) names lifecycle events of the runs of a process. This table is where they are defined in terms of the history: a lifecycle event occurs when the history of a watched run records the event in the second column. A watched run is never a shadow run, one whose `run.started` has `shadow`, nor the child of one, whose `run.started` has it too: no event of such a history is a lifecycle event, and the host excludes it before it dispatches anything ([H-TRIG-35](host/triggers.md#state)).
 
 | Lifecycle event | Occurs with |
 | --- | --- |
