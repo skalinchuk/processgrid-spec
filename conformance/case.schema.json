@@ -1415,7 +1415,7 @@
               "minimum": 0
             },
             "drift": {
-              "description": "For each metric that scored the runs, by its name, how far the score of the runs lies below the score of the version in evaluation; compared with `maxDrift` for every metric the policy lists.",
+              "description": "For each metric that scored the runs, by its name, how far the score of the runs lies below the score of the version in evaluation, as semantics/host/drift.md defines the drift: an exact score, 0 when the score did not fall; compared exactly with `maxDrift` for every metric the policy lists.",
               "type": "object",
               "propertyNames": {
                 "description": "The name of a metric of the suite.",
@@ -1424,8 +1424,8 @@
                 "maxLength": 63
               },
               "additionalProperties": {
-                "description": "The drift of the metric.",
-                "type": "number"
+                "description": "The drift of the metric, as an exact score: a JSON number cannot hold every drift, such as a baseline less a mean of one third.",
+                "$ref": "../schemas/common/exact-score.schema.json"
               }
             },
             "environment": {

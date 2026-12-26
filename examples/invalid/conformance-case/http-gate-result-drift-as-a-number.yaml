@@ -1,0 +1,24 @@
+formatVersion: 1
+id: http-example-gate-result-drift-as-a-number
+type: http
+title: A result of the drift gate whose drift is a JSON number
+description: The drift of a metric in a result of the drift gate is an exact score, the text `"0.1"`, not the JSON number `0.1`.
+given:
+  registry:
+    gateResults:
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: drift
+        suite: ph-accuracy
+        window: 1d
+        runs: 12
+        drift:
+          reading-plausible: 0.1
+        environment: prod
+        at: '2026-02-20T10:00:00Z'
+  requests:
+    - method: GET
+      path: /environments/prod/channels/process/sample-intake/stable
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 200

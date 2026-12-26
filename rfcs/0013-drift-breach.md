@@ -22,6 +22,7 @@ For example, `ph-reader` 1.1.0 passed its evaluation with `reading-plausible` 0.
 ### Schemas
 
 - `schemas/semantics/host-event.schema.json`: the event `drift.breached`, recorded outside the history of any run, with `type`, `time`, `environment`, `target` (kind, name, version and digest), `suite` (name and digest), `policy`, `window` (`start` and `end`), `runs`, `maxDrift` and, for every drift metric, its `score`, `baseline` and `drift` as exact scores and whether it `breached`. While it is the one host event, the schema is that event; a second event will make the root a discriminated union, which widens it.
+- `conformance/case.schema.json`: the result of the drift gate in `given.registry.gateResults` of an http case gives the drift of each metric as an exact score, the drift of `H-DRIFT-6`, rather than a JSON number, which cannot hold a baseline less a mean of one third.
 - `schemas/triggers/state.schema.json`: the event `drift-breached` in `events`. Its context has `event` and `drift`, the event as recorded, and none of `run`, `step` and `state`.
 
 ### Semantics

@@ -1,0 +1,24 @@
+formatVersion: 1
+id: http-example-gate-result-of-drift
+type: http
+title: A result of the drift gate with the drift of each metric as an exact score
+description: "A result of the drift gate gives, for each metric, the drift that semantics/host/drift.md defines as an exact score, here one third, which no JSON number holds."
+given:
+  registry:
+    gateResults:
+      - digest: sha256:0faaa0e803a0746fe655089640999b090ba538f4eb404f66b8c93f4666b1a8b5
+        gate: drift
+        suite: ph-accuracy
+        window: 1d
+        runs: 12
+        drift:
+          reading-plausible: "1/3"
+        environment: prod
+        at: '2026-02-20T10:00:00Z'
+  requests:
+    - method: GET
+      path: /environments/prod/channels/process/sample-intake/stable
+      as: user:casey.lab
+expect:
+  responses:
+    - status: 200
