@@ -5,6 +5,7 @@ have none of them.
 """
 
 import copy
+import json
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -22,7 +23,7 @@ from pgspec.coverage import (
     host_rule_problems,
 )
 from pgspec.diagnostics import DiagnosticTable
-from pgspec.documents import JsonValue, load_document
+from pgspec.documents import JsonValue, load_document, load_json
 from pgspec.eval_cases import (
     EVAL_CASES,
     INDEPENDENT_EVALS,
@@ -774,6 +775,77 @@ def test_a_reference_inside_a_schema_file_is_resolved_relative_to_it(
     assert (
         len(found) == 1 and "'parts/score.schema.json#/$defs/Score' does not resolve" in (found[0])
     ), found
+
+
+SCHEMA_FILE = "eval-judge-output-type-in-a-schema-file"
+
+
+def _type_file(case: Json) -> Json:
+    files = at(given(case), "files")
+    text = files["types/verdict.schema.json"]
+    assert isinstance(text, str)
+    document = load_json(text)
+    assert isinstance(document, dict)
+    return document
+
+
+def _unusable_member(case: Json) -> None:
+    """A member the answers never give has a type that does not exist."""
+    document = _type_file(case)
+    at(document, "properties")["missing"] = {"type": "invalid-type"}
+    at(given(case), "files")["types/verdict.schema.json"] = json.dumps(document)
+
+
+def _unusable_file(case: Json) -> None:
+    at(given(case), "files")["types/verdict.schema.json"] = '{"type": "invalid-type"}'
+
+
+def _unusable_definition(case: Json) -> None:
+    """The reference names a definition of the file, and another definition is broken."""
+    skill = at(given(case), "manifests", "skills/judge-reading.yaml", "spec")
+    skill["output"] = {"$ref": "../types/verdict.schema.json#/$defs/verdict"}
+    document = _type_file(case)
+    defs: Json = {"verdict": copy.deepcopy(document), "other": {"minimum": "zero"}}
+    at(given(case), "files")["types/verdict.schema.json"] = json.dumps({"$defs": defs})
+
+
+@pytest.mark.parametrize("seed", [_unusable_member, _unusable_file, _unusable_definition])
+def test_a_schema_file_that_is_not_a_schema_is_a_finding(
+    seed: Callable[[Json], None],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A file a type refers to is checked as a schema itself, whether or not an answer ever
+    reaches its broken part; checking it before applying it keeps the checker from failing.
+
+    Followed but not checked, the first file let every answer through and the second made
+    the checker stop on an unknown type.
+    """
+    case = load(SCHEMA_FILE)
+    assert findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    prefix = (
+        "PGC016 /given the output type of the skill of the metric 'reading-plausible' cannot "
+        "be used: the file the reference '../types/verdict.schema.json"
+    )
+    assert len(found) == 1, found
+    assert found[0].startswith(prefix), found
+    assert "leads to is not a usable schema: not a JSON Schema 2020-12: " in found[0], found
+
+
+def test_a_cycle_of_references_ends(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """References that lead back to each other are followed once each, and a type that
+    never ends rejects every answer, which then scores 0, rather than stopping the checker."""
+    case = load(SCHEMA_FILE)
+    defs = {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}}
+    cycle = json.dumps({"$defs": defs, "$ref": "#/$defs/a"})
+    at(given(case), "files")["types/verdict.schema.json"] = cycle
+    found = findings(case, repository_schemas, repository_table)
+    assert found, found
+    assert all(line.startswith("PGC019 /expect/") for line in found), found
 
 
 # ------------------------------------------------------------------ coverage

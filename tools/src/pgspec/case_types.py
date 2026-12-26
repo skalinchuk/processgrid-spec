@@ -13,8 +13,10 @@ file, and a reference to it does not resolve.
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
+from typing import cast
 from urllib.parse import quote
 
+from jsonschema.exceptions import SchemaError, UnknownType
 from referencing import Registry, Resource
 
 # The class of `Registry.resolver()`; the package exports it from no public module.
@@ -34,6 +36,14 @@ _BASE = "https://case.invalid/"
 def _uri(name: str) -> str:
     """The URI of a file or a manifest of a case, by its name."""
     return _BASE + quote(name)
+
+
+def _schema_problems(contents: object) -> list[str]:
+    """Why a value a reference leads to is not a schema: a boolean is one, as is a schema
+    object that is valid JSON Schema 2020-12."""
+    if isinstance(contents, bool):
+        return []
+    return schema_problems(cast("JsonValue", contents))
 
 
 def _references(node: JsonValue) -> Iterator[str]:
@@ -86,26 +96,39 @@ class CaseTypes:
         """Why a type that the manifest named ``manifest`` declares cannot be used.
 
         It must be a JSON Schema 2020-12 object, and every reference in it, and in every
-        file it leads to, must resolve among the files of the case.
+        file it leads to, must resolve among the files of the case; every file a reference
+        leads to must be a JSON Schema 2020-12 as a whole, and the place inside it that the
+        reference names a schema, though the instance never reaches the part that is not.
+        References are followed once each, so that a cycle of them ends.
         """
         problems = schema_problems(schema)
         if problems or not isinstance(schema, dict):
             return problems
         resolver: Resolver[Schema] = self._with(schema, manifest).resolver(_uri(manifest))
         pending: list[tuple[JsonValue, Resolver[Schema]]] = [(schema, resolver)]
-        seen: set[int] = set()
+        seen: set[int] = {id(schema)}
+        checked: set[int] = {id(schema)}
         while pending:
             node, current = pending.pop()
-            if id(node) in seen:
-                continue
-            seen.add(id(node))
             for reference in _references(node):
                 try:
                     resolved = current.lookup(reference)
+                    whole = resolved.resolver.lookup("")
                 except Unresolvable:
                     return [f"the reference {reference!r} does not resolve among the files"]
+                for what, contents in (("file", whole.contents), ("place", resolved.contents)):
+                    if id(contents) in checked:
+                        continue
+                    checked.add(id(contents))
+                    found = _schema_problems(contents)
+                    if found:
+                        return [
+                            f"the {what} the reference {reference!r} leads to is not a usable "
+                            f"schema: {found[0]}"
+                        ]
                 contents = resolved.contents
-                if isinstance(contents, dict):
+                if isinstance(contents, dict) and id(contents) not in seen:
+                    seen.add(id(contents))
                     pending.append((contents, resolved.resolver))
         return []
 
@@ -124,7 +147,9 @@ class CaseTypes:
         )
         try:
             found = validation_errors(validator, instance)
-        except (Unresolvable, RecursionError) as error:
+        except (Unresolvable, RecursionError, SchemaError, UnknownType) as error:
+            # `problems` rules each of these out; should one remain, it is a finding about
+            # the type, not a failure of the checker.
             return [f"the type cannot be applied: {error}"]
         if not found:
             return []
