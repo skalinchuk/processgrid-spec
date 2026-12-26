@@ -2,7 +2,7 @@
 
 How a host divides the runs started through a channel between the version the channel points to and a **canary**, how it promotes or aborts a canary from the runs it had, and how it runs a **shadow** version on the inputs of live runs without letting it act on the world. A channel, its pointers and how a run started through it pins its version are defined in [Channels](../../docs/versioning.md#channels) and in [the environment](../../docs/manifests/environment.md#channels); moves, gates and their results in [Version lifecycle and promotion](lifecycle.md); the canary analysis of a policy in [Policy](../../docs/manifests/policy.md#canary-analysis); how a suite is run and scored in [Evaluation](evaluation.md). This chapter says what a host does with a canary and a shadow.
 
-This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. The rules were proposed in [RFC 0012](../../rfcs/0012-canary-and-shadow.md). Every rule binds a host; [H-ROLL-12](#suppressed-effects) binds the interpreter of its engine as well. [http cases](../../conformance/README.md#http) cite the rules of the channel, of assignment and of starting a shadow run, [eval cases](../../conformance/README.md#eval) the rules of the analysis, and [decide cases](../../conformance/README.md#decide) the suppression of effects.
+This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. The rules were proposed in [RFC 0012](../../rfcs/0012-canary-and-shadow.md). Every rule binds a host; [H-ROLL-12](#suppressed-effects) binds the interpreter of its engine as well. [http cases](../../conformance/README.md#http) cite the rules of the channel, of assignment and of starting a shadow run, [eval cases](../../conformance/README.md#eval) the rules of the analysis, and [decide cases](../../conformance/README.md#decide) the suppression of effects; [Which cases show a rule](#which-cases-show-a-rule) gives the types of the cases that can show each rule, and a citation by a case of another type does not count.
 
 ## Contents
 
@@ -12,6 +12,7 @@ This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL 
 - [Promotion and abort](#promotion-and-abort)
 - [Shadow runs](#shadow-runs)
 - [Suppressed effects](#suppressed-effects)
+- [Which cases show a rule](#which-cases-show-a-rule)
 - [Rules no case shows](#rules-no-case-shows)
 
 ## The canary and the shadow of a channel
@@ -88,6 +89,27 @@ An effect is **kept** in a shadow run when its action, the part of its name afte
 A skill whose effects are all kept, or that declares none, is invoked as in any other run, and so is every model call. The history of a shadow run therefore records, for every call it suppressed, the pinned skill and the input or the arguments the call would have had, and the effects it would have had in the error, and records that nothing was delivered for it.
 
 **H-ROLL-13. The child of a shadow run.** A child run that a shadow run starts is a shadow run: when an engine applies `start-subprocess` in a shadow run, it MUST give the `run.started` of the child the `shadow` of the parent ([C-APPLY-9](../commands.md#child-runs)).
+
+## Which cases show a rule
+
+Cases of three types show the rules of this chapter, and each type shows only some of them: an http case what a host answers about a channel and the runs started through it, an eval case the score record and the verdict of one window, and a decide case the commands of the interpreter in a shadow run. The table below gives, for every rule, the types of the cases that can show it. A case that cites a rule its type cannot show is a mistake: the coverage report does not count the citation, and `pgspec generate` and `pgspec evals` report it.
+
+<!-- citing-types -->
+| Rule | Cases |
+| --- | --- |
+| `H-ROLL-1` | http |
+| `H-ROLL-2` | http, eval |
+| `H-ROLL-3` | http |
+| `H-ROLL-4` | http |
+| `H-ROLL-5` | eval |
+| `H-ROLL-6` | eval |
+| `H-ROLL-7` | eval |
+| `H-ROLL-8` | http |
+| `H-ROLL-9` | http |
+| `H-ROLL-10` | http |
+| `H-ROLL-11` | http |
+| `H-ROLL-12` | decide |
+| `H-ROLL-13` | decide |
 
 ## Rules no case shows
 

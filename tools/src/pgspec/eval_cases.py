@@ -28,7 +28,7 @@ arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
 
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
@@ -38,7 +38,7 @@ from pathlib import Path
 from pgspec.case_types import CaseTypes
 from pgspec.config import DATA_SUFFIXES
 from pgspec.conformance import schema_of
-from pgspec.coverage import host_rule_identifiers
+from pgspec.coverage import citing_type, citing_types, host_rule_identifiers, rule_citing_types
 from pgspec.diagnostics import DiagnosticTable
 from pgspec.digests import canonical
 from pgspec.documents import (
@@ -380,10 +380,11 @@ def _typed_problems(
         checked.append((f"the `input` of record {index}", input_type, record.get("input")))
         if "expected" in record:
             checked.append((f"the `expected` of record {index}", output_type, record["expected"]))
-    for record, observation in observations.items():
+    for identifier, observation in observations.items():
         held = _obj(observation)
         if "output" in held and "error" not in held:
-            checked.append((f"the output of the run of {record!r}", output_type, held["output"]))
+            what = f"the output of the run of {identifier!r}"
+            checked.append((what, output_type, held["output"]))
     for what, schema, value in checked:
         problems.extend(
             f"{what} is not valid against the type of the target: {error}"
@@ -958,9 +959,14 @@ def _run_scores_of(case: Json) -> list[tuple[str, str]]:
     ]
 
 
-def _citation_findings(path: str, case: Json, rules: set[str]) -> list[Finding]:
+type ShownBy = Mapping[str, tuple[str, ...]]
+
+
+def citation_findings(
+    path: str, case: Json, rules: set[str], shown_by: ShownBy | None = None
+) -> list[Finding]:
     """The rules an eval case cites: one of evaluation at least, of canaries only with one,
-    and of drift only with a timeline."""
+    of drift only with a timeline, and none that an eval case cannot show."""
     findings: list[Finding] = []
     cited = [rule for rule in _list(case.get("rules")) if isinstance(rule, str)]
     analyses = "canary" in _obj(case.get("given"))
@@ -977,6 +983,11 @@ def _citation_findings(path: str, case: Json, rules: set[str]) -> list[Finding]:
             message = (
                 f"{rule} is no rule of evaluation, of canaries or of drift that semantics/host/ "
                 "defines"
+            )
+        elif "eval" not in citing_types(rule, shown_by):
+            message = (
+                f"{rule} is a rule that an eval case cannot show: "
+                f"{citing_type(rule, shown_by)} cases show it"
             )
         else:
             continue
@@ -1065,8 +1076,12 @@ def _score_findings(path: str, case: Json) -> list[Finding]:
 def check_eval_case(
     path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
 ) -> list[Finding]:
-    """Every finding about one eval case of the suite but those about the metrics of `std`."""
-    return _check_eval_case(path, case, schemas, table, rules)[0]
+    """Every finding about one eval case of the suite but those about the metrics of `std`.
+
+    The rules it cites are read with the case types of their prefixes; `check_eval_cases`
+    reads them with the tables of the chapters (`citation_findings`).
+    """
+    return citation_findings(path, case, rules) + _check_eval_case(path, case, schemas, table)[0]
 
 
 def check_standard_answers(
@@ -1083,10 +1098,11 @@ def check_standard_answers(
 
 
 def _check_eval_case(
-    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable, rules: set[str]
+    path: str, case: Json, schemas: SchemaSet, table: DiagnosticTable
 ) -> tuple[list[Finding], _World | None]:
-    """Every finding about one eval case but those about `std`, and what its given names."""
-    findings = _citation_findings(path, case, rules) + _score_findings(path, case)
+    """Every finding about one eval case but those about `std` and the rules it cites, and
+    what its given names."""
+    findings = _score_findings(path, case)
     world = _world(case, schemas, table)
     if not isinstance(world, _World):
         findings.extend(
@@ -1154,14 +1170,23 @@ class EvalReport:
         )
 
 
-def evaluation_rules(root: Path, files: list[str]) -> set[str]:
-    """The rules of evaluation, of canaries and of drift the chapters of the host define."""
-    chapters = {
+def _host_chapters(root: Path, files: list[str]) -> dict[str, str]:
+    return {
         path: read_text(root / path)
         for path in files
         if path.startswith(HOST_ROOT) and path.endswith(".md")
     }
+
+
+def evaluation_rules(root: Path, files: list[str]) -> set[str]:
+    """The rules of evaluation, of canaries and of drift the chapters of the host define."""
+    chapters = _host_chapters(root, files)
     return {rule for rule in host_rule_identifiers(chapters) if rule.startswith(_PREFIXES)}
+
+
+def shown_by_types(root: Path, files: list[str]) -> ShownBy:
+    """The types of the cases that can show each rule that a table of its chapter lists."""
+    return rule_citing_types(_host_chapters(root, files)).types
 
 
 def check_eval_cases(
@@ -1174,7 +1199,7 @@ def check_eval_cases(
     report.findings.extend(
         Finding(STD_SKILLS, Code.CASE_STANDARD_WRONG, problem) for problem in library.problems
     )
-    rules = evaluation_rules(root, files)
+    rules, shown_by = evaluation_rules(root, files), shown_by_types(root, files)
     report.rules = len(rules)
     if not any(rule.startswith(RULE_PREFIX) for rule in rules):
         message = "the chapters of the host define no rule of evaluation"
@@ -1194,8 +1219,8 @@ def check_eval_cases(
         report.analyses += "canary" in given
         report.timelines += "timeline" in given
         cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
-        found, world = _check_eval_case(path, case, schemas, table, rules)
-        report.findings.extend(found)
+        found, world = _check_eval_case(path, case, schemas, table)
+        report.findings.extend(citation_findings(path, case, rules, shown_by) + found)
         if world is not None and world.watch is not None:
             events, windows = drift_events(world, score_record(world))
             report.windows += len(windows)
@@ -1220,17 +1245,18 @@ def check_eval_cases(
     if report.cases and report.standard == 0:
         message = "no eval case records an answer of a metric of the standard library"
         report.findings.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
-    check_independent(root, files, _full_check(schemas, table, rules, library), report)
+    check_independent(root, files, _full_check(schemas, table, rules, library, shown_by), report)
     return report
 
 
 def _full_check(
-    schemas: SchemaSet, table: DiagnosticTable, rules: set[str], library: Library
+    schemas: SchemaSet, table: DiagnosticTable, rules: set[str], library: Library, shown_by: ShownBy
 ) -> Callable[[str, Json], list[Finding]]:
     """Every check of an eval case of the suite, those about `std` included, as one."""
 
     def check(path: str, case: Json) -> list[Finding]:
-        found, world = _check_eval_case(path, case, schemas, table, rules)
+        found, world = _check_eval_case(path, case, schemas, table)
+        found = citation_findings(path, case, rules, shown_by) + found
         if world is not None:
             found.extend(_standard_findings(path, case, world, library)[0])
         return found

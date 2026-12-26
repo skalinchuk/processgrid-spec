@@ -9,6 +9,7 @@ control API, which http cases send a request to it.
 """
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from pgspec.conformance import Entry, expected_codes
@@ -66,6 +67,10 @@ _HOST_DEFINITION = re.compile(r"^\*\*(H-[A-Z]+-[1-9][0-9]*)\.")
 HOST_CHAPTERS = "semantics/host/"
 # The table of the rules no request shows follows this marker in a chapter of the host.
 ENGINE_TESTED_MARKER = "<!-- engine-tested -->"
+# The table of the types of the cases that show each rule follows this marker in a chapter.
+CITING_TYPES_MARKER = "<!-- citing-types -->"
+_CITING_TYPES_ROW = re.compile(r"^\| `(H-[A-Z]+-[0-9]+)` \| ([a-z]+(?:, [a-z]+)*) \|$")
+CASE_TYPES = ("validation", "expression", "decide", "http", "eval")
 _ENGINE_TESTED_ROW = re.compile(r"^\| `(H-[A-Z]+-[0-9]+)` \| (.*?) \|$")
 _AREA_ORDER = {"S": 0, "V": 1, "X": 2}
 # Keywords whose value maps names to schemas: the names are not keywords.
@@ -196,21 +201,80 @@ def engine_tested_rules(chapters: dict[str, str]) -> EngineTested:
     return EngineTested(reasons, problems)
 
 
+@dataclass(frozen=True)
+class CitingTypes:
+    """The types of the cases that can show each rule listed in a table, and the problems."""
+
+    types: dict[str, tuple[str, ...]]
+    problems: list[str]
+
+
+def rule_citing_types(chapters: dict[str, str]) -> CitingTypes:
+    """Read the tables of the case types that show each rule from the chapters of the host.
+
+    A chapter whose rules are shown by cases of more than one type says, for each rule, the
+    types of the cases that can show it, in a table that follows the marker: a row names one
+    rule and the types, separated by commas. A malformed row, a type that is not a type of
+    case, a rule listed twice and an empty table are problems.
+    """
+    types: dict[str, tuple[str, ...]] = {}
+    problems: list[str] = []
+    for path in sorted(chapters):
+        text = chapters[path]
+        if CITING_TYPES_MARKER not in text:
+            continue
+        lines = text.split(CITING_TYPES_MARKER, 1)[1].strip("\n").splitlines()
+        rows = 0
+        for line in lines[2:]:
+            if not line.startswith("|"):
+                break
+            match = _CITING_TYPES_ROW.match(line)
+            kinds = tuple(match.group(2).split(", ")) if match is not None else ()
+            if match is None or not set(kinds) <= set(CASE_TYPES):
+                problems.append(
+                    f"{path}: a row of the case types that show a rule is malformed: {line}"
+                )
+                continue
+            rows += 1
+            if match.group(1) in types:
+                problems.append(f"{path}: {match.group(1)} is listed twice with its case types")
+            types[match.group(1)] = kinds
+        if rows == 0:
+            problems.append(f"{path}: the table of the case types that show a rule is empty")
+    return CitingTypes(types, problems)
+
+
 def host_rule_problems(
-    rules: dict[str, str], engine_tested: EngineTested, citing: dict[str, list[str]]
+    rules: dict[str, str],
+    engine_tested: EngineTested,
+    citing: dict[str, list[str]],
+    shown_by: CitingTypes | None = None,
 ) -> list[str]:
     """Return what keeps the host rules from being accounted for.
 
-    Every rule of the host is either cited by an http case or listed, with its reason, as
-    tested by an engine of its own; never both and never neither. A rule cited or listed
-    that no chapter defines is a problem too, and so is a semantics without host rules.
+    Every rule of the host is either cited by a case of a type that can show it or listed,
+    with its reason, as tested by an engine of its own; never both and never neither. A rule
+    of a prefix whose rules cases of several types show has a row in a table of the types
+    that show it. A rule cited, listed or given types that no chapter defines is a problem
+    too, and so is a semantics without host rules.
     """
+    table = shown_by.types if shown_by is not None else {}
     problems = list(engine_tested.problems)
+    if shown_by is not None:
+        problems.extend(shown_by.problems)
     if not rules:
         problems.append("the semantics define no rule of the host")
+    for rule in sorted(rules, key=_rule_order) if shown_by is not None else []:
+        if len(citing_types(rule)) > 1 and rule not in table:
+            problems.append(
+                f"{rule} has no row in a table of the types of the cases that show it, which "
+                "its chapter needs because cases of several types show its rules"
+            )
+    for rule in sorted(set(table) - set(rules)):
+        problems.append(f"{rule} is given the types of the cases that show it but defined nowhere")
     for rule in sorted(rules, key=_rule_order):
         cited, listed = rule in citing, rule in engine_tested.reasons
-        kind = citing_type(rule)
+        kind = citing_type(rule, table)
         if cited and listed:
             cases = ", ".join(sorted(citing[rule]))
             problems.append(
@@ -223,9 +287,27 @@ def host_rule_problems(
     for rule in sorted(set(citing) - set(rules)):
         cases = ", ".join(sorted(citing[rule]))
         problems.append(
-            f"{rule} is cited by {citing_type(rule)} cases ({cases}) but defined nowhere"
+            f"{rule} is cited by {citing_type(rule, table)} cases ({cases}) but defined nowhere"
         )
     return problems
+
+
+def _article(word: str) -> str:
+    return "an" if word[:1] in "aeiou" else "a"
+
+
+def miscited_rules(
+    cases: list[SuiteCase], rules: dict[str, str], shown_by: Mapping[str, tuple[str, ...]]
+) -> list[str]:
+    """Every citation of a rule of the host by a case of a type that cannot show the rule."""
+    return [
+        f"{case.identifier} cites {rule}, which {_article(case.kind)} {case.kind} case cannot "
+        f"show: "
+        f"{citing_type(rule, shown_by)} cases show it"
+        for case in cases
+        for rule in case.rules
+        if rule in rules and case.kind not in citing_types(rule, shown_by)
+    ]
 
 
 # The rules of evaluation and of drift are cited by eval cases; the rules of canaries and
@@ -242,17 +324,25 @@ _CITING_TYPES: dict[str, tuple[str, ...]] = {
 _DEFAULT_CITING_TYPES = ("http",)
 
 
-def citing_types(rule: str) -> tuple[str, ...]:
-    """The types of the cases whose citation of a rule of the host counts."""
+def citing_types(
+    rule: str, shown_by: Mapping[str, tuple[str, ...]] | None = None
+) -> tuple[str, ...]:
+    """The types of the cases whose citation of a rule of the host counts.
+
+    A rule that a table of its chapter lists is shown by the types the table gives; any
+    other by the types of its prefix.
+    """
+    if shown_by is not None and rule in shown_by:
+        return shown_by[rule]
     for prefix, types in _CITING_TYPES.items():
         if rule.startswith(prefix):
             return types
     return _DEFAULT_CITING_TYPES
 
 
-def citing_type(rule: str) -> str:
+def citing_type(rule: str, shown_by: Mapping[str, tuple[str, ...]] | None = None) -> str:
     """The types of the cases that cite a rule of the host, as a reader names them."""
-    types = citing_types(rule)
+    types = citing_types(rule, shown_by)
     return " or ".join(types) if len(types) < 3 else f"{', '.join(types[:-1])} or {types[-1]}"
 
 
@@ -268,17 +358,20 @@ def http_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
     return citing
 
 
-def host_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
+def host_citations(
+    cases: list[SuiteCase], shown_by: Mapping[str, tuple[str, ...]] | None = None
+) -> dict[str, list[str]]:
     """Map every rule of the host to the cases of its types that cite it.
 
     A rule of evaluation or of drift counts as cited by an eval case, a rule of canaries and
-    shadow runs by an http, an eval or a decide case, and every other rule of the host by an
+    shadow runs by a case of a type its chapter's table gives it — an http, an eval or a
+    decide case, each for the rules it can show — and every other rule of the host by an
     http case; a citation by a case of another type does not count.
     """
     citing: dict[str, list[str]] = {}
     for case in cases:
         for rule in case.rules:
-            if rule.startswith("H-") and case.kind in citing_types(rule):
+            if rule.startswith("H-") and case.kind in citing_types(rule, shown_by):
                 citing.setdefault(rule, []).append(case.identifier)
     return citing
 
@@ -294,11 +387,13 @@ def host_rules_section(
         "",
         "Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the "
         "cases that cite it in their `rules` — eval cases for the rules of evaluation and of "
-        "drift, http, "
-        "eval or decide cases for the rules of canaries and shadow runs, http cases for the "
+        "drift, for each rule of canaries and shadow runs the http, eval or decide cases "
+        "that [its chapter](../semantics/host/rollouts.md#which-cases-show-a-rule) lets "
+        "show it, http cases for the "
         "others — or, for a rule that no case can show, the reason its chapter "
         "gives. `pgspec generate` fails when a "
-        "rule is in neither list or in both, and when a bold identifier of a rule of the host "
+        "rule is in neither list or in both, when a case cites a rule its type cannot show, "
+        "and when a bold identifier of a rule of the host "
         "is not a definition in the canonical form under `semantics/host/`, is defined twice, "
         "or leaves a gap in the numbers of its area. "
         f"Cited: {_percent(len(cited), len(ordered))}; engine-tested: "

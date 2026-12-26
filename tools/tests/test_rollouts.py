@@ -8,10 +8,26 @@ from typing import cast
 import pytest
 
 from pgspec.api import HTTP_CASES, Contract, load_contract
-from pgspec.coverage import EngineTested, SuiteCase, citing_type, host_citations, host_rule_problems
+from pgspec.coverage import (
+    CITING_TYPES_MARKER,
+    CitingTypes,
+    EngineTested,
+    SuiteCase,
+    citing_type,
+    host_citations,
+    host_rule_problems,
+    miscited_rules,
+    rule_citing_types,
+)
 from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import JsonValue, load_document, read_text
-from pgspec.eval_cases import EVAL_CASES, canary_verdict, check_eval_case
+from pgspec.eval_cases import (
+    EVAL_CASES,
+    canary_verdict,
+    check_eval_case,
+    citation_findings,
+    shown_by_types,
+)
 from pgspec.http_cases import check_http_case, fixed_run_ids
 from pgspec.repo import list_files
 from pgspec.rollouts import (
@@ -186,6 +202,100 @@ def test_a_rule_of_rollouts_without_a_case_is_a_problem() -> None:
     ]
     assert citing_type("H-EVAL-1") == "eval"
     assert citing_type("H-TRIG-1") == "http"
+
+
+# ------------------------------------------------------------------ which cases show a rule
+
+_ROLLOUTS = "semantics/host/rollouts.md"
+
+
+def _shown_by() -> CitingTypes:
+    return rule_citing_types({_ROLLOUTS: read_text(REPOSITORY_ROOT / _ROLLOUTS)})
+
+
+def test_every_rule_of_rollouts_has_the_types_of_the_cases_that_show_it() -> None:
+    shown_by = _shown_by()
+    assert shown_by.problems == []
+    assert set(shown_by.types) == {f"H-ROLL-{n}" for n in range(1, 14)}
+    assert shown_by.types["H-ROLL-10"] == ("http",)
+    assert shown_by.types["H-ROLL-2"] == ("http", "eval")
+    assert shown_by.types["H-ROLL-12"] == ("decide",)
+    assert shown_by_types(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == shown_by.types
+
+
+def test_a_rule_cited_by_a_case_that_cannot_show_it_does_not_count() -> None:
+    """Moving the shadow rules of an http case to an eval case of a canary leaves them
+    uncited, and the citation is reported."""
+    shown_by = _shown_by()
+    rules = dict.fromkeys(shown_by.types, _ROLLOUTS)
+    moved = _suite_case("eval-canary", "eval", ["H-EVAL-7", "H-ROLL-7", "H-ROLL-10", "H-ROLL-11"])
+    others = [_suite_case("http-a", "http", ["H-ROLL-1"])]
+    citing = host_citations([moved, *others], shown_by.types)
+    assert "H-ROLL-10" not in citing
+    assert citing["H-ROLL-7"] == ["eval-canary"]
+    problems = host_rule_problems(rules, EngineTested({}, []), citing, shown_by)
+    assert "H-ROLL-10 is cited by no http case and not listed as engine-tested" in problems
+    assert "H-ROLL-11 is cited by no http case and not listed as engine-tested" in problems
+    assert miscited_rules([moved, *others], rules, shown_by.types) == [
+        "eval-canary cites H-ROLL-10, which an eval case cannot show: http cases show it",
+        "eval-canary cites H-ROLL-11, which an eval case cannot show: http cases show it",
+    ]
+
+
+def test_a_rule_of_rollouts_without_its_case_types_is_a_problem() -> None:
+    rules = {"H-ROLL-1": _ROLLOUTS, "H-ROLL-2": _ROLLOUTS}
+    shown_by = CitingTypes({"H-ROLL-1": ("http",), "H-ROLL-9": ("http",)}, [])
+    citing = {"H-ROLL-1": ["http-a"], "H-ROLL-2": ["http-b"]}
+    problems = host_rule_problems(rules, EngineTested({}, []), citing, shown_by)
+    assert problems == [
+        "H-ROLL-2 has no row in a table of the types of the cases that show it, which its "
+        "chapter needs because cases of several types show its rules",
+        "H-ROLL-9 is given the types of the cases that show it but defined nowhere",
+    ]
+
+
+def _citing_table(*rows: str) -> dict[str, str]:
+    lines = ["**H-ROLL-1.** Text.", "", CITING_TYPES_MARKER, "| Rule | Cases |", "| --- | --- |"]
+    return {_ROLLOUTS: "\n".join([*lines, *rows, "", "Text."]) + "\n"}
+
+
+@pytest.mark.parametrize(
+    ("rows", "problem"),
+    [
+        (["| `H-ROLL-1` | carrier pigeon |"], "a row of the case types that show a rule is"),
+        (["| `H-ROLL-1` | http, ui |"], "a row of the case types that show a rule is"),
+        (["| `H-ROLL-1` |  |"], "a row of the case types that show a rule is"),
+        (["| `H-ROLL-1` | http |", "| `H-ROLL-1` | eval |"], "H-ROLL-1 is listed twice"),
+        ([], "the table of the case types that show a rule is empty"),
+    ],
+)
+def test_a_malformed_table_of_case_types_is_a_problem(rows: list[str], problem: str) -> None:
+    read = rule_citing_types(_citing_table(*rows))
+    assert any(found.startswith(f"{_ROLLOUTS}: {problem}") for found in read.problems), read
+
+
+def test_an_eval_case_that_cites_a_rule_it_cannot_show_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """Read with the case types of the prefix, the citation passes; read with the table of
+    the chapter, as `check_eval_cases` reads it, it is refused."""
+    case = _load(_PROMOTES)
+    rules = case["rules"]
+    assert isinstance(rules, list)
+    rules.extend(["H-ROLL-10", "H-ROLL-11"])
+    every = _EVAL_RULES | {f"H-DRIFT-{n}" for n in range(1, 12)}
+    assert check_eval_case("case.yaml", case, repository_schemas, repository_table, every) == []
+    found = [
+        f"{f.code.value} {f.pointer} {f.message}"
+        for f in citation_findings("case.yaml", case, every, _shown_by().types)
+    ]
+    n = len(rules)
+    assert found == [
+        f"PGC017 /rules/{n - 2} H-ROLL-10 is a rule that an eval case cannot show: http cases "
+        "show it",
+        f"PGC017 /rules/{n - 1} H-ROLL-11 is a rule that an eval case cannot show: http cases "
+        "show it",
+    ], found
 
 
 # ------------------------------------------------------------------ eval cases of a canary

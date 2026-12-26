@@ -32,7 +32,9 @@ from pgspec.coverage import (
     host_rule_definitions,
     host_rule_problems,
     host_rules_section,
+    miscited_rules,
     operations_section,
+    rule_citing_types,
     rule_identifiers,
     undercited_operations,
     unexplained_codes,
@@ -195,23 +197,37 @@ def generate(root: Path) -> Generated:
     operations = _operations(root, files, cases)
     generated.operations = len(operations)
     report = coverage_report(cases, entries, typed_codes, rule_identifiers(chapters), unreachable)
-    host_chapters = {
-        path: text for path, text in chapters.items() if path.startswith(HOST_ROOT + "/")
-    }
-    host_rules, malformed = host_rule_definitions(chapters)
-    engine_tested = engine_tested_rules(host_chapters)
-    citing = host_citations(cases)
-    unaccounted = malformed + host_rule_problems(host_rules, engine_tested, citing)
-    if unaccounted:
-        raise GenerationError("; ".join(unaccounted))
-    cited = sum(1 for rule in host_rules if rule in citing)
-    generated.host_rules = (len(host_rules), cited, len(host_rules) - cited)
-    report += "\n" + host_rules_section(host_rules, engine_tested, citing)
+    report += "\n" + _host_rules(chapters, cases, generated)
     section = operations_section(operations)
     if section:
         report += "\n" + section
     generated.files[COVERAGE_PATH] = report
     return generated
+
+
+def _host_rules(chapters: dict[str, str], cases: list[SuiteCase], generated: Generated) -> str:
+    """The section of the report on the rules of the host, once every rule is accounted for.
+
+    Every rule is cited by a case of a type that can show it, or listed with its reason as
+    engine-tested; and no case cites a rule its type cannot show.
+    """
+    host_chapters = {
+        path: text for path, text in chapters.items() if path.startswith(HOST_ROOT + "/")
+    }
+    host_rules, malformed = host_rule_definitions(chapters)
+    engine_tested = engine_tested_rules(host_chapters)
+    shown_by = rule_citing_types(host_chapters)
+    citing = host_citations(cases, shown_by.types)
+    unaccounted = (
+        malformed
+        + host_rule_problems(host_rules, engine_tested, citing, shown_by)
+        + miscited_rules(cases, host_rules, shown_by.types)
+    )
+    if unaccounted:
+        raise GenerationError("; ".join(unaccounted))
+    cited = sum(1 for rule in host_rules if rule in citing)
+    generated.host_rules = (len(host_rules), cited, len(host_rules) - cited)
+    return host_rules_section(host_rules, engine_tested, citing)
 
 
 def write(generated: Generated, target: Path, *, remove_stale: bool) -> list[str]:
