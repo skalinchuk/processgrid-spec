@@ -96,6 +96,15 @@ def test_windows_follow_one_another_and_only_ended_ones_are_analysed() -> None:
     assert all(w.verdict == INSUFFICIENT for w in found)
 
 
+def test_a_window_that_ends_at_until_is_analysed_and_one_after_it_is_not() -> None:
+    timed = runs((1, "0.7"), (2, "0.7"))
+    at_until = analyse(Timeline(START, START + 24 * HOUR_NS, timed), GATE, BASELINE, MEAN)
+    assert [(w.end - START) // HOUR_NS for w in at_until] == [24]
+    assert breaches(at_until) == at_until
+    just_before = analyse(Timeline(START, START + 24 * HOUR_NS - 1, timed), GATE, BASELINE, MEAN)
+    assert just_before == []
+
+
 def test_a_run_at_the_end_of_a_window_belongs_to_the_next() -> None:
     found = windows_of(runs((0, "0.9"), (12, "0.9"), (24, "0.5"), (30, "0.9")), days=2)
     assert [w.runs for w in found] == [2, 2]
