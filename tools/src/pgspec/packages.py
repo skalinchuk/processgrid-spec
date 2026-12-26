@@ -732,6 +732,9 @@ def _check_policy(package: Package, policy: Member) -> None:
         for position, name in enumerate(_items(_obj(gates.get(gate)).get("suites"))):
             if isinstance(name, str):
                 named.append((("spec", "gates", gate, "suites", position), name))
+    for position, name in enumerate(_items(_obj(spec.get("canary")).get("suites"))):
+        if isinstance(name, str):
+            named.append((("spec", "canary", "suites", position), name))
     drift = _obj(gates.get("drift"))
     suite = _str(drift.get("suite"))
     if suite is not None:

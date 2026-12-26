@@ -478,8 +478,9 @@ Every reference of the package resolves (`PGE011`, at the reference):
 - the target of a trigger, and the process a `state` trigger watches, is a process of the
   package, and the channel of the target and of the baseline of a suite is one that an
   environment of the package has;
-- the environments, suites and drift metrics a policy names, and the names the descriptor
-  exports, are manifests of the package.
+- the environments, suites and drift metrics a policy names — the suites of its gates and of
+  its canary analysis among them — and the names the descriptor exports, are manifests of the
+  package.
 
 The check is the part of the static rules that needs no type of an expression and no
 engine. The other static rules of the chapters are not checked here.
