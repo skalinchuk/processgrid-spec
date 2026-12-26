@@ -2,7 +2,7 @@ formatVersion: 1
 id: eval-std-path-match-substitution-and-reorder
 type: eval
 title: "path-match of the standard library counts substitutions, insertions and order"
-description: "`path-match` (library/std/metrics.md): `draft, check, revise, reply` and `draft, escalate, revise, reply, check` are two edits apart, a substitution and an insertion, over five steps: 3/5 = 0.6. Two steps in the other order are two substitutions apart over two: 0 (H-EVAL-3, H-EVAL-4). The mean 0.3 is below the threshold 0.5 (H-EVAL-7, H-EVAL-8), and the suite fails (H-EVAL-13)."
+description: "`path-match` (library/std/metrics.md): the run that had its short draft revised took `draft, check, revise, reply`, and the run that sent its draft took `draft, check, send`, both paths of `triage` (H-EVAL-2). A record that expects `draft, escalate, revise, reply, check` is two edits from the first, a substitution and an insertion, over five steps: 3/5 = 0.6. A record that expects `check, draft, send`, the first two steps in the other order, is two substitutions from the second over three steps: 1/3, answered as 0.333333 (H-EVAL-3, H-EVAL-4). The mean of the answers, 0.4666665, is below the threshold 0.5 (H-EVAL-7, H-EVAL-8), and the suite fails (H-EVAL-13)."
 tags:
   - evaluation
   - standard-library
@@ -46,7 +46,7 @@ given:
       metadata:
         name: triage
         version: "1.0.0"
-        description: "Drafts a reply to a question, checks it, revises it and sends it."
+        description: "Drafts an answer to a question, checks its length, revises a short draft and sends the answer."
       spec:
         input:
           type: object
@@ -67,23 +67,30 @@ given:
         start: draft
         steps:
           draft:
-            kind: skill
+            kind: agent
+            description: Drafts an answer to the question.
             uses: answerer@^1
             with:
               question: "${ input.question }"
             next: check
           check:
-            kind: skill
-            uses: answerer@^1
-            with:
-              question: "${ input.question }"
-            next: revise
+            kind: branch
+            description: Sends a draft of 20 code points or more as it is, and has a shorter one revised.
+            cases:
+              - when: "${ size(steps.draft.output.answer) < 20 }"
+                next: revise
+            default: send
           revise:
-            kind: skill
+            kind: agent
+            description: Answers the question again, in full.
             uses: answerer@^1
             with:
               question: "${ input.question }"
             next: reply
+          send:
+            kind: end
+            output:
+              answer: "${ steps.draft.output.answer }"
           reply:
             kind: end
             output:
@@ -200,46 +207,48 @@ given:
   suite: path-match-substitution-and-reorder
   target: "1.0.0"
   dataset:
-    - id: escalated
+    - id: expects-escalation
       input:
         question: "Where is the reference laboratory?"
       metadata:
         expectedPath:
           - draft
-          - check
+          - escalate
           - revise
           - reply
+          - check
     - id: reordered
       input:
         question: "Where is the reference laboratory?"
       metadata:
         expectedPath:
-          - draft
           - check
+          - draft
+          - send
   observations:
-    escalated:
+    expects-escalation:
       output:
         answer: Here.
       path:
         - draft
-        - escalate
+        - check
         - revise
         - reply
-        - check
       toolCalls: []
       latency: 1000
       tokens:
-        input: 300
-        output: 100
+        input: 600
+        output: 200
       cost:
         amount: 2
         currency: EUR
     reordered:
       output:
-        answer: Here.
+        answer: "The reference laboratory is in Paris."
       path:
-        - check
         - draft
+        - check
+        - send
       toolCalls: []
       latency: 1000
       tokens:
@@ -250,22 +259,22 @@ given:
         currency: EUR
   answers:
     - metric: path-match-score
-      record: escalated
+      record: expects-escalation
       output:
         score: 0.6
     - metric: path-match-score
       record: reordered
       output:
-        score: 0
+        score: 0.333333
 expect:
   passed: false
   metrics:
     path-match-score:
-      score: "0.3"
+      score: "0.4666665"
       passed: false
   record:
     cases:
-      - id: escalated
+      - id: expects-escalation
         outcome: completed
         latency: 1000
         cost:
@@ -286,8 +295,8 @@ expect:
         scores:
           path-match-score:
             outcome: answered
-            score: "0"
+            score: "0.333333"
             output:
-              score: 0
+              score: 0.333333
     runs: 2
     failedRuns: 0

@@ -335,6 +335,109 @@ def test_a_given_that_does_not_hold_together_is_a_finding(
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
 
 
+PATHS = "eval-std-path-match-substitution-and-reorder"
+TRIAGE = "bench/processes/triage.yaml"
+
+
+def _steps_of(case: Json) -> Json:
+    return at(given(case), "manifests", TRIAGE, "spec", "steps")
+
+
+def _skill_step_calls_an_agent(case: Json) -> None:
+    at(_steps_of(case), "draft")["kind"] = "skill"
+
+
+def _step_calls_nothing(case: Json) -> None:
+    at(_steps_of(case), "revise")["uses"] = "rewriter@^1"
+
+
+def _step_outside_its_range(case: Json) -> None:
+    at(_steps_of(case), "revise")["uses"] = "answerer@^2"
+
+
+def _nested_step_calls_an_agent(case: Json) -> None:
+    """A step inside the body of a `map` is a step of the process as well."""
+    steps = _steps_of(case)
+    again = {**at(steps, "revise"), "kind": "skill", "next": "done"}
+    steps["revise"] = {
+        "kind": "map",
+        "items": "${ [input.question] }",
+        "as": "question",
+        "concurrency": 1,
+        "body": {
+            "start": "again",
+            "steps": {
+                "again": again,
+                "done": {"kind": "end", "output": {"answer": "${ steps.again.output.answer }"}},
+            },
+        },
+        "next": "reply",
+    }
+
+
+def _subprocess_with_a_wrong_step(case: Json) -> None:
+    """What a reference of the target leads to is checked as the target is."""
+    manifests = at(given(case), "manifests")
+    child = copy.deepcopy(at(manifests, TRIAGE))
+    at(child, "metadata")["name"] = "reviser"
+    at(child, "spec", "steps", "draft")["kind"] = "skill"
+    manifests["bench/processes/reviser.yaml"] = child
+    revise = at(_steps_of(case), "revise")
+    revise["kind"] = "subprocess"
+    revise["uses"] = "reviser@^1"
+
+
+def _path_through_no_step(case: Json) -> None:
+    path = at(given(case), "observations", "reordered")["path"]
+    assert isinstance(path, list)
+    path.insert(1, "escalate")
+
+
+@pytest.mark.parametrize(
+    ("seed", "fragment"),
+    [
+        (
+            _skill_step_calls_an_agent,
+            "the step 'draft' of the Process 'triage' 1.0.0 uses 'answerer@^1', which is no "
+            "Skill of the case, but an Agent (PGV016)",
+        ),
+        (_step_calls_nothing, "uses 'rewriter@^1', which is no Agent of the case (PGV015)"),
+        (_step_outside_its_range, "uses 'answerer@^2', which is no Agent of the case (PGV015)"),
+        (_nested_step_calls_an_agent, "the step 'again' of the Process 'triage' 1.0.0"),
+        (_subprocess_with_a_wrong_step, "the step 'draft' of the Process 'reviser' 1.0.0"),
+        (_path_through_no_step, "visits 'escalate', which is no step of the target"),
+    ],
+)
+def test_a_target_whose_references_or_path_do_not_hold_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A host runs only a target whose references resolve to manifests of the kinds their
+    places take (PGV015, PGV016), and a path holds only steps of the process (H-EVAL-2)."""
+    case = load(PATHS)
+    assert findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def _agent_with_a_missing_skill(case: Json) -> None:
+    agent = at(given(case), "manifests", "agents/ph-reader-1.1.0.yaml", "spec")
+    agent["skills"] = ["weigh-sample@^1"]
+
+
+def test_a_skill_of_an_agent_target_that_does_not_resolve_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    _agent_with_a_missing_skill(case)
+    found = findings(case, repository_schemas, repository_table)
+    fragment = "skill 0 of the Agent 'ph-reader' 1.1.0 uses 'weigh-sample@^1', which is no Skill"
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
 JUDGE = "eval-judge-call-failure-keeps-its-typed-error"
 
 

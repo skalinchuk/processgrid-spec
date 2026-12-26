@@ -29,7 +29,7 @@ arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
 
 import math
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
@@ -373,6 +373,85 @@ def _candidate(manifests: list[Json], kind: str, name: str, version: str) -> Jso
     return None
 
 
+# The kinds a reference of a step may resolve to, by the kind of the step; the skills of an
+# agent may be skills, agents or processes (docs/manifests/agent.md).
+_STEP_REFERENCES = {"skill": ("Skill",), "agent": ("Agent",), "subprocess": ("Process",)}
+_AGENT_SKILLS = ("Skill", "Agent", "Process")
+
+
+def _steps(graph: Json) -> Iterator[tuple[str, Json]]:
+    """Every step of a graph of a process, at any depth: in the body of a `map` and in the
+    branches of a `parallel` as well."""
+    for identifier, step in _obj(graph.get("steps")).items():
+        held = _obj(step)
+        yield identifier, held
+        if held.get("kind") == "map":
+            yield from _steps(_obj(held.get("body")))
+        elif held.get("kind") == "parallel":
+            for branch in _obj(held.get("branches")).values():
+                yield from _steps(_obj(branch))
+
+
+def _references_of(manifest: Json) -> Iterator[tuple[str, str, tuple[str, ...]]]:
+    """Every reference of a process or an agent: where, what it writes, and the kinds it may
+    resolve to."""
+    spec = _obj(manifest.get("spec"))
+    if manifest.get("kind") == "Process":
+        for identifier, step in _steps(spec):
+            kinds = _STEP_REFERENCES.get(str(step.get("kind")))
+            if kinds is not None:
+                yield f"the step {identifier!r}", str(step.get("uses")), kinds
+    elif manifest.get("kind") == "Agent":
+        for index, skill in enumerate(_list(spec.get("skills"))):
+            yield f"skill {index}", str(skill), _AGENT_SKILLS
+
+
+def _reference_problems(manifests: list[Json], candidate: Json) -> list[str]:
+    """Every reference of the target, and of what it leads to, that does not resolve among
+    the manifests of the case to a manifest of a kind its position takes (`PGV015`), or
+    names only one of another kind (`PGV016`): a host cannot run such a target."""
+    problems: list[str] = []
+    pending, seen = [candidate], {id(candidate)}
+    while pending:
+        manifest = pending.pop()
+        metadata = _obj(manifest.get("metadata"))
+        owner = f"{manifest.get('kind')} {metadata.get('name')!r} {metadata.get('version')}"
+        for where, written, kinds in _references_of(manifest):
+            found = [m for kind in kinds if (m := _resolve(manifests, kind, written)) is not None]
+            if found:
+                pending.extend(m for m in found if id(m) not in seen)
+                seen.update(id(m) for m in found)
+                continue
+            name = written.partition("@")[0]
+            others = sorted(
+                str(m.get("kind"))
+                for m in manifests
+                if _obj(m.get("metadata")).get("name") == name and m.get("kind") not in kinds
+            )
+            wanted = " or ".join(kinds)
+            article = "an" if others and others[0][0] in "AEIOU" else "a"
+            reason = f", but {article} {others[0]} (PGV016)" if others else " (PGV015)"
+            problems.append(
+                f"{where} of the {owner} uses {written!r}, which is no {wanted} of the case{reason}"
+            )
+    return problems
+
+
+def _path_problems(candidate: Json, observations: Json) -> list[str]:
+    """Every step identifier of an observed path that is not a step of the process (H-EVAL-2:
+    the path is made of the steps of the run's own events)."""
+    known = {identifier for identifier, _step in _steps(_obj(candidate.get("spec")))}
+    problems: list[str] = []
+    for record, observation in observations.items():
+        for step in _list(_obj(observation).get("path")):
+            if step not in known:
+                problems.append(
+                    f"the path of the run of {record!r} visits {step!r}, which is no step of "
+                    "the target"
+                )
+    return problems
+
+
 def _typed_problems(
     world: _World, candidate: Json, records: list[Json], observations: Json
 ) -> list[str]:
@@ -571,6 +650,9 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     candidate = _candidate(manifests, world.kind, world.name, str(given.get("target")))
     if candidate is not None:
         problems.extend(_typed_problems(world, candidate, records, observations))
+        problems.extend(_reference_problems(manifests, candidate))
+        if world.kind == "process":
+            problems.extend(_path_problems(candidate, observations))
     problems.extend(_judged_problems(suites[0], skills))
     problems.extend(_judge_problems(suites[0], environments[0], manifests))
     _baseline(world, given, manifests, problems)
