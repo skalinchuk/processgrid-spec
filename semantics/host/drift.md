@@ -61,7 +61,7 @@ The **drift gate** of an environment is the `drift` member of the `gates` of the
 
 The host MUST keep every event `drift.breached` it records with the digest of the version, and MUST NOT change it afterwards. A `state` trigger that names `drift-breached` fires for it ([H-TRIG-40](triggers.md#state)).
 
-**H-DRIFT-11. A breach acts only through triggers.** Recording a `drift.breached` MUST NOT move, set or remove a pointer of a channel, change the lifecycle state of the version, or be a result of a gate. A process reacts to a breach only through a `state` trigger that watches it, and what it does — a rollback, an abort of a canary, a message to a person — is a request it makes like any other.
+**H-DRIFT-11. A breach acts only through triggers.** Recording a `drift.breached` MUST NOT move, set or remove a pointer of a channel, change the lifecycle state of the version, or be a result of a gate. A process reacts to a breach only through a `state` trigger that watches it, and what it does — a rollback, an abort of a canary, a message to a person — is a request it makes like any other. A `state` trigger names a process and fires only for the breaches of the versions of that process ([H-TRIG-40](triggers.md#state)), so a breach of a version of an agent is recorded and kept like any other, but no trigger fires for it and nothing reacts to it; whether a `state` trigger should name an agent is an unresolved question of [RFC 0013](../../rfcs/0013-drift-breach.md#unresolved-questions).
 
 ## Rules no case shows
 

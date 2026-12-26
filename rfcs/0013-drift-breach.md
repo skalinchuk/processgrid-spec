@@ -104,7 +104,7 @@ A drift metric scores live runs from their histories, with their inputs and outp
 
 ## Unresolved questions
 
-- **Agents in `state` triggers.** A `state` trigger names a process, so a breach of an agent's version cannot be watched yet. Whether `state` should name an agent as well is open.
+- **Agents in `state` triggers.** A `state` trigger names a process, so a breach of an agent's version cannot be watched yet: the host records and keeps it, but no trigger fires for it and nothing reacts to it, as `H-DRIFT-11` says. Whether `state` should name an agent as well is open.
 - **Sampling for costly metrics.** Scoring every live run by a model-judged metric can be expensive. Whether a drift gate should give a sampling rate, fixed by the identifier of a run as the assignment to a canary is, is left to a later RFC.
 - **Reading events through the control API.** No operation lists the events `drift.breached` a host keeps. Whether the control API should, is open.
 - **Distribution measures.** Measures of how inputs or outputs are distributed, such as a population stability index, are not drift in the sense of this RFC. Whether a policy should give a threshold for one is open.

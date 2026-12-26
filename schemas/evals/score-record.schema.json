@@ -267,7 +267,7 @@
       "minItems": 1
     },
     "latencies": {
-      "description": "The latencies of the cases at the percentiles a latency budget can limit, each by the nearest-rank definition and written in milliseconds: the same members as the latency that a result of the performance gate holds.",
+      "description": "The latencies of the cases at the percentiles a latency budget can limit, each by the nearest-rank definition and written in milliseconds: the same members, `p50` to `p99`, as the latency that a result of the performance gate holds, which writes each value as any duration.",
       "type": "object",
       "properties": {
         "p50": {
