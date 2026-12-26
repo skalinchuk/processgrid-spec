@@ -147,6 +147,106 @@ def test_the_edit_distance_and_the_similarity() -> None:
             observation(),
             0,
         ),
+        # Every reference at a schema position must resolve, used by this output or not.
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "type": "object",
+                        "properties": {"optional": {"$ref": "#/$defs/missing"}},
+                    }
+                }
+            },
+            observation(),
+            0,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"anyOf": [{"type": "object"}, {"$ref": "#nowhere"}]}}},
+            observation(),
+            0,
+        ),
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "$defs": {"answer": {"type": "string"}},
+                        "properties": {"answer": {"$ref": "#/$defs/answer"}},
+                    }
+                }
+            },
+            observation(),
+            1,
+        ),
+        # A reference to itself resolves; the walk does not follow it into a loop.
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "$defs": {"node": {"properties": {"next": {"$ref": "#/$defs/node"}}}},
+                        "$ref": "#/$defs/node",
+                    }
+                }
+            },
+            observation(),
+            1,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"$defs": {"s": {"$anchor": "s"}}, "$ref": "#s"}}},
+            observation(),
+            1,
+        ),
+        # A boolean schema holds no reference; one inside an embedded resource resolves there.
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "items": True,
+                        "$defs": {"inner": {"$id": "inner.json", "$ref": "#/$defs/leaf"}},
+                    }
+                }
+            },
+            observation(),
+            0,
+        ),
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "items": True,
+                        "$defs": {
+                            "inner": {
+                                "$id": "inner.json",
+                                "$defs": {"leaf": {}},
+                                "$ref": "#/$defs/leaf",
+                            }
+                        },
+                    }
+                }
+            },
+            observation(),
+            1,
+        ),
+        # A reference that resolves to a value that is not a schema.
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"required": ["answer"], "$ref": "#/required/0"}}},
+            observation(),
+            0,
+        ),
+        # `examples` and `const` hold values, not schemas: a `$ref` there is data.
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "object", "examples": [{"$ref": "#/x"}]}}},
+            observation(),
+            1,
+        ),
         ("schema-validity", {"metadata": {"outputSchema": {}}}, failed(), 0),
         ("schema-validity", {}, observation(), 0),
         (

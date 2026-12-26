@@ -9,15 +9,18 @@ definitions, with exact rational arithmetic, and loads the skills of the library
 case can be compared with them.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 from jsonschema import FormatChecker
-from referencing import Registry
+from referencing import Registry, Resource
+from referencing._core import Resolver
 from referencing.exceptions import Unresolvable
+from referencing.jsonschema import DRAFT202012, Schema, SchemaRegistry
 
 from pgspec.api import schema_problems
 from pgspec.config import LIBRARY_ROOT, YAML_SUFFIXES
@@ -119,9 +122,47 @@ def _text(value: JsonValue) -> str | None:
         return None
 
 
+def _references_resolve(schema: dict[str, JsonValue]) -> bool:
+    """Whether every reference at a schema position resolves to a schema inside ``schema``.
+
+    The walk visits the places the dialect reads as schemas (`properties`, `items`, `$defs`
+    and the others), not values such as `const` or `enum`. Every `$ref` and `$dynamicRef`
+    met is looked up against the schema alone, whether or not validating an output would
+    follow it. A reference is looked up and never followed, and a schema of the data is a
+    tree (a document holds no node that contains itself), so a cycle of references, such as
+    a recursive definition, cannot make the walk loop.
+    """
+    root: Resource[Schema] = Resource.from_contents(
+        normalise_schema(schema), default_specification=DRAFT202012
+    )
+    base = root.id() or ""
+    registry: SchemaRegistry = Registry[Schema]().with_resource(base, root).crawl()
+
+    def walk(contents: Schema, outer: Resolver[Schema]) -> bool:
+        if not isinstance(contents, Mapping):
+            return True  # a boolean schema holds no reference
+        resource = DRAFT202012.create_resource(contents)
+        inner = outer.in_subresource(resource)
+        for keyword in ("$ref", "$dynamicRef"):
+            if keyword not in contents:
+                continue
+            try:
+                # A string: the meta-schema has checked the schema before.
+                target: object = inner.lookup(str(contents[keyword])).contents
+            except (Unresolvable, ValueError):
+                return False
+            if not isinstance(target, bool) and schema_problems(cast("JsonValue", target)):
+                return False
+        return all(walk(sub.contents, inner) for sub in resource.subresources())
+
+    return walk(root.contents, registry.resolver(base))
+
+
 def _valid(schema: JsonValue, instance: JsonValue) -> bool:
     """Whether ``instance`` is valid against a schema that stands alone."""
     if not isinstance(schema, dict) or schema_problems(schema):
+        return False
+    if not _references_resolve(schema):
         return False
     validator = ExactValidator(
         normalise_schema(schema),

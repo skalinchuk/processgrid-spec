@@ -6765,6 +6765,7 @@
       "eval-std-path-match-empty-paths",
       "eval-std-path-match-same-and-shorter-path",
       "eval-std-path-match-substitution-and-reorder",
+      "eval-std-schema-validity-every-reference-resolves",
       "eval-std-schema-validity-failed-run",
       "eval-std-schema-validity-missing-or-broken-schema",
       "eval-std-schema-validity-valid-and-invalid",

@@ -55,7 +55,8 @@ Whether the output is valid against a JSON Schema the record gives.
 
 - **Reads** `observation.output` and the parameter `outputSchema` of `case.metadata`: a JSON Schema 2020-12 that stands alone, as an object.
 - **Normalisation** none. The schema is applied as JSON Schema 2020-12 with exact numbers: a reference resolves only to a place inside the schema, and `format` is asserted for the values the type profile [asserts](../../docs/conventions.md#keywords) and is an annotation otherwise.
-- **Value** 1 when the output is valid against the schema; 0 when it is not, when the run failed, when the record gives no `outputSchema`, and when `outputSchema` is not a valid JSON Schema 2020-12 object or has a reference that does not resolve inside it.
+- **References** before the output is looked at, every `$ref` and `$dynamicRef` at a place the dialect reads as a schema — under `properties`, `items`, `$defs`, `anyOf` and the other keywords that hold schemas, but not inside a value such as `const`, `enum`, `default` or `examples` — is resolved against the schema alone, and must name a place inside it that holds a JSON Schema 2020-12. This holds for every reference, whether or not validating this output would follow it: a reference under a property the output omits, or in a branch of `anyOf` the output does not need, counts as much as one the output reaches. A reference that leads back to a place enclosing it, such as a recursive definition, resolves; the check looks each reference up once and does not follow it.
+- **Value** 1 when every reference resolves and the output is valid against the schema; 0 when the output is not valid, when the run failed, when the record gives no `outputSchema`, and when `outputSchema` is not a valid JSON Schema 2020-12 object or has a reference that does not resolve inside it.
 
 ## `tool-correctness`
 
