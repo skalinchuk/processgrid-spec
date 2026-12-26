@@ -91,9 +91,12 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.cases >= 12
     assert report.records > 0
     assert report.answers > 0
-    assert report.rules == 15 + 13
-    assert report.cited == 12 + 3
+    assert report.rules == 15 + 13 + 11
+    assert report.cited == 12 + 3 + 9
     assert report.analyses >= 8
+    assert report.timelines >= 10
+    assert report.windows > report.timelines
+    assert report.breaches > 0
 
 
 def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) -> None:
@@ -101,12 +104,16 @@ def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) 
     last = capsys.readouterr().out.strip().splitlines()[-1]
     assert last.startswith("pgspec evals: 0 findings; ")
     assert " eval cases, " in last
-    assert " rules of evaluation and of canaries cited" in last
+    assert " timelines of drift with " in last
+    assert " rules of evaluation, of canaries and of drift cited" in last
 
 
 def test_the_rules_of_evaluation_are_read_from_the_chapters() -> None:
     rollouts = {f"H-ROLL-{n}" for n in range(1, 14)}
-    assert evaluation_rules(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == RULES | rollouts
+    drift = {f"H-DRIFT-{n}" for n in range(1, 12)}
+    assert evaluation_rules(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == (
+        RULES | rollouts | drift
+    )
 
 
 # ------------------------------------------------------------------ the arithmetic
@@ -344,6 +351,10 @@ def test_a_suite_without_eval_cases_is_a_finding(
         (["H-TRIG-1"], ["PGC017 /rules the case cites no rule", "PGC017 /rules/0 H-TRIG-1"]),
         (["H-EVAL-7", "H-EVAL-99"], ["PGC017 /rules/1 H-EVAL-99 is no rule of evaluation"]),
         (
+            ["H-EVAL-7", "H-DRIFT-9"],
+            ["PGC017 /rules/1 H-DRIFT-9 is a rule of drift, but the case gives no timeline"],
+        ),
+        (
             ["H-EVAL-7", "H-ROLL-7"],
             ["PGC017 /rules/1 H-ROLL-7 is a rule of canaries, but the case analyses no canary"],
         ),
@@ -377,7 +388,10 @@ def test_chapters_without_rules_of_evaluation_are_a_finding(
         rendered
     )
     assert report.rules == len(evaluation_rules(root, list_files(root)))
-    assert all(rule.startswith("H-ROLL-") for rule in evaluation_rules(root, list_files(root)))
+    assert all(
+        rule.startswith(("H-ROLL-", "H-DRIFT-"))
+        for rule in evaluation_rules(root, list_files(root))
+    )
 
 
 # ------------------------------------------------------------------ PGC018

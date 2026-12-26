@@ -1837,7 +1837,7 @@
       "additionalProperties": false
     },
     "evalGiven": {
-      "description": "The input of an eval case: the suite, the version of its target and the environment it runs in, the dataset, the observation of the run of every record and the answer of every call of a metric's skill, and, with a baseline, the scores of the baseline version.",
+      "description": "The input of an eval case: the suite, the version of its target and the environment it runs in, the dataset, the observation of the run of every record and the answer of every call of a metric's skill, and, with a baseline, the scores of the baseline version, and, for drift, the timeline of the live runs of the version.",
       "type": "object",
       "properties": {
         "manifests": {
@@ -1909,6 +1909,9 @@
             "channel"
           ],
           "additionalProperties": false
+        },
+        "timeline": {
+          "$ref": "#/$defs/evalTimeline"
         }
       },
       "required": [
@@ -2041,10 +2044,110 @@
             "abort",
             "wait"
           ]
+        },
+        "breaches": {
+          "description": "With `given.timeline`, and only then: the events `drift.breached` the host records up to `until`, in the order of the ends of their windows, each by the members a case compares; an empty list when it records none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalBreach"
+          }
         }
       },
       "required": [
         "passed",
+        "metrics"
+      ],
+      "additionalProperties": false
+    },
+    "evalTimeline": {
+      "description": "Present when the case watches the version `target` for drift (semantics/host/drift.md): the run of the suite that the rest of `given` describes is the latest evaluation of the version in the environment, whose score record, when it passes, is the release baseline; the timeline gives when the watch began, the time up to which the host runs, and the live runs of the version that ended, each with the score every drift metric gave it. The policy that applies to the environment has a drift gate whose `suite` is the suite of the case, and the version is the version or the canary version of a channel of the environment.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "When the version became watched: the first window begins.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        },
+        "until": {
+          "description": "The time of the clock of the host when the case ends: the windows that end at or before it are analysed, and no other. It is later than `from`.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        },
+        "runs": {
+          "description": "The live runs of the version, each with the time of its final event and its scores. Their order is of no account.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalTimelineRun"
+          }
+        }
+      },
+      "required": [
+        "from",
+        "until",
+        "runs"
+      ],
+      "additionalProperties": false
+    },
+    "evalTimelineRun": {
+      "description": "One live run of the watched version: its identifier, when it ended, and the score each drift metric gave it.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "description": "The identifier of the run, unique in the timeline.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/runId"
+        },
+        "at": {
+          "description": "The `time` of the final event of the run, `run.completed`.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        },
+        "scores": {
+          "description": "The score of the run for every drift metric and no other, by the name of the metric: the `score` of the output the metric's skill answered with for the run, which a runner gives the host as the output `{\"score\": s}`. It is the number the skill answered, so it is written as a decimal, never as a fraction.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a drift metric.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/common/exact-score.schema.json"
+          }
+        }
+      },
+      "required": [
+        "run",
+        "at",
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "evalBreach": {
+      "description": "One expected event `drift.breached`, by the members that depend neither on digests nor on the time it was recorded: its window, which is compared as two instants, the number of its runs and the drift of every drift metric.",
+      "type": "object",
+      "properties": {
+        "window": {
+          "$ref": "../schemas/semantics/host-event.schema.json#/$defs/window"
+        },
+        "runs": {
+          "description": "The number of the runs of the window.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "metrics": {
+          "description": "Every drift metric, by its name, with its score over the window, its release baseline, its drift and whether it breached.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a drift metric.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "maxLength": 63
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/semantics/host-event.schema.json#/$defs/metric"
+          }
+        }
+      },
+      "required": [
+        "window",
+        "runs",
         "metrics"
       ],
       "additionalProperties": false

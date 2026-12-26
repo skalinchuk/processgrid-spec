@@ -25,6 +25,7 @@ An RFC is not normative. Once an RFC is accepted, the specification is changed a
 | [0010](0010-host-rules.md) | The run-time rules of a host | accepted |
 | [0011](0011-evaluation.md) | Evaluation rules and the eval case type | proposed |
 | [0012](0012-canary-and-shadow.md) | Percentage canaries and shadow runs | proposed |
+| [0013](0013-drift-breach.md) | The drift-breach event | proposed |
 
 The `Status` line of each RFC is authoritative; this index follows it.
 

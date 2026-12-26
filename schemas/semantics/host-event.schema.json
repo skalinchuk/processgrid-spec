@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processgrid.ai/spec/schemas/semantics/host-event.schema.json",
+  "title": "Host event",
+  "description": "An event that a host records about a version in an environment, outside the history of any run. The member `type` names the event; the one event of this kind is `drift.breached`, recorded when the live runs of a watched version fall further below its release baseline than the drift gate of the policy allows. Explained in semantics/host/drift.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the event.",
+      "const": "drift.breached"
+    },
+    "time": {
+      "description": "When the host recorded the event: at or after the end of the window it is about.",
+      "$ref": "../common/run.schema.json#/$defs/timestamp"
+    },
+    "environment": {
+      "description": "The `metadata.name` of the environment whose live runs drifted.",
+      "$ref": "../common/name.schema.json"
+    },
+    "target": {
+      "description": "The watched version: the kind and the name of the process or the agent, the version and its digest.",
+      "$ref": "../evals/score-record.schema.json#/$defs/target"
+    },
+    "suite": {
+      "description": "The drift suite whose metrics scored the runs, by its name and its digest.",
+      "$ref": "../evals/score-record.schema.json#/$defs/suite"
+    },
+    "policy": {
+      "description": "The `metadata.name` of the policy whose drift gate gave the suite, the metrics and the thresholds.",
+      "$ref": "../common/name.schema.json"
+    },
+    "window": {
+      "$ref": "#/$defs/window"
+    },
+    "runs": {
+      "description": "The number of live runs of the window, every one of which the drift metrics scored. It is at least the `minRuns` of the drift gate.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxDrift": {
+      "description": "The `maxDrift` of the drift gate when the window began, as an exact score.",
+      "$ref": "../common/exact-score.schema.json"
+    },
+    "metrics": {
+      "description": "Every metric of the drift gate, by its name, with its score over the window, its release baseline and its drift: never empty, because the gate lists at least one metric, and at least one of them breached.",
+      "type": "object",
+      "propertyNames": {
+        "description": "The name of a metric of the drift gate.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 63
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/metric"
+      }
+    }
+  },
+  "required": [
+    "type",
+    "time",
+    "environment",
+    "target",
+    "suite",
+    "policy",
+    "window",
+    "runs",
+    "maxDrift",
+    "metrics"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "window": {
+      "description": "The window whose live runs were scored: the runs whose final event has a `time` at or after `start` and before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "When the window began.",
+          "$ref": "../common/run.schema.json#/$defs/timestamp"
+        },
+        "end": {
+          "description": "When the window ended, the `window` of the drift gate after `start`.",
+          "$ref": "../common/run.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "description": "The drift of one metric in one window, every value an exact score.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "description": "The aggregate of the metric over the scores of the runs of the window.",
+          "$ref": "../common/exact-score.schema.json"
+        },
+        "baseline": {
+          "description": "The release baseline of the metric: its score in the latest passing score record of the version by the drift suite in the environment.",
+          "$ref": "../common/exact-score.schema.json"
+        },
+        "drift": {
+          "description": "How far `score` lies below `baseline`: their difference when `score` is lower, and 0 otherwise.",
+          "$ref": "../common/exact-score.schema.json"
+        },
+        "breached": {
+          "description": "Whether `drift` is greater than `maxDrift`. A drift of exactly `maxDrift` does not breach.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "score",
+        "baseline",
+        "drift",
+        "breached"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

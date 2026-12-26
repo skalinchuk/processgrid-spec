@@ -1,0 +1,258 @@
+formatVersion: 1
+id: eval-drift-each-metric-by-its-own-aggregate
+type: eval
+title: "Each drift metric is aggregated as its suite says, and one breaching metric is a breach"
+description: "The drift gate lists two metrics: `reading-plausible`, aggregated by `mean`, and `reading-in-range`, aggregated by `min`, both with the release baseline 0.9. In the window of 2 March the runs score 0.9, 0.9 and 0.88 for `reading-plausible`, a mean of 2.68/3 = 67/75 and a drift of 0.9 − 67/75 = 1/150, which holds; and 0.9, 0.9 and 0.8 for `reading-in-range`, a minimum of 0.8 and a drift of 0.1, which breaches (H-EVAL-7, H-DRIFT-5, H-DRIFT-6). One metric is enough: the window is `breached` and the event holds both metrics, each with whether it breached (H-DRIFT-7, H-DRIFT-10)."
+tags:
+  - evaluation
+  - drift
+rules:
+  - H-EVAL-7
+  - H-EVAL-13
+  - H-DRIFT-1
+  - H-DRIFT-2
+  - H-DRIFT-4
+  - H-DRIFT-5
+  - H-DRIFT-6
+  - H-DRIFT-7
+  - H-DRIFT-9
+  - H-DRIFT-10
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: plausible-reading@^1
+            threshold: 0.8
+          reading-in-range:
+            class: deterministic
+            uses: in-range-reading@^1
+            threshold: 0.5
+            aggregate: min
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/plausible-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial is a plausible pH, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    skills/in-range-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: in-range-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial lies within the range the instrument can read, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: in_range_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.1.0"
+    policies/prod-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-drift
+      spec:
+        environments:
+          - prod
+        gates:
+          evaluation:
+            suites:
+              - ph-live
+          drift:
+            suite: ph-live
+            metrics:
+              - reading-plausible
+              - reading-in-range
+            window: "1d"
+            minRuns: 2
+            maxDrift: 0.05
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+    - id: vial-2
+      input: {}
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: 0.9
+    - metric: reading-in-range
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-in-range
+      record: vial-2
+      output:
+        score: 0.9
+  timeline:
+    from: "2026-03-02T00:00:00Z"
+    until: "2026-03-03T00:00:00Z"
+    runs:
+      - run: run-0001
+        at: "2026-03-02T03:00:00Z"
+        scores:
+          reading-plausible: "0.9"
+          reading-in-range: "0.9"
+      - run: run-0002
+        at: "2026-03-02T09:00:00Z"
+        scores:
+          reading-plausible: "0.9"
+          reading-in-range: "0.9"
+      - run: run-0003
+        at: "2026-03-02T15:00:00Z"
+        scores:
+          reading-plausible: "0.88"
+          reading-in-range: "0.8"
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.9"
+      passed: true
+    reading-in-range:
+      score: "0.9"
+      passed: true
+  breaches:
+    - window:
+        start: "2026-03-02T00:00:00Z"
+        end: "2026-03-03T00:00:00Z"
+      runs: 3
+      metrics:
+        reading-plausible:
+          score: "67/75"
+          baseline: "0.9"
+          drift: "1/150"
+          breached: false
+        reading-in-range:
+          score: "0.8"
+          baseline: "0.9"
+          drift: "0.1"
+          breached: true

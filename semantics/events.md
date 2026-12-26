@@ -311,6 +311,8 @@ A trigger of the type `state` ([`state`](../docs/manifests/trigger.md#state)) na
 
 The steps that a `steps` filter of the trigger names are matched by the step identifier of the activation's last frame ([E-ID-4](#identifiers)).
 
+The lifecycle event `drift-breached` is not in this table: it occurs with no event of a history, but when a host records the event [`drift.breached`](host/drift.md#the-event) about a version, which lies outside every history and has its own schema, [`host-event.schema.json`](../schemas/semantics/host-event.schema.json).
+
 ## Shared values
 
 These values are defined in the `$defs` of [`schemas/common/run.schema.json`](../schemas/common/run.schema.json), whose root is the identifier of a run; the schemas of events and of commands refer to them there.

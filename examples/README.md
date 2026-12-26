@@ -55,6 +55,7 @@ Example documents for each schema: manifests, and documents of the other formats
 | `model-provider-configuration` | [`schemas/common/model-provider-configuration.schema.json`](../schemas/common/model-provider-configuration.schema.json) | [valid](valid/model-provider-configuration), [invalid](invalid/model-provider-configuration) |
 | `event` | [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json) | [valid](valid/event), [invalid](invalid/event) |
 | `command` | [`schemas/semantics/command.schema.json`](../schemas/semantics/command.schema.json) | [valid](valid/command), [invalid](invalid/command) |
+| `host-event` | [`schemas/semantics/host-event.schema.json`](../schemas/semantics/host-event.schema.json) | [valid](valid/host-event), [invalid](invalid/host-event) |
 | `run` | [`schemas/common/run.schema.json`](../schemas/common/run.schema.json) | [valid](valid/run), [invalid](invalid/run) |
 | `environment` | [`schemas/environment.schema.json`](../schemas/environment.schema.json) | [valid](valid/environment), [invalid](invalid/environment) |
 | `package` | [`schemas/package.schema.json`](../schemas/package.schema.json) | [valid](valid/package), [invalid](invalid/package) |

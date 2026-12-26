@@ -228,13 +228,15 @@ def host_rule_problems(
     return problems
 
 
-# The rules of evaluation are cited by eval cases; the rules of canaries and shadow runs by
-# http, eval or decide cases, as each shows the assignment, the analysis or the suppression;
-# every other rule of the host by http cases.
+# The rules of evaluation and of drift are cited by eval cases; the rules of canaries and
+# shadow runs by http, eval or decide cases, as each shows the assignment, the analysis or the
+# suppression; every other rule of the host by http cases.
 EVALUATION_PREFIX = "H-EVAL-"
 ROLLOUT_PREFIX = "H-ROLL-"
+DRIFT_PREFIX = "H-DRIFT-"
 _CITING_TYPES: dict[str, tuple[str, ...]] = {
     EVALUATION_PREFIX: ("eval",),
+    DRIFT_PREFIX: ("eval",),
     ROLLOUT_PREFIX: ("http", "eval", "decide"),
 }
 _DEFAULT_CITING_TYPES = ("http",)
@@ -269,9 +271,9 @@ def http_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
 def host_citations(cases: list[SuiteCase]) -> dict[str, list[str]]:
     """Map every rule of the host to the cases of its types that cite it.
 
-    A rule of evaluation counts as cited by an eval case, a rule of canaries and shadow runs
-    by an http, an eval or a decide case, and every other rule of the host by an http case;
-    a citation by a case of another type does not count.
+    A rule of evaluation or of drift counts as cited by an eval case, a rule of canaries and
+    shadow runs by an http, an eval or a decide case, and every other rule of the host by an
+    http case; a citation by a case of another type does not count.
     """
     citing: dict[str, list[str]] = {}
     for case in cases:
@@ -291,7 +293,8 @@ def host_rules_section(
         "## Host rules",
         "",
         "Every numbered rule of [the host](../semantics/README.md#rule-identifiers), with the "
-        "cases that cite it in their `rules` — eval cases for the rules of evaluation, http, "
+        "cases that cite it in their `rules` — eval cases for the rules of evaluation and of "
+        "drift, http, "
         "eval or decide cases for the rules of canaries and shadow runs, http cases for the "
         "others — or, for a rule that no case can show, the reason its chapter "
         "gives. `pgspec generate` fails when a "

@@ -2,7 +2,7 @@
 
 When a host fires a trigger, and what run the firing starts. A **host** is the program that runs an engine as a service ([The control API](../../api/README.md)); it holds the triggers of each environment, watches their sources, and starts runs through the engine. The members of each trigger type, its context and its static rules are in [Trigger](../../docs/manifests/trigger.md); this chapter says what a host does with them at run time.
 
-This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. The rules were proposed in [RFC 0010](../../rfcs/0010-host-rules.md). Every rule binds a host.
+This chapter is normative. The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. The rules were proposed in [RFC 0010](../../rfcs/0010-host-rules.md), except H-TRIG-40, proposed in [RFC 0013](../../rfcs/0013-drift-breach.md). Every rule binds a host.
 
 ## Contents
 
@@ -166,6 +166,8 @@ A poll whose skill completes is **successful**; its value is the output of the s
 
 **H-TRIG-35. Lifecycle events.** A trigger of the type `state` MUST fire once for each occurrence of a lifecycle event it names, as [Lifecycle events of state triggers](../events.md#lifecycle-events-of-state-triggers) defines it, in the history of a run of its `process`, in any version, that executes in the environment that holds the trigger. With `steps`, an event of a step or a task fires it only when it is of one of the steps it names.
 
+**H-TRIG-40. Drift breaches.** A trigger of the type `state` that names `drift-breached` MUST fire once for each event `drift.breached` ([H-DRIFT-9](drift.md#the-event)) that the host records for a version of its `process` in the environment that holds the trigger, with the context `{"event": "drift-breached", "drift": d}`, where *d* is the event as the host recorded it, and at no other time. `steps` does not apply to it.
+
 ## `manual`
 
 **H-TRIG-36. Who may start it.** A trigger of the type `manual` fires when a person submits the form the host generates from the input type of the target process. The host MUST start the run only when the person is listed in `allowed`, directly as `user:<id>` or through a `group:<id>` they belong to, or, without `allowed`, when the environment permits them to start runs of the process; and only when the answer has the input type of the process. Otherwise it MUST start no run.
@@ -204,3 +206,4 @@ The conformance suite tests a host with cases of the type [`http`](../../conform
 | `H-TRIG-35` | The run that a lifecycle event starts begins after the response to the request that caused the event, at a moment for which no later request of a case can wait. |
 | `H-TRIG-36` | The form of a manual trigger is not an operation of the control API. |
 | `H-TRIG-37` | When a declared trigger type fires is decided by its package, not by a request. |
+| `H-TRIG-40` | A host records a drift breach of its own accord at the end of a window of its clock, which no request drives. |
