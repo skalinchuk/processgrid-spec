@@ -1,0 +1,275 @@
+formatVersion: 1
+id: eval-drift-failed-or-invalid-answers-score-zero
+type: eval
+title: A failed call and an answer without its required explanation score 0 in a timeline
+description: "The model-judged drift metric requires an `explanation`. In the window of 3 March the call of the judge for `run-0004` fails with `unavailable`, which scores 0 (H-EVAL-4), so the mean of 0.9 and 0 is 0.45, a drift of 0.45: the window breaches and the host records `drift.breached` (H-DRIFT-5, H-DRIFT-6, H-DRIFT-9). The window of 4 March holds at 0.9. In the window of 5 March the judge answers `run-0008` with the score 0.95 and no explanation: the output is not valid against the output type of the skill, so it is `output-invalid` and scores 0 and is not repaired (H-EVAL-4, H-EVAL-5); the mean 0.45 breaches again after a window that held, so the host records a second event."
+tags:
+  - evaluation
+  - drift
+  - judge
+rules:
+  - H-EVAL-4
+  - H-EVAL-5
+  - H-DRIFT-1
+  - H-DRIFT-2
+  - H-DRIFT-4
+  - H-DRIFT-5
+  - H-DRIFT-6
+  - H-DRIFT-7
+  - H-DRIFT-9
+  - H-DRIFT-10
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+        judge:
+          connection: judge
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+          judge:
+            connection: judge-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.1.0"
+    policies/prod-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-drift
+      spec:
+        environments:
+          - prod
+        gates:
+          evaluation:
+            suites:
+              - ph-live
+          drift:
+            suite: ph-live
+            metrics:
+              - reading-plausible
+            window: "1d"
+            minRuns: 2
+            maxDrift: 0.05
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: "1.0.0"
+      spec:
+        description: "Asks a model whether a reading of a vial is a plausible pH, and why, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+            explanation:
+              type: string
+          required:
+            - score
+            - explanation
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: "Is the reading of the vial plausible? Answer with a score from 0 to 1 and explain it."
+    connections/judge-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: judge-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-large-2026-01-15
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+    - id: vial-2
+      input: {}
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 0.9
+        explanation: A pH of 6.5 is plausible for the buffer.
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: 0.9
+        explanation: A pH of 6.5 is plausible for the buffer.
+  timeline:
+    from: "2026-03-02T00:00:00Z"
+    until: "2026-03-06T00:00:00Z"
+    runs:
+      - run: run-0001
+        at: "2026-03-02T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+              explanation: The reading is plausible.
+      - run: run-0002
+        at: "2026-03-02T15:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+              explanation: The reading is plausible.
+      - run: run-0003
+        at: "2026-03-03T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+              explanation: The reading is plausible.
+      - run: run-0004
+        at: "2026-03-03T15:00:00Z"
+        answers:
+          reading-plausible:
+            error:
+              type: unavailable
+      - run: run-0005
+        at: "2026-03-04T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+              explanation: The reading is plausible.
+      - run: run-0006
+        at: "2026-03-04T15:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+              explanation: The reading is plausible.
+      - run: run-0007
+        at: "2026-03-05T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+              explanation: The reading is plausible.
+      - run: run-0008
+        at: "2026-03-05T15:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.95
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.9"
+      passed: true
+  breaches:
+    - window:
+        start: "2026-03-03T00:00:00Z"
+        end: "2026-03-04T00:00:00Z"
+      runs: 2
+      metrics:
+        reading-plausible:
+          score: "0.45"
+          baseline: "0.9"
+          drift: "0.45"
+          breached: true
+    - window:
+        start: "2026-03-05T00:00:00Z"
+        end: "2026-03-06T00:00:00Z"
+      runs: 2
+      metrics:
+        reading-plausible:
+          score: "0.45"
+          baseline: "0.9"
+          drift: "0.45"
+          breached: true

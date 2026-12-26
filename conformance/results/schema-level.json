@@ -822,6 +822,11 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-drift-failed-or-invalid-answers-score-zero",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-drift-fall-beyond-max-drift-breaches",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -838,6 +843,11 @@
     },
     {
       "id": "eval-drift-held-window-ends-a-breach",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-drift-judge-answers-are-read-whole",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -6940,10 +6950,10 @@
     }
   ],
   "totals": {
-    "cases": 1405,
+    "cases": 1407,
     "pass": 93,
     "fail": 0,
-    "skip": 1312,
+    "skip": 1314,
     "error": 0
   }
 }

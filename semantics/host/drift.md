@@ -65,7 +65,7 @@ The host MUST keep every event `drift.breached` it records with the digest of th
 
 ## Rules no case shows
 
-An [`eval` case](../../conformance/README.md#eval) with a timeline gives the passing or failing score record of the version, when its watch began, the live runs that ended with the time of each and the score each drift metric gave it, and expects the events `drift.breached` the host records up to a time it gives. The rules below are about what lies outside that, and are listed with the reason; every other rule of this chapter is cited by an eval case.
+An [`eval` case](../../conformance/README.md#eval) with a timeline gives the passing or failing score record of the version, when its watch began, the live runs that ended with the time of each and the answer each drift metric gave it, and expects the events `drift.breached` the host records up to a time it gives. The rules below are about what lies outside that, and are listed with the reason; every other rule of this chapter is cited by an eval case.
 
 <!-- engine-tested -->
 | Rule | Why no case shows it |

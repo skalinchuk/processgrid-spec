@@ -291,7 +291,7 @@ def _run_twice(case: Json) -> None:
 
 
 def _run_without_a_metric(case: Json) -> None:
-    del at(case, "given", "timeline", "runs", 0, "scores")["reading-plausible"]
+    del at(case, "given", "timeline", "runs", 0, "answers")["reading-plausible"]
 
 
 def _run_before_the_watch(case: Json) -> None:
@@ -302,9 +302,14 @@ def _run_at_until(case: Json) -> None:
     at(case, "given", "timeline", "runs", 0)["at"] = "2026-03-05T00:00:00Z"
 
 
-def _score_the_skill_cannot_give(case: Json) -> None:
-    skill = at(case, "given", "manifests", "skills/plausible-reading.yaml", "spec", "output")
-    at(skill, "properties", "score")["maximum"] = Decimal("0.5")
+def _answer_with_output_and_error(case: Json) -> None:
+    answer = at(case, "given", "timeline", "runs", 0, "answers", "reading-plausible")
+    answer["error"] = {"type": "unavailable"}
+
+
+def _answer_with_neither(case: Json) -> None:
+    answer = at(case, "given", "timeline", "runs", 0, "answers", "reading-plausible")
+    del answer["output"]
 
 
 def _canary_run_of_the_version(case: Json) -> None:
@@ -325,7 +330,8 @@ SEEDS_016 = [
     (BEYOND, _run_without_a_metric, "does not give exactly the drift metrics"),
     (BEYOND, _run_before_the_watch, "ended at 2026-03-01T23:59:59Z, outside the watch"),
     (BEYOND, _run_at_until, "ended at 2026-03-05T00:00:00Z, outside the watch"),
-    (BEYOND, _score_the_skill_cannot_give, "cannot answer run 0 of the timeline"),
+    (BEYOND, _answer_with_output_and_error, "has not exactly one of `output` and `error`"),
+    (BEYOND, _answer_with_neither, "has not exactly one of `output` and `error`"),
     (
         CANARY,
         _canary_run_of_the_version,
@@ -383,21 +389,46 @@ def test_a_rule_of_drift_without_a_timeline_is_a_finding(
     assert all("is a rule of drift, but the case gives no timeline" in line for line in found)
 
 
-@pytest.mark.parametrize(
-    ("text", "fragment"),
-    [
-        ("0.90", "is not an exact score from 0 to 1 in its one form"),
-        ("1/3", "is a fraction, but the score of a run is a number a metric answered"),
-    ],
-)
-def test_a_score_of_a_run_in_another_form_is_a_finding(
-    text: str, fragment: str, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+JUDGED = "eval-drift-judge-answers-are-read-whole"
+ZEROED = "eval-drift-failed-or-invalid-answers-score-zero"
+
+
+def test_a_judge_whose_answer_requires_an_explanation_scores_a_timeline(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
 ) -> None:
-    case = load(BEYOND)
-    at(case, "given", "timeline", "runs", 0, "scores")["reading-plausible"] = text
+    """The answer of a run is read whole: a required member beside the score is no problem."""
+    case = load(JUDGED)
+    skill = at(case, "given", "manifests", "skills/judge-reading.yaml", "spec", "output")
+    assert "explanation" in items(skill, "required")
+    assert findings(case, repository_schemas, repository_table) == []
+
+
+def test_an_answer_without_its_required_member_scores_zero(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """An output the skill cannot give is no mistake of the case: it scores 0 (H-EVAL-4), and a
+    case that expects the breach it then gives has no finding, while one that does not has."""
+    case = load(JUDGED)
+    del at(case, "given", "timeline", "runs", 0, "answers", "reading-plausible", "output")[
+        "explanation"
+    ]
     found = findings(case, repository_schemas, repository_table)
-    pointer = "/given/timeline/runs/0/scores/reading-plausible"
-    assert f"PGC018 {pointer} {text!r} {fragment}" in found, found
+    assert len(found) == 1, found
+    assert found[0].startswith("PGC019 /expect/breaches"), found
+    assert "'score': '0.45'" in found[0], found
+
+
+def test_a_failed_call_scores_zero(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(ZEROED)
+    assert findings(case, repository_schemas, repository_table) == []
+    answer = at(case, "given", "timeline", "runs", 3, "answers", "reading-plausible")
+    del answer["error"]
+    answer["output"] = {"score": Decimal("0.9"), "explanation": "The reading is plausible."}
+    found = findings(case, repository_schemas, repository_table)
+    assert len(found) == 1, found
+    assert found[0].startswith("PGC019 /expect/breaches"), found
 
 
 def test_a_score_of_a_breach_in_another_form_is_a_finding(

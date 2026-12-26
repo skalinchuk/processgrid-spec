@@ -47,8 +47,9 @@ given:
     runs:
       - run: run-0001
         at: "2026-03-03T03:00:00Z"
-        scores:
-          reading-plausible: "0.9"
+        answers:
+          reading-plausible:
+            output: {score: 0.9}
 expect:
   passed: true
   metrics: {…}
@@ -59,7 +60,7 @@ expect:
         reading-plausible: {score: "0.84", baseline: "0.9", drift: "0.06", breached: true}
 ```
 
-The run of the suite the case already describes is the latest evaluation of the version, and its score record, when it passes, is the release baseline: the case needs no second way to give a baseline. Each run of the timeline gives the time it ended and the score of every drift metric, which a runner answers as the output `{"score": s}`; the score is the number a metric answered, so it is a decimal. `pgspec evals` checks that the policy of the environment has a drift gate on the suite, that the version is watched, and that every run gives every drift metric a score its skill can answer, and computes the windows, their verdicts and the events with exact arithmetic. No time of a timeline and no bound of an expected window is within a leap second: a case gives no table of leap seconds, so the windows around one are not fixed by the case, and the checker reports such a time. Twelve cases cover a timeline that holds, a fall of exactly `maxDrift`, a fall just beyond it, a breach that lasts, a breach ended by a window that held, a gap within a breach, too few runs, a run at the end of a window, a window that has not ended, a version without a passing evaluation, a watched canary version, and two metrics with their own aggregates.
+The run of the suite the case already describes is the latest evaluation of the version, and its score record, when it passes, is the release baseline: the case needs no second way to give a baseline. Each run of the timeline gives the time it ended and the answer of every drift metric, the output the skill returned or the typed failure of its call, which a runner gives the host as the answer of the call; the score is read from it by `H-EVAL-4`, so that a judge whose output requires an explanation beside its score appears as it answers, and a failed call or an output that is not valid scores 0. A timeline that gave scores alone would make the runner invent an output `{"score": s}`, which the output type of such a judge rejects, and could not show a failed call. `pgspec evals` checks that the policy of the environment has a drift gate on the suite, that the version is watched, and that every run gives an answer of every drift metric, and computes the windows, their verdicts and the events with exact arithmetic. No time of a timeline and no bound of an expected window is within a leap second: a case gives no table of leap seconds, so the windows around one are not fixed by the case, and the checker reports such a time. Twelve cases cover a timeline that holds, a fall of exactly `maxDrift`, a fall just beyond it, a breach that lasts, a breach ended by a window that held, a gap within a breach, too few runs, a run at the end of a window, a window that has not ended, a version without a passing evaluation, a watched canary version, and two metrics with their own aggregates; two more show a judge whose answer requires an explanation, and a failed call and an answer without its required member, each scoring 0.
 
 ### Examples
 

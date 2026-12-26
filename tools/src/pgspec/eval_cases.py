@@ -10,12 +10,11 @@ the members of `given` to each other, nor the expectation to them. This module c
   has the canary, the policy of the environment analyses it with the suite, and the records
   have no expected output and are runs whose buckets assign them to the canary; for a
   timeline of drift, the policy of the environment has a drift gate on the suite, the
-  version is watched, and every run of the timeline has a score of every drift metric that
-  its skill can answer;
+  version is watched, and every run of the timeline has an answer, an output or a failure,
+  of every drift metric and of no other;
 - `PGC017`: the case cites rules of evaluation, and only ones that are defined — and rules of
   canaries only when it analyses a window of a canary, rules of drift only with a timeline;
-- `PGC018`: every score is an exact score in its one form, and the score of a run of a
-  timeline is a decimal;
+- `PGC018`: every score is an exact score in its one form;
 - `PGC019`: the expectation is the score record that the rules of evaluation give for the
   data of the case, the verdict that the rules of canaries give for the window, and the
   events `drift.breached` that the rules of drift give for the timeline (pgspec.drift),
@@ -985,24 +984,23 @@ def _timed_runs(
             problems.append(f"the run {identifier!r} is in the timeline twice")
         seen.add(identifier)
         instant = instant_ns(str(run.get("at")))
-        scores = _obj(run.get("scores"))
-        if set(scores) != set(metrics):
+        answers = _obj(run.get("answers"))
+        if set(answers) != set(metrics):
             problems.append(
                 f"run {index} of the timeline does not give exactly the drift metrics {metrics}"
             )
             continue
         values: dict[str, Fraction] = {}
         for metric in metrics:
-            text = str(scores[metric])
-            value = parse_exact(text)
-            if value is None or "/" in text:
-                continue  # PGC018 reports it
-            if metric in world.skills and world.output_errors(metric, {"score": Decimal(text)}):
+            answer = _obj(answers[metric])
+            if ("output" in answer) == ("error" in answer):
                 problems.append(
-                    f"the skill of {metric!r} cannot answer run {index} of the timeline with "
-                    f'the output {{"score": {text}}}'
+                    f"the answer of {metric!r} for run {index} of the timeline has not exactly "
+                    "one of `output` and `error`"
                 )
-            values[metric] = value
+                continue
+            if metric in world.skills:
+                values[metric] = answer_score(world, metric, answer)[0]
         if instant is not None and len(values) == len(metrics):
             runs.append(TimedRun(identifier, instant, values))
     return runs
@@ -1042,7 +1040,7 @@ def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[s
     policy applies to the environment and has a drift gate on the suite of the case, whose
     metrics are metrics of the suite; the version is the version or the canary version of a
     channel; the watch ends after it began; and every run of the timeline is unique and
-    gives a score of every drift metric, and of no other, that the metric's skill can give.
+    gives an answer of every drift metric, and of no other, which scores as H-EVAL-4 says.
     """
     given, expect = _obj(case.get("given")), _obj(case.get("expect"))
     if "timeline" not in given:
@@ -1162,7 +1160,16 @@ def _same_events(expected: JsonValue, computed: list[Json]) -> bool:
 
 def _case_score(world: _World, metric: str, record: str) -> tuple[Fraction, Json]:
     """The score of one record for one metric, and what the record keeps (H-EVAL-4, -5)."""
-    answer = world.answers[(metric, record)]
+    return answer_score(world, metric, world.answers[(metric, record)])
+
+
+def answer_score(world: _World, metric: str, answer: Json) -> tuple[Fraction, Json]:
+    """The score an answer of a metric's skill gives, and what is kept with it (H-EVAL-4).
+
+    A failed call, an output that is not valid against the output type of the skill, and a
+    `score` outside 0 to 1 all score 0; the answer of a live run of a timeline is read so too
+    (H-DRIFT-5).
+    """
     if "error" in answer:
         return Fraction(0), {"outcome": "failed", "score": "0", "error": answer["error"]}
     output = answer.get("output")
@@ -1298,16 +1305,6 @@ def _scores_of(case: Json) -> list[tuple[str, str]]:
     return found
 
 
-def _run_scores_of(case: Json) -> list[tuple[str, str]]:
-    """Every score of a run of a timeline, with its place: the number a metric answered."""
-    timeline = _obj(_obj(case.get("given")).get("timeline"))
-    return [
-        (f"/given/timeline/runs/{index}/scores/{metric}", str(text))
-        for index, item in enumerate(_list(timeline.get("runs")))
-        for metric, text in _obj(_obj(item).get("scores")).items()
-    ]
-
-
 type ShownBy = Mapping[str, tuple[str, ...]]
 
 
@@ -1409,15 +1406,6 @@ def _score_findings(path: str, case: Json) -> list[Finding]:
     for pointer, text in _scores_of(case):
         if parse_exact(text) is None:
             message = f"{text!r} is not an exact score from 0 to 1 in its one form"
-            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
-    for pointer, text in _run_scores_of(case):
-        if parse_exact(text) is None:
-            message = f"{text!r} is not an exact score from 0 to 1 in its one form"
-            findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
-        elif "/" in text:
-            message = (
-                f"{text!r} is a fraction, but the score of a run is a number a metric answered"
-            )
             findings.append(Finding(path, Code.CASE_EXACT_SCORE, message, pointer=pointer))
     return findings
 

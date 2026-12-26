@@ -175,20 +175,28 @@ given:
     runs:
       - run: run-0001
         at: "2026-03-02T00:00:00Z"
-        scores:
-          reading-plausible: "0.9"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
       - run: run-0002
         at: "2026-03-02T12:00:00Z"
-        scores:
-          reading-plausible: "0.9"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
       - run: run-0003
         at: "2026-03-03T00:00:00Z"
-        scores:
-          reading-plausible: "0.5"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.5
       - run: run-0004
         at: "2026-03-03T06:00:00Z"
-        scores:
-          reading-plausible: "0.9"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
 expect:
   passed: true
   metrics:

@@ -198,12 +198,16 @@ given:
     runs:
       - run: run-000001
         at: '2026-03-02T08:00:00Z'
-        scores:
-          reading-plausible: '0.85'
+        answers:
+          reading-plausible:
+            output:
+              score: 0.85
       - run: run-000002
         at: '2026-03-02T16:00:00Z'
-        scores:
-          reading-plausible: '0.85'
+        answers:
+          reading-plausible:
+            output:
+              score: 0.85
 expect:
   passed: true
   metrics:
