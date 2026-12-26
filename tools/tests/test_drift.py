@@ -31,6 +31,7 @@ from pgspec.drift import (
     analyse,
     breaches,
     instant_ns,
+    is_leap_second,
     timestamp_text,
 )
 from pgspec.eval_cases import EVAL_CASES, aggregate, check_eval_case, check_eval_cases
@@ -69,6 +70,20 @@ def windows_of(
 
 
 # ------------------------------------------------------------------ instants
+
+
+def test_a_time_within_a_leap_second_has_no_instant() -> None:
+    """23:59:60 lies between 23:59:59 and the next midnight, where no count of seconds that
+    leaves out leap seconds has a place; it is never read as the next midnight."""
+    assert is_leap_second("2026-03-02T23:59:60Z")
+    assert is_leap_second("2026-03-02T23:59:60.5Z")
+    assert not is_leap_second("2026-03-02T23:59:59Z")
+    assert not is_leap_second("not a time")
+    assert instant_ns("2026-03-02T23:59:60Z") is None
+    assert (
+        instant_ns("2026-03-02T23:59:59.999999999Z")
+        == (instant_ns("2026-03-03T00:00:00Z") or 0) - 1
+    )
 
 
 def test_instants_are_read_to_the_nanosecond_and_written_back() -> None:

@@ -32,12 +32,26 @@ HELD = "held"
 type Aggregate = Callable[[list[Fraction]], Fraction]
 
 
+def is_leap_second(text: str) -> bool:
+    """Whether an RFC 3339 timestamp names a time within a leap second, the second 60."""
+    match = _TIMESTAMP.match(text)
+    return match is not None and match.group(6) == "60"
+
+
 def instant_ns(text: str) -> int | None:
-    """The instant of an RFC 3339 timestamp in UTC, in nanoseconds since 1970, or ``None``."""
+    """The instant of an RFC 3339 timestamp in UTC, in nanoseconds since 1970, or ``None``.
+
+    A time within a leap second, `23:59:60`, has no instant here: a count of nanoseconds
+    since 1970 that leaves leap seconds out, as this one does, has no place for it between
+    `23:59:59.999999999` and the next midnight, and reading it as the next midnight would
+    put it in the wrong window. A case does not give such a time (conformance/README.md).
+    """
     match = _TIMESTAMP.match(text)
     if match is None:
         return None
     year, month, day, hour, minute, second, fraction = match.groups()
+    if second == "60":
+        return None
     try:
         seconds = calendar.timegm(
             (int(year), int(month), int(day), int(hour), int(minute), int(second), 0, 0, 0)

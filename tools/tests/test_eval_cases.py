@@ -473,6 +473,61 @@ def test_a_regression_at_exactly_its_limit_is_not_one(
     assert found[0].startswith("PGC019 /expect/metrics")
 
 
+# ------------------------------------------------------------------ leap seconds
+
+DRIFT_BREACH = "eval-drift-fall-beyond-max-drift-breaches"
+
+
+def _run_in_a_leap_second(case: Json) -> None:
+    runs = at(given(case), "timeline")["runs"]
+    assert isinstance(runs, list)
+    run = next(at(item) for item in runs if at(item)["run"] == "run-0004")
+    run["at"] = "2026-03-02T23:59:60Z"
+
+
+def _from_in_a_leap_second(case: Json) -> None:
+    at(given(case), "timeline")["from"] = "2026-03-01T23:59:60Z"
+
+
+def _until_in_a_leap_second(case: Json) -> None:
+    at(given(case), "timeline")["until"] = "2026-03-04T23:59:60Z"
+
+
+def _window_in_a_leap_second(case: Json) -> None:
+    at(case, "expect", "breaches", 0, "window")["start"] = "2026-03-02T23:59:60Z"
+
+
+@pytest.mark.parametrize(
+    ("seed", "place"),
+    [
+        (_run_in_a_leap_second, "`at` of run "),
+        (_from_in_a_leap_second, "`timeline.from`"),
+        (_until_in_a_leap_second, "`timeline.until`"),
+        (_window_in_a_leap_second, "the `start` of the window of breach 0"),
+    ],
+)
+def test_a_time_within_a_leap_second_is_a_finding(
+    seed: Callable[[Json], None],
+    place: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A leap second, which the schema of a timestamp admits, is refused, not misplaced.
+
+    Read as the next midnight, a run that ended at 23:59:60 fell into the next window, so
+    that the expectation of the unchanged case still passed.
+    """
+    case = load(DRIFT_BREACH)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(
+        line.startswith(f"PGC016 /given {place}")
+        and "is a time within a leap second, which a case does not give" in line
+        for line in found
+    ), found
+    assert not any("does not end after it begins" in line for line in found), found
+
+
 # ------------------------------------------------------------------ types in files
 
 SCORE_TYPE = (
@@ -542,8 +597,8 @@ def test_a_reference_inside_a_schema_file_is_resolved_relative_to_it(
     assert findings(case, repository_schemas, repository_table) == []
     del files["types/parts/score.schema.json"]
     found = findings(case, repository_schemas, repository_table)
-    assert len(found) == 1 and "'parts/score.schema.json#/$defs/Score' does not resolve" in (
-        found[0]
+    assert (
+        len(found) == 1 and "'parts/score.schema.json#/$defs/Score' does not resolve" in (found[0])
     ), found
 
 

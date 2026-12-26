@@ -58,6 +58,7 @@ from pgspec.drift import (
     analyse,
     breaches,
     instant_ns,
+    is_leap_second,
     timestamp_text,
 )
 from pgspec.findings import Code, Finding
@@ -596,6 +597,33 @@ def _timed_runs(
     return runs
 
 
+def _leap_seconds(case: Json) -> list[str]:
+    """Every time of a timeline, and every bound of an expected window, in a leap second.
+
+    A case gives no table of leap seconds, so whether a window that a leap second falls in
+    lasts its `window` of elapsed time or ends at the time of day it would end at without
+    one is not given by the case: a time within a leap second cannot be placed among the
+    windows, and a case does not give one (conformance/README.md, `eval`).
+    """
+    timeline = _obj(_obj(case.get("given")).get("timeline"))
+    places = [(f"`timeline.{member}`", timeline.get(member)) for member in ("from", "until")]
+    places.extend(
+        (f"`at` of run {index} of the timeline", _obj(run).get("at"))
+        for index, run in enumerate(_list(timeline.get("runs")))
+    )
+    for index, event in enumerate(_list(_obj(case.get("expect")).get("breaches"))):
+        window = _obj(_obj(event).get("window"))
+        places.extend(
+            (f"the `{member}` of the window of breach {index}", window.get(member))
+            for member in ("start", "end")
+        )
+    return [
+        f"{place}, {text}, is a time within a leap second, which a case does not give"
+        for place, text in places
+        if isinstance(text, str) and is_leap_second(text)
+    ]
+
+
 def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[str]) -> None:
     """Check `given.timeline` and `expect.breaches`; keep the watch when it holds.
 
@@ -622,9 +650,14 @@ def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[s
             f"of {world.name!r}, so it is not watched"
         )
     timeline = _obj(given.get("timeline"))
+    leaps = _leap_seconds(case)
+    problems.extend(leaps)
     start = instant_ns(str(timeline.get("from")))
     until = instant_ns(str(timeline.get("until")))
-    if start is None or until is None or until <= start:
+    if start is None or until is None:
+        if not leaps:
+            problems.append("the timeline does not end after it begins")
+    elif until <= start:
         problems.append("the timeline does not end after it begins")
     length = duration_ms(str(gate.get("window", "")))
     if gate and not length:
