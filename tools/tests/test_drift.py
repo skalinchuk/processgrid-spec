@@ -307,6 +307,10 @@ def _score_the_skill_cannot_give(case: Json) -> None:
     at(skill, "properties", "score")["maximum"] = Decimal("0.5")
 
 
+def _canary_run_of_the_version(case: Json) -> None:
+    at(case, "given", "timeline", "runs", 0)["run"] = "run-031333"
+
+
 SEEDS_016 = [
     (BEYOND, _without_breaches, "`expect.breaches` is missing"),
     (BEYOND, _breaches_without_timeline, "`expect.breaches` is given, but the case gives no"),
@@ -322,6 +326,12 @@ SEEDS_016 = [
     (BEYOND, _run_before_the_watch, "ended at 2026-03-01T23:59:59Z, outside the watch"),
     (BEYOND, _run_at_until, "ended at 2026-03-05T00:00:00Z, outside the watch"),
     (BEYOND, _score_the_skill_cannot_give, "cannot answer run 0 of the timeline"),
+    (
+        CANARY,
+        _canary_run_of_the_version,
+        "run 0 of the timeline, the run 'run-031333' of bucket 1000, is assigned to the version "
+        "of the channel at 10 %, not to its canary (H-ROLL-4)",
+    ),
 ]
 
 
@@ -343,6 +353,18 @@ def test_the_canary_version_is_watched(
     repository_schemas: SchemaSet, repository_table: DiagnosticTable
 ) -> None:
     assert findings(load(CANARY), repository_schemas, repository_table) == []
+
+
+def test_a_canary_version_that_is_also_the_version_of_a_channel_runs_any_bucket(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """A live run of a version that a channel points to as its version may have any bucket."""
+    case = load(CANARY)
+    _canary_run_of_the_version(case)
+    channels = at(case, "given", "manifests", "environments/prod.yaml", "spec", "channels")
+    at(channels, "agents", "ph-reader")["beta"] = "1.1.0"
+    found = findings(case, repository_schemas, repository_table)
+    assert not [line for line in found if "assigned" in line], found
 
 
 # ------------------------------------------------------------------ PGC017, PGC018

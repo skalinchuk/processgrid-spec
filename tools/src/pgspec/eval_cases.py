@@ -8,9 +8,10 @@ the members of `given` to each other, nor the expectation to them. This module c
 - `PGC016`: what `given` names is there, and an answer and an observation exist exactly
   where a run of the suite needs one; for the analysis of a window of a canary, the channel
   has the canary, the policy of the environment analyses it with the suite, and the records
-  have no expected output; for a timeline of drift, the policy of the environment has a
-  drift gate on the suite, the version is watched, and every run of the timeline has a
-  score of every drift metric that its skill can answer;
+  have no expected output and are runs whose buckets assign them to the canary; for a
+  timeline of drift, the policy of the environment has a drift gate on the suite, the
+  version is watched, and every run of the timeline has a score of every drift metric that
+  its skill can answer;
 - `PGC017`: the case cites rules of evaluation, and only ones that are defined — and rules of
   canaries only when it analyses a window of a canary, rules of drift only with a timeline;
 - `PGC018`: every score is an exact score in its one form, and the score of a run of a
@@ -63,7 +64,7 @@ from pgspec.drift import (
     window_count,
 )
 from pgspec.findings import Code, Finding
-from pgspec.rollouts import channel_pointer
+from pgspec.rollouts import assigned_to_canary, bucket, channel_pointer
 from pgspec.schemas import SchemaSet
 from pgspec.std_metrics import (
     STD_SKILLS,
@@ -221,6 +222,7 @@ class _World:
     places: dict[int, str] = field(default_factory=dict[int, str])
     analysis: Json | None = None
     watch: "_Watch | None" = None
+    assigned: int = 0
 
     def place(self, manifest: Json) -> str:
         """The name a manifest has among the manifests of the case."""
@@ -590,7 +592,47 @@ def _canary(world: _World, case: Json, manifests: list[Json], problems: list[str
     for index, record in enumerate(world.records):
         if "expected" in record:
             problems.append(f"record {index} has `expected`, which a run of a window has not")
+    percentage = channel_pointer(_pointer(world, channel))[2]
+    if percentage is not None:
+        world.assigned += len(world.records)
+        problems.extend(
+            _not_assigned(f"record {index}", str(_obj(record).get("id")), percentage)
+            for index, record in enumerate(world.records)
+            if not assigned_to_canary(str(_obj(record).get("id")), percentage)
+        )
     world.analysis = analysis
+
+
+def _not_assigned(place: str, run: str, percentage: Fraction) -> str:
+    """The problem of a run of the canary that its bucket assigns to the version (H-ROLL-4)."""
+    shown = Decimal(percentage.numerator) / Decimal(percentage.denominator)
+    return (
+        f"{place}, the run {run!r} of bucket {bucket(run)}, is assigned to the version of the "
+        f"channel at {shown.normalize():f} %, not to its canary (H-ROLL-4)"
+    )
+
+
+def _canary_assignment(world: _World, version: str, runs: list[TimedRun]) -> list[str]:
+    """Every run of a timeline of a canary version that no canary of it is assigned.
+
+    A version that is the canary version of a channel and the version of none is run only by
+    the runs that a canary of it is assigned (H-ROLL-4): every live run of it has a bucket
+    below the percentage of one of them.
+    """
+    channels = _obj(_obj(world.environment.get("spec")).get("channels"))
+    pointers = _obj(_obj(channels.get(_CHANNEL_GROUPS[world.kind])).get(world.name)).values()
+    parsed = [channel_pointer(p) for p in pointers]
+    if any(own == version for own, _, _ in parsed):
+        return []
+    percentages = [p for _, canary, p in parsed if canary == version and p is not None]
+    if not percentages:
+        return []
+    world.assigned += len(runs)
+    return [
+        _not_assigned(f"run {index} of the timeline", run.run, max(percentages))
+        for index, run in enumerate(runs)
+        if not any(assigned_to_canary(run.run, p) for p in percentages)
+    ]
 
 
 def canary_verdict(analysis: Json, record: Json) -> str:
@@ -740,6 +782,7 @@ def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[s
         problems.append(f"the window {gate.get('window')!r} of the drift gate is not a duration")
     metrics = [str(name) for name in _list(gate.get("metrics"))]
     runs = _timed_runs(world, timeline, metrics, problems)
+    problems.extend(_canary_assignment(world, version, runs))
     if start is not None and until is not None:
         problems.extend(
             f"the run {run.run!r} of the timeline ended at {timestamp_text(run.at)}, outside "
@@ -1166,6 +1209,7 @@ class EvalReport:
     timelines: int = 0
     windows: int = 0
     breaches: int = 0
+    assigned: int = 0
     independent: int = 0
 
     def summary(self) -> str:
@@ -1173,11 +1217,21 @@ class EvalReport:
         return (
             f"{len(set(self.findings))} findings; {self.cases} eval cases, {self.records} "
             f"records, {self.answers} answers of metrics, {self.standard} answers of standard "
-            f"metrics recomputed, {self.analyses} analyses of a canary, {self.timelines} "
+            f"metrics recomputed, {self.analyses} analyses of a canary, {self.assigned} runs of a "
+            f"canary assigned to it by their buckets, {self.timelines} "
             f"timelines of drift with {self.windows} windows and {self.breaches} breaches "
             f"recomputed, {self.cited} of {self.rules} rules of evaluation, of canaries and of "
             f"drift cited, {self.independent} independent eval scenarios checked"
         )
+
+
+def _count(report: EvalReport, world: _World) -> None:
+    """Count the runs of a canary a case assigned, and the windows and breaches of its watch."""
+    report.assigned += world.assigned
+    if world.watch is not None:
+        events, _ = drift_events(world, score_record(world))
+        report.windows += window_count(world.watch.timeline, world.watch.gate)
+        report.breaches += len(events)
 
 
 def _host_chapters(root: Path, files: list[str]) -> dict[str, str]:
@@ -1231,11 +1285,8 @@ def check_eval_cases(
         cited.update(r for r in _list(case.get("rules")) if isinstance(r, str) and r in rules)
         found, world = _check_eval_case(path, case, schemas, table)
         report.findings.extend(citation_findings(path, case, rules, shown_by) + found)
-        if world is not None and world.watch is not None:
-            events, _ = drift_events(world, score_record(world))
-            report.windows += window_count(world.watch.timeline, world.watch.gate)
-            report.breaches += len(events)
         if world is not None:
+            _count(report, world)
             standard, recomputed = _standard_findings(path, case, world, library)
             report.findings.extend(standard)
             report.standard += recomputed

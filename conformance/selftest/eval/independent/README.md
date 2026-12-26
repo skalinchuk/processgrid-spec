@@ -45,15 +45,15 @@ The scenarios were committed before any case of the suite named above, or the co
 | `eval-independent-std-cost-limit-currencies` | `eval-std-cost-other-currency`, `eval-std-cost-within-and-beyond-limit` | agrees |
 | `eval-independent-std-path-match-similarity` | `eval-std-path-match-same-and-shorter-path` | agrees |
 | **Canaries and shadow runs** | | |
-| `http-independent-canary-basis-points` | `http-start-run-canary-at-a-fraction-of-a-per-cent`, `http-start-run-canary-assigned-by-the-bucket` | agrees |
-| `http-independent-canary-zero-percent` | `http-start-run-canary-at-zero-per-cent` | agrees |
-| `http-independent-canary-hundred-percent` | `http-start-run-canary-at-one-hundred-per-cent` | agrees |
-| `eval-independent-canary-promote-at-min-runs` | `eval-canary-window-at-every-threshold-promotes`, `eval-canary-window-promotes-a-passing-canary` | agrees |
-| `eval-independent-canary-wait-below-min-runs` | `eval-canary-window-with-too-few-runs-waits` | agrees |
-| `eval-independent-canary-error-rate-exactly-max` | `eval-canary-window-at-every-threshold-promotes`, `eval-canary-window-one-run-meets-the-default-minimum` | agrees |
-| `eval-independent-canary-abort-for-error-rate` | `eval-canary-window-aborts-above-the-error-rate` | agrees |
-| `eval-independent-canary-abort-for-a-failing-metric` | `eval-canary-window-aborts-when-a-metric-fails` | agrees |
-| `eval-independent-canary-abort-for-a-regression` | `eval-canary-window-regression-from-the-channel-aborts`, `eval-canary-window-regression-at-its-limit-promotes` | agrees |
+| `http-independent-canary-basis-points` | `http-start-run-canary-at-a-fraction-of-a-per-cent`, `http-start-run-canary-assigned-by-the-bucket` | agrees; 12.34 %, cutoff 1234; `intake-002464` bucket 1233, `intake-004191` bucket 1234 |
+| `http-independent-canary-zero-percent` | `http-start-run-canary-at-zero-per-cent` | agrees; 0 %, cutoff 0; `intake-007472` bucket 0 |
+| `http-independent-canary-hundred-percent` | `http-start-run-canary-at-one-hundred-per-cent` | agrees; 100 %, cutoff 10000; `intake-000666` bucket 9999 |
+| `eval-independent-canary-promote-at-min-runs` | `eval-canary-window-at-every-threshold-promotes`, `eval-canary-window-promotes-a-passing-canary` | agrees; 5 %, cutoff 500; `run-000160` bucket 195, `run-000166` bucket 353, `run-000173` bucket 26 |
+| `eval-independent-canary-wait-below-min-runs` | `eval-canary-window-with-too-few-runs-waits` | agrees; 5 %, cutoff 500; `run-000160` bucket 195, `run-000166` bucket 353 |
+| `eval-independent-canary-error-rate-exactly-max` | `eval-canary-window-at-every-threshold-promotes`, `eval-canary-window-one-run-meets-the-default-minimum` | agrees; 5 %, cutoff 500; `run-000160` bucket 195, `run-000166` bucket 353, `run-000173` bucket 26, `run-000269` bucket 429, `run-000277` bucket 298 |
+| `eval-independent-canary-abort-for-error-rate` | `eval-canary-window-aborts-above-the-error-rate` | agrees; 5 %, cutoff 500; `run-000160` bucket 195, `run-000166` bucket 353, `run-000173` bucket 26, `run-000269` bucket 429 |
+| `eval-independent-canary-abort-for-a-failing-metric` | `eval-canary-window-aborts-when-a-metric-fails` | agrees; 5 %, cutoff 500; `run-000160` bucket 195, `run-000166` bucket 353, `run-000173` bucket 26 |
+| `eval-independent-canary-abort-for-a-regression` | `eval-canary-window-regression-from-the-channel-aborts`, `eval-canary-window-regression-at-its-limit-promotes` | agrees; 5 %, cutoff 500; `run-000160` bucket 195, `run-000166` bucket 353 |
 | `decide-independent-shadow-skill-suppressed` | `decide-shadow-skill-with-a-write-effect-is-suppressed` | agrees, compared by hand: the same three commands, `fail-run` included |
 | **Drift** | | |
 | `eval-independent-drift-window-holds` | `eval-drift-scores-that-hold-record-nothing` | agrees |
@@ -67,7 +67,7 @@ The scenarios were committed before any case of the suite named above, or the co
 | `eval-independent-drift-without-a-passing-evaluation` | `eval-drift-without-a-passing-evaluation-records-nothing` | agrees |
 | `eval-independent-drift-two-metrics-own-aggregates` | `eval-drift-each-metric-by-its-own-aggregate`, `eval-drift-scores-that-hold-record-nothing` | agrees |
 | `eval-independent-drift-window-ends-at-until` | `eval-drift-canary-version-is-watched`, `eval-drift-each-metric-by-its-own-aggregate` | agrees; the text was ambiguous and is clarified (below) |
-| `eval-independent-drift-watched-canary-version` | `eval-drift-canary-version-is-watched` | agrees |
+| `eval-independent-drift-watched-canary-version` | `eval-drift-canary-version-is-watched` | agrees; 5 %, cutoff 500; `run-000017` bucket 108, `run-000042` bucket 153 |
 | `eval-independent-drift-min-runs-default` | none before; now `eval-drift-without-min-runs-one-run-decides` | not covered, case added: every drift case gave `minRuns: 2`, so none showed the default of 1 |
 
 No scenario disagrees with a case. Two found situations that no case covered, and one found a sentence of the case format that two readings could take; each is resolved by a change of its own:
@@ -77,6 +77,10 @@ No scenario disagrees with a case. Two found situations that no case covered, an
 | A window that ends exactly at `until` | The case format said only that a runner lets the clock of the host reach `until`; a host could end the case before an analysis due at that instant. The checker and several drift cases read it as analysed. | The case format now says that a window that ends at `until` or earlier is analysed before the case ends, and one that ends after it is not; a test of the checker pins both sides of the instant. |
 | The default `minRuns` of a drift gate | Every drift case gave `minRuns: 2`. | New case `eval-drift-without-min-runs-one-run-decides`. |
 | `fuzzy-match` of values that are not strings | Every case of `fuzzy-match` compared strings. | New case `eval-std-fuzzy-match-canonical-json-of-objects`. |
+
+## Run identifiers of the canary scenarios
+
+The runs of a window of a canary are runs that [H-ROLL-4](../../../../semantics/host/rollouts.md#assignment) assigns to the canary, and the canary scenarios as first written gave runs whose buckets assign them to the version of the channel at the percentage they state; so did the cases of the suite. The identifiers of the runs of the six eval scenarios of a canary and of the live runs of `eval-independent-drift-watched-canary-version` were changed afterwards to identifiers that the canary is assigned at 5 %, and every reference to them with them. Nothing else of those scenarios changed: their expectations do not depend on the identifiers of the runs, and are still the ones written from the rules. For each canary scenario, the comparison above gives the percentage of the canary, the cutoff — the percentage times 100, below which a bucket is the canary's — and the bucket of every run it names; `pgspec evals` now checks the assignment of every run of a window and of every live run of a version that only a canary points to (`PGC016`).
 
 ## Readings where the text allows two
 
