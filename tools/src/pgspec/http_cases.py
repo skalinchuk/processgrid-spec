@@ -26,7 +26,7 @@ from pgspec.api import (
     dereferenced,
     request_segments,
     schema_errors,
-    schema_problems,
+    standalone_schema_problems,
 )
 from pgspec.config import DATA_SUFFIXES
 from pgspec.digests import canonical, document_digest
@@ -591,7 +591,7 @@ def _event_data_findings(
         instance, member = matcher.get("value"), "value"
     elif match == "schema":
         schema = matcher.get("schema")
-        for problem in schema_problems(schema):
+        for problem in standalone_schema_problems(schema):
             finding(f"the schema of the data is {problem}", at + "/data/schema")
         if "example" not in matcher:
             finding("the `schema` matcher has no `example`", at + "/data")
@@ -680,7 +680,7 @@ def _schema_matcher_findings(
         findings.append(Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=pointer))
 
     schema = body.get("schema")
-    invalid = schema_problems(schema)
+    invalid = standalone_schema_problems(schema)
     for problem in invalid:
         finding(f"the schema of the body is {problem}", where + "/body/schema")
     if "example" not in body:

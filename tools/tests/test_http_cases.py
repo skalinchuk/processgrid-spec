@@ -288,6 +288,22 @@ def schema_with_a_broken_reference(case: Case) -> None:
     first_response(case)["body"]["schema"] = {"$ref": "#/$defs/missing"}
 
 
+def schema_with_a_dangling_reference_under_an_omitted_property(case: Case) -> None:
+    # The example leaves the optional `note` out, so validating it never reaches the reference.
+    first_response(case)["body"]["schema"]["properties"]["note"] = {"$ref": "#/$defs/missing"}
+
+
+def schema_with_a_dangling_reference_on_an_unselected_branch(case: Case) -> None:
+    # The example passes the first branch, so validating it never tries the second.
+    body = first_response(case)["body"]
+    body["schema"] = {"anyOf": [body["schema"], {"$ref": "#/$defs/missing"}]}
+
+
+def event_data_with_a_dangling_reference_under_an_omitted_property(case: Case) -> None:
+    properties = stream_events(case)[1]["data"]["schema"]["properties"]
+    properties["note"] = {"$ref": "#/$defs/missing"}
+
+
 def schema_with_a_reference_outside_it(case: Case) -> None:
     first_response(case)["body"]["schema"] = {"$ref": "run-summary.schema.json"}
 
@@ -603,6 +619,21 @@ SEEDS: list[tuple[str, Seed, list[str]]] = [
     ("call-api-trigger-async", schema_and_example_of_another_type, ["PGC013"]),
     ("call-api-trigger-async", schema_with_a_broken_reference, ["PGC013"]),
     ("call-api-trigger-async", schema_with_a_reference_outside_it, ["PGC013"]),
+    (
+        "call-api-trigger-async",
+        schema_with_a_dangling_reference_under_an_omitted_property,
+        ["PGC013"],
+    ),
+    (
+        "call-api-trigger-async",
+        schema_with_a_dangling_reference_on_an_unselected_branch,
+        ["PGC013"],
+    ),
+    (
+        "call-api-trigger-streaming",
+        event_data_with_a_dangling_reference_under_an_omitted_property,
+        ["PGC013"],
+    ),
     ("call-api-trigger-async", example_without_a_required_member, ["PGC013"]),
     ("call-api-trigger-async", schema_without_an_example, ["PGC013"]),
     ("call-api-trigger-streaming", json_matcher_on_an_event_stream, ["PGC013"]),
@@ -646,6 +677,29 @@ def test_each_seeded_violation_is_reported(
     found = codes_of(contract, case)
     print(f"{len(found)} findings for {seed.__name__} in {name}")  # noqa: T201 - the count
     assert found == expected
+
+
+def test_a_matcher_with_a_valid_local_reference_has_no_finding(contract: Contract) -> None:
+    """A reference that resolves to a schema inside the matcher is no finding, whether or not
+    validating the example reaches it."""
+    case = committed("call-api-trigger-async")
+    body = first_response(case)["body"]
+    schema = body["schema"]
+    schema["$defs"] = {"state": {"const": "running"}, "note": {"type": "string"}}
+    schema["properties"]["state"] = {"$ref": "#/$defs/state"}
+    schema["properties"]["note"] = {"$ref": "#/$defs/note"}
+    assert codes_of(contract, case) == []
+
+
+def test_a_dangling_reference_is_reported_as_an_unusable_matcher(contract: Contract) -> None:
+    """The finding names the reference, at the schema of the matcher, once."""
+    case = committed("call-api-trigger-async")
+    schema_with_a_dangling_reference_under_an_omitted_property(case)
+    findings, _count, _cited = check_http_case(contract, "case.yaml", cast("JsonValue", case))
+    assert [(f.code.value, f.pointer) for f in findings] == [
+        ("PGC013", "/expect/responses/0/body/schema")
+    ]
+    assert "reference '#/$defs/missing' resolves to no schema inside it" in findings[0].message
 
 
 def test_a_header_the_operation_requires_is_missing(contract: Contract) -> None:

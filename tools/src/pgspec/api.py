@@ -19,7 +19,7 @@ Nothing is fetched from the network: a reference that leaves the specification i
 finding, never a download.
 """
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
@@ -27,8 +27,9 @@ from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
 from jsonschema.exceptions import ValidationError
 from referencing import Registry, Resource
+from referencing._core import Resolver
 from referencing.exceptions import Unresolvable
-from referencing.jsonschema import DRAFT202012, SchemaRegistry
+from referencing.jsonschema import DRAFT202012, Schema, SchemaRegistry
 
 from pgspec.config import CASE_SUITE_ROOT, SPEC_BASE_URI
 from pgspec.documents import DocumentError, JsonValue, load_document, pointer_of
@@ -209,13 +210,70 @@ def schema_problems(schema: JsonValue) -> list[str]:
     ]
 
 
+def dangling_references(schema: dict[str, JsonValue]) -> list[str]:
+    """Every reference at a schema position that does not resolve to a schema inside ``schema``.
+
+    The walk visits the places the dialect reads as schemas (`properties`, `items`, `$defs`
+    and the others), not values such as `const` or `enum`. Every `$ref` and `$dynamicRef`
+    met is looked up against the schema alone, whether or not validating an instance would
+    follow it: a reference on a branch that an instance does not take, or under a property
+    it leaves out, is looked up as well. A reference is looked up and never followed, and a
+    schema of the data is a tree (a document holds no node that contains itself), so a cycle
+    of references, such as a recursive definition, cannot make the walk loop. The schema
+    must be a JSON Schema 2020-12 (`schema_problems` finds nothing).
+    """
+    root: Resource[Schema] = Resource.from_contents(
+        normalise_schema(schema), default_specification=DRAFT202012
+    )
+    base = root.id() or ""
+    registry: SchemaRegistry = Registry[Schema]().with_resource(base, root).crawl()
+    dangling: list[str] = []
+
+    def walk(contents: Schema, outer: Resolver[Schema]) -> None:
+        if not isinstance(contents, Mapping):
+            return  # a boolean schema holds no reference
+        resource = DRAFT202012.create_resource(contents)
+        inner = outer.in_subresource(resource)
+        for keyword in ("$ref", "$dynamicRef"):
+            if keyword not in contents:
+                continue
+            # A string: the meta-schema has checked the schema before.
+            written = str(contents[keyword])
+            try:
+                target: object = inner.lookup(written).contents
+            except (Unresolvable, ValueError):
+                dangling.append(written)
+                continue
+            if not isinstance(target, bool) and schema_problems(cast("JsonValue", target)):
+                dangling.append(written)
+        for sub in resource.subresources():
+            walk(sub.contents, inner)
+
+    walk(root.contents, registry.resolver(base))
+    return dangling
+
+
+def standalone_schema_problems(schema: JsonValue) -> list[str]:
+    """Why ``schema`` cannot be used as a schema that stands alone, such as a `schema`
+    matcher: it is not a JSON Schema 2020-12, or a reference of it, reached or not by any
+    instance, resolves to no schema inside it. Nothing when it can be used."""
+    problems = schema_problems(schema)
+    if problems or not isinstance(schema, dict):
+        return problems
+    return [
+        f"a schema whose reference {written!r} resolves to no schema inside it"
+        for written in dangling_references(schema)
+    ]
+
+
 def schema_errors(schema: JsonValue, instance: JsonValue) -> list[str]:
     """Validate ``instance`` against a schema that a case writes, such as a `schema` matcher.
 
-    The schema stands alone: a reference to anything but a place inside it does not
-    resolve, and is an error, as is a schema that is not valid JSON Schema 2020-12.
+    The schema stands alone: a reference to anything but a schema inside it is an error,
+    whether or not validating ``instance`` reaches it, as is a schema that is not valid JSON
+    Schema 2020-12.
     """
-    problems = schema_problems(schema)
+    problems = standalone_schema_problems(schema)
     if problems or not isinstance(schema, dict):
         return problems
     validator = ExactValidator(

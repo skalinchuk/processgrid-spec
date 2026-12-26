@@ -21,6 +21,7 @@ from pgspec.api import (
     load_contract,
     operations_of,
     run_api,
+    schema_errors,
 )
 from pgspec.cli import main
 from pgspec.documents import JsonValue, load_document
@@ -400,3 +401,52 @@ def test_a_malformed_contract_is_a_finding_and_never_an_internal_error(
     assert any(line.startswith(CONTRACT_PATH) and f": {code} " in line for line in lines)
     # Each parameter keeps its own schema: a valid request of a case stays valid.
     assert not any(line.startswith(HTTP_CASES + "http-get-version.yaml") for line in lines)
+
+
+# ------------------------------------------------------------------ schemas that stand alone
+
+_EXAMPLE: JsonValue = {"state": "running"}
+_DANGLING = "a schema whose reference '#/$defs/missing' resolves to no schema inside it"
+
+
+@pytest.mark.parametrize(
+    ("schema", "expected"),
+    [
+        # An optional property the example leaves out: validation never reaches it.
+        (
+            {"type": "object", "properties": {"note": {"$ref": "#/$defs/missing"}}},
+            [_DANGLING],
+        ),
+        # A branch the example does not need: `anyOf` stops at the first that passes.
+        ({"anyOf": [{"type": "object"}, {"$ref": "#/$defs/missing"}]}, [_DANGLING]),
+        # Inside a definition no reference uses.
+        ({"$defs": {"unused": {"$ref": "#/$defs/missing"}}, "type": "object"}, [_DANGLING]),
+        # A reference to a place that is no schema.
+        (
+            {"$defs": {"n": {"type": "string"}}, "properties": {"a": {"$ref": "#/$defs/n/type"}}},
+            ["a schema whose reference '#/$defs/n/type' resolves to no schema inside it"],
+        ),
+        # Valid local references, used or not, and a recursive definition.
+        (
+            {
+                "$defs": {
+                    "state": {"const": "running"},
+                    "note": {"type": "string"},
+                    "tree": {"type": "array", "items": {"$ref": "#/$defs/tree"}},
+                },
+                "type": "object",
+                "properties": {
+                    "state": {"$ref": "#/$defs/state"},
+                    "note": {"$ref": "#/$defs/note"},
+                    "children": {"$ref": "#/$defs/tree"},
+                },
+            },
+            [],
+        ),
+    ],
+)
+def test_every_reference_of_a_schema_that_stands_alone_is_checked(
+    schema: JsonValue, expected: list[str]
+) -> None:
+    """A dangling reference is an error whether or not validating the instance reaches it."""
+    assert schema_errors(schema, _EXAMPLE) == expected
