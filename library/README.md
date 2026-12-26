@@ -45,7 +45,7 @@ Each metric is a `Skill` with the input type `{}`, the output `{score}` and no e
 | `exact-match` | The output equals the expected output as JSON data. | — |
 | `fuzzy-match` | The similarity of the output and the expected output as texts, over Unicode code points. | — |
 | `schema-validity` | The output is valid against a JSON Schema. | `outputSchema` |
-| `tool-correctness` | The skills an agent called, against the expected names. | `expectedTools` |
+| `tool-correctness` | The skills an agent called, against the expected names, and against the expected inputs where the record gives them. | `expectedTools` |
 | `path-match` | The similarity of the path of a process and the expected path. | `expectedPath` |
 | `latency` | The latency of the run against a limit. | `latencyLimit` |
 | `tokens` | The tokens of the run against a limit. | `tokenLimit` |

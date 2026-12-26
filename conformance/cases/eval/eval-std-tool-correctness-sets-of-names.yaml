@@ -273,7 +273,7 @@ given:
         version: "0.1.0"
         description: "A deterministic metric of the standard library, defined in metrics.md."
       spec:
-        description: "Scores how well the skills an agent called match the names the metadata of the case gives as `expectedTools`: the number of names in both sets divided by the number in either, 1 when both are empty, 0 when the case gives no list. The score is the exact value cut to six decimal places toward zero."
+        description: "Scores how well the calls of skills an agent made match the calls the metadata of the case expects as `expectedTools`, each the name of a skill, which matches any call of it, or `{skill, input}`, which matches only a call of it with an equal input: the number of expected calls made divided by the number of expected calls and of skills called that match none, 1 when both are none, 0 when the case gives no list of that form. The score is the exact value cut to six decimal places toward zero."
         input: {}
         output:
           type: object

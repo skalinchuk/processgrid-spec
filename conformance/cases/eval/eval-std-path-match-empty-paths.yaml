@@ -2,7 +2,7 @@ formatVersion: 1
 id: eval-std-path-match-empty-paths
 type: eval
 title: path-match of the standard library scores two empty paths 1 and a missing expectation 0
-description: "`path-match` (library/std/metrics.md) gives two empty paths the similarity 1; a record without `expectedPath` scores 0; a run that failed before any step has the empty path, one step apart from `draft`, and scores 0 (H-EVAL-3, H-EVAL-4). The mean is 1/3 (H-EVAL-6, H-EVAL-7) and reaches the threshold 0.3 (H-EVAL-8)."
+description: "`path-match` (library/std/metrics.md). The process `triage` reads the priority of the question as a number before its first step; `int('urgent')` and `int('soon')` fail with `PGX305`, so those runs fail with `expression-error` before any step and have the empty path (I-RUN-5, H-EVAL-2). Against a record that expects the empty path, the empty path has the similarity 1; a record without `expectedPath` scores 0, whatever path its run took; and the empty path is one step apart from the expected `draft`, and scores 0 (H-EVAL-3, H-EVAL-4). The mean is 1/3 (H-EVAL-6, H-EVAL-7) and reaches the threshold 0.3 (H-EVAL-8)."
 tags:
   - evaluation
   - standard-library
@@ -47,15 +47,18 @@ given:
       metadata:
         name: triage
         version: "1.0.0"
-        description: "Drafts a reply to a question, checks it, revises it and sends it."
+        description: "Reads the priority of a question as a number, drafts an answer, checks its length, revises a short draft and sends the answer."
       spec:
         input:
           type: object
           properties:
             question:
               type: string
+            priority:
+              type: string
           required:
             - question
+            - priority
           additionalProperties: false
         output:
           type: object
@@ -65,26 +68,43 @@ given:
           required:
             - answer
           additionalProperties: false
+        state:
+          type: object
+          properties:
+            priority:
+              type: integer
+          required:
+            - priority
+          additionalProperties: false
+        initialState:
+          priority: "${ int(input.priority) }"
         start: draft
         steps:
           draft:
-            kind: skill
+            kind: agent
+            description: Drafts an answer to the question.
             uses: answerer@^1
             with:
               question: "${ input.question }"
             next: check
           check:
-            kind: skill
-            uses: answerer@^1
-            with:
-              question: "${ input.question }"
-            next: revise
+            kind: branch
+            description: Sends a draft of 20 code points or more as it is, and has a shorter one revised.
+            cases:
+              - when: "${ size(steps.draft.output.answer) < 20 }"
+                next: revise
+            default: send
           revise:
-            kind: skill
+            kind: agent
+            description: Answers the question again, in full.
             uses: answerer@^1
             with:
               question: "${ input.question }"
             next: reply
+          send:
+            kind: end
+            output:
+              answer: "${ steps.draft.output.answer }"
           reply:
             kind: end
             output:
@@ -204,37 +224,42 @@ given:
     - id: both-empty
       input:
         question: "Where is the reference laboratory?"
+        priority: "urgent"
       metadata:
         expectedPath: []
     - id: not-given
       input:
         question: "Where is the reference laboratory?"
+        priority: "2"
     - id: failed-early
       input:
         question: "Where is the reference laboratory?"
+        priority: "soon"
       metadata:
         expectedPath:
           - draft
   observations:
     both-empty:
-      output:
-        answer: Here.
+      error:
+        type: expression-error
+        payload:
+          code: PGX305
       path: []
       toolCalls: []
-      latency: 1000
+      latency: 4
       tokens:
-        input: 300
-        output: 100
+        input: 0
+        output: 0
       cost:
-        amount: 2
+        amount: 0
         currency: EUR
     not-given:
       output:
-        answer: Here.
+        answer: "The reference laboratory is in Paris."
       path:
         - draft
         - check
-        - reply
+        - send
       toolCalls: []
       latency: 1000
       tokens:
@@ -245,15 +270,17 @@ given:
         currency: EUR
     failed-early:
       error:
-        type: cancelled-by-guardrail
+        type: expression-error
+        payload:
+          code: PGX305
       path: []
       toolCalls: []
-      latency: 1000
+      latency: 4
       tokens:
-        input: 300
-        output: 100
+        input: 0
+        output: 0
       cost:
-        amount: 2
+        amount: 0
         currency: EUR
   answers:
     - metric: path-match-score
@@ -277,10 +304,10 @@ expect:
   record:
     cases:
       - id: both-empty
-        outcome: completed
-        latency: 1000
+        outcome: failed
+        latency: 4
         cost:
-          amount: 2
+          amount: 0
           currency: EUR
         scores:
           path-match-score:
@@ -302,9 +329,9 @@ expect:
               score: 0
       - id: failed-early
         outcome: failed
-        latency: 1000
+        latency: 4
         cost:
-          amount: 2
+          amount: 0
           currency: EUR
         scores:
           path-match-score:
@@ -313,4 +340,4 @@ expect:
             output:
               score: 0
     runs: 3
-    failedRuns: 1
+    failedRuns: 2

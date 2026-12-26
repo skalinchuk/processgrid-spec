@@ -96,8 +96,10 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.records > 0
     assert report.answers > 0
     assert report.rules == 15 + 13 + 11
-    assert report.cited == 15 + 3 + 9
+    # Of the rules of canaries, H-ROLL-2 and H-ROLL-5 to H-ROLL-7.
+    assert report.cited == 15 + 4 + 9
     assert report.analyses >= 8
+    assert report.canary_windows >= 4
     assert report.assigned >= 24
     assert report.timelines >= 10
     assert report.windows > report.timelines
@@ -332,6 +334,109 @@ def test_a_given_that_does_not_hold_together_is_a_finding(
     case = load(THIRD)
     seed(case)
     found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+PATHS = "eval-std-path-match-substitution-and-reorder"
+TRIAGE = "bench/processes/triage.yaml"
+
+
+def _steps_of(case: Json) -> Json:
+    return at(given(case), "manifests", TRIAGE, "spec", "steps")
+
+
+def _skill_step_calls_an_agent(case: Json) -> None:
+    at(_steps_of(case), "draft")["kind"] = "skill"
+
+
+def _step_calls_nothing(case: Json) -> None:
+    at(_steps_of(case), "revise")["uses"] = "rewriter@^1"
+
+
+def _step_outside_its_range(case: Json) -> None:
+    at(_steps_of(case), "revise")["uses"] = "answerer@^2"
+
+
+def _nested_step_calls_an_agent(case: Json) -> None:
+    """A step inside the body of a `map` is a step of the process as well."""
+    steps = _steps_of(case)
+    again = {**at(steps, "revise"), "kind": "skill", "next": "done"}
+    steps["revise"] = {
+        "kind": "map",
+        "items": "${ [input.question] }",
+        "as": "question",
+        "concurrency": 1,
+        "body": {
+            "start": "again",
+            "steps": {
+                "again": again,
+                "done": {"kind": "end", "output": {"answer": "${ steps.again.output.answer }"}},
+            },
+        },
+        "next": "reply",
+    }
+
+
+def _subprocess_with_a_wrong_step(case: Json) -> None:
+    """What a reference of the target leads to is checked as the target is."""
+    manifests = at(given(case), "manifests")
+    child = copy.deepcopy(at(manifests, TRIAGE))
+    at(child, "metadata")["name"] = "reviser"
+    at(child, "spec", "steps", "draft")["kind"] = "skill"
+    manifests["bench/processes/reviser.yaml"] = child
+    revise = at(_steps_of(case), "revise")
+    revise["kind"] = "subprocess"
+    revise["uses"] = "reviser@^1"
+
+
+def _path_through_no_step(case: Json) -> None:
+    path = at(given(case), "observations", "reordered")["path"]
+    assert isinstance(path, list)
+    path.insert(1, "escalate")
+
+
+@pytest.mark.parametrize(
+    ("seed", "fragment"),
+    [
+        (
+            _skill_step_calls_an_agent,
+            "the step 'draft' of the Process 'triage' 1.0.0 uses 'answerer@^1', which is no "
+            "Skill of the case, but an Agent (PGV016)",
+        ),
+        (_step_calls_nothing, "uses 'rewriter@^1', which is no Agent of the case (PGV015)"),
+        (_step_outside_its_range, "uses 'answerer@^2', which is no Agent of the case (PGV015)"),
+        (_nested_step_calls_an_agent, "the step 'again' of the Process 'triage' 1.0.0"),
+        (_subprocess_with_a_wrong_step, "the step 'draft' of the Process 'reviser' 1.0.0"),
+        (_path_through_no_step, "visits 'escalate', which is no step of the target"),
+    ],
+)
+def test_a_target_whose_references_or_path_do_not_hold_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A host runs only a target whose references resolve to manifests of the kinds their
+    places take (PGV015, PGV016), and a path holds only steps of the process (H-EVAL-2)."""
+    case = load(PATHS)
+    assert findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def _agent_with_a_missing_skill(case: Json) -> None:
+    agent = at(given(case), "manifests", "agents/ph-reader-1.1.0.yaml", "spec")
+    agent["skills"] = ["weigh-sample@^1"]
+
+
+def test_a_skill_of_an_agent_target_that_does_not_resolve_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    _agent_with_a_missing_skill(case)
+    found = findings(case, repository_schemas, repository_table)
+    fragment = "skill 0 of the Agent 'ph-reader' 1.1.0 uses 'weigh-sample@^1', which is no Skill"
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
 
 
@@ -1341,3 +1446,227 @@ def test_no_history_no_gate_and_no_failing_run_are_findings(
         "has a run of a suite that fails",
     ):
         assert f"{EVAL_CASES}: PGC016 no eval case {what}" in rendered, rendered
+
+
+# ------------------------------------------------------------------ canary histories
+
+CHANGE = "eval-canary-history-change-ends-the-open-window"
+REENABLED = "eval-canary-history-re-enabled-after-a-gap"
+
+
+def history_findings(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> list[str]:
+    """The findings about a case with a canary history, which cites the rules of canaries
+    that `findings` does not read."""
+    rules = RULES | {f"H-ROLL-{n}" for n in range(1, 14)}
+    return [
+        f"{f.code.value} {f.pointer} {f.message}"
+        for f in check_eval_case("case.yaml", case, schemas, table, rules)
+    ]
+
+
+def _canary_history_of(case: Json) -> Json:
+    return at(given(case), "canary", "history")
+
+
+def _changes(case: Json) -> list[JsonValue]:
+    changes = _canary_history_of(case)["analyses"]
+    assert isinstance(changes, list)
+    return changes
+
+
+def _runs(case: Json) -> list[JsonValue]:
+    runs = _canary_history_of(case)["runs"]
+    assert isinstance(runs, list)
+    return runs
+
+
+def _windows_missing(case: Json) -> None:
+    del case_expect(case)["windows"]
+
+
+def _windows_without_history(case: Json) -> None:
+    del at(given(case), "canary")["history"]
+
+
+def _change_not_later(case: Json) -> None:
+    at(_changes(case)[1])["at"] = "2026-03-02T09:00:00Z"
+
+
+def _change_after_until(case: Json) -> None:
+    at(_changes(case)[1])["at"] = "2026-03-02T11:00:00Z"
+
+
+def _change_that_changes_nothing(case: Json) -> None:
+    at(_changes(case)[1])["canary"] = copy.deepcopy(at(_changes(case)[0])["canary"])
+
+
+def _first_change_removes(case: Json) -> None:
+    del at(_changes(case)[0])["canary"]
+
+
+def _change_without_the_suite(case: Json) -> None:
+    at(_changes(case)[0], "canary")["suites"] = ["other-suite"]
+
+
+def _policy_not_as_last_applied(case: Json) -> None:
+    policy = at(given(case), "manifests", "policies/prod-canary.yaml", "spec")
+    at(policy, "canary")["minRuns"] = 3
+
+
+def _run_twice(case: Json) -> None:
+    _runs(case).append(copy.deepcopy(_runs(case)[0]))
+
+
+def _run_before_the_move(case: Json) -> None:
+    at(_runs(case)[0])["at"] = "2026-03-02T08:59:00Z"
+
+
+def _run_not_a_record(case: Json) -> None:
+    at(_runs(case)[0])["run"] = "run-canary-371"
+
+
+def _until_before_the_move(case: Json) -> None:
+    _canary_history_of(case)["until"] = "2026-03-02T08:00:00Z"
+
+
+def _leap_second(case: Json) -> None:
+    _canary_history_of(case)["until"] = "2026-03-02T23:59:60Z"
+
+
+@pytest.mark.parametrize(
+    ("seed", "fragment"),
+    [
+        (_windows_missing, "`expect.windows` is missing: the canary has a history"),
+        (_windows_without_history, "`expect.windows` is given, but the canary has no history"),
+        (_change_not_later, "change 1 of the analysis is not later than the one before"),
+        (_change_after_until, "change 1 of the analysis is not before `until`"),
+        (_change_that_changes_nothing, "change 1 of the analysis changes nothing"),
+        (_first_change_removes, "change 0 of the analysis changes nothing"),
+        (_change_without_the_suite, "the analysis of change 0: the canary analysis of the"),
+        (_policy_not_as_last_applied, "is not the policy as last applied"),
+        (_run_twice, "the run 'run-canary-310' is given twice in the history"),
+        (_run_before_the_move, "the run 'run-canary-310' ended at 2026-03-02T08:59:00Z, outside"),
+        (_run_not_a_record, "the runs of the history are not the records of the dataset"),
+        (_until_before_the_move, "the history does not end after the canary was set"),
+        (_leap_second, "`history.until`, 2026-03-02T23:59:60Z, is a time within a leap second"),
+    ],
+)
+def test_a_canary_history_that_does_not_hold_is_a_finding(
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    case = load(CHANGE)
+    assert history_findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = history_findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def case_expect(case: Json) -> Json:
+    value = case["expect"]
+    assert isinstance(value, dict)
+    return value
+
+
+def _expected_windows(case: Json) -> list[JsonValue]:
+    windows = case_expect(case)["windows"]
+    assert isinstance(windows, list)
+    return windows
+
+
+def _window_anchored_at_the_move(case: Json) -> None:
+    """The window the open one would have been had the change not ended it."""
+    at(_expected_windows(case)[1], "window")["start"] = "2026-03-02T10:00:00Z"
+
+
+def _discarded_run_counted(case: Json) -> None:
+    runs = at(_expected_windows(case)[1])["runs"]
+    assert isinstance(runs, list)
+    runs.insert(0, "run-canary-338")
+
+
+def _wrong_verdict(case: Json) -> None:
+    at(_expected_windows(case)[0])["verdict"] = "promote"
+
+
+def _window_left_out(case: Json) -> None:
+    _expected_windows(case).pop(0)
+
+
+@pytest.mark.parametrize(
+    "seed",
+    [_window_anchored_at_the_move, _discarded_run_counted, _wrong_verdict, _window_left_out],
+)
+def test_wrong_windows_of_a_canary_history_are_a_finding(
+    seed: Callable[[Json], None],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    case = load(CHANGE)
+    seed(case)
+    found = history_findings(case, repository_schemas, repository_table)
+    assert any(
+        line.startswith("PGC019 /expect/windows `windows` is not what the rules") for line in found
+    ), found
+
+
+def test_the_top_expectation_is_that_of_the_last_window_with_runs(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """The score record and verdict of `expect` are those of the last window with runs: the
+    score of all the runs of the history is a finding."""
+    case = load(CHANGE)
+    at(case_expect(case), "metrics", "reading-plausible")["score"] = "19/20"
+    found = history_findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC019 /expect/metrics") for line in found), found
+
+
+def test_a_run_after_the_canary_ended_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """A window that aborts removes the canary: no run assigned to it ends afterwards."""
+    case = load(REENABLED)
+    _canary_history_of(case)["until"] = "2026-03-02T13:00:00Z"
+    _runs(case).append({"run": "run-canary-371", "at": "2026-03-02T12:30:00Z"})
+    dataset = given(case)["dataset"]
+    assert isinstance(dataset, list)
+    dataset.append({"id": "run-canary-371", "input": {}})
+    observations = at(given(case), "observations")
+    observations["run-canary-371"] = copy.deepcopy(observations["run-canary-364"])
+    answers = given(case)["answers"]
+    assert isinstance(answers, list)
+    answers.append(
+        {"metric": "reading-plausible", "record": "run-canary-371", "output": {"score": 1}}
+    )
+    found = history_findings(case, repository_schemas, repository_table)
+    fragment = "the runs ['run-canary-371'] ended after the window that ended at"
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def test_a_history_whose_analysed_windows_have_no_run_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(REENABLED)
+    _canary_history_of(case)["until"] = "2026-03-02T11:30:00Z"
+    for run in _runs(case)[2:]:
+        at(run)["at"] = "2026-03-02T11:20:00Z"
+    case_expect(case)["windows"] = []
+    found = history_findings(case, repository_schemas, repository_table)
+    fragment = "no window of the history that the host analyses has a run to score"
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def test_no_canary_history_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    for path in (root / EVAL_CASES).iterdir():
+        if "\n    history:" in path.read_text(encoding="utf-8"):
+            path.unlink()
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    assert report.canary_windows == 0
+    rendered = _rendered(report.findings)
+    message = "PGC016 no eval case gives a canary history whose windows could be derived"
+    assert f"{EVAL_CASES}: {message}" in rendered, rendered

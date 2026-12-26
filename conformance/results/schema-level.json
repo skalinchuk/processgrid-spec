@@ -737,6 +737,21 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-canary-history-analysis-enabled-after-the-move",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-canary-history-change-ends-the-open-window",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-canary-history-re-enabled-after-a-gap",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-canary-window-aborts-above-the-error-rate",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -1102,6 +1117,11 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-std-schema-validity-every-reference-resolves",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-std-schema-validity-failed-run",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -1128,6 +1148,11 @@
     },
     {
       "id": "eval-std-tokens-within-and-beyond-limit",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-std-tool-correctness-expected-arguments",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -6940,10 +6965,10 @@
     }
   ],
   "totals": {
-    "cases": 1405,
+    "cases": 1410,
     "pass": 93,
     "fail": 0,
-    "skip": 1312,
+    "skip": 1317,
     "error": 0
   }
 }

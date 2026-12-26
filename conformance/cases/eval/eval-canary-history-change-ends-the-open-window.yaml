@@ -1,0 +1,278 @@
+formatVersion: 1
+id: eval-canary-history-change-ends-the-open-window
+type: eval
+title: "A change of the canary analysis ends the open window unanalysed and starts the next"
+description: "The canary was set at 09:00 under an analysis of 1h windows and `minRuns` 3. The window 09:00–10:00 holds one run and waits (H-ROLL-7). At 10:30 the policy was applied with 30m windows and `minRuns` 1: the window that began at 10:00 had not ended, so it ends unanalysed, and its run of 10:10 belongs to no analysed window; the next window begins at the change and runs 10:30–11:00 under the new analysis (H-ROLL-5). Its runs of 10:40 and 10:50 score 1 and 0.8, a mean of 0.9 above 0.8, none failed, and the verdict is `promote` (H-ROLL-6, H-ROLL-7)."
+tags:
+  - evaluation
+  - canary
+rules:
+  - H-ROLL-5
+  - H-ROLL-6
+  - H-ROLL-7
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: plausible-reading@^1
+            threshold: 0.8
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.0.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/plausible-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial is a plausible pH, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+        channels:
+          agents:
+            ph-reader:
+              stable:
+                version: "1.0.0"
+                canary:
+                  version: "1.1.0"
+                  percentage: 10
+    policies/prod-canary.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-canary
+      spec:
+        environments:
+          - prod
+        gates:
+          static: {}
+        canary:
+          suites:
+            - ph-live
+          window: "30m"
+          minRuns: 1
+          maxErrorRate: 0.25
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  canary:
+    channel: stable
+    history:
+      moved: "2026-03-02T09:00:00Z"
+      analyses:
+        - at: "2026-03-02T09:00:00Z"
+          canary:
+            suites:
+              - ph-live
+            window: "1h"
+            minRuns: 3
+            maxErrorRate: 0.25
+        - at: "2026-03-02T10:30:00Z"
+          canary:
+            suites:
+              - ph-live
+            window: "30m"
+            minRuns: 1
+            maxErrorRate: 0.25
+      until: "2026-03-02T11:00:00Z"
+      runs:
+        - run: run-canary-310
+          at: "2026-03-02T09:20:00Z"
+        - run: run-canary-338
+          at: "2026-03-02T10:10:00Z"
+        - run: run-canary-364
+          at: "2026-03-02T10:40:00Z"
+        - run: run-canary-365
+          at: "2026-03-02T10:50:00Z"
+  dataset:
+    - id: run-canary-310
+      input: {}
+    - id: run-canary-338
+      input: {}
+    - id: run-canary-364
+      input: {}
+    - id: run-canary-365
+      input: {}
+  observations:
+    run-canary-310:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    run-canary-338:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    run-canary-364:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    run-canary-365:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: run-canary-310
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-canary-338
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-canary-364
+      output:
+        score: 1
+    - metric: reading-plausible
+      record: run-canary-365
+      output:
+        score: 0.8
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.9"
+      passed: true
+  record:
+    runs: 2
+    failedRuns: 0
+  verdict: promote
+  windows:
+    - window:
+        start: "2026-03-02T09:00:00Z"
+        end: "2026-03-02T10:00:00Z"
+      runs:
+        - run-canary-310
+      verdict: wait
+    - window:
+        start: "2026-03-02T10:30:00Z"
+        end: "2026-03-02T11:00:00Z"
+      runs:
+        - run-canary-364
+        - run-canary-365
+      verdict: promote

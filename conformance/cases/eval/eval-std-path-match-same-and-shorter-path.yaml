@@ -2,7 +2,7 @@ formatVersion: 1
 id: eval-std-path-match-same-and-shorter-path
 type: eval
 title: path-match of the standard library scores one less the edit distance of the paths
-description: "`path-match` (library/std/metrics.md) compares the path of the process with `metadata.expectedPath`, each step identifier an element: the same path scores 1; a path that skipped `check` is one deletion apart over three steps, 2/3, answered as 0.666666 (H-EVAL-3, H-EVAL-4). The mean 0.833333 reaches the threshold 0.8 (H-EVAL-7, H-EVAL-8)."
+description: "`path-match` (library/std/metrics.md) compares the path of the process with `metadata.expectedPath`, each step identifier an element. Both runs drafted an answer long enough to send unrevised and took `draft, check, send`, a path of `triage` (H-EVAL-2). Against a record that expects that path the run scores 1; against a record that expects the draft to be sent unchecked, `draft, send`, it is one insertion apart over three steps, 2/3, answered as 0.666666 (H-EVAL-3, H-EVAL-4). The mean 0.833333 reaches the threshold 0.8 (H-EVAL-7, H-EVAL-8)."
 tags:
   - evaluation
   - standard-library
@@ -46,7 +46,7 @@ given:
       metadata:
         name: triage
         version: "1.0.0"
-        description: "Drafts a reply to a question, checks it, revises it and sends it."
+        description: "Drafts an answer to a question, checks its length, revises a short draft and sends the answer."
       spec:
         input:
           type: object
@@ -67,23 +67,30 @@ given:
         start: draft
         steps:
           draft:
-            kind: skill
+            kind: agent
+            description: Drafts an answer to the question.
             uses: answerer@^1
             with:
               question: "${ input.question }"
             next: check
           check:
-            kind: skill
-            uses: answerer@^1
-            with:
-              question: "${ input.question }"
-            next: revise
+            kind: branch
+            description: Sends a draft of 20 code points or more as it is, and has a shorter one revised.
+            cases:
+              - when: "${ size(steps.draft.output.answer) < 20 }"
+                next: revise
+            default: send
           revise:
-            kind: skill
+            kind: agent
+            description: Answers the question again, in full.
             uses: answerer@^1
             with:
               question: "${ input.question }"
             next: reply
+          send:
+            kind: end
+            output:
+              answer: "${ steps.draft.output.answer }"
           reply:
             kind: end
             output:
@@ -207,23 +214,22 @@ given:
         expectedPath:
           - draft
           - check
-          - reply
-    - id: skipped
+          - send
+    - id: unchecked
       input:
         question: "Where is the reference laboratory?"
       metadata:
         expectedPath:
           - draft
-          - check
-          - reply
+          - send
   observations:
     same:
       output:
-        answer: Here.
+        answer: "The reference laboratory is in Paris."
       path:
         - draft
         - check
-        - reply
+        - send
       toolCalls: []
       latency: 1000
       tokens:
@@ -232,12 +238,13 @@ given:
       cost:
         amount: 2
         currency: EUR
-    skipped:
+    unchecked:
       output:
-        answer: Here.
+        answer: "The reference laboratory is in Paris."
       path:
         - draft
-        - reply
+        - check
+        - send
       toolCalls: []
       latency: 1000
       tokens:
@@ -252,7 +259,7 @@ given:
       output:
         score: 1
     - metric: path-match-score
-      record: skipped
+      record: unchecked
       output:
         score: 0.666666
 expect:
@@ -275,7 +282,7 @@ expect:
             score: "1"
             output:
               score: 1
-      - id: skipped
+      - id: unchecked
         outcome: completed
         latency: 1000
         cost:

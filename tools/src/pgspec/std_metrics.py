@@ -9,15 +9,18 @@ definitions, with exact rational arithmetic, and loads the skills of the library
 case can be compared with them.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 from jsonschema import FormatChecker
-from referencing import Registry
+from referencing import Registry, Resource
+from referencing._core import Resolver
 from referencing.exceptions import Unresolvable
+from referencing.jsonschema import DRAFT202012, Schema, SchemaRegistry
 
 from pgspec.api import schema_problems
 from pgspec.config import LIBRARY_ROOT, YAML_SUFFIXES
@@ -119,9 +122,47 @@ def _text(value: JsonValue) -> str | None:
         return None
 
 
+def _references_resolve(schema: dict[str, JsonValue]) -> bool:
+    """Whether every reference at a schema position resolves to a schema inside ``schema``.
+
+    The walk visits the places the dialect reads as schemas (`properties`, `items`, `$defs`
+    and the others), not values such as `const` or `enum`. Every `$ref` and `$dynamicRef`
+    met is looked up against the schema alone, whether or not validating an output would
+    follow it. A reference is looked up and never followed, and a schema of the data is a
+    tree (a document holds no node that contains itself), so a cycle of references, such as
+    a recursive definition, cannot make the walk loop.
+    """
+    root: Resource[Schema] = Resource.from_contents(
+        normalise_schema(schema), default_specification=DRAFT202012
+    )
+    base = root.id() or ""
+    registry: SchemaRegistry = Registry[Schema]().with_resource(base, root).crawl()
+
+    def walk(contents: Schema, outer: Resolver[Schema]) -> bool:
+        if not isinstance(contents, Mapping):
+            return True  # a boolean schema holds no reference
+        resource = DRAFT202012.create_resource(contents)
+        inner = outer.in_subresource(resource)
+        for keyword in ("$ref", "$dynamicRef"):
+            if keyword not in contents:
+                continue
+            try:
+                # A string: the meta-schema has checked the schema before.
+                target: object = inner.lookup(str(contents[keyword])).contents
+            except (Unresolvable, ValueError):
+                return False
+            if not isinstance(target, bool) and schema_problems(cast("JsonValue", target)):
+                return False
+        return all(walk(sub.contents, inner) for sub in resource.subresources())
+
+    return walk(root.contents, registry.resolver(base))
+
+
 def _valid(schema: JsonValue, instance: JsonValue) -> bool:
     """Whether ``instance`` is valid against a schema that stands alone."""
     if not isinstance(schema, dict) or schema_problems(schema):
+        return False
+    if not _references_resolve(schema):
         return False
     validator = ExactValidator(
         normalise_schema(schema),
@@ -163,14 +204,64 @@ def _schema_validity(case: Json, observation: Json) -> Fraction:
     return Fraction(int(_valid(metadata["outputSchema"], observation["output"])))
 
 
+@dataclass(frozen=True)
+class _Expected:
+    """An item of `expectedTools`: a skill, and the input a call of it must have, if any."""
+
+    skill: str
+    input: JsonValue = None
+    with_input: bool = False
+
+    def matches(self, call: Json) -> bool:
+        """Whether a call of `toolCalls` is one this item expects."""
+        if call.get("skill") != self.skill:
+            return False
+        return not self.with_input or ("input" in call and json_equal(call["input"], self.input))
+
+    def same(self, other: "_Expected") -> bool:
+        """Whether two items expect the same calls, so that a repeated item counts once."""
+        if (self.skill, self.with_input) != (other.skill, other.with_input):
+            return False
+        return not self.with_input or json_equal(self.input, other.input)
+
+
+def _expected_tools(value: JsonValue) -> list[_Expected] | None:
+    """The distinct items of `expectedTools`, or ``None`` when it is not of the form: a list
+    whose every item is a name of a skill or an object of exactly `skill`, a name, and
+    `input`, any value."""
+    if not isinstance(value, list):
+        return None
+    items: list[_Expected] = []
+    for item in value:
+        if isinstance(item, str):
+            expected = _Expected(item)
+        elif isinstance(item, dict) and set(item) == {"skill", "input"}:
+            skill = item["skill"]
+            if not isinstance(skill, str):
+                return None
+            expected = _Expected(skill, item["input"], with_input=True)
+        else:
+            return None
+        if not any(expected.same(other) for other in items):
+            items.append(expected)
+    return items
+
+
 def _tool_correctness(case: Json, observation: Json) -> Fraction:
-    expected = _names(_obj(case.get("metadata")).get("expectedTools"))
+    """The items expected that some call matches, over the items expected and the names of
+    the skills of the calls that match no item: with names alone, the Jaccard index of the
+    two sets of names."""
+    expected = _expected_tools(_obj(case.get("metadata")).get("expectedTools"))
     if expected is None:
         return Fraction(0)
-    calls = observation.get("toolCalls")
-    called = {str(_obj(call).get("skill")) for call in (calls if isinstance(calls, list) else [])}
-    union = set(expected) | called
-    return Fraction(1) if not union else Fraction(len(set(expected) & called), len(union))
+    raw = observation.get("toolCalls")
+    calls = [_obj(call) for call in (raw if isinstance(raw, list) else [])]
+    matched = sum(1 for item in expected if any(item.matches(call) for call in calls))
+    unexpected = {
+        str(call.get("skill")) for call in calls if not any(i.matches(call) for i in expected)
+    }
+    total = len(expected) + len(unexpected)
+    return Fraction(1) if total == 0 else Fraction(matched, total)
 
 
 def _path_match(case: Json, observation: Json) -> Fraction:

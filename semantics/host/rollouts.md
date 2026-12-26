@@ -113,12 +113,11 @@ Cases of three types show the rules of this chapter, and each type shows only so
 
 ## Rules no case shows
 
-The cases give the state a host holds and expect what it answers, the score record and the verdict of one analysis, or the commands of an interpreter; none has a clock, and none lets a host act of its own accord. The rules below are about what lies outside that, and are listed with the reason; every other rule of this chapter is cited by an http, an eval or a decide case.
+The cases give the state a host holds and expect what it answers, the score record and the verdict of one analysis, or the commands of an interpreter. An eval case with a canary history gives the clock of the windows of a canary — when it was set, when its analysis changed and when its runs ended — and expects the windows, their runs and their verdicts, but no case lets a host act of its own accord on a verdict. The rules below are about what lies outside that, and are listed with the reason; every other rule of this chapter is cited by an http, an eval or a decide case.
 
 <!-- engine-tested -->
 | Rule | Why no case shows it |
 | --- | --- |
-| `H-ROLL-5` | An eval case gives the runs of one window; when a window begins and ends, and which runs fall into it, depends on the clock of the host and on when the canary analysis of the policy was enabled, changed or removed, neither of which a case gives. |
 | `H-ROLL-8` | A promotion is a move that the host makes of its own accord at the end of a window; no request makes it, and no case has the clock that ends the window. |
 | `H-ROLL-9` | An abort is a move that the host makes of its own accord at the end of a window, as for `H-ROLL-8`. |
 | `H-ROLL-13` | The engine, not the interpreter, writes the `run.started` of a child run, so no decide case shows it; and no request of an http case can name the child of a shadow run, whose identifier and whose parent's the host chooses. |

@@ -147,6 +147,106 @@ def test_the_edit_distance_and_the_similarity() -> None:
             observation(),
             0,
         ),
+        # Every reference at a schema position must resolve, used by this output or not.
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "type": "object",
+                        "properties": {"optional": {"$ref": "#/$defs/missing"}},
+                    }
+                }
+            },
+            observation(),
+            0,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"anyOf": [{"type": "object"}, {"$ref": "#nowhere"}]}}},
+            observation(),
+            0,
+        ),
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "$defs": {"answer": {"type": "string"}},
+                        "properties": {"answer": {"$ref": "#/$defs/answer"}},
+                    }
+                }
+            },
+            observation(),
+            1,
+        ),
+        # A reference to itself resolves; the walk does not follow it into a loop.
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "$defs": {"node": {"properties": {"next": {"$ref": "#/$defs/node"}}}},
+                        "$ref": "#/$defs/node",
+                    }
+                }
+            },
+            observation(),
+            1,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"$defs": {"s": {"$anchor": "s"}}, "$ref": "#s"}}},
+            observation(),
+            1,
+        ),
+        # A boolean schema holds no reference; one inside an embedded resource resolves there.
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "items": True,
+                        "$defs": {"inner": {"$id": "inner.json", "$ref": "#/$defs/leaf"}},
+                    }
+                }
+            },
+            observation(),
+            0,
+        ),
+        (
+            "schema-validity",
+            {
+                "metadata": {
+                    "outputSchema": {
+                        "items": True,
+                        "$defs": {
+                            "inner": {
+                                "$id": "inner.json",
+                                "$defs": {"leaf": {}},
+                                "$ref": "#/$defs/leaf",
+                            }
+                        },
+                    }
+                }
+            },
+            observation(),
+            1,
+        ),
+        # A reference that resolves to a value that is not a schema.
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"required": ["answer"], "$ref": "#/required/0"}}},
+            observation(),
+            0,
+        ),
+        # `examples` and `const` hold values, not schemas: a `$ref` there is data.
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "object", "examples": [{"$ref": "#/x"}]}}},
+            observation(),
+            1,
+        ),
         ("schema-validity", {"metadata": {"outputSchema": {}}}, failed(), 0),
         ("schema-validity", {}, observation(), 0),
         (
@@ -163,6 +263,75 @@ def test_the_edit_distance_and_the_similarity() -> None:
             Fraction(1, 4),
         ),
         ("tool-correctness", {"metadata": {"expectedTools": "a"}}, observation(), 0),
+        # An item `{skill, input}` matches only a call of the skill with an equal input.
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": [{"skill": "a", "input": {"q": "nitrate"}}]}},
+            observation(toolCalls=[{"skill": "a", "input": {"q": "unrelated"}}]),
+            0,
+        ),
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": [{"skill": "a", "input": {"q": "x", "n": 10}}]}},
+            observation(toolCalls=[{"skill": "a", "input": {"n": Decimal("10.0"), "q": "x"}}]),
+            1,
+        ),
+        # A name alone still matches any call of the skill, whatever its input.
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": ["a"]}},
+            observation(toolCalls=[{"skill": "a", "input": {"q": "unrelated"}}]),
+            1,
+        ),
+        # Two items of one skill: one matched, one not, and the skill is no unexpected call.
+        (
+            "tool-correctness",
+            {
+                "metadata": {
+                    "expectedTools": [
+                        {"skill": "a", "input": {"q": "x"}},
+                        {"skill": "a", "input": {"q": "y"}},
+                        {"skill": "a", "input": {"q": "x"}},
+                    ]
+                }
+            },
+            observation(toolCalls=[{"skill": "a", "input": {"q": "x"}}]),
+            Fraction(1, 2),
+        ),
+        # Calls that match no item count once for each skill, as with names alone.
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": [{"skill": "a", "input": {"q": 0}}, "b"]}},
+            observation(
+                toolCalls=[
+                    {"skill": "a", "input": {"q": 1}},
+                    {"skill": "a", "input": {"q": 2}},
+                    {"skill": "b", "input": {"q": 0}},
+                ]
+            ),
+            Fraction(1, 3),
+        ),
+        # A call without an input matches no item that names one.
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": [{"skill": "a", "input": None}]}},
+            observation(toolCalls=[{"skill": "a"}]),
+            0,
+        ),
+        ("tool-correctness", {"metadata": {"expectedTools": [{"skill": "a"}]}}, observation(), 0),
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": [{"skill": 1, "input": {"q": 0}}]}},
+            observation(),
+            0,
+        ),
+        (
+            "tool-correctness",
+            {"metadata": {"expectedTools": [{"skill": "a", "input": 0, "version": "1"}]}},
+            observation(),
+            0,
+        ),
+        ("tool-correctness", {"metadata": {"expectedTools": [1]}}, observation(), 0),
         (
             "path-match",
             {"metadata": {"expectedPath": ["a", "b", "c"]}},

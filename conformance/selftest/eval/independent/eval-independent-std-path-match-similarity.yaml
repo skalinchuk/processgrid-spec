@@ -62,8 +62,15 @@ given:
           required:
             - reading
           additionalProperties: false
-        start: done
+        start: weigh
         steps:
+          weigh:
+            kind: wait
+            description: Lets the balance settle before the reading is taken.
+            until:
+              type: duration
+              duration: 500ms
+            next: done
           done:
             kind: end
             output:

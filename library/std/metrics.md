@@ -55,15 +55,18 @@ Whether the output is valid against a JSON Schema the record gives.
 
 - **Reads** `observation.output` and the parameter `outputSchema` of `case.metadata`: a JSON Schema 2020-12 that stands alone, as an object.
 - **Normalisation** none. The schema is applied as JSON Schema 2020-12 with exact numbers: a reference resolves only to a place inside the schema, and `format` is asserted for the values the type profile [asserts](../../docs/conventions.md#keywords) and is an annotation otherwise.
-- **Value** 1 when the output is valid against the schema; 0 when it is not, when the run failed, when the record gives no `outputSchema`, and when `outputSchema` is not a valid JSON Schema 2020-12 object or has a reference that does not resolve inside it.
+- **References** before the output is looked at, every `$ref` and `$dynamicRef` at a place the dialect reads as a schema — under `properties`, `items`, `$defs`, `anyOf` and the other keywords that hold schemas, but not inside a value such as `const`, `enum`, `default` or `examples` — is resolved against the schema alone, and must name a place inside it that holds a JSON Schema 2020-12. This holds for every reference, whether or not validating this output would follow it: a reference under a property the output omits, or in a branch of `anyOf` the output does not need, counts as much as one the output reaches. A reference that leads back to a place enclosing it, such as a recursive definition, resolves; the check looks each reference up once and does not follow it.
+- **Value** 1 when every reference resolves and the output is valid against the schema; 0 when the output is not valid, when the run failed, when the record gives no `outputSchema`, and when `outputSchema` is not a valid JSON Schema 2020-12 object or has a reference that does not resolve inside it.
 
 ## `tool-correctness`
 
-Whether an agent called the tools the record expects, and no others.
+Whether an agent called the tools the record expects, with the arguments it expects, and no others.
 
-- **Reads** the parameter `expectedTools` of `case.metadata`, a list of names of skills, and `observation.toolCalls`.
-- **Normalisation** both sides are sets of names of skills: *E*, the names of `expectedTools`, and *C*, the `skill` of every call of `toolCalls`, whether the call completed or failed. Order, repetition and the versions of the skills do not count.
-- **Value** |*E* ∩ *C*| / |*E* ∪ *C*|, the Jaccard index; 1 when both sets are empty. When `expectedTools` is missing or is not a list of strings, the value is 0.
+- **Reads** the parameter `expectedTools` of `case.metadata`, a list of expected calls, and `observation.toolCalls`. An item of `expectedTools` is either the name of a skill, which **matches** every call of that skill whatever its input, or an object with exactly the members `skill`, the name of a skill, and `input`, any JSON value, which matches only a call of that skill whose `input` is equal to it by the [equality](#what-every-metric-shares) above: numbers by their value, so `10` and `10.0` are equal, objects whatever the order of their members. A call matches an item whether it completed or failed; its version does not count.
+- **Normalisation** *E* is the set of the items of `expectedTools`, two items that match the same calls — the same name, or the same `skill` with equal `input` — counted once. *M* is the set of the items of *E* that at least one call of `toolCalls` matches. *U* is the set of the names of the skills of the calls that match no item of *E*, each name counted once however often it was called.
+- **Value** |*M*| / (|*E*| + |*U*|); 1 when *E* and *U* are both empty. When `expectedTools` is missing or is not a list whose every item has one of the two forms, the value is 0.
+
+When every item is a name, *M* is the set of names that were called and *U* the set of the names called that were not expected, and the value is the Jaccard index |*E* ∩ *C*| / |*E* ∪ *C*| of the expected names *E* and the called names *C*: order and repetition do not count. An item with `input` checks the arguments as well: a record that expects `{"skill": "search-catalogue", "input": {"query": "nitrate"}}` and whose agent called `search-catalogue` with `{"query": "unrelated"}` has *M* empty and *U* = {`search-catalogue`}, and scores 0 where the name alone would score 1.
 
 ## `path-match`
 
@@ -103,7 +106,7 @@ The metric contract gives a metric the record and the observation and nothing el
 | Metric | Member of `metadata` | Value |
 | --- | --- | --- |
 | `schema-validity` | `outputSchema` | A JSON Schema 2020-12, standing alone. |
-| `tool-correctness` | `expectedTools` | A list of names of skills. |
+| `tool-correctness` | `expectedTools` | A list of expected calls: each the name of a skill, or `{skill, input}`. |
 | `path-match` | `expectedPath` | A list of step identifiers. |
 | `latency` | `latencyLimit` | A non-negative integer of milliseconds. |
 | `tokens` | `tokenLimit` | A non-negative integer of tokens. |

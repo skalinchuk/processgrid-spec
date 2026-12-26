@@ -29,13 +29,14 @@ arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
 
 import math
 import re
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import partial
 from pathlib import Path
 
+from pgspec.canary_windows import CanaryWindow, Change, History, windows
 from pgspec.case_types import CaseTypes
 from pgspec.config import DATA_SUFFIXES
 from pgspec.conformance import schema_of
@@ -224,6 +225,7 @@ class _World:
     types: CaseTypes = field(default_factory=lambda: CaseTypes({}))
     places: dict[int, str] = field(default_factory=dict[int, str])
     analysis: Json | None = None
+    history: History | None = None
     watch: "_Watch | None" = None
     # The records whose run completed or failed: every record, unless the run of the suite
     # fails (H-EVAL-1, H-EVAL-11), which it does when `failed` is set.
@@ -371,6 +373,85 @@ def _candidate(manifests: list[Json], kind: str, name: str, version: str) -> Jso
         if str(_obj(manifest.get("metadata")).get("version")) == version:
             return manifest
     return None
+
+
+# The kinds a reference of a step may resolve to, by the kind of the step; the skills of an
+# agent may be skills, agents or processes (docs/manifests/agent.md).
+_STEP_REFERENCES = {"skill": ("Skill",), "agent": ("Agent",), "subprocess": ("Process",)}
+_AGENT_SKILLS = ("Skill", "Agent", "Process")
+
+
+def _steps(graph: Json) -> Iterator[tuple[str, Json]]:
+    """Every step of a graph of a process, at any depth: in the body of a `map` and in the
+    branches of a `parallel` as well."""
+    for identifier, step in _obj(graph.get("steps")).items():
+        held = _obj(step)
+        yield identifier, held
+        if held.get("kind") == "map":
+            yield from _steps(_obj(held.get("body")))
+        elif held.get("kind") == "parallel":
+            for branch in _obj(held.get("branches")).values():
+                yield from _steps(_obj(branch))
+
+
+def _references_of(manifest: Json) -> Iterator[tuple[str, str, tuple[str, ...]]]:
+    """Every reference of a process or an agent: where, what it writes, and the kinds it may
+    resolve to."""
+    spec = _obj(manifest.get("spec"))
+    if manifest.get("kind") == "Process":
+        for identifier, step in _steps(spec):
+            kinds = _STEP_REFERENCES.get(str(step.get("kind")))
+            if kinds is not None:
+                yield f"the step {identifier!r}", str(step.get("uses")), kinds
+    elif manifest.get("kind") == "Agent":
+        for index, skill in enumerate(_list(spec.get("skills"))):
+            yield f"skill {index}", str(skill), _AGENT_SKILLS
+
+
+def _reference_problems(manifests: list[Json], candidate: Json) -> list[str]:
+    """Every reference of the target, and of what it leads to, that does not resolve among
+    the manifests of the case to a manifest of a kind its position takes (`PGV015`), or
+    names only one of another kind (`PGV016`): a host cannot run such a target."""
+    problems: list[str] = []
+    pending, seen = [candidate], {id(candidate)}
+    while pending:
+        manifest = pending.pop()
+        metadata = _obj(manifest.get("metadata"))
+        owner = f"{manifest.get('kind')} {metadata.get('name')!r} {metadata.get('version')}"
+        for where, written, kinds in _references_of(manifest):
+            found = [m for kind in kinds if (m := _resolve(manifests, kind, written)) is not None]
+            if found:
+                pending.extend(m for m in found if id(m) not in seen)
+                seen.update(id(m) for m in found)
+                continue
+            name = written.partition("@")[0]
+            others = sorted(
+                str(m.get("kind"))
+                for m in manifests
+                if _obj(m.get("metadata")).get("name") == name and m.get("kind") not in kinds
+            )
+            wanted = " or ".join(kinds)
+            article = "an" if others and others[0][0] in "AEIOU" else "a"
+            reason = f", but {article} {others[0]} (PGV016)" if others else " (PGV015)"
+            problems.append(
+                f"{where} of the {owner} uses {written!r}, which is no {wanted} of the case{reason}"
+            )
+    return problems
+
+
+def _path_problems(candidate: Json, observations: Json) -> list[str]:
+    """Every step identifier of an observed path that is not a step of the process (H-EVAL-2:
+    the path is made of the steps of the run's own events)."""
+    known = {identifier for identifier, _step in _steps(_obj(candidate.get("spec")))}
+    problems: list[str] = []
+    for record, observation in observations.items():
+        for step in _list(_obj(observation).get("path")):
+            if step not in known:
+                problems.append(
+                    f"the path of the run of {record!r} visits {step!r}, which is no step of "
+                    "the target"
+                )
+    return problems
 
 
 def _typed_problems(
@@ -571,6 +652,9 @@ def _world(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> _World | l
     candidate = _candidate(manifests, world.kind, world.name, str(given.get("target")))
     if candidate is not None:
         problems.extend(_typed_problems(world, candidate, records, observations))
+        problems.extend(_reference_problems(manifests, candidate))
+        if world.kind == "process":
+            problems.extend(_path_problems(candidate, observations))
     problems.extend(_judged_problems(suites[0], skills))
     problems.extend(_judge_problems(suites[0], environments[0], manifests))
     _baseline(world, given, manifests, problems)
@@ -711,17 +795,18 @@ def _canary(world: _World, case: Json, manifests: list[Json], problems: list[str
     environment = str(_obj(world.environment.get("metadata")).get("name"))
     policies = _policies_of(manifests, environment)
     analysis = _obj(_obj(policies[0].get("spec")).get("canary")) if len(policies) == 1 else {}
-    if not analysis:
+    history = _obj(given.get("canary")).get("history")
+    if history is not None:
+        _canary_history(world, case, policies, problems)
+    elif "windows" in expect:
+        problems.append("`expect.windows` is given, but the canary has no history")
+    if history is None and not analysis:
         problems.append(
             f"no one policy of the case with a canary analysis applies to {environment!r}"
         )
         return
-    if not duration_ms(str(analysis.get("window", ""))):
-        problems.append(
-            f"the window {analysis.get('window')!r} of the canary analysis is not a duration "
-            "greater than zero (PGV085), so no window would ever end"
-        )
-    problems.extend(_analysis_suites(world, analysis, manifests, str(given.get("target"))))
+    if history is None:
+        problems.extend(_analysis_problems(world, analysis, manifests, str(given.get("target"))))
     for index, record in enumerate(world.records):
         if "expected" in record:
             problems.append(f"record {index} has `expected`, which a run of a window has not")
@@ -733,7 +818,125 @@ def _canary(world: _World, case: Json, manifests: list[Json], problems: list[str
             for index, record in enumerate(world.records)
             if not assigned_to_canary(str(_obj(record).get("id")), percentage)
         )
-    world.analysis = analysis
+    if history is None:
+        world.analysis = analysis
+
+
+def _analysis_problems(
+    world: _World, analysis: Json, manifests: list[Json], version: str
+) -> list[str]:
+    """The window of a canary analysis ends (PGV085), and its suites are those of the case."""
+    problems: list[str] = []
+    if not duration_ms(str(analysis.get("window", ""))):
+        problems.append(
+            f"the window {analysis.get('window')!r} of the canary analysis is not a duration "
+            "greater than zero (PGV085), so no window would ever end"
+        )
+    return problems + _analysis_suites(world, analysis, manifests, version)
+
+
+def _instant(text: JsonValue, place: str, problems: list[str]) -> int | None:
+    """The instant of a time of a canary history; a time it cannot place is a problem."""
+    instant = instant_ns(str(text))
+    if instant is None:
+        problems.append(
+            f"{place}, {text}, is a time within a leap second, which a case does not give"
+        )
+    return instant
+
+
+def _history_changes(
+    world: _World, case: Json, until: int | None, problems: list[str]
+) -> list[Change]:
+    """The changes of the analysis: in the order of their times, before `until`, each
+    changing what is in force, the first putting an analysis in force, every analysis one a
+    case can analyse."""
+    given = _obj(case.get("given"))
+    history = _obj(_obj(given.get("canary")).get("history"))
+    manifests, version = _manifests(given), str(given.get("target"))
+    changes: list[Change] = []
+    for index, entry in enumerate(_list(history.get("analyses"))):
+        held = _obj(entry)
+        at = _instant(held.get("at"), f"`at` of change {index} of the analysis", problems)
+        analysis = _obj(held["canary"]) if "canary" in held else None
+        previous = changes[-1].analysis if changes else None
+        if at is not None and changes and at <= changes[-1].at:
+            problems.append(f"change {index} of the analysis is not later than the one before")
+        if at is not None and until is not None and at >= until:
+            problems.append(f"change {index} of the analysis is not before `until`")
+        if (analysis is None and previous is None) or (
+            analysis is not None and previous is not None and json_equal(analysis, previous)
+        ):
+            problems.append(f"change {index} of the analysis changes nothing that is in force")
+        window = 0
+        if analysis is not None:
+            window = duration_ms(str(analysis.get("window", ""))) or 0
+            problems.extend(
+                f"the analysis of change {index}: {problem}"
+                for problem in _analysis_problems(world, analysis, manifests, version)
+            )
+        if at is not None:
+            changes.append(Change(at, analysis, window))
+    return changes
+
+
+def _history_runs(
+    history: Json, moved: int | None, until: int | None, problems: list[str]
+) -> dict[str, int]:
+    """When each run of the history ended: once each, after the move and before `until`."""
+    ended: dict[str, int] = {}
+    for index, run in enumerate(_list(history.get("runs"))):
+        held = _obj(run)
+        identifier = str(held.get("run"))
+        at = _instant(held.get("at"), f"`at` of run {index} of the history", problems)
+        if identifier in ended:
+            problems.append(f"the run {identifier!r} is given twice in the history")
+        if at is None:
+            continue
+        ended[identifier] = at
+        if moved is not None and until is not None and not moved <= at < until:
+            problems.append(
+                f"the run {identifier!r} ended at {timestamp_text(at)}, outside the history, "
+                "which runs from `moved` up to and not including `until`"
+            )
+    return ended
+
+
+def _canary_history(world: _World, case: Json, policies: list[Json], problems: list[str]) -> None:
+    """Check `given.canary.history` and keep the windows it gives (H-ROLL-5).
+
+    `expect.windows` is given; the move comes before `until`; the changes of the analysis
+    hold (`_history_changes`), and the one policy of the environment is the policy as last
+    applied; and the runs of the history are the records of the dataset, each ended after
+    the move and before `until`.
+    """
+    given, expect = _obj(case.get("given")), _obj(case.get("expect"))
+    history = _obj(_obj(given.get("canary")).get("history"))
+    if "windows" not in expect:
+        problems.append("`expect.windows` is missing: the canary has a history")
+    before = len(problems)
+    moved = _instant(history.get("moved"), "`history.moved`", problems)
+    until = _instant(history.get("until"), "`history.until`", problems)
+    if moved is not None and until is not None and until <= moved:
+        problems.append("the history does not end after the canary was set")
+    for index, window in enumerate(_list(expect.get("windows"))):
+        bounds = _obj(_obj(window).get("window"))
+        for member in ("start", "end"):
+            _instant(bounds.get(member), f"the `{member}` of expected window {index}", problems)
+    changes = _history_changes(world, case, until, problems)
+    entries = _list(history.get("analyses"))
+    last = _obj(entries[-1]) if entries else {}
+    applied = _obj(policies[0].get("spec")).get("canary") if len(policies) == 1 else None
+    if len(policies) != 1 or not json_equal(applied, last.get("canary")):
+        problems.append(
+            "the one policy of the environment is not the policy as last applied: its `canary` "
+            "is not that of the last change of the analysis"
+        )
+    ended = _history_runs(history, moved, until, problems)
+    if set(ended) != {str(record.get("id")) for record in world.records}:
+        problems.append("the runs of the history are not the records of the dataset")
+    if len(problems) == before and moved is not None and until is not None:
+        world.history = History(moved, changes, until, ended)
 
 
 def _analysis_suites(
@@ -1512,10 +1715,16 @@ def _check_eval_case(
     findings.extend(_gate_findings(path, expect, world))
     if world.failed:
         return findings + _failed_findings(path, expect), world
-    computed = score_record(world)
+    scored: _World | None = world
+    if world.history is not None:
+        found, scored = _window_findings(path, expect, world)
+        findings.extend(found)
+    if scored is None:
+        return findings, world
+    computed = score_record(scored)
     findings.extend(_record_findings(path, expect, computed))
-    if world.analysis is not None:
-        verdict = canary_verdict(world.analysis, computed)
+    if scored.analysis is not None:
+        verdict = canary_verdict(scored.analysis, computed)
         if expect.get("verdict") != verdict:
             message = f"`verdict` is not what the rules of canaries give: {verdict!r}"
             findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/verdict"))
@@ -1527,6 +1736,83 @@ def _check_eval_case(
                 Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/breaches")
             )
     return findings, world
+
+
+def _window_world(world: _World, window: CanaryWindow) -> _World:
+    """The run of the suite for one window: its runs as the records, in their order, under
+    the analysis in force when the window began (H-ROLL-5, H-ROLL-6)."""
+    by_id = {str(record.get("id")): record for record in world.records}
+    records = [by_id[run] for run in window.runs]
+    return replace(world, records=records, ended=list(window.runs), analysis=window.analysis)
+
+
+def window_verdicts(world: _World, history: History) -> list[tuple[CanaryWindow, str]]:
+    """Every window the host analyses, with its verdict, up to the first that promotes or
+    aborts the canary: a promotion or an abort moves the channel, which ends its windows
+    (H-ROLL-7, H-ROLL-8, H-ROLL-9). A window without a run waits: `minRuns` is at least 1."""
+    analysed: list[tuple[CanaryWindow, str]] = []
+    for window in windows(history):
+        verdict = "wait"
+        if window.runs:
+            sub = _window_world(world, window)
+            verdict = canary_verdict(window.analysis, score_record(sub))
+        analysed.append((window, verdict))
+        if verdict != "wait":
+            break
+    return analysed
+
+
+def _window_findings(path: str, expect: Json, world: _World) -> tuple[list[Finding], _World | None]:
+    """Compare `expect.windows` with the windows the history gives, and return the run of the
+    suite of the last window with runs, which the rest of `expect` describes."""
+    history = world.history
+    if history is None:
+        return [], world
+    analysed = window_verdicts(world, history)
+    findings: list[Finding] = []
+    if analysed and analysed[-1][1] != "wait":
+        end = analysed[-1][0].end
+        late = sorted(run for run, at in history.ended.items() if at >= end)
+        if late:
+            message = (
+                f"the runs {late} ended after the window that ended at {timestamp_text(end)} "
+                f"decided {analysed[-1][1]!r}, which ended the canary"
+            )
+            findings.append(Finding(path, Code.CASE_EVAL_INCONSISTENT, message, pointer="/given"))
+    computed: list[JsonValue] = [
+        {
+            "window": {"start": timestamp_text(w.start), "end": timestamp_text(w.end)},
+            "runs": list(w.runs),
+            "verdict": verdict,
+        }
+        for w, verdict in analysed
+    ]
+    if not _same_windows(expect.get("windows"), computed):
+        message = f"`windows` is not what the rules of canaries give: {computed!r}"
+        findings.append(Finding(path, Code.CASE_EVAL_WRONG, message, pointer="/expect/windows"))
+    with_runs = [w for w, _ in analysed if w.runs]
+    if not with_runs:
+        message = "no window of the history that the host analyses has a run to score"
+        findings.append(Finding(path, Code.CASE_EVAL_INCONSISTENT, message, pointer="/given"))
+        return findings, None
+    return findings, _window_world(world, with_runs[-1])
+
+
+def _same_windows(expected: JsonValue, computed: list[JsonValue]) -> bool:
+    """Whether the expected windows are the computed ones, their bounds as instants."""
+    if not isinstance(expected, list) or len(expected) != len(computed):
+        return False
+    for one, other in zip(expected, computed, strict=True):
+        a, b = _obj(one), _obj(other)
+        bounds_a, bounds_b = _obj(a.get("window")), _obj(b.get("window"))
+        if any(
+            instant_ns(str(bounds_a.get(m))) != instant_ns(str(bounds_b.get(m)))
+            for m in ("start", "end")
+        ):
+            return False
+        if a.get("runs") != b.get("runs") or a.get("verdict") != b.get("verdict"):
+            return False
+    return True
 
 
 @dataclass
@@ -1548,6 +1834,7 @@ class EvalReport:
     gates: int = 0
     failed: int = 0
     assigned: int = 0
+    canary_windows: int = 0
     independent: int = 0
 
     def summary(self) -> str:
@@ -1555,7 +1842,8 @@ class EvalReport:
         return (
             f"{len(set(self.findings))} findings; {self.cases} eval cases, {self.records} "
             f"records, {self.answers} answers of metrics, {self.standard} answers of standard "
-            f"metrics recomputed, {self.analyses} analyses of a canary, {self.assigned} runs of a "
+            f"metrics recomputed, {self.analyses} analyses of a canary, {self.canary_windows} "
+            f"windows of canary histories derived, {self.assigned} runs of a "
             f"canary assigned to it by their buckets, {self.timelines} "
             f"timelines of drift with {self.windows} windows and {self.breaches} breaches "
             f"recomputed, {self.histories} observations derived from histories, {self.gates} "
@@ -1568,6 +1856,8 @@ class EvalReport:
 def _count(report: EvalReport, world: _World) -> None:
     """Count what a case assigned, ran and failed, and the windows and breaches of its watch."""
     report.assigned += world.assigned
+    if world.history is not None:
+        report.canary_windows += len(window_verdicts(world, world.history))
     report.gates += world.gate is not None
     report.failed += world.failed
     if world.watch is not None and not world.failed:
@@ -1621,6 +1911,9 @@ def _count_findings(report: EvalReport) -> list[Finding]:
     if report.cases and report.standard == 0:
         message = "no eval case records an answer of a metric of the standard library"
         found.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
+    if report.cases and report.canary_windows == 0:
+        message = "no eval case gives a canary history whose windows could be derived"
+        found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
     if report.cases and report.assigned == 0:
         message = "no eval case gives a run of a canary whose assignment could be checked"
         found.append(Finding(EVAL_CASES, Code.CASE_EVAL_INCONSISTENT, message))
