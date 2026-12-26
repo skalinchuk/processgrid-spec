@@ -1,4 +1,5 @@
 type: drift.breached
+source: distribution
 time: "2026-03-04T00:00:01Z"
 environment: prod
 target:
@@ -13,11 +14,18 @@ policy: prod-drift
 window:
   start: "2026-03-03T00:00:00Z"
   end: "2026-03-04T00:00:00Z"
-runs: 3
-maxDrift: "0.05"
-metrics:
-  reading-plausible:
-    score: "0.8"
-    baseline: "0.9"
-    drift: "0.1"
+runs: 4
+measures:
+  tokens:
+    distance: "0"
+    maxShift: "0.2"
+    breached: false
+  overrides:
+    distance: "0.75"
+    maxShift: "0.25"
     breached: true
+  inputs:
+    lighting:
+      distance: "0.25"
+      maxShift: "0.25"
+      breached: false

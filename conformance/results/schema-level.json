@@ -817,6 +817,16 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-drift-distribution-shift-at-constant-score-breaches",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-drift-distribution-shift-at-the-threshold-holds",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-drift-each-metric-by-its-own-aggregate",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
@@ -853,6 +863,16 @@
     },
     {
       "id": "eval-drift-run-ending-at-a-window-end-counts-in-the-next",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-drift-sampling-scores-only-sampled-runs",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-drift-scheduled-re-evaluation-breaches",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -6950,10 +6970,10 @@
     }
   ],
   "totals": {
-    "cases": 1407,
+    "cases": 1411,
     "pass": 93,
     "fail": 0,
-    "skip": 1314,
+    "skip": 1318,
     "error": 0
   }
 }

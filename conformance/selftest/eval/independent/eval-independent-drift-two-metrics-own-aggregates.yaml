@@ -238,7 +238,8 @@ expect:
       score: '0.8'
       passed: true
   breaches:
-    - window:
+    - source: sampling
+      window:
         start: '2026-03-02T00:00:00Z'
         end: '2026-03-03T00:00:00Z'
       runs: 2

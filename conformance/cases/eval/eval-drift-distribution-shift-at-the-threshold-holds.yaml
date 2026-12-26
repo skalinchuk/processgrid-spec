@@ -1,0 +1,311 @@
+formatVersion: 1
+id: eval-drift-distribution-shift-at-the-threshold-holds
+type: eval
+title: "A shift of the values of an input exactly at its threshold holds, and one beyond it breaches"
+description: "The drift gate watches the member `lighting` of the input with the threshold 0.25, and `overrides` with 0.25 (H-DRIFT-15). The four runs of the window of 2 March, the baseline window, were all read in daylight (H-DRIFT-14). In the window of 3 March one run of four was read under a lamp, so the total variation distance of the values is half of 0.25 and 0.25, exactly 0.25, and one run of four was overridden, also exactly 0.25: neither breaches, as a distance of exactly its threshold does not (H-DRIFT-7). In the window of 4 March two runs were read in daylight, one under a lamp and one gives no `lighting`, which counts as a value of its own: the distance is half of 0.5, 0.25 and 0.25, which is 0.5, so the host records `drift.breached` from the source `distribution` (H-DRIFT-9, H-DRIFT-10). Every run scores 0.9, and the source `sampling` holds."
+tags:
+  - evaluation
+  - drift
+  - distribution
+  - threshold
+rules:
+  - H-EVAL-7
+  - H-EVAL-13
+  - H-DRIFT-1
+  - H-DRIFT-4
+  - H-DRIFT-7
+  - H-DRIFT-9
+  - H-DRIFT-10
+  - H-DRIFT-14
+  - H-DRIFT-15
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: plausible-reading@^1
+            threshold: 0.8
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+        input:
+          type: object
+          properties:
+            lighting:
+              type: string
+              enum:
+                - daylight
+                - lamp
+          additionalProperties: false
+    skills/plausible-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial is a plausible pH, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.1.0"
+    policies/prod-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-drift
+      spec:
+        environments:
+          - prod
+        gates:
+          evaluation:
+            suites:
+              - ph-live
+          drift:
+            suite: ph-live
+            metrics:
+              - reading-plausible
+            window: "1d"
+            minRuns: 4
+            maxDrift: 0.05
+            distribution:
+              inputs:
+                lighting: 0.25
+              overrides: 0.25
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+    - id: vial-2
+      input: {}
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: 0.9
+  timeline:
+    from: "2026-03-02T00:00:00Z"
+    until: "2026-03-05T00:00:00Z"
+    runs:
+      - run: run-0001
+        at: "2026-03-02T03:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0002
+        at: "2026-03-02T09:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0003
+        at: "2026-03-02T12:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0004
+        at: "2026-03-02T15:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0005
+        at: "2026-03-03T03:00:00Z"
+        input:
+          lighting: daylight
+        overridden: true
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0006
+        at: "2026-03-03T09:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0007
+        at: "2026-03-03T12:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0008
+        at: "2026-03-03T15:00:00Z"
+        input:
+          lighting: lamp
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0009
+        at: "2026-03-04T03:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0010
+        at: "2026-03-04T09:00:00Z"
+        input:
+          lighting: daylight
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0011
+        at: "2026-03-04T12:00:00Z"
+        input:
+          lighting: lamp
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-0012
+        at: "2026-03-04T15:00:00Z"
+        input: {}
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.9"
+      passed: true
+  breaches:
+    - source: distribution
+      window:
+        start: "2026-03-04T00:00:00Z"
+        end: "2026-03-05T00:00:00Z"
+      runs: 4
+      baseline:
+        start: "2026-03-02T00:00:00Z"
+        end: "2026-03-03T00:00:00Z"
+        runs: 4
+      measures:
+        overrides:
+          distance: "0"
+          maxShift: "0.25"
+          breached: false
+        inputs:
+          lighting:
+            distance: "0.5"
+            maxShift: "0.25"
+            breached: true

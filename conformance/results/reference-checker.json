@@ -817,6 +817,16 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-drift-distribution-shift-at-constant-score-breaches",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-distribution-shift-at-the-threshold-holds",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-drift-each-metric-by-its-own-aggregate",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
@@ -853,6 +863,16 @@
     },
     {
       "id": "eval-drift-run-ending-at-a-window-end-counts-in-the-next",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-sampling-scores-only-sampled-runs",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-scheduled-re-evaluation-breaches",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -6631,10 +6651,10 @@
     }
   ],
   "totals": {
-    "cases": 1407,
+    "cases": 1411,
     "pass": 412,
     "fail": 0,
-    "skip": 995,
+    "skip": 999,
     "error": 0
   }
 }

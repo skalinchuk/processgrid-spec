@@ -1,0 +1,24 @@
+type: drift.breached
+source: sampling
+time: "2026-03-04T00:00:01Z"
+environment: prod
+target:
+  kind: agent
+  name: ph-reader
+  version: "1.1.0"
+  digest: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+suite:
+  name: ph-live
+  digest: "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+policy: prod-drift
+window:
+  start: "2026-03-03T00:00:00Z"
+  end: "2026-03-04T00:00:00Z"
+runs: 3
+maxDrift: "0.05"
+metrics:
+  reading-plausible:
+    score: "0.8"
+    baseline: "0.9"
+    drift: "0.1"
+    breached: true
