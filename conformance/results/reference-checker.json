@@ -3312,7 +3312,27 @@
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
     {
+      "id": "http-move-channel-canary-admitted-without-a-drift-result",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-canary-raised-to-every-run-needs-the-drift-gate",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-canary-that-drifted-is-not-promoted",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
       "id": "http-move-channel-canary-to-a-draft-refused",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-canary-with-too-few-runs-is-not-promoted",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -3338,6 +3358,11 @@
     },
     {
       "id": "http-move-channel-policy-checked-when-a-pointer-moves",
+      "outcome": "skip",
+      "reason": "a case of the type `http`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "http-move-channel-promotes-a-canary-whose-drift-holds",
       "outcome": "skip",
       "reason": "a case of the type `http`: the reference checker only executes validation cases"
     },
@@ -6536,10 +6561,10 @@
     }
   ],
   "totals": {
-    "cases": 1388,
+    "cases": 1393,
     "pass": 412,
     "fail": 0,
-    "skip": 976,
+    "skip": 981,
     "error": 0
   }
 }
