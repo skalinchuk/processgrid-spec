@@ -48,6 +48,7 @@ from pgspec.documents import (
     load_document,
     pointer_of,
     read_text,
+    whole_number,
 )
 from pgspec.drift import (
     Aggregate,
@@ -599,11 +600,9 @@ def canary_verdict(analysis: Json, record: Json) -> str:
     `wait` with fewer runs than `minRuns`; otherwise `promote` when the suite passed and the
     failed runs are at most `maxErrorRate` times the runs, compared exactly; otherwise `abort`.
     """
-    runs, failed = record.get("runs"), record.get("failedRuns")
-    runs = runs if isinstance(runs, int) else 0
-    failed = failed if isinstance(failed, int) else 0
-    minimum = analysis.get("minRuns", 1)
-    if runs < (minimum if isinstance(minimum, int) else 1):
+    runs = whole_number(record.get("runs")) or 0
+    failed = whole_number(record.get("failedRuns")) or 0
+    if runs < (whole_number(analysis.get("minRuns", 1)) or 1):
         return "wait"
     rate = _number(analysis.get("maxErrorRate")) or Fraction(0)
     if record.get("passed") is True and failed <= rate * runs:
@@ -754,7 +753,7 @@ def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[s
         timeline=Timeline(start, until, runs),
         gate=Gate(
             window_ms=length,
-            min_runs=minimum if isinstance(minimum, int) else 1,
+            min_runs=whole_number(minimum) or 1,
             max_drift=_number(gate.get("maxDrift")) or Fraction(0),
         ),
         metrics=metrics,
@@ -851,11 +850,10 @@ def _measure(world: _World, metrics: Json) -> _Measured:
     for record in world.records:
         identifier = str(record.get("id"))
         observation = _obj(world.observations.get(identifier))
-        latency = observation.get("latency")
-        latency = latency if isinstance(latency, int) else 0
+        latency = whole_number(observation.get("latency")) or 0
         cost = _obj(observation.get("cost"))
-        currency, amount = str(cost.get("currency")), cost.get("amount")
-        added = amount if isinstance(amount, int) else 0
+        currency = str(cost.get("currency"))
+        added = whole_number(cost.get("amount")) or 0
         measured.totals[currency] = measured.totals.get(currency, 0) + added
         measured.latencies.append(latency)
         outcome = "completed" if "output" in observation else "failed"
@@ -901,10 +899,10 @@ def _budgets(spec: Json, measured: _Measured, latencies: dict[str, int], records
         )
     if "costPerCase" in budget:
         limit = _obj(budget.get("costPerCase"))
-        amount, currency = limit.get("amount"), limit.get("currency")
+        amount, currency = whole_number(limit.get("amount")), limit.get("currency")
         budgets["costPerCase"] = (
             set(measured.totals) == {str(currency)}
-            and isinstance(amount, int)
+            and amount is not None
             and measured.totals[str(currency)] <= amount * records
         )
     return budgets

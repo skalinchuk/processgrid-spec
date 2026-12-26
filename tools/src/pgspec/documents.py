@@ -88,6 +88,20 @@ def pointer_of(parts: Iterable[str | int]) -> str:
     return "".join("/" + str(part).replace("~", "~0").replace("/", "~1") for part in parts)
 
 
+def whole_number(value: JsonValue) -> int | None:
+    """The value of a non-negative integer of the data, however it is written, or ``None``.
+
+    A JSON number is an integer when its fractional part is zero, so `750` and `750.0` are
+    the same count, and both are read as 750: a number is read as an ``int`` or a
+    ``Decimal`` as it is written, and the two compare exactly.
+    """
+    if isinstance(value, bool) or not isinstance(value, int | Decimal):
+        return None
+    if value < 0 or value != int(value):
+        return None
+    return int(value)
+
+
 def json_equal(one: JsonValue, two: JsonValue) -> bool:
     """Tell whether two values are equal as JSON data.
 

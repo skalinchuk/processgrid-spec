@@ -8,6 +8,7 @@ import copy
 import shutil
 import subprocess
 from collections.abc import Callable
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -578,9 +579,77 @@ def test_a_regression_at_exactly_its_limit_is_not_one(
     assert found[0].startswith("PGC019 /expect/metrics")
 
 
-# ------------------------------------------------------------------ leap seconds
+# ------------------------------------------------------------------ integral decimals
 
-DRIFT_BREACH = "eval-drift-fall-beyond-max-drift-breaches"
+
+def _policy(case: Json) -> Json:
+    manifests = at(given(case), "manifests")
+    found = [at(m) for m in manifests.values() if at(m).get("kind") == "Policy"]
+    assert len(found) == 1
+    return at(found[0], "spec")
+
+
+def _latency(case: Json, value: JsonValue) -> None:
+    at(given(case), "observations", "vial-1")["latency"] = value
+
+
+def _cost(case: Json, value: JsonValue) -> None:
+    at(given(case), "observations", "vial-1", "cost")["amount"] = value
+
+
+def _cost_budget(case: Json, value: JsonValue) -> None:
+    suite = at(given(case), "manifests", "evals/ph-accuracy.yaml", "spec")
+    at(suite, "budgets", "costPerCase")["amount"] = value
+
+
+def _canary_minimum(case: Json, value: JsonValue) -> None:
+    at(_policy(case), "canary")["minRuns"] = value
+
+
+def _drift_minimum(case: Json, value: JsonValue) -> None:
+    at(_policy(case), "gates", "drift")["minRuns"] = value
+
+
+# Each field with the case it is set in, the value the case gives, and a value that changes
+# what the rules give: the second must make the same finding however it is written.
+INTEGRAL = [
+    (THIRD, _latency, 1200, 1600),
+    (THIRD, _cost, 2, 5),
+    ("eval-cost-budget-compared-without-dividing", _cost_budget, 2, 100),
+    ("eval-canary-window-at-every-threshold-promotes", _canary_minimum, 4, 5),
+    (DRIFT_BREACH := "eval-drift-fall-beyond-max-drift-breaches", _drift_minimum, 2, 3),
+]
+
+
+@pytest.mark.parametrize("integral", INTEGRAL)
+def test_an_integral_decimal_means_what_its_integer_means(
+    integral: tuple[str, Callable[[Json, JsonValue], None], int, int],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """`750` and `750.0` are the same JSON number: a latency, a cost, a budget and a minimum
+    count of a canary window or a drift window mean the same either way.
+
+    Read as an integer only, `750.0` was a latency of 0, a cost of 0, a budget that never
+    held and a minimum of one run, so that a wrong expectation passed.
+    """
+    identifier, seed, given_value, other = integral
+    case = load(identifier)
+
+    def places(value: JsonValue) -> list[str]:
+        """Where the findings are, apart from the rules a case of canaries or drift cites."""
+        seed(case, value)
+        found = findings(case, repository_schemas, repository_table)
+        return [" ".join(line.split()[:2]) for line in found if not line.startswith("PGC017")]
+
+    assert places(given_value) == []
+    assert places(Decimal(f"{given_value}.0")) == []
+    as_integer = places(other)
+    assert as_integer, f"{other} changes nothing in {identifier}"
+    assert places(Decimal(f"{other}.0")) == as_integer
+
+
+# ------------------------------------------------------------------ leap seconds
 
 
 def _run_in_a_leap_second(case: Json) -> None:
