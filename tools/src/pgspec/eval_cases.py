@@ -60,6 +60,7 @@ from pgspec.drift import (
     instant_ns,
     is_leap_second,
     timestamp_text,
+    window_count,
 )
 from pgspec.findings import Code, Finding
 from pgspec.rollouts import channel_pointer
@@ -737,6 +738,13 @@ def _timeline(world: _World, case: Json, manifests: list[Json], problems: list[s
         problems.append(f"the window {gate.get('window')!r} of the drift gate is not a duration")
     metrics = [str(name) for name in _list(gate.get("metrics"))]
     runs = _timed_runs(world, timeline, metrics, problems)
+    if start is not None and until is not None:
+        problems.extend(
+            f"the run {run.run!r} of the timeline ended at {timestamp_text(run.at)}, outside "
+            "the watch, which runs from `from` up to and not including `until`"
+            for run in runs
+            if not start <= run.at < until
+        )
     minimum = gate.get("minRuns", 1)
     if not gate or start is None or until is None or not length:
         return
@@ -1222,8 +1230,8 @@ def check_eval_cases(
         found, world = _check_eval_case(path, case, schemas, table)
         report.findings.extend(citation_findings(path, case, rules, shown_by) + found)
         if world is not None and world.watch is not None:
-            events, windows = drift_events(world, score_record(world))
-            report.windows += len(windows)
+            events, _ = drift_events(world, score_record(world))
+            report.windows += window_count(world.watch.timeline, world.watch.gate)
             report.breaches += len(events)
         if world is not None:
             standard, recomputed = _standard_findings(path, case, world, library)

@@ -33,6 +33,7 @@ from pgspec.drift import (
     instant_ns,
     is_leap_second,
     timestamp_text,
+    window_count,
 )
 from pgspec.eval_cases import EVAL_CASES, aggregate, check_eval_case, check_eval_cases
 from pgspec.repo import list_files
@@ -106,9 +107,30 @@ def test_other_texts_are_not_instants(text: str) -> None:
 
 
 def test_windows_follow_one_another_and_only_ended_ones_are_analysed() -> None:
-    found = analyse(Timeline(START, START + 60 * HOUR_NS, []), GATE, BASELINE, MEAN)
+    timeline = Timeline(START, START + 60 * HOUR_NS, runs((1, "0"), (30, "0"), (50, "0")))
+    found = analyse(timeline, GATE, BASELINE, MEAN)
     assert [(w.start - START) // HOUR_NS for w in found] == [0, 24]
     assert all(w.verdict == INSUFFICIENT for w in found)
+    assert window_count(timeline, GATE) == 2
+
+
+def test_a_window_without_a_run_is_stepped_over_but_counted() -> None:
+    """An empty window is insufficient whatever `minRuns` is, and changes nothing."""
+    empty = Timeline(START, START + 60 * HOUR_NS, [])
+    assert analyse(empty, GATE, BASELINE, MEAN) == []
+    assert window_count(empty, GATE) == 2
+
+
+def test_a_short_window_over_a_long_timeline_costs_only_its_runs() -> None:
+    """A window of 1 ms over three days is 259 200 000 windows; only the two with a run are
+    analysed, and the analysis does not walk the others."""
+    gate = Gate(window_ms=1, min_runs=1, max_drift=Fraction(0))
+    timeline = Timeline(START, START + 72 * HOUR_NS, runs((1, "0.9"), (70, "0.5")))
+    found = analyse(timeline, gate, BASELINE, MEAN)
+    assert [w.verdict for w in found] == [HELD, BREACHED]
+    assert [w.end - w.start for w in found] == [1_000_000, 1_000_000]
+    assert window_count(timeline, gate) == 259_200_000
+    assert window_count(Timeline(START, START - 1, []), gate) == 0
 
 
 def test_a_window_that_ends_at_until_is_analysed_and_one_after_it_is_not() -> None:
@@ -152,7 +174,8 @@ def test_too_few_runs_or_no_baseline_is_insufficient() -> None:
 
 def test_a_window_of_no_length_analyses_nothing() -> None:
     gate = Gate(window_ms=0, min_runs=1, max_drift=Fraction(0))
-    assert analyse(Timeline(START, START + HOUR_NS, []), gate, BASELINE, MEAN) == []
+    assert analyse(Timeline(START, START + HOUR_NS, runs((0, "1"))), gate, BASELINE, MEAN) == []
+    assert window_count(Timeline(START, START + HOUR_NS, []), gate) == 0
 
 
 # ------------------------------------------------------------------ events
@@ -173,8 +196,11 @@ def test_a_held_window_ends_a_breach() -> None:
 
 def test_a_gap_neither_ends_nor_starts_a_breach() -> None:
     found = windows_of(runs((1, "0.7"), (2, "0.7"), (49, "0.7"), (50, "0.7")))
-    assert [w.verdict for w in found] == [BREACHED, INSUFFICIENT, BREACHED]
+    assert [w.verdict for w in found] == [BREACHED, BREACHED]
     assert len(breaches(found)) == 1
+    thin = windows_of(runs((1, "0.7"), (2, "0.7"), (25, "0.9"), (49, "0.7"), (50, "0.7")))
+    assert [w.verdict for w in thin] == [BREACHED, INSUFFICIENT, BREACHED]
+    assert len(breaches(thin)) == 1
     held_then_gap = windows_of(runs((1, "0.9"), (2, "0.9"), (49, "0.7"), (50, "0.7")))
     assert len(breaches(held_then_gap)) == 1
 
@@ -268,6 +294,14 @@ def _run_without_a_metric(case: Json) -> None:
     del at(case, "given", "timeline", "runs", 0, "scores")["reading-plausible"]
 
 
+def _run_before_the_watch(case: Json) -> None:
+    at(case, "given", "timeline", "runs", 0)["at"] = "2026-03-01T23:59:59Z"
+
+
+def _run_at_until(case: Json) -> None:
+    at(case, "given", "timeline", "runs", 0)["at"] = "2026-03-05T00:00:00Z"
+
+
 def _score_the_skill_cannot_give(case: Json) -> None:
     skill = at(case, "given", "manifests", "skills/plausible-reading.yaml", "spec", "output")
     at(skill, "properties", "score")["maximum"] = Decimal("0.5")
@@ -285,6 +319,8 @@ SEEDS_016 = [
     (BEYOND, _ends_before_it_begins, "the timeline does not end after it begins"),
     (BEYOND, _run_twice, "is in the timeline twice"),
     (BEYOND, _run_without_a_metric, "does not give exactly the drift metrics"),
+    (BEYOND, _run_before_the_watch, "ended at 2026-03-01T23:59:59Z, outside the watch"),
+    (BEYOND, _run_at_until, "ended at 2026-03-05T00:00:00Z, outside the watch"),
     (BEYOND, _score_the_skill_cannot_give, "cannot answer run 0 of the timeline"),
 ]
 

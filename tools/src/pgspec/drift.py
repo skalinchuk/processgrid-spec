@@ -118,26 +118,41 @@ class Gate:
     max_drift: Fraction
 
 
+def window_count(timeline: Timeline, gate: Gate) -> int:
+    """How many windows end at or before the end of the timeline (H-DRIFT-4)."""
+    length = gate.window_ms * _PER_MILLISECOND
+    if length <= 0 or timeline.until < timeline.start:
+        return 0
+    return (timeline.until - timeline.start) // length
+
+
 def analyse(
     timeline: Timeline,
     gate: Gate,
     baseline: Mapping[str, Fraction] | None,
     aggregates: Mapping[str, Aggregate],
 ) -> list[Window]:
-    """Every window that ends at or before the end of the timeline, with its verdict, in order.
+    """Every window that ends at or before the end of the timeline and holds a run, with its
+    verdict, in order.
 
     A window holds the runs that ended at or after its start and before its end; a window
-    without enough runs, or of a version without a release baseline, is insufficient.
+    without enough runs, or of a version without a release baseline, is insufficient. A
+    window that holds no run is insufficient whatever `minRuns` is, at least 1, and changes
+    nothing (H-DRIFT-8): it is stepped over rather than listed, so that a short window over
+    a long timeline costs nothing but its runs. `window_count` counts every window.
     """
     length = gate.window_ms * _PER_MILLISECOND
-    if length <= 0:
-        return []
+    count = window_count(timeline, gate)
+    held: dict[int, list[TimedRun]] = {}
+    for run in timeline.runs:
+        index = (run.at - timeline.start) // length if length > 0 else -1
+        if 0 <= index < count:
+            held.setdefault(index, []).append(run)
     analysed: list[Window] = []
-    begin = timeline.start
-    while begin + length <= timeline.until:
-        end = begin + length
-        inside = [run for run in timeline.runs if begin <= run.at < end]
-        window = Window(begin, end, len(inside), INSUFFICIENT)
+    for index in sorted(held):
+        inside = held[index]
+        begin = timeline.start + index * length
+        window = Window(begin, begin + length, len(inside), INSUFFICIENT)
         if baseline is not None and len(inside) >= gate.min_runs:
             for metric, method in aggregates.items():
                 score = method([run.scores[metric] for run in inside])
@@ -147,7 +162,6 @@ def analyse(
             breached = any(value.breached for value in window.metrics.values())
             window.verdict = BREACHED if breached else HELD
         analysed.append(window)
-        begin = end
     return analysed
 
 
