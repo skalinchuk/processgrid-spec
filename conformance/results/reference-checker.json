@@ -887,6 +887,11 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-judge-output-type-in-a-schema-file",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-judge-score-out-of-range-is-not-clamped",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
@@ -998,6 +1003,11 @@
     },
     {
       "id": "eval-std-fuzzy-match-empty-texts",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-std-fuzzy-match-value-without-canonical-json",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -6526,10 +6536,10 @@
     }
   ],
   "totals": {
-    "cases": 1386,
+    "cases": 1388,
     "pass": 412,
     "fail": 0,
-    "skip": 974,
+    "skip": 976,
     "error": 0
   }
 }
