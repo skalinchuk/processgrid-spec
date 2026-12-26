@@ -452,6 +452,105 @@ def test_each_fault_of_a_fixed_run_is_named(
     assert any(line.startswith(fragment) for line in found), found
 
 
+_FRACTION = "http-start-run-canary-at-a-fraction-of-a-per-cent"
+
+
+def _shows_another_run(case: Json) -> None:
+    body = _at(_responses(case)[0], "body")
+    _at(body, "schema", "properties")["runId"] = {"const": "run-777777"}
+    _at(body, "example")["runId"] = "run-777777"
+
+
+def _schema_takes_any_run(case: Json) -> None:
+    _at(_responses(case)[0], "body", "schema", "properties")["runId"] = {"type": "string"}
+
+
+@pytest.mark.parametrize(
+    ("change", "fragment"),
+    [
+        pytest.param(
+            _shows_another_run,
+            "PGC013 /expect/responses/0/body the request fixes the run 'run-003026', but the "
+            "body shows the run 'run-777777'",
+            id="another-run",
+        ),
+        pytest.param(
+            _schema_takes_any_run,
+            "PGC013 /expect/responses/0/body/schema the schema of the body also accepts a run "
+            "other than 'run-003026'",
+            id="any-run",
+        ),
+    ],
+)
+def test_a_fixed_run_shows_its_identifier(
+    change: Callable[[Json], None], fragment: str, contract: Contract
+) -> None:
+    case = _http(_FRACTION)
+    assert _http_findings(contract, case) == []
+    change(case)
+    found = _http_findings(contract, case)
+    assert any(line.startswith(fragment) for line in found), found
+
+
+def _unfixed(case: Json) -> Json:
+    """The case with the identifier of its first run left to the host."""
+    del _requests(case)[0]["runId"]
+    return _responses(case)[0]
+
+
+def test_a_start_without_run_id_through_a_canary_expects_no_one_version(
+    contract: Contract,
+) -> None:
+    """At 0.02 % the host's choice of the identifier decides the version, so a case that
+    leaves the identifier to the host cannot expect the canary version."""
+    case = _http(_FRACTION)
+    _unfixed(case)
+    found = _http_findings(contract, case)
+    assert found == [
+        "PGC013 /expect/responses/0/body/schema the request gives no `runId` and the canary "
+        "takes 0.02 % of the runs, so the host's choice of the identifier decides between "
+        "1.0.0 and 1.1.0, but the schema of the body rejects the other version 1.0.0"
+    ], found
+
+
+def test_a_start_without_run_id_with_an_equal_body_is_a_finding(contract: Contract) -> None:
+    case = _http(_FRACTION)
+    response = _unfixed(case)
+    example = _at(response, "body", "example")
+    response["body"] = {"match": "equal", "value": example}
+    found = _http_findings(contract, case)
+    assert any(
+        line.startswith("PGC013 /expect/responses/0/body the request gives no `runId`")
+        and line.endswith("the body shows 1.1.0 alone")
+        for line in found
+    ), found
+
+
+def test_a_start_without_run_id_that_accepts_either_version_is_no_finding(
+    contract: Contract,
+) -> None:
+    case = _http(_FRACTION)
+    response = _unfixed(case)
+    properties = _at(response, "body", "schema", "properties")
+    properties["runId"] = {"type": "string"}
+    properties["process"] = {"type": "object"}
+    assert _http_findings(contract, case) == []
+
+
+@pytest.mark.parametrize("percentage", [0, 100])
+def test_a_start_without_run_id_at_0_or_100_per_cent_may_show_its_version(
+    percentage: int, contract: Contract
+) -> None:
+    """At 0 % and at 100 % no identifier changes the version, so the rule does not apply."""
+    case = _http(_FRACTION)
+    _unfixed(case)
+    environment = _at(case, "given", "manifests", "environments/prod.yaml")
+    channel = _at(environment, "spec", "channels", "processes", "sample-intake", "stable")
+    _at(channel, "canary")["percentage"] = percentage
+    found = _http_findings(contract, case)
+    assert not any("the request gives no `runId`" in line for line in found), found
+
+
 def test_a_run_of_the_given_runs_cannot_be_fixed_again(contract: Contract) -> None:
     case = _http(_ASSIGNED)
     _at(case, "given")["runs"] = [{"history": [{"type": "run.started", "runId": "run-003743"}]}]

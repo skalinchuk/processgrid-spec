@@ -10,6 +10,7 @@ also what the coverage report counts.
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
@@ -856,6 +857,8 @@ def _gate_result_findings(path: str, given: JsonValue) -> list[Finding]:
 _START_RUN = "startRun"
 _MOVES = frozenset({"applyManifests", "applyPackage", "moveChannel", "rollBackChannel"})
 _SUCCESS = 201
+# The percentage of a canary that takes every run started through its channel.
+_ALL = 100
 
 
 def _given_run_ids(given: dict[str, JsonValue]) -> set[str]:
@@ -930,13 +933,15 @@ def _run_id_findings(
         operation = contract.match(str(request.get("method")), str(request.get("path")))
         operation_id = operation.operation_id if operation is not None else None
         run_id = request.get("runId")
+        response = responses[position] if position < len(responses) else None
         if isinstance(run_id, str):
-            response = responses[position] if position < len(responses) else None
             fixed = _FixedRun(
                 run_id, position, operation_id, request, response, run_id in seen, moved
             )
             findings.extend(_fixed_run_findings(path, state, fixed))
             seen.add(run_id)
+        elif operation_id == _START_RUN and not moved and response is not None:
+            findings.extend(_unfixed_run_findings(path, state, request, response, position))
         moved = moved or operation_id in _MOVES
     return findings
 
@@ -964,13 +969,79 @@ def _fixed_run_findings(path: str, given: dict[str, JsonValue], fixed: _FixedRun
     return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=at + pointer)]
 
 
+def _percent(percentage: Fraction) -> str:
+    """A percentage of a canary as a decimal, as a manifest writes it."""
+    return f"{Decimal(percentage.numerator) / Decimal(percentage.denominator):f}"
+
+
+def _other_run_id(run_id: str) -> str:
+    """An identifier of a run that is not ``run_id``."""
+    return run_id + "-other" if not run_id.endswith("-other") else run_id + "-again"
+
+
+def _with_member(shown: JsonValue, member: str, value: JsonValue) -> dict[str, JsonValue]:
+    """The shown body with one member replaced: a run of another identifier or version."""
+    swapped = dict(_mapping_of(shown))
+    if member == "runId":
+        swapped["runId"] = value
+    else:
+        swapped["process"] = {**_mapping_of(swapped.get("process")), "version": value}
+    return swapped
+
+
+def _unfixed_run_findings(
+    path: str,
+    given: dict[str, JsonValue],
+    request: dict[str, JsonValue],
+    response: dict[str, JsonValue],
+    position: int,
+) -> list[Finding]:
+    """A `201` to a start without `runId` through a canary between 0 and 100 % fixes no version.
+
+    The host chooses the identifier of the run, and the identifier alone decides whether the
+    run starts with the version of the channel or with its canary version (H-ROLL-3,
+    H-ROLL-4); a case can therefore expect either, but not one of them. An `equal` matcher
+    that shows a version, or a `schema` matcher that rejects its example with the other
+    version, expects one.
+    """
+    stable, canary, percentage = channel_pointer(_channel_of_start(given, str(request.get("path"))))
+    version, shown, schema = _shown_version(response)
+    if (
+        response.get("status") != _SUCCESS
+        or stable is None
+        or canary is None
+        or percentage is None
+        or not 0 < percentage < _ALL
+        or version is None
+    ):
+        return []
+    other = stable if version == canary else canary
+    at = f"/expect/responses/{position}/body"
+    message = (
+        f"the request gives no `runId` and the canary takes {_percent(percentage)} % of the "
+        f"runs, so the host's choice of the identifier decides between {stable} and {canary}, "
+        "but "
+    )
+    if schema is None:
+        message += f"the body shows {version} alone"
+        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=at)]
+    if schema_errors(schema, _with_member(shown, "process", other)):
+        message += f"the schema of the body rejects the other version {other}"
+        return [Finding(path, Code.CASE_RESPONSE_INVALID, message, pointer=at + "/schema")]
+    return []
+
+
 def _assignment_problem(
     given: dict[str, JsonValue], fixed: _FixedRun, response: dict[str, JsonValue]
 ) -> tuple[str | None, str]:
-    """What is wrong with the version a `201` to a request that fixes its run shows."""
+    """What is wrong with the run a `201` to a request that fixes its run shows.
+
+    It shows the identifier the request fixes, and the version that identifier is assigned
+    to; a `schema` matcher rejects its example with another identifier or the other version.
+    """
+    version, shown, schema = _shown_version(response)
     pointer = _channel_of_start(given, str(fixed.request.get("path")))
     assigned = assigned_version(pointer, fixed.run_id)
-    version, shown, schema = _shown_version(response)
     if assigned is None:
         return "the given environment has no such channel, so no run can start through it", ""
     if version != assigned:
@@ -981,11 +1052,23 @@ def _assignment_problem(
         )
     stable, canary, _ = channel_pointer(pointer)
     other = stable if assigned == canary else canary
-    if schema is not None and other is not None and other != assigned:
-        swapped = dict(_mapping_of(shown))
-        swapped["process"] = {**_mapping_of(swapped.get("process")), "version": other}
-        if not schema_errors(schema, swapped):
-            return f"the schema of the body also accepts the other version {other}", "/schema"
+    if (
+        schema is not None
+        and other is not None
+        and other != assigned
+        and not schema_errors(schema, _with_member(shown, "process", other))
+    ):
+        return f"the schema of the body also accepts the other version {other}", "/schema"
+    shown_id = _mapping_of(shown).get("runId")
+    if shown_id != fixed.run_id:
+        return (
+            f"the request fixes the run {fixed.run_id!r}, but the body shows the run {shown_id!r}",
+            "",
+        )
+    if schema is not None and not schema_errors(
+        schema, _with_member(shown, "runId", _other_run_id(fixed.run_id))
+    ):
+        return f"the schema of the body also accepts a run other than {fixed.run_id!r}", "/schema"
     return None, ""
 
 
