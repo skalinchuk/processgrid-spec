@@ -60,11 +60,13 @@ Whether the output is valid against a JSON Schema the record gives.
 
 ## `tool-correctness`
 
-Whether an agent called the tools the record expects, and no others.
+Whether an agent called the tools the record expects, with the arguments it expects, and no others.
 
-- **Reads** the parameter `expectedTools` of `case.metadata`, a list of names of skills, and `observation.toolCalls`.
-- **Normalisation** both sides are sets of names of skills: *E*, the names of `expectedTools`, and *C*, the `skill` of every call of `toolCalls`, whether the call completed or failed. Order, repetition and the versions of the skills do not count.
-- **Value** |*E* ∩ *C*| / |*E* ∪ *C*|, the Jaccard index; 1 when both sets are empty. When `expectedTools` is missing or is not a list of strings, the value is 0.
+- **Reads** the parameter `expectedTools` of `case.metadata`, a list of expected calls, and `observation.toolCalls`. An item of `expectedTools` is either the name of a skill, which **matches** every call of that skill whatever its input, or an object with exactly the members `skill`, the name of a skill, and `input`, any JSON value, which matches only a call of that skill whose `input` is equal to it by the [equality](#what-every-metric-shares) above: numbers by their value, so `10` and `10.0` are equal, objects whatever the order of their members. A call matches an item whether it completed or failed; its version does not count.
+- **Normalisation** *E* is the set of the items of `expectedTools`, two items that match the same calls — the same name, or the same `skill` with equal `input` — counted once. *M* is the set of the items of *E* that at least one call of `toolCalls` matches. *U* is the set of the names of the skills of the calls that match no item of *E*, each name counted once however often it was called.
+- **Value** |*M*| / (|*E*| + |*U*|); 1 when *E* and *U* are both empty. When `expectedTools` is missing or is not a list whose every item has one of the two forms, the value is 0.
+
+When every item is a name, *M* is the set of names that were called and *U* the set of the names called that were not expected, and the value is the Jaccard index |*E* ∩ *C*| / |*E* ∪ *C*| of the expected names *E* and the called names *C*: order and repetition do not count. An item with `input` checks the arguments as well: a record that expects `{"skill": "search-catalogue", "input": {"query": "nitrate"}}` and whose agent called `search-catalogue` with `{"query": "unrelated"}` has *M* empty and *U* = {`search-catalogue`}, and scores 0 where the name alone would score 1.
 
 ## `path-match`
 
@@ -104,7 +106,7 @@ The metric contract gives a metric the record and the observation and nothing el
 | Metric | Member of `metadata` | Value |
 | --- | --- | --- |
 | `schema-validity` | `outputSchema` | A JSON Schema 2020-12, standing alone. |
-| `tool-correctness` | `expectedTools` | A list of names of skills. |
+| `tool-correctness` | `expectedTools` | A list of expected calls: each the name of a skill, or `{skill, input}`. |
 | `path-match` | `expectedPath` | A list of step identifiers. |
 | `latency` | `latencyLimit` | A non-negative integer of milliseconds. |
 | `tokens` | `tokenLimit` | A non-negative integer of tokens. |
