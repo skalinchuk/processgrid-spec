@@ -822,17 +822,17 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
-      "id": "eval-drift-branch-shift-at-constant-score-breaches",
-      "outcome": "skip",
-      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
-    },
-    {
       "id": "eval-drift-breach-is-recorded-once-while-it-lasts",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
       "id": "eval-drift-canary-version-is-watched",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-distribution-branch-shift-at-constant-score-breaches",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },

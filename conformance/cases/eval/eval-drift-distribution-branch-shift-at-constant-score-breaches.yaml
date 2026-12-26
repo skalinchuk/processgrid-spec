@@ -1,7 +1,7 @@
 formatVersion: 1
-id: eval-drift-branch-shift-at-constant-score-breaches
+id: eval-drift-distribution-branch-shift-at-constant-score-breaches
 type: eval
-title: A shift of the branches a process takes, at a constant score, holds at its threshold and breaches beyond it
+title: "Branch shares that shift at a constant score hold at the threshold and breach beyond it"
 description: "The drift gate names the distribution measure `branches` with the threshold 0.25 (H-DRIFT-15). The process `triage` takes one of two paths: `draft, check, send` for a draft of 20 code points or more, and `draft, check, revise, reply` for a shorter one. The window of 2 March is the baseline window, its four live runs the distribution baseline (H-DRIFT-14): three sent their draft and one revised it, so `draft` and `check` are in the path of every run, `send` in 3/4 of them and `revise` and `reply` in 1/4. In the window of 3 March two runs of four sent their draft and two revised it: the shares of `send`, `revise` and `reply` each move by 1/4, exactly the threshold, and the window holds, as a distance of exactly its threshold does not breach (H-DRIFT-7). In the window of 4 March one run sent its draft and three revised it: the shares move by 1/2, beyond 0.25, so the host records `drift.breached` from the source `distribution`, with the baseline window and the measure (H-DRIFT-9, H-DRIFT-10). Every live run scores 0.9, as the passing evaluation did, so the source `sampling` holds in every window."
 tags:
   - evaluation

@@ -428,7 +428,7 @@ def test_a_target_whose_references_or_path_do_not_hold_is_a_finding(
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
 
 
-BRANCHES = "eval-drift-branch-shift-at-constant-score-breaches"
+BRANCHES = "eval-drift-distribution-branch-shift-at-constant-score-breaches"
 
 
 def drift_findings(case: Json, schemas: SchemaSet, table: DiagnosticTable) -> list[str]:
