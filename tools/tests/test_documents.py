@@ -1,5 +1,6 @@
 """Loading JSON and YAML into the JSON data model."""
 
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
@@ -8,6 +9,7 @@ import yaml
 
 from pgspec.documents import (
     DocumentError,
+    JsonValue,
     json_equal,
     load_document,
     load_json,
@@ -15,6 +17,7 @@ from pgspec.documents import (
     nodes_to_value,
     pointer_of,
     raw_to_value,
+    whole_number,
 )
 from pgspec.findings import Code
 
@@ -295,3 +298,25 @@ def test_deeply_nested_files_are_findings_not_crashes(repo: Repo, depth: int) ->
     findings = repo.codes()
     assert "deep.json: PGD002 invalid JSON: nested too deeply" in findings
     assert {line.split(" ")[1] for line in findings} <= {"PGD002", "PGD003"}
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (750, 750),
+        (Decimal("750.0"), 750),
+        (Decimal("7.5E+2"), 750),
+        (0, 0),
+        (Decimal("0.0"), 0),
+        (Decimal("750.5"), None),
+        (-1, None),
+        (Decimal("-1.0"), None),
+        (True, None),
+        ("750", None),
+        (None, None),
+    ],
+)
+def test_a_whole_number_is_read_however_it_is_written(
+    value: JsonValue, expected: int | None
+) -> None:
+    assert whole_number(value) == expected

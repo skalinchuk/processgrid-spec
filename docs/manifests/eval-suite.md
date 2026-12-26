@@ -167,9 +167,9 @@ An amount of money is an object with an `amount`, a non-negative integer number 
 
 ## The result of a suite
 
-A run of a suite gives a result for one version of the target. The suite **passes** when the score of every metric reaches its threshold, every budget holds and, with a baseline, no metric regresses by more than `maxRegression` ([H-EVAL-13](../../semantics/host/evaluation.md#the-verdict-and-the-score-record)). Every case of the dataset is run, and a suite of which a case was not run does not pass ([H-EVAL-1](../../semantics/host/evaluation.md#running-a-suite)).
+A run of a suite gives a result for one version of the target. The suite **passes** when the score of every metric reaches its threshold, every budget holds and, with a baseline, no metric regresses by more than `maxRegression` ([H-EVAL-13](../../semantics/host/evaluation.md#the-verdict-and-the-score-record)). Every case of the dataset is run, and a run of a suite of which a case was not run, or did not end, fails: it does not pass and has no score record ([H-EVAL-1](../../semantics/host/evaluation.md#running-a-suite)).
 
-What a host keeps of the run is its **score record**, of the schema [`evals/score-record.schema.json`](../../schemas/evals/score-record.schema.json): the digests of the suite and of the target version, the version of the baseline, the score of every metric with the score of every case, the measured latencies and costs, and whether the suite passed ([H-EVAL-14](../../semantics/host/evaluation.md#the-verdict-and-the-score-record)).
+What a host keeps of a run that completes is its **score record**, of the schema [`evals/score-record.schema.json`](../../schemas/evals/score-record.schema.json): the digests of the suite and of the target version, the version of the baseline, the score of every metric with the score of every case, the measured latencies and costs, and whether the suite passed ([H-EVAL-14](../../semantics/host/evaluation.md#the-verdict-and-the-score-record)).
 
 ## Static rules
 

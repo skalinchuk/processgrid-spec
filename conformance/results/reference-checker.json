@@ -727,6 +727,11 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-baseline-that-cannot-be-obtained-fails-the-suite",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-baseline-without-max-regression-allows-no-fall",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
@@ -867,7 +872,27 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-evaluation-gate-holds-the-verdict-of-each-suite",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-failed-run-is-scored",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-interrupted-cancelled-run-withdraws-an-earlier-pass",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-interrupted-run-that-cannot-start-fails-the-suite",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-interrupted-unfinished-run-leaves-the-gate-without-measures",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -952,7 +977,42 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-observation-derived-from-the-history-of-a-run",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-performance-gate-both-limits-reached-exactly",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-performance-gate-error-rate-exceeded-by-one-run",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-performance-gate-error-rate-only-at-its-limit",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-performance-gate-latency-only-at-its-limits",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-performance-gate-slow-successful-run-fails-it",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-score-mean-written-in-lowest-terms",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-score-of-a-tiny-answer-is-written-in-full",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -6536,10 +6596,10 @@
     }
   ],
   "totals": {
-    "cases": 1388,
+    "cases": 1400,
     "pass": 412,
     "fail": 0,
-    "skip": 976,
+    "skip": 988,
     "error": 0
   }
 }

@@ -27,12 +27,14 @@
       },
       "scores": {
         "label-match": {
+          "outcome": "answered",
           "score": "1",
           "output": {
             "score": 1
           }
         },
         "reasoning-sound": {
+          "outcome": "answered",
           "score": "0.8",
           "output": {
             "score": 0.8,
@@ -51,12 +53,14 @@
       },
       "scores": {
         "label-match": {
+          "outcome": "answered",
           "score": "0",
           "output": {
             "score": 0
           }
         },
         "reasoning-sound": {
+          "outcome": "failed",
           "score": "0",
           "error": {
             "type": "output-invalid"
@@ -74,12 +78,14 @@
       },
       "scores": {
         "label-match": {
+          "outcome": "answered",
           "score": "0",
           "output": {
             "score": 0
           }
         },
         "reasoning-sound": {
+          "outcome": "answered",
           "score": "0.5",
           "output": {
             "score": 0.5

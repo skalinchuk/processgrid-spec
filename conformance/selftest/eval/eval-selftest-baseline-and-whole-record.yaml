@@ -65,6 +65,7 @@ expect:
           currency: USD
         scores:
           fictional-metric:
+            outcome: answered
             score: "0.25"
             output:
               score: 0.25

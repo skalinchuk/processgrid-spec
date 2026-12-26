@@ -28,8 +28,8 @@ The case format reserves `eval` and defines nothing for it, so none of this can 
 
 ### Schemas and profiles
 
-- [`schemas/common/exact-score.schema.json`](../schemas/common/exact-score.schema.json): a score from 0 to 1 as text, `0`, `1`, a decimal fraction without a trailing zero, or a fraction in lowest terms; every value has one form, so equal scores are equal texts.
-- [`schemas/evals/score-record.schema.json`](../schemas/evals/score-record.schema.json): the suite and the target version with their digests, the environment, the judge connection, the time, the baseline version, every case with its outcome, latency, cost and the score and output or error of every metric, every metric's score, verdict, baseline score and regression, the latencies at `p50`, `p90`, `p95` and `p99` in milliseconds, the costs by currency, the numbers of runs and of failed runs, the budgets that held, and the verdict.
+- [`schemas/common/exact-score.schema.json`](../schemas/common/exact-score.schema.json): a score from 0 to 1 as text, `0`, `1`, a decimal fraction without a trailing zero, or a fraction in lowest terms; every value has one form, so equal scores are equal texts. The text has no greatest length, so that every score a metric can answer and every aggregate of such scores has one.
+- [`schemas/evals/score-record.schema.json`](../schemas/evals/score-record.schema.json): the suite and the target version with their digests, the environment, the judge connection, the time, the baseline version, every case with its outcome, latency, cost and, for every metric, exactly one answer — `answered`, with the score and the output, or `failed`, with the score `0` and the error —, every metric's score, verdict, baseline score and regression, the latencies at `p50`, `p90`, `p95` and `p99` in milliseconds, the costs by currency, the numbers of runs and of failed runs, the budgets that held, and the verdict.
 
 No manifest changes.
 
@@ -37,8 +37,8 @@ No manifest changes.
 
 The chapter [`semantics/host/evaluation.md`](../semantics/host/evaluation.md), with fifteen rules:
 
-1. one run of the target for each record; a suite is never judged on a part of its dataset;
-2. the observation, derived from the history of the run;
+1. one run of the target for each record; a run of a record that cannot be started, is cancelled or has not ended makes the run of the suite fail, without a score record, and a suite is never judged on a part of its dataset;
+2. the observation, derived from the history of the run: the step of the last frame of each activation for the path, each call of a skill with the skill and arguments of its request, the latency rounded down, the tokens of the completed model calls, and the cost as the engine accounts for it;
 3. the input of a metric, `{case, observation}`, one call for each metric and record, not retried;
 4. the answer of a metric: a valid output with a score from 0 to 1 is the score, and the output is kept; a failed call or an output that is not valid scores 0 and keeps the error (`output-invalid` for the latter), and the suite goes on;
 5. the answer of a judge is read as it is: no conversion, no clamping, no reading of text, no second call;
@@ -47,11 +47,11 @@ The chapter [`semantics/host/evaluation.md`](../semantics/host/evaluation.md), w
 8. a score at the threshold passes;
 9. the latency percentiles by the nearest rank, ⌈*p* × *N* / 100⌉, with a worked example, and a latency at the limit holds;
 10. the cost budget holds when every cost is in its currency and the sum is at most the amount times the number of records;
-11. the baseline version is the one the baseline channel points to when the run begins; none when it is the candidate; its latest score record of the same suite digest in the environment, or a run of the suite for it;
+11. the baseline version is the one the baseline channel points to when the run begins; none when it is the candidate; its latest score record of the same suite digest in the environment, or a run of the suite for it, which, when it fails, fails the run for the candidate, and the candidate is not run;
 12. a metric regresses when it falls by more than `maxRegression`;
 13. the verdict: every metric passes, every budget holds, none regresses;
-14. the score record, kept against the digest of the candidate and never changed;
-15. the evaluation gate stores the `passed` of each suite's score record; the performance gate the pooled latencies and the numbers of runs and failed runs, and passes when `failedRuns` is at most `maxErrorRate` times `runs`.
+14. the score record, kept for every run of a suite that completes, against the digest of the candidate, and never changed;
+15. both gates run every listed suite that targets the version; the evaluation gate stores the `passed` of each suite's score record, `false` for a run that failed; the performance gate the pooled latencies and the numbers of runs and failed runs, none when a run failed, and passes a policy exactly when it holds them, every percentile its `latency` gives holds as in a latency budget, and, when it gives `maxErrorRate`, `failedRuns` is at most `maxErrorRate` times `runs`; the latest result counts, so a gate whose suite failed withdraws an earlier pass.
 
 The normative sentences of [EvalSuite](../docs/manifests/eval-suite.md) on the failure of a metric, aggregation, the cost budget, the baseline and the result of a suite are replaced by links to the rules. [H-GATE-1](../semantics/host/lifecycle.md#gate-results) stores the numbers of runs and of failed runs for the performance gate instead of their proportion, which is not always a finite decimal.
 
@@ -61,8 +61,9 @@ The normative sentences of [EvalSuite](../docs/manifests/eval-suite.md) on the f
 - A runner answers every call of a metric from the case, and fails the case when a call has another input than H-EVAL-3 gives, is made twice, or anything else is run or called.
 - The rules of evaluation are cited by eval cases, the other rules of the host by http cases; the coverage report and `pgspec generate` count both.
 - `pgspec evals` checks every eval case: that its given holds together (`PGC016`), that it cites defined rules of evaluation (`PGC017`), that every score is an exact score in its one form (`PGC018`), and that its expectation is the score record the rules give, computed independently (`PGC019`). It fails without eval cases.
-- `given.registry.gateResults` of an http case: the result of the performance gate has `runs` and `failedRuns` in place of `errorRate`. No case used it.
-- Twelve eval cases cite thirteen of the rules; three rules are listed as engine-tested, with the reason.
+- `given.registry.gateResults` of an http case: the result of the performance gate has `runs` and `failedRuns` in place of `errorRate`, and leaves them out with its latencies when the run of a suite failed. No case used it.
+- An eval case can give the records whose run did not end, `interrupted`, and a baseline that cannot be obtained, and then expects no score record; the histories of the runs of records, from which the host derives the observations it passes to the metrics; and a gate that runs, `gate`, with a result the host holds already and the runs of the other suites of the gate, and then expects in `expect.gate` the result the gate stores and whether it passes the policy. `pgspec evals` checks them (`PGC016`, `PGC019`), and the pins of a history as in a decide case.
+- Every rule is cited by an eval case that shows it.
 
 ### Examples
 

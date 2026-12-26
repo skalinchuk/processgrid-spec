@@ -260,6 +260,7 @@ expect:
           currency: EUR
         scores:
           reading-plausible:
+            outcome: failed
             score: "0"
             error:
               type: output-invalid
@@ -271,6 +272,7 @@ expect:
           currency: EUR
         scores:
           reading-plausible:
+            outcome: failed
             score: "0"
             error:
               type: output-invalid
@@ -282,6 +284,7 @@ expect:
           currency: EUR
         scores:
           reading-plausible:
+            outcome: failed
             score: "0"
             error:
               type: output-invalid
@@ -293,6 +296,7 @@ expect:
           currency: EUR
         scores:
           reading-plausible:
+            outcome: failed
             score: "0"
             error:
               type: output-invalid
@@ -304,6 +308,7 @@ expect:
           currency: EUR
         scores:
           reading-plausible:
+            outcome: answered
             score: "1"
             output:
               score: 1

@@ -212,6 +212,7 @@ expect:
           currency: EUR
         scores:
           tokens-score:
+            outcome: answered
             score: "0.833333"
             output:
               score: 0.833333
@@ -223,6 +224,7 @@ expect:
           currency: EUR
         scores:
           tokens-score:
+            outcome: answered
             score: "0.333333"
             output:
               score: 0.333333

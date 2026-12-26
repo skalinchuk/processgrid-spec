@@ -22,7 +22,13 @@ from referencing.exceptions import Unresolvable
 from pgspec.api import schema_problems
 from pgspec.config import LIBRARY_ROOT, YAML_SUFFIXES
 from pgspec.digests import NoDigestError, canonical
-from pgspec.documents import DocumentError, JsonValue, json_equal, load_document
+from pgspec.documents import (
+    DocumentError,
+    JsonValue,
+    json_equal,
+    load_document,
+    whole_number,
+)
 from pgspec.schemas import (
     SUPPORTED_FORMATS,
     ExactValidator,
@@ -54,11 +60,7 @@ def _obj(value: JsonValue) -> Json:
 
 def _count(value: JsonValue) -> int | None:
     """A non-negative integer of the data, or ``None`` for anything else."""
-    if isinstance(value, bool) or not isinstance(value, int | Decimal):
-        return None
-    if value < 0 or value != int(value):
-        return None
-    return int(value)
+    return whole_number(value)
 
 
 def _names(value: JsonValue) -> list[str] | None:

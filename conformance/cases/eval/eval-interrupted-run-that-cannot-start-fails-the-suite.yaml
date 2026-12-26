@@ -1,0 +1,177 @@
+formatVersion: 1
+id: eval-interrupted-run-that-cannot-start-fails-the-suite
+type: eval
+title: A run of a record that cannot be started fails the suite without a score record
+description: 'The run of `vial-1` cannot be started; the runs of the two other records complete. The run of the suite fails: it does not pass and the host keeps no score record of it, and the scores of the two other records, 0 and 0, are not aggregated into one (H-EVAL-1, H-EVAL-14). The host calls no metric for `vial-1` (H-EVAL-3), and need not call those of the others.'
+tags:
+  - evaluation
+rules:
+  - H-EVAL-1
+  - H-EVAL-3
+  - H-EVAL-14
+given:
+  manifests:
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.3
+    agents/ph-reader-1.0.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.1.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: 1.0.0
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+        channels:
+          agents:
+            ph-reader:
+              stable: 1.0.0
+  environment: bench
+  suite: ph-accuracy
+  target: 1.1.0
+  dataset:
+    - id: vial-1
+      input: {}
+      expected:
+        ph: 6.5
+    - id: vial-2
+      input: {}
+      expected:
+        ph: 7.2
+    - id: vial-3
+      input: {}
+      expected:
+        ph: 4.1
+  observations:
+    vial-2:
+      output:
+        ph: 7.4
+      path: []
+      toolCalls: []
+      latency: 900
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 2
+        currency: EUR
+    vial-3:
+      output:
+        ph: 4.4
+      path: []
+      toolCalls: []
+      latency: 1500
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 3
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-2
+      output:
+        score: 0
+    - metric: reading-matches
+      record: vial-3
+      output:
+        score: 0
+  interrupted:
+    vial-1: not-started
+expect:
+  passed: false

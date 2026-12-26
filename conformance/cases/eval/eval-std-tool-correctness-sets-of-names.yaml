@@ -391,6 +391,7 @@ expect:
           currency: EUR
         scores:
           tool-correctness-score:
+            outcome: answered
             score: "0.25"
             output:
               score: 0.25
@@ -402,6 +403,7 @@ expect:
           currency: EUR
         scores:
           tool-correctness-score:
+            outcome: answered
             score: "1"
             output:
               score: 1

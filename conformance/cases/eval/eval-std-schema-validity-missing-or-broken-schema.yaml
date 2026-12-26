@@ -233,6 +233,7 @@ expect:
           currency: EUR
         scores:
           schema-validity-score:
+            outcome: answered
             score: "0"
             output:
               score: 0
@@ -244,6 +245,7 @@ expect:
           currency: EUR
         scores:
           schema-validity-score:
+            outcome: answered
             score: "0"
             output:
               score: 0
@@ -255,6 +257,7 @@ expect:
           currency: EUR
         scores:
           schema-validity-score:
+            outcome: answered
             score: "1"
             output:
               score: 1

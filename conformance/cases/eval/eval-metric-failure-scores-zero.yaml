@@ -225,6 +225,7 @@ expect:
           currency: EUR
         scores:
           reading-matches:
+            outcome: answered
             score: '1'
             output:
               score: 1
@@ -236,6 +237,7 @@ expect:
           currency: EUR
         scores:
           reading-matches:
+            outcome: failed
             score: '0'
             error:
               type: unavailable
@@ -247,6 +249,7 @@ expect:
           currency: EUR
         scores:
           reading-matches:
+            outcome: failed
             score: '0'
             error:
               type: output-invalid
@@ -258,6 +261,7 @@ expect:
           currency: EUR
         scores:
           reading-matches:
+            outcome: failed
             score: '0'
             error:
               type: output-invalid

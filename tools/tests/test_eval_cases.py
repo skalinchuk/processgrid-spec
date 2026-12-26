@@ -5,9 +5,11 @@ have none of them.
 """
 
 import copy
+import json
 import shutil
 import subprocess
 from collections.abc import Callable
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -21,7 +23,7 @@ from pgspec.coverage import (
     host_rule_problems,
 )
 from pgspec.diagnostics import DiagnosticTable
-from pgspec.documents import JsonValue, load_document
+from pgspec.documents import JsonValue, load_document, load_json
 from pgspec.eval_cases import (
     EVAL_CASES,
     INDEPENDENT_EVALS,
@@ -94,7 +96,7 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.records > 0
     assert report.answers > 0
     assert report.rules == 15 + 13 + 11
-    assert report.cited == 12 + 3 + 9
+    assert report.cited == 15 + 3 + 9
     assert report.analyses >= 8
     assert report.timelines >= 10
     assert report.windows > report.timelines
@@ -143,6 +145,35 @@ def test_an_exact_score_has_one_form(value: Fraction, text: str) -> None:
 @pytest.mark.parametrize("text", ["0.50", "3/4", "2/6", "4/3", "1.0", "01", ".5", "1/1", "0/3"])
 def test_other_forms_are_not_exact_scores(text: str) -> None:
     assert parse_exact(text) is None
+
+
+EXACT_SCORE = "schemas/common/exact-score.schema.json"
+
+
+@pytest.mark.parametrize(
+    ("value", "length"),
+    [
+        # An answer whose text was over the old limit of 256 characters.
+        (Fraction(1, 10**260), 262),
+        # A mean whose denominator grows with the number of scores: 1e-260, 0 and 0.
+        (Fraction(1, 3 * 10**260), 263),
+        # The mean of seven scores of 1e-300 and 1/7: the denominator grows again.
+        ((7 * Fraction(1, 10**300) + Fraction(1, 7)) / 8, None),
+    ],
+)
+def test_a_long_exact_score_is_valid_and_has_one_form(
+    value: Fraction,
+    length: int | None,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """Every admitted score and aggregate has a text the schema accepts, however long."""
+    text = exact_text(value)
+    if length is not None:
+        assert len(text) == length
+    assert len(text) > 256
+    assert parse_exact(text) == value
+    assert repository_schemas.diagnose(EXACT_SCORE, text, repository_table) == []
 
 
 def test_the_worked_example_of_the_nearest_rank() -> None:
@@ -336,6 +367,76 @@ def test_a_judge_without_its_binding_is_a_finding(
     assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
 
 
+def _metric_made_model_judged(case: Json) -> None:
+    """Only the class changes: the skill stays a code skill and the suite has no judge."""
+    suite = at(given(case), "manifests", "evals/ph-accuracy.yaml", "spec")
+    at(suite, "metrics", "reading-matches")["class"] = "model-judged"
+
+
+def _judge_removed(case: Json) -> None:
+    del at(given(case), "manifests", "evals/ph-accuracy.yaml", "spec")["judge"]
+
+
+def _judge_skill_of_code(case: Json) -> None:
+    code = at(load(THIRD), "given", "manifests", "skills/match-reading.yaml", "spec")
+    skill = at(given(case), "manifests", "skills/judge-reading.yaml", "spec")
+    for member in ("effects", "implementation"):
+        skill[member] = copy.deepcopy(code[member])
+    del skill["connections"]
+
+
+def _canary_window_of_zero(case: Json) -> None:
+    at(_policy(case), "canary")["window"] = "0s"
+
+
+def _drift_window_of_zero(case: Json) -> None:
+    at(_policy(case), "gates", "drift")["window"] = "0ms"
+
+
+@pytest.mark.parametrize(
+    ("identifier", "seed", "fragments"),
+    [
+        (
+            THIRD,
+            _metric_made_model_judged,
+            [
+                "the metric 'reading-matches' is model-judged, but its skill is a code skill, "
+                "not a prompt skill (PGV111)",
+                "the suite has the model-judged metrics ['reading-matches'] but no `judge`",
+            ],
+        ),
+        (JUDGE, _judge_removed, ["but no `judge` to call their model through (PGV112)"]),
+        (JUDGE, _judge_skill_of_code, ["its skill is a code skill, not a prompt skill"]),
+        (
+            "eval-canary-window-at-every-threshold-promotes",
+            _canary_window_of_zero,
+            ["the window '0s' of the canary analysis is not a duration greater than zero"],
+        ),
+        (
+            "eval-drift-fall-beyond-max-drift-breaches",
+            _drift_window_of_zero,
+            ["the window '0ms' of the drift gate is not a duration greater than zero"],
+        ),
+    ],
+)
+def test_a_case_a_host_could_not_run_is_a_finding(
+    identifier: str,
+    seed: Callable[[Json], None],
+    fragments: list[str],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A model-judged metric needs a prompt skill and a judge (H-EVAL-5), and a window of a
+    canary or of drift must end (H-ROLL-5, H-DRIFT-4): a case that breaks one is reported
+    before its expectation is computed, not scored as if a host could run it."""
+    case = load(identifier)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    for fragment in fragments:
+        assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+    assert not any(line.startswith("PGC019") for line in found), found
+
+
 def _baseline_missing(case: Json) -> None:
     del given(case)["baseline"]
 
@@ -525,6 +626,19 @@ def test_a_wrong_member_of_the_record_is_a_finding(
     ]
 
 
+def test_a_case_score_with_the_wrong_outcome_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """A score of 0 that a metric answered is not a failed metric, and the record says which."""
+    case = load(THIRD)
+    kept = at(case, "expect", "record", "cases", 1, "scores", "reading-matches")
+    assert kept == {"outcome": "answered", "score": "0", "output": {"score": 0}}
+    kept["outcome"] = "failed"
+    found = findings(case, repository_schemas, repository_table)
+    assert len(found) == 1
+    assert found[0].startswith("PGC019 /expect/record/cases the record's `cases` is not"), found
+
+
 def test_a_regression_at_exactly_its_limit_is_not_one(
     repository_schemas: SchemaSet, repository_table: DiagnosticTable
 ) -> None:
@@ -536,9 +650,77 @@ def test_a_regression_at_exactly_its_limit_is_not_one(
     assert found[0].startswith("PGC019 /expect/metrics")
 
 
-# ------------------------------------------------------------------ leap seconds
+# ------------------------------------------------------------------ integral decimals
 
-DRIFT_BREACH = "eval-drift-fall-beyond-max-drift-breaches"
+
+def _policy(case: Json) -> Json:
+    manifests = at(given(case), "manifests")
+    found = [at(m) for m in manifests.values() if at(m).get("kind") == "Policy"]
+    assert len(found) == 1
+    return at(found[0], "spec")
+
+
+def _latency(case: Json, value: JsonValue) -> None:
+    at(given(case), "observations", "vial-1")["latency"] = value
+
+
+def _cost(case: Json, value: JsonValue) -> None:
+    at(given(case), "observations", "vial-1", "cost")["amount"] = value
+
+
+def _cost_budget(case: Json, value: JsonValue) -> None:
+    suite = at(given(case), "manifests", "evals/ph-accuracy.yaml", "spec")
+    at(suite, "budgets", "costPerCase")["amount"] = value
+
+
+def _canary_minimum(case: Json, value: JsonValue) -> None:
+    at(_policy(case), "canary")["minRuns"] = value
+
+
+def _drift_minimum(case: Json, value: JsonValue) -> None:
+    at(_policy(case), "gates", "drift")["minRuns"] = value
+
+
+# Each field with the case it is set in, the value the case gives, and a value that changes
+# what the rules give: the second must make the same finding however it is written.
+INTEGRAL = [
+    (THIRD, _latency, 1200, 1600),
+    (THIRD, _cost, 2, 5),
+    ("eval-cost-budget-compared-without-dividing", _cost_budget, 2, 100),
+    ("eval-canary-window-at-every-threshold-promotes", _canary_minimum, 4, 5),
+    (DRIFT_BREACH := "eval-drift-fall-beyond-max-drift-breaches", _drift_minimum, 2, 3),
+]
+
+
+@pytest.mark.parametrize("integral", INTEGRAL)
+def test_an_integral_decimal_means_what_its_integer_means(
+    integral: tuple[str, Callable[[Json, JsonValue], None], int, int],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """`750` and `750.0` are the same JSON number: a latency, a cost, a budget and a minimum
+    count of a canary window or a drift window mean the same either way.
+
+    Read as an integer only, `750.0` was a latency of 0, a cost of 0, a budget that never
+    held and a minimum of one run, so that a wrong expectation passed.
+    """
+    identifier, seed, given_value, other = integral
+    case = load(identifier)
+
+    def places(value: JsonValue) -> list[str]:
+        """Where the findings are, apart from the rules a case of canaries or drift cites."""
+        seed(case, value)
+        found = findings(case, repository_schemas, repository_table)
+        return [" ".join(line.split()[:2]) for line in found if not line.startswith("PGC017")]
+
+    assert places(given_value) == []
+    assert places(Decimal(f"{given_value}.0")) == []
+    as_integer = places(other)
+    assert as_integer, f"{other} changes nothing in {identifier}"
+    assert places(Decimal(f"{other}.0")) == as_integer
+
+
+# ------------------------------------------------------------------ leap seconds
 
 
 def _run_in_a_leap_second(case: Json) -> None:
@@ -665,6 +847,77 @@ def test_a_reference_inside_a_schema_file_is_resolved_relative_to_it(
     ), found
 
 
+SCHEMA_FILE = "eval-judge-output-type-in-a-schema-file"
+
+
+def _type_file(case: Json) -> Json:
+    files = at(given(case), "files")
+    text = files["types/verdict.schema.json"]
+    assert isinstance(text, str)
+    document = load_json(text)
+    assert isinstance(document, dict)
+    return document
+
+
+def _unusable_member(case: Json) -> None:
+    """A member the answers never give has a type that does not exist."""
+    document = _type_file(case)
+    at(document, "properties")["missing"] = {"type": "invalid-type"}
+    at(given(case), "files")["types/verdict.schema.json"] = json.dumps(document)
+
+
+def _unusable_file(case: Json) -> None:
+    at(given(case), "files")["types/verdict.schema.json"] = '{"type": "invalid-type"}'
+
+
+def _unusable_definition(case: Json) -> None:
+    """The reference names a definition of the file, and another definition is broken."""
+    skill = at(given(case), "manifests", "skills/judge-reading.yaml", "spec")
+    skill["output"] = {"$ref": "../types/verdict.schema.json#/$defs/verdict"}
+    document = _type_file(case)
+    defs: Json = {"verdict": copy.deepcopy(document), "other": {"minimum": "zero"}}
+    at(given(case), "files")["types/verdict.schema.json"] = json.dumps({"$defs": defs})
+
+
+@pytest.mark.parametrize("seed", [_unusable_member, _unusable_file, _unusable_definition])
+def test_a_schema_file_that_is_not_a_schema_is_a_finding(
+    seed: Callable[[Json], None],
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A file a type refers to is checked as a schema itself, whether or not an answer ever
+    reaches its broken part; checking it before applying it keeps the checker from failing.
+
+    Followed but not checked, the first file let every answer through and the second made
+    the checker stop on an unknown type.
+    """
+    case = load(SCHEMA_FILE)
+    assert findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    prefix = (
+        "PGC016 /given the output type of the skill of the metric 'reading-plausible' cannot "
+        "be used: the file the reference '../types/verdict.schema.json"
+    )
+    assert len(found) == 1, found
+    assert found[0].startswith(prefix), found
+    assert "leads to is not a usable schema: not a JSON Schema 2020-12: " in found[0], found
+
+
+def test_a_cycle_of_references_ends(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """References that lead back to each other are followed once each, and a type that
+    never ends rejects every answer, which then scores 0, rather than stopping the checker."""
+    case = load(SCHEMA_FILE)
+    defs = {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}}
+    cycle = json.dumps({"$defs": defs, "$ref": "#/$defs/a"})
+    at(given(case), "files")["types/verdict.schema.json"] = cycle
+    found = findings(case, repository_schemas, repository_table)
+    assert found, found
+    assert all(line.startswith("PGC019 /expect/") for line in found), found
+
+
 # ------------------------------------------------------------------ coverage
 
 
@@ -764,3 +1017,325 @@ def test_a_wrong_standard_answer_of_an_independent_scenario_is_a_finding(
     assert any(f.path == path and f.code.value == "PGC020" for f in report.findings), _rendered(
         report.findings
     )
+
+
+# ------------------------------------------------------------- runs that fail, gates, histories
+
+CANCELLED = "eval-interrupted-cancelled-run-withdraws-an-earlier-pass"
+UNOBTAINABLE = "eval-baseline-that-cannot-be-obtained-fails-the-suite"
+TWO_SUITES = "eval-evaluation-gate-holds-the-verdict-of-each-suite"
+SLOW = "eval-performance-gate-slow-successful-run-fails-it"
+HISTORY = "eval-observation-derived-from-the-history-of-a-run"
+
+
+def _gate(case: Json) -> Json:
+    return at(given(case), "gate")
+
+
+def _history(case: Json, record: str) -> list[JsonValue]:
+    history = at(given(case), "histories")[record]
+    assert isinstance(history, list)
+    return history
+
+
+def _interrupted_unknown(case: Json) -> None:
+    at(given(case), "interrupted")["vial-9"] = "cancelled"
+
+
+def _interrupted_observed(case: Json) -> None:
+    observations = at(given(case), "observations")
+    observations["vial-2"] = copy.deepcopy(observations["vial-1"])
+
+
+def _interrupted_answered(case: Json) -> None:
+    answers = given(case)["answers"]
+    assert isinstance(answers, list)
+    answers.append({"metric": "reading-matches", "record": "vial-2", "output": {"score": 1}})
+
+
+def _interrupted_in_a_window(case: Json) -> None:
+    given(case)["canary"] = {"channel": "stable"}
+
+
+def _baseline_both(case: Json) -> None:
+    at(given(case), "baseline")["scores"] = {"reading-matches": "1"}
+
+
+def _baseline_part(case: Json) -> None:
+    del at(given(case), "baseline", "interrupted")["vial-3"]
+
+
+def _baseline_candidate_observed(case: Json) -> None:
+    observation: Json = {
+        "output": {"ph": Decimal("6.5")},
+        "path": [],
+        "toolCalls": [],
+        "latency": 1,
+        "tokens": {"input": 0, "output": 0},
+        "cost": {"amount": 1, "currency": "EUR"},
+    }
+    at(given(case), "observations")["vial-1"] = observation
+
+
+def _no_expected_gate(case: Json) -> None:
+    del at(case, "expect")["gate"]
+
+
+def _earlier_of_another_gate(case: Json) -> None:
+    at(_gate(case), "earlier")["gate"] = "performance"
+
+
+def _gate_not_required(case: Json) -> None:
+    del at(_policy(case), "gates")["evaluation"]
+
+
+def _gate_lists_no_suite_of_the_case(case: Json) -> None:
+    suites = at(_policy(case), "gates", "evaluation")["suites"]
+    assert isinstance(suites, list)
+    suites.append("ph-missing")
+
+
+def _gate_lists_a_suite_not_run(case: Json) -> None:
+    del _gate(case)["suites"]
+
+
+def _further_suite_does_not_hold(case: Json) -> None:
+    del at(_gate(case), "suites", 0, "observations")["s-1"]
+
+
+def _further_suite_with_a_baseline(case: Json) -> None:
+    speed = at(given(case), "manifests", "evals/ph-speed.yaml", "spec")
+    speed["baseline"] = {"channel": "stable"}
+
+
+def _gate_with_a_timeline(case: Json) -> None:
+    given(case)["timeline"] = {"from": "2026-03-02T00:00:00Z", "until": "2026-03-03T00:00:00Z"}
+
+
+def _history_of_no_record(case: Json) -> None:
+    histories = at(given(case), "histories")
+    histories["vial-9"] = copy.deepcopy(histories["vial-1"])
+
+
+def _history_of_another_input(case: Json) -> None:
+    at(_history(case, "vial-1")[0], "input")["vial"] = "V-9"
+
+
+def _history_without_an_end(case: Json) -> None:
+    _history(case, "vial-1").pop()
+
+
+def _history_that_ends_twice(case: Json) -> None:
+    history = _history(case, "vial-1")
+    history.insert(1, copy.deepcopy(history[-1]))
+
+
+def _history_with_a_result_without_request(case: Json) -> None:
+    history = _history(case, "vial-1")
+    history[:] = [at(e) for e in history if at(e)["type"] != "agent.tool-call-requested"]
+
+
+def _history_that_fails_a_completed_run(case: Json) -> None:
+    _history(case, "vial-1")[-1] = {
+        "type": "run.failed",
+        "sequence": 12,
+        "time": "2026-03-02T09:00:02.7499Z",
+        "cause": 9,
+        "error": {"type": "timeout"},
+    }
+
+
+SEEDS_FAILING = [
+    (CANCELLED, _interrupted_unknown, "`interrupted` names 'vial-9', which is no record"),
+    (CANCELLED, _interrupted_observed, "missing [], extra ['vial-2']"),
+    (CANCELLED, _interrupted_answered, "an answer of 'reading-matches' for 'vial-2', which"),
+    (CANCELLED, _interrupted_in_a_window, "the run of the suite fails, which a window of a"),
+    (UNOBTAINABLE, _baseline_both, "`baseline` has not exactly one of `scores` and `interrupted`"),
+    (UNOBTAINABLE, _baseline_part, "`baseline.interrupted` does not name every record"),
+    (UNOBTAINABLE, _baseline_candidate_observed, "missing [], extra ['vial-1']"),
+    (CANCELLED, _no_expected_gate, "`expect.gate` is missing: the case runs a gate"),
+    (CANCELLED, _earlier_of_another_gate, "`gate.earlier` is no result of the evaluation gate"),
+    (CANCELLED, _gate_not_required, "no one policy of the case with a evaluation gate"),
+    (TWO_SUITES, _gate_lists_no_suite_of_the_case, "lists 'ph-missing', which is no suite"),
+    (TWO_SUITES, _gate_lists_a_suite_not_run, "but the case runs ['ph-accuracy']"),
+    (TWO_SUITES, _further_suite_does_not_hold, "the run of suite 0 of `gate.suites`: the"),
+    (TWO_SUITES, _further_suite_with_a_baseline, "the further suite 'ph-speed' has a baseline"),
+    (TWO_SUITES, _gate_with_a_timeline, "a case runs a gate, or gives a canary or a timeline"),
+    (HISTORY, _history_of_no_record, "`histories` gives a history of 'vial-9', which is no"),
+    (HISTORY, _history_of_another_input, "starts its run with another input than the record's"),
+    (HISTORY, _history_without_an_end, "does not end with `run.completed` or `run.failed`"),
+    (HISTORY, _history_that_ends_twice, "the history ends before its last event"),
+    (HISTORY, _history_with_a_result_without_request, "follows no request of its call"),
+    (HISTORY, _history_that_fails_a_completed_run, "ends with run.failed, which its observation"),
+]
+
+
+@pytest.mark.parametrize(("identifier", "seed", "fragment"), SEEDS_FAILING)
+def test_a_run_that_fails_a_gate_or_a_history_that_does_not_hold_is_a_finding(
+    identifier: str,
+    seed: Callable[[Json], None],
+    fragment: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    case = load(identifier)
+    assert findings(case, repository_schemas, repository_table) == []
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC016 /given") and fragment in line for line in found), found
+
+
+def test_an_expected_gate_without_a_gate_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    at(case, "expect")["gate"] = {"result": {"gate": "evaluation", "suites": {}}, "passes": False}
+    found = findings(case, repository_schemas, repository_table)
+    assert found == ["PGC016 /given `expect.gate` is given, but the case runs no gate"]
+
+
+def _passed(case: Json) -> None:
+    at(case, "expect")["passed"] = True
+
+
+def _metrics_of_a_failed_run(case: Json) -> None:
+    at(case, "expect")["metrics"] = {"reading-matches": {"score": "0.5", "passed": True}}
+
+
+def _record_of_a_failed_run(case: Json) -> None:
+    at(case, "expect")["record"] = {"runs": 2}
+
+
+def _gate_that_passes(case: Json) -> None:
+    at(case, "expect", "gate")["passes"] = True
+
+
+def _gate_keeping_the_pass(case: Json) -> None:
+    at(case, "expect", "gate", "result", "suites")["ph-accuracy"] = True
+
+
+@pytest.mark.parametrize(
+    ("seed", "pointer"),
+    [
+        (_passed, "/expect/passed"),
+        (_metrics_of_a_failed_run, "/expect/metrics"),
+        (_record_of_a_failed_run, "/expect/record"),
+        (_gate_that_passes, "/expect/gate"),
+        (_gate_keeping_the_pass, "/expect/gate"),
+    ],
+)
+def test_a_run_that_fails_expected_to_score_is_a_finding(
+    seed: Callable[[Json], None],
+    pointer: str,
+    repository_schemas: SchemaSet,
+    repository_table: DiagnosticTable,
+) -> None:
+    """A run of a suite that fails has no score record, does not pass, and the gate stores
+    `false` for it, which withdraws the earlier pass (H-EVAL-1, H-EVAL-15)."""
+    case = load(CANCELLED)
+    seed(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert [line.split(" ", 2)[:2] for line in found] == [["PGC019", pointer]], found
+
+
+def test_a_run_that_completes_without_its_metrics_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(THIRD)
+    del at(case, "expect")["metrics"]
+    found = findings(case, repository_schemas, repository_table)
+    assert found == [
+        "PGC019 /expect/metrics `metrics` is missing: the run of the suite completes with a "
+        "score record"
+    ]
+
+
+def _counts_alone(case: Json) -> None:
+    """The reading the review found: the failed runs within the rate, the latency ignored."""
+    at(case, "expect", "gate")["passes"] = True
+
+
+def _latency_unlimited(case: Json) -> None:
+    del at(_policy(case), "gates", "performance")["latency"]
+
+
+def _error_rate_unlimited(case: Json) -> None:
+    del at(_policy(case), "gates", "performance")["maxErrorRate"]
+
+
+def test_a_slow_run_that_succeeded_fails_the_performance_gate(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """Every threshold the gate gives must hold, and one it does not give limits nothing."""
+    case = load(SLOW)
+    _counts_alone(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert [line.split(" ", 2)[:2] for line in found] == [["PGC019", "/expect/gate"]], found
+    case = load(SLOW)
+    _latency_unlimited(case)
+    found = findings(case, repository_schemas, repository_table)
+    assert any("'passes': True" in line for line in found), found
+    case = load(SLOW)
+    _error_rate_unlimited(case)
+    assert findings(case, repository_schemas, repository_table) == []
+
+
+@pytest.mark.parametrize(
+    ("member", "value"),
+    [
+        ("latency", 2750),
+        ("path", ["read"]),
+        ("tokens", {"input": 650, "output": 27}),
+        ("toolCalls", []),
+    ],
+)
+def test_an_observation_that_is_not_derived_from_its_history_is_a_finding(
+    member: str, value: JsonValue, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(HISTORY)
+    at(given(case), "observations", "vial-1")[member] = value
+    found = findings(case, repository_schemas, repository_table)
+    assert any(
+        line.startswith("PGC019 /given/observations/vial-1 the observation of 'vial-1' is not")
+        for line in found
+    ), found
+
+
+def test_the_cost_of_a_run_is_not_derived_from_its_history(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """The engine accounts for the cost; the history does not hold it (H-EVAL-2)."""
+    case = load(HISTORY)
+    at(given(case), "observations", "vial-1", "cost")["amount"] = 30
+    found = findings(case, repository_schemas, repository_table)
+    assert all(line.startswith("PGC019 /expect/record") for line in found), found
+
+
+def test_a_history_with_a_wrong_pin_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    case = load(HISTORY)
+    at(_history(case, "vial-2")[0], "process")["digest"] = "sha256:" + "0" * 64
+    found = findings(case, repository_schemas, repository_table)
+    assert any(line.startswith("PGC008 /given/histories/vial-2/0") for line in found), found
+
+
+def test_no_history_no_gate_and_no_failing_run_are_findings(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    """The checks of histories, gates and runs that fail count what they check, and a count
+    of zero is a finding."""
+    root = _copy_repository(tmp_path)
+    for path in (root / EVAL_CASES).iterdir():
+        text = path.read_text(encoding="utf-8")
+        if "\n  histories:" in text or "\n  gate:" in text or "interrupted:" in text:
+            path.unlink()
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    assert (report.histories, report.gates, report.failed) == (0, 0, 0)
+    rendered = _rendered(report.findings)
+    for what in (
+        "derives an observation from a history",
+        "runs a gate",
+        "has a run of a suite that fails",
+    ):
+        assert f"{EVAL_CASES}: PGC016 no eval case {what}" in rendered, rendered

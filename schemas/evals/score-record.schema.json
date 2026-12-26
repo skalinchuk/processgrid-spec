@@ -207,24 +207,56 @@
       "additionalProperties": false
     },
     "caseScore": {
-      "description": "The score one metric gave one case, with what its skill answered: the whole output when the call succeeded, or the typed failure of the call, with the score 0, when it failed or answered an output that is not valid. Exactly one of `output` and `error` is present.",
-      "type": "object",
-      "properties": {
-        "score": {
-          "$ref": "../common/exact-score.schema.json"
+      "description": "The score one metric gave one case, with what its skill answered (H-EVAL-4): either the call completed with a valid output, whose score is the score of the case and which is kept whole, or the metric failed — its call failed, or it answered an output that is not valid or a score outside 0 to 1 — and the case scores 0 with the typed failure in place of the output. Exactly one of the two, discriminated by `outcome`: a case score with both an output and an error, with neither, or with a failure and any score but 0 says two contradictory things.",
+      "anyOf": [
+        {
+          "description": "The call of the metric's skill completed with an output that is valid against the output type of the skill and whose `score` is a number from 0 to 1.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "description": "`answered`: the skill answered with a valid output.",
+              "const": "answered"
+            },
+            "score": {
+              "description": "The `score` of the output, written as an exact score.",
+              "$ref": "../common/exact-score.schema.json"
+            },
+            "output": {
+              "description": "The output of the metric's skill, with `score` and any further members it has, which are kept and not interpreted."
+            }
+          },
+          "required": [
+            "outcome",
+            "score",
+            "output"
+          ],
+          "additionalProperties": false
         },
-        "output": {
-          "description": "The output of the metric's skill, with `score` and any further members it has, which are kept and not interpreted."
-        },
-        "error": {
-          "description": "The typed failure of the metric's skill for the case.",
-          "$ref": "../common/run.schema.json#/$defs/error"
+        {
+          "description": "The metric failed: its call failed, or it answered an output that is not valid against its output type or whose `score` is outside 0 to 1. A failed metric scores 0.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "description": "`failed`: the metric gave the case no valid answer.",
+              "const": "failed"
+            },
+            "score": {
+              "description": "The score of a failed metric, always `0`.",
+              "const": "0"
+            },
+            "error": {
+              "description": "The typed failure of the call, or the error of the type `output-invalid`, without `message` or `payload`, when the output was not valid.",
+              "$ref": "../common/run.schema.json#/$defs/error"
+            }
+          },
+          "required": [
+            "outcome",
+            "score",
+            "error"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "score"
-      ],
-      "additionalProperties": false
+      ]
     },
     "metric": {
       "description": "The result of one metric: its score over the cases, whether it reached its threshold, and, with a baseline, the baseline's score and whether the metric regressed.",
