@@ -283,7 +283,7 @@ def test_an_eval_case_that_cites_a_rule_it_cannot_show_is_a_finding(
     rules = case["rules"]
     assert isinstance(rules, list)
     rules.extend(["H-ROLL-10", "H-ROLL-11"])
-    every = _EVAL_RULES | {f"H-DRIFT-{n}" for n in range(1, 12)}
+    every = _EVAL_RULES | {f"H-DRIFT-{n}" for n in range(1, 16)}
     assert check_eval_case("case.yaml", case, repository_schemas, repository_table, every) == []
     found = [
         f"{f.code.value} {f.pointer} {f.message}"

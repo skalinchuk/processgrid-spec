@@ -202,12 +202,16 @@ given:
     runs:
       - run: run-000017
         at: '2026-03-02T08:00:00Z'
-        scores:
-          reading-plausible: '0.8'
+        answers:
+          reading-plausible:
+            output:
+              score: 0.8
       - run: run-000042
         at: '2026-03-02T16:00:00Z'
-        scores:
-          reading-plausible: '0.8'
+        answers:
+          reading-plausible:
+            output:
+              score: 0.8
 expect:
   passed: true
   metrics:
@@ -215,7 +219,8 @@ expect:
       score: '0.9'
       passed: true
   breaches:
-    - window:
+    - source: sampling
+      window:
         start: '2026-03-02T00:00:00Z'
         end: '2026-03-03T00:00:00Z'
       runs: 2

@@ -1,0 +1,27 @@
+apiVersion: processgrid/v1alpha1
+kind: Policy
+metadata:
+  name: prod-drift
+spec:
+  environments:
+    - prod
+  gates:
+    evaluation:
+      suites:
+        - ph-live
+    drift:
+      suite: ph-live
+      metrics:
+        - reading-plausible
+      window: 1d
+      minRuns: 20
+      maxDrift: 0.05
+      sample: 0.1
+      reevaluate: true
+      distribution:
+        branches: 0.2
+        toolCalls: 0.2
+        tokens: 0.25
+        overrides: 0.1
+        inputs:
+          lighting: 0.3

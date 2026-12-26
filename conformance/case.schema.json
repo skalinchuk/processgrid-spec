@@ -2110,7 +2110,7 @@
       "additionalProperties": false
     },
     "evalTimeline": {
-      "description": "Present when the case watches the version `target` for drift (semantics/host/drift.md): the run of the suite that the rest of `given` describes is the latest evaluation of the version in the environment, whose score record, when it passes, is the release baseline; the timeline gives when the watch began, the time up to which the host runs, and the live runs of the version that ended, each with the score every drift metric gave it. The policy that applies to the environment has a drift gate whose `suite` is the suite of the case, and the version is the version or the canary version of a channel of the environment.",
+      "description": "Present when the case watches the version `target` for drift (semantics/host/drift.md): the run of the suite that the rest of `given` describes is the latest evaluation of the version in the environment, whose score record, when it passes, is the release baseline; the timeline gives when the watch began, the time up to which the host runs, and the live runs of the version that ended, each with what was observed of it and, when it is sampled, the answer every drift metric gave it; and, when the drift gate re-evaluates, its scheduled re-evaluations. The policy that applies to the environment has a drift gate whose `suite` is the suite of the case, and the version is the version or the canary version of a channel of the environment.",
       "type": "object",
       "properties": {
         "from": {
@@ -2127,6 +2127,13 @@
           "items": {
             "$ref": "#/$defs/evalTimelineRun"
           }
+        },
+        "reevaluations": {
+          "description": "With `reevaluate` true in the drift gate, and only then: the scheduled re-evaluation at the end of every window that ends at or before `until`, in the order of the windows (H-DRIFT-13). Each gives the observation of the run of every record of the dataset that completed or failed, the answer of every drift metric for each, and the records whose run did not end.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalReevaluation"
+          }
         }
       },
       "required": [
@@ -2137,7 +2144,7 @@
       "additionalProperties": false
     },
     "evalTimelineRun": {
-      "description": "One live run of the watched version: its identifier, when it ended, and the score each drift metric gave it.",
+      "description": "One live run of the watched version: its identifier, when it ended, what was observed of it, and, when it is sampled, the answer each drift metric gave it.",
       "type": "object",
       "properties": {
         "run": {
@@ -2148,8 +2155,19 @@
           "description": "The `time` of the final event of the run, `run.completed`.",
           "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
         },
-        "scores": {
-          "description": "The score of the run for every drift metric and no other, by the name of the metric: the `score` of the output the metric's skill answered with for the run, which a runner gives the host as the output `{\"score\": s}`. It is the number the skill answered, so it is written as a decimal, never as a fraction.",
+        "input": {
+          "description": "The input of the run, which has the input type of the version: the value the distribution measure `inputs` reads. Left out, the empty object."
+        },
+        "observation": {
+          "$ref": "../schemas/evals/observation.schema.json",
+          "description": "What H-EVAL-2 builds from the history of the run: the path, the tool calls and the tokens that the distribution measures `branches`, `toolCalls` and `tokens` read, and the observation a drift metric is called with. Required when the drift gate names one of those measures."
+        },
+        "overridden": {
+          "description": "Whether the history of the run has an event `agent.approval-denied`: a person refused a call that the version asked to make, which the measure `overrides` reads. Left out, false.",
+          "type": "boolean"
+        },
+        "answers": {
+          "description": "Given exactly when the run is sampled (H-DRIFT-12): The answer of the skill of every drift metric and no other for the run, by the name of the metric: the output it returned or the typed failure of the call, which a runner gives the host as the answer of the call. The score of the run for the metric is read from it as H-EVAL-4 says, so that a failed call, or an output that is not valid against the output type of the skill, scores 0.",
           "type": "object",
           "propertyNames": {
             "description": "The name of a drift metric.",
@@ -2158,31 +2176,52 @@
             "maxLength": 63
           },
           "additionalProperties": {
-            "$ref": "../schemas/common/exact-score.schema.json"
+            "$ref": "#/$defs/evalTimelineAnswer"
           }
         }
       },
       "required": [
         "run",
-        "at",
-        "scores"
+        "at"
       ],
       "additionalProperties": false
     },
-    "evalBreach": {
-      "description": "One expected event `drift.breached`, by the members that depend neither on digests nor on the time it was recorded: its window, which is compared as two instants, the number of its runs and the drift of every drift metric.",
+    "evalTimelineAnswer": {
+      "description": "The recorded answer of the skill of one drift metric for one live run: the output it returned, or the typed failure of the call. For a model-judged metric the output is the value the judge's model answered with. Exactly one of `output` and `error` is present; the checker enforces it.",
       "type": "object",
       "properties": {
+        "output": {
+          "description": "The output the skill returned, whatever it is: an output that is not valid against the output type of the skill is a defined outcome of the case, which scores 0, not a mistake of it."
+        },
+        "error": {
+          "description": "The typed failure of the call, which scores 0.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/error"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evalBreach": {
+      "description": "One expected event `drift.breached`, by the members that depend neither on digests nor on the time it was recorded: its source, its window, which is compared as two instants, the number of its runs and, for `evaluation` and `sampling`, the drift of every drift metric, for `distribution`, the baseline window, compared as two instants and its number of runs, and every measure. Which members a source has the checker enforces.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "The source that breached (H-DRIFT-9).",
+          "enum": [
+            "evaluation",
+            "sampling",
+            "distribution"
+          ]
+        },
         "window": {
           "$ref": "../schemas/semantics/host-event.schema.json#/$defs/window"
         },
         "runs": {
-          "description": "The number of the runs of the window.",
+          "description": "The number of the runs of the event: the sampled runs of the window for `sampling`, the runs of the re-evaluation for `evaluation`, the live runs of the window for `distribution`.",
           "type": "integer",
           "minimum": 1
         },
         "metrics": {
-          "description": "Every drift metric, by its name, with its score over the window, its release baseline, its drift and whether it breached.",
+          "description": "For `evaluation` and `sampling`: Every drift metric, by its name, with its score over the window, its release baseline, its drift and whether it breached.",
           "type": "object",
           "propertyNames": {
             "description": "The name of a drift metric.",
@@ -2193,12 +2232,50 @@
           "additionalProperties": {
             "$ref": "../schemas/semantics/host-event.schema.json#/$defs/metric"
           }
+        },
+        "baseline": {
+          "$ref": "../schemas/semantics/host-event.schema.json#/$defs/baselineWindow"
+        },
+        "measures": {
+          "description": "For `distribution`: every measure the drift gate names, with its distance, its threshold and whether it breached.",
+          "type": "object",
+          "properties": {
+            "branches": {
+              "$ref": "../schemas/semantics/host-event.schema.json#/$defs/measure",
+              "description": "The shift of the shares of runs whose path holds a step."
+            },
+            "toolCalls": {
+              "$ref": "../schemas/semantics/host-event.schema.json#/$defs/measure",
+              "description": "The shift of the shares of runs that called a skill."
+            },
+            "tokens": {
+              "$ref": "../schemas/semantics/host-event.schema.json#/$defs/measure",
+              "description": "The relative change of the mean token usage."
+            },
+            "overrides": {
+              "$ref": "../schemas/semantics/host-event.schema.json#/$defs/measure",
+              "description": "The shift of the share of overridden runs."
+            },
+            "inputs": {
+              "description": "By member of the input, the total variation distance of its values. The map is open because its keys are names of members of an input.",
+              "type": "object",
+              "propertyNames": {
+                "description": "The name of a member of the input.",
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "$ref": "../schemas/semantics/host-event.schema.json#/$defs/measure"
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
+        "source",
         "window",
-        "runs",
-        "metrics"
+        "runs"
       ],
       "additionalProperties": false
     },
@@ -2491,6 +2568,40 @@
         "window",
         "runs",
         "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "evalReevaluation": {
+      "description": "One scheduled re-evaluation of the version on the dataset of the drift suite (H-DRIFT-13): the observation of each record whose run completed or failed, by its `id`, and the answer of each drift metric for each such record; with `interrupted`, the re-evaluation is without scores.",
+      "type": "object",
+      "properties": {
+        "observations": {
+          "description": "The observation of the run of each record that completed or failed, by the `id` of the record. The map is open because its keys are the identifiers of records.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The `id` of a record of the dataset.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "maxLength": 128
+          },
+          "additionalProperties": {
+            "$ref": "../schemas/evals/observation.schema.json"
+          }
+        },
+        "answers": {
+          "description": "The answer of every drift metric for every record whose run completed or failed, and no other.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalAnswer"
+          }
+        },
+        "interrupted": {
+          "$ref": "#/$defs/evalInterrupted"
+        }
+      },
+      "required": [
+        "observations",
+        "answers"
       ],
       "additionalProperties": false
     }

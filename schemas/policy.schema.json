@@ -192,7 +192,7 @@
       "additionalProperties": false
     },
     "driftGate": {
-      "description": "The drift gate: the version behaves in the environment as it did in evaluation. Metrics of a suite score the runs of the version in the environment over a window of time, and their scores are compared with the scores of the same metrics in the evaluation of the version.",
+      "description": "The drift gate: the version behaves in the environment as it did when it was evaluated and released. Metrics of a suite score the runs of the version in the environment over a window of time, and their scores are compared with the scores of the same metrics in the evaluation of the version. While a channel points to the version, the host also watches it window by window from three sources — online sampling of its live runs, an optional scheduled re-evaluation and optional distribution measures — as semantics/host/drift.md says.",
       "type": "object",
       "properties": {
         "suite": {
@@ -220,6 +220,19 @@
         "maxDrift": {
           "description": "How far, on the scale of scores from 0 to 1, the score of each metric over the runs may fall below its score in evaluation.",
           "$ref": "#/$defs/rate"
+        },
+        "sample": {
+          "description": "The fraction of the live runs that the metrics score, chosen by the sampling bucket of the identifier of each run: a run is sampled when its sampling bucket is less than `sample` times 10 000. By default 1, every run.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "reevaluate": {
+          "description": "Whether the host runs the suite for the version again on its dataset at the end of every window of the watch, a scheduled re-evaluation, and compares the scores of the metrics with the release baseline. By default false.",
+          "type": "boolean"
+        },
+        "distribution": {
+          "$ref": "#/$defs/driftDistribution"
         }
       },
       "required": [
@@ -257,6 +270,41 @@
         "window",
         "maxErrorRate"
       ],
+      "additionalProperties": false
+    },
+    "driftDistribution": {
+      "description": "The distribution measures of the watch: each compares the live runs of a window with the live runs of the first window of the watch, the distribution baseline, and breaches when its distance, from 0 to 1, is greater than the threshold given here. A measure that is not given is not computed.",
+      "type": "object",
+      "properties": {
+        "branches": {
+          "description": "The threshold of the shift of the share of runs whose path holds a step, for the step whose share moved most.",
+          "$ref": "#/$defs/rate"
+        },
+        "toolCalls": {
+          "description": "The threshold of the shift of the share of runs that called a skill, for the skill whose share moved most.",
+          "$ref": "#/$defs/rate"
+        },
+        "tokens": {
+          "description": "The threshold of the change of the mean number of tokens of a run, relative to the greater of the two means.",
+          "$ref": "#/$defs/rate"
+        },
+        "overrides": {
+          "description": "The threshold of the shift of the share of runs in which a person refused a call the version asked to make.",
+          "$ref": "#/$defs/rate"
+        },
+        "inputs": {
+          "description": "For each member of the input of the version, by its name, the threshold of the total variation distance of the values the member takes. The map is open because its keys are names of members of an input.",
+          "type": "object",
+          "propertyNames": {
+            "description": "The name of a member of the input of the version.",
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/rate"
+          }
+        }
+      },
       "additionalProperties": false
     }
   }

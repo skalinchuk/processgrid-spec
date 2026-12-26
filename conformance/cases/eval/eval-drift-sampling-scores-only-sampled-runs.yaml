@@ -1,0 +1,240 @@
+formatVersion: 1
+id: eval-drift-sampling-scores-only-sampled-runs
+type: eval
+title: "Only the sampled live runs are scored, and `minRuns` counts them"
+description: "The drift gate samples half of the live runs: a run is sampled when its sampling bucket, from the ninth to sixteenth bytes of the SHA-256 hash of its identifier, is less than 5000 (H-DRIFT-12). Runs that are not sampled give no answers, and a runner fails the case when the host calls a drift metric for one. In the window of 2 March the sampled runs `run-000002` and `run-002217`, of sampling bucket 4999, score 0.9, and `run-000147`, of sampling bucket exactly 5000, and `run-000001` are not sampled: the window holds. In the window of 3 March the two sampled runs of five score 0.9 and 0.78, a mean of 0.84 and a drift of 0.06 beyond `maxDrift` 0.05, so the host records `drift.breached` from the source `sampling` with 2 runs, the sampled ones (H-DRIFT-5, H-DRIFT-6, H-DRIFT-9, H-DRIFT-10). The window of 4 March has three live runs but one sampled run, fewer than `minRuns` 2: it is insufficient, though that run scores 0.5 (H-DRIFT-7)."
+tags:
+  - evaluation
+  - drift
+  - sampling
+rules:
+  - H-EVAL-7
+  - H-EVAL-13
+  - H-DRIFT-1
+  - H-DRIFT-2
+  - H-DRIFT-4
+  - H-DRIFT-5
+  - H-DRIFT-6
+  - H-DRIFT-7
+  - H-DRIFT-9
+  - H-DRIFT-10
+  - H-DRIFT-12
+given:
+  manifests:
+    evals/ph-live.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-live
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/live-readings.jsonl
+        metrics:
+          reading-plausible:
+            class: deterministic
+            uses: plausible-reading@^1
+            threshold: 0.8
+    agents/ph-reader-1.1.0.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: "1.1.0"
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/plausible-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: plausible-reading
+        version: "1.0.0"
+      spec:
+        description: "Scores whether a reading of a vial is a plausible pH, without an expected value."
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: plausible_reading
+          artifact:
+            digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            name: lab-metrics
+            version: "1.0.0"
+            module: lab_metrics.readings
+    connections/prod-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: prod-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/prod.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: prod
+      spec:
+        connections:
+          reader:
+            connection: prod-model
+        channels:
+          agents:
+            ph-reader:
+              stable: "1.1.0"
+    policies/prod-drift.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: prod-drift
+      spec:
+        environments:
+          - prod
+        gates:
+          evaluation:
+            suites:
+              - ph-live
+          drift:
+            suite: ph-live
+            metrics:
+              - reading-plausible
+            window: "1d"
+            minRuns: 2
+            maxDrift: 0.05
+            sample: 0.5
+  environment: prod
+  suite: ph-live
+  target: "1.1.0"
+  dataset:
+    - id: vial-1
+      input: {}
+    - id: vial-2
+      input: {}
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+    vial-2:
+      output:
+        ph: 6.5
+      path: []
+      toolCalls: []
+      latency: 1200
+      tokens:
+        input: 320
+        output: 12
+      cost:
+        amount: 1
+        currency: EUR
+  answers:
+    - metric: reading-plausible
+      record: vial-1
+      output:
+        score: 0.9
+    - metric: reading-plausible
+      record: vial-2
+      output:
+        score: 0.9
+  timeline:
+    from: "2026-03-02T00:00:00Z"
+    until: "2026-03-05T00:00:00Z"
+    runs:
+      - run: run-000002
+        at: "2026-03-02T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-002217
+        at: "2026-03-02T09:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-000147
+        at: "2026-03-02T12:00:00Z"
+      - run: run-000001
+        at: "2026-03-02T15:00:00Z"
+      - run: run-000005
+        at: "2026-03-03T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
+      - run: run-000009
+        at: "2026-03-03T09:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.78
+      - run: run-000003
+        at: "2026-03-03T10:00:00Z"
+      - run: run-000004
+        at: "2026-03-03T12:00:00Z"
+      - run: run-000006
+        at: "2026-03-03T15:00:00Z"
+      - run: run-000010
+        at: "2026-03-04T03:00:00Z"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.5
+      - run: run-000007
+        at: "2026-03-04T09:00:00Z"
+      - run: run-000008
+        at: "2026-03-04T15:00:00Z"
+expect:
+  passed: true
+  metrics:
+    reading-plausible:
+      score: "0.9"
+      passed: true
+  breaches:
+    - source: sampling
+      window:
+        start: "2026-03-03T00:00:00Z"
+        end: "2026-03-04T00:00:00Z"
+      runs: 2
+      metrics:
+        reading-plausible:
+          score: "0.84"
+          baseline: "0.9"
+          drift: "0.06"
+          breached: true

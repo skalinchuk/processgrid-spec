@@ -175,28 +175,40 @@ given:
     runs:
       - run: run-0001
         at: "2026-03-02T03:00:00Z"
-        scores:
-          reading-plausible: "0.7"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.7
       - run: run-0002
         at: "2026-03-02T15:00:00Z"
-        scores:
-          reading-plausible: "0.7"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.7
       - run: run-0003
         at: "2026-03-03T03:00:00Z"
-        scores:
-          reading-plausible: "0.9"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
       - run: run-0004
         at: "2026-03-03T15:00:00Z"
-        scores:
-          reading-plausible: "0.9"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.9
       - run: run-0005
         at: "2026-03-04T03:00:00Z"
-        scores:
-          reading-plausible: "0.8"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.8
       - run: run-0006
         at: "2026-03-04T15:00:00Z"
-        scores:
-          reading-plausible: "0.8"
+        answers:
+          reading-plausible:
+            output:
+              score: 0.8
 expect:
   passed: true
   metrics:
@@ -204,7 +216,8 @@ expect:
       score: "0.9"
       passed: true
   breaches:
-    - window:
+    - source: sampling
+      window:
         start: "2026-03-02T00:00:00Z"
         end: "2026-03-03T00:00:00Z"
       runs: 2
@@ -214,7 +227,8 @@ expect:
           baseline: "0.9"
           drift: "0.2"
           breached: true
-    - window:
+    - source: sampling
+      window:
         start: "2026-03-04T00:00:00Z"
         end: "2026-03-05T00:00:00Z"
       runs: 2

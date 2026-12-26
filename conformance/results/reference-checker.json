@@ -832,7 +832,22 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-drift-distribution-shift-at-constant-score-breaches",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-distribution-shift-at-the-threshold-holds",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-drift-each-metric-by-its-own-aggregate",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-failed-or-invalid-answers-score-zero",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -857,7 +872,22 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-drift-judge-answers-are-read-whole",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-drift-run-ending-at-a-window-end-counts-in-the-next",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-sampling-scores-only-sampled-runs",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-drift-scheduled-re-evaluation-breaches",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -6646,10 +6676,10 @@
     }
   ],
   "totals": {
-    "cases": 1410,
+    "cases": 1416,
     "pass": 412,
     "fail": 0,
-    "skip": 998,
+    "skip": 1004,
     "error": 0
   }
 }

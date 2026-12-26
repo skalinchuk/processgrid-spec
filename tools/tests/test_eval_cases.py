@@ -95,15 +95,18 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.cases >= 12
     assert report.records > 0
     assert report.answers > 0
-    assert report.rules == 15 + 13 + 11
+    assert report.rules == 15 + 13 + 15
     # Of the rules of canaries, H-ROLL-2 and H-ROLL-5 to H-ROLL-7.
-    assert report.cited == 15 + 4 + 9
+    assert report.cited == 15 + 4 + 13
     assert report.analyses >= 8
     assert report.canary_windows >= 4
     assert report.assigned >= 24
     assert report.timelines >= 10
     assert report.windows > report.timelines
     assert report.breaches > 0
+    assert report.unsampled > 0
+    assert report.reevaluations > 0
+    assert report.distributions > 0
     assert report.independent >= 20
 
 
@@ -120,7 +123,7 @@ def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) 
 
 def test_the_rules_of_evaluation_are_read_from_the_chapters() -> None:
     rollouts = {f"H-ROLL-{n}" for n in range(1, 14)}
-    drift = {f"H-DRIFT-{n}" for n in range(1, 12)}
+    drift = {f"H-DRIFT-{n}" for n in range(1, 16)}
     assert evaluation_rules(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT)) == (
         RULES | rollouts | drift
     )
