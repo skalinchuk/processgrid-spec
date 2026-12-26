@@ -28,6 +28,7 @@ arithmetic, so that a case whose arithmetic is wrong cannot stand in the suite.
 
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
@@ -74,6 +75,9 @@ from pgspec.std_metrics import (
 from pgspec.versions import parse_version, satisfies
 
 EVAL_CASES = "conformance/cases/eval/"
+# The independent expectations for evaluation, canaries and drift: self-tests that are not
+# synthetic, written from the rules alone, checked here as the eval cases of the suite are.
+INDEPENDENT_EVALS = "conformance/selftest/eval/independent/"
 HOST_ROOT = "semantics/host/"
 RULE_PREFIX = "H-EVAL-"
 ROLLOUT_PREFIX = "H-ROLL-"
@@ -94,6 +98,21 @@ _KINDS = {"agent": "Agent", "process": "Process"}
 def is_eval_case(path: str) -> bool:
     """Whether ``path`` is the place of an eval case of the suite."""
     return path.startswith(EVAL_CASES) and path.endswith(DATA_SUFFIXES)
+
+
+def is_independent_eval(path: str) -> bool:
+    """Whether ``path`` is the place of an independent eval scenario.
+
+    The directory also holds scenarios of other types, http and decide, each named after its
+    type as the `id` of a case begins; the eval scenarios are those whose name says `eval`.
+    """
+    name = path.removeprefix(INDEPENDENT_EVALS)
+    return (
+        path.startswith(INDEPENDENT_EVALS)
+        and "/" not in name
+        and name.startswith("eval-")
+        and path.endswith(DATA_SUFFIXES)
+    )
 
 
 def _obj(value: JsonValue) -> Json:
@@ -996,6 +1015,7 @@ class EvalReport:
     timelines: int = 0
     windows: int = 0
     breaches: int = 0
+    independent: int = 0
 
     def summary(self) -> str:
         """Return the one-line summary of counts."""
@@ -1005,7 +1025,7 @@ class EvalReport:
             f"metrics recomputed, {self.analyses} analyses of a canary, {self.timelines} "
             f"timelines of drift with {self.windows} windows and {self.breaches} breaches "
             f"recomputed, {self.cited} of {self.rules} rules of evaluation, of canaries and of "
-            "drift cited"
+            f"drift cited, {self.independent} independent eval scenarios checked"
         )
 
 
@@ -1075,4 +1095,40 @@ def check_eval_cases(
     if report.cases and report.standard == 0:
         message = "no eval case records an answer of a metric of the standard library"
         report.findings.append(Finding(EVAL_CASES, Code.CASE_STANDARD_WRONG, message))
+    check_independent(root, files, _full_check(schemas, table, rules, library), report)
     return report
+
+
+def _full_check(
+    schemas: SchemaSet, table: DiagnosticTable, rules: set[str], library: Library
+) -> Callable[[str, Json], list[Finding]]:
+    """Every check of an eval case of the suite, those about `std` included, as one."""
+
+    def check(path: str, case: Json) -> list[Finding]:
+        found, world = _check_eval_case(path, case, schemas, table, rules)
+        if world is not None:
+            found.extend(_standard_findings(path, case, world, library)[0])
+        return found
+
+    return check
+
+
+def check_independent(
+    root: Path, files: list[str], check: Callable[[str, Json], list[Finding]], report: EvalReport
+) -> None:
+    """Check the independent eval scenarios by ``check``, as eval cases of the suite are.
+
+    They are not part of the suite: they count towards no rule cited and no other count of
+    the report but their own, `independent`, which must not be zero.
+    """
+    for path in sorted(p for p in files if is_independent_eval(p)):
+        report.independent += 1
+        try:
+            document = load_document(root / path)
+        except DocumentError as error:
+            report.findings.append(error.finding(path))
+            continue
+        report.findings.extend(check(path, _obj(document)))
+    if report.independent == 0:
+        message = "there is no independent eval scenario"
+        report.findings.append(Finding(INDEPENDENT_EVALS, Code.CASE_EVAL_INCONSISTENT, message))

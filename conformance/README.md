@@ -514,6 +514,10 @@ A runner MAY use the self-tests to test its own reading of the format. It MUST N
 
 [`selftest/http/independent/`](selftest/http/independent) is the exception to the synthetic content: its sequences are http cases written from the [control API](../api/README.md) and the [rules of a host](../semantics/host/lifecycle.md) alone, without reading the cases of the suite, and then compared with them; [its README](selftest/http/independent/README.md) holds the comparison. Their manifests, requests and expectations are real, so the checker checks them against the contract as it checks the http cases of the suite (`PGC011` to `PGC015`). They are still not part of the suite: a runner MUST NOT count them in a result file, and the coverage report does not list them.
 
+### Independent expectations for evaluation, rollouts and drift
+
+[`selftest/eval/independent/`](selftest/eval/independent) is a second exception: its scenarios were written from the [rules of evaluation](../semantics/host/evaluation.md), of [canaries and shadow runs](../semantics/host/rollouts.md) and of [drift](../semantics/host/drift.md) alone, without reading the eval cases of the suite, its canary and shadow cases, or the computation of the checker, and then compared with them; [its README](selftest/eval/independent/README.md) holds the comparison. Most are eval cases; the assignment of runs to a canary is shown by http sequences and the suppression of an effect in a shadow run by a decide case, each named after its type. `pgspec evals` checks the eval scenarios as it checks the eval cases of the suite (`PGC016` to `PGC020`) and reports a directory without one, and `pgspec api` checks the http sequences as independent http sequences. They are not part of the suite: a runner MUST NOT count them in a result file, and the coverage report does not list them.
+
 ## Running the suite and reporting the result
 
 A runner runs every case of the suite of one release of the specification and writes one result file. The file MUST validate against [`result.schema.json`](result.schema.json).

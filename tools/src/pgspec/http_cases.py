@@ -18,6 +18,7 @@ from pgspec.api import (
     ERRORS_REF,
     HTTP_CASES,
     INDEPENDENT_HTTP,
+    INDEPENDENT_ROLLOUTS,
     JSON_MEDIA,
     Contract,
     Operation,
@@ -1109,8 +1110,18 @@ def fixed_run_ids(root: Path, files: list[str]) -> int:
 
 
 def is_independent_sequence(path: str) -> bool:
-    """Whether ``path`` is the place of an independent expectation for the http cases."""
-    return path.startswith(INDEPENDENT_HTTP) and path.endswith(DATA_SUFFIXES)
+    """Whether ``path`` is the place of an independent expectation for the http cases.
+
+    Besides the directory of the independent http sequences, the independent scenarios of
+    rollouts hold http sequences that show the assignment of runs to a canary; their names
+    begin with `http-`, as their identifiers do.
+    """
+    if not path.endswith(DATA_SUFFIXES):
+        return False
+    if path.startswith(INDEPENDENT_HTTP):
+        return True
+    name = path.removeprefix(INDEPENDENT_ROLLOUTS)
+    return path.startswith(INDEPENDENT_ROLLOUTS) and "/" not in name and name.startswith("http-")
 
 
 def check_independent_sequences(

@@ -41,6 +41,7 @@ from pgspec.http_cases import (
     check_http_cases,
     check_independent_sequences,
     headers_read,
+    is_independent_sequence,
     operation_outcomes,
     operations_cited,
 )
@@ -104,6 +105,32 @@ def test_no_independent_sequence_is_a_finding(tmp_path: Path, contract: Contract
     assert (sequences, requests) == (0, 0)
     assert [(finding.path, finding.code) for finding in findings] == [
         (INDEPENDENT_HTTP, Code.API_MISSING)
+    ]
+
+
+def test_the_http_scenarios_of_rollouts_are_independent_sequences() -> None:
+    rollouts = "conformance/selftest/eval/independent/"
+    assert is_independent_sequence(rollouts + "http-independent-canary-zero-percent.yaml")
+    assert not is_independent_sequence(rollouts + "eval-independent-mean-one-third.yaml")
+    assert not is_independent_sequence(rollouts + "decide-independent-shadow.yaml")
+    assert not is_independent_sequence(rollouts + "README.md")
+    assert not is_independent_sequence(rollouts + "nested/http-independent-x.yaml")
+
+
+def test_a_wrong_assignment_in_an_http_scenario_of_rollouts_is_reported(
+    tmp_path: Path, contract: Contract
+) -> None:
+    name = "conformance/selftest/eval/independent/http-independent-canary-zero-percent.yaml"
+    case = cast("dict[str, Any]", load_document(REPOSITORY_ROOT / name))
+    body = case["expect"]["responses"][0]["body"]
+    body["schema"]["properties"]["process"]["const"]["version"] = "1.1.0"
+    body["example"]["process"]["version"] = "1.1.0"
+    (tmp_path / name).parent.mkdir(parents=True)
+    (tmp_path / name).write_text(json.dumps(case), encoding="utf-8")
+    findings, sequences, _ = check_independent_sequences(tmp_path, [name], contract)
+    assert sequences == 1
+    assert any(f.path == name and f.code is Code.CASE_RESPONSE_INVALID for f in findings), [
+        f.render() for f in findings
     ]
 
 

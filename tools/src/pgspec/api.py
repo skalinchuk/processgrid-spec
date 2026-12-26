@@ -49,6 +49,8 @@ HTTP_CASES = CASE_SUITE_ROOT + "/http/"
 # The independent expectations for the http cases: self-tests that are not synthetic, and
 # are checked against the contract as the http cases of the suite are.
 INDEPENDENT_HTTP = "conformance/selftest/http/independent/"
+# The independent scenarios of evaluation and rollouts, some of which are http sequences.
+INDEPENDENT_ROLLOUTS = "conformance/selftest/eval/independent/"
 # The keywords whose value is a reference that the lint follows and checks.
 REFERENCE_KEYWORDS = ("$ref", "$dynamicRef")
 METHODS = ("get", "put", "post", "delete", "patch", "head", "options", "trace")

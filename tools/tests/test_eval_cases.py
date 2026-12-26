@@ -24,12 +24,14 @@ from pgspec.diagnostics import DiagnosticTable
 from pgspec.documents import JsonValue, load_document
 from pgspec.eval_cases import (
     EVAL_CASES,
+    INDEPENDENT_EVALS,
     aggregate,
     check_eval_case,
     check_eval_cases,
     duration_ms,
     evaluation_rules,
     exact_text,
+    is_independent_eval,
     nearest_rank,
     parse_exact,
 )
@@ -97,6 +99,7 @@ def test_the_committed_eval_cases_have_no_finding(
     assert report.timelines >= 10
     assert report.windows > report.timelines
     assert report.breaches > 0
+    assert report.independent >= 20
 
 
 def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) -> None:
@@ -105,7 +108,8 @@ def test_the_command_prints_what_it_counted(capsys: pytest.CaptureFixture[str]) 
     assert last.startswith("pgspec evals: 0 findings; ")
     assert " eval cases, " in last
     assert " timelines of drift with " in last
-    assert " rules of evaluation, of canaries and of drift cited" in last
+    assert " rules of evaluation, of canaries and of drift cited, " in last
+    assert last.endswith(" independent eval scenarios checked")
 
 
 def test_the_rules_of_evaluation_are_read_from_the_chapters() -> None:
@@ -504,3 +508,67 @@ def test_unreadable_cases_and_cases_without_records_are_findings(
     assert report.cases == 1
     assert any(line.startswith(f"{EVAL_CASES}eval-broken.yaml") for line in rendered), rendered
     assert f"{EVAL_CASES}: PGC016 the 1 eval cases give no record or no answer" in rendered
+
+
+# ------------------------------------------------------------------ independent scenarios
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("eval-independent-mean-one-third.yaml", True),
+        ("http-independent-canary-zero-percent.yaml", False),
+        ("decide-independent-shadow-skill-suppressed.yaml", False),
+        ("README.md", False),
+        ("nested/eval-independent-x.yaml", False),
+    ],
+)
+def test_independent_eval_scenarios_are_found_by_name(name: str, expected: bool) -> None:
+    assert is_independent_eval(INDEPENDENT_EVALS + name) is expected
+    assert not is_independent_eval(EVAL_CASES + "eval-independent-mean-one-third.yaml")
+
+
+def test_no_independent_eval_scenario_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    shutil.rmtree(root / INDEPENDENT_EVALS)
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    assert report.independent == 0
+    assert _rendered(report.findings) == [
+        f"{INDEPENDENT_EVALS}: PGC016 there is no independent eval scenario"
+    ]
+    assert main(["--root", str(root), "evals"]) == 1
+
+
+def test_a_wrong_independent_expectation_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    path = INDEPENDENT_EVALS + "eval-independent-mean-one-third.yaml"
+    text = (root / path).read_text(encoding="utf-8")
+    assert text.count("      score: 1/3\n") == 1
+    (root / path).write_text(text.replace("      score: 1/3\n", "      score: 1/4\n"), "utf-8")
+    broken = INDEPENDENT_EVALS + "eval-independent-broken.yaml"
+    (root / broken).write_text("a: [\n", encoding="utf-8")
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    rendered = _rendered(report.findings)
+    assert any(line.startswith(f"{path}#/expect/metrics: PGC019") for line in rendered), rendered
+    assert any(line.startswith(broken) for line in rendered), rendered
+    assert report.independent >= 2
+
+
+def test_a_wrong_standard_answer_of_an_independent_scenario_is_a_finding(
+    tmp_path: Path, repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    root = _copy_repository(tmp_path)
+    path = INDEPENDENT_EVALS + "eval-independent-std-path-match-similarity.yaml"
+    text = (root / path).read_text(encoding="utf-8")
+    assert text.count("        score: 0.666666\n") == 1
+    (root / path).write_text(
+        text.replace("        score: 0.666666\n", "        score: 0.5\n"), "utf-8"
+    )
+    report = check_eval_cases(root, list_files(root), repository_schemas, repository_table)
+    assert any(f.path == path and f.code.value == "PGC020" for f in report.findings), _rendered(
+        report.findings
+    )
