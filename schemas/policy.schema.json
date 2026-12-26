@@ -239,7 +239,7 @@
           "$ref": "#/$defs/suiteNames"
         },
         "window": {
-          "description": "The length of one window, counted from the move that set the canary: the canary is analysed at the end of each window, over the runs that ended within it.",
+          "description": "The length of one window; the first begins at the later of the move that set the canary and the moment this analysis came into force, as semantics/host/rollouts.md says, and the canary is analysed at the end of each window, over the runs that ended within it.",
           "$ref": "common/duration.schema.json"
         },
         "minRuns": {

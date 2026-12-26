@@ -737,6 +737,21 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-canary-history-analysis-enabled-after-the-move",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-history-change-ends-the-open-window",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-canary-history-re-enabled-after-a-gap",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-canary-window-aborts-above-the-error-rate",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
@@ -6631,10 +6646,10 @@
     }
   ],
   "totals": {
-    "cases": 1407,
+    "cases": 1410,
     "pass": 412,
     "fail": 0,
-    "skip": 995,
+    "skip": 998,
     "error": 0
   }
 }

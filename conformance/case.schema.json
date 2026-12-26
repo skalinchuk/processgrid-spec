@@ -1912,7 +1912,7 @@
           "$ref": "#/$defs/evalBaseline"
         },
         "canary": {
-          "description": "Present when the run of the suite is the analysis of one window of the canary of a channel: the records of the dataset are the runs assigned to the canary that ended within the window, each with the run's input and without an expected output, and their observations are what the histories of those runs recorded. `target` is the canary version of the channel, and the policy that applies to the environment has a `canary` analysis that lists the suite.",
+          "description": "Present when the case analyses the canary of a channel: `target` is the canary version of the channel, and the policy that applies to the environment has, or had, a `canary` analysis that lists the suite. Without `history`, the run of the suite is the analysis of one window: the records of the dataset are the runs assigned to the canary that ended within the window, each with the run's input and without an expected output, and their observations are what the histories of those runs recorded. With `history`, the records are every run assigned to the canary that ended while the case ran, each with when it ended, and the windows, the runs of each and the analysis each is analysed by are derived from the history, as semantics/host/rollouts.md says.",
           "type": "object",
           "properties": {
             "channel": {
@@ -1920,6 +1920,9 @@
               "type": "string",
               "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
               "maxLength": 63
+            },
+            "history": {
+              "$ref": "#/$defs/evalCanaryHistory"
             }
           },
           "required": [
@@ -2061,7 +2064,7 @@
           "additionalProperties": false
         },
         "verdict": {
-          "description": "With `given.canary`, and only then: what the analysis of the window decides, `promote`, `abort` or `wait`, as semantics/host/rollouts.md defines it.",
+          "description": "With `given.canary`, and only then: what the analysis of the window decides, `promote`, `abort` or `wait`, as semantics/host/rollouts.md defines it; with `history`, of the last window of `windows` that has runs, whose score record the rest of `expect` gives.",
           "enum": [
             "promote",
             "abort",
@@ -2092,6 +2095,13 @@
             "passes"
           ],
           "additionalProperties": false
+        },
+        "windows": {
+          "description": "With `given.canary.history`, and only then: every window of the canary that the host analyses up to `until`, in the order of their ends, each with its runs and its verdict.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalCanaryWindow"
+          }
         }
       },
       "required": [
@@ -2364,6 +2374,125 @@
           "additionalProperties": false
         }
       ]
+    },
+    "evalCanaryHistory": {
+      "description": "What happened to the canary of the channel and to the canary analysis of the environment while the case ran, with the clock of the host: when the canary was set, every change of the analysis in force, when the case ends, and when every run assigned to the canary ended. The policy of the case that applies to the environment is the policy as last applied: its `canary` member is that of the last change, and it has none when the last change removed it.",
+      "type": "object",
+      "properties": {
+        "moved": {
+          "description": "When the move that gave the channel its canary, as the environment manifest gives it, was carried out.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        },
+        "analyses": {
+          "description": "The changes of the canary analysis in force for the environment, in the order of their times, which are all different and before `until`: before the first, no analysis is in force. Each change gives the analysis in force from its time on, or none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evalCanaryAnalysisChange"
+          }
+        },
+        "until": {
+          "description": "The time of the clock of the host when the case ends: the windows that end at or before it are analysed, and no other. It is later than `moved`.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        },
+        "runs": {
+          "description": "Every run assigned to the canary through the channel that ended while the case ran, one for each record of the dataset, each with the time of its final event. Their order is of no account.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evalCanaryRun"
+          }
+        }
+      },
+      "required": [
+        "moved",
+        "analyses",
+        "until",
+        "runs"
+      ],
+      "additionalProperties": false
+    },
+    "evalCanaryAnalysisChange": {
+      "description": "One change of the canary analysis in force for the environment: a policy with a `canary` member came to apply to it, or the policy that applies to it was applied with another `canary` member, or with none, or no policy applies to it any more.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When the change was carried out.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        },
+        "canary": {
+          "description": "The canary analysis in force from `at` on, as the `canary` member of the policy writes it. Without it, no canary analysis is in force from `at` on.",
+          "$ref": "../schemas/policy.schema.json#/$defs/canaryAnalysis"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "evalCanaryRun": {
+      "description": "One run assigned to the canary: the `id` of a record of the dataset, and the time its final event, `run.completed` or `run.failed`, has.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "description": "The identifier of the run, the `id` of its record, unique in the history.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/runId"
+        },
+        "at": {
+          "description": "The `time` of the final event of the run.",
+          "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "run",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "evalCanaryWindow": {
+      "description": "One window of the canary that the host analyses: when it began and ended, its runs and the verdict of its analysis.",
+      "type": "object",
+      "properties": {
+        "window": {
+          "description": "The window, compared as two instants.",
+          "type": "object",
+          "properties": {
+            "start": {
+              "description": "When the window began.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+            },
+            "end": {
+              "description": "When the window ended: the `window` of the analysis in force when it began, after `start`.",
+              "$ref": "../schemas/common/run.schema.json#/$defs/timestamp"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "runs": {
+          "description": "The identifiers of the runs of the window, in ascending order of the times of their final events and then of their identifiers: the records of the runs of its suites.",
+          "type": "array",
+          "items": {
+            "$ref": "../schemas/common/run.schema.json#/$defs/runId"
+          }
+        },
+        "verdict": {
+          "description": "What the analysis of the window decides, as semantics/host/rollouts.md defines it.",
+          "enum": [
+            "promote",
+            "abort",
+            "wait"
+          ]
+        }
+      },
+      "required": [
+        "window",
+        "runs",
+        "verdict"
+      ],
+      "additionalProperties": false
     }
   }
 }
