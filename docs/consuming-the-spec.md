@@ -114,8 +114,8 @@ The paths below are relative to the unpacked top-level directory.
 A run of the suite writes one result file, and an engine may claim conformance to the pinned version only under the conditions of [Claiming conformance](../conformance/README.md#claiming-conformance). In short:
 
 - The file validates against `conformance/result.schema.json`, and its `specVersion` is the pinned version.
-- It has exactly one entry for every case under `conformance/cases/` of that version, run unchanged, and no entry for anything else.
-- Every entry of a case in the [scope of the claim](../conformance/README.md#the-scope-of-a-claim) — every case as a host, every case but the `http` cases as an engine — has the outcome `pass`: 100 % of those cases. A `skip` counts against conformance like a `fail` or an `error`, and no case is optional.
+- It lists every active case: exactly one entry for every case under `conformance/cases/` of that version, as the release contains it, and no entry for anything else, whatever the scope of the claim.
+- Every case in the [scope of the claim](../conformance/README.md#the-scope-of-a-claim) — every case as a host, every case but the `http` cases as an engine — was run unchanged and its entry has the outcome `pass`: 100 % of those cases. A `skip` of a case in the scope counts against conformance like a `fail` or an `error`, and no case is optional; a case outside the scope is listed with any outcome. A result whose `http` cases are all `skip` and every other case `pass` conforms as an engine and not as a host; one that lacks the entry of an `http` case conforms in neither.
 - `totals` agree with the entries.
 
 An engine that does not meet them reports [partial conformance](../conformance/README.md#partial-conformance), in the form given there.

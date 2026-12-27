@@ -582,23 +582,24 @@ The numbers in `totals` MUST be the numbers of entries in `cases`: `totals.cases
 
 ## Claiming conformance
 
-An engine **conforms to a version of the specification** when it passes every case of that version in the scope of its claim. Precisely, an engine MAY claim conformance to a version only if all of the following hold:
+An engine **conforms to a version of the specification** when it passes every case of that version in the scope of its claim. Every case of a type listed as active in this document is an **active case**; the active cases of the types in the [scope of the claim](#the-scope-of-a-claim) are the **cases of the claim**. A claim rests on two separate things: the result file **lists** every active case of the release, whatever the scope, and the runner **ran** every case of the claim, each of which passed. Precisely, an engine MAY claim conformance to a version only if all of the following hold:
 
-1. Its runner ran every case in `cases/` as that version of the specification contains them, unchanged, against the version of the engine that the claim names. Every case of a type listed as active in this document is an active case; the active cases of the types in the [scope of the claim](#the-scope-of-a-claim) are the cases of the claim.
-2. The result file has exactly one entry for every active case and no entry for anything else.
-3. Every entry of a case of the claim has the outcome `pass`: none of them has the outcome `fail`, `skip` or `error`. An active case outside the claim has an entry of any outcome.
-4. The engine did not recognise the cases. An engine MUST NOT produce the expected output of a case by identifying the case, by its `id`, its content or otherwise, instead of by implementing the behaviour.
-5. The claim names the version of the specification, the version of the engine and its scope, and is published together with the result file.
+1. **Listing.** The result file has exactly one entry for every active case in `cases/` as that version of the specification contains them, unchanged, and no entry for anything else. This holds for every scope: an active case outside the claim is listed as well, with any outcome, such as `skip` with the reason it was not run.
+2. **Running within the scope.** The runner ran every case of the claim, unchanged, against the version of the engine that the claim names, and the entry of every case of the claim has the outcome `pass`: none of them has the outcome `fail`, `skip` or `error`. Nothing is required of the outcome of an active case outside the claim, and the runner need not run it.
+3. The engine did not recognise the cases. An engine MUST NOT produce the expected output of a case by identifying the case, by its `id`, its content or otherwise, instead of by implementing the behaviour.
+4. The claim names the version of the specification, the version of the engine and its scope, and is published together with the result file.
 
-That is: 100 % of the cases of the claim, with no exception. A case of the claim that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped case of its claim does not conform, and reports its result as [partial conformance](#partial-conformance).
+That is: every active case listed, and 100 % of the cases of the claim run and passed, with no exception. A case of the claim that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped case of its claim does not conform, and reports its result as [partial conformance](#partial-conformance). A result file that lacks the entry of an active case does not meet the first condition for any scope, even when the case is outside the claim.
 
-**No optional features.** The specification has no optional parts. A case cannot be marked as optional, and a result file cannot declare a part of the specification unsupported: the formats have no fields for either, and every active case counts towards conformance in the same way. A policy for optional features, if one is ever needed, changes what an engine must do and the format of cases and results, and therefore requires [an RFC](../rfcs/README.md#when-an-rfc-is-required); until one is accepted, a runner MUST NOT treat any active case as optional.
+For example, take a result file of version 0.3.0 whose every `validation`, `expression`, `decide` and `eval` case has the outcome `pass` and whose every `http` case has the outcome `skip`. It lists every active case and passes every case of the scope as an engine, so the engine conforms to 0.3.0 as an engine; it does not conform as a host, whose cases include the skipped `http` cases. The same file without the entry of one `http` case conforms in neither scope: it no longer lists every active case.
+
+**No optional features.** The specification has no optional parts. A case cannot be marked as optional, and a result file cannot declare a part of the specification unsupported: the formats have no fields for either, and within a scope every case of the claim counts towards conformance in the same way. The [scopes](#the-scope-of-a-claim) are fixed by this document and are not optional features: a case outside the scope of a claim is still listed, and every case of the claim is still required. A policy for optional features, if one is ever needed, changes what an engine must do and the format of cases and results, and therefore requires [an RFC](../rfcs/README.md#when-an-rfc-is-required); until one is accepted, a runner MUST NOT treat any active case as optional.
 
 ### The scope of a claim
 
 A claim has one of two scopes, and no other:
 
-- **As an engine.** The cases of every active type except `http`: `validation`, `expression`, `decide` and `eval`. An engine used as a library has no HTTP interface, so the `http` cases are not its cases; its result file lists them, as `skip` with the reason when its runner does not run them.
+- **As an engine.** The cases of every active type except `http`: `validation`, `expression`, `decide` and `eval`. An engine used as a library has no HTTP interface, so the `http` cases are not cases of its claim; its result file still lists them, as the first condition of [Claiming conformance](#claiming-conformance) requires — as `skip` with the reason when its runner does not run them.
 - **As a host.** The cases of every active type, `http` included: an engine together with the host that serves [the control API](../api/README.md).
 
 The claim names its scope: "conforms to version 0.3.0 as an engine". A claim with no scope is a claim as a host. The scopes are fixed by this document; an engine cannot claim a scope of its own, such as one case type or a selection of cases.
