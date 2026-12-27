@@ -101,7 +101,7 @@ canary:
 
 | Member | Required | Meaning |
 | --- | --- | --- |
-| `suites` | yes | The [suites](eval-suite.md) whose metrics score the runs of a window: those whose target names the process or agent of the channel and whose range admits the canary version. Their own thresholds, budgets and baselines apply; their metrics MUST be able to score a case without `expected`, because a run of a window has none. |
+| `suites` | yes | The names of the [suites](eval-suite.md) whose metrics score the runs of a window, each the name of an `EvalSuite`, which resolves as the suites of a gate do ([PGV015](../validation.md#pgv015)): those whose target names the process or agent of the channel and whose range admits the canary version. Their own thresholds, budgets and baselines apply; their metrics MUST be able to score a case without `expected`, because a run of a window has none. |
 | `window` | yes | The length of a window, a duration greater than zero. The first window begins with the move that set the canary or when the analysis came into force, whichever is later; a change of the analysis ends the window that has not ended without analysing it, and the next window begins at the change ([H-ROLL-5](../../semantics/host/rollouts.md#analysis-of-a-canary)). |
 | `minRuns` | no | The smallest number of runs in a window for its analysis to decide; by default 1. |
 | `maxErrorRate` | yes | The largest proportion, from 0 to 1, of the runs of a window that may fail for the canary to be promoted. |

@@ -1,0 +1,126 @@
+formatVersion: 1
+id: validation-policy-canary-suites-resolve
+type: validation
+title: A canary analysis whose every suite resolves
+description: 'The control of `validation-policy-canary-suite-unresolved`: the canary analysis has the window `1h` and names two suites, `ph-accuracy` and `ph-consistency`, both EvalSuites of the case. Every name resolves (PGV015), and the window is greater than zero (PGV085): no diagnostic.'
+tags:
+  - policies
+  - canary
+  - references
+  - valid
+rules:
+  - PGV015
+  - PGV085
+given:
+  manifests:
+    policies/bench-promotion.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Policy
+      metadata:
+        name: bench-promotion
+      spec:
+        environments:
+          - bench
+        gates:
+          evaluation:
+            suites:
+              - ph-accuracy
+        canary:
+          suites:
+            - ph-accuracy
+            - ph-consistency
+          window: 1h
+          maxErrorRate: 0.02
+    evals/ph-accuracy.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-accuracy
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-plausible:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.8
+    evals/ph-consistency.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-consistency
+      spec:
+        target:
+          kind: agent
+          uses: ph-reader@^1
+        dataset:
+          file: evals/repeated-readings.jsonl
+        judge:
+          connection: judge
+        metrics:
+          reading-consistent:
+            class: model-judged
+            uses: judge-reading@^1
+            threshold: 0.9
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Read the pH on the label and return it.
+        output:
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        policy:
+          maxTurns: 2
+    skills/judge-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: judge-reading
+        version: 1.0.0
+      spec:
+        description: Asks the laboratory model to judge reading.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects:
+          - model.invoke
+        connections:
+          analyser: model-provider
+        implementation:
+          kind: prompt
+          model:
+            connection: analyser
+          template: 'Answer for the vial: judge reading.'
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec: {}
+expect:
+  outcome: valid

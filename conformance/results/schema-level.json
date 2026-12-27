@@ -5027,6 +5027,31 @@
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`"
     },
     {
+      "id": "validation-channel-canary-to-deprecated-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-canary-to-missing-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-rollout-to-released-versions",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-shadow-to-deprecated-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
+      "id": "validation-channel-shadow-to-missing-version",
+      "outcome": "skip",
+      "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
+    },
+    {
       "id": "validation-channel-to-deprecated-version",
       "outcome": "skip",
       "reason": "awaits an engine: gives context beyond the manifests, which only an engine applies: `environment`, `registry`"
@@ -5945,6 +5970,16 @@
       "id": "validation-package-two-dependencies-export-one-skill",
       "outcome": "skip",
       "reason": "awaits an engine: exercises rules beyond schema validity: PGV070"
+    },
+    {
+      "id": "validation-policy-canary-suite-unresolved",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV015"
+    },
+    {
+      "id": "validation-policy-canary-suites-resolve",
+      "outcome": "skip",
+      "reason": "awaits an engine: exercises rules beyond schema validity: PGV015, PGV085"
     },
     {
       "id": "validation-policy-canary-window-of-zero",
@@ -7015,10 +7050,10 @@
     }
   ],
   "totals": {
-    "cases": 1420,
+    "cases": 1427,
     "pass": 93,
     "fail": 0,
-    "skip": 1327,
+    "skip": 1334,
     "error": 0
   }
 }

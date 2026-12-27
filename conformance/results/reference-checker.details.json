@@ -6312,6 +6312,7 @@
       "validation-process-declares-core-error-type"
     ],
     "PGV085": [
+      "validation-policy-canary-suites-resolve",
       "validation-policy-canary-window-of-zero",
       "validation-process-zero-timeout"
     ],
@@ -7327,6 +7328,11 @@
       "validation-trigger-manual-principal-unknown"
     ],
     "gives context beyond the manifests (environment, registry), which is not read": [
+      "validation-channel-canary-to-deprecated-version",
+      "validation-channel-canary-to-missing-version",
+      "validation-channel-rollout-to-released-versions",
+      "validation-channel-shadow-to-deprecated-version",
+      "validation-channel-shadow-to-missing-version",
       "validation-channel-to-deprecated-version",
       "validation-channel-to-draft-version",
       "validation-channel-to-missing-version",
@@ -7406,6 +7412,9 @@
       "validation-registry-same-version-same-digest",
       "validation-registry-transition-not-allowed",
       "validation-registry-transition-retire-deprecated"
+    ],
+    "gives manifests of kinds whose rules are not checked: Environment, EvalSuite, Policy": [
+      "validation-policy-canary-suite-unresolved"
     ],
     "gives manifests of kinds whose rules are not checked: EvalSuite": [
       "validation-edge-metric-input-of-another-input",

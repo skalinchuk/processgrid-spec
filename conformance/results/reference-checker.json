@@ -4774,6 +4774,31 @@
       "reason": "gives context beyond the manifests (environment), which is not read"
     },
     {
+      "id": "validation-channel-canary-to-deprecated-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-canary-to-missing-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-rollout-to-released-versions",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-shadow-to-deprecated-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
+      "id": "validation-channel-shadow-to-missing-version",
+      "outcome": "skip",
+      "reason": "gives context beyond the manifests (environment, registry), which is not read"
+    },
+    {
       "id": "validation-channel-to-deprecated-version",
       "outcome": "skip",
       "reason": "gives context beyond the manifests (environment, registry), which is not read"
@@ -5641,6 +5666,16 @@
       "id": "validation-package-two-dependencies-export-one-skill",
       "outcome": "skip",
       "reason": "cites rules the reference checker does not implement: PGV070"
+    },
+    {
+      "id": "validation-policy-canary-suite-unresolved",
+      "outcome": "skip",
+      "reason": "gives manifests of kinds whose rules are not checked: Environment, EvalSuite, Policy"
+    },
+    {
+      "id": "validation-policy-canary-suites-resolve",
+      "outcome": "skip",
+      "reason": "cites rules the reference checker does not implement: PGV085"
     },
     {
       "id": "validation-policy-canary-window-of-zero",
@@ -6696,10 +6731,10 @@
     }
   ],
   "totals": {
-    "cases": 1420,
+    "cases": 1427,
     "pass": 412,
     "fail": 0,
-    "skip": 1008,
+    "skip": 1015,
     "error": 0
   }
 }

@@ -1,0 +1,148 @@
+formatVersion: 1
+id: validation-channel-rollout-to-released-versions
+type: validation
+title: A channel whose version, canary version and shadow version are released
+description: 'The control of the cases of a canary and a shadow version: the channel points to 1.0.0 of `log-reading`, with a canary of 5 % on 1.1.0 and a shadow on 1.2.0, all three released, and no policy applies to the environment. Every version exists and none is deprecated (PGV063, PGV064): no diagnostic.'
+tags:
+  - registry
+  - channels
+  - canary
+  - shadow
+  - valid
+rules:
+  - PGV063
+  - PGV064
+given:
+  manifests:
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            log-reading:
+              stable:
+                version: 1.0.0
+                canary:
+                  version: 1.1.0
+                  percentage: 5
+                shadow: 1.2.0
+  environment:
+    name: bench
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: log-reading
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                ph:
+                  type: number
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                logged:
+                  type: boolean
+              required:
+                - logged
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  logged: true
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: log-reading
+            version: 1.1.0
+          spec:
+            input:
+              type: object
+              properties:
+                ph:
+                  type: number
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                logged:
+                  type: boolean
+              required:
+                - logged
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  logged: true
+        state: released
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: log-reading
+            version: 1.2.0
+          spec:
+            input:
+              type: object
+              properties:
+                ph:
+                  type: number
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                logged:
+                  type: boolean
+              required:
+                - logged
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  logged: true
+        state: released
+expect:
+  outcome: valid

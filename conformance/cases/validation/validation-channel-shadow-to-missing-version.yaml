@@ -1,0 +1,91 @@
+formatVersion: 1
+id: validation-channel-shadow-to-missing-version
+type: validation
+title: A channel whose shadow version the registry does not have
+description: 'The channel points to 1.0.0 of `log-reading`, which is released, with a shadow on 1.1.0, which the registry does not hold. Each version of a channel pointer is checked on its own (PGV063): the shadow version is reported at `shadow`, and the version of the channel is not.'
+tags:
+  - registry
+  - channels
+  - shadow
+rules:
+  - PGV063
+given:
+  manifests:
+    processes/log-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: log-reading
+        version: 1.0.0
+      spec:
+        input:
+          type: object
+          properties:
+            ph:
+              type: number
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            logged:
+              type: boolean
+          required:
+            - logged
+          additionalProperties: false
+        start: done
+        steps:
+          done:
+            kind: end
+            output:
+              logged: true
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        channels:
+          processes:
+            log-reading:
+              stable:
+                version: 1.0.0
+                shadow: 1.1.0
+  environment:
+    name: bench
+  registry:
+    versions:
+      - manifest:
+          apiVersion: processgrid/v1alpha1
+          kind: Process
+          metadata:
+            name: log-reading
+            version: 1.0.0
+          spec:
+            input:
+              type: object
+              properties:
+                ph:
+                  type: number
+              additionalProperties: false
+            output:
+              type: object
+              properties:
+                logged:
+                  type: boolean
+              required:
+                - logged
+              additionalProperties: false
+            start: done
+            steps:
+              done:
+                kind: end
+                output:
+                  logged: true
+        state: released
+expect:
+  outcome: invalid
+  diagnostics:
+    - code: PGV063
+      pointer: /spec/channels/processes/log-reading/stable/shadow
+      source: environments/bench.yaml
+      severity: error
