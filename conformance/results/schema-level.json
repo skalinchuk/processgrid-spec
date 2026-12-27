@@ -1157,12 +1157,22 @@
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
+      "id": "eval-std-schema-validity-ecma-patterns",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
       "id": "eval-std-schema-validity-every-reference-resolves",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
     {
       "id": "eval-std-schema-validity-failed-run",
+      "outcome": "skip",
+      "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
+    },
+    {
+      "id": "eval-std-schema-validity-formats-are-annotations",
       "outcome": "skip",
       "reason": "awaits an engine: a case of the type `eval`: only a host of an engine runs an evaluation suite"
     },
@@ -7005,10 +7015,10 @@
     }
   ],
   "totals": {
-    "cases": 1418,
+    "cases": 1420,
     "pass": 93,
     "fail": 0,
-    "skip": 1325,
+    "skip": 1327,
     "error": 0
   }
 }

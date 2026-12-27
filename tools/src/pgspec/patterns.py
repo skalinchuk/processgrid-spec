@@ -14,6 +14,13 @@ pattern of the `re` module that `re.search` matches exactly as the profile defin
 
 The subset and its meaning are defined in `profiles/json-schema-profile.md`, section
 "Portable regular expressions".
+
+`to_ecma_python` reads a pattern as ECMA-262 with the `u` flag, the dialect of `pattern` in
+a schema the type profile does not bind, such as the schema `schema-validity` of the
+standard library applies (library/std/metrics.md). It decides the subset widened by
+lookahead and lookbehind, with the ECMA-262 meaning of `\\s`, and raises `PatternError`
+for every other pattern: the pattern may be valid ECMA-262, but this module cannot give it
+the ECMA-262 meaning in `re`, and must not give it another.
 """
 
 from dataclasses import dataclass
@@ -81,7 +88,16 @@ class Repeat:
     high: int | None
 
 
-type Node = CharSet | Start | End | Seq | Alt | Repeat
+@dataclass(frozen=True)
+class Look:
+    """A lookaround: ``item`` must (or, ``negated``, must not) match ahead or behind."""
+
+    item: "Node"
+    behind: bool
+    negated: bool
+
+
+type Node = CharSet | Start | End | Seq | Alt | Repeat | Look
 
 
 # --------------------------------------------------------------------------- interval sets
@@ -116,11 +132,37 @@ WORD: Intervals = normalise_intervals([(0x30, 0x39), (0x41, 0x5A), (0x5F, 0x5F),
 SPACE: Intervals = normalise_intervals([(0x09, 0x0D), (0x20, 0x20)])
 DOT: Intervals = complement(normalise_intervals(list(LINE_TERMINATORS)))
 
+# ECMA-262 `\s`: WhiteSpace — tab, U+000B, U+000C, U+FEFF and the space separators (Zs) —
+# and LineTerminator.
+ECMA_SPACE: Intervals = normalise_intervals(
+    [
+        (0x09, 0x0D),
+        (0x20, 0x20),
+        (0xA0, 0xA0),
+        (0x1680, 0x1680),
+        (0x2000, 0x200A),
+        (0x2028, 0x2029),
+        (0x202F, 0x202F),
+        (0x205F, 0x205F),
+        (0x3000, 0x3000),
+        (0xFEFF, 0xFEFF),
+    ]
+)
+
 CLASS_ESCAPES: dict[str, Intervals] = {"d": DIGIT, "w": WORD, "s": SPACE}
 NEGATED_ESCAPES: dict[str, Intervals] = {
     "D": complement(DIGIT),
     "W": complement(WORD),
     "S": complement(SPACE),
+}
+ECMA_CLASS_ESCAPES: dict[str, Intervals] = {**CLASS_ESCAPES, "s": ECMA_SPACE}
+ECMA_NEGATED_ESCAPES: dict[str, Intervals] = {**NEGATED_ESCAPES, "S": complement(ECMA_SPACE)}
+# The prefix of each lookaround group, and whether it looks behind and whether it is negated.
+_LOOKAROUNDS = {
+    "?=": (False, False),
+    "?!": (False, True),
+    "?<=": (True, False),
+    "?<!": (True, True),
 }
 CONTROL_ESCAPES = {"t": 0x09, "n": 0x0A, "v": 0x0B, "f": 0x0C, "r": 0x0D}
 
@@ -151,9 +193,12 @@ _GROUP_PREFIXES = (
 
 
 class _Parser:
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, *, ecma: bool = False) -> None:
         self.text = text
         self.pos = 0
+        self.ecma = ecma
+        self.classes = ECMA_CLASS_ESCAPES if ecma else CLASS_ESCAPES
+        self.negated = ECMA_NEGATED_ESCAPES if ecma else NEGATED_ESCAPES
 
     def error(self, reason: str, position: int | None = None) -> PatternError:
         return PatternError(self.pos if position is None else position, reason)
@@ -228,6 +273,8 @@ class _Parser:
             return atom
         if isinstance(atom, Start | End):
             raise self.error("an anchor cannot be repeated")
+        if isinstance(atom, Look):
+            raise self.error("a lookaround cannot be repeated")
         quantifier_start = self.pos
         self.take()
         low, high = _QUANTIFIERS.get(char, (0, 0))
@@ -261,6 +308,11 @@ class _Parser:
         return int(self.text[begin : self.pos]) if self.pos > begin else None
 
     def group(self, start: int) -> Node:
+        if self.ecma:
+            for prefix in sorted(_LOOKAROUNDS, key=len, reverse=True):
+                if self.text.startswith(prefix, self.pos):
+                    self.pos += len(prefix)
+                    return self.lookaround(start, *_LOOKAROUNDS[prefix])
         if self.peek() == "?":
             if not self.text.startswith("?:", self.pos):
                 rest = self.text[self.pos : self.pos + 3]
@@ -275,15 +327,24 @@ class _Parser:
         self.take()
         return inner
 
+    def lookaround(self, start: int, behind: bool, negated: bool) -> Node:
+        inner = self.alternation()
+        if self.peek() != ")":
+            raise self.error("missing ')'", start)
+        self.take()
+        if behind and _width(inner) is None:
+            raise self.error("a lookbehind of variable length is not decided here", start)
+        return Look(inner, behind, negated)
+
     def escape(self) -> Intervals:
         start = self.pos - 1
         if self.peek() is None:
             raise self.error("pattern ends with a backslash", start)
         char = self.take()
-        if char in CLASS_ESCAPES:
-            return CLASS_ESCAPES[char]
-        if char in NEGATED_ESCAPES:
-            return NEGATED_ESCAPES[char]
+        if char in self.classes:
+            return self.classes[char]
+        if char in self.negated:
+            return self.negated[char]
         code = self.single_escape(char, start, in_class=False)
         return ((code, code),)
 
@@ -322,9 +383,9 @@ class _Parser:
         following = self.peek()
         if following is None:
             raise self.error("pattern ends with a backslash", start)
-        if following in CLASS_ESCAPES:
-            return CLASS_ESCAPES[self.take()], None
-        if following in NEGATED_ESCAPES:
+        if following in self.classes:
+            return self.classes[self.take()], None
+        if following in self.negated:
             raise self.error(f"\\{following} is not allowed inside a character class", start)
         code = self.single_escape(self.take(), start, in_class=True)
         return ((code, code),), code
@@ -370,6 +431,26 @@ class _Parser:
         if high < low:
             raise self.error("range out of order", atom_start)
         return ((low, high),)
+
+
+def _width(node: Node) -> int | None:
+    """The number of code points every match of ``node`` has, or ``None`` when it varies."""
+    match node:
+        case CharSet():
+            return 1
+        case Start() | End() | Look():
+            return 0
+        case Seq(items):
+            widths = [_width(item) for item in items]
+            return None if None in widths else sum(w for w in widths if w is not None)
+        case Alt(options):
+            distinct = {_width(option) for option in options}
+            return distinct.pop() if len(distinct) == 1 else None
+        case Repeat(item, low, high):
+            width = _width(item)
+            if width is None or (high != low and width != 0):
+                return None
+            return width * low
 
 
 def parse(pattern: str) -> Node:
@@ -421,6 +502,8 @@ def _render(node: Node) -> str:
         case Repeat(item, low, high):
             upper = "" if high is None else str(high)
             text = f"(?:{_render(item)}){{{low},{upper}}}"
+        case Look(item, behind, negated):
+            text = "(?" + ("<" if behind else "") + ("!" if negated else "=") + _render(item) + ")"
     return text
 
 
@@ -431,3 +514,13 @@ def to_python(pattern: str) -> str:
     Raises `PatternError` when ``pattern`` is not in the portable subset.
     """
     return _render(parse(pattern))
+
+
+@lru_cache(maxsize=4096)
+def to_ecma_python(pattern: str) -> str:
+    """Return a pattern that `re.search` matches exactly as ECMA-262 with the `u` flag does.
+
+    Raises `PatternError` when ``pattern`` is outside what this module decides: the portable
+    subset with lookaround, and `\\s` and `\\S` with their ECMA-262 meaning.
+    """
+    return _render(_Parser(pattern, ecma=True).parse())

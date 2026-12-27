@@ -1,0 +1,246 @@
+formatVersion: 1
+id: eval-std-schema-validity-formats-are-annotations
+type: eval
+title: schema-validity of the standard library asserts no format
+description: '`schema-validity` (library/std/metrics.md) applies the schema of the record as JSON Schema 2020-12 standing alone, in whose default dialect `format` is an annotation: no format is asserted, whatever the type profile asserts in the schemas it binds. `not-a-date` is no RFC 3339 date-time and `(` is no valid regular expression, yet each answer is a string and is valid against a schema that requires a string with that format, so both score 1 (H-EVAL-3, H-EVAL-4). An engine that asserts `date-time` or `regex` here, as it would in the types of a manifest, scores 0 for them. The mean 1 passes the threshold 0.5 (H-EVAL-7, H-EVAL-8).'
+tags:
+  - evaluation
+  - standard-library
+rules:
+  - H-EVAL-3
+  - H-EVAL-4
+  - H-EVAL-7
+  - H-EVAL-8
+  - H-EVAL-13
+  - H-EVAL-14
+given:
+  manifests:
+    bench/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: bench
+        version: 1.0.0
+      spec:
+        dependencies:
+          std: ^0.1
+    bench/evals/schema-validity-formats-are-annotations.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: schema-validity-formats-are-annotations
+      spec:
+        target:
+          kind: agent
+          uses: answerer@^1
+        dataset:
+          file: schema-validity-formats-are-annotations.jsonl
+        metrics:
+          schema-validity-score:
+            class: deterministic
+            uses: schema-validity@^0.1
+            threshold: 0.5
+    bench/agents/answerer.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: answerer
+        version: 1.0.0
+      spec:
+        description: Answers a question about the services of the laboratory.
+        model:
+          connection: assistant
+        instructions: Answers a question about the services of the laboratory.
+        input:
+          type: object
+          properties:
+            question:
+              type: string
+          required:
+            - question
+          additionalProperties: false
+        output:
+          type: object
+          properties:
+            answer:
+              type: string
+          required:
+            - answer
+          additionalProperties: false
+        policy:
+          maxTurns: 4
+    bench/connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    bench/environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          assistant:
+            connection: bench-model
+    std/processgrid.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Package
+      metadata:
+        name: std
+        version: 0.1.0
+        description: The standard library of metrics and judges for evaluation suites.
+      spec:
+        exports:
+          skills:
+            - schema-validity
+        adapters:
+          std/metric:
+            description: Computes one deterministic metric of the standard library inside the engine, by the definition in metrics.md of this package, from the input of the metric alone. The configuration names the metric. No call leaves the engine and nothing is fetched; the endpoint of a skill that uses the adapter is the address of the definition and only names it. The adapter returns an object with the member `score` and nothing else.
+            configuration:
+              type: object
+              properties:
+                metric:
+                  description: The name of the metric whose definition the adapter computes.
+                  type: string
+                  enum:
+                    - exact-match
+                    - fuzzy-match
+                    - schema-validity
+                    - tool-correctness
+                    - path-match
+                    - latency
+                    - tokens
+                    - cost
+              required:
+                - metric
+              additionalProperties: false
+    std/skills/schema-validity.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: schema-validity
+        version: 0.1.0
+        description: A deterministic metric of the standard library, defined in metrics.md.
+      spec:
+        description: Scores 1 when the output of the run is valid against the JSON Schema 2020-12 that the metadata of the case gives as `outputSchema`, and 0 when it is not, when the run failed, and when the case gives no valid schema. The score is the exact value cut to six decimal places toward zero.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              description: The score of the case, from 0 to 1, where 1 is the best.
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: remote
+          adapter: std/metric
+          endpoint: https://processgrid.ai/spec/library/std/metrics.md#schema-validity
+          configuration:
+            metric: schema-validity
+  environment: bench
+  suite: schema-validity-formats-are-annotations
+  target: 1.0.0
+  dataset:
+    - id: date-time
+      input:
+        question: Where is the reference laboratory?
+      metadata:
+        outputSchema:
+          type: object
+          properties:
+            answer:
+              type: string
+              format: date-time
+          required:
+            - answer
+    - id: regex
+      input:
+        question: Where is the reference laboratory?
+      metadata:
+        outputSchema:
+          type: object
+          properties:
+            answer:
+              type: string
+              format: regex
+          required:
+            - answer
+  observations:
+    date-time:
+      output:
+        answer: not-a-date
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+    regex:
+      output:
+        answer: (
+      path: []
+      toolCalls: []
+      latency: 1000
+      tokens:
+        input: 300
+        output: 100
+      cost:
+        amount: 2
+        currency: EUR
+  answers:
+    - metric: schema-validity-score
+      record: date-time
+      output:
+        score: 1
+    - metric: schema-validity-score
+      record: regex
+      output:
+        score: 1
+expect:
+  passed: true
+  metrics:
+    schema-validity-score:
+      score: '1'
+      passed: true
+  record:
+    cases:
+      - id: date-time
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          schema-validity-score:
+            outcome: answered
+            score: '1'
+            output:
+              score: 1
+      - id: regex
+        outcome: completed
+        latency: 1000
+        cost:
+          amount: 2
+          currency: EUR
+        scores:
+          schema-validity-score:
+            outcome: answered
+            score: '1'
+            output:
+              score: 1
+    runs: 2
+    failedRuns: 0

@@ -80,6 +80,7 @@ from pgspec.schemas import SchemaSet
 from pgspec.std_metrics import (
     STD_SKILLS,
     Library,
+    UndecidedError,
     is_standard,
     load_library,
     metric_of,
@@ -1808,7 +1809,16 @@ def _standard_findings(
             if not found:
                 continue
             observation = _obj(world.observations.get(record))
-            computed = score(definition, found[0], observation)
+            try:
+                computed = score(definition, found[0], observation)
+            except UndecidedError as error:
+                message = (
+                    f"the definition of {definition} cannot be computed here for the record "
+                    f"{record!r}: {error}"
+                )
+                place = f"/given/answers/{index}/output"
+                findings.append(Finding(path, Code.CASE_STANDARD_WRONG, message, pointer=place))
+                continue
             recomputed += 1
             if not json_equal(answer["output"], {"score": computed}):
                 message = (

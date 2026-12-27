@@ -15,7 +15,6 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
-from jsonschema import FormatChecker
 from referencing import Registry
 from referencing.exceptions import Unresolvable
 
@@ -29,12 +28,8 @@ from pgspec.documents import (
     load_document,
     whole_number,
 )
-from pgspec.schemas import (
-    SUPPORTED_FORMATS,
-    ExactValidator,
-    normalise_schema,
-    validation_errors,
-)
+from pgspec.patterns import PatternError, to_ecma_python
+from pgspec.schemas import ExactValidator, normalise_schema, validation_errors
 
 type Json = dict[str, JsonValue]
 
@@ -56,6 +51,15 @@ METRICS = (
 
 def _obj(value: JsonValue) -> Json:
     return value if isinstance(value, dict) else {}
+
+
+class UndecidedError(ValueError):
+    """A value the definition gives but this module cannot compute exactly.
+
+    `schema-validity` reads every pattern of the schema as ECMA-262 with the `u` flag; this
+    module decides only the patterns `to_ecma_python` gives the ECMA-262 meaning in `re`, and
+    reports any other rather than computing a value by the meaning `re` would give it.
+    """
 
 
 def _count(value: JsonValue) -> int | None:
@@ -119,14 +123,24 @@ def _text(value: JsonValue) -> str | None:
         return None
 
 
+def _ecma_pattern(pattern: str) -> str:
+    """The pattern `re` searches with to give ``pattern`` its ECMA-262 meaning."""
+    try:
+        return to_ecma_python(pattern)
+    except PatternError as error:
+        raise UndecidedError(f"the pattern {pattern!r} cannot be decided here: {error}") from error
+
+
 def _valid(schema: JsonValue, instance: JsonValue) -> bool:
-    """Whether ``instance`` is valid against a schema that stands alone."""
+    """Whether ``instance`` is valid against a schema that stands alone.
+
+    Every `format` is an annotation, as JSON Schema 2020-12 has it by default: no format is
+    asserted. Every pattern has its ECMA-262 meaning, or the value is `UndecidedError`.
+    """
     if not isinstance(schema, dict) or standalone_schema_problems(schema):
         return False
     validator = ExactValidator(
-        normalise_schema(schema),
-        registry=Registry(),
-        format_checker=FormatChecker(formats=SUPPORTED_FORMATS),
+        normalise_schema(schema, _ecma_pattern), registry=Registry(), format_checker=None
     )
     try:
         return not validation_errors(validator, instance)

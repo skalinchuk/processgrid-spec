@@ -7,7 +7,7 @@ from typing import cast
 import pytest
 import yaml
 
-from pgspec.patterns import PatternError, parse, problem, to_python
+from pgspec.patterns import PatternError, parse, problem, to_ecma_python, to_python
 from pgspec.schemas import profile_pattern
 
 from .conftest import REPOSITORY_ROOT, Repo
@@ -190,3 +190,51 @@ def test_translation_is_needed_for_the_examples(tmp_path: Path) -> None:
     assert re.search("^[a-z]+$", "abc\n") is not None
     assert re.search(to_python("^[a-z]+$"), "abc\n") is None
     del tmp_path
+
+
+@pytest.mark.parametrize(
+    ("pattern", "text", "matches"),
+    [
+        ("^(?=a)a", "a", True),
+        ("^(?=a)a", "b", False),
+        ("^(?!a).", "a", False),
+        ("^(?!a).", "b", True),
+        ("(?<=ab)c", "abc", True),
+        ("(?<=ab)c", "xbc", False),
+        ("(?<!a|b)c", "bc", False),
+        ("(?<!a|b)c", "xc", True),
+        ("(?<=(?:ab|cd))e", "cde", True),
+        ("(?<=a{2}(?:)*)b", "aab", True),
+        ("(?<=a{2})b", "ab", False),
+        # ECMA-262 `\\s` is wider than the portable `\\s`.
+        ("^\\s$", "\u00a0", True),
+        ("^\\s$", "\u3000", True),
+        ("^[\\s]$", "\ufeff", True),
+        ("^\\S$", "\u00a0", False),
+        ("^\\s$", "\u200b", False),
+        ("^\\d$", "\u0663", False),
+    ],
+)
+def test_an_ecma_pattern_has_its_ecma_meaning(pattern: str, text: str, matches: bool) -> None:
+    assert (re.search(to_ecma_python(pattern), text) is not None) is matches
+
+
+@pytest.mark.parametrize(
+    ("pattern", "reason"),
+    [
+        ("(?<=a+)b", "a lookbehind of variable length is not decided here"),
+        ("(?<=a|bc)d", "a lookbehind of variable length is not decided here"),
+        ("(?=a)*", "a lookaround cannot be repeated"),
+        ("(?<n>a)", "named groups are not in the subset"),
+        ("\\p{L}", "Unicode property escapes"),
+    ],
+)
+def test_an_ecma_pattern_not_decided_here_says_why(pattern: str, reason: str) -> None:
+    with pytest.raises(PatternError, match=re.escape(reason)):
+        to_ecma_python(pattern)
+
+
+def test_the_portable_meaning_is_unchanged_by_the_ecma_reading() -> None:
+    assert re.search(to_python("^\\s$"), "\u00a0") is None
+    with pytest.raises(PatternError):
+        to_python("^(?=a)a")

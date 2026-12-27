@@ -27,6 +27,7 @@ from pgspec.schemas import SchemaSet
 from pgspec.std_metrics import (
     METRICS,
     STD_SKILLS,
+    UndecidedError,
     edit_distance,
     load_library,
     score,
@@ -249,10 +250,48 @@ def test_the_edit_distance_and_the_similarity() -> None:
         ),
         ("schema-validity", {"metadata": {"outputSchema": {}}}, failed(), 0),
         ("schema-validity", {}, observation(), 0),
+        # Every format is an annotation: `Paris` is no e-mail address, and the output is valid.
         (
             "schema-validity",
             {"metadata": {"outputSchema": {"properties": {"answer": {"format": "email"}}}}},
             observation(),
+            1,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "string", "format": "date-time"}}},
+            observation(output="not-a-date"),
+            1,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "string", "format": "regex"}}},
+            observation(output="("),
+            1,
+        ),
+        # A pattern is ECMA-262: a lookahead is allowed, and `\s` matches U+00A0.
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "string", "pattern": "^(?=a)a"}}},
+            observation(output="a"),
+            1,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "string", "pattern": "^(?=a)a"}}},
+            observation(output="b"),
+            0,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"type": "string", "pattern": "^\\s$"}}},
+            observation(output="\u00a0"),
+            1,
+        ),
+        (
+            "schema-validity",
+            {"metadata": {"outputSchema": {"patternProperties": {"^(?!x)": {"type": "integer"}}}}},
+            observation(output={"answer": "Paris"}),
             0,
         ),
         ("tool-correctness", {"metadata": {"expectedTools": []}}, observation(), 1),
@@ -373,6 +412,15 @@ def test_each_definition_gives_its_exact_value(
     assert value(metric, case, observed) == expected
 
 
+@pytest.mark.parametrize("pattern", ["(?<n>a)", "\\p{L}", "\\bword", "(a)\\1", "(?<=a+)b"])
+def test_a_pattern_whose_ecma_meaning_is_not_decided_here_is_undecided(pattern: str) -> None:
+    # Valid ECMA-262, but beyond what the checker can give its ECMA-262 meaning in `re`: it
+    # neither computes a value by the meaning `re` gives the pattern nor fails on it.
+    schema: Json = {"type": "string", "pattern": pattern}
+    with pytest.raises(UndecidedError, match="cannot be decided here"):
+        value("schema-validity", {"metadata": {"outputSchema": schema}}, observation(output="a"))
+
+
 @pytest.mark.parametrize(
     ("exact", "text"),
     [
@@ -448,6 +496,26 @@ def test_a_wrong_recorded_answer_of_each_metric_is_a_finding(
         f"case.yaml#/given/answers/0/output: PGC020 the definition of {metric} gives the output "
         f'{{"score":{score_text(Decimal(right))}}} for the record {answer["record"]!r}, '
         f'not {{"score":0.123456}}'
+    ]
+
+
+def test_an_answer_the_checker_cannot_compute_is_a_finding(
+    repository_schemas: SchemaSet, repository_table: DiagnosticTable
+) -> None:
+    library = load_library(REPOSITORY_ROOT, list_files(REPOSITORY_ROOT))
+    case = load(SEEDED["schema-validity"])
+    given = obj(case["given"])
+    record = obj(items(given["dataset"])[0])
+    answer = obj(items(given["answers"])[0])
+    assert answer["record"] == record["id"]
+    obj(record["metadata"])["outputSchema"] = {"type": "object", "pattern": "(?<n>a)"}
+    found, _ = check_standard_answers(
+        "case.yaml", case, repository_schemas, repository_table, library
+    )
+    assert [f.render() for f in found] == [
+        "case.yaml#/given/answers/0/output: PGC020 the definition of schema-validity cannot be "
+        f"computed here for the record {record['id']!r}: the pattern '(?<n>a)' cannot be decided "
+        "here: at offset 0: named groups are not in the subset"
     ]
 
 

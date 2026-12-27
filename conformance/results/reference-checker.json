@@ -1157,12 +1157,22 @@
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
+      "id": "eval-std-schema-validity-ecma-patterns",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
       "id": "eval-std-schema-validity-every-reference-resolves",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
     {
       "id": "eval-std-schema-validity-failed-run",
+      "outcome": "skip",
+      "reason": "a case of the type `eval`: the reference checker only executes validation cases"
+    },
+    {
+      "id": "eval-std-schema-validity-formats-are-annotations",
       "outcome": "skip",
       "reason": "a case of the type `eval`: the reference checker only executes validation cases"
     },
@@ -6686,10 +6696,10 @@
     }
   ],
   "totals": {
-    "cases": 1418,
+    "cases": 1420,
     "pass": 412,
     "fail": 0,
-    "skip": 1006,
+    "skip": 1008,
     "error": 0
   }
 }

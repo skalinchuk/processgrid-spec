@@ -1,7 +1,7 @@
 """Schema files: discovery, the rules each must satisfy, and offline validation."""
 
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import reduce
@@ -185,17 +185,22 @@ def profile_pattern(expression: str) -> str:
         return expression
 
 
-def _translate_patterns(schema: dict[str, JsonValue]) -> None:
+type Translation = Callable[[str], str]
+
+
+def _translate_patterns(schema: dict[str, JsonValue], translate: Translation) -> None:
     """Give the ``pattern`` and the ``patternProperties`` keys of one schema their meaning."""
     pattern = schema.get("pattern")
     if isinstance(pattern, str):
-        schema["pattern"] = profile_pattern(pattern)
+        schema["pattern"] = translate(pattern)
     named = schema.get("patternProperties")
     if isinstance(named, dict):
-        schema["patternProperties"] = {profile_pattern(key): value for key, value in named.items()}
+        schema["patternProperties"] = {translate(key): value for key, value in named.items()}
 
 
-def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
+def _normalise(
+    schema: dict[str, JsonValue], translate: Translation = profile_pattern
+) -> dict[str, JsonValue]:
     """Return ``schema`` prepared for the validator.
 
     `false` subschemas are spelled as the equivalent ``{"not": {}}``: the validator reports
@@ -204,15 +209,16 @@ def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
     `false`: there the validator already reports the containing object or array, which is
     the location wanted.
 
-    Regular expressions are translated (`profile_pattern`), so that ``pattern`` and
-    ``patternProperties`` mean what the type profile says, not what `re` says.
+    Regular expressions are translated by ``translate``, by default `profile_pattern`, so
+    that ``pattern`` and ``patternProperties`` mean what the type profile says, not what `re`
+    says.
     """
     result = dict(schema)
     for location, child in _children(schema):
         keyword = str(location[0])
         replacement: JsonValue
         if isinstance(child, dict):
-            replacement = _normalise(child)
+            replacement = _normalise(child, translate)
         elif child is False and keyword not in _CLOSING_KEYWORDS:
             replacement = dict(FALSE_SCHEMA)
         else:
@@ -227,7 +233,7 @@ def _normalise(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
         elif isinstance(container, dict):
             container = {**container, str(location[1]): replacement}
         result[keyword] = container
-    _translate_patterns(result)
+    _translate_patterns(result, translate)
     return result
 
 
@@ -675,6 +681,9 @@ def _check_profile(
     return findings
 
 
-def normalise_schema(schema: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """Return ``schema`` prepared for the validator as the schema files are (`_normalise`)."""
-    return _normalise(schema)
+def normalise_schema(
+    schema: dict[str, JsonValue], translate: Translation = profile_pattern
+) -> dict[str, JsonValue]:
+    """Return ``schema`` prepared for the validator as the schema files are (`_normalise`),
+    its patterns translated by ``translate``."""
+    return _normalise(schema, translate)
