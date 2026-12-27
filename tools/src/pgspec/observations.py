@@ -2,10 +2,11 @@
 
 semantics/host/evaluation.md says how a host builds the observation that a metric receives
 from the history of the run of a record: the output or the error of the run, the path of
-the steps that completed or failed, the calls of skills an agent made, the latency, and the
-tokens of the model calls. The cost of the run is not in its history: the engine accounts
-for it. This module derives everything but the cost, from data alone, so that an eval case
-that gives a history can be checked against the observation it gives.
+the steps that completed or failed, the calls of skills an agent dispatched — not those the
+interpreter rejected — the latency, and the tokens of the model calls. The cost of the run
+is not in its history: the engine accounts for it. This module derives everything but the
+cost, from data alone, so that an eval case that gives a history can be checked against the
+observation it gives.
 """
 
 from dataclasses import dataclass
@@ -91,9 +92,11 @@ def _frame_problems(events: list[Json]) -> list[str]:
 def derive(history: list[JsonValue], is_process: bool) -> Derived:
     """The observation of the run whose history is ``history``, without its cost.
 
-    The history begins with `run.started` and ends with `run.completed` or `run.failed`; a
-    result of a call of a skill follows the request of the same activation, turn and index.
-    A history that is not so gives no observation, and the problems say why.
+    The history begins with `run.started` and ends with `run.completed` or `run.failed`; an
+    `agent.tool-call-completed` follows the request of the same activation, turn and index.
+    An `agent.tool-call-failed` without such a request is a call the interpreter rejected
+    (`reject-tool-call`): it was never dispatched and gives no tool call. A history that is
+    not so gives no observation, and the problems say why.
     """
     events = [_obj(event) for event in history]
     problems = _frame_problems(events)
@@ -112,6 +115,8 @@ def derive(history: list[JsonValue], is_process: bool) -> Derived:
             requested[_call_key(event)] = event
         elif kind in _CALL_ENDS:
             request = requested.get(_call_key(event))
+            if request is None and kind == "agent.tool-call-failed":
+                continue
             if request is None:
                 problems.append(f"event {index}, {kind}, follows no request of its call")
             else:

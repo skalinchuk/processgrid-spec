@@ -6751,6 +6751,7 @@
       "eval-median-and-min-aggregates",
       "eval-metric-failure-scores-zero",
       "eval-observation-derived-from-the-history-of-a-run",
+      "eval-observation-leaves-out-a-rejected-tool-call",
       "eval-performance-gate-both-limits-reached-exactly",
       "eval-performance-gate-error-rate-exceeded-by-one-run",
       "eval-performance-gate-error-rate-only-at-its-limit",

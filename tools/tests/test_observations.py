@@ -98,3 +98,58 @@ def test_a_history_an_observation_cannot_be_derived_from_says_why(
     history: list[JsonValue], problem: str
 ) -> None:
     assert problem in derive(history, is_process=True).problems
+
+
+def _requested(sequence: int, index: int) -> Json:
+    return {
+        "type": "agent.tool-call-requested",
+        "sequence": sequence,
+        "activation": "a#1",
+        "turn": 1,
+        "index": index,
+        "skill": {"name": "lookup", "version": "1.0.0"},
+        "arguments": {"index": index},
+    }
+
+
+def _result(sequence: int, index: int, kind: str) -> Json:
+    event: Json = {"type": kind, "sequence": sequence, "activation": "a#1", "turn": 1}
+    event["index"] = index
+    if kind == "agent.tool-call-completed":
+        event["output"] = {"found": True}
+    else:
+        event["error"] = {"type": "tool-not-allowed"}
+    return event
+
+
+def test_a_rejected_tool_call_gives_no_tool_call_and_a_dispatched_one_does() -> None:
+    rejected = _result(2, 0, "agent.tool-call-failed")
+    rejected["cause"] = 1
+    history: list[JsonValue] = [
+        started(),
+        rejected,
+        _requested(3, 1),
+        _result(4, 1, "agent.tool-call-completed"),
+        ended("2026-03-02T09:00:01Z"),
+    ]
+    derived = derive(history, is_process=False)
+    assert derived.problems == []
+    assert derived.observation["toolCalls"] == [
+        {
+            "skill": "lookup",
+            "version": "1.0.0",
+            "input": {"index": 1},
+            "output": {"found": True},
+        }
+    ]
+
+
+def test_a_completed_tool_call_without_a_request_is_still_a_problem() -> None:
+    history: list[JsonValue] = [
+        started(),
+        _result(2, 0, "agent.tool-call-failed"),
+        _result(3, 0, "agent.tool-call-completed"),
+        ended("2026-03-02T09:00:01Z"),
+    ]
+    problems = derive(history, is_process=False).problems
+    assert problems == ["event 2, agent.tool-call-completed, follows no request of its call"]

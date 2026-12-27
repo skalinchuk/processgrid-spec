@@ -1,0 +1,394 @@
+formatVersion: 1
+id: eval-observation-leaves-out-a-rejected-tool-call
+type: eval
+title: A tool call the interpreter rejected gives no tool call of the observation
+description: 'The runner gives the host the history of the run of the record rather than its observation (H-EVAL-2). In its first turn the model asks for `read-barcode`, a skill the agent does not have, and the interpreter rejects the call with `reject-tool-call` (I-AGENT-4): the history records `agent.tool-call-failed` with the error `tool-not-allowed` and no `agent.tool-call-requested` before it. The call was never made, so it gives no tool call: the observation has one tool call, the call of `lookup-label` of the second turn, which was requested and completed, with the name and version of the skill pinned in its request, its arguments as `input` and its output. The run recovers from the rejection and completes, so the record is scored as any other: the output of `run.completed`, the path `read` and `done`, a latency from 09:00:00 to 09:00:03.25 of 3250 ms, and the tokens of the three model calls added up, 1020 and 46. The metric scores 1, a mean of 1 that passes (H-EVAL-7, H-EVAL-8).'
+tags:
+  - evaluation
+rules:
+  - H-EVAL-2
+  - H-EVAL-3
+  - H-EVAL-7
+  - H-EVAL-8
+given:
+  manifests:
+    evals/ph-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: EvalSuite
+      metadata:
+        name: ph-check-accuracy
+      spec:
+        target:
+          kind: process
+          uses: ph-check@^1
+        dataset:
+          file: evals/vials.jsonl
+        metrics:
+          reading-matches:
+            class: deterministic
+            uses: match-reading@^1
+            threshold: 0.3
+    processes/ph-check.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Process
+      metadata:
+        name: ph-check
+        version: 1.0.0
+        description: Reads the pH of a vial.
+      spec:
+        input: &id001
+          type: object
+          properties:
+            vial:
+              type: string
+          required:
+            - vial
+          additionalProperties: false
+        output: &id002
+          type: object
+          properties:
+            ph:
+              type: number
+          required:
+            - ph
+          additionalProperties: false
+        start: read
+        steps:
+          read:
+            kind: agent
+            uses: ph-reader@^1
+            with:
+              vial: ${ input.vial }
+            next: done
+          done:
+            kind: end
+            output:
+              ph: ${ steps.read.output.ph }
+    agents/ph-reader.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Agent
+      metadata:
+        name: ph-reader
+        version: 1.0.0
+      spec:
+        description: Reads the pH printed on the label of a vial.
+        model:
+          connection: reader
+        instructions: Look up the label of the vial and return the pH printed on it.
+        input: *id001
+        output: *id002
+        skills:
+          - lookup-label@^1
+        policy:
+          maxTurns: 3
+    skills/lookup-label.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: lookup-label
+        version: 1.0.0
+      spec:
+        description: Looks up the text printed on the label of a vial.
+        input: *id001
+        output:
+          type: object
+          properties:
+            label:
+              type: string
+          required:
+            - label
+          additionalProperties: false
+        effects:
+          - database.read
+        implementation:
+          kind: code
+          runtime: python
+          function: lookup_label
+          artifact:
+            digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+            name: lab-skills
+            version: 1.0.0
+            module: lab_skills.labels
+    skills/match-reading.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Skill
+      metadata:
+        name: match-reading
+        version: 1.0.0
+      spec:
+        description: Scores a reading of a vial against the expected pH.
+        input: {}
+        output:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 1
+          required:
+            - score
+          additionalProperties: false
+        effects: []
+        implementation:
+          kind: code
+          runtime: python
+          function: match_reading
+          artifact:
+            digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+            name: lab-metrics
+            version: 1.0.0
+            module: lab_metrics.readings
+    connections/bench-model.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Connection
+      metadata:
+        name: bench-model
+      spec:
+        type: model-provider
+        configuration:
+          provider: example
+          model: example-small-2026-01-15
+    environments/bench.yaml:
+      apiVersion: processgrid/v1alpha1
+      kind: Environment
+      metadata:
+        name: bench
+      spec:
+        connections:
+          reader:
+            connection: bench-model
+  environment: bench
+  suite: ph-check-accuracy
+  target: 1.0.0
+  dataset:
+    - id: vial-1
+      input:
+        vial: V-1
+      expected:
+        ph: 6.5
+  observations:
+    vial-1:
+      output:
+        ph: 6.5
+      path:
+        - read
+        - done
+      toolCalls:
+        - skill: lookup-label
+          version: 1.0.0
+          input:
+            vial: V-1
+          output:
+            label: V-1 pH 6.5
+      latency: 3250
+      tokens:
+        input: 1020
+        output: 46
+      cost:
+        amount: 3
+        currency: EUR
+  answers:
+    - metric: reading-matches
+      record: vial-1
+      output:
+        score: 1
+  histories:
+    vial-1:
+      - type: run.started
+        sequence: 1
+        time: '2026-03-02T09:00:00Z'
+        runId: run-0001
+        process:
+          package: lab
+          name: ph-check
+          version: 1.0.0
+          digest: sha256:8a31a99dbdfe4501f561768778da4c3b6321aaff8fcde57a47cda958fe13e6d7
+        input:
+          vial: V-1
+        pins:
+          - from: lab
+            reference: ph-reader@^1
+            kind: Agent
+            package: lab
+            name: ph-reader
+            version: 1.0.0
+            digest: sha256:11fd902b73e864e0989813aa56391020dc79e91ac597ba7a2e58251074deaa32
+          - from: lab
+            reference: lookup-label@^1
+            kind: Skill
+            package: lab
+            name: lookup-label
+            version: 1.0.0
+            digest: sha256:6d2634bad554afb68951faf1c219b162908316136ad66b3b7dfa7bbad12cdb69
+        environment: bench
+        trigger:
+          type: api
+      - type: step.scheduled
+        sequence: 2
+        time: '2026-03-02T09:00:00Z'
+        cause: 1
+        activation: read#1
+        attempt: 1
+        kind: agent
+        uses:
+          kind: Agent
+          package: lab
+          name: ph-reader
+          version: 1.0.0
+          digest: sha256:11fd902b73e864e0989813aa56391020dc79e91ac597ba7a2e58251074deaa32
+        input:
+          vial: V-1
+      - type: agent.model-call-requested
+        sequence: 3
+        time: '2026-03-02T09:00:00Z'
+        cause: 2
+        activation: read#1
+        turn: 1
+        attempt: 1
+        idempotencyKey: run-0001/read#1/model-1
+      - type: agent.model-call-completed
+        sequence: 4
+        time: '2026-03-02T09:00:01Z'
+        activation: read#1
+        turn: 1
+        attempt: 1
+        toolCalls:
+          - name: read-barcode
+            arguments:
+              vial: V-1
+        usage:
+          inputTokens: 300
+          outputTokens: 20
+      - type: agent.tool-call-failed
+        sequence: 5
+        time: '2026-03-02T09:00:01Z'
+        cause: 4
+        activation: read#1
+        turn: 1
+        index: 0
+        error:
+          type: tool-not-allowed
+      - type: agent.model-call-requested
+        sequence: 6
+        time: '2026-03-02T09:00:01Z'
+        cause: 4
+        activation: read#1
+        turn: 2
+        attempt: 1
+        idempotencyKey: run-0001/read#1/model-2
+      - type: agent.model-call-completed
+        sequence: 7
+        time: '2026-03-02T09:00:02Z'
+        activation: read#1
+        turn: 2
+        attempt: 1
+        toolCalls:
+          - name: lookup-label
+            arguments:
+              vial: V-1
+        usage:
+          inputTokens: 340
+          outputTokens: 18
+      - type: agent.tool-call-requested
+        sequence: 8
+        time: '2026-03-02T09:00:02Z'
+        cause: 7
+        activation: read#1
+        turn: 2
+        index: 0
+        skill:
+          kind: Skill
+          package: lab
+          name: lookup-label
+          version: 1.0.0
+          digest: sha256:6d2634bad554afb68951faf1c219b162908316136ad66b3b7dfa7bbad12cdb69
+        arguments:
+          vial: V-1
+        idempotencyKey: run-0001/read#1/tool-2.0
+      - type: agent.tool-call-completed
+        sequence: 9
+        time: '2026-03-02T09:00:02.3Z'
+        activation: read#1
+        turn: 2
+        index: 0
+        output:
+          label: V-1 pH 6.5
+      - type: agent.model-call-requested
+        sequence: 10
+        time: '2026-03-02T09:00:02.3Z'
+        cause: 9
+        activation: read#1
+        turn: 3
+        attempt: 1
+        idempotencyKey: run-0001/read#1/model-3
+      - type: agent.model-call-completed
+        sequence: 11
+        time: '2026-03-02T09:00:03.1Z'
+        activation: read#1
+        turn: 3
+        attempt: 1
+        output:
+          ph: 6.5
+        usage:
+          inputTokens: 380
+          outputTokens: 8
+      - type: step.completed
+        sequence: 12
+        time: '2026-03-02T09:00:03.1Z'
+        cause: 11
+        activation: read#1
+        attempt: 1
+        output:
+          ph: 6.5
+      - type: step.scheduled
+        sequence: 13
+        time: '2026-03-02T09:00:03.1Z'
+        cause: 12
+        activation: done#1
+        attempt: 1
+        kind: end
+      - type: step.completed
+        sequence: 14
+        time: '2026-03-02T09:00:03.1Z'
+        cause: 12
+        activation: done#1
+        attempt: 1
+        output:
+          ph: 6.5
+      - type: run.completed
+        sequence: 15
+        time: '2026-03-02T09:00:03.25Z'
+        cause: 12
+        output:
+          ph: 6.5
+expect:
+  passed: true
+  metrics:
+    reading-matches:
+      score: '1'
+      passed: true
+  record:
+    cases:
+      - id: vial-1
+        outcome: completed
+        latency: 3250
+        cost:
+          amount: 3
+          currency: EUR
+        scores:
+          reading-matches:
+            outcome: answered
+            score: '1'
+            output:
+              score: 1
+    latency:
+      p50: 3250ms
+      p90: 3250ms
+      p95: 3250ms
+      p99: 3250ms
+    costs:
+      - amount: 3
+        currency: EUR
+    runs: 1
+    failedRuns: 0
+    budgets: {}
