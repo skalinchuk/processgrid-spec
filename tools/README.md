@@ -30,7 +30,7 @@ One line per finding, then one summary line:
 
 ```text
 path[:line|#/json/pointer]: CODE message
-pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 events of decide histories, 0 formatted files, 0 package files, 0 library files
+pgspec check: 0 findings; 0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 events of decide histories, 0 events of eval histories, 0 formatted files, 0 package files, 0 library files
 ```
 
 A location is a path relative to the repository root, refined by a 1-based line
@@ -347,7 +347,7 @@ and reports:
   that is not the pin of the reference of its step — or, for a call of an agent, of the
   agent's reference with that name — nor otherwise a pin of the run (`PGC009`).
 
-Every event of the history of a decide case of the suite, and of a decide scenario of the [independent expectations](../conformance/README.md#independent-expectations-for-evaluation-rollouts-and-drift), is an event of a run: it validates against [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json), against the definition of its type when it names one (`PGC021`). The case schema leaves an event open, so that a format self-test can give fictional events; those under `conformance/selftest/decide/` are not checked. The summary line counts the events checked, and a suite with decide cases but no event checked is a finding. The code is in `src/pgspec/histories.py`.
+Every event of the history of a decide case of the suite, and of a decide scenario of the [independent expectations](../conformance/README.md#independent-expectations-for-evaluation-rollouts-and-drift), is an event of a run: it validates against [`schemas/semantics/event.schema.json`](../schemas/semantics/event.schema.json), against the definition of its type when it names one (`PGC021`). So is every event of a history that an eval case gives in `given.histories` — an eval case of the suite, an eval self-test under `conformance/selftest/eval/` and an eval scenario of the independent expectations — from which a host derives an observation ([H-EVAL-2](../semantics/host/evaluation.md#running-a-suite)); the finding points at the event, `/given/histories/<record>/<index>`. The case schema leaves an event open, so that a format self-test can give fictional events; those under `conformance/selftest/decide/` are not checked. The summary line counts the events checked, of decide histories and of eval histories apart, and a suite with decide cases but no event of a decide history checked, or with eval cases but no event of an eval history checked, is a finding. The code is in `src/pgspec/histories.py`.
 
 `pgspec pins` rewrites every decide case whose pins differ so that they are what the
 manifests give, keeping the version an existing resolution chose when it is still a
@@ -683,7 +683,7 @@ and is checked and rewritten as every other YAML file is.
 | `PGC018` | score of an eval case is not an exact score in its one form |
 | `PGC019` | expectation of an eval case is not the score record the rules of evaluation give, or none for a run of a suite that fails, the observation a history gives, the result of a gate, the verdict or the windows the rules of canaries give or the events the rules of drift give |
 | `PGC020` | metric of the standard library in an eval case is not the skill the library holds, or an answer the case records for it is not what its definition gives or one the checker cannot compute; or the library lacks a metric, or no eval case records an answer of one |
-| `PGC021` | event of the history of a decide case of the suite or of an independent decide scenario is not an event of a run by the event schema |
+| `PGC021` | event of the history of a decide case of the suite or of an independent decide scenario, or of a history of `given.histories` of an eval case, eval self-test or independent eval scenario, is not an event of a run by the event schema |
 | `PGO001` | the control-API contract is missing, cannot be read, is not an object or has no operation; or an http case, the suite or the independent expectations send no request |
 | `PGO002` | the contract is not a valid OpenAPI 3.1.1 document |
 | `PGO003` | `$ref` of the contract does not resolve inside the specification |

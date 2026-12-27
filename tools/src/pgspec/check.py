@@ -30,6 +30,7 @@ class Report:
     rewritten: list[str] = field(default_factory=list[str])
     pairs: PairReport | None = None
     history_events: int = 0
+    eval_history_events: int = 0
 
     def count(self, kind: str) -> int:
         """Return the number of examples or cases of ``kind``."""
@@ -59,6 +60,7 @@ class Report:
             f"{self.count('invalid-example')} invalid examples, "
             f"{self.count('case')} cases, "
             f"{self.history_events} events of decide histories, "
+            f"{self.eval_history_events} events of eval histories, "
             f"{self.formatted_files} formatted files, "
             f"{self.count('package-file')} package files, "
             f"{self.library_files()} library files"
@@ -110,7 +112,9 @@ def run_check(root: Path) -> Report:
     report.findings.extend(findings)
     report.outcomes.extend(check_cases(root, files, schemas, table))
     report.findings.extend(check_pins(root, files))
-    findings, report.history_events = check_histories(root, files, schemas)
+    findings, report.history_events, report.eval_history_events = check_histories(
+        root, files, schemas
+    )
     report.findings.extend(findings)
     index, _ = load_index(root, schemas)
     report.outcomes.extend(check_packages(root, files, schemas, index, table))

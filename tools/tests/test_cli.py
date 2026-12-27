@@ -17,7 +17,7 @@ from .conftest import REPOSITORY_ROOT, WIDGET, Repo, git
 
 ZEROS = (
     "0 schemas, 0 valid examples, 0 invalid examples, 0 cases, 0 events of decide histories, "
-    "0 formatted files, 0 package files, "
+    "0 events of eval histories, 0 formatted files, 0 package files, "
     "0 library files"
 )
 
@@ -46,7 +46,8 @@ def test_check_prints_findings_and_exits_non_zero(
         "examples/valid/widget/bad.yaml#: PGE003 PGS001 'spec' is a required property",
         "loose.json:1: PGF001 not in canonical JSON form; `pgspec fmt` rewrites it",
         "pgspec check: 2 findings; 1 schemas, 1 valid examples, 0 invalid examples, 0 cases, "
-        "0 events of decide histories, 5 formatted files, 0 package files, 0 library files",
+        "0 events of decide histories, 0 events of eval histories, 5 formatted files, "
+        "0 package files, 0 library files",
     ]
 
 

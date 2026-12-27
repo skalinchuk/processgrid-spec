@@ -146,7 +146,7 @@ check_spec() {
   # The summary line counts what was checked. Each count must be there and above zero.
   local kind empty=()
   for kind in "schemas" "valid examples" "invalid examples" "cases" "events of decide histories" \
-    "formatted files" "library files"; do
+    "events of eval histories" "formatted files" "library files"; do
     if ! printf '%s\n' "$SUMMARY" | grep --quiet --extended-regexp "[;,] [1-9][0-9]* ${kind}(,|\$)"; then
       empty+=("0 ${kind}")
     fi
