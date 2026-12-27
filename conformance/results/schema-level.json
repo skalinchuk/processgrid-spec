@@ -4,7 +4,7 @@
     "name": "pgspec",
     "version": "0.1.0"
   },
-  "specVersion": "0.2.0",
+  "specVersion": "0.3.0",
   "cases": [
     {
       "id": "decide-agent-approval-granted-calls-the-tool",

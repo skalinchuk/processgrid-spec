@@ -4,6 +4,10 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [Unreleased]
 
+## [0.3.0] — in preparation
+
+The third version of the specification: the contracts of a host. It adds the control API and its case type `http`, the run-time rules of a host — trigger dispatch, the version lifecycle and promotion through gates, evaluation, percentage canaries and shadow runs, and the drift-breach event — the case type `eval`, and the standard library of metrics and judges. Fifteen changes are breaking, each marked below; most are breaking for runners, because a case type that becomes active or a case format that gains a member makes a runner that conformed to 0.2.0 no longer conform, and the others change what a host must do. It is not released yet; at the release, the maintainer replaces "in preparation" with the date, as [Recording the digest of a release](docs/consuming-the-spec.md#recording-the-digest-of-a-release) says.
+
 ### Added
 
 - The standard library of metrics and judges, the package `std` 0.1.0 in [`library/`](library/README.md), informative and shipped in the release artefact: eight deterministic metrics — `exact-match`, `fuzzy-match`, `schema-validity`, `tool-correctness`, `path-match`, `latency`, `tokens` and `cost` — each with an exact definition in [`library/std/metrics.md`](library/std/metrics.md) and a skill that the engine computes through the adapter `std/metric` the package declares, so that the package holds no code; five judges — `answer-relevancy`, `faithfulness`, `rubric`, `hallucination` and `tone` — as `prompt` skills that return a score from 0 to 1 with an explanation; and for each judge a calibration dataset of 20 hand-labelled records whose labels span the bands `low`, `medium` and `high`, with a suite that runs the judge over it and a procedure for calibrating a judge model. `pgspec check` checks the packages under `library/` as it checks the worked packages, and counts their files in its summary; `scripts/verify.sh spec` fails when it counts none.
