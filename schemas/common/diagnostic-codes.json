@@ -1610,6 +1610,12 @@
       "reportedBy": "checker",
       "definedIn": "tools/README.md#finding-codes"
     },
+    "PGC021": {
+      "title": "Event of the history of a decide case is not an event of a run by the event schema",
+      "severity": "error",
+      "reportedBy": "checker",
+      "definedIn": "tools/README.md#finding-codes"
+    },
     "PGB001": {
       "title": "A file the task requires is not in the solution",
       "severity": "error",

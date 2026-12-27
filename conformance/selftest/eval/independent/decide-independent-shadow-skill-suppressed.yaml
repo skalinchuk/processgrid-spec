@@ -133,7 +133,8 @@ given:
         type: event
         context:
           topic: lab.samples.registered
-      shadow: run-7c41a1
+      shadow:
+        runId: run-7c41a1
 expect:
   commands:
     - type: schedule-step

@@ -618,7 +618,7 @@
       "additionalProperties": false
     },
     "event": {
-      "description": "One event of the history. The object is open: apart from `type`, its members are the content of the event, whose schema is not yet published.",
+      "description": "One event of the history. The object is open: apart from `type`, its members are the content of the event. An event of a case of the suite is an event of a run by `schemas/semantics/event.schema.json`, which the checker of this repository checks; only a self-test of the format gives fictional events.",
       "type": "object",
       "properties": {
         "type": {
