@@ -115,7 +115,7 @@ A run of the suite writes one result file, and an engine may claim conformance t
 
 - The file validates against `conformance/result.schema.json`, and its `specVersion` is the pinned version.
 - It has exactly one entry for every case under `conformance/cases/` of that version, run unchanged, and no entry for anything else.
-- Every entry has the outcome `pass`: 100 % of the cases. A `skip` counts against conformance like a `fail` or an `error`, and no case is optional.
+- Every entry of a case in the [scope of the claim](../conformance/README.md#the-scope-of-a-claim) — every case as a host, every case but the `http` cases as an engine — has the outcome `pass`: 100 % of those cases. A `skip` counts against conformance like a `fail` or an `error`, and no case is optional.
 - `totals` agree with the entries.
 
 An engine that does not meet them reports [partial conformance](../conformance/README.md#partial-conformance), in the form given there.

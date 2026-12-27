@@ -382,7 +382,7 @@ The case passes when every response passes. A case that fails at one response is
 
 **Rules a case cites.** An http case names in `rules` the [rules of the host](../semantics/README.md#rule-identifiers) it exercises. Every rule of the host is cited by at least one http case, or is listed in its chapter as a rule that no request shows, with the reason; [`COVERAGE.md`](COVERAGE.md#host-rules) lists both. The rules of evaluation, `H-EVAL-n`, and of drift, `H-DRIFT-n`, are cited by eval cases instead, and the rules of rollouts, `H-ROLL-n`, each by cases of the types that [its chapter](../semantics/host/rollouts.md#which-cases-show-a-rule) gives it — http cases the channel, the assignment and the shadow run, eval cases the verdict of a window of a canary, and decide cases what a shadow run suppresses. A case MUST NOT cite a rule of the host that a case of its type cannot show; the coverage report counts no such citation, and `pgspec generate` fails on one.
 
-**No engine runs these cases yet.** They test a host, and an engine used as a library has none. The result files of this repository list them as `skip`, with the reason. Whether an engine without a host claims conformance without them is an open question of [RFC 0009](../rfcs/0009-control-api.md#unresolved-questions); until it is decided, every active case counts, as [Claiming conformance](#claiming-conformance) says.
+**No engine runs these cases yet.** They test a host, and an engine used as a library has none. The result files of this repository list them as `skip`, with the reason. An engine without a host claims conformance [as an engine](#the-scope-of-a-claim), which these cases are not part of; a host claims it with them.
 
 ### `eval`
 
@@ -498,7 +498,7 @@ When `expect.metrics` is not given, the run of the suite fails: the case passes 
 
 **Rules a case cites.** An eval case names in `rules` the rules of evaluation, `H-EVAL-n`, it exercises, a case with `canary` also the rules of rollouts, `H-ROLL-n`, that an eval case [can show](../semantics/host/rollouts.md#which-cases-show-a-rule), and a case with `timeline` also the rules of drift, `H-DRIFT-n`. Every rule of evaluation is cited by at least one eval case that shows it; every rule of drift is too, or is listed in its chapter as a rule that no case shows, with the reason; [`COVERAGE.md`](COVERAGE.md#host-rules) lists both.
 
-**No engine runs these cases yet.** They test a host that runs suites. The result files of this repository list them as `skip`, with the reason; every active case counts, as [Claiming conformance](#claiming-conformance) says.
+**No engine runs these cases yet.** They test a host that runs suites. The result files of this repository list them as `skip`, with the reason. They count towards every claim, [as an engine](#the-scope-of-a-claim) and as a host.
 
 ### Types that are not active
 
@@ -574,7 +574,7 @@ Every case of the suite has exactly one entry, with one of four outcomes:
 | `skip` | The runner did not run the case. | `reason` (required): why. |
 | `error` | There was no output to compare: the engine or the runner crashed or timed out, or the runner could not read the case. | `message` (required): what went wrong. |
 
-A `skip` records that a case was not run and why. The `reason` is for a human reader; it explains the skip and never excuses it: a skipped case [counts against conformance](#claiming-conformance) like a failed one, whatever the reason.
+A `skip` records that a case was not run and why. The `reason` is for a human reader; it explains the skip and never excuses it: a skipped case of a claim [counts against conformance](#claiming-conformance) like a failed one, whatever the reason.
 
 `actual` holds what the engine produced, in the shape of the `expect` of the case, so that a reader can put the two side by side: for a validation case an object with the `outcome` and the reported `diagnostics`, each as a [diagnostic](../docs/conventions.md#diagnostics); for an expression case the `outcome` with the `value` and `type`, or with the `code`; for a decide case an object with the emitted `commands`; for an http case an object with the `responses`, each with the `status`, the `headers` the case names and the `body` as JSON data, or without `body` when the body is not JSON, and, for a stream of events, the `stream` with its `events`, each with its `event` and its `data` as JSON data; for an eval case the score record, without the members that hold digests or the time. The schema does not constrain it.
 
@@ -582,17 +582,26 @@ The numbers in `totals` MUST be the numbers of entries in `cases`: `totals.cases
 
 ## Claiming conformance
 
-An engine **conforms to a version of the specification** when it passes every active case of that version. Precisely, an engine MAY claim conformance to a version only if all of the following hold:
+An engine **conforms to a version of the specification** when it passes every case of that version in the scope of its claim. Precisely, an engine MAY claim conformance to a version only if all of the following hold:
 
-1. Its runner ran every case in `cases/` as that version of the specification contains them, unchanged, against the version of the engine that the claim names. Every case of a type listed as active in this document is an active case.
-2. The result file has exactly one entry for every one of these cases and no entry for anything else.
-3. Every entry has the outcome `pass`. There is no entry with the outcome `fail`, `skip` or `error`.
+1. Its runner ran every case in `cases/` as that version of the specification contains them, unchanged, against the version of the engine that the claim names. Every case of a type listed as active in this document is an active case; the active cases of the types in the [scope of the claim](#the-scope-of-a-claim) are the cases of the claim.
+2. The result file has exactly one entry for every active case and no entry for anything else.
+3. Every entry of a case of the claim has the outcome `pass`: none of them has the outcome `fail`, `skip` or `error`. An active case outside the claim has an entry of any outcome.
 4. The engine did not recognise the cases. An engine MUST NOT produce the expected output of a case by identifying the case, by its `id`, its content or otherwise, instead of by implementing the behaviour.
-5. The claim names the version of the specification and the version of the engine, and is published together with the result file.
+5. The claim names the version of the specification, the version of the engine and its scope, and is published together with the result file.
 
-That is: 100 % of the active cases of the claimed version, with no exception. A case that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped active case does not conform, and reports its result as [partial conformance](#partial-conformance).
+That is: 100 % of the cases of the claim, with no exception. A case that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped active case does not conform, and reports its result as [partial conformance](#partial-conformance).
 
 **No optional features.** The specification has no optional parts. A case cannot be marked as optional, and a result file cannot declare a part of the specification unsupported: the formats have no fields for either, and every active case counts towards conformance in the same way. A policy for optional features, if one is ever needed, changes what an engine must do and the format of cases and results, and therefore requires [an RFC](../rfcs/README.md#when-an-rfc-is-required); until one is accepted, a runner MUST NOT treat any active case as optional.
+
+### The scope of a claim
+
+A claim has one of two scopes, and no other:
+
+- **As an engine.** The cases of every active type except `http`: `validation`, `expression`, `decide` and `eval`. An engine used as a library has no HTTP interface, so the `http` cases are not its cases; its result file lists them, as `skip` with the reason when its runner does not run them.
+- **As a host.** The cases of every active type, `http` included: an engine together with the host that serves [the control API](../api/README.md).
+
+The claim names its scope: "conforms to version 0.3.0 as an engine". A claim with no scope is a claim as a host. The scopes are fixed by this document; an engine cannot claim a scope of its own, such as one case type or a selection of cases.
 
 A claim is made for one version of the specification. Passing the suite of one version says nothing about another.
 
@@ -602,7 +611,7 @@ While the suite of a version has no cases, there is nothing to pass, and an engi
 
 An engine that does not meet all of the conditions above does not conform, and MUST NOT be described as conforming, conformant or compliant, with or without a qualifier such as "mostly".
 
-It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, the number of cases with the outcome `pass` and the number of cases in the suite — "passes 212 of 240 cases of version 0.4.0" — published together with the result file, which names every case that did not pass. A case with the outcome `skip` is one of the cases that did not pass: it is counted in the suite and not among the passes. The numbers MAY be broken down by case type. No smaller unit of conformance is defined: there is no conformance to one case type or to a selection of cases.
+It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, the number of cases with the outcome `pass` and the number of cases in the suite — "passes 212 of 240 cases of version 0.4.0" — published together with the result file, which names every case that did not pass. A case with the outcome `skip` is one of the cases that did not pass: it is counted in the suite and not among the passes. The numbers MAY be broken down by case type. No unit of conformance is defined other than the two [scopes](#the-scope-of-a-claim): there is no conformance to one case type or to a selection of cases.
 
 ## Changing the format or a case
 

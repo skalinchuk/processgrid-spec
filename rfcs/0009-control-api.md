@@ -74,7 +74,7 @@ The contract lets a client change the registry, move channels, start and cancel 
 
 ## Unresolved questions
 
-- Whether conformance to a version that contains `http` cases is claimed by an engine used as a library, which has no HTTP interface, or only by a host. Today every active case counts toward a claim.
+- Resolved after acceptance: whether conformance to a version that contains `http` cases is claimed by an engine used as a library, which has no HTTP interface, or only by a host. A claim has a scope: as an engine, every active case except the `http` cases, or as a host, every active case ([The scope of a claim](../conformance/README.md#the-scope-of-a-claim)).
 - The conditions of the transitions of the lifecycle and the record of a transition as the API exposes it, left to the chapter on hosts.
 - How a host lists triggers and environments, and whether the contract should cover the evaluation suites.
 - The code of a cursor that the host did not give or no longer accepts. [Pagination](../api/README.md#pagination) fixes `400` at `/query/cursor`, not the code. Proposed: a new code of the area `A`, "Cursor is not accepted", with that status and pointer. No case asserts a code for it.
