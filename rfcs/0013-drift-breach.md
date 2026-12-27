@@ -1,9 +1,9 @@
 # RFC 0013: The drift-breach event
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-25
-- Decided: —
+- Decided: 2026-12-27
 - Supersedes: —
 - Superseded by: —
 

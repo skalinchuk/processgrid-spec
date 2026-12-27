@@ -1,9 +1,9 @@
 # RFC 0012: Percentage canaries and shadow runs
 
-- Status: proposed
+- Status: accepted
 - Authors: Sergii Kalinchuk (@skalinchuk)
 - Created: 2026-12-25
-- Decided: —
+- Decided: 2026-12-27
 - Supersedes: —
 - Superseded by: —
 
