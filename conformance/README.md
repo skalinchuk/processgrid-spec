@@ -590,7 +590,7 @@ An engine **conforms to a version of the specification** when it passes every ca
 4. The engine did not recognise the cases. An engine MUST NOT produce the expected output of a case by identifying the case, by its `id`, its content or otherwise, instead of by implementing the behaviour.
 5. The claim names the version of the specification, the version of the engine and its scope, and is published together with the result file.
 
-That is: 100 % of the cases of the claim, with no exception. A case that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped active case does not conform, and reports its result as [partial conformance](#partial-conformance).
+That is: 100 % of the cases of the claim, with no exception. A case of the claim that was skipped is a case that did not pass, whatever the `reason` its entry gives: an engine with a skipped case of its claim does not conform, and reports its result as [partial conformance](#partial-conformance).
 
 **No optional features.** The specification has no optional parts. A case cannot be marked as optional, and a result file cannot declare a part of the specification unsupported: the formats have no fields for either, and every active case counts towards conformance in the same way. A policy for optional features, if one is ever needed, changes what an engine must do and the format of cases and results, and therefore requires [an RFC](../rfcs/README.md#when-an-rfc-is-required); until one is accepted, a runner MUST NOT treat any active case as optional.
 
@@ -611,7 +611,7 @@ While the suite of a version has no cases, there is nothing to pass, and an engi
 
 An engine that does not meet all of the conditions above does not conform, and MUST NOT be described as conforming, conformant or compliant, with or without a qualifier such as "mostly".
 
-It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, the number of cases with the outcome `pass` and the number of cases in the suite — "passes 212 of 240 cases of version 0.4.0" — published together with the result file, which names every case that did not pass. A case with the outcome `skip` is one of the cases that did not pass: it is counted in the suite and not among the passes. The numbers MAY be broken down by case type. No unit of conformance is defined other than the two [scopes](#the-scope-of-a-claim): there is no conformance to one case type or to a selection of cases.
+It MAY report **partial conformance**, and then MUST report it in this form: the version of the specification, the version of the engine, its scope, the number of cases of the claim with the outcome `pass` and the number of cases of the claim — "passes 212 of 240 cases of version 0.4.0 as an engine" — published together with the result file, which names every case that did not pass. A case of the claim with the outcome `skip` is one of the cases that did not pass: it is counted among the cases of the claim and not among the passes. The numbers MAY be broken down by case type. No unit of conformance is defined other than the two [scopes](#the-scope-of-a-claim): there is no conformance to one case type or to a selection of cases.
 
 ## Changing the format or a case
 
