@@ -6,7 +6,9 @@ All notable changes to the ProcessGrid specification are recorded in this file. 
 
 ## [0.3.0] — 2026-12-28
 
-The third version of the specification: the contracts of a host. It adds the control API and its case type `http`, the run-time rules of a host — trigger dispatch, the version lifecycle and promotion through gates, evaluation, percentage canaries and shadow runs, and the drift-breach event — the case type `eval`, and the standard library of metrics and judges. Fifteen changes are breaking, each marked below; most are breaking for runners, because a case type that becomes active or a case format that gains a member makes a runner that conformed to 0.2.0 no longer conform, and the others change what a host must do. It is not released yet; at the release, the maintainer replaces "in preparation" with the date, as [Recording the digest of a release](docs/consuming-the-spec.md#recording-the-digest-of-a-release) says.
+The third version of the specification: the contracts of a host. It adds the control API and its case type `http`, the run-time rules of a host — trigger dispatch, the version lifecycle and promotion through gates, evaluation, percentage canaries and shadow runs, and the drift-breach event — the case type `eval`, and the standard library of metrics and judges. Fifteen changes are breaking, each marked below; most are breaking for runners, because a case type that becomes active or a case format that gains a member makes a runner that conformed to 0.2.0 no longer conform, and the others change what a host must do. Its release artefact is built from the commit that gives this section its date, and its digest is recorded below by the commit after it ([Recording the digest of a release](docs/consuming-the-spec.md#recording-the-digest-of-a-release)).
+
+Release artefact: processgrid-spec-0.3.0.tar.gz, SHA-256 d4f7ddf5758071866992424901cecaa5c03771c45fe6a4030f799bee6c6308b0.
 
 ### Added
 
