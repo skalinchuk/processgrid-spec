@@ -106,7 +106,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "processgrid", path = "wheels/processgrid-0.1.0a1-py3-none-any.whl" }]
+requires-dist = [{ name = "processgrid", specifier = "==0.1.0a1" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -479,23 +479,16 @@ wheels = [
 [[package]]
 name = "processgrid"
 version = "0.1.0a1"
-source = { path = "wheels/processgrid-0.1.0a1-py3-none-any.whl" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "referencing" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/37/27/fadda0ae1cb52fa49747f2f42a3c664c8de49e6239db3d0178f83a0d1a2d/processgrid-0.1.0a1.tar.gz", hash = "sha256:ab51f0b5c42f0f2fe8600b5efa2497183de14cf6ef55527758d25ba4217a78e4", size = 520231, upload-time = "2026-12-29T05:27:50.217Z" }
 wheels = [
-    { filename = "processgrid-0.1.0a1-py3-none-any.whl", hash = "sha256:e3ec041d23bc17f0846c3e23b4960a9aca3f7dd707d762b8a8efd98bc717de82" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "jsonschema", specifier = ">=4.26" },
-    { name = "pydantic", specifier = ">=2.11" },
-    { name = "pyyaml", specifier = ">=6.0.2" },
-    { name = "referencing", specifier = ">=0.37" },
+    { url = "https://files.pythonhosted.org/packages/6e/47/b4302583549208d8b128c7c12198c42e4b8ba614e36d01908ad24970e7d2/processgrid-0.1.0a1-py3-none-any.whl", hash = "sha256:ef7754163d6d120326bdf5072e1a49eef928607ba33ac1fd21bd554360c4627d", size = 630230, upload-time = "2026-12-29T05:27:49.056Z" },
 ]
 
 [[package]]

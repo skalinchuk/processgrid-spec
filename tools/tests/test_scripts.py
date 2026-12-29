@@ -613,7 +613,10 @@ def spec_without_invalid_examples(checkout: Checkout) -> None:
 
 def empty_shell(checkout: Checkout) -> None:
     checkout.remove(
-        "scripts/build-release.sh", "scripts/ci-install-tools.sh", "scripts/forbidden-terms.sh"
+        "scripts/build-release.sh",
+        "scripts/ci-install-tools.sh",
+        "scripts/forbidden-terms.sh",
+        "scripts/stage-engine-wheels.sh",
     )
     # The script still has to run: under a name the check does not look for.
     (checkout.root / "scripts/verify.sh").rename(checkout.root / RENAMED_VERIFY)

@@ -10,6 +10,7 @@ The shell scripts that verify the repository, locally and in CI. They are the en
 | [`ci-install-tools.sh`](ci-install-tools.sh) | Installs the pinned command-line tools that `verify.sh` needs and that the CI image does not provide. |
 | [`forbidden-terms.sh`](forbidden-terms.sh) | Fails when the repository contains one of the terms the maintainers do not want in the repository. |
 | [`build-release.sh`](build-release.sh) | Builds the release artefact of the specification from a commit, with the paths listed in [`release-contents.txt`](release-contents.txt). |
+| [`stage-engine-wheels.sh`](stage-engine-wheels.sh) | Downloads the engine wheels that the replay of the committed runs of the authoring benchmark needs and no package index serves, each checked against the SHA-256 the run records. |
 
 ## `verify.sh`
 
@@ -56,6 +57,14 @@ scripts/ci-install-tools.sh [destination-directory]    # default: ~/.local/bin
 ```
 
 Downloads the pinned release of actionlint, verifies it against a pinned checksum and installs it. In a GitHub Actions job it also adds the destination to the path of the following steps. The script is written for CI, and it can be used on a Linux workstation as well. uv and shellcheck are not installed by it: the CI workflow sets up uv, and the CI image provides shellcheck.
+
+## `stage-engine-wheels.sh`
+
+```sh
+scripts/stage-engine-wheels.sh [destination-directory]    # default: a new temporary directory
+```
+
+Downloads every engine wheel that a committed run of the authoring benchmark was checked with and that no package index serves, from the URL the script lists beside its SHA-256, and fails, removing the file, when the SHA-256 of a download is not the listed one. It prints the directory; in a GitHub Actions job it also gives it to the following steps as `AUTHORING_ENGINE_WHEELS`, where the replay of the committed runs looks for those wheels ([Replaying a run checked with a local wheel](../benchmarks/authoring/README.md#replaying-a-run-checked-with-a-local-wheel)). The CI workflow runs it before the check `benchmarks`.
 
 ## `forbidden-terms.sh`
 

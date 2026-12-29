@@ -23,10 +23,6 @@ dev = [
     "ruff==0.17.6",
 ]
 
-[tool.uv.sources]
-# Until the engine is published, its wheel is taken from the git-ignored directory wheels/.
-processgrid = { path = "wheels/processgrid-0.1.0a1-py3-none-any.whl" }
-
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
