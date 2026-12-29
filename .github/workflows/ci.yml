@@ -30,8 +30,8 @@ jobs:
             timeout: 10
           - check: types # under 1 minute
             timeout: 10
-          - check: tests # 7 minutes
-            timeout: 25
+          - check: tests # 7 minutes locally; 13 to 20 minutes on hosted runners
+            timeout: 40
           - check: spec # under 1 minute
             timeout: 10
           - check: shell # under 1 minute
@@ -40,8 +40,8 @@ jobs:
             timeout: 10
           - check: spikes # 6.4 minutes
             timeout: 21
-          - check: benchmarks # 23 minutes, most of it the replay of the committed runs
-            timeout: 65
+          - check: benchmarks # 38 to 61 minutes on hosted runners, most of it the replay of the committed runs
+            timeout: 120
     steps:
       # The benchmarks check replays every committed run at the git tree it was measured at,
       # so it needs the whole history; the other checks need only the latest revision.
